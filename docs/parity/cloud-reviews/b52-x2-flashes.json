@@ -1,0 +1,606 @@
+{
+  "code": [
+    "1540C7  2A:C0C7   8  8  LDY #$C8          Choose palette program $C8 when releasing the hold.",
+    "1540C9  2A:C0C9   8  8  JSL $018011       Copy 32 bytes into OBJ2 before posting the task.",
+    "0013A8  00:93A8   8  8  STZ $0058         Start worker $20 with status zero.",
+    "001424  00:9424   8  8  JSR $95FA         After status two, request three pulses.",
+    "00E695  01:E695   8  8  LDA $09E9         Burst reads the player attributes.",
+    "00E698  01:E698   8  8  AND #$30          Preserve the two priority bits.",
+    "00E69A  01:E69A   8  8  ORA #$04          Select OBJ2. N and Z are both clear.",
+    "00E69E  01:E69E   8  8  STZ $12           Burst queue selector at D+$12.",
+    "00EA44  01:EA44   8  8  LDA #$FF          Smoke chooses the high-bit selector.",
+    "00EA46  01:EA46   8  8  STA $12           Store it at D+$12.",
+    "005291  00:D291   8 16  JSR $D36D         Pack the first three queues, including smoke then bursts.",
+    "04004E  08:804E   8 16  STZ $2103         At $7E:204E, clear OAM rotation for upload."
+  ],
+  "colors": [
+    [
+      2,
+      15263,
+      32691
+    ],
+    [
+      3,
+      7902,
+      31561
+    ],
+    [
+      4,
+      12894,
+      31373
+    ],
+    [
+      5,
+      7647,
+      31271
+    ],
+    [
+      6,
+      2175,
+      31842
+    ]
+  ],
+  "revision": "637079014421563283cded6aeaa0604597b2e33c",
+  "stages": [
+    {
+      "contest": [
+        154,
+        117,
+        200,
+        6296,
+        13,
+        26,
+        167,
+        6424,
+        6,
+        32,
+        163
+      ],
+      "copy": 62,
+      "cyan": {
+        "blue": 9246,
+        "burstCover": 4261,
+        "burstDots": 18808,
+        "bursts": 65,
+        "smoke": 208,
+        "smokeDots": 8280
+      },
+      "edges": [
+        [
+          153,
+          32704,
+          278
+        ],
+        [
+          154,
+          32736,
+          356
+        ],
+        [
+          162,
+          32767,
+          337
+        ],
+        [
+          185,
+          32736,
+          312
+        ],
+        [
+          186,
+          32737,
+          244
+        ]
+      ],
+      "first": [
+        64,
+        121,
+        73,
+        6232,
+        5,
+        20,
+        165
+      ],
+      "post": 63,
+      "stage": 1,
+      "white": {
+        "blue": 2011,
+        "burstCover": 1271,
+        "burstDots": 4752,
+        "bursts": 17,
+        "smoke": 48,
+        "smokeDots": 1881
+      }
+    },
+    {
+      "contest": [
+        154,
+        117,
+        58,
+        6296,
+        13,
+        27,
+        167,
+        6424,
+        6,
+        33,
+        163
+      ],
+      "copy": 62,
+      "cyan": {
+        "blue": 9408,
+        "burstCover": 4261,
+        "burstDots": 19010,
+        "bursts": 65,
+        "smoke": 208,
+        "smokeDots": 10784
+      },
+      "edges": [
+        [
+          153,
+          32704,
+          370
+        ],
+        [
+          154,
+          32736,
+          448
+        ],
+        [
+          162,
+          32767,
+          359
+        ],
+        [
+          185,
+          32736,
+          312
+        ],
+        [
+          186,
+          32737,
+          244
+        ]
+      ],
+      "first": [
+        64,
+        121,
+        73,
+        6200,
+        5,
+        17,
+        165
+      ],
+      "post": 63,
+      "stage": 2,
+      "white": {
+        "blue": 2055,
+        "burstCover": 1271,
+        "burstDots": 4796,
+        "bursts": 17,
+        "smoke": 48,
+        "smokeDots": 2471
+      }
+    },
+    {
+      "contest": [
+        154,
+        126,
+        69,
+        6360,
+        8,
+        26,
+        161,
+        6392,
+        6,
+        30,
+        162
+      ],
+      "copy": 61,
+      "cyan": {
+        "blue": 7973,
+        "burstCover": 5569,
+        "burstDots": 19010,
+        "bursts": 65,
+        "smoke": 208,
+        "smokeDots": 10750
+      },
+      "edges": [
+        [
+          153,
+          32704,
+          482
+        ],
+        [
+          154,
+          32736,
+          482
+        ],
+        [
+          162,
+          32767,
+          412
+        ],
+        [
+          185,
+          32736,
+          290
+        ],
+        [
+          186,
+          32737,
+          436
+        ]
+      ],
+      "first": [
+        63,
+        121,
+        73,
+        6168,
+        5,
+        16,
+        165
+      ],
+      "post": 62,
+      "stage": 3,
+      "white": {
+        "blue": 2221,
+        "burstCover": 1097,
+        "burstDots": 4796,
+        "bursts": 17,
+        "smoke": 48,
+        "smokeDots": 2517
+      }
+    },
+    {
+      "contest": [
+        154,
+        119,
+        168,
+        6360,
+        6,
+        27,
+        161,
+        6392,
+        8,
+        33,
+        165
+      ],
+      "copy": 61,
+      "cyan": {
+        "blue": 7678,
+        "burstCover": 5771,
+        "burstDots": 19010,
+        "bursts": 65,
+        "smoke": 208,
+        "smokeDots": 10767
+      },
+      "edges": [
+        [
+          153,
+          32704,
+          244
+        ],
+        [
+          154,
+          32736,
+          244
+        ],
+        [
+          162,
+          32767,
+          478
+        ],
+        [
+          185,
+          32736,
+          290
+        ],
+        [
+          186,
+          32737,
+          482
+        ]
+      ],
+      "first": [
+        90,
+        121,
+        176,
+        6168,
+        5,
+        16,
+        165
+      ],
+      "post": 89,
+      "stage": 4,
+      "white": {
+        "blue": 2179,
+        "burstCover": 1051,
+        "burstDots": 4796,
+        "bursts": 17,
+        "smoke": 48,
+        "smokeDots": 2503
+      }
+    },
+    {
+      "contest": [
+        154,
+        126,
+        69,
+        6360,
+        8,
+        26,
+        161,
+        6424,
+        6,
+        30,
+        162
+      ],
+      "copy": 61,
+      "cyan": {
+        "blue": 7973,
+        "burstCover": 5569,
+        "burstDots": 19010,
+        "bursts": 65,
+        "smoke": 208,
+        "smokeDots": 10745
+      },
+      "edges": [
+        [
+          153,
+          32704,
+          482
+        ],
+        [
+          154,
+          32736,
+          482
+        ],
+        [
+          162,
+          32767,
+          412
+        ],
+        [
+          185,
+          32736,
+          290
+        ],
+        [
+          186,
+          32737,
+          436
+        ]
+      ],
+      "first": [
+        63,
+        121,
+        73,
+        6296,
+        5,
+        16,
+        165
+      ],
+      "post": 62,
+      "stage": 5,
+      "white": {
+        "blue": 2221,
+        "burstCover": 1097,
+        "burstDots": 4796,
+        "bursts": 17,
+        "smoke": 48,
+        "smokeDots": 2515
+      }
+    },
+    {
+      "contest": [
+        154,
+        128,
+        69,
+        6360,
+        8,
+        26,
+        161,
+        6392,
+        6,
+        30,
+        162
+      ],
+      "copy": 61,
+      "cyan": {
+        "blue": 7973,
+        "burstCover": 5569,
+        "burstDots": 19010,
+        "bursts": 65,
+        "smoke": 208,
+        "smokeDots": 10750
+      },
+      "edges": [
+        [
+          153,
+          32704,
+          482
+        ],
+        [
+          154,
+          32736,
+          482
+        ],
+        [
+          162,
+          32767,
+          412
+        ],
+        [
+          185,
+          32736,
+          290
+        ],
+        [
+          186,
+          32737,
+          436
+        ]
+      ],
+      "first": [
+        63,
+        123,
+        73,
+        6168,
+        5,
+        16,
+        165
+      ],
+      "post": 62,
+      "stage": 6,
+      "white": {
+        "blue": 2221,
+        "burstCover": 1097,
+        "burstDots": 4796,
+        "bursts": 17,
+        "smoke": 48,
+        "smokeDots": 2517
+      }
+    },
+    {
+      "contest": [
+        154,
+        126,
+        69,
+        6360,
+        8,
+        26,
+        161,
+        6392,
+        6,
+        30,
+        162
+      ],
+      "copy": 61,
+      "cyan": {
+        "blue": 7973,
+        "burstCover": 5569,
+        "burstDots": 19010,
+        "bursts": 65,
+        "smoke": 208,
+        "smokeDots": 10750
+      },
+      "edges": [
+        [
+          153,
+          32704,
+          482
+        ],
+        [
+          154,
+          32736,
+          482
+        ],
+        [
+          162,
+          32767,
+          412
+        ],
+        [
+          185,
+          32736,
+          290
+        ],
+        [
+          186,
+          32737,
+          436
+        ]
+      ],
+      "first": [
+        63,
+        121,
+        73,
+        6168,
+        5,
+        16,
+        165
+      ],
+      "post": 62,
+      "stage": 7,
+      "white": {
+        "blue": 2221,
+        "burstCover": 1097,
+        "burstDots": 4796,
+        "bursts": 17,
+        "smoke": 48,
+        "smokeDots": 2517
+      }
+    },
+    {
+      "contest": [
+        154,
+        126,
+        69,
+        6360,
+        8,
+        26,
+        161,
+        6392,
+        6,
+        30,
+        162
+      ],
+      "copy": 61,
+      "cyan": {
+        "blue": 7973,
+        "burstCover": 5569,
+        "burstDots": 19010,
+        "bursts": 65,
+        "smoke": 208,
+        "smokeDots": 10750
+      },
+      "edges": [
+        [
+          153,
+          32704,
+          482
+        ],
+        [
+          154,
+          32736,
+          482
+        ],
+        [
+          162,
+          32767,
+          412
+        ],
+        [
+          185,
+          32736,
+          290
+        ],
+        [
+          186,
+          32737,
+          436
+        ]
+      ],
+      "first": [
+        63,
+        121,
+        73,
+        6168,
+        5,
+        16,
+        165
+      ],
+      "post": 62,
+      "stage": 8,
+      "white": {
+        "blue": 2221,
+        "burstCover": 1097,
+        "burstDots": 4796,
+        "bursts": 17,
+        "smoke": 48,
+        "smokeDots": 2517
+      }
+    }
+  ]
+}

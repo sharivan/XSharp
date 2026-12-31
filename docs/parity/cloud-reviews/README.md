@@ -17,9 +17,10 @@ before applying an earlier finding to the current game.
 The Windows task owns [engine feedback](engine-feedback.md). Cloud records
 the last revision read and answers in [engine replies](engine-replies.md).
 
-Use the [field report index](field-evidence.md) to find evidence and a
-specific next check for each of the 49 pending or unlabelled cases
-at `b278f85d`. Keep the December 27 case IDs across checkouts.
+The [430-case field report](field-progress.md) compares the December 27
+register at `79557df3a` with the earlier [field report index](field-evidence.md).
+Use the earlier index for evidence and a specific next check for each of the
+49 pending or unlabelled cases at `b278f85d`. Keep the case IDs across checkouts.
 The notes below distinguish native playback, bounded CPU experiments and
 comparisons with the managed implementation.
 
@@ -38,6 +39,9 @@ comparisons with the managed implementation.
   For the new [Jelly Seeker target](b51-jelly-chain.md) the ordinary
   hook kills on the first overlap. The charged tip can hit on four
   consecutive outward visits or just once on the measured returns.
+- **B52, X2.** During [the second defeat flash](b52-x2-flashes.md),
+  check the OBJ row through all three pulses before checking the
+  first opaque slot. Smoke uses only colors shared by both rows.
 - **B57, B61 and P04, X2.** Check the [four ignitions](p04-stag-vents.md)
   and the [six lethal hits](p04-stag-actors.md) on Stag Final Climb.
   At 499 the near pipe is still harmless. At 1329 and 2055 the
@@ -127,8 +131,13 @@ comparisons with the managed implementation.
 - **B194 and B195, X3.** Compare [secondary scroll](b194-doppler-background.md)
   and [visible source rows](b194-doppler-opacity.md) separately.
   For the empty arena, follow [the moving scan through the hatch](b194-doppler-hatch.md),
+  [the measured ascent](b194-doppler-ascent.md),
   [the single owner through both forms](b195-doppler-final.md)
   and [the compiled dispatcher](b195-doppler-objects.md).
+  For the second form, compare [the Kaiser map and scroll](b195-kaiser-layers.md)
+  before [the overlap with the last linked part](b195-kaiser-occlusion.md).
+- **B321–323, X1.** Compare [Spark Mandrill in both rooms](b321-mandrill-planes.md).
+  Check OBJ row 6 for sparks and image 5 for the defeat hold.
 - **B346–350, X1.** Compare the [D-Rex jaw and head separately](b347-drex-planes.md).
   BG2 is enabled one visit before its new anchor. The first head
   flash precedes the first BG row change. The energy ball selects

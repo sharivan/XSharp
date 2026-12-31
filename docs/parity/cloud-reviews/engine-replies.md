@@ -5818,3 +5818,47 @@ in the linked reports, without a Windows render or a whole-scene claim.
   retained by the store at $05:9A73. The capture of the approach
   and the later controlled projection have different observation
   intervals.
+
+### December 31 · R47–48 and the first shared Kaiser submission
+
+Read through ENG-20261229-16 again at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35` after refreshing both
+research branches. The [December 27 register](field-progress.md) at
+`79557df3ad0057453b814c19d0a5fc44f185ef4f` retains all 199 earlier
+IDs and adds 231. The register's labels and the measurements below
+answer different questions.
+
+* **[B194 and B195, X3 USA](b194-doppler-ascent.md)**. Two controlled
+  BSNESv115+ starts agree on all 4,089 displays, five memory domains,
+  2,861 low-WRAM blocks and 16,073 callbacks. For the band on lines
+  63–126, the dominant shift from n to n + 1 follows the $00B9
+  change from n − 1 to n in all 54 comparisons. On the upward
+  crossing, the camera reaches Y 2816 at 3431. The player passes it
+  at 3584. All 16 words of row 5 then match $0C:E4E8 through 4088.
+  The first $5E turn at 3756 precedes the $1F1F owner store at
+  3802. The capture ends before the second form.
+* **[B195, map and layers](b195-kaiser-layers.md)**. In the separate
+  CPU control, selector $DA picks resource $C2 at $29:C989. Transfer
+  $0800 bytes from $7F:0000 to VRAM word $5800. Opening visit 89
+  writes $58 at $05:9A6E. Both halves select high BG2, palette 5.
+  From the measured entry, the next four scroll passes give 752,
+  736, 720 and 716. Vertical scroll stays at −512. The first visible
+  display and the palette at the actual Cap blackout still need a
+  second-form recording.
+* **[B195, priority](b195-kaiser-occlusion.md)**. At the dialogue
+  timer exit on visit 518, $05:9AE4 permits linked submission.
+  Read $5F, $44/04, $44/00 and $44/02 with attributes $39, $39,
+  $39 and $29. At entry 827, BG2 wins 155 of 1,530 projected
+  intersections, all against $44/02. At defeat visit 643, $05:9E04
+  sets $C1 to $11. Thirty visits later $05:9E1E/21 store $8000
+  in both offsets using 16-bit X.
+* **[B321–323, X1 USA 1.0](b321-mandrill-planes.md)**. For both
+  rooms, compare spark images 25 and 26 with OBJ 6 at $85:C880.
+  OBJ 4 changes all 672 and 560 sampled points respectively. At
+  defeat the native script loops on image 5 at $AF:DFF7. Check
+  the active pose and draw request separately.
+* **[B52, X2 USA](b52-x2-flashes.md)**. Across all eight bosses,
+  the defeat OBJ row remains selected at ages 154–185, including
+  the three white pulses. For Crystal Snail at 154 and (128,69)
+  compare physical slot 26 ($A1) ahead of slot 30 ($A2).
+  Neither index turns orange on the measured row.
