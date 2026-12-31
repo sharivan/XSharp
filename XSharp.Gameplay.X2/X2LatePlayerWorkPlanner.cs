@@ -167,25 +167,39 @@ public static class X2LatePlayerWorkPlanner
             if (actor && tile is not (0 or 0x0F or 0x10 or 0x13 or >= 0x33 and <= 0x36 or >= 0x3B and <= 0x3D))
                 throw new NotSupportedException("The X2 weapon expects a dry, flat contact area.");
             int correction = 0;
-            bool under = floor && probe == 0 && tile is 0x39 or 0x3A;
+            bool under = floor && tile is 0x39 or 0x3A;
             if (under)
             {
-                // $D4CA retries the center one map higher, with $0E
-                // forced to $80. The two local returns are both charged.
+                // $D432 looks one cell above the slope support. Only
+                // a center probe reaches $D4C3 and forces $0E to $80.
+                if (material != tile)
+                    throw new NotSupportedException("The X2 slope support requires surface drift.");
                 material = readTile(sampleX, unchecked((ushort)(sampleY - 16)));
                 tile = material & 63;
                 if (tile is < 1 or > 12)
                     throw new NotSupportedException("Expected a slope above an X2 support map.");
-                clocks += 3958;
-                correction = -16;
+                if (probe == 0)
+                {
+                    clocks += 3958;
+                    correction = -16;
+                }
             }
             (int handler, bool hit) result;
             if (floor && tile is >= 1 and <= 12)
             {
                 if (material != tile)
                     throw new NotSupportedException("X2 slope drift needs the stored speed and a second side pass.");
-                result = FloorSlope(tile, probe == 0, sampleX & 15, sampleY & 15, under, out int height);
-                correction += height;
+                if (under && probe != 0)
+                {
+                    // $D4CD keeps the upper material and snaps to the
+                    // lower cell edge. The left lookup extends signed X.
+                    result = (3680 + (dx < 0 ? 32 : 0), true);
+                }
+                else
+                {
+                    result = FloorSlope(tile, probe == 0, sampleX & 15, sampleY & 15, under, out int height);
+                    correction += height;
+                }
             }
             else
                 result = VerticalHandler(floor, tile);

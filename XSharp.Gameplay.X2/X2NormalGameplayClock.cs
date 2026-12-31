@@ -411,10 +411,11 @@ public sealed partial class X2NormalGameplayClock
         var work = X2LatePlayerWorkPlanner.Measure(previousX, previousY, X, Y, Player.Motion.VelocityY,
             Player.Flags11, launch ? (byte) 8 : floorState2F, skip64, Player.Descriptor20, Sample);
         byte contacts = work.Contacts2B ?? Player.Contacts2B;
-        // The airborne Burner can reach a floor through the short
-        // descriptor without changing its horizontal-only action.
-        bool airborne = Player.Mode == 8 || Player is { Mode: 0x5E, Substate: 1, Descriptor20: 0xB045,
-            Shot.Active35: 1, Arm: { Weapon33: 0x10, Charged7D: 1 } };
+        // A jump can reach the floor on the visit where its vertical
+        // speed changes sign. The airborne Burner uses a short box.
+        bool airborne = Player.Mode == 8 || Player is { Mode: 6, Substate: 2, Motion.VelocityY: < 0 } ||
+            Player is { Mode: 0x5E, Substate: 1, Descriptor20: 0xB045,
+                Shot.Active35: 1, Arm: { Weapon33: 0x10, Charged7D: 1 } };
         bool landing = airborne && Player.Contacts2B == 0 && contacts == 4 && Player.Motion.VelocityY <= 0;
         bool rising = Player.Mode == 6 && !launch && Player.Motion.VelocityY > 0 &&
             (contacts == 0 || contacts == ((Player.Flags11 & 0x40) != 0 ? 1 : 2));
@@ -431,10 +432,16 @@ public sealed partial class X2NormalGameplayClock
         bool ceiling = Player.Mode == 0x10 && Player.Substate == 4 && Player.Motion.VelocityY > 0 &&
             Player.Contacts2B == 0 && contacts == 8;
         bool clearCeiling = Player.Mode == 8 && Player.Substate == 0 && Player.Contacts2B == 8 && contacts == 0;
-        bool lateral = rising || slide || fallSide || kickSide;
+        // A walking player can reach a wall and follow the slope on
+        // the same sweep. Coming to rest removes just the side bit.
+        bool groundSide = floorState2F == 0 && (
+            Player is { Mode: 4, Substate: 2, Contacts2B: 4 } && Player.Motion.VelocityX != 0 &&
+                contacts == (Player.Motion.VelocityX > 0 ? 5 : 6) ||
+            Player is { Mode: 0, Substate: 0, Contacts2B: 5 or 6 } && contacts == 4 && work.X == X);
+        bool lateral = rising || slide || fallSide || kickSide || groundSide;
         // A grounded sweep follows the center height and may return to
         // flat terrain. Speed and subpixel position survive both changes.
-        bool trackFloor = contacts == 4 && Player.Contacts2B == 4 && floorState2F == 0 &&
+        bool trackFloor = (groundSide || contacts == 4 && Player.Contacts2B == 4) && floorState2F == 0 &&
             (slope is >= 1 and <= 12 || Player.Slope2E is >= 1 and <= 12);
         bool walkOff = Player is { Mode: 4, Substate: 2, Contacts2B: 4 } && floorState2F == 0 && contacts == 0;
         if ((work.X != X && !lateral) || (work.Y != Y && !landing && !ceiling && !trackFloor) ||
