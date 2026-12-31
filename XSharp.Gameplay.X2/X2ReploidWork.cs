@@ -44,7 +44,7 @@ public readonly partial record struct X2ReploidWork(int HandlerMasterCycles, X2P
         X2PlayerDispatchState player, ReadOnlySpan<X2ArmFlightActor> weapons) =>
         PrepareHop(4, x, y, right, wasVisible, cameraX, cameraY, pose, bank2F, player, weapons, out _, out _);
 
-    // $01:BFAE..C000 dispatches on the incoming step and marker. The
+    // $01:BFAE..C00B dispatches on the incoming step and marker. The
     // last landing visit schedules the turn without executing it yet.
     internal static X2ReploidWork PrepareHop(byte step, ushort x, ushort y, bool right, bool wasVisible,
         ushort cameraX, ushort cameraY, X2PlayerAnimationState pose, ReadOnlySpan<byte> bank2F,
@@ -72,10 +72,17 @@ public readonly partial record struct X2ReploidWork(int HandlerMasterCycles, X2P
                 clocks += 88;
                 nextStep = 8;
                 break;
-            case 8 when (pose.Flags & 128) == 0:
+            case 8:
+                if ((pose.Flags & 128) != 0)
+                {
+                    // $C001 plays the positional jump cue and selects $0A.
+                    // $C00C integrates the velocity on the following visit.
+                    clocks += 68 + X2MainActorWorkPlanner.PositionedCue(x, (ushort)(player.Motion.XRaw >> 8));
+                    nextStep = 10;
+                }
                 break;
             default:
-                throw new NotSupportedException("Expected a stationary Reploid before the jump cue.");
+                throw new NotSupportedException("Expected a stationary Reploid preparing a jump.");
         }
         clocks += field.Sample(x, out _);
         return Released(clocks, x, y, facingRight, wasVisible, cameraX, cameraY, pose, bank2F, player, weapons);

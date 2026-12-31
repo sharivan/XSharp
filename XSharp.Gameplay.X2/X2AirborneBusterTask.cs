@@ -102,6 +102,25 @@ public sealed partial class X2AirborneBusterTask
         effects.ImportInitialState(memory);
     }
 
+    /// <summary>$08:DB28 posts routine 06 to the first overlapping
+    /// satellite in weapon slot order. The prior draw flag is irrelevant.</summary>
+    public bool ConfirmSatelliteDepletion(Box receiver, out ushort address, out Vector contact)
+    {
+        for (int i = 1; i < parts.Length; i++)
+        {
+            if (parts[i] is not { CanDamage: true } shot) continue;
+            var weapon = shot.Origin + shot.Hitbox;
+            if (!X2BusterControl.Intersects(weapon, receiver)) continue;
+            address = slots[i].Address;
+            contact = X2BusterControl.ContactPoint(receiver, weapon, shot.Origin);
+            shot.Hit(true);
+            return true;
+        }
+        address = 0;
+        contact = default;
+        return false;
+    }
+
     /// <summary>Use the post-player state and the camera before tracking.
     /// Supply $05:8000..FFFF and the current $7F:81FE resource base.</summary>
     public X2ArmFlightWork Visit(X2PlayerDispatchWork dispatch, ushort cameraX, ushort cameraY,
@@ -188,7 +207,8 @@ public sealed partial class X2AirborneBusterTask
                 state.RenderClass, state.AnimationRemaining,
                 (byte)(state.AnimationFrame | (state.Variant == 2 ? 128 : 0)), flags, handlers[i], part.Visible)
             {
-                Released = !part.Alive
+                Released = !part.Alive,
+                InhibitContact = state.DamageFlags != 0
             };
         }
         for (int i = 0; i < followers.Length; i++)
@@ -251,7 +271,9 @@ public sealed partial class X2AirborneBusterTask
         // moving visit is followed by a separate transition to routine 10.
         if (!part.Alive) return before.Variant == 0 ? 596 : 816;
         if (before.Routine == 10) return before.State == 0 ? 684 : 502;
-        if (after.Routine == 10) return before.Variant == 0 ? 368 : 416;
+        // $2A:C399 restores routine 02 and clears the mask before $C39F.
+        int resumed = before.Routine == 6 && before.Variant != 0 ? 76 : 0;
+        if (after.Routine == 10) return before.Variant == 0 ? 368 : 416 + resumed;
         if (after.Routine != 2)
             throw new NotSupportedException("Expected ordinary flight or camera retirement.");
         if (before.Variant == 0)
@@ -269,11 +291,11 @@ public sealed partial class X2AirborneBusterTask
         // Losing the parent sets the horizontal speed and publishes
         // the same position. Only later visits reach $C3DE / $D9E3.
         if (after.State == 2)
-            return before.State == 0 ? (velocity.X < 0 ? 2468 : 2450)
-                : (velocity.X < 0 ? 2418 : 2412);
+            return resumed + (before.State == 0 ? (velocity.X < 0 ? 2468 : 2450)
+                : (velocity.X < 0 ? 2418 : 2412));
         // $C432 wraps the pattern when it reads duration zero. $D9AF
         // takes separate signed paths for X and the stored upward Y.
-        return X2MainActorWorkPlanner.LongHandler(3908 + (after.PatternIndex < before.PatternIndex ? 130 : 0) +
+        return X2MainActorWorkPlanner.LongHandler(3908 + resumed + (after.PatternIndex < before.PatternIndex ? 130 : 0) +
             (velocity.X < 0 ? 8 : 0) + (velocity.Y > 0 ? 40 : 0));
     }
 

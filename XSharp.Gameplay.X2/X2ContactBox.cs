@@ -49,37 +49,51 @@ internal readonly record struct X2ContactBox(ushort X, ushort Y, int OffsetX, in
                 clocks += weapon.InhibitContact ? 54 : 132 + Miss(new(x, y, 0, 4, 20, 20, right));
                 continue;
             }
+            bool satellite = weapon.Group == 0x54 && weapon.Variant != 0;
             if (weapon.Group == 0x54)
             {
-                // $08:D7AC reads the occupied word, not the Cx4 drawing
-                // queue. Even a satellite draining its tail is still live.
+                // $08:D7AC reads the occupied word and +$30, not the drawing
+                // queue. A draining satellite can still hit the support.
                 if (weapon.Released) continue;
-                bool core = weapon.Variant == 0;
-                // $06:BA4D and $06:BA51.
-                clocks += 132 + Miss(new(x, y, core ? -2 : 0, 0, core ? 15 : 8, core ? 18 : 8, right));
-                continue;
+                if (weapon.InhibitContact)
+                {
+                    clocks += 54;
+                    continue;
+                }
+                if (!satellite)
+                {
+                    clocks += 132 + Miss(new(x, y, -2, 0, 15, 18, right));
+                    continue;
+                }
             }
-            if (weapon.Group != 0x9E || weapon.Variant != 0 || slot <= prior)
-                throw new NotSupportedException("Expected the ordered first charged arm shot.");
+            if ((!satellite && (weapon.Group != 0x9E || weapon.Variant != 0)) || slot <= prior)
+                throw new NotSupportedException("Expected ordered X2 charged arm shots.");
             prior = slot;
-            // D7B6 checks +$30. The first shot sets that mask at creation
-            // and retirement. No rendering flag participates in this test.
-            if (weapon.PrimaryHitbox is not { } box)
+            X2ContactBox projectile;
+            if (satellite)
+                projectile = new(x, y, 0, 0, 8, 8, right); // $06:BA51
+            else
             {
-                clocks += 54;
-                continue;
+                // D7B6 checks +$30 on creation and retirement.
+                if (weapon.PrimaryHitbox is not { } box)
+                {
+                    clocks += 54;
+                    continue;
+                }
+                // $06:B688/B68C. Use the same descriptor as the damage check.
+                int offset = unchecked((short)(box.Center.X.Floor() - x));
+                projectile = new(x, y, right ? -offset : offset, 0,
+                    box.Width.Floor() / 2, box.Height.Floor() / 2, right);
             }
-            // $06:B688/B68C. Use the same descriptor as the damage check.
-            int offset = unchecked((short)(box.Center.X.Floor() - x));
-            var projectile = new X2ContactBox(x, y, right ? -offset : offset, 0,
-                box.Width.Floor() / 2, box.Height.Floor() / 2, right);
             int work = Probe(projectile, false, out bool intersects);
             if (!intersects)
             {
                 clocks += 132 + work;
                 continue;
             }
-            if (receiverHealth is 0 or > 8 || Right || OffsetX != 0 || !((OffsetY, HalfWidth, HalfHeight)
+            // $06:F4BF. Type 02 takes ten damage from id $1D.
+            int damage = satellite ? 10 : 8;
+            if (receiverHealth == 0 || receiverHealth > damage || Right || OffsetX != 0 || !((OffsetY, HalfWidth, HalfHeight)
                 is (-34, 6, 15) or (0, 5, 16)))
                 throw new NotSupportedException("Contact requires another impact handler.");
             depleted = true;
@@ -89,7 +103,7 @@ internal readonly record struct X2ContactBox(ushort X, ushort Y, int OffsetX, in
             int dy = unchecked((short)(Y + OffsetY - y));
             // DA9B distinguishes exact depletion from overkill. DB40
             // uses projectile speed, falling back to raw X on a zero vx.
-            int recoil = 1914 + (receiverHealth == 8 ? 16 : 0) + (weapon.VelocityX switch
+            int recoil = 1914 + (receiverHealth == damage ? 16 : 0) + (weapon.VelocityX switch
             {
                 < 0 => 64,
                 > 0 => 0,
