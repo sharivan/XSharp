@@ -8,6 +8,7 @@ namespace XSharp.Engine.Entities;
 public partial class Player
 {
     [XSharp.Serialization.NamedSnapshotOnly] private X3ArmorFollowers x3ArmorFollowers;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool previousArmorBlink;
     internal X3ArmorFollowers X3Followers => x3ArmorFollowers;
 
     private bool UsesX3ArmorFollowers => Engine.UseOriginalObjectSlots && UsesX3GroundPresentation;
@@ -15,6 +16,7 @@ public partial class Player
     private void SeedX3ArmorFollowers()
     {
         x3ArmorFollowers = null;
+        previousArmorBlink = false;
         if (!UsesX3ArmorFollowers || Engine.CurrentGame != OriginalGame.X3) return;
         x3ArmorFollowers = new();
         x3ArmorFollowers.Seed(Engine.PlayerArmorEquipment);
@@ -22,6 +24,7 @@ public partial class Player
 
     internal void RestoreX3ArmorFollowers(ReadOnlySpan<byte> memory, ArmorLoadout equipment)
     {
+        previousArmorBlink = false;
         // READY has not run $04:B5BB yet. The teleport entry owns that grant.
         x3ArmorFollowers = UsesX3ArmorFollowers && !memory.IsEmpty
             ? X3ArmorFollowers.Import(memory, equipment) : null;
@@ -53,7 +56,24 @@ public partial class Player
         if (reloadArrival) x3ArmorFollowers.Select(false);
         bool rebind = reloadArrival || image is 55 or 58 && (DashingOnly && dashFrameCounter == 3 ||
             UsesX3HorizontalAirClock && ArmorAirDashState.Timer == 13);
-        x3ArmorFollowers.Advance(Origin, Visible, Direction == Direction.RIGHT, image, ticks, alternate, rebind);
+        // $04:86E4 also visits consecutive one-tick recoil cells.
+        rebind |= X3RecoilPresentation is { Index: 5 };
+        // $04:89A6..89BA applies the slide cell flip to the wall side.
+        // On departure the controller has already changed facing.
+        bool right = Direction == Direction.RIGHT;
+        if (WallSliding && WallSlidePresentation is { Index: > 0 }) right = !right;
+        // $04:81EC samples +6B before $04:81F4 decrements it. The
+        // recoil exit writes a fresh 60 after this gate has run.
+        // OnPostRender ends Blinking one visit before the protected
+        // interval expires. Include that final visit, without hiding
+        // equipment for unrelated protection granted without a blink.
+        int protection = RemainingInvincibilityFrames;
+        bool blinking = Blinking || previousArmorBlink && protection == 1;
+        previousArmorBlink = Blinking;
+        bool visible = Visible && (!blinking || startedRecoilProtection || (protection & 1) == 0);
+        bool drillRewrite = ticks == 6 && image is 40 or 41 && Shooting &&
+            Engine.ActiveTornadoFangPose(this, sustainOnly: true).HasValue;
+        x3ArmorFollowers.Advance(Origin, visible, right, image, ticks, alternate, rebind, drillRewrite);
     }
 
     private (byte? Image, byte? Ticks, bool Alternate) X3FollowerCell()
