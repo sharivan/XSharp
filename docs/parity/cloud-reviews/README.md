@@ -1,5 +1,7 @@
 # Shared routines to review after the December 26 handoff
 
+For the current implementation goal, read the [Cloud handoff and next checks](RETOMADA.md) first.
+
 Start with the [research handoff in Portuguese](research-handoff.md)
 for results, unresolved questions and next checks. Since December 29 the
 [research exchange](engine-replies.md#research-exchange) continues on

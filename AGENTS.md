@@ -1,5 +1,9 @@
 # Repository instructions
 
+When resuming the trilogy parity goal in an existing Cloud task, read
+[the current handoff](docs/parity/cloud-reviews/RETOMADA.md) on the latest
+`origin/master` before acting on an older worktree or transfer note.
+
 - Use English branch names and commit messages.
 - Commit validated, focused milestones locally. Stage only files belonging to the
   milestone and run `git diff --cached --check` before committing.

@@ -1,5 +1,8 @@
 # Retomar o desenvolvimento no Codex Cloud
 
+**Comece pela [retomada atualizada da meta](../parity/cloud-reviews/RETOMADA.md).**
+Use as seções datadas abaixo como histórico e guia do ambiente.
+
 Este roteiro acompanha o [balanço de 27 de dezembro de 2026](goal-status-2026-12-27.md).
 O Git leva o código e a documentação para a nuvem. A meta local,
 as mensagens do chat, o emulador, a pasta de gravações e as variáveis desta
