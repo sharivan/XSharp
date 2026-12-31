@@ -175,7 +175,10 @@ public sealed class RangdaRoom : RangdaBangda
                 break;
             case Stage.Nose:
                 if (Busy(nose?.Target)) break;
-                if (!Active(left?.Target) && !Active(right?.Target)) LaunchNose();
+                // $88:ABD1 bypasses the opening command on a retired nose.
+                // Only a live return to the socket can restore the walls.
+                if (!Active(nose?.Target)) Phase = Stage.Choose;
+                else if (!Active(left?.Target) && !Active(right?.Target)) LaunchNose();
                 else Phase = Stage.Opening;
                 break;
             case Stage.Pause:
