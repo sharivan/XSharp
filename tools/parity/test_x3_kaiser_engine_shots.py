@@ -451,7 +451,7 @@ def impact_frame(scene, shots, t, *, player=False):
     return resolve_pixels(scene, n, dma, vram, entries, points, colors, owners, labels)
 
 
-def resolve_pixels(scene, n, dma, vram, entries, points, colors, owners, labels):
+def resolve_pixels(scene, n, dma, vram, entries, points, colors, owners, labels, high_maps=None):
     """Verify the native OBJ result, including overlap and both BG priority bits."""
     from collections import Counter
     from PIL import Image
@@ -478,6 +478,11 @@ def resolve_pixels(scene, n, dma, vram, entries, points, colors, owners, labels)
         if i := page.get(((x+h)&255, (y+v+1)&255)):
             kind[2] = True
             indices["BG2H"] = i
+        # Keep the chosen objects separate from the full OAM winner.
+        # The two high masks apply only after selecting the first opaque OBJ.
+        if high_maps is not None and own.priority < 3:
+            high_maps[0][y*256+x] = indices.get("BG2H", 0)
+            high_maps[1][y*256+x] = indices.get("BG1H", 0)
         winner = display.mode1_winner(9, obj, kind)
         observed = display.rgb5(frame.getpixel((x,y)))
         live.require(observed == display.palette(colors, indices[winner]), f"Color mismatch at {n} ({x},{y})")

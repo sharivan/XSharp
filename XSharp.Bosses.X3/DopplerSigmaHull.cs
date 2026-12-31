@@ -116,7 +116,9 @@ public sealed class DopplerSigmaHull : Sprite, IMovieActorState
             return;
         }
         // Scanline y reads BG2 y + 1, independently of the OBJ row.
-        PlaceWithoutCollision(Engine.WorldCameraLeftTop.RoundToFloor() - body.BackgroundCameraPosition + (256 * repeat, -1));
+        // The current shake is applied at draw time. Retaining the previous
+        // sample here would shift the page on each intervening still frame.
+        PlaceWithoutCollision(Engine.Camera.LeftTop.RoundToFloor() - body.BackgroundCameraPosition + (256 * repeat, -1));
         Visible = body.HullVisible;
     }
 }

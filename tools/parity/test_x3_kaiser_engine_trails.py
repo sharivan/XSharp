@@ -102,12 +102,16 @@ def physical(scene, n):
             winner = owners[points[p][0].slot]
             if actor != winner:
                 hidden[kind, labels[winner]] += 1
-    pixels, counts, palette = resolve_pixels(scene, n, dma, vram, entries, points, colors, owners, labels)
+    bg, fg = bytearray(256*224), bytearray(256*224)
+    pixels, counts, palette = resolve_pixels(scene, n, dma, vram, entries, points, colors, owners, labels, (bg, fg))
+    under, over = bytearray(len(pixels)*2), bytearray(len(pixels)*2)
     ink = bytearray(len(pixels)*2)
     for p, index in enumerate(pixels):
         if index:
             ink[2*p:2*p+2] = (0x8000 | display.palette(palette, index)).to_bytes(2, "little")
-    return bytes(int(bool(i)) for i in pixels), ink, counts, hidden
+            under[2*p:2*p+2] = (0x8000 | display.palette(palette, bg[p] or index)).to_bytes(2, "little")
+            over[2*p:2*p+2] = (0x8000 | display.palette(palette, fg[p] or bg[p] or index)).to_bytes(2, "little")
+    return bytes(int(bool(i)) for i in pixels), ink, counts, hidden, (bg, fg, under, over)
 
 
 def record(small, n, address):
@@ -116,9 +120,27 @@ def record(small, n, address):
     return small[start:start+32]
 
 
+def check_lift_lights(scene, small):
+    # Palette $4B targets CGRAM $1D..1F. The shorter first-form fight
+    # changes its local phase at the handoff, independently of the boss.
+    colors = (0x10, 0x0A, 0x17)
+    for t in range(226):
+        producer = 6398+t+(t >= 192)
+        slot = record(small, producer, 0x1838)
+        frame = (1+(t+3)//6)%3
+        live.require((display.word(slot, 10), slot[15], slot[24]) == (0x4B33, 0x3A, 3),
+                     f"Different floor program at {t}")
+        live.require((display.word(slot, 20), slot[19]) == (0x8719+3*frame, 6-(t+3)%6),
+                     f"Different floor timer at {t}")
+        palette = scene.state(6398+t+1+(t >= 191))[2]
+        live.require(tuple(display.palette(palette, 29+i) for i in range(3)) == colors[frame:]+colors[:frame],
+                     f"Different floor colors at {t}")
+
+
 def trail_windows(scene, small):
     from collections import Counter
 
+    check_lift_lights(scene, small)
     origin = 6398
     slots = range(START, START+12*32, 32)
     initial = [record(small, origin, a) for a in slots]
@@ -137,6 +159,7 @@ def trail_windows(scene, small):
     emitted = {}
     for first, last in ((182, 183), (184, 185), (186, 188), (189, 190), (191, 192), (193, 212), (213, 216), (217, 218), (219, 225)):
         coverage, colors = sha256(), sha256()
+        planes_hash = {k: sha256() for k in ("background", "foreground", "under", "over")}
         for t in range(first, last+1):
             n = origin+t+1+(t >= 191)
             c, dma = scene.active(n)
@@ -157,7 +180,9 @@ def trail_windows(scene, small):
                 if labels[a.owner] == "trail":
                     live.require(display.word(row, 12) == redirect.WEAPON, f"Different owner at {t}")
                     emitted.setdefault(k >> 8, (t, a.owner, row[4], row[7]))
-            mask, ink, counts, hidden = physical(scene, n)
+            mask, ink, counts, hidden, maps = physical(scene, n)
+            for digest, data in zip(planes_hash.values(), maps, strict=True):
+                digest.update(data)
             coverage.update(mask)
             colors.update(ink)
             visible.update(counts)
@@ -165,9 +190,10 @@ def trail_windows(scene, small):
             if t == 190:
                 # The NMI at 6590 keeps the preceding DMA. The CPU has
                 # already submitted the next command at that display.
-                live.require(scene.active(n+1) == (c, dma) and physical(scene, n+1) == (mask, ink, counts, hidden),
+                live.require(scene.active(n+1) == (c, dma) and physical(scene, n+1) == (mask, ink, counts, hidden, maps),
                              "Changed held display")
-        windows.append(dict(first=first, last=last, coverage=coverage.hexdigest().upper(), colors=colors.hexdigest().upper()))
+        windows.append(dict(first=first, last=last, coverage=coverage.hexdigest().upper(), colors=colors.hexdigest().upper(),
+                            **{k: h.hexdigest().upper() for k, h in planes_hash.items()}))
     live.require(visible == Counter(player=21829, buster=13120, impact=6793, BG2H=5787, BG1H=4922,
                                     trail=1482, missile=1692, other=6), f"Changed physical coverage: {visible}")
     live.require(overlaps == Counter({("player", "buster"): 496, ("trail", "buster"): 348, ("player", "impact"): 138}),

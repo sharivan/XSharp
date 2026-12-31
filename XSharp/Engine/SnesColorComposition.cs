@@ -249,6 +249,7 @@ public abstract partial class BaseEngine
         int layer = System.Math.Max(plane, 0);
         BeginSearchlightLayer(layer);
         int beam = X2BeamIndex(plane);
+        X3HighPage page = null;
         var queue = sprites[layer];
         for (int i = 0; i < queue.Count; i++)
         {
@@ -259,8 +260,12 @@ public abstract partial class BaseEngine
                 continue;
             if (sprite is IX1ChameleonSubscreen { UsesSubscreen: true } source && DrawChameleonSubscreen(sprite, source))
                 continue;
-            sprite.Render(this);
+            if (x3HighPages != null && page == null && plane == 0 && sprite.UsesX3BackgroundPage)
+                page = BeginX3HighPage(sprite);
+            if (page != null) DrawWithX3HighPage(page, sprite);
+            else sprite.Render(this);
         }
+        page?.Draw(this);
         if (beam == queue.Count) DrawX2StationaryBeam();
         EndSearchlightLayer(layer);
     }

@@ -1480,7 +1480,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public void RenderSprite(ITexture texture, FadingControl fadingControl, Vector v, Matrix transform, int repeatX = 1, int repeatY = 1)
     {
-        RenderSprite(texture, null, fadingControl, new Box(v.X, v.Y, texture.Width, texture.Height), transform, repeatX, repeatY);
+        RenderSprite(texture, null, fadingControl, v, transform, repeatX, repeatY);
     }
 
     public void RenderSprite(ITexture texture, FadingControl fadingControl, FixedSingle x, FixedSingle y, Matrix transform, int repeatX = 1, int repeatY = 1)
@@ -1490,6 +1490,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public void RenderSprite(ITexture texture, Palette palette, FadingControl fadingControl, Vector v, Matrix transform, int repeatX = 1, int repeatY = 1)
     {
+        activeX3HighPage?.Observe(texture, palette, fadingControl, v, transform, repeatX, repeatY);
         RenderSprite(texture, palette, fadingControl, new Box(v.X, v.Y, texture.Width, texture.Height), transform, repeatX, repeatY);
     }
 
