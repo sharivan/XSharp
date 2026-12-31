@@ -1,6 +1,6 @@
 # Retomada da meta Cloud de XSharp e HunterBaseStudio
 
-**Leia primeiro ao reabrir a tarefa.** Ponto de controle de 31/12/2026, 19h45 UTC.
+**Leia primeiro ao reabrir a tarefa.** Ponto de controle de 31/12/2026, 20h00 UTC.
 O trabalho continua em português do Brasil. O objetivo é corrigir os relatos de
 jogo e medir a paridade de X1, X2 e X3 no motor. HunterBaseStudio guarda o
 espelho da pesquisa. Esta página e as notas vinculadas substituem a necessidade
@@ -10,7 +10,8 @@ do ZIP de transferência e do histórico da conversa anterior.
 
 1. Leia as instruções locais, confira `git status -sb`, `git worktree list`
    e `git log -1 --oneline` nos dois repositórios. A árvore reaberta pode ser
-   anterior à entrega. Preserve trabalho local e compare as pontas antes de editar.
+   anterior à entrega. Retomar a conversa não sincroniza a árvore com o
+   Git. Preserve trabalho local e compare as pontas antes de editar.
 2. Execute o bloco abaixo em **cada** clone. Leia a versão remota desta página
    mesmo se a cópia local ainda não a contiver. Se houver divergência, examine
    `git log --left-right --oneline HEAD...origin/master`. Use uma árvore à
@@ -33,52 +34,81 @@ git diff --stat origin/master...origin/research/snes-trilogy-native-routines
 No XSharp, `git show origin/master:docs/parity/cloud-reviews/RETOMADA.md`.
 No HunterBaseStudio, `git show origin/master:docs/research/xsharp/parity/cloud-reviews/RETOMADA.md`.
 A data na nota pode anteceder o último push. Consulte o histórico de cada
-arquivo e os descendentes da revisão indicada.
+arquivo e os descendentes da revisão indicada. A tabela usa um marco
+anterior verificável para a entrega. Leia as pontas atuais com o bloco
+acima. Para confirmar que o último lote está presente, use
+`git merge-base --is-ancestor 7d600900a origin/master` e
+`git merge-base --is-ancestor 141fdb691 origin/master` no XSharp.
+Na cópia do Studio a nota e os estudos correspondentes devem coincidir
+com o XSharp ao rodar o verificador do espelho.
 
-| Repositório | Base publicada e conferida às 19h15 UTC | Pesquisa integrada |
+| Repositório | Base publicada e conferida às 19h45 UTC | Pesquisa incorporada ao lote de 20h00 |
 | --- | --- | --- |
-| sharivan/XSharp | `6bba5d1ac7e528487c4f53fdc3ece2e42e2dda36` | `48c3ccee3c9930a4e5516ff25517f872dda4bd28` |
-| sharivan/HunterBaseStudio | `7d3f7c6164d289c76495e6cb639fa66ffaa6d7c7` | `d8e13b20c2e3b041c3c80d6d22fd4c2d2d2753d4` |
+| sharivan/XSharp | `d7a95239c66b9a0bbacb15e2989d2b8f6a807366` | `712d852939af4091889c18139a03e0ed91fa5319` |
+| sharivan/HunterBaseStudio | `7039b541d4014a9d66cf138b4aed0999d49622dc` | `921ad6ec84ed52c8d9de829da3f9841abb663bef` |
 
 `master` e `parity/trilogy-dec29-followup` são as duas pontas de entrega.
 `research/snes-trilogy-native-routines` é a pesquisa independente nos dois projetos.
 Confira [pedidos](engine-feedback.md) e [respostas](engine-replies.md) ao
 integrar pesquisa. A consulta ENG-20261231-01 já teve resposta.
+A rotina de publicação ficou a cargo da sessão de trabalho. O Git
+transfere notas e código, sem acionar outras sessões nem levar permissões.
 A frequência solicitada para commits, merges e pushes pendentes passou a
 **15 minutos** em 31/12 às 19h41 UTC. Nesta sessão os marcos são os minutos
-00, 15, 30 e 45 no segundo 12. Respeite as autorizações da tarefa em curso.
+00, 15, 30 e 45 no segundo 12. Enquanto a tarefa estiver ativa, confira
+a cada intervalo se há trabalho validado para commit, merge e push nos dois
+repositórios. Sem pendências, não crie commits vazios. Registre o que
+ficou aguardando testes. Respeite as autorizações da tarefa em curso.
 Confira autores, testes, diferenças e os seis hashes remotos. Nunca force o envio.
 
 ## Primeira tarefa
 
-Verifique primeiro se os dois trabalhos abaixo já passaram nos lotes posteriores
-a `a39779762`. Nesta revisão os casos foram reproduzidos e os ajustes estavam
-em validação. Os sinais de falha permitem retomar mesmo se a ocasião de envio
-seguinte não tiver ocorrido.
+**Comece por P01, a sequência de imagens de Slope Jumps.** A lógica
+projetada já passou nas 568 entradas. A comparação visual ainda não foi
+executada. Use esta ordem para distinguir o que falta do que já foi corrigido.
 
-* **B429, seletor de fases.** `XSharpDemo/Program.cs` usa `LevelTestGameManager`
-  no sandbox. O histórico que funciona na campanha é ignorado ali. Em
-  `DopplerSigmaRetryTests`, carregue `LoadX3(13, 0, levelTest: true)` nos
-  dois modos de slots. A segunda entrada mostrou indevidamente a janela
-  `$32`, mesmo com duas vidas. Compartilhe os dois indicadores por sessão
-  em `GameManager.cs` e consulte-os na abertura de `DopplerSigma.cs`.
-  O sandbox conserva as vidas e limpa o histórico após vitória ou troca de
-  fase. A campanha limpa ao morrer sem reservas. Conserve os pedidos do BK2
-  importado e a fala de saída. Consulte [o ensaio da CPU](b429-sigma-retry-messages.md).
-* **B361, B451 e B452, travessia contínua da Intro de X3.** A partir do voo
-  ou do checkpoint 1 use só comandos para enfrentar Mac, destruir o suporte
-  (5 → 2 → 0), devolver X com 16 HP, atravessar a porta, esperar a caminhada
-  e a subida de Maoh, vencê-lo e observar a próxima carga. Os pilotos
-  experimentais atingiram a saída em quatro trajetos sem definir posição,
-  vida, dano, câmera ou semente. O teste de câmera falhou na rota desde o
-  voo com slots dinâmicos. O limite já era 6144 e a câmera lógica estava
-  em 6144, mas `WorldCameraLeftTop.X` ficou em 6147 e Mac nasceu em 6323,
-  em vez de 6320. Um impacto horizontal de três pixels já tinha acabado.
-  Examine a amostragem pendente do quadro anterior em
-  `BaseEngine.AdvanceEntityControllers` sem renderização. A referência
-  [da sala](b361-mac-room.md) chega a 6144 na visita 176. Preserve o caso
-  X1 e compare com desenho ligado. Use `X3IntroCourseTests` se já estiver
-  integrado, além dos testes isolados das duas salas.
+1. Rode `python -B tools/parity/test_cloud_resume.py` e
+   `python -B tools/parity/native_research_handoff.py` na raiz do XSharp.
+   Ambos funcionam sem ROM. Verifique o espelho no comando da última seção.
+   O [índice de 39 IDs](field-reports-2026-12-31.md) liga cada relato
+   recente à implementação e ao próximo teste de jogo.
+2. Procure as capturas privadas e confirme o nome `Moth Stage (slope jumps).bk2`.
+   Use a [seção da última entrada](../x2-moth-interrupt-boundary.md#slope-jumps-through-the-last-input).
+   Ela contém as duas linhas de regressão, o código de coleta e a lista
+   de arquivos. Reaproveite capturas válidas. Se faltarem, use o observador
+   em duas passagens isoladas com som mudo e compare os **569 quadros**
+   incluindo o estado inicial, VRAM, CGRAM, OAM e RGB24. Registre o
+   primeiro desvio, o domínio e os vizinhos antes de alterar o motor.
+3. Se esses dados não estiverem disponíveis, prossiga com P02 a partir
+   do [mapa das rotinas de Frost Shield](p02-x3-live-actors.md).
+   P04 também tem um [diagnóstico reproduzível de
+   Catfish](p04-x3-catfish-buster-order.md) com a primeira inversão
+   antes da interrupção. Os arquivos, entradas e limites de cada
+   investigação estão na seção de gravações.
+4. Para os relatos visuais, repita as rotas do índice na máquina de teste.
+   Use o [roteiro de evidência](windows-evidence-2026-12-31.md) para os
+   três casos bloqueados pelo ambiente. Preserve as falhas e os dados
+   locais ao atualizar a cópia da conta anterior.
+
+### Dois desvios corrigidos no fechamento de 20h00
+
+* **B429, seletor de fases.** O caminho de `LevelTestGameManager` falhava
+  nas duas configurações. `1491665e7` mantém a história da primeira forma e
+  de Kaiser separadamente em cada sessão. `DopplerSigmaRetryTests` cobre
+  três tentativas na campanha e no sandbox. O sandbox retém as vidas,
+  limpa o histórico na troca de fase ou após vitória e recarregamento.
+  A campanha limpa ao morrer sem reservas. É uma regra solicitada para
+  o jogo. No ensaio isolado da CPU de X3 USA as duas falas se repetiram.
+  O BK2 importado conserva esse comportamento de referência.
+  Veja [as condições do ensaio](b429-sigma-retry-messages.md).
+* **B361, B451 e B452.** `7d600900a` corrige o tremor horizontal residual.
+  A câmera da sala de Mac estava em 6144 e o plano visível ficava em 6147
+  mesmo após a retirada da fonte. O [teste contínuo](b361-b452-intro-course.md)
+  agora exige câmera em (6144, 512) e Mac em (6320, 671). A partir do
+  voo e do checkpoint 1, nos dois modos de alocação, só o controle conduz
+  a captura, a luta, os dois golpes no suporte, a troca de piloto, a porta,
+  a caminhada, a subida e a derrota de Maoh, o teletransporte e a troca de
+  fase. O teste pareado isola o efeito de desenhar ou omitir quadros.
 
 ## O que entrou desde a base anterior
 
@@ -112,21 +142,39 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
 
 * **P01, X2.** O [diário de Morph Moth](../x2-moth-interrupt-boundary.md)
   cobre Neons e Burner até os recortes 918 e 798. Em Slope Jumps,
-  `ff3571d62` incorpora Garakuta e as reservas de paleta até t388.
-  A próxima verificação é o checkpoint e a Strike Chain, seguida da
-  comparação de VRAM, CGRAM, OAM e vídeo em duas passagens.
+  `ff3571d62` e `166e8cd53` cobrem a última entrada. Conferidos
+  43.168 bytes de jogador e mundo, 3.976 tempos, 8.212 bytes em três
+  trajetórias da Strike Chain e 568 valores do checkpoint. Seguir com
+  as imagens, como indicado acima.
+* **X2, CF-0.** A pendência de uma visita citada no roteiro de 29/12
+  agora tem [medição das duas entradas](x2-mechaniloid.md#the-transfer-boundary).
+  O segundo recurso termina uma visita depois no retorno, com admissão
+  em +47 em vez de +46. O [relógio do carregamento](x2-mechaniloid-clock.md)
+  e a [espera da porta de controle](x2-mechaniloid-ports.md) em `704382e5e`
+  cobrem o trecho isolado. Faltam a trajetória anterior a `$07:934F`, as
+  respostas do receptor a partir da temporização, a integração na partida
+  comum e a confirmação visual. Preserve a saída e o teleporte já cobertos.
 * **P02, X3.** [Movimento e efeitos de Frost Shield](p02-x3-live-player.md)
-  integrados até `a39779762`. A pausa da referência ocorre em 733.
-  A execução independente ainda avança indevidamente em 734. Comece
-  pelas rotinas e custos pendentes entre 664 e 733. Preserve a ordem,
-  os efeitos e os comandos de paleta já verificados.
+  em `a39779762`. Os [serviços adicionais](p02-x3-live-actors.md)
+  em `26dc635fc` cobrem 830 visitas e 1.094.640 ciclos. O trecho em
+  733 acrescenta 7.174 ciclos. A reprodução independente ainda avança
+  em 734 e produz 235/82 em vez de 234/81 para lógica e tarefa.
+  X adianta 376/256 pixel e a câmera dois pixels. Comece pelos serviços
+  do arco, Crablaster, fragmentos e marcadores entre 664 e 733.
+  Use `X3TaskClockCaptureTests.EarthArc.cs`, `.Crablaster.cs`,
+  `.FragmentStart.cs` e `.Markers.cs`. Investigue os custos, sem inserir atraso fixo.
 * **P03, X1.** O [replay de Penguin](x1-port-replay.md) e as transições
   286 e 527 são controles. Continuar com Ride Armor, projéteis, efeitos
   e entidades invisíveis no percurso maior.
 * **P04, trilogia.** [Fila por gravação](movie-followup.md). Em X3,
-  continuar a ordem de envio em Catfish e Tornado Fang. O diagnóstico
-  de Catfish isola o primeiro empate em t319, antes da divergência de
-  lógica em t538. Conferir o tiro médio, a segunda reserva e impactos.
+  `6bee67060` corrige a [ordem de Tornado Fang](p04-x3-wall-order.md).
+  Em [Catfish](p04-x3-catfish-buster-order.md), `141fdb691` registra
+  542 inversões entre 10.701 pares. A primeira em t319 envolve
+  `$10D8` e `$1118`. A divergência de lógica continua em t538.
+  Verifique `NativeX3Buster.cs`, `PlayerArmBuster.cs`,
+  `X3WeaponImpact.cs` e `movie_scene_actors_x3.py`. Preserve o nome
+  serializado do indicador `ZeroFollowup` e cubra o tiro médio de X,
+  a segunda reserva, os impactos e B447. Use t833 como controle.
 * **B227, B379 e B397.** [Roteiro do Windows](windows-evidence-2026-12-31.md).
   Faltam as medições Direct3D 9 na máquina afetada e o manifesto e a
   faixa do comando `$22` nessa instalação. Em áudio, resultados com
@@ -140,7 +188,10 @@ os dados e o [guia de testes](../../development/regression-testing.md).
 Confirme .NET 9, Python, PowerShell e os bancos locais. O ensaio desta tarefa
 usou SDK 9.0.321 e Python 3.14 para `compression.zstd`. Confirme as variáveis
 `XSHARP_TEST_ROM_X1`, `XSHARP_TEST_ROM_X2`, `XSHARP_TEST_ROM_X3`,
-`XSHARP_TEST_MOVIES` e as variáveis específicas de cada nota. Use os recursos
+`XSHARP_TEST_MOVIES` e as variáveis específicas de cada nota. Para P01
+confira `EMUHAWK`, `XSHARP_TEST_CX4` e o diretório privado de saída
+`XSHARP_TEST_X2_SLOPE_VIDEO`. Para P02 confira `XSHARP_TEST_X3_CAPTURES`
+e `XSHARP_TEST_X3_CLOCK`. P04 reutiliza as capturas de X3. Use os recursos
 autorizados já presentes na conta de destino. O Git não transfere ROMs,
 BK2, estados, capturas, instalações de emulador ou pacotes privados.
 Registre qualquer teste ignorado e o insumo ausente.
@@ -148,6 +199,7 @@ Registre qualquer teste ignorado e o insumo ausente.
 ```sh
 # Na raiz do XSharp, depois de configurar as dependências e os dados locais
 export XSHARP_MUTE_AUDIO=1 XSHARP_TEST_AUDIO_DEVICE=0
+export XSHARP_MAC_ROOM_DOTNET="$(command -v dotnet)"
 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release -p:EnableWindowsTargeting=true \
   --filter 'FullyQualifiedName~DopplerSigmaRetryTests|FullyQualifiedName~SigmaHistory|FullyQualifiedName~X3MacRoomTests|FullyQualifiedName~X3IntroCourseTests|FullyQualifiedName~MaohStageTests'
 (cd tools/parity && python -B -m unittest -v test_x3_sigma_retry_messages test_x3_boss_introductions test_x3_intro_return test_x3_mac_room test_x3_maoh_floor)

@@ -381,6 +381,106 @@ com X parado (B433).
 As comparações por trecho não certificam a paridade integral das
 39 gravações ou a saída de som nos dispositivos do usuário.
 
+## Lote de 19h45 UTC
+
+Em 31/12 o intervalo de revisão, integração e envio do trabalho pendente
+mudou para 15 minutos. A conferência remota após 19h45min12s encontrou
+`d7a95239c` no XSharp e `7039b54` no HunterBaseStudio, em `master`
+e `parity/trilogy-dec29-followup`. As branches de pesquisa estavam em
+`48c3ccee3` e `d8e13b2`. Passaram 11 testes de sincronização e contato.
+O espelho continha 4.969 arquivos. A [página de retomada](RETOMADA.md)
+passou a concentrar a ordem do trabalho.
+
+* **B440–B441.** `94def5bc3` mantém a [armadura](b440-b441-x3-intro-armor.md)
+  no voo, no impacto de Mac e durante o resgate por Zero. Os três testes
+  falhavam antes da correção. A verificação cobre 72 camadas, 144 vistas
+  e 31.874 pixels opacos. A rodada do motor passou em 106 casos. A fase
+  usa as imagens de X3 para as peças visitantes. Os equipamentos e as
+  habilidades originais permanecem no inventário.
+* **B432–B433.** `df235529d` preserva o limite horizontal durante a
+  [subida automática](b432-b433-kaiser-rise.md). Em duas passagens
+  no BSNES coincidiram 9.521 quadros e 2.121 amostras adicionais da WRAM.
+  Com X parado, o cenário sobe até a morte. Na escalada no XSharp,
+  a câmera chegou a (1903, 1569) na atualização 1240 nos dois modos.
+  Há uma diferença anterior à primeira escada, de 6 para 5 HP conforme
+  a alocação. Investigar a ordem dos contatos com Walk Blaster e
+  Ganseki Carrier antes de atribuí-la à lava.
+* **B452.** `35f75efe6` estende [o fim de Maoh](b362-maoh-floor.md)
+  com 337 estados até a subida de X. O motor verifica também o início
+  do escurecimento e a troca da fase, nos dois modos.
+* **P01 e P02.** Em X2, `ff3571d62` preserva a perseguição de
+  Garakuta e a reserva de paletas até 388. A seleção passou em 510
+  testes do motor e 11 da CPU. Em X3, `a39779762` incorpora a
+  [leitura de terreno, carga e poeira](p02-x3-live-player.md).
+  A seleção passou em 178 testes do motor e 22 da CPU. A interrupção
+  de 733 continua sendo uma referência de diagnóstico.
+
+## Lote de 20h00 UTC
+
+O [registro de 39 relatos recentes](field-reports-2026-12-31.md) cobre
+B416 a B452 e as duas reaberturas B361 e B362. As árvores de pesquisa
+também apontam para a entrega no motor. O gerador da nota de pesquisa
+preserva os dois caminhos do Git. A verificação do espelho usa sempre
+o conjunto de arquivos da branch de origem.
+
+* **B429.** A segunda visita pelo seletor ainda exibia a fala de Sigma.
+  Os dois modos de alocação falharam antes de `1491665e7`. A
+  [política de retorno](b429-sigma-retry-messages.md) agora alcança as
+  sessões do seletor e a campanha. Os 32 testes de sessão, carregamento
+  e introdução passaram. Em cada rota há três entradas na luta. O golpe
+  que leva à segunda forma continua dirigido nesse teste.
+* **B361, B451 e B452.** A partir do voo, com alocação dinâmica, o
+  plano do cenário na sala de Mac aparecia três pixels à direita por
+  causa de um impacto já encerrado. `7d600900a` corrige a amostragem
+  pendente. Os [quatro percursos da Intro](b361-b452-intro-course.md)
+  passaram sem intervenção em posição, dano ou números aleatórios.
+  O teste adicional cobre 12 atualizações nas duas formas de apresentar
+  o quadro. Passaram as seleções de 60 e 21 testes. O controle opcional
+  do decodificador ignorado na rodada de CPU foi executado em separado
+  com .NET 9 e passou nas três seleções de banco.
+* **P01.** `166e8cd53` chega à última das 568 entradas de
+  [Slope Jumps](../x2-moth-interrupt-boundary.md#slope-jumps-through-the-last-input).
+  A integração passou nos 599 testes Release e nos 13 controles
+  selecionados de CPU. Ainda é preciso medir as 569 imagens. O ensaio
+  anterior da equipe em 428 teve 25 casos opcionais ignorados.
+* **P02.** `aed08832c` integra os [serviços de Frost Shield](p02-x3-live-actors.md)
+  do Commander, rotores, explosões, escudo e itens. Passaram 52 controles
+  de CPU e 297 testes Release. Uma conferência de 830 visitas atribui
+  mais 7.174 ciclos a 733. O avanço indevido em 734 no percurso
+  independente permanece aberto.
+* **P04.** `6bee67060` corrige 3.178 inversões de
+  [Tornado Fang](p04-x3-wall-order.md) entre 26.702 pares.
+  `141fdb691` registra a primeira inversão de [Catfish em 319](p04-x3-catfish-buster-order.md).
+  A entrada 538 ainda diverge na posição de X. Não há correção parcial
+  do buster incluída nesse diagnóstico. Passaram 177 testes Release
+  e 53 controles de CPU.
+
+### Reprodução após juntar os três lotes
+
+Em `5c0583c67`, o teste `PackagedMovieTraceTests.RecordUnassistedLogicFromInitialState`
+regravou três percursos do motor desde o estado inicial, sem ajustar
+os relógios pela gravação. Os arquivos de trabalho ficaram fora do Git.
+
+| Percurso | Resultado repetido e limite da comparação |
+| --- | --- |
+| Tornado Fang | Os cinco testes de ordem e efeitos passaram. Com as filas transitórias da CPU, 26.702 de 26.702 pares têm a ordem esperada. O diagnóstico sem essas filas não resolve 8.188 pares. |
+| Catfish | Entre 247 e 537, as 2.031 entradas de fila não têm duplicatas. Em 10.701 pares, 10.159 conferem e 542 invertem, começando por `$1118` e `$10D8` em 319. A primeira diferença de posição permanece em 538. |
+| Frost Shield | Em 734, lógica e tarefa marcam 235 e 82 no motor, 234 e 81 na referência. Também divergem posição, câmera, RNG e o temporizador da imagem. A primeira diferença de imagem do jogador aparece em 736 e a de vida em 765. |
+
+Esses diagnósticos separam a ordem de desenho, o tempo e a posição.
+Nenhum dos três comprova a igualdade da cena inteira.
+
+### Conferência da retomada
+
+Os três testes de `test_cloud_resume.py` conferem o caminho de entrada,
+os 39 identificadores de relato e os destinos locais do guia, índice e
+diário. Os dois testes do gerador de pesquisa passaram. Os 30 commits
+citados no índice são ancestrais da integração. O comando Python do
+[guia de retomada](RETOMADA.md) executou 25 testes de Sigma, dos demais
+chefes, do retorno de X, de Mac e de Maoh. Sem `XSHARP_MAC_ROOM_DOTNET`
+o decodificador foi ignorado. Com o caminho de .NET 9 indicado no guia,
+os 25 passaram, incluindo os três bancos da sala de Mac.
+
 ## Evidência a coletar no Windows
 
 B227 e B379 aguardam as medições Direct3D 9 no equipamento afetado.
