@@ -14,7 +14,7 @@ public sealed partial class X3TaskClockCaptureTests
     private sealed partial class FrostActorWalk
     {
         private readonly record struct Slot(byte Family, Entity? Owner = null, X3ActorMotion Motion = default,
-            byte Phase = 0, long Age = 0, bool Visible = false, byte Priority = 0);
+            byte Phase = 0, long Age = 0, bool Visible = false, byte Priority = 0, int Health = 0);
 
         public int Moves { get; private set; }
 
@@ -27,7 +27,8 @@ public sealed partial class X3TaskClockCaptureTests
                 (short)-(velocity.Y.RawValue >> 8));
             byte phase = entity is X3FrostShieldWeapon shot ? shot.TraceController!.Value.Phase : (byte)0;
             byte priority = entity is Sprite actor ? actor.ReleasedQueue ?? (byte)0 : (byte)0;
-            return new(family, entity, motion, phase, entity.FrameCounter, entity is Sprite { Visible: true }, priority);
+            return new(family, entity, motion, phase, entity.FrameCounter, entity is Sprite { Visible: true },
+                priority, entity is Sprite body ? body.Health.Floor() : 0);
         }
 
         private SweepInput ProjectMotion(SweepInput sweep, Dictionary<ushort, Slot> before,

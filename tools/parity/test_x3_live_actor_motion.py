@@ -66,6 +66,52 @@ class FrostMotionAndVisibility(unittest.TestCase):
         self.assertEqual(callers(369, 0x1398), [0x04F114])
         self.assertEqual(callers(396, 0x1398), [])
 
+    def test_destroying_hit_stays_visible_to_the_remaining_receiver(self):
+        for n, expected, observed in ((290, (1, 1, 1), (-3, -15)), (720, (2, 1, 2), (-5, -15))):
+            with self.subTest(sample=n):
+                t = self.task(n).trace
+                scans = [q for _, _, key, q in t.collisions.calls if key == "Scans"]
+                self.assertEqual([q["Before"]["Page"] for q in scans], [0x1318, 0x0D58, 0x0D98])
+                self.assertEqual(tuple(len(q["Checks"]) for q in scans), expected)
+                self.assertEqual([q["Slot"] for q in scans], [0, 0x10D8, 0])
+                self.assertEqual([q["Shots"][0]["Disabled"] for q in scans], [0, 0, 0])
+                (start, pair), = [(i, q) for i, _, key, q in t.collisions.calls
+                                  if key == "Pairs" and q["Before"]["Page"] == 0x0D58]
+                self.assertEqual(t[start - 1:start + 1], [0x04D784, 0x04CC5C])
+                self.assertEqual(pair["Before"]["Second"], scans[1]["Shots"][0]["Collider"])
+                self.assertEqual(pair["Result"], scans[1]["Checks"][0]["Result"])
+                self.assertEqual((pair["Result"]["OverlapX"], pair["Result"]["OverlapY"]), observed)
+                next_calls = self.task(n + 1).trace.collisions.calls
+                disabled = [q["Shots"][0]["Disabled"] for _, _, key, q in next_calls if key == "Scans"]
+                self.assertEqual(disabled, [8, 8])
+
+    def test_previous_visibility_and_pre_contact_player_height(self):
+        for n, page, flag, count in ((265, 0x0D98, 0, 0), (266, 0x0D98, 1, 1),
+                                     (266, 0x1318, 0, 0), (395, 0x1318, 1, 1)):
+            with self.subTest(sample=n, page=page):
+                t = self.task(n).trace
+                scan, = [q for _, _, key, q in t.collisions.calls
+                         if key == "Scans" and q["Before"]["Page"] == page]
+                self.assertEqual((scan["Before"]["Visible"], len(scan["Checks"])), (flag, count))
+        for n, before, after in ((104, 1168, 1167), (498, 1152, 1154), (509, 1168, 1167)):
+            with self.subTest(sample=n):
+                t = self.task(n).trace
+                (a, _, _, pair), = t.collisions.calls
+                (b, _, contact), = [entry for entry in t.contacts if entry[2]["Page"] == 0x09D8]
+                self.assertLess(a, b)
+                self.assertEqual(t[a - 1], 0x04BFC7)
+                self.assertEqual((pair["Before"]["Second"]["Y"], contact["Y"]), (before, after))
+
+    def test_contact_passes_on_the_pickup_and_first_resumed_visits(self):
+        for n, expected in ((349, [0x1318, 0x1358, 0x1398, 0x13D8, 0x1418, 0x1518]),
+                            (350, []), (358, [0x0D18, 0x0D98, 0x0D98])):
+            t = self.task(n).trace
+            self.assertEqual([q["Before"]["Page"] for _, _, _, q in t.collisions.calls], expected)
+        p = self.task(733)
+        t = p.trace
+        clocks = [cost(*op, dest) for op, dest in zip(t.operations, t[1:] + [p.pc])]
+        self.assertEqual(sum(sum(clocks[a:b]) for a, b, _, _ in t.collisions.calls), 21050)
+
     def test_work_before_the_acknowledgement_boundary(self):
         p = self.task(733)
         t = p.trace
