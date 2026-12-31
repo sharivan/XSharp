@@ -146,4 +146,54 @@ public sealed class X2RematchLifetimeTests
         for (int i = 0; i < 60; i++) stage.Tick();
         Assert.Equal([0x27, 0x1A, 0x2C], music);
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ReturningFromTheRefightReleasesBothUpperLimitsForThePadClimb(bool limited)
+    {
+        using var stage = new PackagedStage(limited, nativeCameraBounds: true);
+        var boss = ReachBattle(stage, 4, []);
+        var game = stage.Game;
+        typeof(Boss).GetMethod("NotifyDefeated", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(boss, null);
+        stage.Tick();
+        Assert.Equal(1, game.CurrentCheckpoint.Point);
+        Assert.Equal(768, game.CameraConstraintsBox.Top.Floor());
+        for (int i = 0; i < 40; i++) stage.Tick();
+        var control = NativeCameraBoundsController.FindX2(game)!;
+        Assert.Equal(512, control.RequestedBounds.MinY);
+        Assert.Equal(512, control.EffectiveBounds.MinY);
+        Assert.Equal(784, control.EffectiveBounds.MaxY);
+
+        // test_x2_ostrich_rematch drives the same right-hand ascent.
+        for (int i = 40; i < 205; i++)
+        {
+            bool jump = i is < 70 or >= 72 and < 99 or >= 135 and < 158 or >= 160 and < 183;
+            stage.Tick(Keys.RIGHT | (jump ? Keys.JUMP : Keys.NONE));
+        }
+        Assert.True(game.Camera.Top < 768, $"{game.Camera.LeftTop} with X at {game.Player.Origin}");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void OstrichReleasesTheEntranceAndFollowsAcrossBothSidesOfTheRematch(bool limited)
+    {
+        using var stage = new PackagedStage(limited, nativeCameraBounds: true);
+        ReachBattle(stage, 8, []);
+        var game = stage.Game;
+        var control = NativeCameraBoundsController.FindX2(game)!;
+        var limit = control.RequestedBounds;
+        Assert.Equal((0, 3840, 1816, 1816), (limit.MinX, limit.MaxX, limit.MinY, limit.MaxY));
+        Assert.Equal(new Box(64, 96, 128, 32), game.Camera.NativeFocusScreenBounds);
+        Assert.Equal(new Vector(1536, 1808), game.Camera.LeftTop);
+        var active = control.EffectiveBounds;
+        Assert.Equal((1534, 1538, 1810, 1810), (active.MinX, active.MaxX, active.MinY, active.MaxY));
+        game.Player.Invincible = true;
+        for (int i = 0; i < 224; i++) stage.Tick(Keys.RIGHT);
+        Assert.True(game.Camera.Left > 1536 && game.Player.Origin.X > 1792, $"{game.Camera.LeftTop} with X at {game.Player.Origin}");
+        for (int i = 0; i < 410; i++) stage.Tick(Keys.LEFT);
+        Assert.True(game.Camera.Left < 1536 && game.Player.Origin.X < 1536, $"{game.Camera.LeftTop} with X at {game.Player.Origin}");
+        Assert.Equal(1816, game.Camera.Top.Floor());
+    }
 }

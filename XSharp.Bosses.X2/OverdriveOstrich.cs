@@ -160,6 +160,13 @@ public sealed class OverdriveOstrich : X2Maverick, IX2OstrichArena
                 KillOnNextFrame();
                 return;
             case Body.Request.StartBattle:
+                // $08:E91A..E961 releases the entrance lock before the
+                // camera pass. $1E84/$1E86 also widen the tracking window.
+                if (Engine.CurrentGame == OriginalGame.X2 && Engine.CurrentStage == (Rematch ? 12 : 7))
+                {
+                    X2BossRoom.Control?.SetHorizontalTargets(64, 192);
+                    X2BossRoom.SetRoom(Rematch ? new Box(0, 1816, 4096, 224) : new Box(4096, 792, 3840, 224));
+                }
                 OnStartBattle();
                 break;
         }

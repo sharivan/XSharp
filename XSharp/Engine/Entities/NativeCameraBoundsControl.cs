@@ -31,6 +31,12 @@ public class NativeCameraBoundsControl
         Request(requested);
     }
 
+    internal void SetHorizontalTargets(int left, int right)
+    {
+        LeftTarget = left;
+        RightTarget = right;
+    }
+
     public void Request(X2CameraLimits limits) => Request(limits, allowCrossedX: false);
 
     // A native lock may update the two horizontal scroll words independently.

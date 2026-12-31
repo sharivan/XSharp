@@ -287,6 +287,25 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
         return true;
     }
 
+    internal bool ReleaseArrivalTop(int from, int to)
+    {
+        if (!initialized) return false;
+        if (control.Effective.MinY == from && control.Requested.MinY == from)
+        {
+            control.Initialize(control.Effective with { MinY = to }, control.Requested with { MinY = to });
+            Publish();
+        }
+        return true;
+    }
+
+    public void SetHorizontalTargets(int left, int right)
+    {
+        if (left < 0 || right < left || right > Engine.Camera.Width)
+            throw new System.ArgumentOutOfRangeException(nameof(right));
+        control.SetHorizontalTargets(left, right);
+        ConfigureFocus();
+    }
+
     // $07:EF5B writes both pairs, including the effective pair. A queued
     // approach request would lag behind the two-pixel shift of the pilot.
     public bool TryPinHorizontalScroll(int left)

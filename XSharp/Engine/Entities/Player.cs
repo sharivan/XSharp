@@ -2671,6 +2671,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
             if (NoClip)
             {
+                if (spawning) Engine.ReleaseArrivalCameraTop();
                 spawning = false;
 
                 bool mirrored = false;
@@ -4196,6 +4197,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (ContainsAnimation(PlayerState.SPAWN_END, animation))
         {
             spawning = false;
+            Engine.ReleaseArrivalCameraTop();
             // $08:B9BA requests idle, retaining the teleport velocity
             // until the next dispatch initializes that state.
             importedLandingTick = Engine.Demo.ImportingReady || Physics is StrictMegaManXPhysicsProfile ||

@@ -1318,6 +1318,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             if (CurrentCheckpoint != null)
             {
                 CameraConstraintsBox = CurrentCheckpoint.Hitbox;
+                if (loadingLevel) SetArrivalCameraTop();
 
                 if (loadingLevel && CurrentGame is XSharp.Engine.Content.OriginalGame.X1 or XSharp.Engine.Content.OriginalGame.X2 &&
                     (romLoaded ? !mmx.HasBackgroundTransitions : customLevel?.NativePaletteWrites == true))

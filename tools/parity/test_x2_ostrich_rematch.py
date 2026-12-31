@@ -33,7 +33,7 @@ def through_upper_pad(image):
     touches, forks, transfers = [], {}, []
     for checkpoint, selector, slot in ((0, 1, 0x1518), (1, 8, 0x15A8)):
         for t in range(400):
-            if checkpoint and t in (63, 207):
+            if checkpoint and t in (32, 33, 63, 207):
                 forks[t] = deepcopy(p)
             route.play(p, hub_buttons(t) if checkpoint else route.buttons(0, t))
             hit = tuple(a for a in p.trace if a in (0x2AF06E, 0x2AF084, 0x2AF0A0, 0x2AF0DB, 0x2AF0E0, 0x9932))
@@ -63,6 +63,11 @@ class X2OstrichRematch(unittest.TestCase):
 
     def test_upper_pad_from_stage_select_to_first_run(self):
         p, touches, transfers, forks = through_upper_pad(self.image)
+        # Snapshots precede each visit. $08:A628 calls $00:E67B on
+        # visit 32. Both upper limits open together, with no change to
+        # the other edges or to X's horizontal tracking targets.
+        self.assertEqual(bounds(forks[32]), (256, 512, 768, 784, 256, 512, 768, 784, 128, 128))
+        self.assertEqual(bounds(forks[33]), (256, 512, 512, 784, 256, 512, 512, 784, 128, 128))
         with self.subTest(check="markers and placement order"):
             events = decode_directory(self.image, DIRECTORIES["X2"])[12][2]
             self.assertEqual([(e.address, e.kind, e.selector, e.parameter, e.x, e.y)
@@ -91,8 +96,8 @@ class X2OstrichRematch(unittest.TestCase):
                     (0, 0, 0x80D, 0x70D, True), (0x40, 0, 0x70D, 0, False),
                     (0x20, 0, 0x80D, 0, True), (0x80, 0, 0x80D, 0x70D, True),
                     (0, 1, 0x80D, 0x70D, False)):
-                for t, snapshot in forks.items():
-                    q = deepcopy(snapshot)
+                for t in (63, 207):
+                    q = deepcopy(forks[t])
                     q.put(0x1FD9, mask)
                     q.put(0x0A60, busy)
                     route.play(q, hub_buttons(t))
