@@ -139,6 +139,29 @@ class SeaAttacks(unittest.TestCase):
         self.assertEqual(p.word(SHOTS[0]+55), BODY)
         self.assertFalse(any(p.word(k) for k in SHOTS[1:]))
 
+    def test_both_requests_preserve_speed_words_until_the_projectile_visit(self):
+        # Reuse actual slot values from 703 and 802 and include opposite signs.
+        for parent, kind, order, shot_id in ((BUBBLE, 6, 4, 0x12), (VOLLEY, 2, 2, 0x13)):
+            with self.subTest(parent=parent):
+                p = child(self.image, parent, kind)
+                p.run(PART)
+                p.put(ATTACK, order)
+                speeds = ((-173, 479), (166, 482), (-111, -452))
+                for s, (vx, up) in zip(SHOTS, speeds):
+                    p.put(s + 26, vx & 0xffff, 2)
+                    p.put(s + 28, up & 0xffff, 2)
+                if parent == BUBBLE:
+                    for _ in range(112):
+                        p.run(PART)
+                    self.assertEqual(p.byte(parent + 15), 1)
+                p.run(PART, hooks={0x851E: lambda _: None})
+                self.assertIn(0x039439 if parent == BUBBLE else 0x039397, p.trace)
+                writes = {addr & 0xffff for addr, *_ in p.writes}
+                for s, (vx, up) in zip(SHOTS[:1 if parent == BUBBLE else 3], speeds):
+                    self.assertEqual((p.word(s), p.byte(s + 10)), (1, shot_id))
+                    self.assertEqual((p.word(s + 26), p.word(s + 28)), (vx & 0xffff, up & 0xffff))
+                    self.assertTrue(writes.isdisjoint(range(s + 26, s + 30)))
+
     def test_armed_bubble_keeps_its_low_flag_until_the_sequence_tick(self):
         p = child(self.image, BUBBLE, 6)
         p.run(PART)

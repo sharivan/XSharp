@@ -89,3 +89,18 @@ checks assembly symbols, the selected sources and the stage package.
 ```sh
 python -B -m unittest discover -s tools/parity -p test_x2_sea_linked_managed.py
 ```
+
+## Motion words during allocation
+
+After the historical host run, an additional CPU control in
+[`test_x2_sea_attacks.py`](../../../tools/parity/test_x2_sea_attacks.py)
+sent the turret and delayed bubble requests through `$03:90C5`, with
+positive and negative values installed in vacant projectile records.
+Both allocators set the leading word to `0001` and assign the ID,
+leaving `+$1A..+$1D` unwritten. These words are observable even while
+the projectile awaits its first dispatch. In the paired captures the
+bubble slot `$1318` still contains (−173, 479) on displays 703 and 704.
+The second turret slot `$1358` contains (166, 482) on displays 802 and
+803. These pairs use native positive-up vertical speed in 1/256 pixel
+units. These samples precede the setup dispatches at `$01:D0C4`
+and `$03:DE08` where the projectile-specific rules take effect.
