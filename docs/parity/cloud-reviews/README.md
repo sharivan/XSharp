@@ -153,6 +153,8 @@ comparisons with the managed implementation.
 - **B206, X2.** At the [two pipe openings](b206-sponge-pipe.md),
   compare the half-pixel wind step with each foot test. The final
   horizontal positions agree even where floor contact differs.
+- **B207, X2.** The [sun and fog comparison](b207-sponge-sun-fog.md)
+  checks both horizontal scroll channels and the row clock in fog.
 - **B209–210, X2.** The [Wire Sponge cable](b209-b210-sponge-cable.md)
   stays continuous through 156 visible tips. Project the measured
   host link positions on the same objects to isolate the first gap.
@@ -165,6 +167,8 @@ comparisons with the managed implementation.
 - **B314–317, X1.** Check [both ways onto the aircraft](b314-airport-scene.md).
   The lift stops drawing at Y287. The player pose changes before
   sustained support. Both routes clear the cannons and pending shots.
+- **B318 and B320, X1.** Compare the [protective bubble](b318-slimer-shell.md)
+  against the foreground and body, then follow the [214 effects in the two defeat runs](b320-slimer-collapse.md).
 - **B321–323, X1.** Compare [Spark Mandrill in both rooms](b321-mandrill-planes.md).
   Check OBJ row 6 for sparks and image 5 for the defeat hold.
 - **B343, X1.** The [six defeat orders](b343-rangda-orders.md)
@@ -182,6 +186,8 @@ comparisons with the managed implementation.
 - **B355–359, X3.** Check [the aircraft and dialogue](b355-aircraft.md).
   The saber changes color math during a pose. The window wait signal
   gates the animation of the mouth on a separate clock.
+  The [trails and explosions](b355-aircraft-trails.md) separate particle
+  admission, draw submission and pixel evidence for B355.
 - **B360–361, X3.** At the [switch to Zero](b361-mac-room.md),
   check the upload of 203 foreground characters before testing
   the texture indices in Mac's room.
@@ -243,6 +249,8 @@ comparisons with the managed implementation.
   the flag on 701, the pause on 702 and allocation on 703.
   Compare [the first movement after setup](p04-sea-linked-managed.md)
   for the turret and the bubble on 509 and 705.
+- **P04, X2.** The [Crystal Hunter recording](p04-crystal-display.md)
+  separates the pickup hold, distortion timer and menu cancellation.
 - **P04.** Use the [X2 power-on receipt](p04-power-on.md) for the recording
   without a starting state. On the [way to Moth's capsule](p04-moth-reaching.md),
   distinguish the repeated count at 105 from the interrupted actor

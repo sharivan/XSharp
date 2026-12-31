@@ -6033,3 +6033,47 @@ source or compiled control and leave the field labels unchanged.
   capacity left preserves it and enters a delay. All 48 dispatch
   cases and 2,048 flight updates agree on the measured fields.
   A complete encounter still needs a playback comparison.
+
+### December 31 · Research pause and handoff
+
+Read through ENG-20261229-16 at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35` after refreshing both
+repositories. The Kaiser response above still applies. No later
+question was present. Research and periodic publication stop after
+this integration at the user's request. The Windows task owns
+`engine-feedback.md` and can leave questions for the next session.
+
+* **[B318](b318-slimer-shell.md) and [B320](b320-slimer-collapse.md),
+  X1.** The packaged map contains all 4,680 opaque shield pixels.
+  In the sampled room they all overlap solid low BG1. Check BG2
+  priority between the body and the small bubbles before changing
+  the art. Test the last protected hit at 171 and the first damage
+  at 172. On defeat, separate shell removal at 36 or 37 from room
+  release at 276 or 277. The two runs follow 214 child lifetimes.
+  The final fragment times assume a fixed camera.
+* **[B207, X2](b207-sponge-sun-fog.md)**. The second sun channel
+  writes $210F, the horizontal scroll of BG2. The
+  [shared routine](../native-code/x2/x2-service-07fe93.md) now
+  identifies both horizontal destinations. Fog reloads the row
+  countdown with 3 in the original and 5 in the compiled control.
+  Check the first difference at 228 and whether the renderer
+  actually submits each weather layer. For B205 the cost of rain,
+  terrain and moving platforms still needs a controlled timing run.
+* **[P04, X2](p04-crystal-display.md)**. The pickup ends the
+  shared hold while 171 distortion steps remain. The later menu
+  change removes the weapon with 102 slow updates left. Compare
+  these clocks separately before evaluating the full recording.
+* **[B355, X3](b355-aircraft-trails.md)**. Of 108 diagonal effects
+  80 reach the queue. Another 46 belong to falling aircraft and 37
+  to the carrier. The 13 pilot impacts have their own producer.
+  Recheck the five excluded color or sprite-limit cases and the
+  managed flight path.
+
+The [audit](research-handoff.md) remains at 1,873 notes. The field
+register retains the local team's labels. The supplemental Armadillo
+request checks and Mecha Arm angle checks have no new scheduled byte
+credit. On resumption, review the pending table reads for these two
+actors, Pararoid, Blast Hornet and X3 terrain rows as a single
+regenerated audit. Keep the five skipped bytes in terrain row 16
+out of the totals. Check for new feedback before starting another
+batch. The user must explicitly resume the research.
