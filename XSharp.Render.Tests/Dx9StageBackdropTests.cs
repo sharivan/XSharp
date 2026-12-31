@@ -23,33 +23,64 @@ public sealed class Dx9StageBackdropTests
             var source = engine.Entities.Create<WhiteSource>(new { engine.Player.Origin }).Target;
             source.Spawn();
             BaseEngine.RunSingleFrame();
-            var presentation = typeof(BaseEngine).GetField("presentationOnly",
-                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
-            long tick = engine.FrameCounter;
-            presentation.SetValue(engine, true);
-            try
-            {
-                foreach (byte white in new byte[] { 0, 1, 9, 16, 30, 31 })
-                {
-                    source.FixedWhite = white;
-                    dx.ForceReadback = true;
-                    int reads = dx.PassReads;
-                    BaseEngine.RunSingleFrame();
-                    Assert.True(dx.PassReads > reads);
-                    int[] expected = probe.ReadStage();
-
-                    dx.ForceReadback = false;
-                    reads = dx.PassReads;
-                    int draws = dx.FlashDraws;
-                    BaseEngine.RunSingleFrame();
-                    Assert.Equal(tick, engine.FrameCounter);
-                    Assert.Equal(reads, dx.PassReads);
-                    Assert.True(dx.FlashDraws > draws);
-                    Assert.True(expected.AsSpan().SequenceEqual(probe.ReadStage()), $"fixed white {white}");
-                }
-            }
-            finally { presentation.SetValue(engine, false); }
+            CheckFixedColor(engine, dx, [0, 1, 9, 16, 30, 31],
+                value => source.FixedWhite = value, () => dx.FlashDraws);
         });
+
+    public sealed class RedSource : XSharp.Engine.Entities.Entity, IX2SpotlightColor
+    {
+        public byte? AlarmRed { get; set; }
+        public override int ControllerPriority => int.MaxValue;
+        protected override XSharp.Math.Fixed.Geometry.Box GetHitbox() => default;
+    }
+
+    [HostTheory]
+    [InlineData("dx9")]
+    public void CentipedeFixedRedMatchesSoftwareWithoutPassReadback(string driver)
+        => CheckStage(driver, "X2", "05", PlayerProfile.X2, (engine, probe) =>
+        {
+            var dx = Assert.IsType<DxProbe>(probe);
+            var source = engine.Entities.Create<RedSource>(new { engine.Player.Origin }).Target;
+            source.Spawn();
+            BaseEngine.RunSingleFrame();
+            CheckFixedColor(engine, dx, [1, 2, 9, 16, 30, 31],
+                value => source.AlarmRed = value, () => dx.AlarmDraws);
+        }, fullScene: true);
+
+    private static void CheckFixedColor(BaseEngine engine, DxProbe dx, byte[] levels,
+        Action<byte> setLevel, Func<int> countDraws)
+    {
+        var presentation = typeof(BaseEngine).GetField("presentationOnly",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        long tick = engine.FrameCounter;
+        presentation.SetValue(engine, true);
+        try
+        {
+            foreach (byte level in levels)
+            {
+                setLevel(level);
+                dx.ForceReadback = true;
+                int reads = dx.PassReads;
+                BaseEngine.RunSingleFrame();
+                Assert.True(dx.PassReads > reads);
+                int[] expected = dx.ReadStage();
+
+                dx.ForceReadback = false;
+                reads = dx.PassReads;
+                int draws = countDraws();
+                BaseEngine.RunSingleFrame();
+                Assert.Equal(tick, engine.FrameCounter);
+                Assert.Equal(reads, dx.PassReads);
+                Assert.True(countDraws() > draws);
+                Assert.True(expected.AsSpan().SequenceEqual(dx.ReadStage()), $"fixed color {level}");
+            }
+        }
+        finally
+        {
+            dx.ForceReadback = false;
+            presentation.SetValue(engine, false);
+        }
+    }
 
     [HostTheory]
     [InlineData("dx9")]

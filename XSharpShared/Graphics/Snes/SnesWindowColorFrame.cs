@@ -141,13 +141,22 @@ public sealed class SnesWindowColorFrame
         layer is SnesColorLayer.Bg1 or SnesColorLayer.Bg2 or SnesColorLayer.ObjectHigh or SnesColorLayer.Backdrop
             ? Red : null;
 
-    private static void AddFixedWhite(Span<int> pixels, byte level, bool premultiplied)
+    /// <summary>X2 $29:9A96 and $08:8118. The red alarm leaves the
+    /// backdrop and objects in palettes 0..3 outside color math.</summary>
+    public byte? FixedRedAddition(SnesColorLayer layer) =>
+        MainScreen == 0x13 && MainWindow == 0 && MathSelect == 0 && MathEnable == 0x13 &&
+        Green == 0 && Blue == 0 &&
+        layer is SnesColorLayer.Bg1 or SnesColorLayer.Bg2 or SnesColorLayer.ObjectHigh
+            ? Red : null;
+
+    private void AddFixedColor(Span<int> pixels, bool premultiplied)
     {
+        uint channels = (uint)(Red << 16 | Green << 8 | Blue);
         int i = 0;
         if (Vector.IsHardwareAccelerated)
         {
             var packed = MemoryMarshal.Cast<int, uint>(pixels);
-            var add = new Vector<byte>(level);
+            var add = Vector.AsVectorByte(new Vector<uint>(channels));
             var limit = new Vector<byte>(31);
             var alpha = new Vector<uint>(0xFF000000);
             var high = new Vector<uint>(0x00070707);
@@ -182,7 +191,7 @@ public sealed class SnesWindowColorFrame
                 int value = (int)(color >> shift & 255);
                 if (premultiplied && alpha != 255)
                     value = System.Math.Min(255, (value * 255 + alpha / 2) / alpha);
-                int sum = System.Math.Min(31, (value >> 3) + level);
+                int sum = System.Math.Min(31, (value >> 3) + (int)(channels >> shift & 31));
                 return sum << 3 | sum >> 2;
             }
             pixel = alpha << 24 | Channel(16) << 16 | Channel(8) << 8 | Channel(0);
@@ -201,9 +210,9 @@ public sealed class SnesWindowColorFrame
             viewHeight = height;
         if (viewWidth <= 0 || viewHeight <= 0)
             throw new ArgumentException("Invalid world viewport extent.");
-        if (FixedWhiteAddition(layer) is byte white)
+        if (FixedWhiteAddition(layer).HasValue || FixedRedAddition(layer).HasValue)
         {
-            AddFixedWhite(pixels, white, premultiplied);
+            AddFixedColor(pixels, premultiplied);
             return;
         }
         int source = layer switch

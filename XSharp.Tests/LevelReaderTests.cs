@@ -1192,8 +1192,11 @@ public class LevelReaderTests : IDisposable
             pin = GCHandle.Alloc(Bytes, GCHandleType.Pinned);
         }
 
+        internal int LockCount { get; private set; }
+
         public DataRectangle LockRectangle(bool discard = false)
         {
+            LockCount++;
             return new(pin.AddrOfPinnedObject(), Pitch);
         }
 

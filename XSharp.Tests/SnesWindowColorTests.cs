@@ -39,7 +39,16 @@ public sealed class SnesWindowColorTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void WhiteFlashMatchesTheWindowPathForEveryChannelAndAlpha(bool premultiplied)
+    public void WhiteFlashMatchesTheWindowPathForEveryChannelAndAlpha(bool premultiplied) =>
+        CheckUniformAdd(premultiplied, redOnly: false);
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RedAlarmMatchesTheWindowPathForEveryChannelAndAlpha(bool premultiplied) =>
+        CheckUniformAdd(premultiplied, redOnly: true);
+
+    private static void CheckUniformAdd(bool premultiplied, bool redOnly)
     {
         // Include opaque runs, mixed transparency, partially covered edges and a tail
         // shorter than a vector. BG4 is absent, so its window forces the general path
@@ -56,8 +65,10 @@ public sealed class SnesWindowColorTests
         int[] expected = new int[source.Length], actual = new int[source.Length];
         for (byte level = 0; level < 32; level++)
         {
-            fast.Configure(0x13, 0, 0, 0, 0, 0, 0, 0, 0x37, level, level, level, window, window);
-            reference.Configure(0x13, 8, 0, 0, 0, 0, 0, 0, 0x37, level, level, level, window, window);
+            byte others = redOnly ? (byte)0 : level;
+            byte math = redOnly ? (byte)0x13 : (byte)0x37;
+            fast.Configure(0x13, 0, 0, 0, 0, 0, 0, 0, math, level, others, others, window, window);
+            reference.Configure(0x13, 8, 0, 0, 0, 0, 0, 0, math, level, others, others, window, window);
             source.CopyTo(actual, 0);
             source.CopyTo(expected, 0);
             fast.Apply(actual, source.Length, 1, SnesColorLayer.ObjectHigh, premultiplied);
@@ -88,6 +99,34 @@ public sealed class SnesWindowColorTests
         Assert.Null(Filter(math: 0x77));
         Assert.Null(Filter(math: 0xB7));
         Assert.Null(Filter(green: 8));
+    }
+
+    [Fact]
+    public void OnlyAlarmMapsAndUpperObjectsCanBypassReadbackForRed()
+    {
+        var frame = new SnesWindowColorFrame();
+        var window = new byte[448];
+        byte? Filter(byte main = 0x13, byte mask = 0, byte select = 0, byte math = 0x13,
+            byte green = 0, byte blue = 0)
+        {
+            frame.Configure(main, mask, 0, 0, 0, 0, 0, select, math, 9, green, blue, window, window);
+            return frame.FixedRedAddition(SnesColorLayer.Bg1);
+        }
+        Assert.Equal((byte)9, Filter());
+        Assert.Null(frame.FixedWhiteAddition(SnesColorLayer.Bg1));
+        foreach (var layer in new[] { SnesColorLayer.Bg2, SnesColorLayer.ObjectHigh })
+            Assert.Equal((byte)9, frame.FixedRedAddition(layer));
+        foreach (var layer in new[] { SnesColorLayer.Backdrop, SnesColorLayer.ObjectLow, SnesColorLayer.Bg3, SnesColorLayer.Bg4 })
+            Assert.Null(frame.FixedRedAddition(layer));
+        Assert.Null(Filter(main: 0x12));
+        Assert.Null(Filter(mask: 1));
+        Assert.Null(Filter(select: 2));
+        Assert.Null(Filter(select: 0x40));
+        Assert.Null(Filter(math: 0x33));
+        Assert.Null(Filter(math: 0x53));
+        Assert.Null(Filter(math: 0x93));
+        Assert.Null(Filter(green: 1));
+        Assert.Null(Filter(blue: 1));
     }
 
     [Fact]

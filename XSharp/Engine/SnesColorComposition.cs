@@ -39,6 +39,12 @@ public abstract partial class BaseEngine
         throw new NotSupportedException();
     }
 
+    protected virtual bool SupportsSnesFixedRed => false;
+    protected virtual void DrawSnesFixedRed(ITexture texture, byte level)
+    {
+        throw new NotSupportedException();
+    }
+
     private void PrepareSnesColorComposition()
     {
         if (!SupportsSnesColorComposition)
@@ -154,6 +160,12 @@ public abstract partial class BaseEngine
         {
             SetRenderTarget(0, stageTexture.RenderTarget);
             DrawSnesFixedWhite(snesPass, white);
+            return;
+        }
+        if (SupportsSnesFixedRed && snesColor.FixedRedAddition(layer) is byte red)
+        {
+            SetRenderTarget(0, stageTexture.RenderTarget);
+            DrawSnesFixedRed(snesPass, red);
             return;
         }
         ReadSnesColorPixels(snesPass, snesPixels);

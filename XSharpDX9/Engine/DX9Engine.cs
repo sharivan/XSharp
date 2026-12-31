@@ -77,11 +77,18 @@ public partial class DX9Engine : BaseEngine
     }
 
     protected override bool SupportsSnesFixedWhite => true;
-    protected override void DrawSnesFixedWhite(ITexture texture, byte level)
+    protected override void DrawSnesFixedWhite(ITexture texture, byte level) =>
+        DrawSnesFixedColor(texture, new Vector4(level, level, level, 0));
+
+    protected override bool SupportsSnesFixedRed => true;
+    protected override void DrawSnesFixedRed(ITexture texture, byte level) =>
+        DrawSnesFixedColor(texture, new Vector4(level, 0, 0, 0));
+
+    private void DrawSnesFixedColor(ITexture texture, Vector4 addition)
     {
-        snesWhiteShader.Function.ConstantTable.SetValue(Device, snesWhiteHandle, (float)level);
+        snesAdditionShader.Function.ConstantTable.SetValue(Device, snesAdditionHandle, addition);
         // The next layer can immediately reuse the same texture as a render target.
-        try { DrawTextureCore((-0.5, -0.5, StageSize.X, StageSize.Y), texture, null, false, snesWhiteShader); }
+        try { DrawTextureCore((-0.5, -0.5, StageSize.X, StageSize.Y), texture, null, false, snesAdditionShader); }
         finally { Device.SetTexture(0, null); }
     }
 
@@ -101,9 +108,9 @@ public partial class DX9Engine : BaseEngine
     private PixelShader snesBrightnessShader;
     private ShaderBytecode snesBrightnessBytecode;
     private EffectHandle snesBrightnessHandle;
-    private PixelShader snesWhiteShader;
-    private ShaderBytecode snesWhiteBytecode;
-    private EffectHandle snesWhiteHandle;
+    private PixelShader snesAdditionShader;
+    private ShaderBytecode snesAdditionBytecode;
+    private EffectHandle snesAdditionHandle;
 
     private DirectInput directInput;
 
@@ -201,13 +208,13 @@ public partial class DX9Engine : BaseEngine
         {
             string code = source.ReadToEnd();
             snesBrightnessBytecode = ShaderBytecode.Compile(code, "main", "ps_2_0", ShaderFlags.None);
-            snesWhiteBytecode = ShaderBytecode.Compile(code, "addFixedWhite", "ps_2_0", ShaderFlags.None);
+            snesAdditionBytecode = ShaderBytecode.Compile(code, "addFixedColor", "ps_2_0", ShaderFlags.None);
         }
         // SharpDX retains Function for its constant table; it must outlive the shader.
         snesBrightnessShader = new PixelShader(device, snesBrightnessBytecode);
         snesBrightnessHandle = snesBrightnessShader.Function.ConstantTable.GetConstantByName(null, "brightness");
-        snesWhiteShader = new PixelShader(device, snesWhiteBytecode);
-        snesWhiteHandle = snesWhiteShader.Function.ConstantTable.GetConstantByName(null, "fixedWhite");
+        snesAdditionShader = new PixelShader(device, snesAdditionBytecode);
+        snesAdditionHandle = snesAdditionShader.Function.ConstantTable.GetConstantByName(null, "fixedAddition");
         InitializeVerticalScrollShader();
         InitializeWaterShader();
 
@@ -312,8 +319,8 @@ public partial class DX9Engine : BaseEngine
         DisposeResource(PaletteShader);
         DisposeResource(snesBrightnessShader);
         DisposeResource(snesBrightnessBytecode);
-        DisposeResource(snesWhiteShader);
-        DisposeResource(snesWhiteBytecode);
+        DisposeResource(snesAdditionShader);
+        DisposeResource(snesAdditionBytecode);
         DisposeResource(waterState);
         DisposeResource(waterShader);
         DisposeResource(waterBytecode);

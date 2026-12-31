@@ -80,6 +80,13 @@ internal static class StageRenderProbe
             FlashDraws++;
             base.DrawSnesFixedWhite(texture, level);
         }
+        internal int AlarmDraws { get; private set; }
+        protected override bool SupportsSnesFixedRed => !ForceReadback && base.SupportsSnesFixedRed;
+        protected override void DrawSnesFixedRed(XSharp.Graphics.ITexture texture, byte level)
+        {
+            AlarmDraws++;
+            base.DrawSnesFixedRed(texture, level);
+        }
         protected override void ReadSnesColorPixels(XSharp.Graphics.ITexture texture, int[] pixels)
         {
             PassReads++;
