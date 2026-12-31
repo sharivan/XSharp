@@ -43,7 +43,7 @@ public sealed class DopplerSigmaShot : Enemy, INativeProjectileContact, IMovieAc
     public override byte? OriginalObjectPriority => Kind >= 6 ? (byte)3 : (byte)2;
     public override byte? OriginalObjectPalette => Kind < 6 ? (byte)5 : (byte)4;
     protected override byte? OriginalObjectQueue => (byte)selector;
-    protected override int? ObjectSubmissionIndex => Kind >= 6 ? X3SubmissionOrder(CameraEventSlotAddress) : null;
+    protected override int? ObjectSubmissionIndex => X3SubmissionOrder(CameraEventSlotAddress);
     protected override bool AutomaticallyRetireOffscreen => false;
     object IMovieActorState.DescribeMovieActor() => new
     {
@@ -126,6 +126,9 @@ public sealed class DopplerSigmaShot : Enemy, INativeProjectileContact, IMovieAc
         {
             case 0:
                 Select(15);
+                // The initial shield visit consumes the first count while
+                // hidden. The fifth visit already submits image 42.
+                pose.Advance(0x3F0000, Read);
                 break;
             case 2:
                 PlaceWithoutCollision(Origin + (Direction == Direction.RIGHT ? 36 : -36, -8));
@@ -266,7 +269,15 @@ public sealed class DopplerSigmaShot : Enemy, INativeProjectileContact, IMovieAc
         Direction = body.Direction;
         anchor = body.PixelOrigin;
         int part = (body.Opening.Combat ? body.Battle.Flags : body.Opening.Flags) & 63;
-        selector = ShotByte(0xF187 + part);
+        // $04:E663 changes +$12 as well as the attachment point.
+        // Both records stay on OBJ2. The shield crosses the body queue
+        // (6) when the arm extends and again when the arm withdraws.
+        int queue = ShotByte(0xF187 + part);
+        if (queue != selector)
+        {
+            selector = queue;
+            RefreshObjectOrder();
+        }
         Offset(anchor, ShotByte(0xF15F + 2 * part), ShotByte(0xF160 + 2 * part));
         if (body.Battle.Action != 6 || (body.Battle.Flags & 64) == 0) return;
         step = 2;
