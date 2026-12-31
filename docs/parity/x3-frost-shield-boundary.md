@@ -1833,3 +1833,54 @@ also cover a live anchor. With owner `$1098`, the routine reads the
 reference and camera, stores the wrapped background position
 `($FFD3, $0017)`, and clears `$1F42` in 568 clocks. This input is a
 separate control. The continuous export never takes the nonzero path.
+
+## The player prepass before shoulder selection
+
+The vehicle and scroll calls leave 12,622 master clocks unassigned on
+each of 732, 733 and 735. Walking the unassigned spans puts all eight
+spans of 733 inside the player dispatch. The first group runs from
+`$04:8000` up to the call at `$804B`. The three calls from `$BE53`
+through `$BEBF` were already charged to the map lookup. They are
+excluded from this sum. The caller at `$00:D98B` remains in the sweep.
+
+| Call or span | Clocks on 733 | State to check |
+| --- | ---: | --- |
+| $8000 through the return from $CAFB | 798 | Signed velocity, facing and +$2E |
+| $800C to $801B | 242 | Direction index, combined contacts and control flags |
+| $801D | 364 | Water line and previous gravity |
+| $8020 and $8023 | 1,140 | History at +$72 and +$AE, two lower probes |
+| $8026 | 632 | Previous +$AF bit 0, upper probe |
+| $8029 | 184 | Inactive +$74 |
+| $802C to $8049 | 438 | Saved edge and two input masks |
+| Total excluding map reads | 3,798 | 8,824 clocks remain |
+
+At `$CAFB` either nonzero velocity byte makes the sign of the velocity
+decisive. Only zero speed consults bit 6 of +$11. The index at +$65
+also depends on four 8-bit comparisons at `$CAD9`. The first branch
+takes $82 past the threshold and rejects $83 because CPX wraps. The
+clock preserves that flag behavior. The [water line](native-code/x3/x3-shared-04b162.md)
+uses an unsigned comparison instead. A disabled line and equality both
+retain gravity but cost different amounts. Fire in either override mask
+clears the corresponding bit in +$36, +$3A and the saved +$A0 before
+merging the two words.
+
+The [controlled probes](../../tools/parity/test_x3_player_prepass.py)
+exercise 52 direction cases and 20 combinations of water and input,
+including a high-byte-only velocity, the high-bit water comparison
+and both sides of each threshold. Missing reads, an active effect,
+and a window cut between the two lower probes leave this span in
+the measured remainder. The [managed checks](../../XSharp.Tests/X3TaskClockCaptureTests.Prepass.cs)
+compare the twelve output fields and the cost after all three map
+lookups have been removed. They restore this work **before** adding
+the vehicle and scroll clocks. Reversing the order counts 244 clocks
+twice on these visits. Older exports remain readable.
+
+Across the 5,482 inputs, two separate native passes agree on all 18
+entry fields, all 12 exit fields and the work between them. The
+[prepass clock](../../XSharpShared/Engine/Parity/X3PlayerPrepassClock.cs)
+accounts for 20,713,808 master clocks across eight distinct costs
+from 3,600 through 3,814. The 25 pilot checks overlap these inputs.
+The remainder at 789 falls from 23,850 to 20,052. At 733 the next
+unassigned call is the shoulder selection at `$04:804B`. This comparison
+checks the distribution of work within a visit. It does not prove the
+complete frame schedule or the rendered image.

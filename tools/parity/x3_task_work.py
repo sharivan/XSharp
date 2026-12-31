@@ -1049,6 +1049,69 @@ class EarthCommanderTrace:
         return None
 
 
+class PlayerPrepassTrace:
+    """$04:8000 up to the call at $804B. Leave the three map lookups to Terrain."""
+
+    CHECKS = (0x04B1B3, 0x04B214, 0x04B26F)
+    WATCH = (0x048000, 0x04804B, *CHECKS)
+
+    def __init__(self):
+        self.start = self.stop = None
+        self.hits = []
+
+    def observe(self, trace, pc):
+        p = trace.cpu
+        page = 0x09D8
+        if pc == 0x048000:
+            if not trace or trace[-1] != 0xD98B or self.start is not None:
+                return
+            self.start = len(trace)
+            self.entry = dict(VelocityX=unpack_from("<h", memory(p, page + 0x1A, 2))[0],
+                              Flags11=p.byte(page+0x11), Kind2E=p.byte(page+0x2E),
+                              Contact2B=p.byte(page+0x2B), Contact2C=p.byte(page+0x2C),
+                              Gate1F1D=p.byte(0x1F1D), Gate30=p.byte(page+0x30), Gate88=p.byte(page+0x88),
+                              Water=p.word(0x1F40), Y=p.word(page+8), Gravity1E=p.byte(page+0x1E),
+                              History72=p.byte(page+0x72), HistoryAE=p.byte(page+0xAE), HistoryAF=p.byte(page+0xAF),
+                              Held36=p.word(page+0x36), Pressed3A=p.word(page+0x3A),
+                              Held9C=p.word(page+0x9C), Pressed9E=p.word(page+0x9E))
+        elif self.start is not None and self.stop is None and p.d == page:
+            if pc in self.CHECKS:
+                self.hits.append((pc, p.a & 255))
+            elif pc == 0x04804B:
+                self.stop = len(trace)
+                self.after = dict(Index65=p.byte(page+0x65), Contact5E=p.byte(page+0x5E), Gate8A=p.byte(page+0x8A),
+                                  Gravity1E=p.byte(page+0x1E), History72=p.byte(page+0x72),
+                                  HistoryAE=p.byte(page+0xAE), HistoryAF=p.byte(page+0xAF),
+                                  OffsetX=p.byte(page+0x29), OffsetY=p.byte(page+0x2A),
+                                  Held36=p.word(page+0x36), Pressed3A=p.word(page+0x3A), PreviousA0=p.word(page+0xA0))
+
+    def project(self, trace, windows, clocks, other):
+        first, end = self.start, self.stop
+        if (end is None or trace.count(0x048000) != 1 or
+                not any(a <= first and end <= b for a, b in windows)):
+            return None
+        if (tuple(pc for pc, _ in self.hits) != self.CHECKS or
+                any(value == marker for (_, value), marker in zip(self.hits, (0x0E, 0x30, 0x31)))):
+            return None
+        # A carried $31 effect or active +74 takes another branch, even
+        # when all three lookups currently miss. Require the ordinary exits.
+        path = trace[first:end]
+        if (path.count(0x04B206) != 3 or 0x04B336 not in path[:-1] or
+                path[path.index(0x04B336) + 1] != 0x04B37D):
+            return None
+        lookups = [(i, direct, x, y) for i, direct, x, y in trace.terrain if first <= i < end]
+        if [row[1:] for row in lookups] != [(True, 0, 8), (True, 0, 8), (True, 0, -8)]:
+            return None
+        work = sum(clocks[first:end])
+        for (i, *_), limit in zip(lookups, (lookups[1][0], lookups[2][0], end)):
+            try:
+                exit_site = trace.index(0x04BEBF, i+1, limit)
+            except ValueError:
+                return None
+            work -= sum(clocks[i:exit_site+1])
+        return dict(Entry=self.entry, After=self.after, Other=other-work)
+
+
 class SweepServiceTrace:
     """The vehicle dispatch and camera anchor, inside the sweep's JSRs."""
 
@@ -1117,6 +1180,7 @@ class CameraTrace(PlayerTrace):
         self.health_item = HealthItemTrace()
         self.commander = EarthCommanderTrace()
         self.sweep_services = SweepServiceTrace()
+        self.prepass = PlayerPrepassTrace()
         self.wrappers = WrapperTrace()
         self.collisions = CollisionTrace()
         self.terrain = []
@@ -1125,6 +1189,8 @@ class CameraTrace(PlayerTrace):
 
     def append(self, address):
         p = self.cpu
+        if address in PlayerPrepassTrace.WATCH:
+            self.prepass.observe(self, address)
         if address in (0xDA3B, 0xDD27, 0xDA13):
             self.sweep_services.observe(self, address)
         if address == EarthCommanderTrace.ENTRY or self.commander.active:
@@ -1345,6 +1411,11 @@ class CameraTrace(PlayerTrace):
         services = self.sweep_services.project(self, windows, clocks, residual)
         if services:
             result["Services"] = services
+            residual = services["Other"]
+        if terrain.get("Queries"):
+            prepass = self.prepass.project(self, windows, clocks, residual)
+            if prepass:
+                result["Prepass"] = prepass
         return result
 
     def player_post(self, result, clocks, other):

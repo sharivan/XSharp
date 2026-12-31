@@ -12,12 +12,12 @@ public sealed partial class X3TaskClockCaptureTests
 
     private sealed record ServiceInput(int Other, byte? Vehicle = null, ScrollAnchor? Anchor = null);
 
-    private static int SweepServiceWork(ServiceInput? input, int other)
+    private static int SweepServiceWork(ServiceInput? input, int other, int clocks)
     {
-        if (input == null) return other;
+        if (input == null) return clocks;
         Assert.True(input.Vehicle.HasValue || input.Anchor != null);
         Assert.InRange(input.Other, 0, other);
-        int clocks = input.Other;
+        Assert.Equal(input.Other, clocks);
         if (input.Vehicle is byte state)
             clocks += X3SweepServiceClock.EmptyVehicle(state);
         if (input.Anchor is { } anchor)
@@ -50,12 +50,12 @@ public sealed partial class X3TaskClockCaptureTests
     [Fact]
     public void SweepServicesKeepMissingCallsDistinctFromTheirEmptyBranches()
     {
-        Assert.Equal(703, SweepServiceWork(null, 703));
-        Assert.Equal(703, SweepServiceWork(new(607, Vehicle: 0), 703));
-        Assert.Equal(703, SweepServiceWork(new(555, Anchor: new(0)), 703));
-        Assert.Equal(703, SweepServiceWork(new(459, 0, new(0)), 703));
+        Assert.Equal(703, SweepServiceWork(null, 703, 703));
+        Assert.Equal(703, SweepServiceWork(new(607, Vehicle: 0), 703, 607));
+        Assert.Equal(703, SweepServiceWork(new(555, Anchor: new(0)), 703, 555));
+        Assert.Equal(703, SweepServiceWork(new(459, 0, new(0)), 703, 459));
         ScrollAnchor anchor = new(0x1098, 1394, 1024, 1442, 1000, 3, 0xFFFF, 0, 0xFFD3, 23);
-        Assert.Equal(703, SweepServiceWork(new(39, 0, anchor), 703));
-        Assert.Throws<NotSupportedException>(() => SweepServiceWork(new(607, Vehicle: 1), 703));
+        Assert.Equal(703, SweepServiceWork(new(39, 0, anchor), 703, 39));
+        Assert.Throws<NotSupportedException>(() => SweepServiceWork(new(607, Vehicle: 1), 703, 607));
     }
 }
