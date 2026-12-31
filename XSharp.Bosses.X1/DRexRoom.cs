@@ -40,7 +40,10 @@ public sealed class DRexRoom : DRex, IBackgroundScrollSource, ICameraShakeSource
     public override bool OwnsWeaponCollisionPass => true;
     public override OriginalGame SoundGame => OriginalGame.X1;
     public bool ControlsBackground => admitted;
-    public bool BackgroundVisible => !finished;
+    // $88:BFA9 masks BG2 during both loading sweeps. $88:BFD9 restores
+    // it before the first anchor write. The jaw uses high BG2 over low BG1.
+    public bool BackgroundVisible => !finished && Platform.Phase != DRexPhase.Setup;
+    public bool UpperBackgroundOverTerrain => true;
     public bool RepeatHorizontally => false;
     public Vector CameraShakeOffset => new(horizontal.Offset, vertical.Offset);
     public bool CameraShakeActive => horizontal.Active || vertical.Active;
@@ -55,6 +58,7 @@ public sealed class DRexRoom : DRex, IBackgroundScrollSource, ICameraShakeSource
         Engine.PrecacheEntityAssets<DRexHead>();
         Engine.PrecacheEntityAssets<DRexShot>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X1);
+        Engine.PrecacheNativeMusic(OriginalGame.X1, 0x23, 0x24);
     }
 
     protected override void OnSpawn()
@@ -123,6 +127,13 @@ public sealed class DRexRoom : DRex, IBackgroundScrollSource, ICameraShakeSource
     private static byte Surface(X1TerrainSample point) =>
         (byte)(Engine.World.ForegroundLayout.GetMapFrom(new Vector(point.X, point.Y) + Consts.WORLD_OFFSET)?.CollisionData ?? 0);
 
+    protected override void OnPlayBossBattleOST()
+    {
+        // $88:C10C follows the last health-bar delay.
+        if (Consts.ENABLE_OST && !Engine.PlayNativeMusic(SoundGame, 0x24))
+            base.OnPlayBossBattleOST();
+    }
+
     protected override void OnThink()
     {
         base.OnThink();
@@ -141,7 +152,11 @@ public sealed class DRexRoom : DRex, IBackgroundScrollSource, ICameraShakeSource
         var previous = Platform.Position;
         blocked = side = Direction.NONE;
         carriesUp = false;
+        bool align = Platform.Phase == DRexPhase.Active && Platform.Action == LowerAction.Align && Platform.Step == 0;
         Platform.Advance(Head?.Control, Aligned, () => Engine.RNG.NextValue(), Surface);
+        // $88:C041 runs once on the transition out of the alignment wait.
+        if (align && Platform.Step == 1 && Consts.ENABLE_OST && !Engine.PlayNativeMusic(SoundGame, 0x23))
+            Engine.PlaySigmaBossIntroOST();
         PlaceWithoutCollision(Platform.Position);
         Velocity = Platform.Speed;
         if (Platform.CreateHead)
@@ -166,8 +181,7 @@ public sealed class DRexRoom : DRex, IBackgroundScrollSource, ICameraShakeSource
         if (Platform.Ready)
         {
             PlayCue(0x0C);
-            EndPlacedIntroduction();
-            Engine.Player.InputLocked = Engine.Player.Invincible = false;
+            OnStartBattle();
         }
         if (Platform.Shake) Impact();
         if (Platform.Slam)

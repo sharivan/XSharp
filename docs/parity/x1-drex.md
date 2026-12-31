@@ -31,6 +31,26 @@ carry at the top and the underside. A grounded crush requests 127.
 Two prior opposing contacts request 6 when the guard is clear. Both
 CPU paths stop at the damage request and do not infer a later result.
 
+## Entry music and jaw visibility
+
+The [original actor passes](cloud-reviews/b347-drex-planes.md) and
+`X1DRexStageTests` use the lower slot's first pass as t0. In the package
+X reaches the room from checkpoint 5 through the normal door.
+
+* At t0–33 the two vertical sweeps run with BG2 off. At t34 the jaw
+  becomes eligible for display with the last setup scroll (978, 152).
+  At t35 its own anchor takes over at (530, 176).
+* At rest the anchor is (530, −1). All 3,276 opaque pixels in the third
+  and fourth columns of the package belong to the third column, high BG2,
+  palette 5. The previous combined map pass put these pixels behind low
+  BG1. The room now places high BG2 after low BG1 and OBJ 1. The upper
+  jaw and projectiles keep their own OBJ priorities.
+* The alignment transition requests X1 command $23 (t35 in this run).
+  The extra two updates after reaching 32 HP bring the release and $24
+  to t242. The previous implementation requested neither. The automated
+  test checks both the requests and channel 3 playback revisions with
+  muted output. A missing native cue uses the existing fortress track.
+
 ## Coverage
 
 `test_x1_drex_motion.py` runs the X1 USA room routines. The paired
@@ -44,7 +64,7 @@ small-effect capacity full and suspends the player controller.
 alias, initial actor order, resource group $A0, attack choices and
 weapon columns.
 
-The background renderer, available small-effect slots, player response
-to the two damage requests, end-to-end room approach and exact video
-order still need integrated measurement. These checks establish no
+The final GPU image, available small-effect slots, player response to
+the two damage requests and exact video order still need integrated
+measurement. These checks establish no
 whole-movie result.
