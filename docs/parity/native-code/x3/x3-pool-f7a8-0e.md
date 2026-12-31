@@ -11,7 +11,7 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | Weapon D | +$00 | 1 | Bit 6 marks the first shot while its lifetime remains positive. A copied peer starts at one. | `80:DBA7`, `01:AA37`, `01:AA8F`, `01:AB41` |
 | Weapon D | +$01 | 1 | Even stage offset. Both six and eight enter the same contact handler. Ten retires. | `01:A9F6`, `01:AA09`, `01:AC33`, `01:AB49` |
 | Weapon D | +$02 | 1 | Even substate offset. Rows, wait, acceleration and two contact phases occupy zero through eight. | `01:AAB6`, `01:AAE7`, `01:AAF7`, `01:AC37`, `01:AC50` |
-| Weapon D | +$03 | 1 | Row number times five, reset at launch and on every contact restart. | `01:AA0B`, `01:AB9D`, `01:AADE`, `01:AACF` |
+| Weapon D | +$03 | 1 | Zero-based row number, reset at launch and on every contact restart. Only the temporary offset at $0000 is scaled by five. | `01:AA0B`, `01:AB9D`, `01:AADE`, `01:AACF` |
 | Weapon D | +$0A | 1 | Ordinary ID $0E local to the player weapon directory. | `80:DBFF`, `01:AA92`, `01:AA94` |
 | Weapon D | +$0B | 1 | Zero is single, one is split, $81 is the mirrored peer, two is the contact path. The two low bits index a byte directory. | `01:AA24`, `01:AA99`, `01:AB97`, `01:ABAC`, `01:AC2F` |
 | Weapon D | +$0E | 1 | Previous status after bit 7 was cleared by dispatch. Zero schedules deferred cleanup. | `80:DBFD`, `01:AB43`, `01:AB49` |
@@ -387,12 +387,12 @@ Index and apply a five-byte motion row.
 ```asm
 ; Source    M   X   Instruction       Interpretation
 01:AB9B   8   8   SEP #$30
-01:AB9D   8   8   LDA $03
+01:AB9D   8   8   LDA $03           ; Read the unscaled row number from the weapon.
 01:AB9F   8   8   ASL A
 01:ABA0   8   8   ASL A
 01:ABA1   8   8   CLC
 01:ABA2   8   8   ADC $03           ; Multiply +$03 by five with byte arithmetic.
-01:ABA4   8   8   STA $0000
+01:ABA4   8   8   STA $0000         ; Save only the temporary byte displacement in scratch RAM.
 01:ABA7   8   8   STZ $0001
 01:ABAA   8   8   LDA $0B
 01:ABAC   8   8   AND #$03          ; Use the low two parameter bits as a directory index.

@@ -184,10 +184,14 @@ def weapon(actor, slot, details):
                           contacts=(slot[59], details.get('contacts')),
                           graphicsClock=(slot[58], details.get('graphicsClock')))
         else:
-            # x3-pool-f7a8-0e.md. +03 is a byte offset, not a row number.
+            # $01:AADE advances +03 by one. $01:AB9D..ABA7 computes
+            # the five-byte displacement in scratch $0000 only.
             row = details.get('motionRow')
+            if type(row) is not int:
+                row = None
             fields.update(phase=(slot[2], details.get('phase')), admission=(slot[58], details.get('admission')),
-                          motionOffset=(slot[3], row * 5 if type(row) is int else None),
+                          motionRow=(slot[3], row),
+                          motionOffset=(slot[3] * 5 & 255, row * 5 & 255 if row is not None else None),
                           motionTimer=(slot[59], details.get('motionTimer')), timer=(slot[55], details.get('timer')),
                           contactsRemaining=(slot[39], details.get('contactsRemaining')),
                           disabled=(slot[48], details.get('disabled')),

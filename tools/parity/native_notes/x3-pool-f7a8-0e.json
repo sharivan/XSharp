@@ -264,7 +264,9 @@
       "x": 8,
       "role": "Index and apply a five-byte motion row.",
       "notes": {
+        "01AB9D": "Read the unscaled row number from the weapon.",
         "01ABA2": "Multiply +$03 by five with byte arithmetic.",
+        "01ABA4": "Save only the temporary byte displacement in scratch RAM.",
         "01ABAC": "Use the low two parameter bits as a directory index.",
         "01ABAF": "Read a relative byte offset, not a banked pointer.",
         "01ABB3": "Add the row displacement modulo 256.",
@@ -726,7 +728,7 @@
       "base": "Weapon D",
       "offset": "+$03",
       "size": 1,
-      "meaning": "Row number times five, reset at launch and on every contact restart.",
+      "meaning": "Zero-based row number, reset at launch and on every contact restart. Only the temporary offset at $0000 is scaled by five.",
       "refs": [
         "01AA0B",
         "01AB9D",

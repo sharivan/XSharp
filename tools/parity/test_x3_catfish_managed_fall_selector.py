@@ -31,7 +31,8 @@ OBSERVE = r"""
         bool Gate() => (bool)typeof(Player).GetProperty("UsesX3DashRecoveryFallRow", instance)!.GetValue(player)!;
         var session = engine.GameManager.Context;
         var selected = session.SelectedWeaponId;
-        if (selected == null || engine.SelectedSpecialWeapon == null || Gate())
+        var gate = Gate();
+        if (selected == null || engine.SelectedSpecialWeapon == null)
             throw new InvalidOperationException("Expected a selected special weapon");
         bool lastDash = true, noDash = false;
         var previousGun = player.FrostShieldGunPose(ref lastDash);
@@ -53,18 +54,18 @@ OBSERVE = r"""
         {
             session.SelectedWeaponId = selected;
         }
-        if (air != player.AirPresentation || Gate() ||
+        if (air != player.AirPresentation || Gate() != gate ||
             before != (player.Origin, player.ControllerVelocity, player.Shooting, Timer(),
                        player.NativeChargeGame, player.ArmorAirDashState))
             throw new InvalidOperationException("Observation changed player controls");
-        Console.WriteLine(values);
+        Console.WriteLine($"{values} {gate}");
 """
 
 
 @unittest.skipUnless(ROOT and BIN and os.environ.get("XSHARP_TEST_ROM_X3"),
                      "Requires the X3 USA ROM, private Frost Shield observations and managed assemblies")
 class FallSelector(unittest.TestCase):
-    def test_selection_only_changes_the_recovery_rows(self):
+    def test_selected_and_unselected_special_weapon_use_the_same_recovery_rows(self):
         from managed_clock_control import run_control
 
         image = asm.load_game("X3")
@@ -78,7 +79,7 @@ class FallSelector(unittest.TestCase):
         examined = Counter()
         for first, variant, rows, _ in runs:
             before = scene.sample(rows.start - 1)
-            changed = []
+            recovery = []
             for t in rows:
                 tag = first, variant, t
                 record = next(lines).split()
@@ -89,24 +90,26 @@ class FallSelector(unittest.TestCase):
                     continue
                 examined[variant] += 1
                 plain, other = extra[:4], extra[9:13]
-                self.assertEqual(extra[13:], ["True", "True", "True", "X3"], tag)
-                self.assertEqual(plain[1], other[1], tag)
-                self.assertEqual(plain[3], other[3], tag)
-                if plain != other:
-                    changed.append(t)
+                self.assertEqual(extra[13:17], ["True", "True", "True", "X3"], tag)
+                self.assertEqual(plain, other, tag)
+                self.assertEqual(extra[8], extra[17], tag)
+                if extra[17] == "True":
+                    recovery.append(t)
                     ticks = str(row[0x09EB])
                     self.assertEqual(record[14], "True", tag)
                     self.assertEqual(record[10], "10", tag)
                     self.assertEqual(row[0x09EF] & 127, 27, tag)
-                    self.assertEqual(plain, ["36", ticks, "ShootFalling", "4"], tag)
-                    self.assertEqual(other, ["27", ticks, "Falling", "4"], tag)
+                    self.assertEqual(plain, ["27", ticks, "Falling", "4"], tag)
                     # Previous horizontal, no prior horizontal, blade and drill lookups.
-                    self.assertEqual(extra[4:9], ["27", "36", "36", "36", "True"], tag)
+                    self.assertEqual(extra[4:8], ["27", "27", "27", "27"], tag)
                 else:
                     self.assertEqual(extra[8], "False", tag)
                     if variant == "restore":
                         self.assertEqual(tuple(map(int, plain[:2])), (row[0x09EF] & 127, row[0x09EB]), tag)
-            self.assertEqual(changed, [] if variant == "direct" else list(range(DASH[first][1], first)))
+                        if t in (4149, 4150):
+                            self.assertEqual(plain[2:], ["ShootFalling", "4"], tag)
+                            self.assertEqual(extra[4:8], ["27", "36", "36", "36"], tag)
+            self.assertEqual(recovery, [] if variant == "direct" else list(range(DASH[first][1], first)))
         self.assertEqual(examined, {"full": 46, "restore": 46, "direct": 2})
         self.assertIsNone(next(lines, None))
 

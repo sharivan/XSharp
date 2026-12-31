@@ -237,8 +237,6 @@ class ManagedAir(unittest.TestCase):
         actions = Counter()
         commands = 0
         falls = 0
-        primary = []
-        poses = []
         contacts = 0
         for scene, run, rows in cases:
             prior = scene.sample(run.start - 1)
@@ -266,8 +264,7 @@ class ManagedAir(unittest.TestCase):
                     self.assertEqual(word(row, 0x09DA), 0x0208, tag)
                 actual_image = data[8]
                 native_image = row[0x09EF] & 127
-                if actual_image != native_image:
-                    poses.append((t, native_image, actual_image))
+                self.assertEqual(actual_image, native_image, tag)
                 self.assertEqual(data[4:8] + [data[9]], [
                     speed(row, 0x09F2), -speed(row, 0x09F4),
                     position(row, 0x09DD) - position(prior, 0x09DD),
@@ -277,8 +274,9 @@ class ManagedAir(unittest.TestCase):
                 if scene.name == FROST and t <= run.stop + 1:
                     contacts += 1
                     gun, mode, phase, timer, dx, dy, image, ticks = map(int, parts[13:])
-                    if mode != row[SHIELD + 1]:
-                        primary.append((t, row[SHIELD + 1], mode))
+                    self.assertEqual(mode, row[SHIELD + 1], tag)
+                    if 4099 <= t < 4117:
+                        self.assertEqual(mode, 6, tag)
                     self.assertEqual((gun, phase, timer, dx, dy, image, ticks), (
                         row[0x09EF] & 127, row[SHIELD + 2], word(row, SHIELD + 0x3A),
                         word(row, SHIELD + 5) - word(row, 0x09DD),
@@ -287,8 +285,6 @@ class ManagedAir(unittest.TestCase):
                     ), tag)
         self.assertEqual(actions, {0x0154: 84, 0x0168: 187, 0x0056: 5, 0x006A: 3, 0x0156: 7, 0x016A: 2})
         self.assertEqual((commands, falls, contacts), (4, 8, 45))
-        self.assertEqual(poses, [(t, 27, 36) for t in (*range(4117, 4129), *range(5385, 5398))])
-        self.assertEqual(primary, [(t, 6, 2) for t in range(4099, 4117)])
         changes = []
         for t in no_shield:
             row = negative_scene.sample(t)

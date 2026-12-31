@@ -1,5 +1,5 @@
 """P04. Input controls spanning the ordinary-to-charged transitions of Tornado Fang."""
-from collections import Counter, defaultdict
+from collections import Counter
 from copy import deepcopy
 import os
 from pathlib import Path
@@ -270,7 +270,6 @@ class DrillAdmission(unittest.TestCase):
         cls.synthetic = dict(altered(image, scene))
 
     def test_ordinary_launches_and_reused_slots(self):
-        diff = defaultdict(list)
         counts = Counter()
         for start, end, _ in WINDOWS:
             base = self.scene.sample(start - 1)
@@ -279,26 +278,11 @@ class DrillAdmission(unittest.TestCase):
                 self.assertEqual((word(row, 0x09DD) - word(row, 0x1E5D), word(row, 0x1E60)), (128, 1024), t)
                 player, shots = self.motion[t]
                 expected, records = observed(row, base)
-                self.assertEqual(player[1:], expected[1:], t)
-                if player[0] != expected[0]:
-                    self.assertEqual((player[0], expected[0]), (15, 16))
-                    diff["timer"].append(t)
-                for actual, wanted in zip(shots, records, strict=True):
-                    counts[wanted[0]] += 1
-                    if wanted[0] == 14:
-                        self.assertEqual(actual, wanted, t)
-                    else:
-                        for i, (x, y) in enumerate(zip(actual, wanted, strict=True)):
-                            if x != y:
-                                diff[i].append(t)
+                self.assertEqual(player, expected, t)
+                self.assertEqual(shots, records, t)
+                counts.update(record[0] for record in records)
         self.assertEqual(len(self.motion), 1420)
         self.assertEqual(counts, {14: 679, 23: 484})
-        self.assertEqual(dict(diff), {
-            "timer": [784, 1820],
-            2: [*range(788, 827), 854, 891, 1046, 1057, 1126, 1176, 1179, *range(1824, 1845)],
-            3: [854, 891, 1046, 1126, 1176, 1179, *range(1839, 1845)],
-            6: [1046, 1126], 11: list(range(1046, 1203)),
-        })
 
     def test_split_and_single_variants_from_identical_preparation(self):
         for gap, count in zip(GAPS, (3, 2, 2), strict=True):

@@ -51,6 +51,23 @@ class FangAdmission(unittest.TestCase):
             cls.before[gap] = deepcopy(p)
             launch(p, gap + 1)
 
+    def test_motion_uses_a_row_number_and_a_temporary_byte_displacement(self):
+        # The three real variants use the low bits of +$0B. The full byte
+        # sweep also checks wrapping without claiming all rows are reachable.
+        p = deepcopy(self.start)
+        p.d, p.db = W, 6
+        for variant in (0, 1, 0x81):
+            p.put(W + 11, variant)
+            base = p.byte(0x06BA36 + (variant & 3))
+            for row in range(256):
+                with self.subTest(variant=variant, row=row):
+                    p.put(W + 3, row)
+                    p.put(0, 0xFFFF, 2)
+                    p.run(0x01AB9B, stop=(0x01ABB9,))
+                    self.assertEqual(p.byte(W + 3), row)
+                    self.assertEqual(p.word(0), (5 * row) & 255)
+                    self.assertEqual(p.x, (base + 5 * row) & 255)
+
     def test_initial_single_and_split_origins_keep_independent_fractions(self):
         p = deepcopy(self.start)
         self.assertEqual((p.byte(W), p.byte(W + 11), p.byte(W + 58)), (0x41, 0, 60))
