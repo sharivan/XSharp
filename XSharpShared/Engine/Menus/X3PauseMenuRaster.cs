@@ -5,6 +5,7 @@ namespace XSharp.Engine.Menus;
 
 public sealed record X3PauseMenuView : NativePauseMenuView
 {
+    public bool PlayingZero { get; init; }
     public int RideArmorMask
     {
         get; init;
@@ -15,15 +16,17 @@ public sealed record X3PauseMenuView : NativePauseMenuView
     }
     public override bool VisuallyEquals(NativePauseMenuView other)
     {
-        return other is X3PauseMenuView view && RideArmorMask == view.RideArmorMask && base.VisuallyEquals(other);
+        return other is X3PauseMenuView view && PlayingZero == view.PlayingZero &&
+            RideArmorMask == view.RideArmorMask && base.VisuallyEquals(other);
     }
 }
 
 /// <summary>USA X3 $00:D113..D5B8 with DB=$06 tables. Selection changes tile palettes;
-/// its color-math window is not the X1/X2 cursor window. Zero is unavailable.</summary>
+/// its color-math window is not the X1/X2 cursor window. The Intro disables the partner page for either pilot.</summary>
 public sealed class X3PauseMenuRaster : INativePauseMenuComposition
 {
     private readonly SnesMenuPackage package;
+    private readonly byte[] partnerOnly;
     private readonly NativeMenuTileOwnership ownership = new();
     private readonly byte[] vram = new byte[65536];
     public X3PauseMenuRaster(SnesMenuPackage package)
@@ -31,6 +34,11 @@ public sealed class X3PauseMenuRaster : INativePauseMenuComposition
         if (package.Manifest.Game != "X3")
             throw new ArgumentException("An X3 menu package is required.");
         this.package = package;
+        // The $1878 avatar is on the right. Keep the $1898 companion
+        // indicator on the left when the engine supplies the Zero pose.
+        partnerOnly = package.ArmorObjects(0).ToArray();
+        for (int i = 0; i < 512; i += 4)
+            if (partnerOnly[i] >= 128) partnerOnly[i + 1] = 240;
         Require("bar-positions", 22);
         Require("label-positions", 24);
         Require("icon-positions", 24);
@@ -190,6 +198,8 @@ public sealed class X3PauseMenuRaster : INativePauseMenuComposition
     public void Complete(Span<uint> pixels, NativePauseMenuView value)
     {
         var view = (X3PauseMenuView)value;
-        package.Render(pixels, vram, drawAvatar ? package.ArmorObjects(view.ArmorMask).Span : emptyObjects, paletteOverride: package.PreviewPalette(view.PreviewWeapon).Span);
+        ReadOnlySpan<byte> objects = !drawAvatar ? emptyObjects :
+            view.PlayingZero ? partnerOnly : package.ArmorObjects(view.ArmorMask).Span;
+        package.Render(pixels, vram, objects, paletteOverride: package.PreviewPalette(view.PreviewWeapon).Span);
     }
 }

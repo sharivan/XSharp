@@ -105,6 +105,10 @@ public abstract partial class BaseEngine
     {
         get
         {
+            // $04:AFC6 skips weapon switching while Zero owns the player.
+            // Even a restored session carrying X's previous ID may only
+            // dispatch Zero's own buster and saber.
+            if (Player?.PlayingX3Zero == true) return null;
             var session = GameManager?.Context;
             return session?.SelectedWeaponId is { } id && session.WeaponEnergy.ContainsKey(id) &&
                 specialWeapons.TryGetValue(id, out var weapon) && IsEquipmentActionAvailable(weapon.Definition) ? weapon.Definition : null;
@@ -112,7 +116,7 @@ public abstract partial class BaseEngine
     }
 
     public IEnumerable<SpecialWeaponDefinition> UnlockedSpecialWeapons =>
-        OrderWeaponsForMenu(specialWeapons.Values.Select(weapon => weapon.Definition)
+        Player?.PlayingX3Zero == true ? [] : OrderWeaponsForMenu(specialWeapons.Values.Select(weapon => weapon.Definition)
             .Where(definition => GameManager?.Context.WeaponEnergy.ContainsKey(definition.Id) == true && IsEquipmentActionAvailable(definition)));
 
     // $84:AA10..AA18 sets bit 6 of the stage's own word even if X
@@ -190,6 +194,7 @@ public abstract partial class BaseEngine
 
     internal void CycleSpecialWeapon(int direction, bool fromGameplay = true)
     {
+        if (Player?.PlayingX3Zero == true) return;
         if (fromGameplay && !AllowSimultaneousWeaponFamilies && HasSwitchBlockingPlayerShot) return;
         string[] choices = UnlockedSpecialWeapons.Select(weapon => weapon.Id).Prepend(null).ToArray();
         int selected = Array.IndexOf(choices, SelectedSpecialWeapon?.Id);

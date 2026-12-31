@@ -327,7 +327,11 @@ public abstract partial class BaseEngine
         {
             OriginalGame.X1 => new X1PauseMenuView(),
             OriginalGame.X2 => new X2PauseMenuView { ZeroPartsMask = (int) ((GameManager?.Context as CampaignContext)?.ZeroParts ?? X2ZeroParts.None) },
-            OriginalGame.X3 => new X3PauseMenuView { RideArmorMask = (int) (GameManager?.Context.RideArmors ?? RideArmorModels.None) },
+            OriginalGame.X3 => new X3PauseMenuView
+            {
+                PlayingZero = Player?.PlayingX3Zero == true,
+                RideArmorMask = (int) (GameManager?.Context.RideArmors ?? RideArmorModels.None)
+            },
             _ => throw new NotSupportedException("Unknown native menu view.")
         };
     }
@@ -336,7 +340,7 @@ public abstract partial class BaseEngine
     {
         int capacity = System.Math.Clamp(HealthCapacity.Floor(), 16, 32) & ~1;
         // Each armor-N.oam keeps the original equipment nibble ($1F99/$1FD0/$1FD1).
-        var parts = PlayerArmorParts;
+        var parts = Player?.PlayingX3Zero == true ? ArmorParts.None : PlayerArmorParts;
         int armor = ((parts & ArmorParts.Helmet) != 0 ? 1 : 0) |
             ((parts & ArmorParts.Arms) != 0 ? 2 : 0) |
             ((parts & ArmorParts.Body) != 0 ? 4 : 0) |
@@ -403,6 +407,8 @@ public abstract partial class BaseEngine
                 ContinueGame();
                 break;
             case NativePauseMenuAction.UseTank:
+                // $00:C8A3 permits navigation but rejects a reserve for Zero.
+                if (Player?.PlayingX3Zero == true) break;
                 if (PauseMenu.SourceGame == OriginalGame.X1)
                 {
                     BeginNativeX1Reserve(result.Slot);

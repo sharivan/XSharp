@@ -218,17 +218,25 @@ public abstract partial class BaseEngine
     private NativePauseMenuView composingNativeMenuView;
     internal void DrawNativeMenuPart(NativeMenuElement part)
     {
-        if (composingNativeMenuView != null)
-            ((INativePauseMenuComposition)nativePauseRaster).Draw(part, composingNativeMenuView);
+        if (composingNativeMenuView == null) return;
+        if (part.Part == NativeMenuPart.Avatar && Player?.PlayingX3Zero == true)
+        {
+            drawZeroMenuPose = true;
+            // X3's companion icon is in the same OBJ list as the avatar.
+            if (composingNativeMenuView is not X3PauseMenuView) return;
+        }
+        ((INativePauseMenuComposition)nativePauseRaster).Draw(part, composingNativeMenuView);
     }
     private void ComposeNativeMenuEntities(NativePauseMenuView view)
     {
         var composition = (INativePauseMenuComposition)nativePauseRaster;
         composition.Begin(view);
+        drawZeroMenuPose = false;
         composingNativeMenuView = view;
         try { Stage.GetMenuLayout("pause.native").RenderNativeParts(this); }
         finally { composingNativeMenuView = null; }
         composition.Complete(nativePausePixels, view);
+        if (drawZeroMenuPose) DrawZeroMenuPose();
     }
     private void PrecacheHUDLayoutImages()
     {
