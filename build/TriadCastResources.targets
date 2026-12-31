@@ -6,6 +6,7 @@
       <Source ParameterType="System.String" Required="true" />
       <Destination ParameterType="System.String" Required="true" />
       <ContactDestination ParameterType="System.String" Required="true" />
+      <ContactFallDestination ParameterType="System.String" Required="true" />
       <ProjectileDestination ParameterType="System.String" Required="true" />
     </ParameterGroup>
     <Task>
@@ -49,6 +50,8 @@
                    new[] { 0x33, 0x34, 0x35, 0x37, 0x36 }, Destination, "C1753B4EED0110544E0451986374A2F6E8AB2754C829041D6D7D0DD03497FB7E");
         writePoses(0x06B268, new[] { 34, 51 }, new[] { 0, 0x18, 0x5D, 0x5F, 0x5E },
                    ContactDestination, "327446A2A548E3008A4B5A7D068E1B18EEF926418D37FED8DD4D2830617C8C7C");
+        writePoses(0x06B268, new[] { 26, 27, 35, 36 }, new[] { 0, 0x18, 0x5D, 0x5F, 0x5E },
+                   ContactFallDestination, "0775BEA62D0EDFEEF6E3BC0D7EA4223497768933AF93424925621F697A22E9B2");
         // $04:DCD4 loads the selection program. The ordinary and charged
         // actors then replace OBJ tiles starting at $30 with different data.
         using (var data = new MemoryStream())
@@ -87,13 +90,15 @@
     <ItemGroup>
       <EmbeddedResource Include="$(IntermediateOutputPath)TriadCast.bin" LogicalName="Players/X3/TriadCast.bin" />
       <EmbeddedResource Include="$(IntermediateOutputPath)Contact.bin" LogicalName="Players/X3/Contact.bin" />
+      <EmbeddedResource Include="$(IntermediateOutputPath)ContactFall.bin" LogicalName="Players/X3/ContactFall.bin" />
       <EmbeddedResource Include="$(IntermediateOutputPath)TriadThunder.bin" LogicalName="Weapons/X3/TriadThunder.bin" />
-      <FileWrites Include="$(IntermediateOutputPath)TriadCast.bin;$(IntermediateOutputPath)Contact.bin;$(IntermediateOutputPath)TriadThunder.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)TriadCast.bin;$(IntermediateOutputPath)Contact.bin;$(IntermediateOutputPath)ContactFall.bin;$(IntermediateOutputPath)TriadThunder.bin" />
     </ItemGroup>
   </Target>
-  <Target Name="ReadTriadCastData" Inputs="$(TriadSource);$(MSBuildThisFileFullPath)" Outputs="$(IntermediateOutputPath)TriadCast.bin;$(IntermediateOutputPath)Contact.bin;$(IntermediateOutputPath)TriadThunder.bin">
+  <Target Name="ReadTriadCastData" Inputs="$(TriadSource);$(MSBuildThisFileFullPath)" Outputs="$(IntermediateOutputPath)TriadCast.bin;$(IntermediateOutputPath)Contact.bin;$(IntermediateOutputPath)ContactFall.bin;$(IntermediateOutputPath)TriadThunder.bin">
     <ReadTriadCastResources Source="$(TriadSource)" Destination="$(IntermediateOutputPath)TriadCast.bin"
                             ContactDestination="$(IntermediateOutputPath)Contact.bin"
+                            ContactFallDestination="$(IntermediateOutputPath)ContactFall.bin"
                             ProjectileDestination="$(IntermediateOutputPath)TriadThunder.bin" />
   </Target>
 </Project>

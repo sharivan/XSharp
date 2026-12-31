@@ -47,5 +47,69 @@ The engine counts live and queued trail entities for the separate cap.
 Other producers sharing $0A82 and simultaneous pre-initialization
 requests remain outside this check. The shortened entry does not
 demonstrate an automatic replay of Cap's previous slot history.
-The submission checks cover object order. Background occlusion and
-the player's falling colors need separate visual comparisons.
+The first checks cover object order.
+
+## Physical display and fall poses
+
+The [lift observer](../../../tools/parity/test_x3_kaiser_engine_trails.py)
+uses the previous release, controls and one-HP intervention. It adds the
+40 small objects, the shot and missile records, and 73 VRAM observations.
+Both isolated, muted BizHawk 2.11 BSNESv115+ runs used the supplied USA
+image and CX4 firmware. The normal and paused consecutive passes matched
+all 7,751 native 256 by 224 images (8:7), the observed memory domains and
+3,663 additional WRAM records. The complete RGBA digest and all five
+original products matched the historical lift control. Each run logged
+two X11 BadMatch messages and zero Waterbox hash mismatches.
+
+The producer at 6588 first appears on display 6589. Display 6590 keeps
+the preceding DMA and 6591 shows the next producer. The physical check
+retains that extra display. The stage comparison uses 42 logical visits
+from t184 through t225, counting the held image once. It uses the current
+world camera position, including the vertical shake.
+
+| Physical winner | Opaque positions |
+| --- | ---: |
+| X | 20,949 |
+| Charged shot | 13,120 |
+| Missile | 1,316 |
+| Impact | 6,793 |
+| Trail | 1,482 |
+| BG2 high | 5,787 |
+| BG1 high | 4,922 |
+
+The native calculation resolves OAM first. The shot wins 496 positions
+over X and 348 over its trails. The impact covers 138 additional points
+of X. The display test checks all 54,369 selected positions against the
+captured RGB values, including the BG winners. It also checks OAM
+packing, line budgets, queues, attributes, the X3 player tile transfers
+and the first fractional position of every trail.
+
+[The packaged test](../../../XSharp.Tests/DopplerSigmaTrailColorTests.cs)
+composes the five selected object types in their actual render order.
+It compares the coverage mask and the BGR555 result, using a separate
+opacity bit for black. Before the change, X had two wrong pixels on
+each of t186..218. The optional fall resource supplies poses 26, 27,
+35 and 36 from the same private transfer table as the contact bank.
+All five ordinary armor lists have separate checks. The four added rows
+occupy 5,132 bytes and the existing three generated files stay identical.
+Mixed armor sets retain their common graphics. Packages without the
+extension retain coverage checks and the two differing colors on each
+of those 33 visits.
+
+At t219 the original wait owns X's idle image even at three HP. The
+ordinary tired pose differed in 61 covered positions and 194 colors
+at common positions on each of seven visits. Kaiser now exposes its
+existing wait image while closing. Both package variants pass coverage
+and color comparisons for t219..225. This applies to the render input
+and preserves the wait controller and the player's health.
+
+The stage hashes cover the selected objects before BG occlusion. A
+comparison of the final stage against the two physical high map planes
+is still outstanding. The last charge blink on t183 precedes this range.
+
+To repeat, set XSHARP_TEST_ROM_X3 and point XSHARP_TEST_KAISER_TRAILS
+at the private normal and paused lift directories' parent. From
+tools/parity, run the observer with --write to regenerate the compact
+[projection](b195-kaiser-engine-trails.json), or without flags to
+compare it. The independent admission test uses XSHARP_TEST_KAISER_LIVE
+from the earlier room study.

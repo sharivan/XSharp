@@ -398,7 +398,6 @@ class Aim(unittest.TestCase):
 def impact_frame(scene, shots, t, *, player=False):
     """Associate one complete producer with the next physical display."""
     from collections import Counter
-    from PIL import Image
 
     n = ROOT+t+1
     c, dma = scene.active(n)
@@ -448,6 +447,15 @@ def impact_frame(scene, shots, t, *, player=False):
         expected[SHOT, 0x1898] = 76 if 149 <= t < 180 else 0
         expected[redirect.HERO, 0x1898] = 8 if t == 149 else 0
         live.require(hidden == +expected, f"Changed OAM ownership at {t}: {hidden}")
+    labels = {SHOT: "shot", redirect.HERO: "hero", 0x1898: "effect"}
+    return resolve_pixels(scene, n, dma, vram, entries, points, colors, owners, labels)
+
+
+def resolve_pixels(scene, n, dma, vram, entries, points, colors, owners, labels):
+    """Verify the native OBJ result, including overlap and both BG priority bits."""
+    from collections import Counter
+    from PIL import Image
+
     all_obj = display.oam_points(entries, vram, points)
     fx, fy, h, v = scene.scrolls(dma)
     page = display.high_page(vram)
@@ -473,8 +481,7 @@ def impact_frame(scene, shots, t, *, player=False):
         winner = display.mode1_winner(9, obj, kind)
         observed = display.rgb5(frame.getpixel((x,y)))
         live.require(observed == display.palette(colors, indices[winner]), f"Color mismatch at {n} ({x},{y})")
-        counts[("other" if obj.slot != own.slot else "hero" if owners[obj.slot] == redirect.HERO else
-                "shot" if owners[obj.slot] == SHOT else "effect")
+        counts[("other" if obj.slot != own.slot else labels[owners[obj.slot]])
                if winner.startswith("OBJ") else winner] += 1
     return pixels, counts, colors
 
@@ -539,14 +546,15 @@ def check_player_source(scene, vram, pose):
     raise AssertionError(f"Incomplete transfer for pose {pose}")
 
 
-def contact_layers(scene):
+def contact_layers(scene, frames=None):
     """Project all ordinary armor lists onto the verified tile transfers."""
     from dataclasses import replace
 
     groups = (0, 0x18, 0x5D, 0x5F, 0x5E)
     layers = []
-    for t in (149, 150, 179):
-        n = ROOT+t+1
+    if frames is None:
+        frames = [(ROOT+t+1, t == 179) for t in (149, 150, 179)]
+    for n, flash in frames:
         command, _ = scene.active(n)
         vram = scene.vram(n)
         actor, = (a for a in command.actors if a.owner == redirect.HERO)
@@ -559,7 +567,7 @@ def contact_layers(scene):
             for (x, y), (_, color) in display.oam_points(entries, vram).items():
                 live.require(x < 64 and y < 64, f"Player group {group} exceeds the texture")
                 index = color & 15
-                if t != 179:
+                if not flash:
                     index = {1: 13, 13: 1}.get(index, index)
                 pixels[64*y+x] = index
             digest.update(pixels)

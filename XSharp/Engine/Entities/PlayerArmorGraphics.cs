@@ -321,7 +321,9 @@ public partial class Player
                 return;
             if (HorizontalDashSequence is { } dash && RenderX1Cell(animation, target, dash, 0))
                 return;
-            if (AirPresentation is { } air && RenderX1Cell(animation, target, air.Sequence, air.Index))
+            if (AirPresentation is { } air &&
+                (UsesX3ContactArt && Engine.RenderX3FallPose(animation, target, air.Image) ||
+                 RenderX1Cell(animation, target, air.Sequence, air.Index)))
                 return;
         }
         int? poseFrame = animation == CurrentAnimation ? WalkingPresentationIndex : null;
