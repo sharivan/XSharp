@@ -17,6 +17,7 @@ from test_x3_sprite_list_work import SpriteTask
 from test_x3_task_resume import asm
 from x3_dash_dust_work import DashDustTrace, MovementSparkTrace
 from x3_earth_arc_work import EarthArcTrace
+import x3_frost_windup as windup
 from x3_player_action import PlayerActionTrace
 from x3_player_taps import project as project_taps
 from x3_marker_work import CameraMarkerTrace
@@ -506,14 +507,16 @@ class FrostTrace:
     def __init__(self):
         self.active = None
         self.calls = []
+        self.windups = {}
 
     @staticmethod
     def effects(p):
         return sum(1 << i for i in range(40) if p.byte(0x1818+32*i))
 
-    def observe(self, p, index, address):
+    def observe(self, trace, address):
         if self.calls is None:
             return
+        p, index = trace.cpu, len(trace)
         if address == 0x01A672:
             if self.active or p.d not in range(0x10D8, 0x1318, 64) or p.byte(p.d+10) != 13:
                 self.calls = None
@@ -523,8 +526,19 @@ class FrostTrace:
             if before[1] in (4, 6) and not before[59]:
                 burst = dict(Occupied=self.effects(p), Count=p.byte(0xA82))
             self.active = index, p.d, before, burst
-        elif self.active and address < 0x10000:
+            # $00:872F is a nested upload in the first three visits.
+            # Close this call only at the return from the family JSL.
+            self.return_pc = trace[-1] + 4 if trace else None
+            if before[1] in (0, 2) and not before[2] and not before[3]:
+                self.windups[index] = windup.begin(p, before[1])
+        elif self.active:
             start, page, before, burst = self.active
+            if address != self.return_pc:
+                if address in (0x01A6BA, 0x01A732) and self.windups.get(start):
+                    self.windups[start]["Material"] = p.a & 255
+                return
+            if self.windups.get(start):
+                windup.finish(p, self.windups[start])
             if burst:
                 burst.update(Next=self.effects(p), Total=p.byte(0xA82))
             self.calls.append((start, index, page, before, memory(p, page, 64), burst))
@@ -1321,7 +1335,7 @@ class CameraTrace(PlayerTrace):
         if address in EnvironmentTrace.BODIES or self.environment.active:
             self.environment.observe(p, len(self), address)
         if address == 0x01A672 or self.frost.active:
-            self.frost.observe(p, len(self), address)
+            self.frost.observe(self, address)
         if address == 0x0184C1 or self.charge.active:
             self.charge.observe(p, len(self), address)
         if address == 0x01836B or self.armor.active:
@@ -1573,6 +1587,9 @@ class CameraTrace(PlayerTrace):
                 residual = dispatch["Other"]
         if taps := project_taps(self, result, clocks, residual):
             result["Taps"] = taps
+            residual = taps["Other"]
+        if warm := windup.project(self, result, clocks, residual):
+            result["Windups"] = warm
         return result
 
     def player_post(self, result, clocks, other):

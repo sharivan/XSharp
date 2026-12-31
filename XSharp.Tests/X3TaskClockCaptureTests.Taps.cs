@@ -11,9 +11,9 @@ public sealed partial class X3TaskClockCaptureTests
     private sealed record TapInput(X3PlayerTapClock Before, bool Held, byte Pressed, bool Locked,
         X3PlayerTapClock After, int Other, ThresholdInput? Threshold = null);
 
-    private static int TapWork(SweepInput pass, int before)
+    private static int TapWork(SweepInput pass, int before, int nested)
     {
-        if (pass.Taps is not { } taps) return before;
+        if (pass.Taps is not { } taps) return nested;
         Assert.True(pass.Visits.Length > 0 || pass.Recovery != null);
         Assert.NotNull(pass.Action);
         Assert.Null(pass.Action.Prepare);
@@ -30,7 +30,8 @@ public sealed partial class X3TaskClockCaptureTests
         var after = taps.Before.Advance(taps.Held, taps.Pressed, taps.Locked, start, out var effect, out int clocks);
         Assert.Equal(taps.After, after);
         Assert.Equal(expected, effect);
-        Assert.Equal(before, taps.Other + clocks);
-        return taps.Other + clocks;
+        Assert.Equal(taps.Other, nested);
+        Assert.Equal(before, nested + clocks);
+        return nested + clocks;
     }
 }
