@@ -1799,7 +1799,7 @@
             {
                 bool captured = Game == "CapturedX", blade = Game == "ZeroBlade";
                 int[] images = { 0, 1, 2, 51, 52, 0, 1, 3, 4, 5, 42, 43, 27 };
-                data.Write(rom, offset(captured ? 0x0CA400 : blade ? 0x0CA460 : 0x0CB580), 32);
+                data.Write(rom, offset(captured ? 0x0CA400 : blade ? 0x0CB5A0 : 0x0CB580), 32);
                 // $03:AA02 switches the fixed actor from group 0 to $33.
                 // $04:A63C and $04:A68A select Zero's $4A and $4B pages.
                 int count = captured ? images.Length : blade ? 14 : 112 + 14;
@@ -2294,7 +2294,7 @@
                 : Game == "CapturedX" ? "9EFE89B43AB03E4505EDD93A3E354629D4C4497CA269E46E389C98F0996AECDF"
                 : Game == "ZeroBody" ? "D740F39D2DCB9313DD5C4073E2B75CB28BE2D5D3518B4414EA145D8384D7C537"
                 : Game == "ZeroBuster" ? "45D23A1D7381E15D2FA0130D013CCBA7BD397DF984D178115460278D697AAB65"
-                : Game == "ZeroBlade" ? "166F39915C81602786309309485F449DC8D2F070FEF1FA3C93384B1256E07C9B"
+                : Game == "ZeroBlade" ? "901310C093B533C138FC2D9C432243032D833720CF0965145E627A80B6036EC8"
                 : Game == "Mosquitus" ? "91CF3ECE39FE908C4819D8561B7B657FF59010356BCB36F38317D2AB67490548"
                 : Game == "MosquitusRescue" ? "782669B9A134BF61998DF7B3C7ED5F1C41C5AD6C5A0C0F325DFEF82509AFCBF7"
                 : Game == "MosquitusHazard" ? "DFCF9ACBF6032ECE40311BB91F15F661366755B91EACA0996CC0068E6E4FF245"

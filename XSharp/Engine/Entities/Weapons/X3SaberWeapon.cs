@@ -27,6 +27,16 @@ public sealed class X3SaberWeapon : X3SpecialWeapon, INativeWeaponAttack
     public override WeaponAttackIdentity AttackIdentity=>new("z_saber",Wave?"beam":"melee");
     public override bool BlocksWeaponSwitch => Wave;
     public override bool InitializeInCurrentUpdate => true;
+
+    // $01:8CC2 queues group $50 ahead of the player at the same pivot.
+    // Keep a released Zero blade on that list even during a pilot change.
+    private bool ZeroBlade => !Wave && SpriteSheetName == Player.X3ZeroBladeSheet;
+    public override byte? OriginalObjectPalette => ZeroBlade ? (byte)3 : base.OriginalObjectPalette;
+    public override byte? OriginalObjectPriority => ZeroBlade ? (byte)2 : base.OriginalObjectPriority;
+    protected override byte? OriginalObjectQueue => ZeroBlade ? (byte)0 : base.OriginalObjectQueue;
+    protected override int? ObjectSubmissionIndex => ZeroBlade && HasWeaponSlot
+        ? X3SubmissionOrder(NativeSlot.Address) : base.ObjectSubmissionIndex;
+
     protected override FixedSingle GetBaseDamage() => Wave ? beam?.Attached == true ? X3SaberData.AttachedDamage : X3SaberData.BeamDamage : X3SaberData.MeleeDamage;
     protected override void OnCreate()
     {
