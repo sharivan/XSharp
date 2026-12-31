@@ -143,6 +143,10 @@ estados iniciais delimitados.
   ativa a 54 pixels, a vida cai para 31 e volta a 32 na mesma visita
   em ce0f310a6. A ROM preserva 32. A 55 pixels, o primeiro contato
   passa para a onda central nove visitas depois.
+- **B306.** Sem melhoria do canhão, [o mesmo tiro pode ser refletido
+  várias vezes](b306-armadillo-rebound.md) no controle compilado.
+  A 80 pixels, o recuo é 4 pixels na ROM, 12 com carga média e 16
+  com carga cheia em ce0f310a6. O leque sai na mesma atualização.
 - **B306–308.** Depois do contra-ataque do Armadillo, a ROM
   [pede a mesma pose duas vezes](b306-armadillo-clock.md). A espera
   da IA coincide nos 24 casos com contra-ataque. No controle compilado
@@ -346,6 +350,13 @@ estados iniciais delimitados.
   conferir o Reploid ainda ativo em 515. A ROM executa 17
   movimentos até 525. Atualizar a câmera depois das armas para
   preservar a saída da primeira parte em 521. O ensaio termina em 529.
+- **P01, Neons.** Em `654638a98`, a [aterrissagem de $0D98](p01-neons-reploid.md)
+  em 515 custa 3.934 ciclos. O movimento coincide em 197 estados.
+  O cálculo do custo para na transição de 04 para 06. A
+  [peça invisível do segundo tiro](p01-neons-invisible-satellite.md)
+  atinge o suporte de $0D58 em 530. O rastro só termina em 562.
+  No controle isolado, conferir também o último movimento do dash
+  em 525 e a recuperação em 526.
 - **P01, Moth.** Reproduzir os [23 primeiros pedidos](p01-moth-boot.md),
   o [fim de READY](p01-moth-ready.md) e a [troca de arma em 189](p01-moth-switch.md).
   A [previsão até 495](p01-moth-gameplay.md) encontra as duas atualizações
@@ -429,6 +440,12 @@ estados iniciais delimitados.
   da [página de BG2 do Kaiser](b195-kaiser-layers.md) e da
   [sobreposição das partes](b195-kaiser-occlusion.md). O controle
   em emulador para a primeira passagem não estabelece a segunda forma.
+- **B195.** Na [medição em duas execuções](b195-kaiser-display.md),
+  o mapa já está na VRAM em 5493. O registrador $2108 muda em 5597,
+  os objetos aparecem na OAM em 6028 e as primeiras cores chegam
+  em 6035. A contagem de movimento deve partir da nova lista em 6399.
+  O controle reduziu a vida de Cap após confirmar o acerto e terminou
+  com a derrota de X. A derrota de Kaiser ainda requer outra execução.
 - **B195.** No [tiro após o salto na parede](b195-kaiser-wall.md),
   a soltura em 208 ainda tira dois pontos do corpo. Em 209 a peça
   final reflete o disparo. Conferir o primeiro contato na engine
@@ -438,9 +455,12 @@ estados iniciais delimitados.
   os índices da [sala de Mac](b361-mac-room.md). A [entrada de Maoh](b362-maoh-room.md)
   separa a porta, o carregamento do fundo e o primeiro dano.
 
-- **P02, Frost Shield.** Em `654638a98`, após separar a preparação
-  do jogador das três leituras de terreno, faltam 8.824 ciclos
-  na visita 733. Medir a seleção dos botões em `04:804B`.
+- **P02, Frost Shield.** Em `654638a98` ainda faltam 8.824 ciclos
+  na visita 733. A [seleção de arma e as duas chamadas seguintes](p02-frost-shoulders.md)
+  somam 770 entre `04:804B` e a entrada em `04:8054`. O contador +$35
+  vale 2 e encerra a primeira chamada antes da leitura de L e R.
+  Descontado esse intervalo uma vez, restariam 8.054 ciclos. Nas trocas
+  em 90 e 112, separar as chamadas de paleta já medidas.
 - **P02, Frost Shield.** Nos controles da versão `999a448e`,
   continuar a [atualização dos fragmentos durante a recuperação](../native-x3-frost-freeze/README.md)
   reduziu as diferenças de ocupação ou posição de 1.252 para 306.

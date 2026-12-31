@@ -157,6 +157,9 @@ comparisons with the managed implementation.
   and [the compiled dispatcher](b195-doppler-objects.md).
   For the second form, compare [the Kaiser map and scroll](b195-kaiser-layers.md)
   before [the overlap with the last linked part](b195-kaiser-occlusion.md).
+  The [physical transfer and reveal](b195-kaiser-display.md) put
+  the map, screen change, first objects and first color on four
+  different displays. Check 6347 for distinct overlapping colors.
   For a shot after the wall kick, [check the first receiver](b195-kaiser-wall.md)
   on releases 187, 188, 208 and 209.
 - **B202 and B205, X2.** [Rain over moving platforms](b205-storm-cost.md)
@@ -177,6 +180,8 @@ comparisons with the managed implementation.
   The final HP can hide a transient hit when the muzzle is reflected.
   After the fan, [compare both idle requests](b306-armadillo-clock.md)
   before changing the wait duration.
+  Without the upgrade, [check repeated reflections](b306-armadillo-rebound.md)
+  if the fan appears at the right time and the wrong X coordinate.
 - **B307 and B308, X1.** Follow [both factory outputs](b307-factory-chute.md)
   into the belt and [the press through the object queue](b308-factory-press.md).
   The render offset and conditional impact adjustment occur at different times.
@@ -223,6 +228,10 @@ comparisons with the managed implementation.
   new Dash edge with the second arm shot in flight. The planner at
   `8a7af9301` stops before terrain. In `654638a98`, check the surviving
   Reploid on 515. On the original, advance the camera after weapons.
+  [The landing at 515](p01-neons-reploid.md) concerns $0D98. The
+  [invisible shot on 530](p01-neons-invisible-satellite.md) reaches
+  a different support at $0D58. Keep both slots and separate the
+  work calculation from the state transition.
 - **P01, X2.** Start with the [receiver clock from the saved state](p01-moth-receiver.md)
   and [the two mode changes](p01-moth-modes.md). Compare
   [the interrupted transfer](p01-moth-transfer.md) against both,
@@ -251,6 +260,9 @@ comparisons with the managed implementation.
   and isolates the cost of a partial palette upload in the published planner.
   The [Moth observations](p01-moth-interrupt.md) distinguish
   two lost updates from the control.
+- **P02, X3.** [Shoulder selection and the next two calls](p02-frost-shoulders.md)
+  consume 770 clocks on 733. Stop at $04:8054 and keep the nested
+  palette work within each actual switch on 90 and 112.
 - **P02, X3.** Start with [the saved opcode and pause exit](p02-frost-origin.md)
   for channel 7, the first three vectors and the first six player calls.
   [The continuous run through 835](p02-frost-carry.md) predicts

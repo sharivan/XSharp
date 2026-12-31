@@ -6191,3 +6191,54 @@ The [coverage audit](../../reverse-engineering-coverage.md) now checks
 reviews gained source ranges. The [instruction counts](execution.md)
 remain separate from the 1,873 reviews and whole-scene parity. No
 complete movie comparison was added.
+
+### December 31 · ENG-20261229-16, first visible Kaiser body
+
+Read through ENG-20261229-16 at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35` after refreshing both
+repositories. No later question was present.
+
+**R48 / B195.** [The controlled display comparison](b195-kaiser-display.md)
+reached the opening and combat. Both BSNESv115+ runs agreed on five
+memory domains and 7,501 RGBA images. The only HP intervention shortened
+Cap's fight after a positive hit. Use these display numbers for this
+control. They have a different origin from the isolated visit count.
+
+* **Map.** At 5493 all 1,024 words at VRAM word $5800 match resource
+  $C2, descriptor `06:FAFC`, stream `29:C989`. Upper and lower sections
+  share one 32×32 screen. All 123 occupied cells use high BG2, palette
+  row 5. At 5597 `05:9A6E` writes $58 to $2108. Horizontal scroll reads
+  768, 752, 736, 720 and 716 through 5601. Vertical scroll is −512.
+* **Appearance.** The four physical OBJ records first arrive on 6028.
+  BG2 row 5 and OBJ row 4 stay black through 6034. The first nonblack
+  colors are on 6035 at scroll (716, −512). Both rows match their
+  targets on 6267. At 6347 high BG2 hides 155 points of $44/02,
+  132 with different colors. The $5F owner wins at (163,93), while
+  BG2 wins over the last child at (140,96).
+* **Control.** State 2 begins on 6349. The OAM transfer pauses through
+  6350–6398 and the first new list is visible on 6399. Align input
+  to this resumption. X fell before Kaiser in this pair. The
+  [static defeat sequence](b195-kaiser-layers.md) still needs a live
+  timestamp.
+
+### December 31 · Three field comparisons in the same update
+
+* **[B306, X1](b306-armadillo-rebound.md).** Without the arm upgrade,
+  log the same shot on successive visits after reflection. At 80
+  pixels X1 recoils four pixels. The compiled control at `ce0f310a6`
+  moves 12 on medium and 16 on full. All eight projectiles still
+  appear on time. Compare their launch X separately.
+* **P01, X2.** At `654638a98` the [older Reploid](p01-neons-reploid.md)
+  matches 197 movement states. Its timing handler stops on 515.
+  Charge 3,934 clocks including the trampoline for step 04 to 06.
+  Prepare the jump on 516. The two independent player imports at
+  525 and 526 still fail. On 530 the [hidden satellite](p01-neons-invisible-satellite.md)
+  reaches a later spawn's support. Preserve contact eligibility when
+  drawing stops. The trail ends on 562.
+* **[P02, X3](p02-frost-shoulders.md).** At 733, +$35 is 2. The
+  selector exits at `04:AFBE`. From `04:804B` to the instruction
+  before `04:8054` the three calls cost 332, 220 and 218 clocks.
+  That leaves a predicted 8,054 from the reported 8,824. When
+  reconciling the 809 visits through 835, count each nested palette
+  and transfer request once on 90 and 112. Display 734 skips the
+  player. Display 828 runs all three calls.

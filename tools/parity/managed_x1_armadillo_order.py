@@ -34,8 +34,11 @@ SOURCES = (
     "XSharp.Bosses.X1/Controllers/ArmadilloArt.g.cs",
     "XSharpShared/Engine/Enemies/Native/NativeSpriteAnimation.cs",
 )
-PROGRAM = r"""
+FIXTURE = r"""
 #nullable disable
+#if BASIC
+using XSharp.Engine.Players;
+#endif
 using Moq;
 using Moq.Protected;
 using XSharp.Engine.Sound;
@@ -65,7 +68,14 @@ while(Console.ReadLine() is string line)
     void Field(string name,object value)=>typeof(BaseEngine).GetField(name,instance).SetValue(engine,value);
     var actions=Get<Dictionary<string,PrecacheAction>>("precacheActions");
     foreach (var type in new[] { typeof(Armadillo),typeof(Boss),typeof(BossHealthHUD),typeof(Player),
-                                 typeof(Weapon),typeof(X1ArmMuzzleWeapon),typeof(X1ArmBusterWeapon) })
+                                 typeof(Weapon),
+#if BASIC
+                                 typeof(BusterLemon),typeof(BusterSemiCharged),typeof(BusterCharged),
+                                 typeof(X1FullCharge),typeof(SnesObjectPoolController),typeof(ArmadilloShot)
+#else
+                                 typeof(X1ArmMuzzleWeapon),typeof(X1ArmBusterWeapon)
+#endif
+                                 })
         actions[type.AssemblyQualifiedName]=new PrecacheAction(type){Called=true};
     SpriteSheet Sheet(string name)
     {
@@ -87,6 +97,10 @@ while(Console.ReadLine() is string line)
         var seq=bodySheet.AddFrameSquence(name);
         for(int i=0;i<128;i++)seq.AddFrame(new Box(0,0,32,32),Box.EMPTY_BOX,1,true);
     }
+#if BASIC
+    engine.PlayerProfile=PlayerProfile.X1Strict;
+    engine.PlayerBuster=BusterProfile.X1Strict;
+#endif
     Player player=engine.Entities.Create<Player>(new {Origin=new Vector(128+c[0],112),CheckTouchingEntities=false});
     player.Alive=true;
     player.Health=32;
@@ -106,16 +120,25 @@ while(Console.ReadLine() is string line)
     boss.Alive=true;
     var control=boss.Control;
     void Set(string name,object value)=>control.GetType().GetProperty(name,instance).SetValue(control,value);
-    // Enter Wait through the controller. The native fixture starts at this same boundary.
-    Set("State",Phase.WaitStart);
+    // Enter the chosen idle phase via the controller at the same boundary as the ROM.
+#if BASIC
+    bool volley = c[4] == 456;
+#else
+    bool volley = false;
+#endif
+    Set("State",volley ? Phase.VolleyStart : Phase.WaitStart);
     Set("Health",32);
     control.Step(new ArmoredArmadilloInput(128,112,128+c[0]));
-    if(control.State!=Phase.Wait||control.Delay!=30||!boss.AcceptShots) throw new InvalidDataException("Wait setup");
+    if(control.State!=(volley ? Phase.Volley : Phase.Wait)||(!volley&&control.Delay!=30)||!boss.AcceptShots)
+        throw new InvalidDataException("Idle state setup");
     engine.RNG.UpdateSeed((ushort)c[1]);
     int draws=0;
     engine.RNG.Advanced+=(_,_)=>draws++;
-    var pending=typeof(Armadillo).GetField("pending",instance);
     var damage=new List<string>();
+"""
+
+PROGRAM = FIXTURE + r"""
+    var pending=typeof(Armadillo).GetField("pending",instance);
     boss.TakeDamageEvent+=(_,attacker,_)=>damage.Add(W((Weapon)attacker));
     if(!engine.FireX1ArmShot(player,0))throw new InvalidDataException("Factory");
     var claimed=(EntityReference<Weapon>[])typeof(Armadillo).GetField("claimed",instance).GetValue(boss);
