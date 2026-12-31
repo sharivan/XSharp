@@ -261,8 +261,22 @@ public partial class CommonEnemyIntegrationTests
         SerpentVisit(head, visit);
         Assert.Equal(target is "tail" or "head" ? 71 : 72, head.Health.Floor());
         Assert.Equal(head.Health, head.Tail.Health);
-        Assert.Equal(target == "link", shot.Velocity.X < 0);
+        // The receiver excludes the pellet now. X1 $81:A2A3/A4F7
+        // reverse it only when routine $04 runs in the next weapon pass.
+        Assert.Equal(target == "link", shot.ReflectionPending);
         Assert.Equal(target == "miss", shot.Damage > 0);
+        if (target == "link")
+        {
+            var contact = shot.Origin;
+            var speed = shot.Velocity.X;
+            Assert.True(speed > 0);
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, visit + 1L);
+            TickRecoveryActor(shot);
+            Assert.False(shot.ReflectionPending);
+            Assert.Equal(-speed, shot.Velocity.X);
+            Assert.Equal(contact, shot.Origin);
+            Assert.Equal(0, shot.Damage.Floor());
+        }
     }
 
     [Fact]
