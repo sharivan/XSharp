@@ -173,6 +173,56 @@ class LiveFrostDispatch(unittest.TestCase):
                 self.assertEqual(bytes([value, 14]), b64decode(call["After"])[30:32])
                 self.assertEqual(self.scene.sample(n)[0x0B48:0x0B68], b64decode(call["After"]))
 
+    def sweep(self, n):
+        trace, ticks = self.dispatch(n)
+        actors = trace.project_actors(ticks)
+        return actors.get("Restricted") or actors["CameraVisit"]["Sweep"]
+
+    def test_platform_precedes_contact_while_palettes_follow_it(self):
+        for n, provisional, corrected, flags in ((104, 1168, 1167, 4), (498, 1152, 1154, 8),
+                                                 (509, 1168, 1167, 4)):
+            with self.subTest(sample=n):
+                sweep = self.sweep(n)
+                platform, first, second = sweep["Environment"]["Calls"]
+                self.assertEqual((0x0D18, 0x1818, 0x1838), (platform["Page"], first["Page"], second["Page"]))
+                self.assertEqual((provisional, corrected, corrected), (platform["Y"], first["Y"], second["Y"]))
+                post = sweep["Terrain"]["Contacts"][sweep["PlayerPost"]["Contact"]]
+                self.assertEqual((corrected, flags), (post["Y"], post["Flags"]))
+                entry = self.sweep(n + 1)["Prepass"]["Entry"]
+                self.assertEqual((corrected, flags, 0x3B, 64),
+                                 (entry["Y"], entry["Contact2B"], entry["Kind2E"], entry["Gravity1E"]))
+
+    def test_recovery_holds_platform_and_outgoing_charge_but_not_palette_programs(self):
+        for n, hp, lock, action, pieces in ((349, 19, 0, 0x14, 4), (350, 19, 1, 0x18, 4),
+                                            (353, 0x94, 1, 0x18, 3), (357, 0x95, 1, 0x18, 3),
+                                            (358, 21, 1, 0x18, 3), (359, 21, 0, 0x20, 2)):
+            with self.subTest(sample=n):
+                sweep = self.sweep(n)
+                calls = sweep["Environment"]["Calls"]
+                self.assertEqual([0x0D18] * (n >= 358) + [0x1818, 0x1838], [c["Page"] for c in calls])
+                for call in calls:
+                    self.assertEqual(hp, call["Health"])
+                guards = sweep["Shoulders"]["Entry"]
+                self.assertEqual((lock, pieces), (guards["Lock6E"], guards["LockAA"]))
+                self.assertEqual((action, lock), (sweep["Tail"]["Entry"]["Action"], sweep["Tail"]["Entry"]["Inhibit"]))
+
+    def test_weapon_switch_and_turn_take_effect_at_different_points(self):
+        for n, outgoing, weapon, selector, attributes, after, clocks in (
+            (13, 0, 0, True, 0x62, 0x62, 1186), (14, 0, 0, True, 0x62, 0x62, 1186),
+            (90, 0, 16, False, 2, 0x62, 530), (112, 16, 14, False, 2, 0x62, 438),
+            (308, 14, 14, True, 0x62, 0x22, 770), (309, 14, 14, True, 0x22, 0x22, 770),
+        ):
+            with self.subTest(sample=n):
+                sweep = self.sweep(n)
+                guard = sweep["Shoulders"]
+                tail = sweep["Tail"]
+                self.assertEqual(outgoing, self.scene.sample(n - 1)[0xA0B])
+                self.assertEqual(weapon, guard["Entry"]["Weapon"])
+                self.assertEqual(selector, guard["Selector"])
+                self.assertEqual(int(n == 13), guard["Entry"]["Gate1F71"])
+                self.assertEqual((attributes, after), (tail["Entry"]["Flags11"], tail["After"]["Flags11"]))
+                self.assertEqual(clocks, sweep["Prepass"]["Other"] - guard["Other"])
+
 
 if __name__ == "__main__":
     unittest.main()
