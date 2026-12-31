@@ -1,17 +1,8 @@
 """Observe X3 USA Doppler I $51 on an isolated BSNESv115+ core."""
-import argparse
-import csv
-import json
-from hashlib import sha256
-from pathlib import Path
-import sys
-
-import linux_movie_audit as audit
 from linux_movie_audit import require
-from linux_probe_series import check_inputs
 from linux_x2_water import private
+from linux_x3_boss_trace import BossTrace, MODES
 
-MODES = ("normal", "paused")
 FIRST, LAST = 1180, 2460
 SITES = (
     0x009ABC, 0x00A1FF, 0x00E5CB, 0x00E5EA, 0x00E5FF, 0x01E0F1, 0x01E137,
@@ -19,44 +10,10 @@ SITES = (
     0x3CCA25, 0x3CCB29, 0x3CCB47, 0x3CCB74, 0x01D390, 0x01D3B2, 0x03B077,
     0x03B0DC, 0x03B133, 0x03B176, 0x03B193, 0x03B1A5, 0x3CB4CD,
 )
-HEADER = "n,pc,clock,d,a,x,y,action,step,image,attr,sheet,xp,yp"
-LUA = r"""
-local STEP=@STEP@
-local out=[[@OUT@/]]
-local function trial()
- client.SetSoundOn(false)
- client.speedmode(100)
- client.invisibleemulation(false)
- client.setscreenshotosd(false)
- client.pause()
- local cfg=client.getconfig()
- local function settings()
-  assert(not client.GetSoundOn() and cfg.ClockThrottle and not cfg.Unthrottled and cfg.SpeedPercent==100 and cfg.FrameSkip==0 and not cfg.AutoMinimizeSkipping and not client.isturbo() and not client.isseeking())
- end
- settings()
- assert(gameinfo.getromhash():upper()=="@ROM@" and cfg.PreferredCores["SNES"]=="BSNESv115+" and not movie.isloaded() and emu.framecount()==0)
- local function b(a)return memory.read_u8(a,"WRAM")end
- local low=assert(io.open(out.."low.bin","wb"))
- local log=assert(io.open(out.."calls.csv","w"))
- log:write("@HEADER@\n")
- local function w(a)return memory.read_u16_le(a,"WRAM")end
- local frame=assert(io.open(out.."samples.csv","w"))
- frame:write("frame,WRAM,VRAM,CGRAM,OAM,APURAM\n")
- local function record(n)
-  local parts={n}
-  for _,name in ipairs({"WRAM","VRAM","CGRAM","OAM","APURAM"})do
-   parts[#parts+1]=memory.hash_region(0,memory.getmemorydomainsize(name),name)
-  end
-  frame:write(table.concat(parts,","),"\n")
-  frame:flush()
-  client.screenshot(out.."native-"..n..".png")
-
- end
- local applied=false
- local function watch(a)
-  local id=event.on_bus_exec(function()
-   local now=emu.framecount()+1
-   if a==0x9ABC and not applied then
+TRACE = BossTrace(
+    "Rex", FIRST, LAST, SITES,
+    setup=" local applied=false\n",
+    visit=r"""   if a==0x9ABC and not applied then
     assert(now==828)
     memory.write_u8(0x1FAE,10,"WRAM")
     memory.write_u8(0x1FAF,1,"WRAM")
@@ -84,101 +41,15 @@ local function trial()
     end
    end
    if now>=@FIRST@ or a==0xA1FF or a==0xE5CB or a==0xE5EA or a==0x9ABC then
-    local r=emu.getregisters()
-    local values={now,a,emu.totalexecutedcycles(),r.D,r.A,r.X,r.Y,b(r.D+1),b(r.D+2),b(r.D+0x17),b(r.D+0x11),b(r.D+0x12),w(r.D+5),w(r.D+8)}
-    log:write(table.concat(values,","),"\n")
-   end
-  end,a,"Rex visit","System Bus")
-  assert(id and #id>1)
- end
- for _,s in ipairs({@SITES@})do watch(s)end
- if not STEP then client.unpause() end
- for n=1,@LAST@ do
-  joypad.set({Start=n==636 or n==720,Right=n>=1230 and w(0x1E5D)<2560,Left=false,
+""",
+    buttons=r"""  joypad.set({Start=n==636 or n==720,Right=n>=1230 and w(0x1E5D)<2560,Left=false,
     B=n>=1530 and n%6<2,Y=n>=2200 and n%24<3,A=false,Up=false,Down=false},1)
-  if STEP then client.unpause() end
-  emu.frameadvance()
-  if STEP then client.pause() end
-  assert(emu.framecount()==n and client.ispaused()==STEP and not movie.isloaded())
-  settings()
-  if n>=@FIRST@ then
-   local bytes=memory.read_bytes_as_array(0,8192,"WRAM")
-   local first=bytes[0]~=nil and 0 or 1
-   for p=first,8191+first,256 do
-    low:write(string.char(table.unpack(bytes,p,p+255)))
-   end
-   for _,domain in ipairs({"CGRAM","OAM"}) do
-    local bytes=memory.read_bytes_as_array(0,memory.getmemorydomainsize(domain),domain)
-    local start=bytes[0]~=nil and 0 or 1
-    low:write(string.char(table.unpack(bytes,start,start+memory.getmemorydomainsize(domain)-1)))
-   end
-   record(n)
-   low:flush()
-   log:flush()
-  end
- end
- assert(applied)
- low:close()
- frame:close()
- log:close()
- client.pause()
-end
-local ok,err=xpcall(trial,debug.traceback)
-local result=assert(io.open(out.."result.txt","w"))
-result:write(ok and "OK" or tostring(err))
-result:close()
-client.exit()
-"""
-
-
-def script(folder, mode):
-    root = private(folder)
-    require(mode in MODES and not any(c in str(root) for c in ("]]", "\r", "\n")), "Bad mode or path")
-    return (LUA.replace("@STEP@", str(mode == "paused").lower()).replace("@OUT@", root.as_posix())
-            .replace("@ROM@", audit.REVISIONS["X3"].upper()).replace("@FIRST@", str(FIRST))
-            .replace("@LAST@", str(LAST)).replace("@HEADER@", HEADER)
-            .replace("@SITES@", ",".join(f"0x{pc:06X}" for pc in SITES)))
-
-
-def capture(folder, emulator, rom, firmware, mode, timeout):
-    folder = private(folder)
-    check_inputs("X3", rom, firmware)
-    require(not folder.exists() and sys.platform == "linux" and emulator.name == "EmuHawk.exe" and timeout > 0,
-            "Use a fresh private folder and BizHawk 2.11")
-    audit.capture(folder, emulator, None, rom, firmware, "X3", "normal", timeout,
-                  script_text=script(folder, mode), x11_shm=False)
-    return audit.playback_checks(folder, mode, "X3")
-
-
-def compare(normal, paused):
-    from PIL import Image
-
-    require(normal.resolve() != paused.resolve(), "Expected independent recordings")
-    warnings = {}
-    for root, mode in zip((normal, paused), MODES):
-        warnings[mode] = audit.playback_checks(root, mode, "X3")
-    hashes = {}
-    for name in ("samples.csv", "low.bin", "calls.csv"):
-        data = (normal / name).read_bytes()
-        require(data and data == (paused / name).read_bytes(), f"Mismatch in {name}")
-        hashes[name] = sha256(data).hexdigest()
-    with (normal / "samples.csv").open() as f:
-        reader = csv.DictReader(f)
-        require(reader.fieldnames == ["frame", "WRAM", "VRAM", "CGRAM", "OAM", "APURAM"], "Missing domain")
-        samples = list(reader)
-    require([int(r["frame"]) for r in samples] == list(range(FIRST, LAST + 1)), "Frame gap")
-    require(all(len(row[k]) == 64 for row in samples for k in reader.fieldnames[1:]), "Missing digest")
-    pixels = sha256()
-    for n in range(FIRST, LAST + 1):
-        pair = []
-        for root in (normal, paused):
-            with Image.open(root / f"native-{n}.png") as pic:
-                require(pic.size == (256, 224), f"Unexpected size {pic.size}")
-                pair.append(pic.convert("RGBA").tobytes())
-        require(pair[0] == pair[1], f"Pixel difference at {n}")
-        pixels.update(pair[0])
-    return dict(first=FIRST, last=LAST, count=len(samples), core="BSNESv115+",
-                warnings=warnings, hashes=hashes, rgba=pixels.hexdigest())
+""",
+    check=" assert(applied)\n",
+)
+script = TRACE.script
+capture = TRACE.capture
+compare = TRACE.compare
 
 
 def check_room(root):
@@ -229,27 +100,5 @@ def check_room(root):
     return {"admission": 1247, "closing": 1366, "start": 1448, "first_message": 1794, "damage": 2315}
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=(*MODES, "compare"))
-    parser.add_argument("folder", type=Path)
-    parser.add_argument("--paused", type=Path, help="Paused capture for compare mode")
-    parser.add_argument("--emulator", type=Path)
-    parser.add_argument("--rom", type=Path)
-    parser.add_argument("--cx4", type=Path)
-    parser.add_argument("--timeout", type=int, default=2400)
-    args = parser.parse_args()
-    root = private(args.folder)
-    if args.mode == "compare":
-        require(args.paused is not None, "Provide the second folder with --paused")
-        other = private(args.paused)
-        report = compare(root, other)
-        report["room"] = check_room(root)
-    else:
-        require(all((args.emulator, args.rom, args.cx4)), "Provide --emulator, --rom and --cx4")
-        report = capture(root, args.emulator, args.rom, args.cx4, args.mode, args.timeout)
-    print(json.dumps(report, indent=2))
-
-
 if __name__ == "__main__":
-    main()
+    TRACE.main(__doc__, check_room)
