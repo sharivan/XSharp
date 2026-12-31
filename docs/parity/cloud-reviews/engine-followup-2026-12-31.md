@@ -169,6 +169,67 @@ Não há áudio real emparelhado neste lote.
   Na [recuperação aérea](p04-x3-frost-fall.md), 94 observações de Frost
   Shield distinguem a recuperação comum de um tiro ainda em curso.
 
+## Lote de 17h15 UTC
+
+* **B275.** A [entrada no poço](b275-sigma-shaft-video.md) seleciona
+  a fase antes da leitura do descritor gráfico. As duas primeiras
+  gravações, embora iguais entre si, ainda carregavam o cenário da
+  abertura. Nas novas capturas, as duas execuções do BizHawk coincidem
+  nos 1.016 quadros. Os 512 bytes iniciais e os 28.160 bytes de padrões
+  conferem com a CPU. O [compositor](b275-sigma-shaft-engine.md) reproduz
+  todos os 1.016 quadros RGB24 a partir das memórias observadas. O limite
+  por linha agora distingue os 32 objetos das 34 colunas de tiles e testa
+  a ordem entre objetos da mesma camada. Na saída da fase empacotada,
+  acertamos as 984 imagens correspondentes às atualizações D0–983. O teste
+  isolou a cor da bota, o relógio da caminhada e a imagem usada ao parar.
+  A imagem de entrada e as 31 exibições extras da descompressão pertencem
+  ao teste de memória. Falta medir a duração real da espera no motor.
+  O Direct3D 9 e o SDL compilaram. O caminho SDL sem suporte à tabela de
+  cores mantém a conversão anterior quando o brilho está no máximo.
+* **B404.** A [entrada antecipada no Gator](b404-gator-entry.md) verificou
+  os 12.288 bytes de padrões em três amostras do hub e da batalha. As
+  gravações normal e pausada coincidem nos 845 quadros. A máscara do óleo
+  muda em 4.748 pixels no total em relação à referência tardia. A ordem
+  das 130 mudanças de cor e as 169 transferências continuam válidas. Essa
+  medição usa a ROM. O teste empacotado cobre o argumento da paleta.
+* **B195.** A [prioridade das camadas em Kaiser](b195-kaiser-engine-page.md)
+  considera o objeto opaco que vence a disputa antes de aplicar BG2 alto.
+  Foram conferidas 5.787 sobreposições de BG2 e 4.922 de BG1 em 44 visitas,
+  nas escalas 1× e 4×. A vibração vertical também desloca o recorte do
+  cenário. A observação de desempenho aqui é de CPU.
+* **P01 · Begin with Neons e Begin with Burner.** A [comparação de
+  interrupções](p01-neons-interrupts.md) repetiu os eventos nas janelas
+  468–499 e 474–493. Na interseção houve 18 atualizações do jogador em
+  Neons e 20 em Burner. Continua ausente o CSV histórico de 2.833 linhas.
+  A [execução conectada de Burner](../x2-moth-interrupt-boundary.md) chegou
+  a 606, com 418 visitas e 2.789 submissões desde 189, incluindo a troca
+  para Crystal Hunter e o salto sobre o inimigo congelado.
+* **P02 · Frost Shield.** A [parte de destruição](p02-x3-fragment-launch.md)
+  reduziu de 963.894 para 870.718 os ciclos de atores ainda sem explicação
+  na medição de 721 atualizações. Ampliamos os testes de [reservas](p02-x3-live-pools.md),
+  [terreno](p02-x3-live-terrain.md), [movimento](p02-x3-live-motion.md)
+  e [contatos](p02-x3-live-receivers.md). O estágio reconstruiu 1.206
+  pares, 361 buscas de alvos e 392 comparações internas. O primeiro avanço
+  indevido da reprodução independente continua em t734.
+* **P04 · Catfish e Tornado Fang.** A [plataforma](p04-x3-gravity-deck-order.md)
+  pertence à fila 6 de inimigos, prioridade 2. Há 187 observações ao
+  subir para a cápsula e 538 visitas de carga controlada. Os novos testes
+  de [armadura](p04-x3-drill-armor.md) e [destroços](p04-x3-drill-debris.md)
+  distinguem a ordem antes e depois da montagem da OAM. Uma medição
+  tardia perdia pares e invertia a precedência de objetos.
+* **B416 · Serges Tank.** Novo relato de pose de queda durante a entrada
+  pela última plataforma de X2. O primeiro conjunto de cinco travessias
+  chegou ao combate com e sem carga. A janela exata da queda ainda está
+  em investigação.
+* **B417 · Crystal Hunter.** Novo relato de um inimigo de esteiras que
+  resiste ao congelamento. Confirmar o evento pelo mapa e separar a
+  resposta do corpo da resposta dos projéteis.
+
+Na árvore integrada passaram três seleções Release de 696, 54 e 34
+testes. Os conjuntos têm objetivos diferentes e podem se sobrepor.
+A comparação de pixels usa a saída de software em 256×224. Estes
+resultados não certificam uma gravação completa com áudio sincronizado.
+
 ## Evidência a coletar no Windows
 
 B227 e B379 aguardam as medições Direct3D 9 no equipamento afetado.
