@@ -73,3 +73,28 @@ That separation matters. The same 5,515 inputs in a standalone
 packaged trace still show X, camera and RNG advancing at 734.
 Neither the two interrupt checks nor the queue census establishes
 complete scene, pixel or audio parity.
+
+## Continuous display check
+
+The next control in `X3FrostSubmissionOrderTests` starts at the saved
+pause wait. It uses the 13 exported pause services to reach the first
+game update. The clock then carries its own beam position across
+721 successive submissions. No later counter resets the phase.
+The BK2 supplies both JOY samples and their edges. Each meter's
+refresh flag follows the change in health or the selected weapon's
+energy. The test also checks the task and logic counters and every
+nonfixed queue selector.
+
+The two camera records start at their saved positions and advance
+from packaged player coordinates. Contact with the health pickup
+on 349 suspends both cameras, including the prior player coordinates.
+There are nine suspended and 712 active visits. When the camera
+resumes on 358 the prior position is still the one at 348. The
+resulting strip cursor is zero 577 times, 136 bytes on 73 visits
+and 272 bytes on 71 visits.
+
+The running phase agrees at 46 camera entry observations and at
+the independent interrupt controls on 722, 732 and 733. Only the last
+of those calls discards a post. The actor work, transfer requests,
+event links and remaining machine state still use the CPU export.
+The test never writes a projected value back into gameplay.

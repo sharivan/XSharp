@@ -107,3 +107,61 @@ only when reviewing a source change.
 python -B test_x3_kaiser_engine_layers.py --write
 python -B -m unittest test_x3_kaiser_engine_layers test_x3_kaiser_layers test_x3_kaiser_occlusion
 ```
+
+## Defeat after the first landing
+
+The [early wall route](b195-kaiser-exit.md) lands a lethal charged shot
+on the second form on display 6588. Its position, four poses
+and BG2 scroll still agree with combat update 175 at the first
+landing. For the defeat comparison, restart the local visit count
+at zero on the lethal hit.
+
+The packaged test takes the marker and hatch approach above. At
+combat update 190 it checks that the body is at (1888,2688)
+with the four poses `28/00/0B/0E` in hexadecimal. It applies the
+lethal hit directly. X is invulnerable in this setup. The test
+isolates the defeat sequence from the wall jump and missile route.
+
+* On every update 153–642, both slot modes issue exactly six
+  group draws in the order link 2, the two BG2 repeats, link 0,
+  link 4 and the owner. Inspect the actual render call arguments
+  before the next update. The engine clears its active tint after
+  rendering, so a later palette lookup alone misses the effect.
+* The CPU controls recompute the three palette paths through the
+  original task, as in the [earlier tint study](b195-kaiser-tint.md).
+  The [reference intervals](b195-kaiser-engine-defeat.json) hash
+  indices 1–15 of each bank in little-endian BGR555 order. Both
+  repeats share the tile path. All four OBJ4 records agree on the
+  armor path. The first split on visit 248 tests distinct visible
+  colors even when the base rows agree.
+* The engine test also projects the actual indexed calls on visits
+  153, 154, 248, 316, 522 and 642. At horizontal scroll 33 and
+  vertical scroll zero, 1,536 positions overlap. High BG2 hides 185.
+  The position and priority checks still run when both ramps reach
+  white and the visible colors alone cannot distinguish the planes.
+* On update 643 the group submits no further draws. Check OBJ2
+  through update 702, including the return to ordinary colors at
+  673. A selector probe covers gaps between explosion emissions.
+  Every submitted burst must use that same palette.
+
+For the physical control keep both `timed` and `lift` pairs in the
+private directory given by `XSHARP_TEST_KAISER_CONTROLS`. Both
+normal and paused captures matched on all 7,751 RGBA buffers per
+route, with the recorded domain digests unchanged. Each process
+reported two X11 BadMatch warnings. The lift check associates each list with the most recent admitted DMA. It
+compares the three original palette rows on 727 physical displays.
+All 589 BG2-enabled displays from 6743 to 7331 use the first
+landing's indexed group projection. Their 490 distinct command
+updates include all of 153–642. Reusing a projection requires
+identical VRAM, Kaiser OAM entries and scroll words.
+
+The engine checks the logical hide visit. The SNES disables BG2
+on display 7332, which still holds the four entries in physical OAM.
+The transfer on 7333 drops the entries. The host checks do not
+establish physical presentation timing or the final composite with
+other actors and backgrounds.
+
+```sh
+python -B test_x3_kaiser_engine_layers.py --write-defeat
+python -B -m unittest test_x3_kaiser_engine_layers test_x3_kaiser_exit test_x3_sigma_colors
+```

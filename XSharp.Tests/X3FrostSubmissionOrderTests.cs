@@ -1,5 +1,4 @@
 using System.Buffers.Binary;
-using System.Text.Json;
 using XSharp.Enemies.X3;
 using XSharp.Engine;
 using XSharp.Engine.Content;
@@ -20,14 +19,15 @@ public sealed class X3FrostSubmissionOrderTests
     {
         public FrostOrderFact()
         {
-            if (!File.Exists(MoviePath) || !File.Exists(ClockPath) || !File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")))
+            if (!File.Exists(MoviePath) || !File.Exists(ClockPath("continuous")) ||
+                !File.Exists(ClockPath("visits")) || !File.Exists(ClockPath("pause")) ||
+                !File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")))
                 Skip = "Set XSHARP_TEST_MOVIES, XSHARP_TEST_X3_CLOCK and XSHARP_TEST_ROM_X3 for the private replay and CPU export.";
         }
     }
 
     private static string MoviePath => Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_MOVIES") ?? "", "Frost Shield.bk2");
-    private static string ClockPath => Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CLOCK") ?? "", "Frost Shield", "continuous.jsonl");
-    private sealed record TaskLists(int Sample, byte[] Memory);
+    private static string ClockPath(string part) => Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CLOCK") ?? "", "Frost Shield", part + ".jsonl");
 
     // $03:8EB3, then the fixed armor and player, then $03:8EF9.
     // The armor layers are part of XSharp's player sprite in this check.
@@ -89,7 +89,7 @@ public sealed class X3FrostSubmissionOrderTests
         }
     }
 
-    private static int CheckDeviceWork(int sample, byte[] image, BaseEngine game, Actor[] actors, byte[] memory)
+    private static int[] CheckDeviceWork(int sample, byte[] image, BaseEngine game, Actor[] actors, byte[] memory, byte[] ram)
     {
         ushort camera = (ushort)game.Camera.Top.Floor();
         Assert.Equal(camera, BinaryPrimitives.ReadUInt16LittleEndian(memory.AsSpan(0x1E60)));
@@ -110,13 +110,33 @@ public sealed class X3FrostSubmissionOrderTests
         var work = Cx4SpriteWork.Measure(image, camera, reserved, submitted.Select(item => item.Record).ToArray());
         Assert.Equal(Cx4SpriteWork.Measure(image, camera, reserved, measured), work);
         if (sample is 722 or 733)
-        {
             Assert.Equal(sample == 722 ? 7948 : 8899, work.DeviceCycles);
-            var queues = actors.Where(item => item.Sprite != game.Player)
-                .ToDictionary(item => item.Slot, item => item.Sprite.ReleasedQueue!.Value);
-            X3TaskClockCaptureTests.CheckFrostVideoTask(sample, image, camera, submitted, queues);
+
+        var queues = actors.Where(item => item.Sprite != game.Player)
+            .ToDictionary(item => item.Slot, item => item.Sprite.ReleasedQueue!.Value);
+        foreach (var (slot, selector) in queues)
+            Assert.True(memory[slot + 18] == selector,
+                $"Sample {sample} / ${slot:X4}. Expected selector {memory[slot + 18]}, observed {selector}.");
+        ram.AsSpan(0x700, 6 * 64).Clear();
+        ram.AsSpan(0xE8, 6).Clear();
+        ram[0xE4] = ram[0x9E6] = ram[0xAE8] = ram[0xB08] = ram[0xB28] = 0;
+        foreach (var (slot, record) in submitted)
+        {
+            if (slot == 0x9D8) ram[0x9E6] = 1;
+            else if (slot < 0xB48) ram[slot] = ram[slot + 14] = 1;
+            else
+            {
+                int group = Sprite.ObjectDrawGroup(queues[slot])!.Value;
+                int list = group < Sprite.PlayerDrawGroup ? group : group - 1;
+                int at = 0x700 + 64 * list + 2 * ram[0xE8 + list]++;
+                BinaryPrimitives.WriteUInt16LittleEndian(ram.AsSpan(at), slot);
+            }
+            BinaryPrimitives.WriteUInt16LittleEndian(ram.AsSpan(slot + 8), record.Y);
+            ram[slot + 17] = (byte)((ram[slot + 17] & 63) | record.Flags);
+            ram[slot + 22] = record.Group;
+            ram[slot + 23] = (byte)((ram[slot + 23] & 128) | record.Frame);
         }
-        return submitted.Length;
+        return submitted.Select(entry => (int)entry.Slot).ToArray();
     }
 
     private static IEnumerable<Actor> FrontToBack(BaseEngine game, Dictionary<Sprite, BaseEngine.MovieDraw> queues)
@@ -155,23 +175,21 @@ public sealed class X3FrostSubmissionOrderTests
         try
         {
             var queues = new Dictionary<Sprite, BaseEngine.MovieDraw>();
-            int sample = 13, emitted = 0;
-            foreach (string row in File.ReadLines(ClockPath))
+            int emitted = 0;
+            X3TaskClockCaptureTests.CheckFrostVideoTasks(movie, image, game, (sample, observed, projection) =>
             {
-                var reference = JsonSerializer.Deserialize<TaskLists>(row)!;
-                Assert.Equal(sample, reference.Sample);
                 for (int steps = sample == 13 ? 13 : 1; steps > 0; steps--) game.AdvanceMovieLogic();
                 Assert.Equal(sample, game.Demo.Position);
-                ushort[] expected = Submissions(reference.Memory).ToArray();
+                ushort[] expected = Submissions(observed).ToArray();
                 var actors = FrontToBack(game, queues).ToArray();
                 ushort[] actual = actors.Select(actor => actor.Slot).ToArray();
                 Assert.True(expected.SequenceEqual(actual),
                     $"Sample {sample}. Expected {string.Join(',', expected.Select(slot => slot.ToString("X4")))}. " +
                     $"Observed {string.Join(',', actual.Select(slot => slot.ToString("X4")))}.");
-                emitted += CheckDeviceWork(sample, image, game, actors, reference.Memory);
-                if (sample++ == 733) break;
-            }
-            Assert.Equal(734, sample);
+                int[] indices = CheckDeviceWork(sample, image, game, actors, observed, projection);
+                emitted += indices.Length;
+                return indices;
+            });
             Assert.Equal(5220, emitted);
         }
         finally
@@ -183,44 +201,131 @@ public sealed class X3FrostSubmissionOrderTests
 
 public sealed partial class X3TaskClockCaptureTests
 {
-    // The clock still receives the measured pre-camera CPU task and
-    // video phase. Replace the six lists and all CX4 geometry inputs
-    // with independent gameplay observations before resuming.
-    internal static void CheckFrostVideoTask(int sample, byte[] image, ushort camera,
-        (ushort Slot, Cx4SpriteRecord Record)[] records, IReadOnlyDictionary<ushort, byte> selectors)
+    private sealed class FrostDisplayState(byte[] initial)
     {
-        var input = Read("Frost Shield", "visits.jsonl").Single(row => row.Sample == sample);
-        byte[] ram = (byte[])input.Memory.Clone();
-        ram.AsSpan(0x700, 6 * 64).Clear();
-        ram.AsSpan(0xE8, 6).Clear();
-        ram[0xE4] = ram[0x9E6] = ram[0xAE8] = ram[0xB08] = ram[0xB28] = 0;
-        BinaryPrimitives.WriteUInt16LittleEndian(ram.AsSpan(0x1E60), camera);
-        foreach (var (slot, record) in records)
+        private readonly byte[] energies = initial[0x1FBA..0x1FCC];
+        private byte[] planes = initial[0x1E58..0x1ED8];
+        private int health = initial[0x9FF] & 127;
+        private int previousX = Word(initial, 0x9DD), previousY = Word(initial, 0x9E0);
+
+        private static ushort Word(byte[] ram, int at) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(at));
+        private static void Put(byte[] ram, int at, int value) =>
+            BinaryPrimitives.WriteUInt16LittleEndian(ram.AsSpan(at), (ushort)value);
+
+        public int Movements { get; private set; }
+        public int Held { get; private set; }
+
+        public CameraInput? Project(BaseEngine game, TaskInput row, byte[] ram, ushort pad, ushort previous)
         {
-            if (slot == 0x9D8) ram[0x9E6] = 1;
-            else if (slot < 0xB48) ram[slot] = ram[slot + 14] = 1;
-            else
+            int sample = row.Sample;
+            Put(ram, 0xA8, pad);
+            Put(ram, 0xAA, previous);
+            Put(ram, 0xAC, pad & ~previous);
+            Assert.Equal(row.Memory[0xA8..0xAE], ram[0xA8..0xAE]);
+            var player = game.Player;
+            void Assign(int at, int value)
             {
-                int group = Sprite.ObjectDrawGroup(selectors[slot])!.Value;
-                int list = group < Sprite.PlayerDrawGroup ? group : group - 1;
-                int at = 0x700 + 64 * list + 2 * ram[0xE8 + list]++;
-                BinaryPrimitives.WriteUInt16LittleEndian(ram.AsSpan(at), slot);
+                Assert.True(row.Memory[at] == value, $"Task {sample} / ${at:X4}. Expected {row.Memory[at]}, observed {value}.");
+                ram[at] = (byte)value;
             }
-            BinaryPrimitives.WriteUInt16LittleEndian(ram.AsSpan(slot + 8), record.Y);
-            ram[slot + 17] = (byte)((ram[slot + 17] & 63) | record.Flags);
-            ram[slot + 22] = record.Group;
-            ram[slot + 23] = (byte)((ram[slot + 23] & 128) | record.Frame);
+            Assign(0x9CB, player.X3TaskCounter);
+            Assign(0x9CC, player.X3LogicCounter);
+            int hp = player.Health.Floor();
+            Assign(0x9FF, hp | (health == hp ? 0 : 128));
+            health = hp;
+            Assign(0x1FD2, game.HealthCapacity.Floor());
+            Assign(0x1F22, 0);
+            int selection = game.X3ChargeSelection;
+            Assign(0xA0B, selection);
+            Assign(0x1F23, selection == 0 ? 6 : 0);
+            if (game.SelectedSpecialWeapon is { } weapon)
+            {
+                int energy = 64 | (game.GetWeaponEnergy(weapon.Id) >> 8);
+                Assign(0x1FBA + selection, energy | ((energies[selection] & 127) == energy ? 0 : 128));
+                energies[selection] = (byte)energy;
+            }
+
+            Assign(0x1F2B, game.Freezing ? 1 : 0);
+            Assign(0x1F4F, game.Freezing ? 127 : 0);
+            return UpdateCamera(game, row, ram, hp);
         }
-        var clock = FromCounter(input.Start, input.H, input.V, input.Odd);
-        var result = Run(input with { Memory = ram }, clock, image);
-        Assert.Equal(records.Select(item => (int)item.Slot), result.Records.Select(call => call.Slot));
-        Assert.Equal(input.Held, result.Task.DiscardedPost.HasValue);
-        Assert.Equal(sample == 733, result.Task.DiscardedPost.HasValue);
-        var vector = result.Task.Acknowledgement.Interrupt ?? result.Task.NormalInterrupt;
-        Assert.Equal((input.Pc, input.Stack, input.Vector - 62, input.Next),
-            (vector.ResumePc, vector.StackPointer, vector.AcceptedAt, clock.MasterCycles));
-        var command = result.Command!.Value;
-        Assert.Equal((input.Pages, input.Reads, input.Poll + 36),
-            (command.PageReads, command.CommandReads, command.FinalStrobe));
+
+        private CameraInput? UpdateCamera(BaseEngine game, TaskInput row, byte[] ram, int hp)
+        {
+            var player = game.Player;
+            int sample = row.Sample;
+            // $DA08 skips both cameras on contact. The next accepted
+            // visit still uses the player position from before the pickup.
+            int x = player.Origin.X.Floor(), y = player.Origin.Y.Floor();
+            Put(ram, 0x9DD, x);
+            Put(ram, 0x9E0, y);
+            Put(ram, 0x9FA, previousX);
+            Put(ram, 0x9FC, previousY);
+            planes.CopyTo(ram, 0x1E58);
+            CameraInput? camera = row.CameraVisit;
+            Assert.Equal(game.Freezing, camera == null);
+            if (camera != null)
+            {
+                Assert.Equal((camera.X, camera.Y, camera.PreviousX, camera.PreviousY),
+                    ((ushort)x, (ushort)y, (ushort)previousX, (ushort)previousY));
+                Assert.True(planes.SequenceEqual(camera.Planes), $"Task {sample}. Camera state changed off the main scan.");
+                camera = camera with { X = (ushort)x, Y = (ushort)y, PreviousX = (ushort)previousX,
+                    PreviousY = (ushort)previousY, Health = (byte)hp, Planes = planes };
+                X3CameraVisitClock.Advance(ram);
+                planes = ram[0x1E58..0x1ED8];
+                (previousX, previousY) = (x, y);
+                Movements++;
+            }
+            else Held++;
+            Assert.Equal((game.Camera.Left.Floor(), game.Camera.Top.Floor()),
+                ((int)Word(planes, 5), (int)Word(planes, 8)));
+            Assert.Equal(row.Memory[0x1E58..0x1ED8], planes);
+            int cursor = X3CameraStripClock.FromOrdinaryScan(ram).QueueBytes;
+            Assert.Equal(Word(row.Memory, 0xA6), cursor);
+            Put(ram, 0xA6, cursor);
+            return camera;
+        }
+    }
+
+    // Carry the pause phase, camera and input through the first interrupted
+    // task. The clock still needs measured actor work and transfer requests.
+    // The game only receives the BK2, never a predicted or captured state.
+    internal static void CheckFrostVideoTasks(DemoMovie movie, byte[] image, BaseEngine game,
+        Func<int, byte[], byte[], int[]> projectActors)
+    {
+        var display = new FrostDisplayState(movie.BizHawk!.LowRam.ToArray());
+        var clock = X3PauseReturnTests.AfterPause(image);
+        var anchors = Read("Frost Shield", "visits.jsonl").Where(r => r.Sample <= 733).ToDictionary(r => r.Sample);
+        ushort Joy(int n) => (ushort)X2OpeningCapture.Joy(movie[n]);
+        int sample = 13;
+        foreach (var row in Read("Frost Shield", "continuous.jsonl"))
+        {
+            Assert.Equal(sample, row.Sample);
+            byte[] ram = (byte[])row.Memory.Clone();
+            int[] slots = projectActors(sample, row.Memory, ram);
+            var camera = display.Project(game, row, ram, Joy(sample - 1), Joy(sample - 2));
+            Assert.Equal(row.First, Joy(sample));
+            Assert.Equal(row.Second, Joy(sample + 1));
+            var input = row with { Memory = ram, CameraVisit = camera, First = Joy(sample), Second = Joy(sample + 1) };
+            long start = clock.MasterCycles;
+            var result = Run(input, clock, image);
+            Assert.Equal(slots, result.Records.Select(call => call.Slot));
+            Assert.Equal(sample == 733, result.Task.DiscardedPost.HasValue);
+            if (anchors.Remove(sample, out var anchor))
+            {
+                Assert.Equal((anchor.Start, anchor.Next, anchor.Held),
+                    (start, clock.MasterCycles, result.Task.DiscardedPost.HasValue));
+                var vector = result.Task.Acknowledgement.Interrupt ?? result.Task.NormalInterrupt;
+                Assert.Equal((anchor.Pc, anchor.Stack, anchor.Vector - 62),
+                    (vector.ResumePc, vector.StackPointer, vector.AcceptedAt));
+                var command = result.Command!.Value;
+                Assert.Equal((anchor.Pages, anchor.Reads, anchor.Poll + 36),
+                    (command.PageReads, command.CommandReads, command.FinalStrobe));
+            }
+            if (result.Task.DiscardedPost.HasValue) break;
+            sample++;
+        }
+        Assert.Empty(anchors);
+        Assert.Equal((733, 712, 9), (sample, display.Movements, display.Held));
     }
 }
