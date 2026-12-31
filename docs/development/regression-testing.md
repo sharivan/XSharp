@@ -646,7 +646,17 @@ Run `dotnet test XSharp.Tests -c Release --filter FullyQualifiedName~X2Blecker` 
 The [release tests](../parity/cloud-reviews/x2-blecker.md) cover the two slot
 services in each game and all eight Blecker placements through stage rebuild.
 
-### Neon Tiger room and both projectile variants
+### Neon Tiger charge and rising claw
+
+Run `NeonTigerStageTests` and the `X3NeonTiger` tests for the two charge
+paths, the visiting X2 armor and the controller. The Python module
+`test_linux_x3_neon_tiger` checks the [paired recordings](../bosses/review/neon-tiger/Art.md#charge-timing-and-the-two-claw-paths)
+with the X3 USA image. Set `XSHARP_TEST_X3_TIGER` and `XSHARP_TEST_X3_TIGER_AIR`
+to the parent folders for the ground and rising claw recordings respectively.
+Each contains `normal` and `paused`. Older ground recordings lack the OBJ
+payload and cover only the conservative pixel mask.
+
+### Neon Tiger stage miniboss and both projectile variants
 
 [X3 Worm Seeker-R](../parity/cloud-reviews/x3-worm-seeker.md) ties the room
 timing to independent CPU, capture and engine tests. Run the XSharp.Tests

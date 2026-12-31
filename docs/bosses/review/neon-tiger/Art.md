@@ -96,12 +96,12 @@ downward. Clock is $09CB. Check +$11 against each body OAM piece on the
 following display update and index that update's CGRAM row. Palette 255
 means black, 0 means the base row and 1–3 mean the three charged rows.
 The uploads begin at 2087, 2097 and 2107. The dash commits at 2117,
-the ground claw fires at 2155 and the jump and landing occur at 2197 and
+the ground claw starts at 2155 and the jump and landing occur at 2197 and
 2260. The final level-zero upload is at 2310.
 `ChargeThroughRecoveryMatchesTheBodyAndDisplayedPaletteOnEveryVisit`
 replays these body measurements against stage terrain. A separate
 controller test checks a subsequent windup after a snapshot round trip.
-The reference covers one native attack, not a full arena replay.
+This reference covers the charge within one specific approach.
 
 ### Displayed palette and pixel coverage
 
@@ -121,6 +121,61 @@ match 400,231 pixels. The test excludes 7,626 offscreen pixels or pixels
 inside another object's bounding rectangle, including possible transparent
 parts of that rectangle. This tests the original presentation and the
 packaged art. It does not certify the entire engine framebuffer.
+
+### Charge timing and the two claw paths
+
+The controller-only regression supplies the task clock directly. In a
+packaged stage the palette selector instead received the gameplay clock
+$09CC. At 2078, $09CB is 248 and $09CC is 58. The game still uses row 4
+while the old actor had already switched to black. This inverted the
+selection on all 39 alternating updates. The actor now passes the task
+clock to the selector at $13:E3E8. The separate hit flash keeps its
+gameplay clock.
+
+Prefix each capture command above with the `air` argument to the same
+script to exercise the second path, for example
+`python tools/parity/linux_x3_neon_tiger.py air normal <folder> ...`.
+Set `XSHARP_TEST_X3_TIGER_AIR` to the parent of this second pair. It
+uses Right and Dash together for six visits starting at 2155. Both
+captures use the same setup and no further memory writes. Independent
+continuous and paused runs agree on all 271 RGBA presentations and
+five memory domains for each input. The video digest of the second pair
+is `6286caa22562eb6dffe03b49244967f8ef01bbbc9d5fe7f5c98a4c882a03fb06`.
+
+| Measurement | Ordinary approach | Six-update dash |
+| --- | --- | --- |
+| First damage to X | Ground claw at 2161, 16 to 8 HP | Body at 2160, 16 to 13 HP |
+| Ground claw | 2155–2171, 10 active visits | 2155–2171, 10 active visits |
+| Rising claw | Outside reach | 2198–2213, 12 active visits |
+| Landing and return to base palette | 2260 and 2310 | 2258 and 2308 |
+| Body pixels exposed | 403,849 | 402,380 |
+| Hidden by X | 3,868 | 11,582 |
+| Hidden by dash dust | 0 | 675 |
+| Offscreen | 140 | 0 |
+
+The raw OBJ uploads identify the winning pixel even inside transparent
+areas of overlapping rectangles. The second route needs the SNES limit
+of 34 eight-pixel columns on each scanline. Eight pixels of the gold
+body show through the dust at 2167–2168. Both claws occupy hostile slot
+$1318 with owner $0D18. Neither submits a second visible object. No
+extra trail or ray appears in either charge.
+
+`NeonTigerStageTests` walks into the fight on stage 08 at checkpoint 2.
+Just before the first combat dispatch, the test sets 9 HP, task and
+gameplay clocks 231 and 41, and RNG seed $4DF6. It sends only input
+through the traverse, the charge and recovery. The comparison covers
+236 consecutive updates per case. It checks the actual body draw at
+256 × 224 before occlusion, all 3,540 opaque palette words, both clocks,
+the RNG, X's position and health, the boss's position, stored speed, pose,
+state and receiver, and the lifetime, location and contact of each claw.
+The visiting X2 player with all four armor parts stays in range of the
+rising claw without dashing. This case compares the same boss and claw
+data. It checks the visitor's own damage separately and excludes the
+visitor's position from the X3 reference.
+
+The pixel counts refer to the original composition. The managed test
+checks the submitted body and palettes. It does not claim a comparison
+of the complete Windows framebuffer or other attacks.
 
 ## Reproduction
 
