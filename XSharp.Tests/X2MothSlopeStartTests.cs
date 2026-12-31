@@ -159,7 +159,13 @@ public sealed class X2MothSlopeStartTests
             ram[0x40] == 0 ? ram[0x1F18] : null, ram[0x98]);
         using var flightLog = new MemoryStream();
         using var flight = new BinaryWriter(flightLog);
-        using var entrants = new X2TeleportPlayerTests.Entrants(terrain, pages) { FlightLog = flight };
+        using var robotLog = new MemoryStream();
+        using var robot = new BinaryWriter(robotLog);
+        using var entrants = new X2TeleportPlayerTests.Entrants(terrain, pages)
+        {
+            FlightLog = flight, GarakutaLog = robot
+        };
+        entrants.RetainFractions(ram);
         var chain = new X2StrikeChainTask(ram, terrain);
         using var chainLog = new MemoryStream();
         using var links = new BinaryWriter(chainLog);
@@ -182,6 +188,9 @@ public sealed class X2MothSlopeStartTests
 
         Assert.Equal(0x33, ram[0x1822]);
         var palette = new X2PaletteUploadTask(ram[0x1823], Word(ram, 0x182C), ram[0x182B]);
+        var palettes = new X2PaletteUploadPool();
+        palettes.Resume(0, Word(ram, 0x1824), palette);
+        var paletteWork = new int[40];
         var effects = new X2NormalStageTasks.DashEffect?[40];
         var fractions = new byte[40];
         ulong occupied = 0;
@@ -200,7 +209,7 @@ public sealed class X2MothSlopeStartTests
         using var fields = new BinaryWriter(projected);
         using var arrivals = new MemoryStream();
         using var clocks = new BinaryWriter(arrivals);
-        for (int t = 1; t <= 315; t++)
+        for (int t = 1; t <= 388; t++)
         {
             if (t > 1)
             {
@@ -247,6 +256,7 @@ public sealed class X2MothSlopeStartTests
                     game.Player.ArmCharge, ram[0x9FF], true, [.. entrants.EnemyWork], [], [],
                     entrants.DiskFlightClocks == 0 ? [] : [entrants.DiskFlightClocks]);
             game.TrackCamera(bounds);
+            ulong beforeSmall = occupied;
             var supports = entrants.VisitSupports(game, image.AsSpan(0x2F * 32768, 32768));
 
             int count = 0;
@@ -262,13 +272,14 @@ public sealed class X2MothSlopeStartTests
             if (particle.Submitted) sprites[count++] = particle.Sprite;
             if (entrants.DiskSprite is { } body) sprites[count++] = body;
             count += sparks;
-            int update = palette.Visit(game.Loader.Queue, image.AsSpan(5 * 32768, 32768),
+            int updates = palettes.Visit(game.Loader.Queue, image.AsSpan(5 * 32768, 32768),
                 image.AsSpan(6 * 32768, 32768), 1, (ushort)(game.Player.Motion.XRaw >> 8),
-                (ushort)(game.Player.Motion.YRaw >> 8), ram[0x9FF]).IntrinsicMasterCycles;
+                (ushort)(game.Player.Motion.YRaw >> 8), ram[0x9FF], beforeSmall, ref occupied, paletteWork);
             var placements = new X2TriggerPlacementBuffer(occupiedTriggers, entrants.Occupied, true,
-                occupied, [Word(ram, 0x1824)]);
+                occupied, palettes.Links);
             ReadOnlySpan<X2Cx4SpriteRecord> behind = [.. chain.Links, .. entrants.Behind];
-            var end = game.CompleteDisplay(image, 1, [update, .. supports, .. handlers.AsSpan(0, active)], triggers.ToArray(),
+            var end = game.CompleteDisplay(image, 1,
+                [.. paletteWork.AsSpan(0, updates), .. supports, .. handlers.AsSpan(0, active)], triggers.ToArray(),
                 ram[0x9FF], ram[0x1FD1], true, sprites.AsSpan(0, count), behind, true, true,
                 placements: placements, enemyLinks: entrants.Links,
                 priorityCounts: [0, (byte)front, (byte)(count - front), (byte)behind.Length, 0, 0],
@@ -276,6 +287,7 @@ public sealed class X2MothSlopeStartTests
             Assert.False(end.Discarded);
             if (end.NmiEntry.HasValue && commands.Count != 0) commands.Dequeue();
             foreach (var pending in placements.PendingEnemies) entrants.Place(pending);
+            foreach (var item in placements.Palettes) palettes.Admit(item, ref occupied);
             occupiedTriggers = placements.OccupiedSlots;
             for (int i = 0; i < triggers.Count; i++)
             {
@@ -314,14 +326,23 @@ public sealed class X2MothSlopeStartTests
                 Assert.Equal("DE7C8FFD63BAFDD3B12E966CD4ACB9B3A5CB3A8CDEC639820E42D69B7BC597F7", Hash(projected));
                 Assert.Equal("685965474757A8A42862D1BC3DF9DEDA58283B8AD9ADB6259488ECEC26AC35E2", Hash(arrivals));
             }
+            if (t == 315)
+            {
+                Assert.Equal(315 * 76, projected.Length);
+                Assert.Equal(315 * 7 * 8, arrivals.Length);
+                Assert.Equal(101 * 22, flightLog.Length);
+                Assert.Equal("EDC2CC26C81F53C108DD320730FD12410E991EC732B85516276DDAF28AFFEF5C", Hash(projected));
+                Assert.Equal("FB816C249C831DDC4A3AAB14170DA7E7F982652B91E6772DC19613B9FD8E34AB", Hash(arrivals));
+            }
         }
 
         // test_x2_moth_saved_load regenerates the digests from the CPU.
-        Assert.Equal(315 * 76, projected.Length);
-        Assert.Equal(315 * 7 * 8, arrivals.Length);
-        Assert.Equal(101 * 22, flightLog.Length);
-        Assert.Equal("EDC2CC26C81F53C108DD320730FD12410E991EC732B85516276DDAF28AFFEF5C", Hash(projected));
-        Assert.Equal("FB816C249C831DDC4A3AAB14170DA7E7F982652B91E6772DC19613B9FD8E34AB", Hash(arrivals));
+        Assert.Equal(388 * 76, projected.Length);
+        Assert.Equal(388 * 7 * 8, arrivals.Length);
+        Assert.Equal(62 * 18, robotLog.Length);
+        Assert.Equal("3BBA82AD6A07366298924022A53FCA6438DF3334D43C13C06F445499D0E7E976", Hash(projected));
+        Assert.Equal("8DB7494D128F9A86F0BB47416274ACA3F8B1AD798484334847194209AD7A3F5F", Hash(arrivals));
+        Assert.Equal("DE447ECCACAE2006DB1A862287C2723D564610B1F9C16F08FCB9D617F7748F43", Hash(robotLog));
         Assert.Equal("2A2999060457888364432DE14AD236782AC5E72B37D63E7D80C229E759A9C630", Hash(flightLog));
         Assert.Equal("C4DAD1E93C9ABA70291C6AFD6482FEFE10EFA486FEC6A4F58A87C746B23E2BF9", Hash(chainLog));
     }

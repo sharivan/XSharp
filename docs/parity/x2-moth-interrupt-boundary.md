@@ -2537,6 +2537,35 @@ through both flight directions. These controls cover a single disk
 missing the player, with the owner's ID retained on retirement.
 Visit 316 requests two more palette placements.
 
+### Palette siblings and the intact robot on the slope
+
+At visit 316 the camera admits two $33 entries. On visit 317 slot
+five ($FB15, selector $1F) takes 9,068 master clocks at $01:F1BB.
+Slot six ($FB1A, selector $20) sees the original $FA07 placement
+in slot zero and returns after 880. The duplicate scan reads the
+surviving lower headers and the original later headers, including
+siblings admitted in the same pass.
+
+The camera places a Garakuta Robot at (2336, 416) on visit 326.
+Initialization at $07:A3D5 retains the $80 and $20 fractions in
+$0D98. The first integration follows on 328. Routine $A599 samples
+the pursuit sign again at counter $C0 on 333 and the floor snaps
+the integer Y to 431 on 337. Terrain descriptor $06:C491 uses a
+mirrored (1, -3) center and half extents (9, 19), leaving eight
+pixels to the leading edge in either direction.
+[Six CPU controls](../../tools/parity/test_x2_garakuta_work.py)
+each run 25 handlers with different fractions, both directions and
+a player crossing before the next sampling tick. They cover the
+intact layer with no player or weapon hits.
+
+At 354, clearing both fractions on placement had moved the $CF49
+timestamp by 6,808 clocks. Two Hanged Reploids reusing $0D18 and
+$0D58 inherit Y fractions $4F and $A0. Restoring those bytes from
+the suspended pool brings all 2,716 timestamps and 29,488 projected
+player and world bytes through visit 388 into agreement. A separate
+digest checks 1,116 bytes from the first 62 robot visits. The next
+input releases the charged Strike Chain during a dash.
+
 ## Limits and reproduction
 
 The Neons and Burner checks combine the connected gameplay controls
