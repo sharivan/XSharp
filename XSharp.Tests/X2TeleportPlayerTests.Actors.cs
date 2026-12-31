@@ -16,7 +16,7 @@ public sealed partial class X2TeleportPlayerTests
 {
     // Independent actor observations at the end of the pool pass. The
     // camera scan that places a new actor runs after the current visit.
-    private sealed class Entrants(Func<ushort, ushort, byte> terrain,
+    internal sealed class Entrants(Func<ushort, ushort, byte> terrain,
         X2AirborneSearchTests.ActorPages pages) : IDisposable
     {
         private X2ActorGraphics reploidPage, diskPage;

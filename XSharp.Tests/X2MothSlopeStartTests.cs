@@ -45,6 +45,58 @@ public sealed class X2MothSlopeStartTests
         Assert.Equal(mounted ? 4 : 3, player.Animation.Remaining);
     }
 
+    [WithStage]
+    [InlineData(0, 0, 0x5C00, 7, 10, 0, 0, 0, 0, 5416, 0xDBC0, 13, 0)]
+    [InlineData(0, 0, 0x5C00, 7, 10, 0, 0, 0, 1, 5510, 0xDBC0, 13, 0)]
+    [InlineData(1, 1, 0x5BC0, 7, 10, 1, 0, 0, 1, 5740, 0xDB80, 13, 1)]
+    [InlineData(5, 1, 0x5C00, 3, 10, 1, 0, 0, 0, 5590, 0xDB80, 13, 1)]
+    [InlineData(7, 0, 0x4100, 5, 10, 0, 0, 0, 0, 5938, 0xC0C0, 13, 3)]
+    [InlineData(511, 0, 0x5C00, 7, 0, 0, 0, 0, 1, 2308, 0x5C00, 0, -1)]
+    [InlineData(0, 2, 0x5C00, 7, 0, 0, 0, 0, 0, 254, 0x5C00, 0, -1)]
+    [InlineData(1, 1, 0x5C00, 7, 0, 1, 0, 5, 0, 302, 0x5C00, 5, -1)]
+    [InlineData(0, 0, 0x5C00, 7, 4, 0, 0, 0, 0, 410, 0x5C00, 0, -1)]
+    [InlineData(0, 0, 0x5C00, 3, 0, 0, 1, 0, 0, 3010, 0xDB80, 13, -1)]
+    [InlineData(0, 0, 0x40FF, 7, 0, 0, 0, 0, 1, 1888, 0x40FF, 0, -1)]
+    public void StrikeRequest(ushort slots, byte active, ushort energy, byte armor, byte trigger,
+        int held, byte gate, byte pending, int boost, int clocks, ushort stock, byte post, int slot)
+    {
+        var bank = BootstrapGraphicsSource.ReadImage().AsSpan(6 * 32768, 32768);
+        var result = X2StrikeEmission.TryEmit(bank, energy, armor, slots, active, trigger,
+            boost != 0, held != 0, pending, gate);
+        Assert.Equal(clocks, result.MasterCycles);
+        Assert.Equal(stock, result.Energy);
+        Assert.Equal(post, result.Posted);
+        Assert.Equal(slot, result.Slot ?? -1);
+    }
+
+    [Theory]
+    [InlineData(0x10D8)]
+    [InlineData(0x12D8)]
+    [InlineData(0x0B48)]
+    [InlineData(0x0CA8)]
+    [InlineData(0x1518)]
+    [InlineData(0x17E8)]
+    [InlineData(0x1F35)]
+    public void StrikeChainRejectsOccupiedPools(int offset)
+    {
+        var memory = new byte[8192];
+        memory[offset] = 1;
+        Assert.Throws<NotSupportedException>(() => new X2StrikeChainTask(memory, (_, _) => 0));
+    }
+
+    [Fact]
+    public void TheContactScanSeesTheTipAndSkipsTheRefundSlot()
+    {
+        var target = new X2ContactBox(100, 200, 0, 0, 4, 6, false);
+        var shot = new X2ArmFlightActor(0x10D8, 0, 0, 110 << 8, 200 << 8, 1024, 0, 0, 1, 1, 0x66, 0, true)
+            { Group = 0x47 };
+        var refund = shot with { Address = 0x1118, XRaw = 100 << 8, InhibitContact = true };
+        var scan = target.WeaponScan(true, [shot], out _);
+        Assert.Equal(scan + 54, target.WeaponScan(true, [shot, refund], out _));
+        Assert.Throws<NotSupportedException>(() =>
+            target.WeaponScan(true, [shot with { XRaw = 109 << 8 }], out _));
+    }
+
     private sealed class SlopeStartAttribute : FactAttribute
     {
         public SlopeStartAttribute()
@@ -64,6 +116,12 @@ public sealed class X2MothSlopeStartTests
         var terrain = X2LatePlayerWorkPlannerTests.StageForeground(1);
         var game = X2NormalGameplayClock.ResumePlayer(start, X2NormalPlayerAdmission.Pad(inputs[0]),
             [64, 128, 32, 8, 4, 1], out var entry);
+        var pages = new X2AirborneSearchTests.ActorPages(ram[0x1FAD],
+            ram[0x40] == 0 ? ram[0x1F18] : null, ram[0x98]);
+        using var entrants = new X2TeleportPlayerTests.Entrants(terrain, pages);
+        var chain = new X2StrikeChainTask(ram, terrain);
+        using var chainLog = new MemoryStream();
+        using var links = new BinaryWriter(chainLog);
         var particle = X2ChargeParticleTask.FromInitialState(ram);
         var bounds = new X2CameraBoundsControl();
         bounds.ImportInitialState(ram);
@@ -101,7 +159,7 @@ public sealed class X2MothSlopeStartTests
         using var fields = new BinaryWriter(projected);
         using var arrivals = new MemoryStream();
         using var clocks = new BinaryWriter(arrivals);
-        for (int t = 1; t <= 38; t++)
+        for (int t = 1; t <= 56; t++)
         {
             if (t > 1)
             {
@@ -115,8 +173,11 @@ public sealed class X2MothSlopeStartTests
             clocks.Write(game.Clock.MasterCycles);
 
             var prior = game.Player;
-            var work = game.DispatchSelectedWeapon(occupied, terrain, (ram[0x1FD0] & 2) != 0,
-                image.AsSpan(6 * 32768, 32768), 0, particle);
+            bool firing = chain.Active || prior.Arm.Weapon33 == 12 && (game.Pressed & 0x4000) != 0;
+            var work = firing
+                ? game.DispatchStrikeChain(chain, occupied, terrain, ram[0x1FD0], image)
+                : game.DispatchSelectedWeapon(occupied, terrain, (ram[0x1FD0] & 2) != 0,
+                    image.AsSpan(6 * 32768, 32768), 0, particle);
             clocks.Write(game.Clock.MasterCycles);
             X2NormalStageTasks.AllocateEffects(prior, work, effects, fractions);
             occupied = work.SmallSlots;
@@ -124,43 +185,122 @@ public sealed class X2MothSlopeStartTests
             if (work.RefreshArmor && work.Player.Mode == 0x14) commands.Enqueue(10);
             if (prior is { Mode: 6, Substate: 0 }) commands.Enqueue(8);
             if (work.Player.Mode == 6 && prior.Mode != 6) floor = 8;
-            game.ResolvePlayer(floor, work.Player.Ladder.Skip64, terrain);
+            if (firing && chain.Cue is byte cue) commands.Enqueue(cue);
+            entrants.Visit(game, floor, image, weapons: firing ? chain.Targets : []);
+            if (firing)
+                game.ResolveStrikeChain(chain, floor, terrain, [.. entrants.EnemyWork]);
+            else
+                game.ResolvePlayer(floor, work.Player.Ladder.Skip64, terrain, pool0D18: [.. entrants.EnemyWork]);
             game.TrackCamera(bounds);
 
             int count = 0;
+            if (firing)
+                foreach (var tip in chain.Weapons) sprites[count++] = tip;
+            if (entrants.ShieldSprite is { } shield) sprites[count++] = shield;
             int active = X2NormalStageTasks.VisitEffects(game, effects, fractions, ref occupied, handlers,
                 sprites, ref count, out int sparks);
+            int front = count - sparks;
+            if (entrants.DiskSprite is { } body)
+            {
+                sprites.AsSpan(front, sparks).CopyTo(sprites.AsSpan(front + 1));
+                sprites[front] = body;
+                count++;
+            }
             int update = palette.Visit(game.Loader.Queue, image.AsSpan(5 * 32768, 32768),
                 image.AsSpan(6 * 32768, 32768), 1, (ushort)(game.Player.Motion.XRaw >> 8),
                 (ushort)(game.Player.Motion.YRaw >> 8), ram[0x9FF]).IntrinsicMasterCycles;
-            var placements = new X2TriggerPlacementBuffer(occupiedTriggers, 0, true, occupied, [Word(ram, 0x1824)]);
+            var placements = new X2TriggerPlacementBuffer(occupiedTriggers, entrants.Occupied, true,
+                occupied, [Word(ram, 0x1824)]);
             var end = game.CompleteDisplay(image, 1, [update, .. handlers.AsSpan(0, active)], triggers.ToArray(),
-                ram[0x9FF], ram[0x1FD1], true, sprites.AsSpan(0, count), [], true, true, placements: placements,
-                priorityCounts: [0, (byte)(count - sparks), (byte)sparks, 0, 0, 0],
+                ram[0x9FF], ram[0x1FD1], true, sprites.AsSpan(0, count), chain.Links, true, true,
+                placements: placements, enemyLinks: entrants.Links,
+                priorityCounts: [0, (byte)front, (byte)(count - front), (byte)chain.Links.Length, 0, 0],
                 itemSlots: ram.Slice(0x1518, 768), audio: Pending());
             Assert.False(end.Discarded);
             Assert.Empty(placements.Added);
-            Assert.Empty(placements.PendingEnemies);
+            foreach (var pending in placements.PendingEnemies) entrants.Place(pending);
+            occupiedTriggers = placements.OccupiedSlots;
             for (int i = 0; i < triggers.Count; i++)
             {
                 if (end.Triggers[i].BoundWrites != 0)
                     bounds.Request(X2GraphicsTriggerWorkPlanner.ReadCameraRequest(triggers[i], 1,
                         image.AsSpan(2 * 32768, 32768), bounds.Requested));
-                triggers[i] = end.Triggers[i].Retain(triggers[i]);
+                if (!end.Triggers[i].Retired)
+                    triggers[i] = end.Triggers[i].Retain(triggers[i]);
             }
+            for (int i = triggers.Count - 1; i >= 0; i--)
+                if (end.Triggers[i].Retired) triggers.RemoveAt(i);
             clocks.Write(end.ArmorEntry);
             clocks.Write(end.HudEntry);
             clocks.Write(end.Sprites.Restored + 44); // $D2AA after RTL, with no intervening refresh.
             clocks.Write(end.SlotAcknowledgement);
             Snapshot(fields, game);
+            if (firing) SnapshotChain(links, game, chain);
+            if (t == 38)
+            {
+                Assert.Equal("82B6D7023AFE702E226C12AB03C5071DDEE44762E3EBD4C935EF9E27C2AD1C2B", Hash(projected));
+                Assert.Equal("15384832713DB375C0DF36CE78F5A13C82A52E5B7FCABA3BAB9FA10E1280809D", Hash(arrivals));
+            }
         }
 
-        // test_x2_moth_saved_load regenerates both digests from the CPU.
-        Assert.Equal(38 * 76, projected.Length);
-        Assert.Equal("82B6D7023AFE702E226C12AB03C5071DDEE44762E3EBD4C935EF9E27C2AD1C2B",
-            Convert.ToHexString(SHA256.HashData(projected.ToArray())));
-        Assert.Equal("15384832713DB375C0DF36CE78F5A13C82A52E5B7FCABA3BAB9FA10E1280809D",
-            Convert.ToHexString(SHA256.HashData(arrivals.ToArray())));
+        // test_x2_moth_saved_load regenerates the digests from the CPU.
+        Assert.Equal(56 * 76, projected.Length);
+        Assert.Equal(56 * 7 * 8, arrivals.Length);
+        Assert.Equal(2101, chainLog.Length);
+        Assert.Equal("3F185ECFFE530519CEC70EB3A58C5E3AEE6311DB86FC5BB051825974DBD932E9", Hash(projected));
+        Assert.Equal("D40C1AF0B327BAC189E781DD3D28E217048A5C60F41FCFA1990D7EFD6FC1E236", Hash(arrivals));
+        Assert.Equal("C4DAD1E93C9ABA70291C6AFD6482FEFE10EFA486FEC6A4F58A87C746B23E2BF9", Hash(chainLog));
+    }
+
+    private static string Hash(MemoryStream stream) => Convert.ToHexString(SHA256.HashData(stream.ToArray()));
+
+    // Same projection as hook() in test_x2_moth_saved_load.py. Retired
+    // slots contribute only the empty header. Links keep allocation order.
+    private static void SnapshotChain(BinaryWriter writer, X2NormalGameplayClock game, X2StrikeChainTask task)
+    {
+        writer.Write(game.WeaponEnergy);
+        writer.Write(task.Emission.Posted);
+        writer.Write(task.Active ? byte.MaxValue : (byte)0);
+        writer.Write(task.GunPose);
+        writer.Write(task.Active);
+        if (task.Active)
+        {
+            var tip = task.State;
+            var sprite = task.Weapons[0];
+            writer.Write(tip.Routine);
+            writer.Write(tip.Phase);
+            writer.Write((byte)tip.X);
+            writer.Write(sprite.X!.Value);
+            writer.Write((byte)tip.Y);
+            writer.Write(sprite.Y);
+            writer.Write(task.AnimationFlags);
+            writer.Write(sprite.Flags);
+            writer.Write(tip.Remaining);
+            writer.Write(tip.Script);
+            writer.Write(sprite.Group);
+            writer.Write((byte)(sprite.Frame | 128));
+            writer.Write(sprite.TilePage);
+            writer.Write(tip.Vx);
+            writer.Write(tip.Contact);
+            writer.Write(tip.Material);
+            writer.Write(tip.Timer);
+            writer.Write((ushort)tip.RopeGunX);
+        }
+        for (int i = 0; i < 12; i++)
+        {
+            writer.Write(i < task.Links.Length);
+            if (i >= task.Links.Length) continue;
+            var link = task.Links[i];
+            var segment = task.Segments[i];
+            writer.Write(link.X!.Value);
+            writer.Write(link.Y);
+            writer.Write(link.Flags);
+            writer.Write(segment.Remaining);
+            writer.Write(segment.Script);
+            writer.Write(link.Group);
+            writer.Write((byte)(link.Frame | 128));
+            writer.Write(link.TilePage);
+        }
     }
 
     private static void Snapshot(BinaryWriter fields, X2NormalGameplayClock game)

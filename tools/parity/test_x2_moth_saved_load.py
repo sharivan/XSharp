@@ -10,6 +10,66 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import native_x2_moth_slope as slope
 
 
+@unittest.skipUnless(os.getenv("XSHARP_TEST_ROM_X2"), "Set XSHARP_TEST_ROM_X2 to the X2 image.")
+class StrikeChain(unittest.TestCase):
+    def test_b6e7_slot_rejections_costs_and_repeated_request(self):
+        from native_probe import Probe
+        from native_x2_neons_life import dash
+
+        image = slope.moth.asm.load_game("X2")
+        owner = 0x9D8
+        # X2MothSlopeStartTests.StrikeRequest includes the caller's JSR.
+        cases = (
+            (0, 0, 0x5C00, 7, 10, 0, 0, 0, 0, 5416, 0xDBC0, 13, 0),
+            (0, 0, 0x5C00, 7, 10, 0, 0, 0, 1, 5510, 0xDBC0, 13, 0),
+            (1, 1, 0x5BC0, 7, 10, 1, 0, 0, 1, 5740, 0xDB80, 13, 1),
+            (5, 1, 0x5C00, 3, 10, 1, 0, 0, 0, 5590, 0xDB80, 13, 1),
+            (7, 0, 0x4100, 5, 10, 0, 0, 0, 0, 5938, 0xC0C0, 13, 3),
+            (511, 0, 0x5C00, 7, 0, 0, 0, 0, 1, 2308, 0x5C00, 0, -1),
+            (0, 2, 0x5C00, 7, 0, 0, 0, 0, 0, 254, 0x5C00, 0, -1),
+            (1, 1, 0x5C00, 7, 0, 1, 0, 5, 0, 302, 0x5C00, 5, -1),
+            (0, 0, 0x5C00, 7, 4, 0, 0, 0, 0, 410, 0x5C00, 0, -1),
+            (0, 0, 0x5C00, 3, 0, 0, 1, 0, 0, 3010, 0xDB80, 13, -1),
+            (0, 0, 0x40FF, 7, 0, 0, 0, 0, 1, 1888, 0x40FF, 0, -1),
+        )
+        for slots, active, energy, armor, trigger, held, gate, pending, boost, clocks, stock, post, slot in cases:
+            with self.subTest(slots=slots, active=active, energy=energy, gate=gate, boost=boost):
+                cpu = Probe(image, d=owner, db=6)
+                cpu._status(0x36)
+                for index in range(9):
+                    if slots & (1 << index):
+                        cpu.put(0x10D8 + 64*index, 1)
+                for offset, value in ((0x33, 12), (0x35, active), (0x67, 2), (0xA5, trigger),
+                                      (0x3D, gate), (0x0F, 0x82), (0x13, 4), (0x55, boost*16)):
+                    cpu.put(owner + offset, value)
+                cpu.put(0x1F1E, pending)
+                cpu.put(0x1FD0, armor)
+                cpu.put(0x1F35, held*255)
+                cpu.put(0x1FC4, energy, 2)
+                cpu.a = 1
+                cpu.trace = dash.Trace(cpu)
+                cpu.run(0x08B6E7)
+                claimed = [i for i in range(9) if not slots & (1 << i) and cpu.byte(0x10D8 + 64*i)]
+                self.assertEqual(claimed, [slot] if slot >= 0 else [])
+                self.assertEqual((cpu.trace.elapsed + 46, cpu.word(0x1FC4), cpu.byte(0x1F1E)),
+                                 (clocks, stock, post))
+                self.assertEqual(cpu.byte(owner + 0x35), active + len(claimed))
+
+
+def hook(low):
+    tip = 0x10D8
+    out = bytearray(low[0x1FC4:0x1FC6])
+    out.extend((low[0x1F1E], low[0x1F35], low[0x1F44], low[tip]))
+    if low[tip]:
+        out.extend(low[tip+i] for i in (1, 2, 4, 5, 6, 7, 8, 9, 15, 17, 19, 20, 21, 22, 23, 24, 26, 27,
+                                        43, 45, 55, 57, 58))
+    for slot in range(0xB48, 0xCC8, 32):
+        out.append(low[slot])
+        if low[slot]:
+            out.extend(low[slot+i] for i in (5, 6, 8, 9, 17, 19, 20, 21, 22, 23, 24))
+    return out
+
+
 @unittest.skipUnless(os.getenv("XSHARP_TEST_MOVIES") and os.getenv("XSHARP_TEST_ROM_X2"),
                      "Set XSHARP_TEST_MOVIES and XSHARP_TEST_ROM_X2 to the X2 inputs.")
 class SavedPlayer(unittest.TestCase):
@@ -39,13 +99,13 @@ class SavedPlayer(unittest.TestCase):
                 self.assertEqual(slope.word(first.low, 0x9D6), seed)
                 self.assertEqual(tuple(first.low[0x9D8+i] for i in (0x57, 0x58, 0xA5, 0x33, 0x69)), arm)
 
-    def test_the_same_state_runs_through_the_first_rising_ladder_probes(self):
+    def test_the_same_state_runs_through_the_rising_probes_and_strike_chain(self):
         image = slope.moth.asm.load_game("X2")
         movie = slope.references()[slope.SLOPE]
         path = Path(os.environ["XSHARP_TEST_MOVIES"]) / movie["movie"]
         saved = slope.rx.read_verified_state(path, movie["movie_sha256"])
         start = slope.restore(image, saved)
-        inputs = slope.pads(path, movie["inputs"])[:38]
+        inputs = slope.pads(path, movie["inputs"])[:56]
         # Same 76-byte projection as X2MothSlopeStartTests.Snapshot.
         player = (
             0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0F, 0x11, 0x13, 0x14, 0x15,
@@ -57,7 +117,7 @@ class SavedPlayer(unittest.TestCase):
         world = (0xA4, 0x9CC, 0x9D6, 0x9D7, 0x1E5D, 0x1E5E, 0x1E60, 0x1E61,
                  0x1E9D, 0x1E9E, 0x1EA0, 0x1EA1, 0x1F38)
         sites = (0x7E2000, 0xCE75, 0xCEA8, 0xCF49, 0xD25A, 0xD2AA, 0x812B)
-        controls, clocks = sha256(), sha256()
+        controls, clocks, chain = sha256(), sha256(), sha256()
         for t, row in enumerate(slope.game.advance(*start, inputs), 1):
             self.assertEqual(t, row.phase.display)
             stamps = [(a, when) for a, when, *_ in row.schedule if a in sites]
@@ -65,9 +125,15 @@ class SavedPlayer(unittest.TestCase):
             clocks.update(pack("<7Q", *(when for _, when in stamps)))
             controls.update(bytes(row.low[0x9D8+i] for i in player))
             controls.update(bytes(row.low[i] for i in world))
-        self.assertEqual(t, 38)
-        self.assertEqual(controls.hexdigest(), "82b6d7023afe702e226c12ab03c5071ddee44762e3ebd4c935ef9e27c2ad1c2b")
-        self.assertEqual(clocks.hexdigest(), "15384832713db375c0df36ce78f5a13c82a52e5b7fcaba3bab9fa10e1280809d")
+            if t == 38:
+                self.assertEqual(controls.hexdigest(), "82b6d7023afe702e226c12ab03c5071ddee44762e3ebd4c935ef9e27c2ad1c2b")
+                self.assertEqual(clocks.hexdigest(), "15384832713db375c0df36ce78f5a13c82a52e5b7fcaba3bab9fa10e1280809d")
+            if row.low[0x1F1E] == 13:
+                chain.update(hook(row.low))
+        self.assertEqual(t, 56)
+        self.assertEqual(controls.hexdigest(), "3f185ecffe530519cec70eb3a58c5e3aee6311db86fc5bb051825974dbd932e9")
+        self.assertEqual(clocks.hexdigest(), "d40c1af0b327bac189e781dd3d28e217048a5c60f41fcfa1990d7efd6fc1e236")
+        self.assertEqual(chain.hexdigest(), "c4dad1e93c9aba70291c6afd6482fefe10efa486fec6a4f58a87c746b23e2bf9")
 
 
 @unittest.skipUnless(os.getenv("XSHARP_TEST_ROM_X2"), "Set XSHARP_TEST_ROM_X2 to the X2 image.")

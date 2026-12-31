@@ -1121,7 +1121,7 @@ public static partial class X2PlayerDispatchWorkPlanner
             // The early release ($9878) and apex ($986C) both reach the
             // $98A2 fall dispatcher with a fresh mode and zero substate.
             clocks += motion.VelocityY < 0 ? 708 : 776;
-            clocks += InitializeFall(ref player, ref motion, right, animation);
+            clocks += InitializeFall(ref player, ref motion, right, animation, firingPose);
             // $98DC enters $BA31 before the vertical movement call.
             if (actorFloor) return clocks;
             if ((player.Contacts2B & (direction >> 8)) != 0)
@@ -1151,7 +1151,7 @@ public static partial class X2PlayerDispatchWorkPlanner
     }
 
     private static int InitializeFall(ref X2PlayerDispatchState player, ref X2PlayerDispatchMotion motion,
-        bool right, X2PlayerAnimationClock animation)
+        bool right, X2PlayerAnimationClock animation, bool firingPose = false)
     {
         // $98AB follows a jump release immediately. A wall kick hitting
         // a ceiling returns through $BA25 and reaches $98AB a visit later.
@@ -1164,7 +1164,7 @@ public static partial class X2PlayerDispatchWorkPlanner
             animation.Set(0x4F);
             return 1540;
         }
-        animation.Set(0x4D);
+        animation.Set(firingPose ? (byte)4 : (byte)0x4D);
         motion = motion with { VelocityX = 0, VelocityY = 0, GravityY = 64 };
         return 1564 + (right ? 500 : 532);
     }

@@ -2430,11 +2430,48 @@ clocks. $9882 probes the ladder at the current coordinates before
 motion and $C52E checks the horizontal command. The CPU control
 sweeps 34 positions around a ladder in stage 2. Eight managed cases
 check both boundaries, mounting, offset +$86, movement and timing.
-Visit 39 starts Strike Chain and is outside this comparison.
+The first shot is covered by the extension below.
 
 ```sh
 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2MothSlopeStart|FullyQualifiedName~X2GroundEntry'
 ```
+
+### The first airborne Strike Chain
+
+The next Fire press on 39 used to reach a held-charge check with
+an empty projectile pool and stop. The [weapon dispatch](../../XSharp.Gameplay.X2/X2PlayerDispatchWorkPlanner.Strike.cs)
+now distinguishes the initial edge from the repeated edge at
+$08:C43E. The physical pad still controls charge. On later visits
+the player claims a second slot while $1F35 is set. Its +$30 byte
+inhibits contact during the enemy scan. The late weapon scan
+returns the extra charge and clears that slot. After the HUD
+update, energy is $5BC0 on all 18 visits.
+
+The [actor pass](../../XSharp.Gameplay.X2/X2StrikeChainTask.cs)
+uses the existing Strike Chain and link controllers. On launch,
+$CEBA initializes the hook before the enemies. $CF00 then visits
+it again. Both submissions refer to the same address and use the
+final pose. On following visits only the late scan runs.
+
+| Visit | Observation at the CPU and managed boundaries |
+| ---: | --- |
+| 39 | First release, two hook entries ahead of the player |
+| 41 | Nine links allocated from the tip toward the gun |
+| 49 | Right edge meets material $3B, fall keeps the firing pose, camera admits Disk Boy |
+| 50 | Hook engages, Disk Boy allocates the shield |
+| 51–54 | Pull replaces the integer player position, retaining the fractions |
+| 55 | Gun crosses the tip, vertical speed clears and all nine links retire |
+| 56 | Hook and temporary request retire, player count returns to zero |
+
+The saved-state controls retain the check at 38 and now verify
+4,256 player and world bytes, 392 clock readings and 2,101 bytes
+for energy, command, tip and link projections through 56. The CPU
+also checks 11 synthetic $B6E7 branches including the last available
+unit, full pool, repeated request and a rejection after the debit.
+The connected case covers a rightward uncharged shot before the
+first charge tier, dry terrain, vacant items, and two missed enemy
+receivers. Other hook paths still need their own timing checks.
+Visit 57 starts the post-hook descent with an active shooting pose.
 
 ## Limits and reproduction
 
