@@ -139,9 +139,7 @@ public sealed partial class X2AirborneBusterTask
         if ((player.Mode == 0x4E || betweenShots || beforeMarker) && dispatch.ArmRequest == null &&
             partCount == 0 && player.Arm.Charged7D == 0)
             return new(player, [], 0) { Display = dispatch.ArmDisplay };
-        bool released = (player.Mode == 8 && player.Substate is 0 or 2 || player.Mode == 0x54 && player.Substate == 1 ||
-            player.Mode == 0x56 && player.Substate is 0 or 1) &&
-            player.SecondArmInFlight && dispatch.ArmRequest is null;
+        bool released = player.MovingWithSecondArm && dispatch.ArmRequest is null;
         if ((!released && (player.Mode != 0x50 || player.Substate != 2)) || player.Arm.Charged7D != partCount)
             throw new NotSupportedException("Expected the airborne arm action with its live charged parts.");
         if (partCount == 0 && !dispatch.ArmRequest.HasValue)

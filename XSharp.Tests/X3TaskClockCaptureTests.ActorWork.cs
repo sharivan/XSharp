@@ -68,7 +68,8 @@ public sealed partial class X3TaskClockCaptureTests
         ChargeParticleInput? Particles = null, ShieldInput? Shields = null, EnvironmentInput? Environment = null,
         PlayerPostInput? PlayerPost = null, RotorInput? Rotor = null, HealthItemInput? HealthItems = null,
         CommanderInput? Commanders = null, ServiceInput? Services = null,
-        PrepassInput? Prepass = null, ShoulderInput? Shoulders = null, TailInput? Tail = null);
+        PrepassInput? Prepass = null, ShoulderInput? Shoulders = null, TailInput? Tail = null,
+        ActionInput? Action = null, ArcInput? Arcs = null, DustInput? Dust = null);
 
     private sealed record CameraInput(ushort X, ushort Y, ushort PreviousX, ushort PreviousY,
         byte Health, byte[] Planes, int Other, ushort NextX, byte[] Expected, SweepInput? Sweep = null);
@@ -326,7 +327,13 @@ public sealed partial class X3TaskClockCaptureTests
         int beforeServices = pass.Commanders?.Other ?? beforeCommanders;
         int beforePrepass = pass.Services?.Other ?? beforeServices;
         int beforeShoulders = pass.Prepass?.Other ?? beforePrepass;
-        int afterShoulders = TailWork(pass.Tail, pass.Shoulders?.Other ?? beforeShoulders);
+        int beforeTail = pass.Shoulders?.Other ?? beforeShoulders;
+        int beforeAction = pass.Tail?.Other ?? beforeTail;
+        int beforeArcs = pass.Action?.Other ?? beforeAction;
+        int afterArcs = DustWork(pass, pass.Arcs?.Other ?? beforeArcs);
+        int afterAction = ArcWork(pass, beforeArcs, afterArcs);
+        int afterTail = ActionWork(pass.Action, beforeAction, afterAction);
+        int afterShoulders = TailWork(pass.Tail, beforeTail, afterTail);
         int afterPrepass = ShoulderWork(pass.Shoulders, beforeShoulders, afterShoulders);
         int actors = PrepassWork(pass.Prepass, beforePrepass, afterPrepass);
         actors = SweepServiceWork(pass.Services, beforeServices, actors);

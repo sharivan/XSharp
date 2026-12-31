@@ -9,7 +9,21 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import native_x2_neons_release as release
 import native_x2_neons_reploid as actor
+import native_x2_neons_wall as wall
 from native_x2_neons_reploid import R
+
+
+class WallTrace(release.Capture):
+    """Track command submissions and the floor probe setting without playback."""
+
+    def append(self, pc):
+        cpu = self.p
+        if 530 <= cpu.display <= release.END:
+            if pc == 0xCF1A:
+                cpu.floor_states[cpu.display] = cpu.byte(0x09D8 + 0x2F)
+            if pc == 0x8549 and self[-1] >> 16 == 8:
+                cpu.player_calls.append((cpu.display, self[-1], cpu.a & 255))
+        super().append(pc)
 
 
 class ProbeTrace(actor.Trace):
@@ -76,6 +90,62 @@ class ReploidHop(unittest.TestCase):
                 self.assertEqual((cpu.byte(R + 4), cpu.byte(R + 7)), (128, 192))
                 self.assertEqual((cpu.word(R + 26), cpu.word(R + 28)), (0, 448))
 
+    def test_landing_marker_controls_the_wait_and_reuses_facing(self):
+        cpu = ready(self.image, 812)
+        for _ in range(13):
+            project(cpu, 812)
+        self.assertEqual(actor.snap(cpu)[1:5], [12, 64, 384, (-320) & 65535])
+        self.assertEqual([project(cpu, 812) for _ in range(14)], ([3058] * 6 + [3632]) * 2)
+        self.assertEqual(actor.snap(cpu)[5:8], [0xADDC, 1, 128])
+        for hop in (0, 5, 10):
+            for wait in (0, 1, 120):
+                for facing in (0, 64):
+                    with self.subTest(hop=hop, wait=wait, facing=facing):
+                        trial = actor.fork(cpu)
+                        trial.put(R + 17, trial.byte(R + 17) & ~64 | facing)
+                        trial.put(R + 0x33, wait)
+                        trial.put(R + 0x35, hop)
+                        cost = project(trial, 812)
+                        step = 12 if wait else 6 if hop == 10 else 8
+                        self.assertEqual(cost, 3836 if wait else 3912 if hop == 10 else 4986 if facing else 4878)
+                        output = actor.snap(trial)
+                        self.assertEqual(output[1:3], [step, facing])
+                        self.assertEqual(output[8:10], [hop + (5 if step == 8 else 0), max(0, wait - 1)])
+                        vx = (768 if hop == 5 else 384) * (1 if facing else -1)
+                        self.assertEqual(output[3:5], [vx & 65535, 896 if hop == 5 else 512]
+                                         if step == 8 else [384, (-320) & 65535])
+
+    def test_floor_first_on_fast_falling_reploids(self):
+        start = actor.marker(self.image)
+        for i, value in ((3, 2), (7, 128), (15, 0), (19, 4), (23, 129)):
+            start.put(R + i, value)
+        for i, value in ((5, 929), (8, 923), (20, 0xADA9)):
+            start.put(R + i, value, 2)
+        for speed in (1408, 1472, 1536, 1600, 1664, 2048, 4096):
+            with self.subTest(speed=speed):
+                cpu = actor.fork(start)
+                cpu.put(R + 28, -speed & 65535, 2)
+                self.assertEqual(actor.project(cpu, 690, 665, 818, 790), 17186)
+                y = 923 * 256 + 128 + speed + 64
+                self.assertEqual(cpu.word(R + 8) * 256 + cpu.byte(R + 7), y)
+                self.assertEqual(cpu.word(R + 28), (-speed - 64) & 65535)
+                self.assertEqual(actor.project(cpu, 690, 665, 818, 790), 10578)
+                self.assertEqual((cpu.word(R + 8), cpu.byte(R + 7), cpu.word(R + 28)), (927, y & 255, 0))
+                self.assertEqual((cpu.byte(R + 3), cpu.word(R + 20), cpu.byte(R + 43)), (4, 0xADBA, 4))
+
+    def test_second_shot_does_not_prevent_wall_contact_or_kick(self):
+        for slide, jump, contact, clocks, mode in (
+            (False, False, 0, 16548, 8), (False, False, 1, 16904, 18),
+            (False, True, 0, 21412, 16), (False, True, 1, 21412, 16),
+            (True, True, 0, 14154, 16), (True, True, 1, 14154, 16),
+        ):
+            for parts in (1, 2):
+                with self.subTest(slide=slide, jump=jump, contact=contact, parts=parts):
+                    values = wall.synth(self.image, contact=contact, jump=jump, parts=parts, slide=slide)
+                    self.assertEqual(values[:5], [clocks, mode, 2 if mode == 8 else 0,
+                                                  153 if jump else 154, 192 if jump else 193])
+                    self.assertEqual((values[6], values[9]), (64 if jump else 0, 9))
+
     @unittest.skipUnless(MOVIE.is_file() and importlib.util.find_spec("compression"), "Needs the private BK2 and Python 3.14")
     def test_neons_prefix_is_inside_the_verified_release_stream(self):
         route = release.route
@@ -83,12 +153,22 @@ class ReploidHop(unittest.TestCase):
         cpu, phase, pc, offset, pads = route.start(self.image, MOVIE, "MN")
         cpu.last = release.END
         cpu.visits = {}
-        cpu.trace = release.Capture(cpu, None)
+        cpu.floor_states = {}
+        cpu.player_calls = []
+        cpu.trace = WallTrace(cpu, None)
         rows = list(route.game.advance(cpu, phase, pc, offset, pads[:cpu.last-route.FIRST+1]))
         self.assertEqual(release.digest_rows(rows), release.read()["dispatch"])
-        self.assertEqual(release.ex.digests(rows)["535"], [
+        self.assertEqual(cpu.floor_states, {t: 0 if 536 <= t < 558 else 8 for t in range(530, release.END + 1)})
+        self.assertEqual(cpu.player_calls, [(537, 0x089BB5, 0x12), (540, 0x089AA3, 8),
+                                            (562, 0x089AA3, 8), (573, 0x08BC4E, 2)])
+        digests = release.ex.digests(rows)
+        self.assertEqual(digests["535"], [
             "2b3ac1aeba4608ee22d0de9ec62c6b6e2002e50552ac7b74eb96800852782c7d",
             "b89eacd229f2729c1aad22f010f3bf4d40398a0c3a5976a53caf7543769d4571"
+        ])
+        self.assertEqual(digests["544"], [
+            "a31a61e5f236b166a22c5df1643eb256a1afcbeb3410a70089ceb07732c26f1f",
+            "403deee82ec412ba2f8e44441d3789158bdd59349a49b1697aa7e9ec32ba3aa3"
         ])
 
 

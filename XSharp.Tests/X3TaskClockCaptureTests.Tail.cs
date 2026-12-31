@@ -7,11 +7,11 @@ public sealed partial class X3TaskClockCaptureTests
 {
     private sealed record TailInput(int Other, X3PlayerTailClock Entry, X3PlayerTailResult After);
 
-    private static int TailWork(TailInput? input, int before)
+    private static int TailWork(TailInput? input, int before, int? nested = null)
     {
-        if (input == null) return before;
+        if (input == null) return nested ?? before;
         Assert.InRange(input.Other, 0, before);
-        int total = input.Other + input.Entry.BeforePose() + input.Entry.Return(out var after);
+        int total = (nested ?? input.Other) + input.Entry.BeforePose() + input.Entry.Return(out var after);
         Assert.Equal(input.After, after);
         Assert.Equal(before, total);
         return total;

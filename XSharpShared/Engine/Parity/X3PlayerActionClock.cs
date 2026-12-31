@@ -1,0 +1,99 @@
+using System;
+
+namespace XSharp.Engine.Parity;
+
+/// <summary>
+/// Ordinary X3 USA player dispatch from $04:8054 until $04:8059.
+/// Keep the charge palette, movement and script tick in their existing
+/// clocks. Unmodeled preparations and actions can be omitted independently.
+/// </summary>
+internal static class X3PlayerActionClock
+{
+    // The ordinary helper exits require unlocked X, no competing request,
+    // a dry ground weapon and the standard arm charge path. The caller
+    // owns both indexed JSRs. The selected action starts at callee entry.
+    public static int Prepare(byte level, byte timer, out byte nextLevel, out byte nextTimer, bool startingDash = false)
+    {
+        // $81D0..8241 and the short $AA46, $A8C8, $A994, $B104, $A9E0 paths.
+        // $A994 accepts a rightward ground dash through $C9E3. Leave
+        // the two direct terrain reads with their own service.
+        int dispatch = 670 + 342 + 234 + (startingDash ? 1736 : 158) + 206 + 248;
+        // $AB61 issues three JSRs. Exclude the body and RTS of $AF13.
+        const int guards = 3 * 46 + 266 + 142;
+        nextLevel = level;
+        if (level == 0)
+        {
+            // $ABC3 with fire released.
+            nextTimer = 0;
+            return dispatch + guards + 696;
+        }
+        if (level is not (4 or 6 or 8))
+            throw new NotSupportedException("Only idle and the three held-charge paths have ordinary clocks.");
+
+        // INC $57 precedes the comparison. An overflow restarts the byte.
+        nextTimer = unchecked((byte)(timer + 1));
+        int work = dispatch + guards + 838;
+        if (nextTimer >= (level switch { 4 => 0x50, 6 => 0x8C, _ => 0xC8 }))
+        {
+            nextLevel += 2;
+            work += level switch { 4 => 116, 6 => 378, _ => 214 };
+        }
+        return work;
+    }
+
+    // $83E3 substate 02. Incoming +$1A, not the new speed, decides the
+    // $CAFB branch. $CAD9 uses CPX #3 followed by BPL, including wrap.
+    public static int Walking(bool left, byte kind, short velocity, out byte facing)
+    {
+        int selection = kind switch
+        {
+            0 => 702,
+            < 3 or >= 0x83 => 770,
+            < 5 => 822,
+            < 9 => 874,
+            < 13 => 926,
+            _ => 900
+        };
+        if (velocity <= 0)
+        {
+            selection += velocity == 0 ? 16 : 10;
+            if (kind is > 0 and < 13 or >= 0x83)
+                selection -= 50;
+        }
+        // $A62A sets facing before $AF8E reads the direction bit.
+        facing = (byte)(left ? 0 : 0x40);
+        int direction = left ? 134 : 188;
+        if (left) selection += 32;
+        // Exclusive action work and the JSL/RTS at $B862 and $B866.
+        return 904 + direction + selection + 104;
+    }
+
+    // $8A29, ordinary rightward ground dash. The initial tick includes
+    // resetting +$75 before $B42F looks for a free short actor.
+    public static int Dash(bool startup, byte budget, byte logic, bool blocked, bool ceiling,
+        int? firstFree, out byte nextBudget)
+    {
+        if (startup && budget != 0)
+            throw new ArgumentException("Startup resets the dust budget.", nameof(budget));
+
+        nextBudget = budget;
+        int work = startup ? 4996 : 1298;
+        int skip = blocked ? 132 : ceiling ? 194 : budget >= 6 ? 256 : (logic & 3) != 0 ? 320 : 0;
+        if ((skip == 0) != firstFree.HasValue || firstFree is < 0 or > 40)
+            throw new ArgumentException("Expected the first free slot only when a search ran.", nameof(firstFree));
+        if (firstFree is not int index) return work + skip;
+        if (index == 40) return work + 8274;
+
+        // The successful request still owns the scan, position and
+        // budget update. Terrain and the actor itself run separately.
+        nextBudget++;
+        return work + 1836 + 174 * index;
+    }
+
+    public static int Cleanup(byte flags, out byte cleared)
+    {
+        // $8244..8248 tail-jumps to $A600. Only the +$B8 zero exit ends here.
+        cleared = (byte)(flags & ~0x29);
+        return 84 + 88;
+    }
+}

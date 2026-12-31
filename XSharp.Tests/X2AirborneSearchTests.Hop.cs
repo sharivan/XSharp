@@ -71,6 +71,63 @@ public sealed partial class X2AirborneSearchTests
     }
 
     [CartridgeFact]
+    public void ReploidKeepsTheFallingSpeedUntilTheNextFloorProbe()
+    {
+        var bank = BootstrapGraphicsSource.ReadImage().AsSpan(0x2F * 32768, 32768);
+        var initial = X2AirborneBusterWorkTests.Load(X2AirborneBusterWorkTests.Initial()).Player;
+        var player = initial with { Motion = initial.Motion with { XRaw = 818 << 8, YRaw = 790 << 8 } };
+        // $01:BF8C probes before $00:D98D changes the retained speed.
+        foreach (short speed in new short[] { 1408, 1472, 1536, 1600, 1664, 2048, 4096 })
+        {
+            var fall = X2ReploidWork.Fall(929, (923 << 8) + 128, (short)-speed, 690, 665, false,
+                new(4, 0, 129, 0xADA9), bank, player, Tile, out int y, out short vy, out bool down);
+            Assert.Equal((17186, (923 << 8) + 128 + speed + 64, -speed - 64, false),
+                (fall.HandlerMasterCycles, y, (int)vy, down));
+            var landing = X2ReploidWork.Fall(929, y, vy, 690, 665, false, fall.Animation, bank, player,
+                Tile, out int snapped, out vy, out down);
+            Assert.Equal((10578, (927 << 8) | (y & 255), 0, true),
+                (landing.HandlerMasterCycles, snapped, (int)vy, down));
+            Assert.Equal(0xADBA, landing.Animation.ScriptAddress);
+        }
+    }
+
+    [CartridgeFact]
+    public void ReploidSelectsTheNextHopOnlyAfterTheLandingMarkerAndWait()
+    {
+        var bank = BootstrapGraphicsSource.ReadImage().AsSpan(0x2F * 32768, 32768);
+        var initial = X2AirborneBusterWorkTests.Load(X2AirborneBusterWorkTests.Initial()).Player;
+        var player = initial with { Motion = initial.Motion with { XRaw = 812 << 8, YRaw = 788 << 8 } };
+        var body = ReadyToHop(812);
+        for (int i = 0; i < 13; i++)
+            CheckJump(body, false, 700, 682, Pose(body), bank, player, [], Tile);
+        Assert.Equal(12, body.Step);
+        var arrival = body.Origin;
+        for (int i = 0; i < 14; i++)
+        {
+            var settle = X2ReploidWork.PrepareHop(body.Step, 663, 927, true, false, 700, 682, Pose(body),
+                bank, player, [], out var next, out var right);
+            Assert.Equal(i % 7 == 6 ? 3632 : 3058, settle.HandlerMasterCycles);
+            Assert.Equal(12, next);
+            Assert.True(right);
+            Assert.Equal(0, body.Advance(812, Approach.Material));
+            Assert.Equal(settle.Animation, Pose(body));
+            Assert.Equal(arrival, body.Origin);
+        }
+        Assert.Equal(128, Pose(body).Flags);
+        foreach (byte hop in new byte[] { 0, 5, 10 })
+        foreach (byte wait in new byte[] { 0, 1, 120 })
+        foreach (bool right in new[] { false, true })
+        {
+            var prepare = X2ReploidWork.PrepareHop(12, 663, 927, right, false, 700, 682, Pose(body),
+                bank, player, [], out var next, out var facing, hop: hop, wait: wait);
+            Assert.Equal(wait != 0 ? 3836 : hop == 10 ? 3912 : right ? 4986 : 4878, prepare.HandlerMasterCycles);
+            Assert.Equal(wait != 0 ? 12 : hop == 10 ? 6 : 8, next);
+            Assert.Equal(right, facing);
+            Assert.Equal(next == 8 ? 0xADC8 : 0xADDC, prepare.Animation.ScriptAddress);
+        }
+    }
+
+    [CartridgeFact]
     public void ReploidMeasuresBothHeadingsThroughTheApexAndLanding()
     {
         var bank = BootstrapGraphicsSource.ReadImage().AsSpan(0x2F * 32768, 32768);
