@@ -28,6 +28,8 @@ public sealed class X2ChargeParticleTask
 
     public X2ChargeParticleTask(ReadOnlySpan<byte> memory) => slots.ImportInitialState(memory);
 
+    internal X2ChargeParticleTask(SnesObjectSlotPool shared) => slots = shared;
+
     private X2ChargeParticleTask() { }
 
     /// <summary>Restore an already initialized effect. An empty pool with

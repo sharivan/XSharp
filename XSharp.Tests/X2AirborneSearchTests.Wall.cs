@@ -19,16 +19,7 @@ public sealed partial class X2AirborneSearchTests
     {
         foreach (byte parts in new byte[] { 1, 2 })
         {
-            var p = new X2PlayerDispatchState
-            {
-                Motion = new(153 << 8, 192 << 8, (short)(slide ? 256 : 376), (short)(slide ? 0 : -192), 376, -1408, 64),
-                Animation = slide ? new(4, 0, 39, 0xA5F6) : new(1, 0, 0x99, 0xA52A),
-                CachedFrame = (byte)(slide ? 39 : 25), Mode = (byte)(slide ? 18 : 8), Substate = 2,
-                Timers = new(2, 8, 0, 0, 255, 0, (byte)(slide ? 64 : 0)),
-                Descriptor20 = 0xA153, Flags11 = 0x62, Contacts2B = contact, SideTile2D = 0x3B,
-                Wall = new(6, 2, -512), AirDashEquipped = true, HelmetEquipped = true,
-                Shot = new(255, 9, 2, parts), Arm = new(64, 0, 0, 64) { Charged7D = parts }
-            };
+            var p = WallPlayer(slide, contact, parts);
             ushort pressed = jump ? (ushort)0x8000 : (ushort)0;
             var work = X2PlayerDispatchWorkPlanner.MeasureNormal(p, new((ushort)(0x4100 | pressed), pressed, 0, 0),
                 (x, y) => x is >= 160 and < 176 && y is >= 160 and < 224 ? (byte)0x3B : (byte)0);
@@ -44,6 +35,62 @@ public sealed partial class X2AirborneSearchTests
             Assert.Throws<NotSupportedException>(() => X2PlayerDispatchWorkPlanner.MeasureNormal(mismatch,
                 new((ushort)(0x4100 | pressed), pressed, 0, 0), (_, _) => 0x3B));
         }
+    }
+
+    private static X2PlayerDispatchState WallPlayer(bool slide, byte contact, byte parts) =>
+        new()
+        {
+            Motion = new(153 << 8, 192 << 8, (short)(slide ? 256 : 376), (short)(slide ? 0 : -192), 376, -1408, 64),
+            Animation = slide ? new(4, 0, 39, 0xA5F6) : new(1, 0, 0x99, 0xA52A),
+            CachedFrame = (byte)(slide ? 39 : 25), Mode = (byte)(slide ? 18 : 8), Substate = 2,
+            Timers = new(2, 8, 0, 0, 255, 0, (byte)(slide ? 64 : 0)),
+            Descriptor20 = 0xA153, Flags11 = 0x62, Contacts2B = contact, SideTile2D = 0x3B,
+            Wall = new(6, 2, -512), AirDashEquipped = true, HelmetEquipped = true,
+            Shot = new(255, 9, 2, parts), Arm = new(64, 0, 0, 64) { Charged7D = parts }
+        };
+
+    // $08:BC19 and $BC4E. The empty pair of counters resumes charge
+    // without skipping the wall search, palette reload or effect gate.
+    [Theory]
+    [InlineData(9, 0, 6, 22332, 0, 6)]
+    [InlineData(18, 0, 6, 22332, 0, 6)]
+    [InlineData(19, 0, 6, 23598, 4, 0)]
+    [InlineData(20, 4, 0, 22392, 3, 0)]
+    [InlineData(23, 1, 0, 27894, 2, 2)]
+    [InlineData(27, 1, 2, 27892, 2, 0)]
+    [InlineData(78, 2, 2, 22392, 1, 2)]
+    [InlineData(79, 1, 2, 28008, 2, 0)]
+    [InlineData(80, 2, 0, 22392, 1, 0)]
+    [InlineData(81, 1, 0, 27894, 2, 2)]
+    [InlineData(137, 1, 2, 27892, 2, 0)]
+    [InlineData(138, 2, 0, 22392, 1, 0)]
+    public void SecondShotUsesTheLiveWallWhileRecharging(byte count, byte timer, byte selector, int clocks,
+        byte nextTimer, byte nextSelector)
+    {
+        var state = WallPlayer(false, 1, 0);
+        var player = state with
+        {
+            Shot = new(255, count, (byte)(count < 20 ? 2 : count < 80 ? 4 : 6), 0),
+            Arm = state.Arm with
+            {
+                TriggerA5 = (byte)(count < 20 ? 10 : 11), PaletteCountdown5A = timer,
+                PaletteTimer5B = (byte)(count < 20 ? 0 : count < 80 ? 4 : 2), PaletteSelector82 = selector
+            }
+        };
+        var work = X2PlayerDispatchWorkPlanner.MeasureNormal(player, new(0xC100, 0x8000, 0, 0),
+            (x, y) => x is >= 160 and < 176 && y is >= 160 and < 224 ? (byte)0x3B : (byte)0);
+        Assert.Equal(clocks, work.IntrinsicMasterCycles);
+        Assert.Equal(16, work.Player.Mode);
+        Assert.Equal(0, work.Player.Substate);
+        Assert.Equal(count + 1, work.Player.Shot.Charge57);
+        Assert.Equal(count < 19 ? 2 : count < 79 ? 4 : 6, work.Player.Shot.ChargeMode58);
+        Assert.Equal(count < 19 ? 10 : 11, work.Player.Arm.TriggerA5);
+        Assert.Equal(nextTimer, work.Player.Arm.PaletteCountdown5A);
+        Assert.Equal(nextSelector, work.Player.Arm.PaletteSelector82);
+        Assert.Equal(timer == 1, work.ArmDisplay.CopiedSelector.HasValue);
+        Assert.Equal(count == 19, work.ChargeParticleRequested);
+        Assert.Throws<NotSupportedException>(() => X2PlayerDispatchWorkPlanner.MeasureNormal(player,
+            new(0x100, 0, 0, 0), (_, _) => 0));
     }
 
     [Theory]
@@ -116,11 +163,24 @@ public sealed partial class X2AirborneSearchTests
             560 => (12936, 8, 2, 211675, 194422, 376, -192),
             561 => (21412, 16, 0, 211419, 194422, 376, -192),
             562 => (18032, 16, 2, 211419, 194422, 376, -192),
+            563 => (11062, 16, 2, 211419, 194422, 376, -192),
+            564 => (11062, 16, 2, 211419, 194422, 376, -192),
+            565 => (15734, 16, 2, 211419, 194422, 376, -192),
+            566 => (11766, 16, 4, 211419, 194422, -376, 1363),
+            567 => (12556, 16, 4, 211043, 193123, -376, 1299),
+            568 => (12580, 16, 4, 210667, 191888, -376, 1235),
+            569 => (12692, 16, 4, 210291, 190717, -376, 1171),
+            570 => (12556, 16, 4, 209915, 189610, -376, 1107),
+            571 => (12556, 16, 4, 209539, 188567, -376, 1043),
+            572 => (12556, 16, 4, 209163, 187588, -376, 979),
+            573 => (13822, 16, 4, 208787, 186673, -376, 915),
+            574 => (16498, 6, 2, 208787, 186673, -376, 915),
             _ => throw new ArgumentOutOfRangeException(nameof(display))
         };
         Assert.Equal(expected, (work.IntrinsicMasterCycles, (int)player.Mode, (int)player.Substate,
             player.Motion.XRaw, player.Motion.YRaw, (int)player.Motion.VelocityX, (int)player.Motion.VelocityY));
-        Assert.Equal(9, player.Shot.Charge57);
+        Assert.Equal(display <= 562 ? 9 : display - 553, player.Shot.Charge57);
+        Assert.Equal(display < 573 ? 2 : 4, player.Shot.ChargeMode58);
         if (display == 540)
             Assert.Equal(new X2WallKickFlash(2, 839, 786, 0x64), work.WallKick);
         else if (display == 562)

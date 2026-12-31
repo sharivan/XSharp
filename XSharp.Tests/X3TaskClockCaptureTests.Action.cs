@@ -9,7 +9,7 @@ public sealed partial class X3TaskClockCaptureTests
     private sealed record PrepareInput(byte Level, byte Timer, byte LevelAfter, byte TimerAfter, bool StartingDash = false);
     private sealed record WalkInput(bool Left, byte Kind, short Velocity, byte FacingAfter);
     private sealed record DashInput(bool Startup, byte Budget, byte Logic, bool Blocked, bool Ceiling,
-        int? FirstFree, byte After);
+        int? FirstFree, byte After, int? SparkFirstFree = null);
     private sealed record ActionInput(int Other, byte BeforeAC, byte AfterAC,
         PrepareInput? Prepare = null, WalkInput? Walk = null, DashInput? Dash = null);
 
@@ -35,6 +35,8 @@ public sealed partial class X3TaskClockCaptureTests
             total += X3PlayerActionClock.Dash(d.Startup, d.Budget, d.Logic, d.Blocked, d.Ceiling,
                 d.FirstFree, out byte afterBudget);
             Assert.Equal(d.After, afterBudget);
+            if (d.SparkFirstFree is int spark)
+                total += X3MovementSparkClock.GroundRequest(spark, d.FirstFree);
         }
         Assert.Equal(before, total);
         return total;

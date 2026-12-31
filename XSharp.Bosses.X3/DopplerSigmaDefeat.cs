@@ -2,6 +2,7 @@ using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
+using XSharp.Graphics;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Bosses.X3;
@@ -49,6 +50,16 @@ public sealed partial class DopplerSigma
         }
         else
         {
+            // $05:97A8 saves the active stage colors before the blackout.
+            // BG2 uses that row again at $05:999D, including the palette
+            // selected when X crosses the shaft marker. Keep index 0 clear.
+            if (Engine.BackgroundPalette is { Capacity: >= 96 } map &&
+                Engine.GetPaletteByName(BackgroundSheet) is { } page)
+            {
+                Span<Color> row = stackalloc Color[15];
+                for (int i = 0; i < row.Length; i++) row[i] = map.GetColor(81 + i);
+                page.SetColors(1, row);
+            }
             finish = End.Blackout;
             grants = 0;
             stageColors = System.Math.Max(StagePaletteFlash.FromBlackDistance(Engine.ForegroundPalette, 0, 128),

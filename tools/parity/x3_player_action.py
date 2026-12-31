@@ -70,6 +70,11 @@ class PlayerActionTrace:
         p, d = trace.cpu, 0x09D8
         if (p.d, p.db, p.m, p.ix, p.p & 8) != (d, 6, 8, 8, 0):
             return
+        if pc == 0x04B497:
+            if self.dash is not None and trace[-1] == 0x048AAE:
+                # Dust has already reserved its own slot if admitted.
+                self.dash["SparkFirstFree"] = next((i for i in range(40) if not p.word(0x1818+32*i)), 40)
+            return
         if pc == 0x04B42F:
             self.dash = self.dash_request(p, d)
             return
@@ -132,7 +137,7 @@ class PlayerActionTrace:
                         other -= work
                         row["Walk"] = self.walk
                     elif (self.dash is not None and body[0] == 0x048A29 and 0x048A99 in body and
-                          0x048AB1 in body and 0x048AAE not in body):
+                          0x048AB1 in body and (0x048AAE in body) == ("SparkFirstFree" in self.dash)):
                         search = self.dash["FirstFree"] is not None
                         reads = (0x04BE4F, 0x04BE4F) if search else ()
                         terrain = self.terrain(trace, clocks, select+1, cleanup, reads)

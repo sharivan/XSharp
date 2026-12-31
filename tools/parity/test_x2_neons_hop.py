@@ -146,6 +146,51 @@ class ReploidHop(unittest.TestCase):
                                                   153 if jump else 154, 192 if jump else 193])
                     self.assertEqual((values[6], values[9]), (64 if jump else 0, 9))
 
+    def test_resume_charge_prior_to_a_wall_kick(self):
+        empty = wall.dash.empty_queues
+        for count, timer, selector, expected, countdown, next_selector in (
+            (9, 0, 6, 22332, 0, 6), (18, 0, 6, 22332, 0, 6), (19, 0, 6, 23598, 4, 0),
+            (20, 4, 0, 22392, 3, 0), (23, 1, 0, 27894, 2, 2), (27, 1, 2, 27892, 2, 0),
+            (78, 2, 2, 22392, 1, 2), (79, 1, 2, 28008, 2, 0), (80, 2, 0, 22392, 1, 0),
+            (81, 1, 0, 27894, 2, 2), (137, 1, 2, 27892, 2, 0), (138, 2, 0, 22392, 1, 0),
+        ):
+            cpu = None
+
+            def seed_charge(p):
+                nonlocal cpu
+                empty(p)
+                cpu = p
+                phase = 2 if count < 20 else 4 if count < 80 else 6
+                level = 0 if count < 20 else 4 if count < 80 else 2
+                for offset, value in ((0x57, count), (0x58, phase), (0x5A, timer), (0x5B, level),
+                                      (0x82, selector), (0xA5, 10 if count < 20 else 11)):
+                    p.put(wall.P + offset, value)
+
+            with self.subTest(count=count), patch.object(wall.dash, "empty_queues", seed_charge):
+                self.assertEqual(wall.synth(self.image, parts=0)[:3], [expected, 16, 0])
+                values = [cpu.byte(wall.P + k) for k in (0x57, 0x58, 0x5A, 0x5B, 0x82, 0xA5)]
+                self.assertEqual(values, [count + 1, 2 if count < 19 else 4 if count < 79 else 6, countdown,
+                                          0 if count < 19 else 4 if count < 79 else 2, next_selector,
+                                          10 if count < 19 else 11])
+                self.assertEqual(cpu.byte(0x0B48 + 10), int(count == 19))
+
+    def test_camera_exit_schedules_the_placement_release_on_the_next_call(self):
+        cpu = ready(self.image, 812)
+        for _ in range(13):
+            project(cpu, 812)
+        for cx, cy, clocks, outside in (
+            (680, 640, 3222, False), (680, 639, 3078, True), (680, 636, 3078, True),
+            (727, 639, 3078, True), (728, 639, 2930, True),
+            (680, 991, 3222, False), (680, 992, 3078, True),
+        ):
+            with self.subTest(cx=cx, cy=cy):
+                trial = actor.fork(cpu)
+                self.assertEqual(actor.project(trial, cx, cy, 812, 788), clocks)
+                self.assertEqual((trial.byte(R + 1), trial.byte(R + 14), trial.byte(0x7EFA16)),
+                                 (4 if outside else 2, 0, 1))
+                self.assertEqual(actor.project(trial, cx, cy, 812, 788), 742 if outside else 3222)
+                self.assertEqual((trial.byte(R + 1), trial.byte(0x7EFA16)), (0, 0) if outside else (2, 1))
+
     @unittest.skipUnless(MOVIE.is_file() and importlib.util.find_spec("compression"), "Needs the private BK2 and Python 3.14")
     def test_neons_prefix_is_inside_the_verified_release_stream(self):
         route = release.route

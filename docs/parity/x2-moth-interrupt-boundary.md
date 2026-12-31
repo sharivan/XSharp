@@ -1643,10 +1643,35 @@ and 3,834 selected bytes for 492–562, including each weapon scan
 and the flash allocation. The [release study](cloud-reviews/p01-neons-release.md)
 provides cumulative controls at 549, 554–557 and 562.
 
+### Charge after the second shot
+
+The next rejected dispatch was 563. Both projectile counts (+$35 and
++$7D) had reached zero on 562, leaving the arm flags and the held
+charge intact. The [player checks](../../XSharp.Tests/X2AirborneSearchTests.Wall.cs)
+and [CPU controls](../../tools/parity/test_x2_neons_hop.py) follow the
+counter from 9 to 10 and exercise the threshold and palette reloads.
+The early update takes 1,080 clocks. Reaching 20 takes 2,346 clocks
+and sets bit 0 of +$A5. At 573 the reused effect pool assigns $0B48
+and command 2 reaches $00:8549. The next pass keeps the effect alive.
+These checks measure command scheduling with sound muted.
+
+Disk Boy and its guard both stop submitting sprites on 569. Their
+next contact checks use the previous draw flags. The live random
+stream and floor marker select the [second jump](cloud-reviews/p01-neons-second-hop.md)
+on 572. Movement starts on 573. Both landed Reploids leave the
+vertical active area on that pass as their camera-relative Y plus
+64 goes from 351 to 355. Each takes 742 clocks to return its
+placement link on 574.
+
+The connected comparison now covers 664 timestamps and 4,482
+selected bytes from 492 through 574. It uses the [wall](cloud-reviews/p01-neons-wall.md)
+and [release](cloud-reviews/p01-neons-release.md) reference digests.
+The player and object checks do not measure rendered pixels or PCM.
+
 ## Limits and reproduction
 
 Complete the missing enemy and display intervals between arrival and
-the connected interrupt window. Continue from the first unfrozen charge on 563. Compare
+the connected interrupt window. Continue the wall climb from 575. Compare
 all invisible owners, layers, draw order and animations. Repeat with the
 Burner entrance, Gator, Sponge and Stag.
 Full scene verification and the unpaced host integration remain open.
