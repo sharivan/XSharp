@@ -1,5 +1,6 @@
 using XSharp.Bosses.X3;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.HUD;
 using Xunit;
@@ -25,15 +26,22 @@ public sealed class DopplerSigmaRetryTests
             stage.Tick(Keys.UP | (i < 9 ? Keys.JUMP : Keys.NONE));
         for (int i = 0; i < 340 && player.Origin.X < 1976; i++) stage.Tick(Keys.RIGHT);
         Assert.Equal((1976, 3503), (player.Origin.X.Floor(), player.Origin.Y.Floor()));
+        var profile = stage.Game.PlayerProfile.SourceGame;
+        int kick = profile == OriginalGame.X3 ? 300 : 299;
+        int cross = profile == OriginalGame.X3 ? 300 : 305;
         for (int t = 0; t < 440 && player.Origin.Y >= 2784; t++)
         {
-            Keys held = t is (>= 280 and < 296) or (>= 300 and < 357) or >= 384 ? Keys.LEFT : Keys.RIGHT;
-            if (t is >= 300 and < 372) held |= Keys.DASH;
-            if (t < 300 ? t % 25 < 23 : t is < 334 or (>= 353 and < 380) or >= 384) held |= Keys.JUMP;
+            bool left = t >= 280 && t < kick - 4 || t >= cross && t < 357 || t >= 384;
+            Keys held = left ? Keys.LEFT : Keys.RIGHT;
+            // X1 needs a new Dash edge at each wall.
+            if (profile == OriginalGame.X1 ? t is (>= 300 and < 336) or (>= 353 and < 372) :
+                t >= kick && t < 372) held |= Keys.DASH;
+            if (t < kick ? t % 25 < 23 : t is < 334 or (>= 353 and < 380) or >= 384) held |= Keys.JUMP;
             stage.Tick(held);
         }
         Assert.True(player.InputLocked);
-        Assert.Equal(1792, stage.Game.Camera.LeftTop.X.Floor());
+        int expectedLeft = stage.Game.NoCameraConstraints ? player.Origin.X.Floor() - 128 : 1792;
+        Assert.Equal(expectedLeft, stage.Game.Camera.LeftTop.X.Floor());
     }
 
     internal static DopplerSigma EnterBattle(PackagedStage stage, bool kaiser, bool expectMessage)

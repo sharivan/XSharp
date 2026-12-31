@@ -285,6 +285,9 @@ public sealed class DopplerAscentControl
 public sealed class DopplerSigmaAscent : Sprite, IMovieActorState, IBackgroundScrollSource
 {
     public DopplerAscentControl Control { get; private set; } = new();
+    // $1D48 writes after the room rectangle at $1D38. Dynamic allocation
+    // and an earlier vacancy in the event pool can reverse their order.
+    public override int ControllerPriority => Control.Step == 2 ? 1 : 0;
     protected override bool ContactsEnabledByDefault => false;
     protected override bool AutomaticallyRetireOffscreen => false;
     public bool ControlsBackground => Alive && !MarkedToRemove;
@@ -347,12 +350,21 @@ public sealed class DopplerSigmaAscent : Sprite, IMovieActorState, IBackgroundSc
         if (Control.Action == 0) DopplerSigmaSurface.Request();
         var controller = Engine.Entities.OfType<X3CameraBoundsController>().FirstOrDefault(c => c.Alive);
         var current = controller?.RequestedSceneBounds ?? Engine.CameraConstraintsBox;
-        if (Control.Advance(Engine.Camera.Left.Floor(), player.PixelOrigin.X.Floor(),
-            current.Top.Floor(), current.Bottom.Floor() - Engine.Camera.Height.Floor()))
+        int top = current.Top.Floor();
+        int bottom = current.Bottom.Floor() - Engine.Camera.Height.Floor();
+        // $03:DDEC refreshes the room's requested limits while X stands on
+        // the floor. $39:C15B..C16A decrements the effective pair instead,
+        // then writes both pairs. A free camera leaves that clock to $20.
+        if (Control.Step == 2)
         {
-            var request = new Box(current.Left, Control.Top, current.Width, current.Height);
-            if (controller?.TrySetSceneBounds(request, out _) != true)
-                Engine.CameraConstraintsBox = request;
+            bool follows = controller != null && !Engine.NoCameraConstraints &&
+                !Engine.Camera.NoConstraints && Engine.Camera.FocusOn == player;
+            top = follows ? controller.EffectiveBounds.MinY : Control.Top;
+            bottom = follows ? controller.EffectiveBounds.MaxY : Control.Bottom;
         }
+        if (Control.Advance(Engine.Camera.Left.Floor(), player.PixelOrigin.X.Floor(), top, bottom) &&
+            controller?.TrySetVerticalSceneBounds(Control.Top, Control.Bottom) != true)
+            Engine.CameraConstraintsBox = new Box(current.Left, Control.Top, current.Width,
+                Control.Bottom - Control.Top + Engine.Camera.Height);
     }
 }
