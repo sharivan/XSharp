@@ -127,7 +127,7 @@ public readonly partial record struct X2ReploidWork
         Func<ushort, ushort, byte> readTile, out int nextYRaw, out short nextVelocity, out bool landed,
         ReadOnlySpan<X2ArmFlightActor> weapons = default, X2ReploidField field = default)
     {
-        if ((uint)yRaw > 0xFFFFFF || velocityY is > 0 or < -1472)
+        if ((uint)yRaw > 0xFFFFFF || velocityY > 0)
             throw new NotSupportedException("Expected the ordinary vertical Reploid fall.");
         var floor = X2ActorFloorWork.Measure(x, (ushort)(yRaw >> 8), 5, 16, false, true, velocityY == 0, 0, readTile);
         int clocks = 666 + field.Sample(x, out byte gravity) + 62 + floor.IntrinsicMasterCycles;
@@ -143,6 +143,10 @@ public readonly partial record struct X2ReploidWork
         else
         {
             clocks += 62 + 1064 + 42;
+            // $00:D98D has no player terminal-speed clamp. A signed
+            // wrap would switch to the upward integration path.
+            if (velocityY - gravity < short.MinValue)
+                throw new NotSupportedException("Reploid fall velocity wrapped into a rise.");
             nextVelocity = (short)(velocityY - gravity);
             nextYRaw = (yRaw - nextVelocity) & 0xFFFFFF;
         }

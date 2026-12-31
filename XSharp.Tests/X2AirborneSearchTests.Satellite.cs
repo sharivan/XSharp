@@ -99,20 +99,6 @@ public sealed partial class X2AirborneSearchTests
         return released;
     }
 
-    // Isolate the remaining $00:CEA8..CEBD scans after the connected prefix.
-    // Hold the player and camera fixed, outside the scheduler.
-    private static void CheckSatelliteRetirement(int display, X2AirborneBusterTask task, X2NormalGameplayClock game)
-    {
-        var player = game.Player;
-        for (int t = display + 1; t <= 562; t++)
-        {
-            var visit = task.Visit(new(0, player, 0, null, null, []), game.CameraX, game.CameraY,
-                new(), X2PlayerGraphicsData.Bank05);
-            player = visit.Player;
-            CheckWeaponScan(t, task, visit);
-        }
-    }
-
     private static void CheckWeaponScan(int t, X2AirborneBusterTask task, X2ArmFlightWork visit)
     {
         int empty = X2MainActorWorkPlanner.BetweenPlayerCalls();
@@ -168,6 +154,18 @@ public sealed partial class X2AirborneSearchTests
                     "B89EACD229F2729C1AAD22F010F3BF4D40398A0C3A5976A53CAF7543769D4571"),
             544 => ("A31A61E5F236B166A22C5DF1643EB256A1AFCBEB3410A70089CEB07732C26F1F",
                     "403DEEE82EC412BA2F8E44441D3789158BDD59349A49B1697AA7E9EC32BA3AA3"),
+            549 => ("0293E7F24D4757D152FF14487F17B3C7727BA0AECDEE37026BC8AE52FCA4BE3E",
+                    "626D607232CC1A571AE223554C686F8DA35D4C28922A16ACB292410680379DCF"),
+            554 => ("559BAA8F96ABBB319320B9E9A80021E7E8769B6987E7872FBD06606E64619B9F",
+                    "C02B3D3E22AC279D3D9F3CA530CEB48A97D3076C6CB10DADDA18522242D4A675"),
+            555 => ("DDFC4002514957434EA59060BDC0CC445A0D39BC77F48B57D95D170495A41936",
+                    "BF195F50F4F0A1180592C6A5BD7D6BF229707E0C32B2FD109DDA17A94809A3E8"),
+            556 => ("0C06DF0A68762E7283093600CB1E0CB7602D61450F3A747444AF1BB559BE3D85",
+                    "AC602C0B8AC7F5DDF6C31167717963335E608ABE8729BFF295BC65B27FE58ED5"),
+            557 => ("3AB5624E9401DB1F136B52B7DFA61E5DD10D714F442B6027CA0B1FCFE1B9CBC3",
+                    "CDB0355CF7E66CE1530C9ECF8522A61A64D8D08C1146037F513D838C5B2B5E14"),
+            562 => ("357917BC3B39EAB270C746A6B7B895B88A358C8452AFBB8CD45B12577632FC68",
+                    "777E222819A78E352A128B5E0AFF172390F2014D71C2C1772ECFEFE8CD3F8F75"),
             _ => throw new ArgumentOutOfRangeException(nameof(display))
         };
         Assert.Equal(dispatch, Convert.ToHexString(SHA256.HashData(((MemoryStream)clocks.BaseStream).ToArray())));

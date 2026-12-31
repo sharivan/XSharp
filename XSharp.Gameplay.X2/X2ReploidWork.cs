@@ -44,12 +44,12 @@ public readonly partial record struct X2ReploidWork(int HandlerMasterCycles, X2P
         X2PlayerDispatchState player, ReadOnlySpan<X2ArmFlightActor> weapons) =>
         PrepareHop(4, x, y, right, wasVisible, cameraX, cameraY, pose, bank2F, player, weapons, out _, out _);
 
-    // $01:BFAE..C00B dispatches on the incoming step and marker. The
-    // last landing visit schedules the turn without executing it yet.
+    // $01:BFAE..C00B and $01:C043 dispatch on the incoming step and
+    // marker. The last landing visit schedules the turn for the next call.
     internal static X2ReploidWork PrepareHop(byte step, ushort x, ushort y, bool right, bool wasVisible,
         ushort cameraX, ushort cameraY, X2PlayerAnimationState pose, ReadOnlySpan<byte> bank2F,
         X2PlayerDispatchState player, ReadOnlySpan<X2ArmFlightActor> weapons, out byte nextStep, out bool facingRight,
-        X2ReploidField field = default)
+        X2ReploidField field = default, byte hop = 0, byte wait = 0)
     {
         nextStep = step;
         facingRight = right;
@@ -80,6 +80,27 @@ public readonly partial record struct X2ReploidWork(int HandlerMasterCycles, X2P
                     clocks += 68 + X2MainActorWorkPlanner.PositionedCue(x, (ushort)(player.Motion.XRaw >> 8));
                     nextStep = 10;
                 }
+                break;
+            case 12:
+                // $01:C043 waits for the landing marker before reading
+                // +$33. Only the last hop ($0A) returns to the turn.
+                clocks += 22;
+                if ((pose.Flags & 128) == 0)
+                    break;
+                clocks += 96;
+                if (wait != 0)
+                    break;
+                if (hop == 10)
+                {
+                    clocks += 76;
+                    nextStep = 6;
+                    break;
+                }
+                if (hop is not (0 or 5))
+                    throw new NotSupportedException("Expected the next X2 Reploid hop.");
+                clocks += 546 + (right ? 108 : 0);
+                pose = X2ActorAnimationWork.Set(bank2F, 0x0D, 4, ref clocks);
+                nextStep = 8;
                 break;
             default:
                 throw new NotSupportedException("Expected a stationary Reploid preparing a jump.");

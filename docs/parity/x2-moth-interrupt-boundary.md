@@ -1619,10 +1619,34 @@ allocated on 540. It compares 424 timestamps and 2,862 selected bytes
 for 492–544 with the CPU. The remaining weapon scans to 562 are
 isolated. These checks do not compare rendered pixels or audio samples.
 
+### From the first landing to the last satellite
+
+The connected test next rejected the stationary Reploid on 545.
+$01:C043 holds the landed pose until its marker, then decrements a
+nonzero wait. Without a wait it selects another jump using the saved
+heading, or a turn if the last hop has ended. The new CPU controls
+check both headings, three hop indices and waits of 0, 1 and 120.
+The actor keeps the landing velocity while waiting.
+
+The second Reploid exposed a separate error. The [fall planner](../../XSharp.Gameplay.X2/X2ReploidWork.Entrance.cs)
+previously refused a downward speed above 1,472 subpixels per step.
+The [CPU probes](../../tools/parity/test_x2_neons_hop.py) confirm
+the floor test precedes integration even at 4,096. At 556 the body
+falls from Y923.5 to Y929.75, reaching 1,600. The next probe snaps
+the body to Y927.75 and clears the speed. These checks cover the
+hidden body after its draw bit clears on 554.
+
+The same entrance now checks the new camera gate $FA20 on the way
+up, a direct kick from free fall on 561 and retirement of the last
+satellite on 562. The connected comparison covers 568 timestamps
+and 3,834 selected bytes for 492–562, including each weapon scan
+and the flash allocation. The [release study](cloud-reviews/p01-neons-release.md)
+provides cumulative controls at 549, 554–557 and 562.
+
 ## Limits and reproduction
 
 Complete the missing enemy and display intervals between arrival and
-the connected interrupt window. Continue from the Reploid's landing pause on 545. Compare
+the connected interrupt window. Continue from the first unfrozen charge on 563. Compare
 all invisible owners, layers, draw order and animations. Repeat with the
 Burner entrance, Gator, Sponge and Stag.
 Full scene verification and the unpaced host integration remain open.

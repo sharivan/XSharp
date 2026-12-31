@@ -281,9 +281,11 @@ public sealed partial class X2AirborneSearchTests
             }
             else
             {
+                var speed = Surviving.Velocity;
                 waiting = X2ReploidWork.PrepareHop(Surviving.Step, (ushort)origin.X.Floor(),
                     (ushort)origin.Y.Floor(), Surviving.Facing == Direction.RIGHT, visible, cx, cy, pose, bank,
-                    flight.Player, flight.Weapons, out byte step, out bool right);
+                    flight.Player, flight.Weapons, out byte step, out bool right,
+                    hop: Surviving.Hop, wait: Surviving.Wait);
                 byte cue = Surviving.Advance(playerX, Material);
                 if (step == 10)
                 {
@@ -294,8 +296,14 @@ public sealed partial class X2AirborneSearchTests
                 }
                 else Assert.Equal(0, cue);
                 Assert.Equal((origin, step, right), (Surviving.Origin, Surviving.Step, Surviving.Facing == Direction.RIGHT));
-                Assert.Equal(step is 8 or 10 ? (right ? 384 : -384, -512) : (0, 0),
-                    (Surviving.Velocity.X.RawValue >> 8, Surviving.Velocity.Y.RawValue >> 8));
+                Assert.Equal(waiting.Animation, Pose(Surviving));
+                if (step is 8 or 10)
+                {
+                    bool high = Surviving.Hop == 10;
+                    Assert.Equal(((right ? 1 : -1) * (high ? 768 : 384), high ? -896 : -512),
+                        (Surviving.Velocity.X.RawValue >> 8, Surviving.Velocity.Y.RawValue >> 8));
+                }
+                else Assert.Equal(speed, Surviving.Velocity);
             }
             visible = waiting.Sprite.HasValue;
             if (waiting.Sprite is { } sprite)
@@ -477,7 +485,7 @@ public sealed partial class X2AirborneSearchTests
         X2ReploidSupport? support = null;
         ulong supportSlots = 0;
         byte floorState = 8;
-        int continuation = inputs is null ? 0 : 53;
+        int continuation = inputs is null ? 0 : 71;
         for (int display = 1; display <= 16 + continuation; display++)
         {
             // The cartridge reference is only an assertion. Drive each
@@ -558,6 +566,17 @@ public sealed partial class X2AirborneSearchTests
                 {
                     Assert.Null(support);
                     hanging = CheckFall(hangingMotion, hanging.Value, game, work, bank);
+                }
+                else if (hangingMotion.Step == 4 && hangingMotion.State == 4)
+                {
+                    Assert.Null(support);
+                    var origin = hangingMotion.Origin;
+                    hanging = X2ReploidWork.Landing((ushort)origin.X.Floor(), (ushort)origin.Y.Floor(),
+                        hangingMotion.Facing == Direction.RIGHT, hanging.Value.Sprite.HasValue,
+                        game.CameraX, game.CameraY, hanging.Value.Animation, bank, work.Player, work.Weapons);
+                    Assert.Equal(0, hangingMotion.Advance(work.Player.Motion.XRaw >> 8, Approach.Material));
+                    Assert.Equal(origin, hangingMotion.Origin);
+                    Assert.Equal(hanging.Value.Animation, Pose(hangingMotion));
                 }
                 else if (hangingMotion.State == 4)
                 {
@@ -722,8 +741,12 @@ public sealed partial class X2AirborneSearchTests
                 Assert.Equal(2, gate.Slot);
                 triggers = [.. triggers, gate];
             }
-            else
-                Assert.Empty(placements.Added);
+            else if (placements.Added.Count != 0)
+            {
+                var gate = Assert.Single(placements.Added);
+                Assert.Equal(new X2GraphicsTrigger(0, 1, 0, 0, 800, 640, true, 0xFA20, 3), gate);
+                triggers = [.. triggers, gate];
+            }
 
             if (row is null)
             {
@@ -739,7 +762,7 @@ public sealed partial class X2AirborneSearchTests
                 clocks.Write(result.HudEntry);
                 clocks.Write(result.SlotAcknowledgement);
                 WriteState(state, game, occupied | sparkSlots | fieldSlots | supportSlots);
-                if (cursor is 529 or 530 or 531 or 535)
+                if (cursor is 529 or 530 or 531 or 535 or 544 or 549 or 554 or 555 or 556 or 557)
                     CheckNeonsPrefix(cursor, clocks, state);
                 continue;
             }
@@ -828,10 +851,9 @@ public sealed partial class X2AirborneSearchTests
         {
             // Independent BSNES observations. Compare each of the eight
             // dispatch boundaries and 54 selected state bytes per update.
-            Assert.Equal(544, cursor);
+            Assert.Equal(562, cursor);
             CheckNeonsPrefix(cursor, clocks, state);
             Assert.Null(support);
-            CheckSatelliteRetirement(cursor, task, game);
         }
         var reference = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor", "neons.csv"))
             .Skip(1).Select(line => line.Split(',')).Where(f => f[0] == "x2" && f[1] == "474" &&

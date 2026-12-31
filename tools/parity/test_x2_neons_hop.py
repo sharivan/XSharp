@@ -90,6 +90,49 @@ class ReploidHop(unittest.TestCase):
                 self.assertEqual((cpu.byte(R + 4), cpu.byte(R + 7)), (128, 192))
                 self.assertEqual((cpu.word(R + 26), cpu.word(R + 28)), (0, 448))
 
+    def test_landing_marker_controls_the_wait_and_reuses_facing(self):
+        cpu = ready(self.image, 812)
+        for _ in range(13):
+            project(cpu, 812)
+        self.assertEqual(actor.snap(cpu)[1:5], [12, 64, 384, (-320) & 65535])
+        self.assertEqual([project(cpu, 812) for _ in range(14)], ([3058] * 6 + [3632]) * 2)
+        self.assertEqual(actor.snap(cpu)[5:8], [0xADDC, 1, 128])
+        for hop in (0, 5, 10):
+            for wait in (0, 1, 120):
+                for facing in (0, 64):
+                    with self.subTest(hop=hop, wait=wait, facing=facing):
+                        trial = actor.fork(cpu)
+                        trial.put(R + 17, trial.byte(R + 17) & ~64 | facing)
+                        trial.put(R + 0x33, wait)
+                        trial.put(R + 0x35, hop)
+                        cost = project(trial, 812)
+                        step = 12 if wait else 6 if hop == 10 else 8
+                        self.assertEqual(cost, 3836 if wait else 3912 if hop == 10 else 4986 if facing else 4878)
+                        output = actor.snap(trial)
+                        self.assertEqual(output[1:3], [step, facing])
+                        self.assertEqual(output[8:10], [hop + (5 if step == 8 else 0), max(0, wait - 1)])
+                        vx = (768 if hop == 5 else 384) * (1 if facing else -1)
+                        self.assertEqual(output[3:5], [vx & 65535, 896 if hop == 5 else 512]
+                                         if step == 8 else [384, (-320) & 65535])
+
+    def test_floor_first_on_fast_falling_reploids(self):
+        start = actor.marker(self.image)
+        for i, value in ((3, 2), (7, 128), (15, 0), (19, 4), (23, 129)):
+            start.put(R + i, value)
+        for i, value in ((5, 929), (8, 923), (20, 0xADA9)):
+            start.put(R + i, value, 2)
+        for speed in (1408, 1472, 1536, 1600, 1664, 2048, 4096):
+            with self.subTest(speed=speed):
+                cpu = actor.fork(start)
+                cpu.put(R + 28, -speed & 65535, 2)
+                self.assertEqual(actor.project(cpu, 690, 665, 818, 790), 17186)
+                y = 923 * 256 + 128 + speed + 64
+                self.assertEqual(cpu.word(R + 8) * 256 + cpu.byte(R + 7), y)
+                self.assertEqual(cpu.word(R + 28), (-speed - 64) & 65535)
+                self.assertEqual(actor.project(cpu, 690, 665, 818, 790), 10578)
+                self.assertEqual((cpu.word(R + 8), cpu.byte(R + 7), cpu.word(R + 28)), (927, y & 255, 0))
+                self.assertEqual((cpu.byte(R + 3), cpu.word(R + 20), cpu.byte(R + 43)), (4, 0xADBA, 4))
+
     def test_second_shot_does_not_prevent_wall_contact_or_kick(self):
         for slide, jump, contact, clocks, mode in (
             (False, False, 0, 16548, 8), (False, False, 1, 16904, 18),
