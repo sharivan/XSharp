@@ -2501,6 +2501,42 @@ state and 763 clock readings from the same saved start. The earlier
 38 and 56 boundaries and hook projections remain checked separately.
 The next visit selects Disk Boy's throw.
 
+### Disk Boy's throw and the route to the second palette
+
+Visit 110 formerly expected the shield wait. The owner actually
+chooses the throw in the same call that expires the wait. The
+[throw timing](../../XSharp.Gameplay.X2/X2DiskBoyGuardWork.Throw.cs)
+uses the band selected by the actor and its previous animation.
+The shield goes off the display list and keeps its receiver bit.
+The release marker posts cue $3B before requesting a projectile.
+
+The [$1318 work](../../XSharp.Gameplay.X2/X2DiskBoyProjectileWork.cs)
+uses the existing disk motion controller. Each pass accounts for
+the integer aim loop, player contact check and draw decision. The
+projectile runs before the enemy pool and submits behind the player.
+The final 29 ticks blink without dropping the contact bit.
+
+| Visit | Observation |
+| ---: | --- |
+| 137–138 | The cue and reservation precede the first disk handler by one visit |
+| 148 | The body returns to guard and decrements its freshly loaded timer |
+| 152, 195 | The disk crosses X, brakes and starts its 30-tick wait |
+| 207 | The next selection hides the shield again |
+| 215 | The camera admits two graphics triggers |
+| 225 | The disk aims using the current integer coordinates |
+| 228–229 | The owner and shield retire. The disk remains active |
+| 238 | The disk releases its own header. The old owner ID is still $49 |
+| 285 | The first support starts in the small actor pool |
+
+The connected test checks 23,940 player and world bytes and 2,205
+timestamps through visit 315. A further 2,222 bytes cover 101 disk
+calls, including its last visit. The [CPU controls](../../tools/parity/test_x2_disk_boy_throw.py)
+start synthetic throws on either side of the player, verify all three
+decision bands and a full pool, and check ticks, state and animation
+through both flight directions. These controls cover a single disk
+missing the player, with the owner's ID retained on retirement.
+Visit 316 requests two more palette placements.
+
 ## Limits and reproduction
 
 The Neons and Burner checks combine the connected gameplay controls

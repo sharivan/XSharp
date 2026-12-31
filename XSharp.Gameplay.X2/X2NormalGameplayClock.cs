@@ -349,7 +349,7 @@ public sealed partial class X2NormalGameplayClock
     internal X2LatePlayerWork ResolveChargingPlayer(byte floorState2F, byte skip64,
         Func<ushort, ushort, byte> readTile, X2ChargeParticleTask particle,
         SnesBusterChargeControl.State charge, byte health, bool arms, ReadOnlySpan<int> pool0D18,
-        ReadOnlySpan<int> pool10D8, ReadOnlySpan<int> pool1518)
+        ReadOnlySpan<int> pool10D8, ReadOnlySpan<int> pool1518, ReadOnlySpan<int> pool1318 = default)
     {
         ArgumentNullException.ThrowIfNull(particle);
         if (Phase != X2NormalGameplayPhase.Terrain)
@@ -359,7 +359,7 @@ public sealed partial class X2NormalGameplayClock
         Player = Player with { Arm = Player.Arm with { TriggerA5 = trigger } };
         return ResolvePlayer(floorState2F, skip64, readTile, pool10D8: pool10D8,
             pool0B48: particle.HandlerMasterCycles == 0 ? [] : [particle.HandlerMasterCycles],
-            pool0D18: pool0D18, pool1518: pool1518);
+            pool0D18: pool0D18, pool1518: pool1518, pool1318: pool1318);
     }
 
     // $29:D298 updates the player's gravity for the next movement visit.

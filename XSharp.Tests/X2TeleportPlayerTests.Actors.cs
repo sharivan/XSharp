@@ -92,8 +92,42 @@ public sealed partial class X2TeleportPlayerTests
         public readonly List<X2Cx4SpriteRecord> Chips = [];
         public X2Cx4SpriteRecord? FlashSprite { get; private set; }
         private DiskBoyMotion? disk;
+        private DiskBoyProjectileMotion? projectile;
+        private X2DiskBoyProjectileWork diskFlight;
+        private bool launched;
+        public BinaryWriter? FlightLog { private get; init; }
+        public int DiskFlightClocks { get; private set; }
+
+        private void VisitDiskFlight(X2NormalGameplayClock run, ReadOnlySpan<byte> bank)
+        {
+            DiskFlightClocks = 0;
+            if (projectile == null) return;
+            byte? state = null;
+            if (launched)
+            {
+                state = projectile.State;
+                projectile.Advance(new(run.Player.Motion.XRaw >> 8, run.Player.Motion.YRaw >> 8));
+            }
+            // The measured case has one $1318 projectile. Its owner
+            // retains ID $49 when $DB5C clears the placement header.
+            launched = true;
+            diskFlight = X2DiskBoyProjectileWork.Measure((ushort)projectile.Origin.X.Floor(),
+                (ushort)projectile.Origin.Y.Floor(), projectile.Facing == XSharp.Engine.Direction.RIGHT,
+                run.CameraX, run.CameraY, state, projectile.State, projectile.Lifetime,
+                (short)(projectile.Velocity.X.RawValue >> 8), (short)-(projectile.Velocity.Y.RawValue >> 8),
+                run.LogicCounter, diskFlight, run.Player, bank);
+            DiskFlightClocks = diskFlight.HandlerMasterCycles;
+            Assert.Equal(Pose(projectile.Animation), diskFlight.Animation);
+            if (FlightLog != null) X2DiskBoyThrowTests.Record(FlightLog, projectile, diskFlight);
+            if (diskFlight.Sprite is { } sprite)
+                Behind.Add(diskPage.Pose(sprite) with { OwnerAddress = 0x1318 });
+            if (!projectile.Finished) return;
+            projectile = null;
+            if (disk != null) disk.DiskOutstanding = false;
+        }
+
         private DiskBoyShieldMotion? shield;
-        private bool shieldReceiver, removingShield;
+        private bool shieldReceiver, removingShield, retiringDisk;
         private int diskSlot, shieldSlot;
         private X2PlayerAnimationState diskPose, shieldPose;
         public X2Cx4SpriteRecord? DiskSprite { get; private set; }
@@ -119,6 +153,7 @@ public sealed partial class X2TeleportPlayerTests
             EnemyCue = null;
             StartedBurst = false;
             Behind.Clear();
+            VisitDiskFlight(run, game.AsSpan(0x2F * 32768, 32768));
             bool diskDrawn = DiskSprite.HasValue;
             DiskSprite = ShieldSprite = null;
             int x = run.Player.Motion.XRaw >> 8;
@@ -168,6 +203,7 @@ public sealed partial class X2TeleportPlayerTests
                     Assert.Equal(0x49, placement.Id);
                     diskPage = pages.DiskBoy(game, run.Loader);
                     Assert.Null(disk);
+                    Assert.Null(projectile);
                     entering = true;
                     diskSlot = placement.Slot;
                     disk = new(origin, x);
@@ -177,9 +213,17 @@ public sealed partial class X2TeleportPlayerTests
                 }
             }
 
+            X2DiskBoyHopWork? retirement = null;
+            if (disk != null && shield != null && !entering && crystal == null)
+                retirement = retiringDisk
+                    ? X2DiskBoyHopWork.Retire(links.ContainsKey(diskSlot))
+                    : X2DiskBoyHopWork.BeginRetirement((ushort)disk.Origin.X.Floor(), (ushort)disk.Origin.Y.Floor(),
+                        run.CameraX, run.CameraY);
             for (int i = 0; i < 15; i++)
             {
-                if (bodies.TryGetValue(i, out var body))
+                if (retirement is { } leaving && (i == diskSlot || i == shieldSlot))
+                    EnemyWork.Add(i == diskSlot ? leaving.BodyMasterCycles : leaving.ShieldMasterCycles);
+                else if (bodies.TryGetValue(i, out var body))
                     VisitBody(run, i, body, shot, box, game,
                         crystal?.Weapon is { } current ? [current] : weapons);
                 else if (Field?.GraphicsSlot == i && Field.GraphicsActive)
@@ -202,9 +246,10 @@ public sealed partial class X2TeleportPlayerTests
                     byte timer = disk.Timer;
                     byte oldStep = disk.Step;
                     bool hopping = disk.State == 6;
+                    bool throwing = disk.State == 4;
+                    byte fired = 0;
                     if (!entering)
-                        disk.Advance(x, 0, floor, run.NextRandom, Material);
-                    Assert.False(disk.RequestsDisk);
+                        fired = disk.Advance(x, 0, floor, run.NextRandom, Material);
                     var bank = game.AsSpan(0x2F * 32768, 32768);
                     X2DiskBoyGuardWork work;
                     if (disk.State == 6)
@@ -221,6 +266,28 @@ public sealed partial class X2TeleportPlayerTests
                                 (short)-(disk.Velocity.Y.RawValue >> 8), right, diskDrawn, 0,
                                 run.CameraX, run.CameraY, run.Player, weapons, terrain);
                             work = new(hop.BodyMasterCycles, diskPose, hop.Sprite);
+                        }
+                    }
+                    else if (throwing || disk.State == 4)
+                    {
+                        ushort px = (ushort)disk.Origin.X.Floor(), py = (ushort)disk.Origin.Y.Floor();
+                        bool right = disk.Facing == XSharp.Engine.Direction.RIGHT;
+                        int? slot = null;
+                        work = throwing
+                            ? X2DiskBoyGuardWork.Throw(px, py, right, diskDrawn, run.CameraX, run.CameraY, diskPose,
+                                bank, run.Player, weapons, (byte)(projectile == null ? 0 : 1), out slot)
+                            : X2DiskBoyGuardWork.StartThrow(px, py, right, diskDrawn, run.CameraX, run.CameraY,
+                                timer, disk.ProximityBand, bank, run.Player, weapons);
+                        Assert.Equal(disk.RequestsDisk, slot.HasValue);
+                        if (disk.RequestsDisk)
+                        {
+                            EnemyCue = fired;
+                            Assert.Equal(0, slot);
+                            // Enemy projectiles run before their owners. A new
+                            // child first initializes on the following visit.
+                            Assert.Null(projectile);
+                            launched = false;
+                            projectile = new(disk.Origin, disk.Facing);
                         }
                     }
                     else if (entering)
@@ -294,7 +361,7 @@ public sealed partial class X2TeleportPlayerTests
                     else
                     {
                         if (!entering) shield.Advance(owner);
-                        work = disk.State == 6
+                        work = disk.State is 6 or 4
                             ? new X2DiskBoyGuardWork(X2DiskBoyHopWork.HiddenShieldMasterCycles, shieldPose, null)
                             : entering ? X2DiskBoyGuardWork.InitializeShield(game.AsSpan(0x2F * 32768, 32768))
                             : X2DiskBoyGuardWork.Follow((ushort)shield.Origin.X.Floor(), (ushort)shield.Origin.Y.Floor(),
@@ -302,13 +369,23 @@ public sealed partial class X2TeleportPlayerTests
                     }
                     EnemyWork.Add(work.HandlerMasterCycles);
                     ShieldSprite = work.Sprite is { } sprite ? diskPage.Pose(sprite).InEnemySlot(i) : null;
-                    // $8ECC clears only the draw bit during a hop.
-                    if (disk.State != 6) shieldReceiver = ShieldSprite.HasValue;
+                    // $8ECC clears only the draw bit during a hop or throw.
+                    if (disk.State is not (4 or 6)) shieldReceiver = ShieldSprite.HasValue;
                     shieldPose = work.Animation;
                     Assert.Equal(Pose(shield.Animation), shieldPose);
                     Record(i, 0x4A, shield.State, shield.Step, shield.Origin, shield.Animation);
                 }
             }
+            if (retiringDisk)
+            {
+                Assert.NotNull(disk);
+                Assert.True(links.Remove(diskSlot));
+                Occupied &= (ushort)~((1 << diskSlot) | (1 << shieldSlot));
+                disk = null;
+                shield = null;
+                shieldReceiver = false;
+            }
+            retiringDisk = retirement != null && !retiringDisk;
             visits.WriteByte(0xFF);
             queued.Clear();
         }
