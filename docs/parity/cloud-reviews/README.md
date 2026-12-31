@@ -57,6 +57,10 @@ comparisons with the managed implementation.
   subsequent blocks pause and resume on different updates. The
   [three loader revisions](b66-b90-admission.md) distinguish two
   new Hunter actions from the missing column controller.
+- **B68, X2.** In the [Rabbit cockpit](b68-rabbit-cockpit.md), compare
+  the pilot with the hull at (92,96) before changing the helmet pose.
+  At equal priority the first opaque OBJ wins. The 140 samples cover
+  both facings, five equipment sets and boarding through walking.
 - **B72, X2.** [Two routes across the Crystal Snail gap](b72-snail-passage.md)
   reproduce a 73-pixel vertical difference in the Level Sandbox
   camera control at 999a448e. Check the optional bounds controller
@@ -125,6 +129,10 @@ comparisons with the managed implementation.
   For the empty arena, follow [the moving scan through the hatch](b194-doppler-hatch.md),
   [the single owner through both forms](b195-doppler-final.md)
   and [the compiled dispatcher](b195-doppler-objects.md).
+- **B346–350, X1.** Compare the [D-Rex jaw and head separately](b347-drex-planes.md).
+  BG2 is enabled one visit before its new anchor. The first head
+  flash precedes the first BG row change. The energy ball selects
+  another OBJ row from the same three-row upload.
 - **P01, X2.** Start with the [receiver clock from the saved state](p01-moth-receiver.md)
   and [the two mode changes](p01-moth-modes.md). Compare
   [the interrupted transfer](p01-moth-transfer.md) against both,
