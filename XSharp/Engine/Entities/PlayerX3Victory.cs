@@ -15,8 +15,8 @@ public partial class Player
     [XSharp.Serialization.NotSerializable] private bool x3VictoryFallStep;
     private bool X3VictoryActive => x3VictoryPhase != X3VictoryPhase.None;
 
-    // Normal admission sets $1F39 at $00:9C24. Only stages 1..8 reach
-    // this controller. Retest $1FAF for each of the three decisions.
+    // Normal admission sets $1F39 at $00:9C24. Stage zero joins here
+    // after the delayed fixed-slot handoff. Retest $1FAF for each decision.
     private bool X3VictoryPoseAllowed => !X3VictoryBypass &&
         Engine.GameManager?.Context is not CampaignContext { NativeStageVariant: 5 };
 
@@ -55,7 +55,11 @@ public partial class Player
 
         // $00:9D61 decrements the room deadline first. Expiry skips both
         // update services, even if the player has yet to land.
-        if (--victoryTimer == 0)
+        // Maoh's fixed slot signals before the player pass. That same
+        // pass installs $1A while $D2 still holds 04. Only the following
+        // dispatch runs the deadline at $00:9D61.
+        bool openingSignal = Engine.CurrentStage == 0 && x3VictoryPhase == X3VictoryPhase.Request;
+        if (!openingSignal && --victoryTimer == 0)
         {
             x3VictoryPhase = X3VictoryPhase.Gone;
             return;

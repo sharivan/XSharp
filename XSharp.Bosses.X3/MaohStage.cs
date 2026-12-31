@@ -16,7 +16,7 @@ public sealed class MaohStage : X3IntroMarker, IMaohStage, IPlayerControlSource,
     private X3PlayerApproachControl walk = new();
     private EntityReference<MaohPartner> guest;
     private int leadIn;
-    private bool suspended, lockEntrance;
+    private bool suspended, lockEntrance, entranceClosed;
     public bool RoomReady => plane?.Target?.ReadyToRise ?? true;
     public bool UsesBossPlane => plane?.Target?.ControlsBackground ?? false;
 
@@ -43,7 +43,7 @@ public sealed class MaohStage : X3IntroMarker, IMaohStage, IPlayerControlSource,
         guest = null;
         leadIn = 0;
         plane = null;
-        suspended = lockEntrance = false;
+        suspended = lockEntrance = entranceClosed = false;
         if (Engine.Boss is not IMaohBattle) return;
         var background = Engine.Entities.OfType<ParallaxPlane>().SingleOrDefault(p => p.BackgroundRisePixels > 0);
         if (background == null) return;
@@ -100,6 +100,7 @@ public sealed class MaohStage : X3IntroMarker, IMaohStage, IPlayerControlSource,
         const int left = 0x1A80;
         if (Engine.NoCameraConstraints || Engine.Camera.NoConstraints) return;
         var controller = Engine.Entities.OfType<X3CameraBoundsController>().FirstOrDefault(c => c.Alive);
+        if (controller != null && controller.EffectiveBounds.MinX == left && controller.RequestedBounds.MinX == left) return;
         if (controller != null && controller.TryTransferScene(
             controller.EffectiveBounds with { MinX = left }, controller.RequestedBounds with { MinX = left })) return;
         var bounds = Engine.CameraConstraintsBox;
@@ -121,6 +122,7 @@ public sealed class MaohStage : X3IntroMarker, IMaohStage, IPlayerControlSource,
         if (lockEntrance)
         {
             lockEntrance = false;
+            entranceClosed = true;
             CloseEntrance();
         }
         if (guest is null) return;
@@ -138,6 +140,15 @@ public sealed class MaohStage : X3IntroMarker, IMaohStage, IPlayerControlSource,
     }
 
     public void AfterPlayerMotion(Player player) { }
+
+    // Crossing X=$1B00 to the left republishes the door region. The
+    // fight owns the near edge after that request, including on defeat.
+    public override bool UpdateAfterCamera => true;
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (entranceClosed) CloseEntrance();
+    }
 
     protected override void OnDeath()
     {

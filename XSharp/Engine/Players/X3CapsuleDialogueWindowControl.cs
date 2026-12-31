@@ -22,12 +22,19 @@ public sealed class X3CapsuleDialogueWindowControl
         bool ClearMask = false, bool RestorePreviousScene = false, bool? ReuseOpenWindow = null, bool Remove = false);
 
     public const byte CenterX = 0x80, CenterY = 0x50, TargetHalfWidth = 0x58, TargetHalfHeight = 0x30;
+    // $02:FCB1 opens the ordinary window. $03:AFBA supplies its
+    // own centre and extents to the common allocation at $02:FCC8.
+    private static Geometry Target(bool upperWindow) => upperWindow ? new(0x80, 0x30, 0x60, 0x20)
+        : new(CenterX, CenterY, TargetHalfWidth, TargetHalfHeight);
     public State Snapshot { get; private set; } = new(Phase.WaitForFont, 0, 0);
     public bool Active => Snapshot.Phase != Phase.Removed;
-    private Geometry Mask => new(CenterX, CenterY, Snapshot.HalfWidth, Snapshot.HalfHeight);
+    private Geometry Mask(Geometry target) => new(target.CenterX, target.CenterY, Snapshot.HalfWidth, Snapshot.HalfHeight);
 
-    public Update Advance(Input input = default)
+    public Update Advance(Input input = default) => Advance(input, upperWindow: false);
+
+    public Update Advance(Input input, bool upperWindow)
     {
+        var target = Target(upperWindow);
         switch (Snapshot.Phase)
         {
             case Phase.WaitForFont:
@@ -39,20 +46,20 @@ public sealed class X3CapsuleDialogueWindowControl
                 Snapshot = Snapshot with { Phase = Phase.Initialize };
                 return new(BackupPalette: true);
             case Phase.Initialize:
-                Snapshot = new(Phase.Opening, input.ReuseOpenWindow ? TargetHalfWidth : (byte)0,
-                    input.ReuseOpenWindow ? TargetHalfHeight : (byte)0);
-                return new(InitializeWindow: true, PaletteResource: input.PreserveExistingPalette ? null : (ushort)0x11C, Mask: Mask);
+                Snapshot = new(Phase.Opening, input.ReuseOpenWindow ? target.HalfWidth : (byte)0,
+                    input.ReuseOpenWindow ? target.HalfHeight : (byte)0);
+                return new(InitializeWindow: true, PaletteResource: input.PreserveExistingPalette ? null : (ushort)0x11C, Mask: Mask(target));
             case Phase.Opening:
-                bool changed = Snapshot.HalfWidth != TargetHalfWidth || Snapshot.HalfHeight != TargetHalfHeight;
+                bool changed = Snapshot.HalfWidth != target.HalfWidth || Snapshot.HalfHeight != target.HalfHeight;
                 Snapshot = Snapshot with
                 {
-                    HalfWidth = (byte)System.Math.Min(TargetHalfWidth, Snapshot.HalfWidth + 1),
-                    HalfHeight = (byte)System.Math.Min(TargetHalfHeight, Snapshot.HalfHeight + 1),
+                    HalfWidth = (byte)System.Math.Min(target.HalfWidth, Snapshot.HalfWidth + 1),
+                    HalfHeight = (byte)System.Math.Min(target.HalfHeight, Snapshot.HalfHeight + 1),
                     Phase = changed ? Phase.Opening : Phase.WaitForText
                 };
                 // FAF0 tests whether either old extent changed. The update which
-                // reaches88 starts no task; the next update starts it and draws.
-                return new(Mask: Mask, BeginText: !changed);
+                // reaches the target starts no task; the next update starts it and draws.
+                return new(Mask: Mask(target), BeginText: !changed);
             case Phase.WaitForText:
                 if (!input.TextRunning) Snapshot = Snapshot with { Phase = Phase.Closing };
                 return default;
@@ -66,8 +73,8 @@ public sealed class X3CapsuleDialogueWindowControl
                         HalfHeight = (byte)System.Math.Max(0, Snapshot.HalfHeight - 1)
                     };
                     // FB43 compares the number of changed extents with ONE.
-                    // Waiting for both extents to become zero adds39 wrong updates.
-                    if (changedExtents != 1) return new(Mask: Mask);
+                    // The first single-axis decrement releases the mask.
+                    if (changedExtents != 1) return new(Mask: Mask(target));
                 }
                 if (input.ResourceBusy) return default;
                 Snapshot = Snapshot with { Phase = Phase.Cleanup };
@@ -83,12 +90,15 @@ public sealed class X3CapsuleDialogueWindowControl
         }
     }
 
-    public void Restore(State value)
+    public void Restore(State value) => Restore(value, upperWindow: false);
+
+    public void Restore(State value, bool upperWindow)
     {
-        bool openingGeometry = value.HalfHeight == System.Math.Min(value.HalfWidth, TargetHalfHeight);
-        bool full = value.HalfWidth == TargetHalfWidth && value.HalfHeight == TargetHalfHeight;
-        bool closingGeometry = value.HalfHeight == 0 ? value.HalfWidth <= TargetHalfWidth - TargetHalfHeight :
-            value.HalfWidth - value.HalfHeight == TargetHalfWidth - TargetHalfHeight;
+        var target = Target(upperWindow);
+        bool openingGeometry = value.HalfHeight == System.Math.Min(value.HalfWidth, target.HalfHeight);
+        bool full = value.HalfWidth == target.HalfWidth && value.HalfHeight == target.HalfHeight;
+        bool closingGeometry = value.HalfHeight == 0 ? value.HalfWidth <= target.HalfWidth - target.HalfHeight :
+            value.HalfWidth - value.HalfHeight == target.HalfWidth - target.HalfHeight;
         bool valid = value.Phase switch
         {
             Phase.WaitForFont or Phase.WaitForPaletteBackup or Phase.Initialize => value.HalfWidth == 0 && value.HalfHeight == 0,
@@ -98,7 +108,7 @@ public sealed class X3CapsuleDialogueWindowControl
             Phase.Cleanup or Phase.Removed => openingGeometry || closingGeometry,
             _ => false
         };
-        if (!Enum.IsDefined(value.Phase) || value.HalfWidth > TargetHalfWidth || value.HalfHeight > TargetHalfHeight || !valid)
+        if (!Enum.IsDefined(value.Phase) || value.HalfWidth > target.HalfWidth || value.HalfHeight > target.HalfHeight || !valid)
             throw new ArgumentException("Invalid X3 capsule dialogue window state.", nameof(value));
         Snapshot = value;
     }

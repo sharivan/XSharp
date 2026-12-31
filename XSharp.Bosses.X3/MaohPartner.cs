@@ -104,7 +104,7 @@ public sealed class MaohPartner : Sprite
         if (effects != null && !effects.TryReserveUntilDeath(hud, out _))
             throw new InvalidOperationException("Maoh's dialogue slot changed during allocation.");
         hud.InitialMessageId = 0x3C;
-        hud.SetSceneMessage(Assets.Text);
+        hud.SetSceneMessage(Assets.Text, upperWindow: true);
         hud.Spawn();
     }
 

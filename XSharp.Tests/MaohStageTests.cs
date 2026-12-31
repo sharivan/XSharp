@@ -4,6 +4,8 @@ using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Logical;
+using XSharp.Engine.Entities.HUD;
+using XSharp.Engine.Players;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
@@ -211,5 +213,59 @@ public sealed class MaohStageTests
         Assert.False(boss.HealthHUD.Visible);
         Assert.Empty(game.Entities.OfType<MaohArm>().Where(a => a.Alive));
         Assert.True(game.Player.Alive);
+        Assert.Equal(6784, game.Camera.Left.Floor());
+        Assert.True(game.Player.InputLocked);
+        var ally = Assert.Single(game.Entities.OfType<MaohPartner>());
+        int x = game.Player.PixelOrigin.X.Floor();
+        bool facesRight = x >= 6912;
+        int companionX = x + (facesRight ? -48 : 48);
+        for (int t = 1; t <= 475; ++t)
+        {
+            Assert.False(game.Player.StageExitActive);
+            if (t is 15 or 23 or 122 or 355 or 389 or 450 or 473)
+                stage.TickAndRender(Keys.SHOT);
+            else stage.Tick(Keys.SHOT);
+            Assert.True(game.Player.InputLocked);
+            Assert.Equal(6784, game.Camera.Left.Floor());
+            var phase = t switch
+            {
+                < 15 => MaohDepartureControl.Step.Drop,
+                < 23 => MaohDepartureControl.Step.Land,
+                < 390 => MaohDepartureControl.Step.Talk,
+                < 450 => MaohDepartureControl.Step.Stand,
+                < 458 => MaohDepartureControl.Step.Prepare,
+                < 474 => MaohDepartureControl.Step.Beam,
+                474 => MaohDepartureControl.Step.Leave,
+                _ => MaohDepartureControl.Step.Done
+            };
+            Assert.True(ally.Control.Phase == phase, $"Departure {t} expected {phase}, saw {ally.Control.Phase}.");
+            Assert.Equal(t < 473, ally.Control.Submitted);
+            if (t is >= 15 and < 458)
+            {
+                Assert.Equal((companionX, (375 << 8) + 20), (ally.Origin.X.Floor(), ally.Origin.Y.RawValue >> 8));
+                Assert.Equal(facesRight ? Direction.RIGHT : Direction.LEFT, ally.Direction);
+                if (t >= 23) Assert.NotEqual(ally.Direction, game.Player.Direction);
+            }
+            if (t is >= 23 and <= 389)
+            {
+                var hud = Assert.Single(game.Entities.OfType<X3CapsuleDialogueHUD>());
+                Assert.Equal(0x3C, hud.InitialMessageId);
+                if (t == 121)
+                {
+                    Assert.Equal(96, hud.WindowState.Value.HalfWidth);
+                    Assert.Equal(32, hud.WindowState.Value.HalfHeight);
+                    Assert.Null(hud.TextState);
+                }
+                if (t == 122) Assert.Equal(X3CapsuleDialogueTextControl.Phase.StartupWait, hud.TextState.Value.Phase);
+                if (t == 355) Assert.Equal(X3CapsuleDialogueTextControl.Phase.Finished, hud.TextState.Value.Phase);
+                Assert.Equal(t != 389, hud.DialogueSignals.Printing);
+            }
+        }
+        Assert.True(game.Player.StageExitActive);
+        Assert.Equal(480, game.Player.VictoryTimer);
+        stage.Tick();
+        Assert.Equal(479, game.Player.VictoryTimer);
+        Assert.Empty(game.Entities.OfType<MaohPartner>());
+        Assert.Empty(game.Entities.OfType<X3CapsuleDialogueHUD>());
     }
 }

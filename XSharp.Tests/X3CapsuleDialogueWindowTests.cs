@@ -95,7 +95,9 @@ public sealed class X3CapsuleDialogueWindowTests
 
     [Theory]
     [InlineData(false, false)] [InlineData(false, true)] [InlineData(true, false)] [InlineData(true, true)]
-    public void EveryWindowUpdateRestoresThroughBinaryAndJsonWithIdenticalRequests(bool reuse, bool continuation)
+    [InlineData(false, false, true)] [InlineData(true, true, true)]
+    public void EveryWindowUpdateRestoresThroughBinaryAndJsonWithIdenticalRequests(bool reuse, bool continuation,
+        bool upperWindow = false)
     {
         var control = new Control(); int textRemaining = 0;
         for (int tick = 0; tick < 250; tick++)
@@ -103,11 +105,16 @@ public sealed class X3CapsuleDialogueWindowTests
             using var stream = new MemoryStream(); using var serializer = new BinarySerializer(stream);
             serializer.WriteObject(control); stream.Position = 0;
             var binary = Assert.IsType<Control>(serializer.ReadObject()); serializer.Resolve();
-            var json = new Control(); json.Restore(JsonSerializer.Deserialize<Control.State>(JsonSerializer.Serialize(control.Snapshot)));
+            var json = new Control();
+            json.Restore(JsonSerializer.Deserialize<Control.State>(JsonSerializer.Serialize(control.Snapshot)), upperWindow);
             var input = new Control.Input(ResourceBusy: tick % 13 == 2, ReuseOpenWindow: reuse,
                 ContinuationPending: continuation, TextRunning: textRemaining > 0);
-            var step = control.Advance(input);
-            Assert.Equal(step, binary.Advance(input)); Assert.Equal(step, json.Advance(input));
+            var step = control.Advance(input, upperWindow);
+            Assert.Equal(step, binary.Advance(input, upperWindow));
+            Assert.Equal(step, json.Advance(input, upperWindow));
+            if (step.BeginText)
+                Assert.Equal(upperWindow ? new Control.Geometry(128, 48, 96, 32) :
+                    new Control.Geometry(128, 80, 88, 48), step.Mask);
             Assert.Equal(control.Snapshot, binary.Snapshot); Assert.Equal(control.Snapshot, json.Snapshot);
             if (textRemaining > 0) textRemaining--;
             if (step.BeginText) textRemaining = 20;

@@ -5280,7 +5280,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         Boss is { UsesX2Defeat: true } && killer?.Physics is MegaManX2PhysicsProfile;
 
     private bool IsX3VictoryRoom(Player killer) =>
-        CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && CurrentStage is >= 1 and <= 8 &&
+        CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && CurrentStage <= 8 &&
         Boss is { UsesX3Defeat: true } && killer?.Physics is MegaManX3PhysicsProfile;
 
     private void OnBossDefeated(Boss boss, Player killer)
@@ -5301,7 +5301,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         // $00:9A4B latches the previous ownership flag at entry. Sample
         // before the campaign records this defeat, even on the first clear.
-        if (IsX3VictoryRoom(killer) && !killer.StageExitActive)
+        if (CurrentStage != 0 && IsX3VictoryRoom(killer) && !killer.StageExitActive)
             killer.X3VictoryBypass = Demo.ImportedStart is { Game: XSharp.Engine.Content.OriginalGame.X3 }
                 ? HasNativeStageExitWeapon(CurrentGame, CurrentStage)
                 : X3StageCleared(CurrentStage);

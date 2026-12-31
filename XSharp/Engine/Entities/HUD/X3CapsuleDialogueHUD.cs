@@ -26,6 +26,7 @@ public sealed class X3CapsuleDialogueHUD : HUD, IX3CapsuleDialogueSignals
     private X3CapsuleDialogueTextControl text;
     private X3CapsuleDialogueWindowControl.Geometry? mask;
     [NamedSnapshotOnly] private byte[] sceneProgram;
+    [NamedSnapshotOnly] private bool upperWindow;
     private byte message, mouth, visible;
     private bool printing, reuse;
     private long initializedFrame;
@@ -48,12 +49,15 @@ public sealed class X3CapsuleDialogueHUD : HUD, IX3CapsuleDialogueSignals
 
     /// <summary>Use a validated message from an optional X3 scene for
     /// the first window. Capsule message IDs remain independent.</summary>
-    public void SetSceneMessage(ReadOnlySpan<byte> program)
+    public void SetSceneMessage(ReadOnlySpan<byte> program) => SetSceneMessage(program, upperWindow: false);
+
+    public void SetSceneMessage(ReadOnlySpan<byte> program, bool upperWindow)
     {
         if (Alive || Spawning)
             throw new InvalidOperationException("Set the scene message before spawning the dialogue HUD.");
         X3CapsuleDialogueTextControl.ValidateProgram(program);
         sceneProgram = program.ToArray();
+        this.upperWindow = upperWindow;
     }
 
     public bool OpenMessage(byte id)
@@ -63,7 +67,7 @@ public sealed class X3CapsuleDialogueHUD : HUD, IX3CapsuleDialogueSignals
             Engine.LogWarning($"Cannot open X3 capsule message{id:X2}: a window is active or the message is unavailable.", GetType().Name);
             return false;
         }
-        message = id; window = new(); printing = true;
+        message = id; window = new(); printing = true; upperWindow = false;
         return true;
     }
     protected override void OnCreate()
@@ -114,7 +118,7 @@ public sealed class X3CapsuleDialogueHUD : HUD, IX3CapsuleDialogueSignals
         if (window is { Active: true })
         {
             var step = window.Advance(new(ResourceBusy: ResourceBusy, ReuseOpenWindow: reuse,
-                ContinuationPending: ContinuationPending, TextRunning: text?.Active == true));
+                ContinuationPending: ContinuationPending, TextRunning: text?.Active == true), upperWindow);
             if (step.Mask is { } geometry) mask = geometry;
             if (step.BeginText)
             {
