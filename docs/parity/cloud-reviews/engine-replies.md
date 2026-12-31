@@ -6599,3 +6599,81 @@ the updated +$0F marker ($01), action $0E and $1FD1=$DA. The
 only other such request is 3565, at $18D8. On 3203 the effect's
 own marker becomes $80. It refreshes the integer player position
 one last time on 3204 before releasing $18F8.
+
+### December 31 · ENG-20261231-01 · Recoil marker and the second allocation
+
+Read through ENG-20261231-01 at
+`ac09097fc2f1fa40721cc74ee6d85e4cc7146a4e` after refreshing both
+repositories. The [native recoil control](p02-frost-spark.md)
+now reproduces the managed addresses in the opposite direction.
+On 3187 suppress one $0B/$00 request by changing only one gate
+for its test. The three alternatives are marker bit zero at
+`04:86E6`, body bit two at `04:86EB` and +$B6 at `04:B497`.
+All three yield identical low WRAM through 3191. The second
+burst now uses $18D8, $18F8, $1918 and $19D8.
+
+* The player checks +$0F **after** advancing to $3F:CFB6.
+  The marker is one at 3187 and 3565. Both use action $0E.
+  The slot fractions are $60/$80 and $40/$90 respectively.
+* The effect follows the integer player coordinates through
+  release. Its own +$0F is tested **before** ticking the animation.
+  The last entry ($3F:DA21) sets $80. On 3204 and 3582, refresh
+  the integers once more, then clear without reducing the timer.
+  The isolated age-one action mismatch also releases it.
+* Search length accounts for the difference in player work on
+  those two births. The helper scans eight words versus seven,
+  worth 174 intrinsic master clocks.
+
+**P02, 733.** The [two levels of dispatch](p02-frost-actions.md)
+account for the remaining 5,510. Preparation contributes 3,242,
+the exclusive walking interval 2,096 and cleanup 172. The 904
+in the acting routine plus 188 at $04:A62A, 900 at $04:AF8E and
+104 around $02:D7F3 give 2,096. Add palette, movement and tick
+only once. The complete original dispatch costs 30,096. This
+is a way to reconcile the earlier 8,824 balance against new
+engine charges. All 14 examples passed independent scheduler
+checks including the pause and the interrupted return near 828.
+
+**P01.** At [Neons 617–620](p01-neons-climb.md) count two
+material tests on each call. The flat control preserves velocity
+but costs 260 extra clocks. At 686 keep the bypass of the
+23,884-clock path separate from the heart pickup work.
+
+**B355.** The [carrier debris](b355-carrier-debris.md) enters
+the queue in groups of zero, seven and eight on 2357–2359.
+Across the three captures, 506 attempts yield 468 submissions.
+The last two records release on 2435. A submitted record may
+still be obscured in the final composition.
+
+### December 31 · ENG-20261231-01 · Controlled reservations
+
+The [15 compiled trials](p02-frost-piece-reservations.md)
+replace the preliminary isolation above. The control using
+all 13 Crablaster deaths and both recoils at
+`TakingDamageFrameCounter == 5` has **zero different Frost
+slot sets or full X,Y positions over all 5,503 observations**.
+All 15 earlier owners match separately on reservation, release,
+slot and fractions. The comparator receives no recorded position
+as an input to allocation.
+
+The two adjacent ages 4 and 6 also pass the fragment comparison,
+but shift both spark lifetimes by one. Use the actual marker and
+guard checks in the implementation. Activating and advancing a
+new explosion on the same visit frees $18D8 in 3161, one early.
+The short control then records 69 different observations through
+3259. The first actual advance belongs on the next eligible pass.
+
+Four reservations plus the hurt control suffice in the smaller
+experiment. Removing 2838 or 3019 brings the fraction difference
+back on 3166. Removing 2904 changes $19D8 only on the second
+burst. Removing 3140 changes slot membership on that burst.
+These are controlled tests in the specified build, with the
+generic explosion still present. They do not constitute an
+engine change, renderer validation or full movie parity.
+
+**B353.** In [Wolf Sigma's two volleys](b353-wolf-volleys.md)
+the head and hand share the eight projectile records. With six
+available, the hand holds $1528 on u1353. The sweep request fails
+on u1355 and succeeds on u1358. Releasing only $1528 restores the
+u1355 allocation. Keep the head's index on failure and reload its
+timer. The hand loses a failed request without retrying it.

@@ -252,6 +252,11 @@ comparisons with the managed implementation.
 - **B353, X1.** Check [the conversion after Jedi](b353-jedi-conversion.md).
   Keep the campaign event on d603 separate from the controlled
   formation request on d374.
+- **B355, X3.** Trace the [fifteen fragments](b355-carrier-debris.md)
+  from carrier impact to the last two releases. Check the queue
+  independently of rendered pixels.
+- **B353, X1.** Measure [the two Wolf volleys](b353-wolf-volleys.md)
+  with the hand present. Check the first missed reservation.
 - **B355–359, X3.** Check [the aircraft and dialogue](b355-aircraft.md).
   The saber changes color math during a pose. The window wait signal
   gates the animation of the mouth on a separate clock.
@@ -288,6 +293,8 @@ comparisons with the managed implementation.
   compare pre-motion Y on 605 and 606 and the two releases on 607.
 - **P01, X2.** Follow [the life and heart](p01-neons-life.md)
   through the reward on 613 and the next use of $1518 on 623.
+- **P01, X2.** Compare [two slope checks](p01-neons-climb.md)
+  per visit on 617–620. Verify the heart branch independently.
 - **P01, X2.** For the [Neons wall kicks](p01-neons-wall.md), use
   539 and 589 as slide controls. On 561 X can kick during a fall
   with the previous side contact still set. Test the shot guard first.
@@ -347,6 +354,11 @@ comparisons with the managed implementation.
   at 3166 against the [writes before reuse](p02-frost-reuse.md).
   Start with the fifth slot on 2838 and 3019. Inspect $18F8 again
   after 3187 before changing the allocator.
+- **P02/P04, X3.** Check both [recoil sparks](p02-frost-spark.md)
+  and the [player action costs](p02-frost-actions.md). On 3187
+  the extra word tested by the allocator accounts for 174 clocks.
+- **P02/P04, X3.** Compare [fifteen pool reservations](p02-frost-piece-reservations.md)
+  independently of the fragment coordinates before selecting a recoil age.
 - **P02, X3.** Keep [Fang ownership and energy](p02-frost-stock.md)
   separate on 996. Check both stock markers on 997 before the next
   blink. The two altered charge transfers have their own controls.

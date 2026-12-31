@@ -513,6 +513,13 @@ estados iniciais delimitados.
   o ensaio com X vivo alcança d61. A solicitação de formação em
   d374 foi medida separadamente, com HP baixo zerado e ocupação
   controlada. Reservar a conclusão da fase para a forma final.
+- **B355.** Na [queda do transportador](b355-carrier-debris.md),
+  observar 0, 7 e 8 envios de detritos em 2357–2359. O último
+  envio ocorre em 2429. Os últimos slots ficam livres em 2435.
+- **B353.** No [leque e na varredura](b353-wolf-volleys.md),
+  medir a concorrência da mão pelos mesmos oito registros.
+  O leque usa até quatro e a varredura até sete. Com seis,
+  conferir a disputa por $1528 em u1353 antes do par seguinte.
 - **B321–323 e B343–350.** Em [Rangda](b343-rangda-orders.md), o nariz
   destruído com um olho vivo mantém as paredes fechadas. Conferir os
   planos de [Mandrill](b321-mandrill-planes.md), a água sobre a
@@ -708,6 +715,10 @@ estados iniciais delimitados.
   conferir a coleta em 613 e a liberação em 614. Preservar em
   $1518 os campos de fração, velocidade e chão. Zerar apenas
   +$2B adia o apoio de 627 para 631 e custa 26.288 clocks.
+- **P01, Neons.** Na [rampa](p01-neons-climb.md), comparar as
+  duas classificações de piso a cada chamada de 617 a 620.
+  O material $3B mantém as coordenadas, mas adiciona 260 clocks
+  por chamada em relação ao $02. Conferir também o desvio em 686.
 - **P01, Neons.** A [entrada de dash em 509](p01-neons-air-dash.md)
   chega com as três partes do segundo tiro ativas. O planejador de
   `8a7af9301` para antes de ler o terreno. Com `0ce50211d`, a verificação
@@ -918,6 +929,19 @@ estados iniciais delimitados.
   compilada a poeira deixou $A0. Conferir a explosão que ocupa
   o quinto slot em 2838 e 3019, o primeiro Y inteiro em 3168
   e a faísca de subtipo zero em $18F8 em 3187.
+- **P02/P04.** A [faísca do recuo](p02-frost-spark.md) usa
+  +$0F do jogador após atualizar a animação e +$0F da faísca
+  antes de avançar seu contador. Em 3204 e 3582, copiar os
+  inteiros de X pela última vez antes de liberar.
+- **P02, relógio do jogador.** Em 733, os [5.510 clocks restantes](p02-frost-actions.md)
+  se dividem em 3.242 na preparação, 2.096 na caminhada e 172
+  na saída. As cobranças de paleta, movimento e animação já
+  ficam fora dessas parcelas. Conferir a ação após ler +$A3.
+- **P02/P04.** No [controle compilado](p02-frost-piece-reservations.md),
+  medir as 13 reservas após as carapaças e as duas faíscas com
+  contador de dano 5. Conferir o nascimento e a retirada de cada
+  uma. As idades 4 e 6 também passam na comparação isolada dos
+  fragmentos, mas erram o instante da reserva.
 - **P02, Frost Shield.** Nos controles da versão `999a448e`,
   continuar a [atualização dos fragmentos durante a recuperação](../native-x3-frost-freeze/README.md)
   reduziu as diferenças de ocupação ou posição de 1.252 para 306.
