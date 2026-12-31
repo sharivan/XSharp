@@ -194,8 +194,17 @@ public sealed partial class X2NormalGameplayClock
         return DispatchPlayerCore(smallSlots, readTile, false, null, charge, armUpgrade);
     }
 
+    internal X2PlayerDispatchWork DispatchIdleWeapon(ulong smallSlots, Func<ushort, ushort, byte> readTile,
+        bool armUpgrade, ReadOnlySpan<byte> bank06, ushort weaponSlots)
+    {
+        if (bank06.Length != 0x8000 || weaponStock.Length != 21)
+            throw new ArgumentException("A live X2 inventory and bank $06 are required.");
+        return DispatchPlayerCore(smallSlots, readTile, false, weaponSlots, null, armUpgrade, bank06);
+    }
+
     private X2PlayerDispatchWork DispatchPlayerCore(ulong smallSlots, Func<ushort, ushort, byte> readTile,
-        bool canStartDashShot, ushort? weaponSlots, X2BusterChargeControl? charge, bool armUpgrade = false)
+        bool canStartDashShot, ushort? weaponSlots, X2BusterChargeControl? charge, bool armUpgrade = false,
+        ReadOnlySpan<byte> selectionBank = default)
     {
         Start(X2NormalGameplayPhase.Player);
         bool held = heldSubstateA6.HasValue && lockedFall.Lock6E != 0;
@@ -221,6 +230,19 @@ public sealed partial class X2NormalGameplayClock
                 heldSubstateA6 = null;
                 lockedFall = lockedFall with { ActionA3 = 0 };
             }
+        }
+        else if (!selectionBank.IsEmpty)
+        {
+            ushort inventory = 0;
+            for (int slot = 1; slot <= 10; slot++)
+                if ((weaponStock[2 * slot] & 64) != 0)
+                    inventory |= (ushort)(1 << slot);
+            if (selectedWeapon != Player.Arm.Weapon33)
+                throw new InvalidOperationException("The selected weapon and player disagree.");
+            work = X2PlayerDispatchWorkPlanner.MeasureIdleWeapon(Player, input, readTile, Loader.Queue,
+                selectionBank, inventory, armUpgrade);
+            selectedWeapon = work.Player.Arm.Weapon33;
+            selectedEnergy = selectedWeapon == 0 ? null : weaponStock[selectedWeapon];
         }
         else
             work = charge == null

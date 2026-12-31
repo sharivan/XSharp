@@ -81,6 +81,7 @@ public readonly record struct X2PlayerDispatchWork(int IntrinsicMasterCycles, X2
     internal bool HeldByHeart { get; init; }
     internal bool RefreshArmor { get; init; }
     internal bool ChargeParticleRequested { get; init; }
+    internal byte? SelectionSound { get; init; }
 }
 
 /// <summary>

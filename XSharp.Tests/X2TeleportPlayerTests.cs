@@ -272,7 +272,7 @@ public sealed partial class X2TeleportPlayerTests
         // Retain the same placement mask for the dash effects, supports
         // and newly admitted guard through the following jump.
         bool neons = variant == "neons";
-        if (neons) lists.Check(69, 255, "8D4C5C1A164B277E69295FC3105B94CC69CA24DBC7798A5C3AD85402D0A76BF2");
+        lists.Check(69, 255, "8D4C5C1A164B277E69295FC3105B94CC69CA24DBC7798A5C3AD85402D0A76BF2");
         int heldEnd = neons ? 239 : 152;
         int last = neons ? heldEnd : 179;
         using var release = new MemoryStream();
@@ -490,6 +490,10 @@ public sealed partial class X2TeleportPlayerTests
                 Convert.ToHexString(SHA256.HashData(points.ToArray())));
             Assert.Equal("90599A01DCC5A5312B229982DCE4C4DE74D33FA7FD5E3004B5DE28B026447C5B",
                 Convert.ToHexString(SHA256.HashData(release.ToArray())));
+            lists.Check(110, 716, "0B217693ABECFEE4BD0D60B2A0DE245B1C3C617CAD8C444EED94313DAE11A531");
+            Assert.Empty(locks);
+            VerifyRecovery(run, bounds, image, inputs, cursor, terrain, entrants, occupied, palette,
+                paletteLink, items, audio, arms);
         }
     }
 
