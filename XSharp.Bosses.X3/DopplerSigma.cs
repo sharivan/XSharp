@@ -17,7 +17,7 @@ namespace XSharp.Bosses.X3;
 /// <summary>The event link and the enemy slot belong to the full encounter.
 /// Only $05:9487 publishes the boss. The first form's lethal response
 /// changes the same record at $05:97F1 without rescanning a column.</summary>
-public sealed partial class DopplerSigma : CapSigma, IPlayerControlSource, IMovieActorState, IStagePaletteFlash
+public sealed partial class DopplerSigma : CapSigma, IPlayerControlSource, IMovieActorState, IStagePaletteFlash, IX3PlayerWaitPose
 {
     internal const string CapSheet = "X3.DopplerSigma";
     internal const string ShieldSheet = "X3.DopplerShield";
@@ -33,6 +33,9 @@ public sealed partial class DopplerSigma : CapSigma, IPlayerControlSource, IMovi
     private EntityReference<X3CapsuleDialogueHUD> dialogue;
     private X3PlayerApproachControl approach;
     private X3PlayerWaitControl wait;
+
+    // Kaiser keeps $04:936E in control on landing, even at critical health.
+    public byte? PlayerWaitImage => Kaiser && Closing && wait?.Waiting == true ? wait.Image : null;
     private int transfer, stageColors, partColors, grants, flash;
     private bool savedProtection;
     public DopplerSigmaOpening Opening { get; private set; } = new();

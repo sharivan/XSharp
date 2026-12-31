@@ -9,7 +9,7 @@ public sealed partial class X3TaskClockCaptureTests
 {
     private sealed class PrivateClockFact : FactAttribute
     {
-        public PrivateClockFact(bool requireHandlers = false, bool requireContinuation = false)
+        public PrivateClockFact(bool requireHandlers = false, bool requireContinuation = false, bool requireBreaks = false)
         {
             var folder = Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CLOCK");
             if (!Directory.Exists(folder) ||
@@ -22,6 +22,10 @@ public sealed partial class X3TaskClockCaptureTests
                  !File.Exists(Path.Combine(folder, "Frost Shield", "continuation.jsonl")) ||
                  !File.Exists(Path.Combine(folder, "Frost Shield", "terminal.jsonl"))))
                 Skip = "Add --complete-frost to the private CPU export for the long test.";
+            else if (requireBreaks && (!File.Exists(Path.Combine(folder, "Frost Shield", "continuous.jsonl")) ||
+                !File.ReadLines(Path.Combine(folder, "Frost Shield", "continuous.jsonl"))
+                    .Any(line => line.Contains("\"CrabBreaks\"", StringComparison.Ordinal))))
+                Skip = "Regenerate Frost Shield with the optional destruction and fragment inputs.";
         }
     }
 
@@ -56,6 +60,11 @@ public sealed partial class X3TaskClockCaptureTests
         Assert.Equal(0, clock.AdvanceCpuWork(FrontWork(input, image)).VBlankEdges);
         if (input.Camera != 0)
             Assert.Equal(input.Camera, clock.MasterCycles);
+        return ResumeTask(input, clock, image, resident);
+    }
+
+    private static X3SpriteTaskResume ResumeTask(TaskInput input, SnesNtscCpuClock clock, byte[] image, bool resident)
+    {
         Assert.Equal(8192, input.Memory.Length);
         var markers = Markers(input);
         var strips = X3CameraStripClock.FromOrdinaryScan(input.Memory);
