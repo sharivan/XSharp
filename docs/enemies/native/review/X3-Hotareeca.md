@@ -126,6 +126,22 @@ sample damage columns, exercise lethal and rejected contacts, and check
 the hurt pose, burst spacing, smoke timing across all clock residues,
 slot contention, initial smoke motion, disappearance and delayed item.
 
+## X2 technique during the X3 hold
+
+This is a mixed-profile rule. In X2, $08:DC9C restores action $42
+after the defeat hold. In X3, $3F:E2BA releases the pools and requests
+action $1E instead. The wait selects fall or idle at $04:938F and
+$04:939F. When this takes control, the displaced technique can no
+longer own the flame or keep the trail alive.
+
+`X3HotareecaFinishTests` runs the packaged stage 04 with an X2 player.
+It places the actor near the initial landing, opens the object-set
+gate and uses the real input sequence to deliver the final hit at one
+HP. The test checks the held rise on visits 32 through 92, the
+motionless wait on 93, the first downward step on 94 and the grounded
+release on 675–676. The X2-only Violen test separately requires a
+resumed uppercut. There is no original cartridge scene combining both.
+
 ## Remaining checks
 
 The [Toxic Seahorse capture](../../../parity/cloud-reviews/x3-toxic-seahorse.md)

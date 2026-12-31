@@ -46,7 +46,13 @@ public sealed class X3PlayerWaitControl
         if (step.Released)
             player.RestartIdleAfterX3Wait();
         else if (step.ResetMovement)
+        {
+            // $3F:E2BA releases the held pools and $1E replaces the
+            // player action. Scene control bypasses the usual command
+            // lock check, so end the previous attack on this visit.
+            player.InterruptFightingTechnique();
             player.EndFiringPose();
+        }
         return new(VectorQ8(step.VelocityX, step.VelocityY), VectorQ8(step.MotionX, step.MotionY),
             step.GroundPose ? PlayerState.STAND : PlayerState.FALL, step.ResetMovement);
     }

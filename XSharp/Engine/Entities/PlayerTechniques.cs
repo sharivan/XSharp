@@ -59,6 +59,14 @@ public partial class Player
         saberAction=saber;saberImage=value.SaberImage;saberMotionPrepared=value.SaberMotionPrepared;
         saberMotion=new(XSharp.Math.Fixed.FixedSingle.FromSubpixels(value.SaberMotionX),XSharp.Math.Fixed.FixedSingle.FromSubpixels(value.SaberMotionY));
     }
+    internal void InterruptFightingTechnique()
+    {
+        hadoukenAction = null;
+        shoryukenAction = null;
+        finishingShoryuken = hadoukenIdlePending = false;
+        shoryukenMotionPrepared = hadoukenMotionPrepared = false;
+    }
+
     private bool UpdateFightingTechnique()
     {
         if (Engine.Paused) return false;
@@ -67,9 +75,7 @@ public partial class Player
             MountedVehicle != null || IsCaptured || ForcedState != PlayerState.NONE || SaberSlashing;
         if (inhibited)
         {
-            hadoukenAction = null;
-            shoryukenAction = null;
-            finishingShoryuken = hadoukenIdlePending = false;
+            InterruptFightingTechnique();
             return false;
         }
         if (hadoukenIdlePending)
