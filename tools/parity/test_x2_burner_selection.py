@@ -39,7 +39,7 @@ class Capture(Workers):
             self.visits.append(game.ready.state(cpu, pc, self.elapsed))
         if pc == 0xD36D:
             cpu.sprites.append(submissions(cpu.byte, cpu.word))
-        if pc in (0x8549, 0x851E) and 368 <= cpu.display <= 717 and self[-1] >> 16 in (1, 2, 5, 8):
+        if pc in (0x8549, 0x851E) and 368 <= cpu.display <= 797 and self[-1] >> 16 in (1, 2, 5, 8):
             cpu.commands.append((cpu.display, self[-1], cpu.a & 255))
         super().append(pc)
 
@@ -60,6 +60,8 @@ class BurnerSelection(unittest.TestCase):
         with patch.object(recovery.dash, "empty_queues", save):
             self.assertEqual(recovery.controls(recovery.asm.load_game("X2")), recovery.read()["controls"])
         self.check_held(templates[0])
+        self.check_held(templates[0], startup=True)
+        self.check_jump_directions(templates[0])
         for marker in (0, 64):
             for arms, costs in (
                 (False, [13676, 13534, 13596, 13580, 13534, 13534, 13580, 13534, 13534, 13534, 13534]),
@@ -221,7 +223,7 @@ class BurnerSelection(unittest.TestCase):
         self.assertEqual(cpu.word(owner+20), 0)
 
     def check_route(self, sprites, frames):
-        # Compare the full independent observations, including the unimplemented suffix.
+        # Check the entire independent route and each consecutive interval.
         self.assertEqual(len(sprites), 609)
         self.assertEqual(sum(sum(raw[:7]) for raw, _ in sprites), 3535)
         self.assertEqual(sha256(b"".join(raw for raw, _ in sprites)).hexdigest(),
@@ -245,6 +247,9 @@ class BurnerSelection(unittest.TestCase):
             (88, 352, "7f929ce8093f919fd5f44673104461c20aa719d66d2a1ece2f348a3ccb93b4b1"),
             (17, 68, "8a63d308282bb7346fa7b87a4daf60fd178edf6069ccd18676f0b74a80fae2ae"),
             (2, 6, "d9e5808dfdec6fc28d5185c77a4f2b48c6845d2bb4451d4d2b27b7a55370bd09"),
+            (20, 60, "bb13ebaaf9e3ec3abb8ba77a0cf50d72183590a0669e4a4cadbd7d59a029909c"),
+            (34, 136, "8fd5f32e49473aa20128683c3fbe9fd839685d6f6cb6b79ceca2336d8e67ee5b"),
+            (26, 104, "3bfef83b577252a1df46d8627085c776ee4ae564e5f8c7e09070475e5bd386da"),
         ):
             section = [record for _, record in sprites[index:index+length]]
             self.assertEqual(sum(sum(row[:7]) for row in section), count)
@@ -282,6 +287,12 @@ class BurnerSelection(unittest.TestCase):
              "d3752ca35c134fc307561b2bba2ff647a0317c6a1ee62e77a887195ef9662504"),
             (717, "163c0a077470994956b78c874a5574aa9cd25b4d4eec9ff199629a3a575113dd",
              "4738427a18dc83a7d9934e9bca48a6bbc2ce018b8b2210120b583f4fc44a934d"),
+            (737, "9cca9d2e4d29cd860377a8042a37f9fcc9c941c4e4714564e5c77b9149e8a7e9",
+             "50b71bb2bdf6a7bbeb788a2291ca9bebb197922caf962178be08e1d4e4fa78df"),
+            (771, "d12d9338ef57d87862e8bd0657d9e1e53d92bd4db030b14cb10b32d15b577687",
+             "dae447991063a5535d47fc1819443e8a107babe6b78fbc48950a2a73a9b7561a"),
+            (797, "7c677652a07733f63b5f76a1582052e73ca738d0cb7324f06d11ed50d0fdeb7d",
+             "022131552edd6ce75c139008c425fe61d2a1a2ea7f3e116539228ad4d34d364d"),
         )
         interval = visits = 0
         for n, (t, low, schedule) in enumerate(frames, FIRST):
@@ -363,7 +374,8 @@ class BurnerSelection(unittest.TestCase):
             (558, 0x08998F, 9), (562, 0x089C81, 10), (575, 0x08983B, 8),
             (601, 0x089BB5, 0x12), (602, 0x089AA3, 8),
             (607, 0x08BD4A, 3), (608, 0x08AD0D, 0x3A), (610, 0x01E4B8, 0x19),
-            (694, 0x01E4F4, 0x15), (698, 0x01E4F4, 0x15)
+            (694, 0x01E4F4, 0x15), (698, 0x01E4F4, 0x15),
+            (718, 0x08983B, 8), (738, 0x08BC4E, 2), (772, 0x08998F, 9)
         ])
         self.check_weapon(rows)
         self.check_support(rows)
@@ -433,12 +445,41 @@ class BurnerSelection(unittest.TestCase):
                 self.assertEqual(q.byte(ex.P+0x55), 0 if walk else 16)
                 self.assertEqual(q.byte(ex.P+0x8A), 0)
 
-    def check_held(self, template):
+    def check_jump_directions(self, template):
+        # +$11 supplies the first terrain query. The arm direction at
+        # +$69 can still disagree when the jump dispatch enters $9832.
+        for right, arm, costs in (
+            (True, 64, (18914, 19384, 19262)),
+            (False, 0, (18934, 19318, 19368)),
+            (True, 0, (18924, 19308, 19358)),
+            (False, 64, (18924, 19394, 19272)),
+        ):
+            for direction, clocks in zip((0, 0x100, 0x200), costs):
+                held = 0xC080 | direction
+                q = ex.fork(template)
+                q.trace = recovery.Trace(q)
+                for offset, value in ((2, 6), (3, 0), (17, 98 if right else 34), (0x69, arm),
+                                      (0x4F, 64), (0x51, 11), (0x52, 5), (0x53, 2), (0x54, 2),
+                                      (0x57, 187), (0x33, 16), (0x7F, 0), (0x80, 0)):
+                    q.put(ex.P + offset, value)
+                for offset, value in ((26, 0), (28, 1363), (0x5C, 885), (0x36, held),
+                                      (0x38, held), (0x3A, 0)):
+                    q.put(ex.P + offset, value, 2)
+                q.run(0xCEA4, stop=(0xCEA8,), limit=5000)
+                pose = arm if not direction else 64 if direction == 0x100 else 0
+                vx = 0 if not direction else 885 if pose else -885
+                self.assertEqual((q.byte(ex.P + 17) & 64, q.byte(ex.P + 0x69)), (pose, pose))
+                self.assertEqual((q.word(ex.P + 26), q.word(ex.P + 28)), (vx & 65535, 1299))
+                self.assertEqual((q.byte(ex.P + 0x57), q.byte(ex.P + 0x58)), (0, 2))
+                self.assertEqual(q.trace.elapsed, clocks)
+
+    def check_held(self, template, startup=False):
         import test_x2_bank08_charge_switch as charge
 
         image = recovery.asm.load_game("X2")
         digest = sha256()
-        for counter in (20, 49, 79, 80, 99, 139, 140, 199, 200):
+        counters = (-1, 0, 1, 18, 19) if startup else (20, 49, 79, 80, 99, 139, 140, 199, 200)
+        for counter in counters:
             warm = charge.arm(image, 0)
             charge.warm(warm, counter)
             offsets = (0x57, 0x58, 0x5B, 0x5A, 0x82, 0x8E, 0x8F)
@@ -449,6 +490,8 @@ class BurnerSelection(unittest.TestCase):
                     q.put(ex.P+0x7E, marker)
                     for k in offsets:
                         q.put(ex.P+k, warm.byte(ex.P+k))
+                    if counter == -1:
+                        q.put(ex.P+0x57, 187)
                     q.put(ex.P+0x33, source)
                     q.put(ex.P+0x36, 0x4100 | held, 2)
                     q.put(ex.P+0x38, 0x4100 | (held & ~edge), 2)
@@ -456,11 +499,15 @@ class BurnerSelection(unittest.TestCase):
                     q.run(0xCEA4, stop=(0xCEA8,), limit=5000)
                     self.assertEqual((q.word(ex.P+5), q.word(ex.P+8)), (140, 194))
                     self.assertEqual(q.byte(ex.P+0x57), min(200, counter+1))
+                    if startup:
+                        self.assertEqual(q.trace.count(0x08BC54), int(counter == 19))
                     digest.update(pack("<i13B", q.trace.elapsed, q.byte(ex.P+0x33),
                                        *(q.byte(ex.P+k) for k in offsets),
                                        q.byte(0xA4)//8, q.byte(0x1F38), q.byte(0xA2),
                                        q.trace.count(0x08BD4A), q.trace.count(0x08BE56)))
-        self.assertEqual(digest.hexdigest(), "a508e6b704f8ed935f6908a322a4f2317f5825e7add5482035167c64ee8d4deb")
+        expected = ("1a557a509bc6f8417c2b04a99106da17b0662f9a9d50027df7604ef26e9c0e91" if startup
+                    else "a508e6b704f8ed935f6908a322a4f2317f5825e7add5482035167c64ee8d4deb")
+        self.assertEqual(digest.hexdigest(), expected)
 
     def check_support(self, rows):
         from native_probe import Probe

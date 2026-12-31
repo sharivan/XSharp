@@ -2120,9 +2120,35 @@ The same connected run through 717 matches 799 more arrival times,
 15,528 selected bytes and 446 ordered submissions. The comparison
 omits $CF26 only while the original $1F28 gate is set and requires
 the same ordering of all remaining sites. This brings the ordered
-lists to 529 visits and 3,235 submissions since 189. The first
-unsupported call on 718 holds fire after the carrier has retired.
-Final OAM, RGB and PCM remain open for Burner.
+lists to 529 visits and 3,235 submissions since 189.
+
+### The first jump after the carried shot
+
+At 718 the pad still holds fire without a fresh edge. The aura has
+released both counters. The previous projection rejected that
+combination when the charge phase read zero. $08:BC19 starts a new
+charge with counter zero in place of the stale 187. On the same
+visit, $08:9832 runs the horizontal jump call twice. The first
+terrain query uses +$11 and the command sequence reads +$69. The
+[isolated tests](../../tools/parity/test_x2_burner_selection.py)
+also vary the two headings independently, with neutral, left and
+right inputs. All 12 dispatches agree on timing and velocities.
+Contact against a wall still follows the separate wall gate.
+
+The [managed controls](../../XSharp.Tests/X2AirborneSearchTests.Selection.cs)
+and original calls also agree on 50 additional initial and early
+charge cases with either shoulder and both prior marker values.
+On 738 the counter reaches 20, $08:BC4E queues command 2 and
+$08:BC54 requests the particle. On 772 $08:998F queues the landing
+cue even though the new mode is $0A.
+
+The final 80 visits add 640 entry times, 9,480 selected state bytes
+and 300 ordered submissions. This reaches the last input at 797
+with 609 player visits and 3,535 sprite submissions since 189.
+The test uses the saved state and mapped inputs throughout. The
+paired emulator records and CPU projections provide the expected
+digests. Timing and logical lists do not establish final OAM,
+RGB or PCM agreement.
 
 Use Python 3.14, the private X2 ROM and BK2 and the parent of the
 Burner capture produced by `x2_stage_task_clock.py --lists`.

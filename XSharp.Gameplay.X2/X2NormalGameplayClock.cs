@@ -200,11 +200,14 @@ public sealed partial class X2NormalGameplayClock
     }
 
     internal X2PlayerDispatchWork DispatchSelectedWeapon(ulong smallSlots, Func<ushort, ushort, byte> readTile,
-        bool armUpgrade, ReadOnlySpan<byte> bank06, ushort weaponSlots)
+        bool armUpgrade, ReadOnlySpan<byte> bank06, ushort weaponSlots, X2ChargeParticleTask particle)
     {
         if (bank06.Length != 0x8000 || weaponStock.Length != 21)
             throw new ArgumentException("A live X2 inventory and bank $06 are required.");
-        return DispatchPlayerCore(smallSlots, readTile, false, weaponSlots, null, armUpgrade, bank06);
+        var work = DispatchPlayerCore(smallSlots, readTile, false, weaponSlots, null, armUpgrade, bank06);
+        if (work.ChargeParticleRequested)
+            Player = Player with { Arm = Player.Arm with { TriggerA5 = particle.Request(Player.Arm.TriggerA5) } };
+        return work;
     }
 
     private X2PlayerDispatchWork DispatchPlayerCore(ulong smallSlots, Func<ushort, ushort, byte> readTile,
@@ -244,7 +247,7 @@ public sealed partial class X2NormalGameplayClock
                     inventory |= (ushort)(1 << slot);
             if (selectedWeapon != Player.Arm.Weapon33)
                 throw new InvalidOperationException("The selected weapon and player disagree.");
-            work = Player.Shot.ChargeMode58 == 0
+            work = Player.Shot.ChargeMode58 == 0 && (Held & 0x4000) == 0
                 ? X2PlayerDispatchWorkPlanner.MeasureIdleWeapon(Player, input, readTile,
                     Loader.Queue, selectionBank, inventory, armUpgrade)
                 : X2PlayerDispatchWorkPlanner.MeasureHeldWeapon(Player, input, readTile,

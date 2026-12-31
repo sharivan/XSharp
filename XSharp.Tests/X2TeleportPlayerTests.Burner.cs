@@ -32,7 +32,7 @@ public sealed partial class X2TeleportPlayerTests
         X2TracerPlacement? tracer = null;
         X2GraphicsTrigger[] triggers = [];
         byte floor = 8, acquisition = 0;
-        while (cursor < 717)
+        while (cursor < 797)
         {
             audio = commands.TryPeek(out var command) ? new(true, true, command) : default;
             var admission = run.BeginDisplay(X2NormalPlayerAdmission.Pad(inputs[cursor++]), audio);
@@ -55,13 +55,13 @@ public sealed partial class X2TeleportPlayerTests
                 : crystalPass
                     ? run.DispatchCrystalHunter(crystal, occupied, terrain, equipment, image, particle)
                     : run.DispatchSelectedWeapon(occupied, terrain, arms, image.AsSpan(6 * 32768, 32768),
-                        crystal.WeaponMask);
+                        crystal.WeaponMask, particle);
             long early = run.Clock.MasterCycles;
             X2NormalStageTasks.AllocateEffects(prior, move, entrants.Effects, entrants.FractionsY);
             if (move.SelectionSound is byte sound) commands.Enqueue(sound);
             if (move.RefreshArmor && move.Player.Mode is 0x54 or 0x14) commands.Enqueue(10);
             if (move.ChargeParticleRequested) commands.Enqueue(2);
-            if (prior.Mode is 8 or 6 && move.Player.Mode == 4)
+            if (prior.Mode is 8 or 6 && move.Player.Mode is 4 or 10)
             {
                 floor = 0;
                 commands.Enqueue(9);
@@ -378,10 +378,22 @@ public sealed partial class X2TeleportPlayerTests
                 Check(17, 68, "00BD52134FAE8766B52BD8287CE2ADB54F0B9865C800CABCE8975A115109E417",
                     "D3752CA35C134FC307561B2BBA2FF647A0317C6A1EE62E77A887195EF9662504",
                     "8A63D308282BB7346FA7B87A4DAF60FD178EDF6069CCD18676F0B74A80FAE2AE");
+            if (cursor == 717)
+                Check(2, 6, "163C0A077470994956B78C874A5574AA9CD25B4D4EEC9FF199629A3A575113DD",
+                    "4738427A18DC83A7D9934E9BCA48A6BBC2CE018B8B2210120B583F4FC44A934D",
+                    "D9E5808DFDEC6FC28D5185C77A4F2B48C6845D2BB4451D4D2B27B7A55370BD09");
+            if (cursor == 737)
+                Check(20, 60, "9CCA9D2E4D29CD860377A8042A37F9FCC9C941C4E4714564E5C77B9149E8A7E9",
+                    "50B71BB2BDF6A7BBEB788A2291CA9BEBB197922CAF962178BE08E1D4E4FA78DF",
+                    "BB13EBAAF9E3EC3ABB8BA77A0CF50D72183590A0669E4A4CADBD7D59A029909C");
+            if (cursor == 771)
+                Check(34, 136, "D12D9338EF57D87862E8BD0657D9E1E53D92BD4DB030B14CB10B32D15B577687",
+                    "DAE447991063A5535D47FC1819443E8A107BABE6B78FBC48950A2A73A9B7561A",
+                    "8FD5F32E49473AA20128683C3FBE9FD839685D6F6CB6B79CECA2336D8E67EE5B");
         }
-        Check(2, 6, "163C0A077470994956B78C874A5574AA9CD25B4D4EEC9FF199629A3A575113DD",
-            "4738427A18DC83A7D9934E9BCA48A6BBC2CE018B8B2210120B583F4FC44A934D",
-            "D9E5808DFDEC6FC28D5185C77A4F2B48C6845D2BB4451D4D2B27B7A55370BD09");
+        Check(26, 104, "7C677652A07733F63B5F76A1582052E73CA738D0CB7324F06D11ED50D0FDEB7D",
+            "022131552EDD6CE75C139008C425FE61D2A1A2EA7F3E116539228AD4D34D364D",
+            "3BFEF83B577252A1DF46D8627085C776EE4AE564E5F8C7E09070475E5BD386DA");
 
         void Check(int visits, int total, string schedule, string states, string lists)
         {

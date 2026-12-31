@@ -56,8 +56,11 @@ public static partial class X2PlayerDispatchWorkPlanner
         var arm = player.Arm;
         if (!armUpgrade || input.WeaponSlots != 0 || (input.Pressed & ~input.Held) != 0 ||
             (input.Held & FireButton) == 0 || (input.Pressed & FireButton) != 0 ||
-            player.Shot is not { Timer50: 255, ChargeMode58: 4 or 6 or 8 or 10, Active35: 0 } ||
-            arm is not { Active7E: 0 or 0x40, Charged7D: 0, TriggerA5: <= 1 } ||
+            player.Shot is not { Timer50: 255, ChargeMode58: 0 or 2 or 4 or 6 or 8 or 10, Active35: 0 } ||
+            player.Shot.ChargeMode58 <= 2 && arm is not
+                { Stock8E: 0, TriggerA5: 0, PaletteTimer5B: 0, PaletteCountdown5A: 0 } ||
+            player.Shot is { ChargeMode58: 2, Charge57: >= 20 } ||
+            arm is not { Active7E: 0 or 0x40, Charged7D: 0, TriggerA5: <= 1, Direction69: 0 or 0x40 } ||
             arm.Weapon33 > 0x14 || (arm.Weapon33 & 1) != 0 || arm.Stock8E != arm.Stock8F)
             throw new NotSupportedException("Expected a held X2 arm charge with vacant projectile slots.");
 
@@ -67,24 +70,26 @@ public static partial class X2PlayerDispatchWorkPlanner
         {
             Held = (ushort)(input.Held & ~(0x30 | FireButton)),
             Pressed = (ushort)(input.Pressed & ~0x30)
-        }, readTile, inactiveShot: true);
+        }, readTile, inactiveShot: true, useArmDirection: true);
         var (weapon, selector) = X2SpawnDispatch.Select(new(input.Held, input.Pressed,
             input.Seed.GetValueOrDefault(), 0), inventory, bank06, 0, arm.Stock8E, queue, arm.Weapon33);
         bool switching = (input.Pressed & 0x30) != 0;
         if (switching) charge.SelectWhileCharging(weapon != 0);
         bool copying = charge.Snapshot.PaletteTimer == 1;
-        int work = AdvanceCharge(charge, true, out _, special: weapon != 0);
+        int work = AdvanceCharge(charge, true, out bool request, special: weapon != 0);
         var next = charge.Snapshot;
         return movement with
         {
             IntrinsicMasterCycles = movement.IntrinsicMasterCycles - 740 + selector +
                 X2SpawnDispatch.FireWork(weapon, input.Held) - 900 + work,
             SelectionSound = switching && weapon != 0 && arm.Stock8E == 0 ? (byte)3 : null,
+            ChargeParticleRequested = request,
             ArmDisplay = copying ? new(charge.AppliedPaletteIndex, false) : default,
             Player = movement.Player with
             {
                 Arm = movement.Player.Arm with
                 {
+                    Direction69 = player.Mode == 6 ? (byte)(movement.Player.Flags11 & 64) : arm.Direction69,
                     Weapon33 = weapon, PaletteTimer5B = next.PaletteLevel, PaletteCountdown5A = next.PaletteTimer,
                     PaletteSelector82 = next.PaletteIndex, Stock8E = next.FirstStored, Stock8F = next.SecondStored
                 },

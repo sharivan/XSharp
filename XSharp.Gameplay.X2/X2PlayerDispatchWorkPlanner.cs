@@ -124,7 +124,7 @@ public static partial class X2PlayerDispatchWorkPlanner
     }
 
     private static X2PlayerDispatchWork Move(X2PlayerDispatchState player, X2PlayerDispatchInput input,
-        Func<ushort, ushort, byte> readTile, bool inactiveShot, byte? firingTimer = null)
+        Func<ushort, ushort, byte> readTile, bool inactiveShot, byte? firingTimer = null, bool useArmDirection = false)
     {
         bool firingPose = firingTimer.HasValue;
         // $9436 samples tile and actor contact together, before +2C
@@ -276,11 +276,15 @@ public static partial class X2PlayerDispatchWorkPlanner
             direction == (right ? Right : Left) && player.SideTile2D != 0x36 && player.Descriptor20 == 0xA153;
         if (falling && !landing && !fallSlide && (player.Contacts2B & (4 | (direction >> 8))) != 0)
             throw new NotSupportedException("Unreviewed X2 landing or wall contact.");
+        // The equipped arm can resume on the first airborne pass after
+        // jumping out of a cancelled charge. No contact side is retained.
+        bool turnOnEntry = useArmDirection && jumping && player.Substate == 0 && player.Contacts2B == 0 &&
+            !actorFloor && player.Motion.VelocityY >= 0 && (input.Held & JumpButton) != 0;
         // $9938 tests the retained side bit after jump release. The next
         // slide visit requires the same contact and held direction.
         if (jumping && ((player.Contacts2B != 0 && (player.Contacts2B != (right ? 1 : 2) ||
             player.SideTile2D == 0x36)) ||
-            ((player.Substate == 0 || player.Contacts2B != 0) && direction != (right ? Right : Left)) ||
+            ((player.Substate == 0 && !turnOnEntry || player.Contacts2B != 0) && direction != (right ? Right : Left)) ||
             player.Descriptor20 != 0xA153 || player.Motion.GravityY != 64))
             throw new NotSupportedException("Unsupported X2 jump contact or turn.");
         // $9BED can turn the pose away from the wall. The retained side
@@ -309,6 +313,13 @@ public static partial class X2PlayerDispatchWorkPlanner
         // $9428..947B includes the facing helper and one $C327 floor query.
         // $BECC has no weapon-select input and $C43E/$C452/$C475 return early.
         int clocks = 654 + Facing(motion.VelocityX, player.Slope2E, right) + 318 + 2792 + 138 + 714 + 694 + 330;
+        // The initial surface query reads +$11. The command timers and
+        // neutral jump use +$69 before $B96A updates it for a held side.
+        if (turnOnEntry)
+        {
+            right = player.Arm.Direction69 != 0;
+            player = player with { Flags11 = (byte)((player.Flags11 & ~64) | player.Arm.Direction69) };
+        }
         // $95CB dispatch, normal health, weapon and charge gates.
         var timers = player.Timers;
         if (dashTap)

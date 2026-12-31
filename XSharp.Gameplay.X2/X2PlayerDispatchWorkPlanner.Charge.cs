@@ -87,7 +87,12 @@ public static partial class X2PlayerDispatchWorkPlanner
     {
         var before = charge.Snapshot;
         // $BBD1 updates the previous palette before the counter.
-        int work = before.Phase switch { 2 => 1080, 8 => 1186, 10 => 1074, _ => armUpgrade ? 1140 : 1072 };
+        // Held input without a fire edge reaches $BC19 even if the
+        // previous action suppressed charge. This resets the counter.
+        int work = before.Phase switch
+        {
+            0 => 1038, 2 => 1080, 8 => 1186, 10 => 1074, _ => armUpgrade ? 1140 : 1072
+        };
         // $BF61 can leave a special at phase four or six with the
         // blink disabled. $BE18 then skips DEC +5A until the next tier.
         if (before.Phase is 4 or 6 && before.PaletteLevel == 0)
@@ -97,7 +102,7 @@ public static partial class X2PlayerDispatchWorkPlanner
         request = special
             ? charge.StepSpecial(true, false, frozen: false, canFire: false, arms: armUpgrade).StartSound
             : charge.Step(true, false, frozen: false, canFire: false, arms: armUpgrade).StartSound;
-        if (before.Phase != charge.Snapshot.Phase)
+        if (before.Phase != 0 && before.Phase != charge.Snapshot.Phase)
         {
             // $BC4E and $BC54 post the cue and request the particle.
             // The first stock initializes both slots. $BD08 upgrades

@@ -73,14 +73,58 @@ public sealed partial class X2AirborneSearchTests
         }
     }
 
+    // The first jump visit reads +$11 for the surface and +$69 for
+    // command direction. Also vary the two independently.
+    [Theory]
+    [InlineData(true, 64, 18914, 19384, 19262)]
+    [InlineData(false, 0, 18934, 19318, 19368)]
+    [InlineData(true, 0, 18924, 19308, 19358)]
+    [InlineData(false, 64, 18924, 19394, 19272)]
+    public void HeldFireStartsTheChargeOnJumpEntry(bool right, byte arm, int neutral, int positive, int negative)
+    {
+        var player = AfterAura(16);
+        player = player with
+        {
+            Mode = 6, Substate = 0, Flags11 = (byte)(right ? 98 : 34),
+            Motion = player.Motion with { VelocityX = 0, VelocityY = 1363, AirSpeed = 885 },
+            Timers = new(0, 0, 2, 11, 5, 0, 7, 64, 2),
+            Arm = player.Arm with { Direction69 = arm },
+            Shot = new(255, 187, 0, 0)
+        };
+        foreach (var (direction, clocks) in new[] { (0, neutral), (0x100, positive), (0x200, negative) })
+        {
+            var step = X2PlayerDispatchWorkPlanner.MeasureHeldWeapon(player,
+                new((ushort)(0xC080 | direction), 0, 0, 0, WeaponSlots: 0), (_, _) => 0, new(), [], 0, true);
+            var next = step.Player;
+            int pose = direction == 0 ? arm : direction == 0x100 ? 64 : 0;
+            Assert.Equal(pose, next.Arm.Direction69);
+            Assert.Equal(pose, next.Flags11 & 64);
+            Assert.Equal(direction == 0 ? 0 : pose == 64 ? 885 : -885, next.Motion.VelocityX);
+            Assert.Equal(1299, next.Motion.VelocityY);
+            Assert.Equal(new X2JumpShotState(255, 0, 2, 0), next.Shot);
+            Assert.False(step.ChargeParticleRequested);
+            Assert.Equal(clocks, step.IntrinsicMasterCycles);
+        }
+    }
+
     [CartridgeFact]
     public void HeldShouldersKeepTheCounterAndOnlyStoredShotsProtectTheBlink()
+    {
+        CheckHeldShoulders(startup: true);
+        CheckHeldShoulders(startup: false);
+    }
+
+    private static void CheckHeldShoulders(bool startup)
     {
         var bank = BootstrapGraphicsSource.ReadImage().AsSpan(6 * 32768, 32768);
         const ushort inventory = 1 << 1 | 1 << 4 | 1 << 6 | 1 << 8 | 1 << 10;
         // Charge bytes after $08:BBD1. Include the visits immediately
         // before the faster blink and both stock transitions.
-        (byte Counter, byte Phase, byte Level, byte Timer, byte Selector, byte Stock)[] cases =
+        (byte Counter, byte Phase, byte Level, byte Timer, byte Selector, byte Stock)[] cases = startup ?
+        [
+            (187, 0, 0, 0, 0, 0), (0, 2, 0, 0, 0, 0), (1, 2, 0, 0, 0, 0),
+            (18, 2, 0, 0, 0, 0), (19, 2, 0, 0, 0, 0)
+        ] :
         [
             (20, 4, 4, 4, 0, 0), (49, 4, 4, 1, 2, 0), (79, 4, 4, 1, 0, 0),
             (80, 6, 2, 2, 2, 0), (99, 6, 2, 1, 0, 0), (139, 6, 2, 1, 0, 0),
@@ -110,7 +154,8 @@ public sealed partial class X2AirborneSearchTests
                 queue, bank, inventory, true);
             queue.ApplyArmDisplay(step.ArmDisplay, false);
             var charge = step.Player.ArmCharge;
-            Assert.Equal(System.Math.Min(200, c.Counter + 1), charge.Counter);
+            Assert.Equal(c.Phase == 0 ? 0 : System.Math.Min(200, c.Counter + 1), charge.Counter);
+            if (startup) Assert.Equal(c.Counter == 19, step.ChargeParticleRequested);
             Assert.Equal(pressed != 0 && step.Player.Arm.Weapon33 != 0 && c.Stock == 0 ? (byte?)3 : null,
                 step.SelectionSound);
             Assert.Equal((140, 194), (step.Player.Motion.XRaw >> 8, step.Player.Motion.YRaw >> 8));
@@ -129,7 +174,8 @@ public sealed partial class X2AirborneSearchTests
             writer.Write(step.SelectionSound.HasValue);
             writer.Write(step.ArmDisplay.CopiedSelector.HasValue);
         }
-        Assert.Equal("A508E6B704F8ED935F6908A322A4F2317F5825E7ADD5482035167C64EE8D4DEB",
+        Assert.Equal(startup ? "1A557A509BC6F8417C2B04A99106DA17B0662F9A9D50027DF7604EF26E9C0E91" :
+            "A508E6B704F8ED935F6908A322A4F2317F5825E7ADD5482035167C64EE8D4DEB",
             Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream.ToArray())));
     }
 
