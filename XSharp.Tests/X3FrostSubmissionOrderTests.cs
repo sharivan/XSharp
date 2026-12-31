@@ -451,7 +451,7 @@ public sealed partial class X3TaskClockCaptureTests
             byte gate = n < initial[0x31] ? (byte)0 : (byte)1;
             Assert.Equal((gate, gate), (armor.Arms.Pose.DrawGate, armor.Legs.Pose.DrawGate));
         }
-        var actors = new FrostActorWalk(game, image, initial);
+        var actors = new FrostActorWalk(game, image, initial, movie.BizHawk.InitialX3PauseEffects);
         var terrain = new FrostTerrainContacts(game, image);
         var clock = X3PauseReturnTests.AfterPause(image);
         var anchors = Read("Frost Shield", "visits.jsonl").Where(r => r.Sample <= 733).ToDictionary(r => r.Sample);
@@ -469,9 +469,11 @@ public sealed partial class X3TaskClockCaptureTests
             queue.Project(row, ram);
             var charge = display.ChargeVisit(game);
             var camera = display.Project(game, row, ram, Joy(sample - 1), Joy(sample - 2));
-            var sweep = actors.Project(camera, row.Restricted, terrain, Joy(sample - 1), row.Memory);
+            var sweep = actors.Project(camera, row.Restricted, terrain, Joy(sample - 1), row.Memory, ram[0x9FF]);
             sweep = display.ProjectInput(sweep, game, Joy(sample - 1), bindings, row.Memory);
             sweep = display.ProjectPlayer(sweep, game, image, charge);
+            sweep = display.ProjectActions(sweep, game, actors, ram);
+            sweep = display.ProjectPlayerDispatch(sweep, game, actors);
             if (camera != null) camera = camera with { Sweep = sweep };
             var restricted = row.Restricted == null ? null : sweep;
             display.ProjectPalettes(game, ram, row);
@@ -513,6 +515,12 @@ public sealed partial class X3TaskClockCaptureTests
         Assert.Equal((657, 8, 445840), (actors.FragmentTicks, actors.FragmentRetirements, actors.FragmentClocks));
         Assert.Equal((20, 10880), (actors.FixedRecoveryTicks, actors.FixedRecoveryClocks));
         Assert.Equal((51, 63618), (actors.ParticleVisits, actors.ParticleClocks));
+        Assert.Equal((1248, 400032), (actors.DustVisits, actors.DustClocks));
+        Assert.Equal((136, 60132), (actors.SparkVisits, actors.SparkClocks));
+        Assert.Equal((2451786, 630818), (display.MovementClocks, display.TapClocks));
+        Assert.Equal((514, 197, 229, 99), (display.PrepareCalls, display.TapCalls, display.WalkCalls, display.DashCalls));
+        Assert.Equal((2733656, 649300, 1821552), (display.PrepassClocks, display.ShoulderClocks, display.TailClocks));
+        Assert.Equal((712, 1442, 2451310), (actors.PlatformVisits, actors.ProgramVisits, actors.EnvironmentClocks));
         Assert.Equal((712, 712), (actors.VehicleVisits, actors.AnchorVisits));
         Assert.Equal((712, 333216), (actors.PlayerPostVisits, actors.PlayerPostClocks));
         Assert.Equal((1422, 88, 788704), (actors.ArmorTicks, actors.ArmorRebinds, actors.ArmorClocks));

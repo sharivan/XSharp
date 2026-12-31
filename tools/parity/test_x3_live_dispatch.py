@@ -173,6 +173,146 @@ class LiveFrostDispatch(unittest.TestCase):
                 self.assertEqual(bytes([value, 14]), b64decode(call["After"])[30:32])
                 self.assertEqual(self.scene.sample(n)[0x0B48:0x0B68], b64decode(call["After"]))
 
+    def sweep(self, n):
+        trace, ticks = self.dispatch(n)
+        actors = trace.project_actors(ticks)
+        return actors.get("Restricted") or actors["CameraVisit"]["Sweep"]
+
+    def test_platform_precedes_contact_while_palettes_follow_it(self):
+        for n, provisional, corrected, flags in ((104, 1168, 1167, 4), (498, 1152, 1154, 8),
+                                                 (509, 1168, 1167, 4)):
+            with self.subTest(sample=n):
+                sweep = self.sweep(n)
+                platform, first, second = sweep["Environment"]["Calls"]
+                self.assertEqual((0x0D18, 0x1818, 0x1838), (platform["Page"], first["Page"], second["Page"]))
+                self.assertEqual((provisional, corrected, corrected), (platform["Y"], first["Y"], second["Y"]))
+                post = sweep["Terrain"]["Contacts"][sweep["PlayerPost"]["Contact"]]
+                self.assertEqual((corrected, flags), (post["Y"], post["Flags"]))
+                entry = self.sweep(n + 1)["Prepass"]["Entry"]
+                self.assertEqual((corrected, flags, 0x3B, 64),
+                                 (entry["Y"], entry["Contact2B"], entry["Kind2E"], entry["Gravity1E"]))
+
+    def test_recovery_holds_platform_and_outgoing_charge_but_not_palette_programs(self):
+        for n, hp, lock, action, pieces in ((349, 19, 0, 0x14, 4), (350, 19, 1, 0x18, 4),
+                                            (353, 0x94, 1, 0x18, 3), (357, 0x95, 1, 0x18, 3),
+                                            (358, 21, 1, 0x18, 3), (359, 21, 0, 0x20, 2)):
+            with self.subTest(sample=n):
+                sweep = self.sweep(n)
+                calls = sweep["Environment"]["Calls"]
+                self.assertEqual([0x0D18] * (n >= 358) + [0x1818, 0x1838], [c["Page"] for c in calls])
+                for call in calls:
+                    self.assertEqual(hp, call["Health"])
+                guards = sweep["Shoulders"]["Entry"]
+                self.assertEqual((lock, pieces), (guards["Lock6E"], guards["LockAA"]))
+                self.assertEqual((action, lock), (sweep["Tail"]["Entry"]["Action"], sweep["Tail"]["Entry"]["Inhibit"]))
+
+    def test_weapon_switch_and_turn_take_effect_at_different_points(self):
+        for n, outgoing, weapon, selector, attributes, after, clocks in (
+            (13, 0, 0, True, 0x62, 0x62, 1186), (14, 0, 0, True, 0x62, 0x62, 1186),
+            (90, 0, 16, False, 2, 0x62, 530), (112, 16, 14, False, 2, 0x62, 438),
+            (308, 14, 14, True, 0x62, 0x22, 770), (309, 14, 14, True, 0x22, 0x22, 770),
+        ):
+            with self.subTest(sample=n):
+                sweep = self.sweep(n)
+                guard = sweep["Shoulders"]
+                tail = sweep["Tail"]
+                self.assertEqual(outgoing, self.scene.sample(n - 1)[0xA0B])
+                self.assertEqual(weapon, guard["Entry"]["Weapon"])
+                self.assertEqual(selector, guard["Selector"])
+                self.assertEqual(int(n == 13), guard["Entry"]["Gate1F71"])
+                self.assertEqual((attributes, after), (tail["Entry"]["Flags11"], tail["After"]["Flags11"]))
+                self.assertEqual(clocks, sweep["Prepass"]["Other"] - guard["Other"])
+
+    def test_direction_window_ages_on_the_exit_from_recovery(self):
+        for n, window, mask, phase, tap, setup in (
+            (80, 0, 1, 0, False, False), (81, 12, 1, 2, True, False), (92, 1, 1, 2, True, False),
+            (93, 0, 1, 0, True, False), (94, 0, 1, 0, False, True), (350, 0, 1, 0, False, False),
+            (358, 12, 2, 2, True, False), (359, 11, 2, 2, False, False), (360, 10, 2, 2, True, False),
+        ):
+            with self.subTest(sample=n):
+                sweep = self.sweep(n)
+                self.assertEqual((tap, setup), ("Taps" in sweep, "Prepare" in sweep["Action"]))
+                state = self.scene.sample(n)
+                self.assertEqual((window, mask, phase), (state[0xA29], state[0xA2B], state[0xA2C]))
+                if tap:
+                    after = sweep["Taps"]["After"]
+                    self.assertEqual((window, mask, phase), (after["Window"], after["Mask"], after["Phase"]))
+
+    def test_dust_precedes_spark_when_both_are_requested_in_one_dash(self):
+        for n, start, logic, dust, spark, count in (
+            (115, True, 128, 2, None, 1), (118, False, 131, None, 3, 1),
+            (332, True, 89, None, None, 0), (335, False, 92, 10, 11, 1),
+        ):
+            with self.subTest(sample=n):
+                sweep = self.sweep(n)
+                dash = sweep["Action"]["Dash"]
+                self.assertEqual((start, logic, dust, spark, count),
+                                 (dash["Startup"], dash["Logic"], dash["FirstFree"],
+                                  dash.get("SparkFirstFree"), dash["After"]))
+                for slot, field in ((dust, "Dust"), (spark, "Sparks")):
+                    if slot is not None:
+                        born = [c["Page"] for c in sweep[field]["Calls"] if b64decode(c["Before"])[1] == 0]
+                        self.assertEqual([0x1818 + 32 * slot], born)
+
+    def test_threshold_writes_the_command_and_reserves_the_effect_before_the_particle_visit(self):
+        for n, level, timer in ((663, 2, 0), (682, 2, 19), (683, 4, 20)):
+            with self.subTest(sample=n):
+                taps = self.sweep(n)["Taps"]
+                self.assertEqual((level, timer), (taps["After"]["Level"], taps["After"]["Timer"]))
+                self.assertEqual(n == 683, "Threshold" in taps)
+        sweep = self.sweep(683)
+        event = sweep["Taps"]["Threshold"]
+        self.assertEqual((18, 20, 8, 9, 2, 0),
+                         tuple(event[k] for k in ("Cursor", "Next", "Latch", "LatchAfter", "Command", "FirstFree")))
+        self.assertEqual(0x0B48, sweep["Particles"]["Calls"][0]["Entry"]["Page"])
+        following = self.sweep(684)["Action"]["Prepare"]
+        self.assertEqual((4, 20), (following["Level"], following["Timer"]))
+
+    def test_ground_spark_only_samples_the_owner_on_birth(self):
+        for n, x, old, flags, alive in (
+            (118, 1633, 1671, 0, 0x81), (119, 1637, 1633, 0, 0x81),
+            (132, None, 1633, 0x80, 0x81), (133, None, 1633, 0, 0),
+        ):
+            with self.subTest(sample=n):
+                call, = self.sweep(n)["Sparks"]["Calls"]
+                before, after = b64decode(call["Before"]), b64decode(call["After"])
+                if x is not None:
+                    self.assertEqual(x, call["X"])
+                self.assertEqual((0x1878, old, 1633, 1167),
+                                 (call["Page"], word(before, 5), word(after, 5), word(after, 8)))
+                for record in before, after:
+                    self.assertEqual((136, 128), (record[4], record[7]))
+                self.assertEqual((flags, alive), (after[15], after[0]))
+
+    def test_ground_dust_continues_after_pickup_but_spark_exits_on_owner_action(self):
+        for n, count, action, marker, slot in (
+            (349, 0, 0x14, 0, 0x81), (350, 0, 0x18, 128, 0),
+            (450, 3, 0x20, 0, 0), (528, 4, 0x20, 0, 0),
+        ):
+            with self.subTest(sample=n):
+                sweep = self.sweep(n)
+                self.assertEqual(count, len(sweep.get("Dust", {}).get("Calls", ())))
+                call, = sweep["Sparks"]["Calls"]
+                self.assertEqual((action, marker, slot),
+                                 (call["Action"], b64decode(call["Before"])[15], b64decode(call["After"])[0]))
+        self.assertNotIn("Dust", self.sweep(357))
+        first = self.sweep(358)["Dust"]["Calls"]
+        self.assertEqual(4, len(first))
+        self.assertEqual(0x1958, first[0]["Page"])
+        self.assertEqual(3, b64decode(first[0]["Before"])[19])
+
+    def test_dust_retirement_preserves_the_last_subpixels_and_velocity(self):
+        final = self.sweep(139)["Dust"]["Calls"][0]
+        retire = self.sweep(140)["Dust"]["Calls"][0]
+        self.assertEqual((0x1858, 0x1858), (final["Page"], retire["Page"]))
+        end = b64decode(final["After"])
+        before, after = b64decode(retire["Before"]), b64decode(retire["After"])
+        self.assertEqual((128, 128, 0), (end[15], before[15], after[15]))
+        for state in end, before, after:
+            self.assertEqual((128, 152, 384), (state[4], state[7], word(state, 28)))
+        self.assertEqual(0, word(after, 0))
+        self.assertNotIn("Ticks", retire)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -21,7 +21,8 @@ public sealed partial class X3TaskClockCaptureTests
             Dictionary<ushort, Slot> after)
         {
             var calls = new List<FragmentCall>();
-            byte count = (byte)before.Values.Count(actor => actor.Owner is X3FrostFragment);
+            IcePieces = (byte)before.Values.Count(actor => actor.Owner is X3FrostFragment);
+            byte count = IcePieces;
             foreach (var (page, old) in before.OrderBy(item => item.Key))
             {
                 bool ice = old.Owner is X3FrostFragment;
