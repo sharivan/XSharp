@@ -15,7 +15,7 @@ using Xunit;
 namespace XSharp.Tests;
 
 [Collection("Engine singleton")]
-public sealed class DopplerSigmaLayerTests
+public sealed partial class DopplerSigmaLayerTests
 {
     private sealed class FinalRoom : TheoryAttribute
     {

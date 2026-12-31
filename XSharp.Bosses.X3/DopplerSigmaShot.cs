@@ -23,7 +23,7 @@ public sealed class DopplerSigmaShot : Enemy, INativeProjectileContact, IMovieAc
     private NativeSpriteAnimation pose = new();
     private int index, step, selector, box, path, delay, angle, timer;
     private Vector anchor;
-    private bool startup, split;
+    private bool startup, split, retiring;
     public int Kind { get; private set; }
     public DopplerSigma Body => owner?.Target;
     public bool Thrown => Kind == 0 && step == 2;
@@ -39,10 +39,11 @@ public sealed class DopplerSigmaShot : Enemy, INativeProjectileContact, IMovieAc
     public override byte? OriginalObjectPriority => Kind >= 6 ? (byte)3 : (byte)2;
     public override byte? OriginalObjectPalette => Kind < 6 ? (byte)5 : (byte)4;
     protected override byte? OriginalObjectQueue => (byte)selector;
+    protected override int? ObjectSubmissionIndex => Kind >= 6 ? X3SubmissionOrder(CameraEventSlotAddress) : null;
     protected override bool AutomaticallyRetireOffscreen => false;
     object IMovieActorState.DescribeMovieActor() => new
     {
-        dispatch = NativeProjectileId, subtype = Kind, step, selector, index, box, path, delay, angle, timer,
+        dispatch = NativeProjectileId, subtype = Kind, step, retiring, selector, index, box, path, delay, angle, timer,
         pose.Frame, pose.Flags, pose.Remaining, parent = Body?.RecordAddress
     };
 
@@ -51,7 +52,9 @@ public sealed class DopplerSigmaShot : Enemy, INativeProjectileContact, IMovieAc
 
     internal static bool TryFire(DopplerSigma body, int kind, int index = 0)
     {
-        if (!X3BossProjectiles.TryCreate(body.PixelOrigin, out DopplerSigmaShot shot)) return false;
+        // $05:9F29 runs after the movement step, before the actor publishes its new position.
+        var point = kind >= 6 ? body.Battle.Origin.RoundToFloor() : body.PixelOrigin;
+        if (!X3BossProjectiles.TryCreate(point, out DopplerSigmaShot shot)) return false;
         shot.owner = Engine.Entities.GetReferenceTo(body);
         shot.Kind = kind;
         shot.index = index;
@@ -81,9 +84,12 @@ public sealed class DopplerSigmaShot : Enemy, INativeProjectileContact, IMovieAc
         CanGoOutOfMapBounds = true;
         HitResponse = Kind is 2 or 4 ? HitResponse.IGNORE : HitResponse.ACCEPT;
         startup = true;
+        retiring = false;
         step = path = 0;
         Direction = Kind < 6 && Body?.Battle.Right == true ? Direction.RIGHT : Direction.LEFT;
-        selector = Kind >= 6 ? 6 : 4;
+        // Neither $05:9F29 nor the missile initializer writes +$12.
+        selector = Kind >= 6 && CameraEventSlotAddress != 0
+            ? SnesObjectPoolController.X3EnemyProjectiles(Engine).Pool.ReadRetainedByte(Index, 0x12) : 4;
         box = Kind switch { 0 => 0xF0DF, 2 => 0xF0E3, 4 => index == 1 ? 0xF0F7 : 0xF101, _ => 0xF115 };
         ContactDamage = Kind switch { 4 => 1, 8 => 14, _ => 8 };
         InitializeHealth(Kind is 0 or 2 ? 8 : Kind == 8 ? 14 : 1);
@@ -154,18 +160,30 @@ public sealed class DopplerSigmaShot : Enemy, INativeProjectileContact, IMovieAc
         void Offset(int table)
         {
             int a = table + index * 2;
-            PlaceWithoutCollision((Low(Origin.X.Floor(), Origin.X.Floor() + Signed(a)),
-                Low(Origin.Y.Floor(), Origin.Y.Floor() + Signed(a + 1))));
+            // Only the integer low bytes change. Fractions stay in the physical slot.
+            int x = Origin.X.Floor(), y = Origin.Y.Floor();
+            PlaceWithoutCollision(Origin + (Low(x, x + Signed(a)) - x, Low(y, y + Signed(a + 1)) - y));
         }
     }
 
     protected override void OnThink()
     {
         base.OnThink();
-        if (Body is not { Alive: true, MarkedToRemove: false } body || body.Closing ||
+        if (Body is not { Alive: true, MarkedToRemove: false } body || retiring ||
             body.Kaiser != (Kind >= 6) || Engine.Player is not { Alive: true, Dying: false } player)
         {
             Kill();
+            return;
+        }
+        if (body.Closing)
+        {
+            if (Kind >= 6)
+            {
+                // $1F54 = 4 bypasses the display refresh. Only the burst is submitted.
+                Visible = false;
+                Impact();
+            }
+            else Kill();
             return;
         }
         if (startup)
@@ -184,9 +202,14 @@ public sealed class DopplerSigmaShot : Enemy, INativeProjectileContact, IMovieAc
         if (MarkedToRemove) return;
         var relative = Origin - Engine.WorldCameraLeftTop;
         Visible = relative.X >= -32 && relative.X < 288 && relative.Y >= -32 && relative.Y < 256;
-        if (Kind >= 6 && (!Visible || body.WindowActor?.Contains(Origin) == true))
+        if (Kind == 6 && !Visible)
         {
-            Kill();
+            retiring = true; // $04:E8E1 skips the impact.
+            return;
+        }
+        if (Kind >= 6 && body.WindowActor?.Contains(Origin) == true)
+        {
+            Impact();
             return;
         }
         if (Kind is 0 or 6 or 8) CheckFirstX3Weapon();
@@ -198,13 +221,16 @@ public sealed class DopplerSigmaShot : Enemy, INativeProjectileContact, IMovieAc
             Hurt(victim, ContactDamage);
             if (Kind >= 6 && victim.Health < before)
             {
-                Kill();
+                Impact();
                 return;
             }
         }
+        // $04:E94C advances the steering script before the display pass.
+        if (Kind == 8) pose.Advance(0x3F0000, Read);
         SetCurrentAnimationByName("Original", pose.Frame);
         Animating = false;
-        pose.Advance(0x3F0000, Read);
+        if (Kind == 8) CurrentAnimation.Flipped = (angle & 30) is >= 10 and <= 22;
+        else pose.Advance(0x3F0000, Read);
     }
 
     private void Shield(DopplerSigma body)
@@ -352,6 +378,14 @@ public sealed class DopplerSigmaShot : Enemy, INativeProjectileContact, IMovieAc
         if (Origin.Y < Engine.Camera.Top - 32) Kill();
     }
 
+    // $04:E8CD / $04:E929 / $04:E9A0 leave the projectile in state four.
+    // The next dispatcher visit releases it, even if no small slot was free.
+    private void Impact()
+    {
+        retiring = true;
+        Engine.EmitX3SmallExplosion(PixelOrigin, GetType().FullName);
+    }
+
     private void Seek(Player player)
     {
         if (Kind == 6)
@@ -370,7 +404,7 @@ public sealed class DopplerSigmaShot : Enemy, INativeProjectileContact, IMovieAc
         if (step != 0)
         {
             Velocity = BlastHornetControl.VelocityFor(angle) * 2;
-            if (Sweep() != 0) Kill();
+            if (Sweep() != 0) Impact();
             return;
         }
         PlaceWithoutCollision(Origin + Velocity);
@@ -389,7 +423,8 @@ public sealed class DopplerSigmaShot : Enemy, INativeProjectileContact, IMovieAc
         }
         else
         {
-            angle = (angle + (((goal - angle) & 31) < 16 ? 1 : -1)) & 31;
+            // $02:E11F increments on an exact half turn.
+            angle = (angle + (((goal - angle) & 31) <= 16 ? 1 : -1)) & 31;
             Velocity = BlastHornetControl.VelocityFor(angle);
         }
         Direction = (angle & 30) is > 0 and < 16 ? Direction.RIGHT : Direction.LEFT;

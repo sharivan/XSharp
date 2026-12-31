@@ -23,6 +23,18 @@ internal sealed class X3SmallExplosionEffect : BossDefeatExplosion
 {
     protected override int? ObjectSubmissionIndex => X3SubmissionOrder(CameraEventSlotAddress);
 
+    // A lethal contact can freeze X after the controllers have already run.
+    // Admit the new effect before that update skips the camera pass. Its
+    // existing pose then stays on hold with the rest of the scene.
+    public override bool UpdateAfterCamera => !Spawning || Engine.Player is not { Alive: true, Freezed: true, Dying: true };
+
+    protected override void OnThink()
+    {
+        // The camera pass resumes one visit before X leaves the active slot.
+        if (Engine.Player is { Alive: true, Dying: true }) return;
+        base.OnThink();
+    }
+
     internal static bool TryRead(ReadOnlySpan<byte> row, out int age)
     {
         age = -1;
