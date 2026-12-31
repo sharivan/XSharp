@@ -19,6 +19,8 @@ public sealed class X3BusterControl
     private short vx, vy;
     private ushort hitboxAddress = 0xB7FB;
     private bool right, canDamage, animationInitialized;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool zero;
+    internal bool Zero => zero;
     private Vector impact;
 
     public bool Alive
@@ -35,7 +37,12 @@ public sealed class X3BusterControl
         !(routine == 8 && state == 4 && animationSelector < 2);
     public Vector Origin => new(FixedSingle.FromRawValue(x << 8), FixedSingle.FromRawValue(y << 8));
     public Vector Velocity => new(FixedSingle.FromRawValue(vx << 8), FixedSingle.FromRawValue(-vy << 8));
-    private byte Sheet => id is 0 or 6 ? (byte) 8 : id == 1 ? (byte) 14 : (byte) 158;
+    private byte Sheet => id switch
+    {
+        1 => zero ? (byte)0x4D : (byte)14,
+        3 => zero ? (byte)0x4E : (byte)158,
+        _ => 8
+    };
     private X3BusterAnimationScript Script => X3BusterAnimationData.Get(Sheet, animationSelector);
     private X3BusterAnimationEntry Image => Script.Entries[entry];
     public X3BusterState OriginalState => new(id, routine, state, substate, CanDamage,
@@ -47,8 +54,9 @@ public sealed class X3BusterControl
     public void Initialize(byte weaponId, bool facingRight, Vector position) =>
         Initialize(weaponId, facingRight, position, null);
 
-    internal void Initialize(byte weaponId, bool facingRight, Vector position, Vector? retainedVelocity)
+    internal void Initialize(byte weaponId, bool facingRight, Vector position, Vector? retainedVelocity, bool zero = false)
     {
+        this.zero = zero;
         if (weaponId is not (0 or 1 or 3 or 6))
             throw new ArgumentOutOfRangeException(nameof(weaponId));
         id = weaponId;
@@ -78,18 +86,23 @@ public sealed class X3BusterControl
             SetAnimation(id is 0 or 6 ? (byte) 4 : (byte) 0);
     }
 
-    /// <summary>$01:8BA0 indexes X's image (not its animation selector). A zero entry rejects a shot.</summary>
-    public static bool TryGunOrigin(Vector player, byte playerImage, bool facingRight, out Vector origin)
+    /// <summary>$01:8BA0 indexes the active pilot's image. A zero entry rejects the muzzle.</summary>
+    public static bool TryGunOrigin(Vector player, byte playerImage, bool facingRight, out Vector origin) =>
+        TryGunOrigin(player, playerImage, facingRight, out origin, false);
+
+    internal static bool TryGunOrigin(Vector player, byte playerImage, bool facingRight, out Vector origin, bool zero)
     {
+        var images = zero ? X3BusterAnimationData.ZeroGunImages : X3BusterAnimationData.GunImages;
+        var offsets = zero ? X3BusterAnimationData.ZeroGunOffsets : X3BusterAnimationData.GunOffsets;
         int image = playerImage & 127;
-        int index = image < X3BusterAnimationData.GunImages.Length ? X3BusterAnimationData.GunImages[image] : 0;
+        int index = image < images.Length ? images[image] : 0;
         if (index == 0)
         {
             origin = default;
             return false;
         }
-        int dy = (sbyte) X3BusterAnimationData.GunOffsets[index];
-        int dx = (sbyte) X3BusterAnimationData.GunOffsets[index + 1];
+        int dy = (sbyte) offsets[index];
+        int dx = (sbyte) offsets[index + 1];
         origin = new(player.X.Floor() + (facingRight ? -dx : dx), player.Y.Floor() + dy);
         return true;
     }
@@ -241,13 +254,20 @@ public sealed class X3BusterControl
                 substate = 0;
             }
             AdvanceAnimation();
-            Vector gun=gunOverride.GetValueOrDefault();
-            if (gunOverride.HasValue||TryGunOrigin(player, playerImage, right, out gun))
+            Vector gun = gunOverride.GetValueOrDefault();
+            if (gunOverride.HasValue || TryGunOrigin(player, playerImage, right, out gun, zero))
             {
                 x = (gun.X.Floor() << 8) | (x & 255);
-                // Semi charges leave Y at its initial value; full charges follow both axes.
                 if (id == 3)
                     y = (gun.Y.Floor() << 8) | (y & 255);
+                // $01:8A26 adds the signed gun offset every visit of
+                // Zero's image $55. This is relative to the previous
+                // shot position, including its original fraction.
+                else if (zero && (playerImage & 127) == 0x55)
+                {
+                    int index = X3BusterAnimationData.ZeroGunImages[0x55];
+                    y = Wrap(y + ((sbyte)X3BusterAnimationData.ZeroGunOffsets[index] << 8));
+                }
             }
             if (id == 1)
                 hitboxAddress = (ushort) (0xB7FF + (Image.Flags & 127));

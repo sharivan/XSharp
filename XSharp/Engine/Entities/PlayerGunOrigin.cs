@@ -46,15 +46,15 @@ public partial class Player
         // The X3 arm routine can own the gun while the movement controller
         // still reports FALL. $01:8BA0 samples the arm image on every tick.
         if (nativeArmFiring is { Active: true, Game: OriginalGame.X3 } arm)
-            return Players.X3BusterControl.TryGunOrigin(ArmAttachmentOrigin, arm.Image, direction == Direction.RIGHT, out gun);
+            return Players.X3BusterControl.TryGunOrigin(ArmAttachmentOrigin, arm.Image, direction == Direction.RIGHT, out gun, PlayingX3Zero);
         if ((X3ContactShot?.Image ?? X3WalkOrDashGunImage) is byte pose)
-            return Players.X3BusterControl.TryGunOrigin(ArmAttachmentOrigin, pose, direction == Direction.RIGHT, out gun);
+            return Players.X3BusterControl.TryGunOrigin(ArmAttachmentOrigin, pose, direction == Direction.RIGHT, out gun, PlayingX3Zero);
         if (ArmorAirDashUsesDashPose) return false;
         // $01:8BA0 uses the firing image at the end of the player update.
         if (Physics is MegaManX3PhysicsProfile && AirPresentation is { } air)
         {
             byte image = air.Image < 0x20 ? (byte)(air.Image + 9) : air.Image;
-            return Players.X3BusterControl.TryGunOrigin(Origin, image, direction == Direction.RIGHT, out gun);
+            return Players.X3BusterControl.TryGunOrigin(Origin, image, direction == Direction.RIGHT, out gun, PlayingX3Zero);
         }
         int frame=System.Math.Max(0,CurrentAnimation?.CurrentFrame??0);
         int pair=state switch
@@ -83,7 +83,7 @@ public partial class Player
         direction = contact?.Facing ?? direction;
         byte image = storedArmImage ?? contact?.Image ?? X3WalkOrDashGunImage ?? (Shooting && Physics is MegaManX3PhysicsProfile && AirPresentation is { } air
             ? air.Image : X3ArmGunPose);
-        return Players.X3BusterControl.TryGunOrigin(ArmAttachmentOrigin, image, direction == Direction.RIGHT, out var gun)
+        return Players.X3BusterControl.TryGunOrigin(ArmAttachmentOrigin, image, direction == Direction.RIGHT, out var gun, PlayingX3Zero)
             ? (gun + (reserved - reserved.RoundToFloor()), direction)
             : (reserved, direction);
     }

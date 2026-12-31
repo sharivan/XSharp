@@ -38,11 +38,12 @@ public abstract partial class BaseEngine
             return false;
         var direction = facing ?? owner.NativeArmShotDirection;
         bool right = direction == Direction.RIGHT;
-        if (!X3BusterControl.TryGunOrigin(owner.RequestedPhysicsOrigin, image, right, out Vector origin))
+        bool zero = owner.PlayingX3Zero;
+        if (!X3BusterControl.TryGunOrigin(owner.RequestedPhysicsOrigin, image, right, out Vector origin, zero))
             return false;
         owner.shots++;
         owner.shootingCharged = true;
-        if (!second)
+        if (!second && !zero)
         {
             X3ArmOrbWeapon core = Entities.Create<X3ArmOrbWeapon>(new
             {
@@ -58,7 +59,10 @@ public abstract partial class BaseEngine
             {
                 PlayerOwner = owner,
                 Origin = origin,
-                WeaponId = level == 1 ? (byte) 1 : (byte) 3,
+                // $04:9C90 and $04:9CBC index distinct tables using the
+                // active pilot. Zero's second shot is full at both levels.
+                WeaponId = level == 1 && !(zero && second) ? (byte)1 : (byte)3,
+                ZeroFollowup = zero && second && owner.NativeArmFiringState.Active,
                 IsStoredArmShot = true,
                 InitialDirection = direction,
                 OverrideProfile = BusterProfile.X3

@@ -36,8 +36,23 @@ public sealed class NativeX3Buster : X3BusterWeapon
             return -1;
         return state.Routine is 2 or 6 && state.AnimationFrame < 5 ? state.AnimationFrame : null;
     }
+    public const string ZeroSheet = "X3 Zero Buster";
+
+    internal bool UsesZeroBuster => control.Zero && WeaponId is 1 or 3;
+
+    internal static bool TryRenderZeroCell(IRenderTarget target, Animation animation, int image)
+    {
+        var frames = Engine.GetSpriteSheetByName(ZeroSheet)?.GetFrameSequence("Original");
+        if (frames == null) return false;
+        animation.Render(target, frames[image], presentationPalette: Engine.GetPaletteByName(ZeroSheet));
+        return true;
+    }
+
     protected override void RenderAnimation(IRenderTarget target, Animation animation)
     {
+        if (UsesZeroBuster && control.DrawRequested &&
+            TryRenderZeroCell(target, animation, (WeaponId == 1 ? 0 : 12) + OriginalState.AnimationFrame))
+            return;
         if (NativePresentationImage(OriginalState) is { } image)
         {
             if (image >= 0)
@@ -64,10 +79,16 @@ public sealed class NativeX3Buster : X3BusterWeapon
     }
     public override BusterProfile Profile => OverrideProfile ?? base.Profile;
     public BusterProfile OverrideProfile { get; set; }
-    // A charged shot is submitted before the small effects on list zero.
-    protected override byte? OriginalObjectQueue => WeaponId == 3 && Engine.CurrentGame == OriginalGame.X3
-        ? (byte)0 : base.OriginalObjectQueue;
-    protected override int? ObjectSubmissionIndex => WeaponId == 3 && ShotSlots is { } slots &&
+    // The first charge occupies the alternate page and list 0.
+    // $04:9CAD keeps the buffered shot in list 4 behind the trail.
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    public bool ZeroFollowup { get; set; }
+    protected override byte? OriginalObjectQueue => UsesZeroBuster
+        ? ZeroFollowup ? (byte)4 : (byte)0
+        : WeaponId == 3 && Engine.CurrentGame == OriginalGame.X3 ? (byte)0 : base.OriginalObjectQueue;
+    public override byte? OriginalObjectPriority => UsesZeroBuster ? (byte)2 : base.OriginalObjectPriority;
+    public override byte? OriginalObjectPalette => UsesZeroBuster ? (byte)3 : base.OriginalObjectPalette;
+    protected override int? ObjectSubmissionIndex => (WeaponId == 3 || UsesZeroBuster) && ShotSlots is { } slots &&
         slots.Pool.TryGetOwnedSlot(Index, out var slot) ? X3SubmissionOrder(slot.Address) : base.ObjectSubmissionIndex;
 
     public override bool IsDashBuster => WeaponId == 6;
@@ -105,11 +126,11 @@ public sealed class NativeX3Buster : X3BusterWeapon
         if (!suppliedOrigin)
         {
             if (PlayerOwner.TryGetMotionGunOrigin(Direction, out Vector gun) ||
-                X3BusterControl.TryGunOrigin(PlayerOwner.RequestedPhysicsOrigin, PlayerImage, Direction == Direction.RIGHT, out gun))
+                X3BusterControl.TryGunOrigin(PlayerOwner.RequestedPhysicsOrigin, PlayerImage, Direction == Direction.RIGHT, out gun, PlayerOwner.PlayingX3Zero))
                 Origin = WithSlotFractions(gun);
         }
         control.Initialize(WeaponId, Direction == Direction.RIGHT, Origin,
-            WeaponId == 3 ? ShotSlots?.RetainedVelocity(this) : null);
+            WeaponId == 3 ? ShotSlots?.RetainedVelocity(this) : null, PlayerOwner.PlayingX3Zero);
         // $01:8B89/$89AC clear +$30. The full shot instead stores two at $8FBC.
         SlotContactInhibitor = WeaponId == 3 ? (byte)2 : (byte)0;
         Sync();

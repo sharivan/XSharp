@@ -53,7 +53,8 @@ def extract(rom):
         return int.from_bytes(read(address, count), "little")
 
     animations = []
-    for sheet, selectors in [(8, [4]), (14, range(4)), (158, range(5)), (58,range(6)), (84,range(2)), (100,[0]), (101,range(3)), (0,range(42,80))]:
+    for sheet, selectors in [(8, [4]), (14, range(4)), (158, range(5)), (77, range(4)), (78, range(4)),
+                             (58,range(6)), (84,range(2)), (100,[0]), (101,range(3)), (0,range(42,80))]:
         table = number(0x3F8000 + sheet * 3, 3)
         for selector in selectors:
             address = (table & 0xFF0000) | ((table + number(table + selector * 2, 2)) & 65535)
@@ -73,6 +74,7 @@ def extract(rom):
                                    entries=entries, loop=seen[address]))
     data = dict(schema=1, romSha1=SHA1, animations=animations,
                 gunImages=list(read(0x399000, 100)), gunOffsets=list(read(0x399064, 60)),
+                zeroGunImages=list(read(0x399161, 120)), zeroGunOffsets=list(read(0x3991D9, 76)),
                 semiHitboxes=list(read(0x06B7FF, 24)), chargedHitboxes=list(read(0x06B867, 8)),
                 trailOffsets=list(read(0x06B7E7,16)), trailSpeeds=list(read(0x06B7F7,4)),
                 armOrbHitboxes=list(read(0x06BB1A,8)), armOrbOffsets=list(read(0x06BB22,6)),
@@ -98,6 +100,7 @@ def render(data):
         text.append(f"        ({anim['sheet']}, {anim['selector']}) => new(0x{anim['address'] & 65535:04X}, [{entries}], {anim['loop']}),")
     text += ["        _ => throw new System.ArgumentOutOfRangeException(nameof(selector))", "    };"]
     for name, key in [("GunImages", "gunImages"), ("GunOffsets", "gunOffsets"),
+                      ("ZeroGunImages", "zeroGunImages"), ("ZeroGunOffsets", "zeroGunOffsets"),
                       ("SemiHitboxes", "semiHitboxes"), ("ChargedHitboxes", "chargedHitboxes"),
                       ("TrailOffsets", "trailOffsets"), ("TrailSpeeds", "trailSpeeds"),
                       ("ArmOrbHitboxes","armOrbHitboxes"), ("ArmOrbOffsets","armOrbOffsets"),
