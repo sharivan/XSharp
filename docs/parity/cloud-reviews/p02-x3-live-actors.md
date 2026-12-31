@@ -162,3 +162,32 @@ The focused CPU rerun passed 79 cases and the broader Release filter
 passed 744. A fresh unassisted run still reports the same first extra
 update at 734 across 5,516 states. No fixed delay or movie-specific
 condition has been added to the engine.
+
+## Paired CPU replay on 31 December
+
+The 20:45 UTC check used a fresh isolated BizHawk 2.11 process in
+each mode. Both used BSNESv115+, clock throttling at 100%, muted
+output and zero frame skip. Following [the capture instructions](p02-frost-origin.md),
+create a new private parent before running `linux_x3_frost_capture.py`
+in `normal` and `paused-a`. For a full run use the same parent for
+`XSHARP_TEST_X3_FROST_PAIR` and `XSHARP_TEST_X3_FROST_END`. With the
+original image, previous capture directory, Python 3.14 and Pillow,
+run the following from `tools/parity`.
+
+```sh
+python -B -m unittest -v test_x3_frost_origin test_x3_frost_carry test_x3_frost_complete
+```
+
+All 19 checks passed. The initial 72-case auxiliary suite had one skip
+for lack of the pair. That origin test now ran in the 19-case selection.
+The [full CPU prediction](p02-frost-complete.md) reaches 5,515 inputs
+and 5,482 player calls. The normal and stepped controls agree at all
+5,516 sample points for WRAM, VRAM, CGRAM, OAM and APURAM, all 51
+selected images, 93,396 callbacks and the port stream. These are
+samples of the original playback. The engine still needs the independent
+check above. The image checks cover only the selected frames.
+
+Both processes reported one Waterbox memory block hash warning and
+two X11 BadMatch warnings apiece. Core and recording checks passed.
+Keep these warnings with the comparison results when repeating the
+test on another host.

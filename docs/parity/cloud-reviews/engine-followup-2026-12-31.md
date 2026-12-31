@@ -585,6 +585,56 @@ no HunterBaseStudio. A pesquisa continuou incorporada.
   em 113 casos. A seleção ampliada de X2 passou em 703. As seleções se
   sobrepõem. A comparação independente da cena completa permanece aberta.
 
+## Lote de 20h45 UTC
+
+Pontas das 20h30 confirmadas em `493fd3c7c` e `4fd8d2e`. A pesquisa
+seguia incorporada e o espelho conferia nas duas cópias.
+
+### P01 em X2
+
+* `98984f019` corrigiu a ordem dos efeitos do dash, da carga, do
+  salto na parede e do impacto. Foram 2.305 chamadas e 2.101 pares
+  conferidos por modo nas três gravações de Morph Moth. Passaram
+  54 testes focados, 1.729 na seleção ampliada e 178 em Python.
+* `9b17218c2` corrigiu a posição relativa do Reploid suspenso, do
+  suporte e dos fragmentos, de Disk Boy e de seu escudo. A seleção
+  focada passou nos 388 casos. Na bateria ampliada, 2.429 passaram
+  e três teorias ficaram sem as referências de X1 abaixo. Os filtros
+  dos dois commits têm interseção.
+* O [registro dos três filmes](p01-x2-actor-draw-order.md) inclui os
+  testes iniciais que falharam e os comandos de repetição. Em Neons
+  as diferenças de ordem passaram de 1.170 para 318 com o mesmo número
+  de pares indisponíveis. A comparação dos 918 estados do motor antes
+  e depois isolou mudanças na ordem de desenho. O primeiro avanço
+  extra de lógica ainda é em 484. Em Slope Jumps e Burner, posição
+  e câmera coincidem onde foi possível comparar. Ainda há atores
+  sem cobertura e nenhum filme recebeu certificação de cena inteira.
+
+### P02 em X3
+
+* Duas novas reproduções de Frost Shield em BSNESv115+ passaram na
+  [comparação das duas execuções](p02-x3-live-actors.md#paired-cpu-replay-on-31-december)
+  com 5.516 estados, 51 imagens selecionadas e 93.396 chamadas.
+  Os 19 testes da CPU até a última entrada passaram, incluindo a
+  verificação de origem antes omitida. Cada execução registrou um
+  aviso de hash do Waterbox e dois BadMatch do X11. A divergência
+  do motor em 734 continua em aberto.
+
+### P03 em X1
+
+Faltaram os arquivos históricos `scene.bin` com os hashes fixados
+nos testes. `X1PenguinMainWorkTests.AlternateJammingerPasses` usa
+Penguin Stage (non stop ostrich) e Kuwanger Stage (elevator).
+`X1PenguinGraphicsFollowsTheOtherRoutes` usa Penguin Stage e Penguin
+Stage (non stop ostrich). Essas pastas ficam sob
+`XSHARP_TEST_X1_CAPTURES`. Para `IntroJammingerPassesStayWithinTheBudget`
+são as pastas 3 (Jamminger area) e 4 (TAScar) sob
+`XSHARP_TEST_X1_INTRO_CAPTURES`. Omitir a teoria por falta de captura
+não cobre os exemplos associados. A revisão de X1 dos BK2 em BSNES
+difere da ROM local. Preserve os [controles de identidade](engine-replies.md).
+Use as referências antigas apenas para testes offline. Em uma
+medição nova de X1, recrie o estado no Snes9x e identifique o núcleo.
+
 ## Evidência a coletar no Windows
 
 B227 e B379 aguardam as medições Direct3D 9 no equipamento afetado.

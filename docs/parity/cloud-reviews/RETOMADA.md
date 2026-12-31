@@ -1,6 +1,6 @@
 # Retomada da meta Cloud de XSharp e HunterBaseStudio
 
-**Leia primeiro ao reabrir a tarefa.** Ponto de controle de 31/12/2026, 20h30 UTC.
+**Leia primeiro ao reabrir a tarefa.** Ponto de controle de 31/12/2026, 20h45 UTC.
 O trabalho continua em português do Brasil. O objetivo é corrigir os relatos de
 jogo e medir a paridade de X1, X2 e X3 no motor. HunterBaseStudio guarda o
 espelho da pesquisa. Esta página e as notas vinculadas substituem a necessidade
@@ -36,16 +36,16 @@ No HunterBaseStudio, `git show origin/master:docs/research/xsharp/parity/cloud-r
 A data na nota pode anteceder o último push. Consulte o histórico de cada
 arquivo e os descendentes da revisão indicada. A tabela usa um marco
 anterior verificável para a entrega. Leia as pontas atuais com o bloco
-acima. Para conferir a integração de 20h30, execute
-`git merge-base --is-ancestor 9bf7b696f origin/master` no XSharp.
-Esse marco inclui `231d3f1d6` do lote anterior.
+acima. Para conferir a integração de 20h45, execute
+`git merge-base --is-ancestor 9b17218c2 origin/master` no XSharp.
+Esse marco inclui `98984f019` e `9bf7b696f`.
 Na cópia do Studio a nota e os estudos correspondentes devem coincidir
 com o XSharp ao rodar o verificador do espelho.
 
-| Repositório | Base publicada e conferida às 20h15 UTC | Pesquisa incorporada ao lote de 20h00 |
+| Repositório | Base publicada e conferida às 20h30 UTC | Pesquisa incorporada ao lote de 20h00 |
 | --- | --- | --- |
-| sharivan/XSharp | `783218766d6531e47e3902e14d274414abc7475b` | `712d852939af4091889c18139a03e0ed91fa5319` |
-| sharivan/HunterBaseStudio | `20f63e148a18cc317ece5a81f3cdf46513579f9a` | `921ad6ec84ed52c8d9de829da3f9841abb663bef` |
+| sharivan/XSharp | `493fd3c7c8a0cdbe8b6de3e89e202860ed097a47` | `712d852939af4091889c18139a03e0ed91fa5319` |
+| sharivan/HunterBaseStudio | `4fd8d2e7b150b2a496c5d65cb513b9daa223b9b9` | `921ad6ec84ed52c8d9de829da3f9841abb663bef` |
 
 `master` e `parity/trilogy-dec29-followup` são as duas pontas de entrega.
 `research/snes-trilogy-native-routines` é a pesquisa independente nos dois projetos.
@@ -63,11 +63,13 @@ Confira autores, testes, diferenças e os seis hashes remotos. Nunca force o env
 
 ## Primeira tarefa
 
-**Comece por P01, Begin with Neons em X2.** Compare a ordem de
-`$1858` e `$1838` no quadro 264 com as filas e as chamadas da CPU em
-263–265. Distinga a ordem real do critério do comparador. Depois
-isole o avanço extra de lógica no quadro 484. Em P02 ainda há um
-avanço extra no quadro 734 na partida independente de Frost Shield.
+**Comece por P01, Begin with Neons em X2.** A [ordem dos efeitos
+e inimigos](p01-x2-actor-draw-order.md) avançou até a comparação do
+segundo tiro carregado com X, no quadro 483. Confira o núcleo em
+`$10D8`, os satélites e os rastros antes e depois da troca de fila.
+Examine a chamada da CPU adiada até 484 e preserve a diferença de
+lógica como diagnóstico separado. Em P02 compare o avanço extra no
+quadro 734 com a [nova referência pareada](p02-x3-live-actors.md#paired-cpu-replay-on-31-december).
 
 1. Rode `python -B tools/parity/test_cloud_resume.py` e
    `python -B tools/parity/native_research_handoff.py` na raiz do XSharp.
@@ -148,8 +150,10 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   trajetórias da Strike Chain e 568 valores do checkpoint. Em `231d3f1d6` os 569
   quadros coincidem em OAM, VRAM, CGRAM, rolagem, brilho e RGB24. A CPU e
   o teste em C# concordam na ordem de 4.186 registros. O resultado usa
-  as rotinas projetadas. Ainda é preciso comparar a partida independente
-  desde o estado inicial, inclusive os atores invisíveis.
+  as rotinas projetadas. As três partidas independentes repetidas em
+  `9b17218c2` ainda têm lacunas de cobertura. A primeira diferença
+  de ordem em Slope Jumps envolve `$1318` no quadro 138. Em Burner
+  há 639 pares sem comparação. Em Neons são 1.168.
 * **X2, CF-0.** A pendência de uma visita citada no roteiro de 29/12
   agora tem [medição das duas entradas](x2-mechaniloid.md#the-transfer-boundary).
   O segundo recurso termina uma visita depois no retorno, com admissão
@@ -168,9 +172,12 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   Crablaster e na criação dos fragmentos. O teste auxiliar ainda usa
   entradas de espera, preparação e recuperação. Verifique os 870.718
   ciclos restantes até 663 e o ponto de interrupção, sem atraso fixo.
+  As 5.515 entradas de Frost Shield foram repetidas nos dois modos
+  do emulador e os 19 testes de origem, retomada e fim passaram.
 * **P03, X1.** O [replay de Penguin](x1-port-replay.md) e as transições
   286 e 527 são controles. Continuar com Ride Armor, projéteis, efeitos
-  e entidades invisíveis no percurso maior.
+  e entidades invisíveis no percurso maior. As três teorias de X1 sem
+  dados estão listadas no [lote das 20h45](engine-followup-2026-12-31.md#lote-de-20h45-utc).
 * **P04, trilogia.** [Fila por gravação](movie-followup.md). Em X3,
   `6bee67060` corrige a [ordem de Tornado Fang](p04-x3-wall-order.md).
   Em [Catfish](p04-x3-catfish-buster-order.md), `141fdb691` registra
