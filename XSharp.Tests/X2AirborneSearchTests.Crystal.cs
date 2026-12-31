@@ -81,6 +81,52 @@ public sealed partial class X2AirborneSearchTests
     }
 
     [Fact]
+    public void CrystalFormationTestsTheCenterAndBothTileBoundaries()
+    {
+        static byte Map(ushort x, ushort y) => y >= 912 ? (byte)0x33 : (byte)0;
+        foreach (var (y, expected) in new[] { (886, 886), (887, 890), (898, 890), (902, 890), (903, 906) })
+        foreach (bool right in new[] { false, true })
+        {
+            var work = X2LatePlayerWorkPlanner.CrystalFloor(720, (ushort)y, right, Map);
+            bool hit = y != 886;
+            Assert.Equal(expected, work.Y);
+            Assert.Equal(hit ? 4 : 0, work.Contacts2B!.Value);
+            Assert.Equal(hit ? (right ? 5752 : 5728) : (right ? 12772 : 12700), work.IntrinsicMasterCycles);
+        }
+    }
+
+    [Fact]
+    public void CrystalSupportChecksBothStancesOnEitherSideOfTheInclusiveEdge()
+    {
+        // Compare the 336 complete $10D8 visits in test_x2_burner_selection.py.
+        using var data = new BinaryWriter(new MemoryStream());
+        foreach (ushort descriptor in new ushort[] { 0xA153, 0xB045 })
+        foreach (bool owner in new[] { false, true })
+        foreach (byte facing in new byte[] { 34, 98 })
+        foreach (int dx in new[] { -23, -22, -1, 0, 1, 22, 23 })
+        foreach (int dy in new[] { -35, -34, -33, -32, -31, -28 })
+        {
+            var player = default(X2PlayerDispatchState) with
+            {
+                Motion = default(X2PlayerDispatchMotion) with
+                {
+                    XRaw = (720 + dx) * 256 + 16, YRaw = (890 + dy) * 256 + 99
+                },
+                Descriptor20 = descriptor, Flags11 = facing
+            };
+            int cost = X2CrystalHunterTask.Support(720, 890, owner, ref player, out byte actor);
+            Assert.Equal(99, player.Motion.YRaw & 255);
+            data.Write(cost);
+            data.Write(player.Contact2C);
+            data.Write(actor);
+            data.Write((ushort)(player.Motion.XRaw >> 8));
+            data.Write((ushort)(player.Motion.YRaw >> 8));
+        }
+        Assert.Equal("DD137056DAB8C2C0313E8641D91333A0FF8923F60CEEA4C98435D9C3FEB89A3A",
+            Convert.ToHexString(SHA256.HashData(((MemoryStream)data.BaseStream).ToArray())));
+    }
+
+    [Fact]
     public void ImpactSparkUsesTheFirstVacancyAndAdvancesOnBothBoundaryVisits()
     {
         foreach (int count in new[] { 0, 1, 2, 3, 10, 39 })

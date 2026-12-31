@@ -82,14 +82,17 @@ public static partial class X2PlayerDispatchWorkPlanner
         return movement with { IntrinsicMasterCycles = movement.IntrinsicMasterCycles + work - 900 };
     }
 
-    private static int AdvanceCharge(X2BusterChargeControl charge, bool armUpgrade, out bool request)
+    private static int AdvanceCharge(X2BusterChargeControl charge, bool armUpgrade, out bool request,
+        bool special = false)
     {
         var before = charge.Snapshot;
         // $BBD1 updates the previous palette before the counter.
         int work = before.Phase switch { 2 => 1080, 8 => 1186, 10 => 1074, _ => armUpgrade ? 1140 : 1072 };
         if (before.PaletteTimer == 1)
             work += 5502 - (before.PaletteIndex & 2);
-        request = charge.Step(true, false, frozen: false, canFire: false, arms: armUpgrade).StartSound;
+        request = special
+            ? charge.StepSpecial(true, false, frozen: false, canFire: false, arms: armUpgrade).StartSound
+            : charge.Step(true, false, frozen: false, canFire: false, arms: armUpgrade).StartSound;
         if (before.Phase != charge.Snapshot.Phase)
         {
             // $BC4E and $BC54 post the cue and request the particle.

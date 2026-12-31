@@ -500,7 +500,7 @@ public sealed partial class X2TeleportPlayerTests
             lists.Check(110, 716, "0B217693ABECFEE4BD0D60B2A0DE245B1C3C617CAD8C444EED94313DAE11A531");
             Assert.Empty(locks);
             VerifyRecovery(run, bounds, image, inputs, cursor, terrain, entrants, occupied, palette,
-                paletteLink, items, audio, ram[0x1FD0], burner.ReleasedSlot);
+                paletteLink, items, audio, ram[0x1FD0], burner.ReleasedSlot, particle);
         }
     }
 

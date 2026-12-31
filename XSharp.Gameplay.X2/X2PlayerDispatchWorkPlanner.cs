@@ -127,6 +127,9 @@ public static partial class X2PlayerDispatchWorkPlanner
         Func<ushort, ushort, byte> readTile, bool inactiveShot, byte? firingTimer = null)
     {
         bool firingPose = firingTimer.HasValue;
+        // $9436 samples tile and actor contact together, before +2C
+        // is cleared for this visit's solid actor pass.
+        bool actorFloor = (player.Contact2C & 4) != 0;
         int direction = input.Held & (Left | Right);
         bool standing = player.Mode == 0 && player.Substate is 0 or 2;
         bool idleDash = standing && player.Substate == 2 && player.Timers is { WalkGrace: 0, Tap: 0 } &&
@@ -257,7 +260,8 @@ public static partial class X2PlayerDispatchWorkPlanner
         bool walkEntry = player.Mode == 4 && player.Substate == 0;
         int leadingSide = walkEntry ? direction >> 8 : right ? 1 : 2;
         if ((ground || dash) && ((!walkEntry && !reverseDash && direction != 0 && direction != (right ? Right : Left)) ||
-            ((player.Contacts2B & 4) == 0 && !(walking && player.Contacts2B == 0)) || (player.Contacts2B & leadingSide) != 0))
+            ((player.Contacts2B & 4) == 0 && !actorFloor && !(walking && player.Contacts2B == 0) && (!launch || fresh)) ||
+            (player.Contacts2B & leadingSide) != 0))
             throw new NotSupportedException("Turn, collision or support loss requires another path.");
         if (falling && player.Substate == 0 && (player.Contacts2B != 0 ||
             (player.Descriptor20 != 0xA153 && !((stored || second) && player.Descriptor20 == 0xB045))))
@@ -481,7 +485,11 @@ public static partial class X2PlayerDispatchWorkPlanner
         }
         else if (jumping)
         {
-            clocks += Jump(ref player, ref motion, direction, (input.Held & JumpButton) != 0, animation);
+            clocks += Jump(ref player, ref motion, direction, (input.Held & JumpButton) != 0, animation,
+                firingPose, actorFloor);
+            if (actorFloor && player.Mode == 8)
+                clocks += Land(ref player, ref motion, ref timers, direction, right, animation, readTile,
+                    out animationEntry, firingPose);
         }
         else if (airKick)
         {
@@ -508,8 +516,25 @@ public static partial class X2PlayerDispatchWorkPlanner
         {
             if (animationEntry == 212) // $B930 visits +50 before $C65F.
             {
-                clocks += 60;
-                countdown--;
+                if (countdown == 0)
+                {
+                    // $B937 changes banks before advancing. Keep the
+                    // remaining duration, even on the looping pose.
+                    int phase = animation.State.Flags & 15;
+                    byte id = player.Mode switch
+                    {
+                        6 when phase <= 2 => (byte)(0x4A + phase),
+                        0x14 or 0x54 when phase <= 3 => (byte)(0x5C + phase),
+                        4 when phase <= 9 => (byte)(0x52 + phase),
+                        _ => throw new NotSupportedException("Unreviewed X2 shot expiration pose.")
+                    };
+                    clocks += 1752 - 108;
+                    animation.Set(id);
+                    animation.RestorePreviousCountdown();
+                }
+                else
+                    clocks += 60;
+                countdown = unchecked((byte)(countdown - 1));
             }
             player = player with { Shot = player.Shot with { Timer50 = countdown } };
         }
@@ -731,10 +756,11 @@ public static partial class X2PlayerDispatchWorkPlanner
 
         // $97FA tests support before $9803 samples the D-pad. Neither
         // transition moves the player or advances the walking script.
-        if (player.Mode == 4 && (player.Contacts2B == 0 || direction == 0))
+        bool supported = ((player.Contacts2B | player.Contact2C) & 4) != 0;
+        if (player.Mode == 4 && (!supported || direction == 0))
         {
             animationEntry = 0;
-            if (player.Contacts2B == 0)
+            if (!supported)
             {
                 player = player with { Mode = 8, Substate = 0 };
                 return 190 + 166 + 86 + 274;
@@ -1034,7 +1060,7 @@ public static partial class X2PlayerDispatchWorkPlanner
     }
 
     private static int Jump(ref X2PlayerDispatchState player, ref X2PlayerDispatchMotion motion,
-        int direction, bool held, X2PlayerAnimationClock animation)
+        int direction, bool held, X2PlayerAnimationClock animation, bool firingPose = false, bool actorFloor = false)
     {
         // $985F clears both bytes of +1A. $BEB3 leaves them at zero
         // without a direction. A turn instead updates +69 via $B96A.
@@ -1048,7 +1074,7 @@ public static partial class X2PlayerDispatchWorkPlanner
             // $9832 initializes the animation and calls $BEB3 once before
             // the ordinary $9847 path clears velocity and calls it again.
             player = player with { Substate = 2 };
-            animation.Set(0x4A);
+            animation.Set(firingPose ? (byte)1 : (byte)0x4A);
             clocks += 2024 + horizontal;
         }
         clocks += horizontal;
@@ -1058,6 +1084,8 @@ public static partial class X2PlayerDispatchWorkPlanner
             // $98A2 fall dispatcher with a fresh mode and zero substate.
             clocks += motion.VelocityY < 0 ? 708 : 776;
             clocks += InitializeFall(ref player, ref motion, right, animation);
+            // $98DC enters $BA31 before the vertical movement call.
+            if (actorFloor) return clocks;
             if ((player.Contacts2B & (direction >> 8)) != 0)
             {
                 clocks += BeginSlide(ref player);

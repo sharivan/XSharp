@@ -1940,6 +1940,7 @@ same owner, image, attribute, Y and list checks as Neons.
 agree through 797 on 4,783 timestamps, 33,495 selected bytes and 3,535
 entries over 609 visits. The independent check also keeps the raw
 image byte, X and tile page. It does not extend the managed result.
+
 ### Crystal Hunter after the Burner recovery
 
 The connected control still starts from the embedded state. Before
@@ -1978,8 +1979,40 @@ word, total weapon count, frozen count and each live shot's subpixel
 position, velocity, countdown, animation address, image and contact
 mask. Across 189–419 the logical lists cover 231 visits and 1,378
 entries. This reaches the body request with the old weapon position.
-The following [capture pass](cloud-reviews/p01-burner-crystal.md)
-starts on 420.
+
+### From capture to a jump off the crystal
+
+The [capture pass](cloud-reviews/p01-burner-crystal.md) attaches
+the shot to Disk Boy on 420. The previous control stopped there.
+The shield marks itself for removal now and releases its slot on
+421. The body restores its palette and reselects pose four each
+visit, skipping both receiver scans. The stationary shot starts
+probing the floor on 421. It keeps the fractional bytes and snaps
+to Y890 over the first floor pixel at 912. The last formation
+marker on 438 posts $43 and clears +35 while +AA stays set.
+
+The [player](../../XSharp.Gameplay.X2/X2PlayerDispatchWorkPlanner.Crystal.cs)
+preserves the shooting pose through the jump and returns to the
+ordinary animation bank on 436 with its remaining duration. The
+charge effect enters its own slot on 439 before Disk Boy in the
+same list. The crystal tests X three times. The second call moves
+his integer Y and the last tests that new position for wall contact.
+On 440 the released jump enters the landing handler from +2C while
+tile contact +2B is clear. The dash takes him outside the crystal
+on 444 and its jump edge still works on 445.
+
+Ten independent floor controls cover both directions and both
+boundaries of a tile. Another 336 [CPU calls](../../tools/parity/test_x2_burner_selection.py)
+and [managed controls](../../XSharp.Tests/X2AirborneSearchTests.Crystal.cs)
+cover the upper surface in both player stances and both orientations
+of each actor. They include exact horizontal equality, one pixel
+beyond and the two-pixel limit on vertical correction.
+
+For 420–452 the connected control agrees with the CPU and BizHawk on
+264 timestamps, 2,512 selected bytes and 274 more ordered submissions.
+From 439 the bytes include actor contact, both palette timers and
+the selector. This brings the 189–452 lists to 264 visits and 1,652
+entries. The first remaining admission is the magnetic field on 453.
 
 Use Python 3.14, the private X2 ROM and BK2 and the parent of the
 Burner capture produced by `x2_stage_task_clock.py --lists`.
@@ -2144,7 +2177,7 @@ python -B tools/parity/linux_x2_initial_video.py "$XSHARP_TEST_X2_INITIAL_VIDEO"
 The Neons display check combines the connected gameplay controls
 with the CPU-side Mode 1 renderer in the test harness. It does not
 exercise the live host's stage player, GPU presentation or PCM stream.
-Continue Burner from the Crystal Hunter attachment. Extend the
+Continue Burner at the magnetic field placement. Extend the
 timing and submission checks to Gator, Sponge and Stag.
 Full scene verification and the unpaced host integration remain open.
 

@@ -11,7 +11,7 @@ public sealed partial class X2TeleportPlayerTests
     private static void VerifyRecovery(X2NormalGameplayClock run, X2CameraBoundsControl bounds, byte[] image,
         DemoMovie inputs, int cursor, Func<ushort, ushort, byte> terrain, Entrants entrants, ulong occupied,
         X2PaletteUploadTask palette, ushort paletteLink, byte[] items, X2NmiAudioState audio,
-        byte equipment, SnesObjectSlot releasedSlot)
+        byte equipment, SnesObjectSlot releasedSlot, X2ChargeParticleTask particle)
     {
         Assert.Equal(367, cursor);
         var handlers = new int[40];
@@ -27,7 +27,7 @@ public sealed partial class X2TeleportPlayerTests
         X2TracerPlacement? tracer = null;
         X2GraphicsTrigger[] triggers = [];
         byte floor = 8;
-        while (cursor < 419)
+        while (cursor < 452)
         {
             audio = commands.TryDequeue(out var command) ? new(true, true, command) : default;
             Assert.NotNull(run.BeginDisplay(X2NormalPlayerAdmission.Pad(inputs[cursor++]), audio));
@@ -35,18 +35,20 @@ public sealed partial class X2TeleportPlayerTests
             long stageEntry = run.Clock.MasterCycles;
             firing |= (run.Pressed & 0x4000) != 0;
             var move = firing
-                ? run.DispatchCrystalHunter(crystal, occupied, terrain, equipment, image)
+                ? run.DispatchCrystalHunter(crystal, occupied, terrain, equipment, image, particle)
                 : run.DispatchIdleWeapon(occupied, terrain, (equipment & 2) != 0, image.AsSpan(6 * 0x8000, 0x8000),
                     weaponSlots: 0);
             long early = run.Clock.MasterCycles;
             X2NormalStageTasks.AllocateEffects(prior, move, entrants.Effects, entrants.FractionsY);
             if (move.SelectionSound is byte sound) commands.Enqueue(sound);
             if (move.RefreshArmor && move.Player.Mode is 0x54 or 0x14) commands.Enqueue(10);
-            if (prior.Mode == 8 && move.Player.Mode == 4)
+            if (move.ChargeParticleRequested) commands.Enqueue(2);
+            if (prior.Mode is 8 or 6 && move.Player.Mode == 4)
             {
                 floor = 0;
                 commands.Enqueue(9);
             }
+            if (prior is { Mode: 6, Substate: 0 }) commands.Enqueue(8);
             if (move.Player.Mode == 6 || move.Player.Mode == 8 && prior.Mode != 8)
                 floor = 8;
             if (crystal.Cue is byte cue) commands.Enqueue(cue);
@@ -54,7 +56,7 @@ public sealed partial class X2TeleportPlayerTests
             entrants.Visit(run, floor, image, weapons: crystal.Weapon is { } active ? [active] : [],
                 crystal: firing ? crystal : null);
             if (entrants.EnemyCue is byte other) commands.Enqueue(other);
-            run.ResolvePlayer(floor, 0, terrain,
+            run.ResolveChargingPlayer(floor, 0, terrain, particle, run.Player.ArmCharge, 16, (equipment & 2) != 0,
                 pool10D8: crystal.HandlerMasterCycles > 0 ? [crystal.HandlerMasterCycles] : [],
                 pool0D18: [.. entrants.EnemyWork]);
             long resolved = run.Clock.MasterCycles;
@@ -82,12 +84,12 @@ public sealed partial class X2TeleportPlayerTests
                 handlers, sprites, ref count, out int sparks);
             if (impactWork > 0) handlers[visited++] = impactWork;
             int front = count - sparks;
-            if (entrants.DiskSprite is { } disk)
-            {
-                sprites.AsSpan(front, sparks).CopyTo(sprites.AsSpan(front + 1));
-                sprites[front] = disk;
-                count++;
-            }
+            int extra = (particle.Submitted ? 1 : 0) + (entrants.DiskSprite.HasValue ? 1 : 0);
+            sprites.AsSpan(front, sparks).CopyTo(sprites.AsSpan(front + extra));
+            count = front;
+            if (particle.Submitted) sprites[count++] = particle.Sprite;
+            if (entrants.DiskSprite is { } disk) sprites[count++] = disk;
+            count += sparks;
             if (tracer is { } marker)
             {
                 handlers[visited++] = X2SmallObjectWorkPlanner.ItemTracerMarker(marker.X, marker.Y, run.CameraX,
@@ -154,17 +156,39 @@ public sealed partial class X2TeleportPlayerTests
                     state.Write(weapon.InhibitContact);
                 }
             }
+            if (cursor >= 439)
+            {
+                state.Write(run.Player.Contact2C);
+                state.Write(crystal.ActorContact);
+                state.Write(run.Player.Arm.PaletteCountdown5A);
+                state.Write(run.Player.Arm.PaletteTimer5B);
+                state.Write(run.Player.Arm.PaletteSelector82);
+            }
             if (cursor == 400)
                 Check(33, 257, "EAF878111D03DBC22A0F7849B3703A6A7FCA707D0C55F147E5FC4A21C0008B75",
                     "CDF1B47BD39D8EC0B6AA1944BECFBAAC716ABA2499E201E2FA36820DE9E5DC40",
                     "5950EFAE99D161671711CF51EFD3B49357CB34E523387FBF2EF2C0F522133464");
+            if (cursor == 419)
+            {
+                Assert.Equal(2, run.Player.Arm.Weapon33);
+                Assert.Equal(0, crystal.TargetSlot);
+                Assert.Equal(new byte[] { 0x42, 0x20 }, commands);
+                Check(19, 150, "9BFB7F7E37FCE624D0635EE1468498AD3050CC8594BC1B79A6447DDF0EDB0C65",
+                    "0935ADD72058BA925B428A5FCBFC6422EE8892C042DF9944B97D233BC5AA9B5E",
+                    "124FB58F6A66E3428C3DC6FFC66E499C102D3D3805A0FCF800C77A4E2D56538F");
+            }
+            if (cursor == 438)
+                Check(19, 152, "5D4EF9D0CFE5DA848757CF7B415C82EF7DD1A6750799E0E03B85E8AB2CEEFE77",
+                    "975FB16E88340D005E91624840B72797035B553FBC1F61518711EF4746412B97",
+                    "2FD45DA5C054AC1232288AFE04CCA61E1773A0B8F06CAAA2AC08E788C2A53302");
+            if (cursor == 445)
+                Check(7, 59, "C36F917C328AFA5D9657D8A56FAB4B71B0AD9E0A22BB76B0DB4AFF0B28669A61",
+                    "81F661F15C025E6D1D0DC1A851053EF5E59F9690745F3912E435324DF4E1F348",
+                    "AB625CC8100D1DCB16F3E4F75EDA534BB22F8DB6E47719B9671442B7DE45A7E0");
         }
-        Assert.Equal(2, run.Player.Arm.Weapon33);
-        Assert.Equal(0, crystal.TargetSlot);
-        Assert.Equal(new byte[] { 0x42, 0x20 }, commands);
-        Check(19, 150, "9BFB7F7E37FCE624D0635EE1468498AD3050CC8594BC1B79A6447DDF0EDB0C65",
-            "0935ADD72058BA925B428A5FCBFC6422EE8892C042DF9944B97D233BC5AA9B5E",
-            "124FB58F6A66E3428C3DC6FFC66E499C102D3D3805A0FCF800C77A4E2D56538F");
+        Check(7, 63, "C4602460208F920FE68C56E0319CB91E5BE76985BC1E281265452FEEC2BF6777",
+            "4B0058A1D6B70D03CCA2D618A42540ED9E2DFA724CDEB4F71FC22C199D71A6A6",
+            "277185C68B17547685470AEAFE7222DAA67A6B260EB9EB2D30435E1DF9D33624");
 
         void Check(int visits, int total, string schedule, string states, string lists)
         {

@@ -102,8 +102,19 @@ public static class X2LatePlayerWorkPlanner
         return clocks;
     }
 
+    // $01:8E98 uses $08:CD5E with $06:B69C while a crystal forms.
+    // X and Y are stationary before the probes. $1F2E is clear.
+    internal static X2LatePlayerWork CrystalFloor(ushort x, ushort y, bool right,
+        Func<ushort, ushort, byte> readTile)
+    {
+        byte contacts = 0;
+        int clocks = 372 + 298 + 108; // Entry, equal-X path and return.
+        clocks += Vertical(y, x, ref y, 0, 0, right ? 30 : 6, readTile, ref contacts, crystal: true);
+        return new(clocks, x, y, contacts);
+    }
+
     private static int Vertical(ushort previousY, ushort x, ref ushort y, short velocityY, byte floorState,
-        int facing, Func<ushort, ushort, byte> readTile, ref byte contacts)
+        int facing, Func<ushort, ushort, byte> readTile, ref byte contacts, bool crystal = false)
     {
         // $CD8D compares integer positions. Equal pixels use the sign
         // of +1C instead, including the stationary $CD7E check of $14.
@@ -122,19 +133,23 @@ public static class X2LatePlayerWorkPlanner
 
         // $CDE2..CDF9 uses six extra pixels for a player with +2F clear.
         // $CD95 takes the opposite edge without adding any reach.
-        int reach = floor && floorState == 0 ? 6 : 0;
-        int dy = CenterY + (floor ? HalfHeight + reach : -HalfHeight);
+        int reach = floor && floorState == 0 ? (crystal ? 4 : 6) : 0;
+        int dy = crystal ? 21 + reach : CenterY + (floor ? HalfHeight + reach : -HalfHeight);
+        int radius = crystal ? 16 : HalfWidth;
+        if (crystal) clocks -= 18; // $CDEA bypasses LDY #$0006.
         clocks += floor ? 118 + (reach == 0 ? 70 : 52) + 296 : 264;
         ushort sampleY = unchecked((ushort) (y + dy));
         for (int probe = 0; probe < 3; probe++)
         {
-            int dx = probe == 0 ? 0 : probe == 1 ? -HalfWidth : HalfWidth;
+            int dx = probe == 0 ? 0 : probe == 1 ? -radius : radius;
             // The left floor probe also clears bit 7 of $08 at $CE17.
             clocks += facing + (probe == 0 ? 76 : (floor && probe == 1 ? 186 : 122) + 128);
             clocks += Lookup(dx, dy);
             ushort sampleX = unchecked((ushort)(x + dx));
             byte material = readTile(sampleX, sampleY);
             int tile = material & 63;
+            if (crystal && tile is not (0 or 0x0F or 0x10 or 0x13 or >= 0x33 and <= 0x36 or >= 0x3B and <= 0x3D))
+                throw new NotSupportedException("The X2 crystal expects a dry, flat formation area.");
             int correction = 0;
             bool under = floor && probe == 0 && tile is 0x39 or 0x3A;
             if (under)
@@ -163,6 +178,9 @@ public static class X2LatePlayerWorkPlanner
             // $D14E..D1A9 or $D00E..D043, including JSR (table,X).
             // Ground contact also runs $D5A9 with the negative player flag.
             clocks += handler + ReturnPosition;
+            // $D22A skips both dry-air constants on a crystal. $D242
+            // and $D5A9 skip the player adjustment and the two STZs.
+            if (crystal) clocks -= hit ? 32 + 58 : 168;
             clocks += floor
                 ? 212 + 508 + 234 + (hit ? 274 + 154 : 22 + 120)
                 : 486 + (hit ? 228 : 22 + 120);

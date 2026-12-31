@@ -14,14 +14,16 @@ public sealed partial class X3TaskClockCaptureTests
 
     private static int CrablasterWork(SweepInput pass, int before, byte[] image)
     {
-        if (pass.Crabs is not { } input) return before;
+        int nested = FragmentStartWork(pass, pass.Crabs?.Other ?? before, image);
+        if (pass.Crabs is not { } input) return nested;
         Assert.NotNull(pass.Wrappers);
         Assert.NotEmpty(input.Calls);
         Assert.True(input.Skipped >= 0);
         Assert.InRange(input.Other, 0, before);
         Assert.Equal(pass.Wrappers.Calls.Count(w => w.Pool == 4 && w.Entry == 0x07B68F),
             input.Calls.Length + input.Skipped);
-        int clocks = input.Other, previous = -1;
+        Assert.Equal(input.Other, nested);
+        int clocks = nested, previous = -1;
         foreach (var call in input.Calls)
         {
             Assert.Equal(64, call.Before.Length);
