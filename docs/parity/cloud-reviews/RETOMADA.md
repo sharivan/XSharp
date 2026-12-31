@@ -1,6 +1,6 @@
 # Retomada da meta Cloud de XSharp e HunterBaseStudio
 
-**Leia primeiro ao reabrir a tarefa.** Ponto de controle de 31/12/2026, 20h15 UTC.
+**Leia primeiro ao reabrir a tarefa.** Ponto de controle de 31/12/2026, 20h30 UTC.
 O trabalho continua em português do Brasil. O objetivo é corrigir os relatos de
 jogo e medir a paridade de X1, X2 e X3 no motor. HunterBaseStudio guarda o
 espelho da pesquisa. Esta página e as notas vinculadas substituem a necessidade
@@ -36,16 +36,16 @@ No HunterBaseStudio, `git show origin/master:docs/research/xsharp/parity/cloud-r
 A data na nota pode anteceder o último push. Consulte o histórico de cada
 arquivo e os descendentes da revisão indicada. A tabela usa um marco
 anterior verificável para a entrega. Leia as pontas atuais com o bloco
-acima. Para conferir a integração de 20h15, execute
-`git merge-base --is-ancestor 231d3f1d6 origin/master` no XSharp.
-Esse marco inclui `7d600900a` e `141fdb691` do lote anterior.
+acima. Para conferir a integração de 20h30, execute
+`git merge-base --is-ancestor 9bf7b696f origin/master` no XSharp.
+Esse marco inclui `231d3f1d6` do lote anterior.
 Na cópia do Studio a nota e os estudos correspondentes devem coincidir
 com o XSharp ao rodar o verificador do espelho.
 
-| Repositório | Base publicada e conferida às 20h00 UTC | Pesquisa incorporada ao lote de 20h00 |
+| Repositório | Base publicada e conferida às 20h15 UTC | Pesquisa incorporada ao lote de 20h00 |
 | --- | --- | --- |
-| sharivan/XSharp | `b545a7666ee92461cc234bb58ec19e6e283be934` | `712d852939af4091889c18139a03e0ed91fa5319` |
-| sharivan/HunterBaseStudio | `b46b95f776ae6b450005d23d62dea51c047c1951` | `921ad6ec84ed52c8d9de829da3f9841abb663bef` |
+| sharivan/XSharp | `783218766d6531e47e3902e14d274414abc7475b` | `712d852939af4091889c18139a03e0ed91fa5319` |
+| sharivan/HunterBaseStudio | `20f63e148a18cc317ece5a81f3cdf46513579f9a` | `921ad6ec84ed52c8d9de829da3f9841abb663bef` |
 
 `master` e `parity/trilogy-dec29-followup` são as duas pontas de entrega.
 `research/snes-trilogy-native-routines` é a pesquisa independente nos dois projetos.
@@ -63,22 +63,23 @@ Confira autores, testes, diferenças e os seis hashes remotos. Nunca force o env
 
 ## Primeira tarefa
 
-**Comece por P02, Frost Shield em X3.** O teste de cena independente
-ainda avança uma vez a mais no quadro 734. Em P01, a comparação por
-software dos 569 quadros de Slope Jumps passou. Preserve esse controle
-junto com Begin with Neons e Burner.
+**Comece por P01, Begin with Neons em X2.** Compare a ordem de
+`$1858` e `$1838` no quadro 264 com as filas e as chamadas da CPU em
+263–265. Distinga a ordem real do critério do comparador. Depois
+isole o avanço extra de lógica no quadro 484. Em P02 ainda há um
+avanço extra no quadro 734 na partida independente de Frost Shield.
 
 1. Rode `python -B tools/parity/test_cloud_resume.py` e
    `python -B tools/parity/native_research_handoff.py` na raiz do XSharp.
    Ambos funcionam sem ROM. Verifique o espelho no comando da última seção.
    O [índice de 39 IDs](field-reports-2026-12-31.md) liga cada relato
    recente à implementação e ao próximo teste de jogo.
-2. Leia o [mapa das rotinas de Frost Shield](p02-x3-live-actors.md)
+2. Leia o [mapa das rotinas de Frost Shield](p02-x3-live-actors.md#final-sweeps-before-the-first-hold)
    e o [limite do quadro 734](p02-x3-phase-margin.md). Com o filme,
    o pacote de fase e a captura privada, rode `X3FrostSubmissionOrderTests`
-   e `X3TaskClockCaptureTests`. Compare as rotinas ainda sem custo gerado
-   entre 664 e 733 com as chamadas da CPU. Rode o teste independente
-   indicado no fim do mapa após cada mudança.
+   e `X3TaskClockCaptureTests`. A partir de 664 todos os serviços do
+   recorte estão cobertos no teste auxiliar. Investigue as lacunas até
+   663 e repita o teste independente indicado no mapa após cada mudança.
 3. Em P01, use a [comparação de vídeo de Slope Jumps](../x2-moth-interrupt-boundary.md#slope-jumps-display-and-stage-palette-split)
    para repetir o caso com a referência local ou reconstituí-la.
    P04 também tem um [diagnóstico reproduzível de
@@ -162,10 +163,11 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   em `26dc635fc` cobrem 830 visitas e 1.094.640 ciclos. O trecho em
   733 acrescenta 7.174 ciclos. A reprodução independente ainda avança
   em 734 e produz 235/82 em vez de 234/81 para lógica e tarefa.
-  X adianta 376/256 pixel e a câmera dois pixels. Comece pelos serviços
-  do arco, Crablaster, fragmentos e marcadores entre 664 e 733.
-  Use `X3TaskClockCaptureTests.EarthArc.cs`, `.Crablaster.cs`,
-  `.FragmentStart.cs` e `.Markers.cs`. Investigue os custos, sem inserir atraso fixo.
+  X adianta 376/256 pixel e a câmera dois pixels. Em `9bf7b696f` mais
+  950 chamadas cobrem 1.037.176 ciclos nos arcos, nos marcadores, no
+  Crablaster e na criação dos fragmentos. O teste auxiliar ainda usa
+  entradas de espera, preparação e recuperação. Verifique os 870.718
+  ciclos restantes até 663 e o ponto de interrupção, sem atraso fixo.
 * **P03, X1.** O [replay de Penguin](x1-port-replay.md) e as transições
   286 e 527 são controles. Continuar com Ride Armor, projéteis, efeitos
   e entidades invisíveis no percurso maior.

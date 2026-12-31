@@ -545,6 +545,46 @@ dos demais atores no intervalo de 664 a 733 de Frost Shield e conferir
 novamente a partida independente no quadro 734. Os [comandos e os limites
 da comparação](p02-x3-live-actors.md) estão no mapa de rotinas.
 
+## Lote de 20h30 UTC
+
+Às 20h15 foram conferidas as seis referências. As duas de entrega em
+cada repositório apontavam para `783218766` no XSharp e `20f63e148`
+no HunterBaseStudio. A pesquisa continuou incorporada.
+
+### P02 em X3
+
+* `9bf7b696f` acrescentou ao teste auxiliar [950 chamadas de quatro
+  grupos de atores](p02-x3-live-actors.md#final-sweeps-before-the-first-hold).
+  Os testes detectaram a diferença entre o centro do escudo e o ponto
+  refletido do impacto e a perda do limite de um fragmento no lançamento.
+  Os dois casos passaram após ajustar a projeção. Os 70 últimos passos
+  até 733 somam 12.342.858 ciclos nessa etapa, sem custo de ator em aberto.
+  Para os passos anteriores, conferir os 278 registros que ainda dependem
+  de medições auxiliares. Os testes focados de CPU passaram em 79 casos
+  e a seleção Release de X3 em 744.
+* Em uma nova execução independente de Frost Shield, os 5.516 estados
+  ainda mostram o primeiro avanço extra em 734. Lógica e tarefa chegam
+  a 235 e 82 em vez de 234 e 81. A semente fica em 42887 em vez de
+  14304. O resultado confirma o limite da análise auxiliar.
+  O teste pareado de origem precisa de duas capturas da CPU. A nova
+  coleta está em curso e não integra a contagem acima.
+
+### P01 e CF-0 em X2
+
+* A partida independente de Begin with Neons tem 918 estados. Verificar
+  `sameLayerOrder` em 264 (`$1858` e `$1838`) na fila, no comparador
+  e nas chamadas reais. O primeiro desvio de posição em 484 coincide com
+  lógica 183 em vez de 182 e semente 4870 em vez de 23539. Preserve a
+  indisponibilidade de posição nos 189 registros iniciais.
+* Para repetir os dois filmes, use o [procedimento de gravação
+  independente](p02-x3-live-actors.md#p02-handoff), trocando o filme e
+  a pasta de capturas pelo jogo correspondente e usando saídas novas.
+* Em CF-0, as duas coletas de `linux_x2_mechaniloid_clock.py` cobriram
+  6.920 quadros com 165 amostras e 6.870 com 66 em `--ports`.
+  Incluídos os oito casos antes omitidos, a seleção específica passou
+  em 113 casos. A seleção ampliada de X2 passou em 703. As seleções se
+  sobrepõem. A comparação independente da cena completa permanece aberta.
+
 ## Evidência a coletar no Windows
 
 B227 e B379 aguardam as medições Direct3D 9 no equipamento afetado.
