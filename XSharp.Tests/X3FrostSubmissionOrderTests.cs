@@ -476,6 +476,7 @@ public sealed partial class X3TaskClockCaptureTests
         Assert.Equal(62727, events.Checks);
         Assert.Equal((711, 7757), (actors.Sweeps, actors.Calls));
         Assert.Equal((3122, 5518), (actors.Moves, actors.Checks));
+        Assert.Equal((1206, 361, 392), (actors.Pairs, actors.Scans, actors.WeaponChecks));
         Assert.Equal((1410, 4765, 2673), (terrain.Contacts, terrain.Indexed, terrain.Direct));
         Assert.Equal((36, 36), (queue.Requests, queue.Accepted));
         Assert.Empty(anchors);
