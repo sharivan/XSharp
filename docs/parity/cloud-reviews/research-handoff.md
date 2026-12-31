@@ -164,6 +164,11 @@ estados iniciais delimitados.
   toca o chefe. Os [seis subtipos de estilhaço](../native-code/x1/x1-pool-f3cf-22.md)
   escolhem três poses. No aeroporto, verificar [o retorno das plataformas](b310-airport-returns.md)
   e a ordem dos eventos no [embarque](b314-airport-scene.md).
+- **B343.** Contar a partir da primeira ordem verde de Rangda.
+  A [janela de dano](b343-rangda-window.md) é de 29 a 103 em ambos
+  os olhos. A engine aceita de 27 a 101. Somar duas visitas à abertura
+  alinha o dano e o disparo, mas o sinal de repouso ainda chega em 132.
+  Na ROM, ele chega em 134. Conferir o marcador de fechamento.
 - **B321–323 e B343–350.** Em [Rangda](b343-rangda-orders.md), o nariz
   destruído com um olho vivo mantém as paredes fechadas. Conferir os
   planos de [Mandrill](b321-mandrill-planes.md), a água sobre a
@@ -357,6 +362,10 @@ estados iniciais delimitados.
   atinge o suporte de $0D58 em 530. O rastro só termina em 562.
   No controle isolado, conferir também o último movimento do dash
   em 525 e a recuperação em 526.
+- **P01, Neons.** Nas [três saídas da parede](p01-neons-wall.md),
+  conferir o contato lateral da queda em 561. Em 539 e 589, X já
+  deslizava. O teste isolado de terreno acertou 74 de 74 chamadas.
+  Verificar o estado do segundo disparo antes de ajustar o movimento.
 - **P01, Moth.** Reproduzir os [23 primeiros pedidos](p01-moth-boot.md),
   o [fim de READY](p01-moth-ready.md) e a [troca de arma em 189](p01-moth-switch.md).
   A [previsão até 495](p01-moth-gameplay.md) encontra as duas atualizações
@@ -459,8 +468,10 @@ estados iniciais delimitados.
   na visita 733. A [seleção de arma e as duas chamadas seguintes](p02-frost-shoulders.md)
   somam 770 entre `04:804B` e a entrada em `04:8054`. O contador +$35
   vale 2 e encerra a primeira chamada antes da leitura de L e R.
-  Descontado esse intervalo uma vez, restariam 8.054 ciclos. Nas trocas
-  em 90 e 112, separar as chamadas de paleta já medidas.
+  Os [cinco intervalos restantes](p02-frost-residual.md) somam
+  8.054 ciclos em 732, 733 e 735. Na corrida, somam 7.512 em 789
+  e 7.576 em 828. Contabilizar uma só vez a paleta, o movimento,
+  a animação, o pedido de pose e a transferência.
 - **P02, Frost Shield.** Nos controles da versão `999a448e`,
   continuar a [atualização dos fragmentos durante a recuperação](../native-x3-frost-freeze/README.md)
   reduziu as diferenças de ocupação ou posição de 1.252 para 306.

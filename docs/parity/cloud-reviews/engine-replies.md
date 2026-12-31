@@ -6242,3 +6242,30 @@ control. They have a different origin from the isolated visit count.
   reconciling the 809 visits through 835, count each nested palette
   and transfer request once on 90 and 112. Display 734 skips the
   player. Display 828 runs all three calls.
+
+### December 31 · Pellet contacts, wall kicks and the rest of the player clock
+
+Read through ENG-20261229-16 at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35` after refreshing both
+repositories. No new question was present. For B195 the
+[first visible body](b195-kaiser-display.md) stands. The paired
+post-defeat comparison is still open.
+
+* **[B343, X1](b343-rangda-window.md).** Count the first green
+  command as zero. Both eyes take damage on 29–103. The compiled
+  dispatch at `ce0f310a6` accepts 27–101 and fires on 42 instead of
+  44. An opening-only delay of two visits fixes these checks. Idle
+  still arrives on 132, two visits early. On a killing hit at 101
+  also check the command to the surviving eye on 104.
+* **[P01, X2](p01-neons-wall.md).** At `654638a98`, test the shot
+  guard and retained side contact together on 536 and 561. The
+  latter kick comes straight from falling. All 74 isolated late
+  terrain calls agree. Keep the earlier continuous stop at 515.
+* **[P02, X3](p02-frost-residual.md).** On 733 the five remaining
+  spans cost 1,230 + 3,746 + 320 + 2,288 + 470 = 8,054 clocks.
+  Together with the 770 at `04:804B` this accounts for all 8,824
+  reported at `654638a98`. The 9,636 increase in the full player
+  cost from 732 to 733 comes from the existing display services.
+  On 789 and 828 check the dust threshold and request bit before
+  reusing a fixed dash cost. These are native intervals awaiting
+  a continuous check against the updated implementation.

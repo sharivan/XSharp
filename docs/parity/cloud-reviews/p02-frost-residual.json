@@ -1,0 +1,218 @@
+{
+  "schema": 1,
+  "case": "P02",
+  "game": "X3",
+  "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
+  "visits": [
+    {
+      "display": 732,
+      "instructions": 743,
+      "dispatch": 20460,
+      "phase": 2,
+      "action": 4,
+      "substate": 2,
+      "terrain": [
+        2268,
+        2268,
+        2300
+      ],
+      "prepass": 3798,
+      "shoulders": 770,
+      "credited": [
+        222,
+        374,
+        232,
+        174,
+        0
+      ],
+      "spans": [
+        1230,
+        3746,
+        320,
+        2288,
+        470
+      ],
+      "parts": [
+        250,
+        388,
+        592,
+        1950,
+        1796,
+        214,
+        2074
+      ],
+      "playerRemainder": 8054,
+      "clock": 233,
+      "dustCount": 6,
+      "dustClocks": 0
+    },
+    {
+      "display": 733,
+      "instructions": 1087,
+      "dispatch": 30096,
+      "phase": 2,
+      "action": 4,
+      "substate": 2,
+      "terrain": [
+        2268,
+        2268,
+        2300
+      ],
+      "prepass": 3798,
+      "shoulders": 770,
+      "credited": [
+        6102,
+        374,
+        806,
+        230,
+        3126
+      ],
+      "spans": [
+        1230,
+        3746,
+        320,
+        2288,
+        470
+      ],
+      "parts": [
+        250,
+        388,
+        592,
+        1950,
+        1796,
+        214,
+        2074
+      ],
+      "playerRemainder": 8054,
+      "clock": 234,
+      "dustCount": 6,
+      "dustClocks": 0
+    },
+    {
+      "display": 735,
+      "instructions": 743,
+      "dispatch": 20460,
+      "phase": 2,
+      "action": 4,
+      "substate": 2,
+      "terrain": [
+        2268,
+        2268,
+        2300
+      ],
+      "prepass": 3798,
+      "shoulders": 770,
+      "credited": [
+        222,
+        374,
+        232,
+        174,
+        0
+      ],
+      "spans": [
+        1230,
+        3746,
+        320,
+        2288,
+        470
+      ],
+      "parts": [
+        250,
+        388,
+        592,
+        1950,
+        1796,
+        214,
+        2074
+      ],
+      "playerRemainder": 8054,
+      "clock": 235,
+      "dustCount": 6,
+      "dustClocks": 0
+    },
+    {
+      "display": 789,
+      "instructions": 723,
+      "dispatch": 19918,
+      "phase": 2,
+      "action": 20,
+      "substate": 1,
+      "terrain": [
+        2268,
+        2268,
+        2300
+      ],
+      "prepass": 3798,
+      "shoulders": 770,
+      "credited": [
+        222,
+        374,
+        232,
+        174,
+        0
+      ],
+      "spans": [
+        1230,
+        3160,
+        364,
+        2288,
+        470
+      ],
+      "parts": [
+        250,
+        388,
+        592,
+        1950,
+        1210,
+        214,
+        2074
+      ],
+      "playerRemainder": 7512,
+      "clock": 27,
+      "dustCount": 6,
+      "dustClocks": 302
+    },
+    {
+      "display": 828,
+      "instructions": 907,
+      "dispatch": 24884,
+      "phase": 2,
+      "action": 20,
+      "substate": 1,
+      "terrain": [
+        2268,
+        2268,
+        2300
+      ],
+      "prepass": 3798,
+      "shoulders": 770,
+      "credited": [
+        268,
+        374,
+        806,
+        230,
+        4226
+      ],
+      "spans": [
+        1230,
+        3224,
+        364,
+        2288,
+        470
+      ],
+      "parts": [
+        250,
+        388,
+        592,
+        1950,
+        1274,
+        214,
+        2074
+      ],
+      "playerRemainder": 7576,
+      "clock": 59,
+      "dustCount": 0,
+      "dustClocks": 366
+    }
+  ]
+}

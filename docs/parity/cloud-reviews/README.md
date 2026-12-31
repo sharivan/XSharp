@@ -202,6 +202,9 @@ comparisons with the managed implementation.
   Check the remaining eye and both walls before restarting the cycle.
   From [checkpoint 3](b343-rangda-gate.md), preserve the global
   draw between choosing the round count and issuing the first command.
+- **B343, X1.** Compare [both green eyes](b343-rangda-window.md)
+  on the first and last pellet contacts. The compiled damage window
+  starts and ends two visits early. Check idle separately on 134.
 - **B344–345, X1.** In the [Sigma III rematches](b344-sigma3-defeat.md),
   distinguish the effect in the sub-screen from the water over it.
   Check the detached trunk on both sides of the defeat hold.
@@ -232,6 +235,9 @@ comparisons with the managed implementation.
   [invisible shot on 530](p01-neons-invisible-satellite.md) reaches
   a different support at $0D58. Keep both slots and separate the
   work calculation from the state transition.
+- **P01, X2.** For the [Neons wall kicks](p01-neons-wall.md), use
+  539 and 589 as slide controls. On 561 X can kick during a fall
+  with the previous side contact still set. Test the shot guard first.
 - **P01, X2.** Start with the [receiver clock from the saved state](p01-moth-receiver.md)
   and [the two mode changes](p01-moth-modes.md). Compare
   [the interrupted transfer](p01-moth-transfer.md) against both,
@@ -263,6 +269,9 @@ comparisons with the managed implementation.
 - **P02, X3.** [Shoulder selection and the next two calls](p02-frost-shoulders.md)
   consume 770 clocks on 733. Stop at $04:8054 and keep the nested
   palette work within each actual switch on 90 and 112.
+- **P02, X3.** [Five intervals](p02-frost-residual.md) account for
+  the other 8,054 clocks on 733. Compare the two grounded dashes
+  on 789 and 828 to identify the extra 64 clocks in the dust check.
 - **P02, X3.** Start with [the saved opcode and pause exit](p02-frost-origin.md)
   for channel 7, the first three vectors and the first six player calls.
   [The continuous run through 835](p02-frost-carry.md) predicts
