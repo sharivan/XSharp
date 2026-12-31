@@ -43,6 +43,12 @@ internal readonly record struct X2ContactBox(ushort X, ushort Y, int OffsetX, in
                 throw new NotSupportedException("Expected active X2 arm weapon slots.");
             ushort x = (ushort)(weapon.XRaw >> 8), y = (ushort)(weapon.YRaw >> 8);
             bool right = (weapon.Flags & 64) != 0;
+            if (weapon.Group == 0x10 && weapon.Variant == 0)
+            {
+                if (!weapon.Released)
+                    clocks += weapon.InhibitContact ? 54 : 132 + Miss(new(x, y, 0, 0, 8, 8, right));
+                continue;
+            }
             if (weapon.Group == 0x26 && weapon.Variant == 0)
             {
                 // $06:BA39. The last invisible visit is still present.
@@ -114,6 +120,38 @@ internal readonly record struct X2ContactBox(ushort X, ushort Y, int OffsetX, in
                 702 + (dy < 0 ? 0 : 72) - (OffsetY < 0 ? 16 : 0);
             return clocks - 2186 + 202 * slot + 2 * work + recoil + 168 + horizontal + vertical + 446;
         }
+        return clocks;
+    }
+
+    // $08:D79A with only the ordinary actor $07 in the first slot.
+    // $08:E191 repeats the same box test after accepting the receiver.
+    internal int CrystalScan(bool visible, X2ArmFlightActor? shot, ushort playerX,
+        byte health, out bool hit)
+    {
+        hit = false;
+        health &= 0x7F; // $D79A clears the previous hit indicator before reading visibility.
+        if (health == 0) return 264;
+        if (!visible) return 356;
+        if (shot is not { Released: false } weapon) return 2186;
+        if (weapon is not { Group: 0x10, Variant: 0, Address: 0x10D8 } ||
+            (OffsetX, OffsetY, HalfWidth, HalfHeight) is not ((-15, 1, 5, 13) or (-1, 2, 9, 16)))
+            throw new NotSupportedException("Expected a Disk Boy or shield receiving an X2 crystal.");
+        if (weapon.InhibitContact) return 2240;
+        var box = new X2ContactBox((ushort)(weapon.XRaw >> 8), (ushort)(weapon.YRaw >> 8),
+            0, 0, 8, 8, (weapon.Flags & 64) != 0);
+        int probe = Probe(box, false, out hit);
+        if (!hit) return 2186 + 132 + probe;
+        int dx = unchecked((short)(CenterX - box.CenterX));
+        int dy = unchecked((short)(Y + OffsetY - box.Y));
+        int horizontal = System.Math.Abs(dx) <= HalfWidth ? 496 :
+            (dx < 0 ? 922 : 994) + (Right ? 40 : 0);
+        int vertical = System.Math.Abs(dy) <= HalfHeight ? 262 : dy < 0 ? 702 : 774;
+        int clocks = 2582 + 2 * probe + horizontal + vertical;
+        // The shield and body both take one point. A surviving target
+        // requests $20 with word indexes at $08:DB0D. This adds eight
+        // clocks to each of PHX, PHY, PLY and PLX.
+        if (health > 1)
+            clocks += 182 + X2MainActorWorkPlanner.PositionedCue(X, playerX) + 32;
         return clocks;
     }
 
