@@ -199,12 +199,17 @@ public sealed class DopplerSigmaShot : Enemy, INativeProjectileContact, IMovieAc
             Start();
             return;
         }
+        // $04:E90C and $04:E96B aim before the player terrain pass.
+        // $04:CB31 uses the same uncorrected origin for the contact.
+        var target = Kind >= 6 && Engine.UpdatePlayerPhysicsBeforeActors &&
+            player is { NoClip: false, Static: false, Freezed: false, MountedVehicle: null }
+            ? player.RequestedPhysicsOrigin : player.Origin;
         switch (Kind)
         {
             case 0: Shield(body); break;
             case 2: Ground(); break;
             case 4: Air(); break;
-            default: Seek(player); break;
+            default: Seek(target); break;
         }
         if (MarkedToRemove) return;
         var relative = Origin - Engine.WorldCameraLeftTop;
@@ -224,7 +229,7 @@ public sealed class DopplerSigmaShot : Enemy, INativeProjectileContact, IMovieAc
         // A floor impact still runs both while the missile has HP.
         if (MarkedToRemove || Kind >= 6 && Health == 0) return;
         var victim = player.MountedVehicle ?? player;
-        if (X3BusterControl.Intersects(Hitbox, victim.Hitbox))
+        if (X3BusterControl.Intersects(Hitbox, victim.Hitbox + (target - player.Origin)))
         {
             var before = victim.Health;
             Hurt(victim, ContactDamage);
@@ -395,7 +400,7 @@ public sealed class DopplerSigmaShot : Enemy, INativeProjectileContact, IMovieAc
         Engine.EmitX3SmallExplosion(PixelOrigin, GetType().FullName);
     }
 
-    private void Seek(Player player)
+    private void Seek(Vector target)
     {
         if (Kind == 6)
         {
@@ -404,7 +409,7 @@ public sealed class DopplerSigmaShot : Enemy, INativeProjectileContact, IMovieAc
                 if (Sweep() != 0)
                 {
                     delay = 0;
-                    Velocity = BlastHornetControl.VelocityFor(BlastHornetControl.Aim(Origin, player.Origin));
+                    Velocity = BlastHornetControl.VelocityFor(BlastHornetControl.Aim(Origin, target));
                 }
             }
             else PlaceWithoutCollision(Origin + Velocity);
@@ -424,7 +429,7 @@ public sealed class DopplerSigmaShot : Enemy, INativeProjectileContact, IMovieAc
         }
         if (--delay != 0) return;
         delay = 2;
-        int goal = BlastHornetControl.Aim(Origin, player.Origin);
+        int goal = BlastHornetControl.Aim(Origin, target);
         if (goal == angle)
         {
             Velocity = BlastHornetControl.VelocityFor(angle) * 2;

@@ -269,6 +269,75 @@ class Impact(unittest.TestCase):
                     self.assertEqual(p.word(redirect.HERO+2), 0x020C if hp == 3 else 0x020E)
 
 
+@unittest.skipUnless(ROOM and ROM, "Requires the X3 opening pair and USA image")
+class Aim(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.start = redirect.prepare(redirect.evidence(Path(ROOM)))
+
+    def run_boundary(self, p, slot, aim, turning=True):
+        class Watch:
+            def __init__(self):
+                self.calls = []
+
+            def __contains__(self, pc):
+                if p.d == slot and pc in (aim, 0x04CB31):
+                    self.calls.append((pc, motion(p, redirect.HERO)))
+                return pc == 0x009C54
+
+        watch = Watch()
+        p.run(0x009C40, stop=watch, limit=35000)
+        before = (464157, 691735, -376, -851)
+        self.assertEqual(watch.calls, ([(aim, before)] if turning else []) + [(0x04CB31, before)])
+        self.assertEqual(motion(p, redirect.HERO), (464413, 691735, -376, -851))
+
+    def test_wall_pushout_follows_the_redirect_and_player_scan(self):
+        p = deepcopy(self.start)
+        observer = redirect.Observe(p)
+        for t in range(1, 134):
+            observer.step(t, 20, 205)
+        self.assertEqual(motion(p, redirect.HERO)[:2], (464533, 692586))
+        self.assertEqual(motion(p, SHOT), (464128, 661248, -512, 0))
+        # Keep the actual shot, then vary its vertical and horizontal edges.
+        for x, y, vx, vy, hp in ((1813, 2583, 0, 512, 3), (1813, 2686, 0, 512, 0),
+                                 (1813, 2694, 0, 512, 0), (1813, 2695, 124, 496, 0),
+                                 (1825, 2702, -512, 0, 0), (1826, 2702, -512, 0, 3),
+                                 (1827, 2702, -512, 0, 3)):
+            with self.subTest(x=x, y=y):
+                q = deepcopy(p)
+                q.put(SHOT+5, x, 2)
+                q.put(SHOT+8, y, 2)
+                redirect.wall.inputs(q, 162+134, redirect.wall.controls(154, 205))
+                q.put(0x09CB, 91+134)
+                self.run_boundary(q, SHOT, 0x04E90C, x == 1813)
+                self.assertEqual(motion(q, SHOT), ((1812 if x == 1813 else x-2)*256, y*256, vx, vy))
+                self.assertEqual(q.byte(redirect.HERO+39), 0x80 if hp == 0 else hp)
+
+    def test_steering_uses_the_same_pre_pushout_position(self):
+        p = deepcopy(self.start)
+        p.put(0x09D6, 0, 2)
+        p.put(attacks.BODY+53, 0)
+        p.put(0x09FF, 16)
+        p.put(0x1F1D, 1)  # Suppress player damage throughout this control.
+        for t in range(1, 240):
+            redirect.wall.inputs(p, 59+t, 0x4200 if t < 232 else 0xC200)
+            p.put(0x09CB, 91+t)
+            p.run(0x009C40, stop=(0x009C54,), limit=35000)
+        slot = 0x13D8
+        self.assertEqual(motion(p, slot), (489700, 671287, 228, -457))
+        for x, vx, vy, heading in ((1799, 307, -409, 3), (1800, 456, -914, 2), (1801, 456, -914, 2)):
+            with self.subTest(x=x):
+                q = deepcopy(p)
+                q.put(slot+5, x, 2)
+                q.put(slot+8, 2724, 2)
+                redirect.wall.inputs(q, 59+240, 0xC200)
+                q.put(0x09CB, 91+240)
+                self.run_boundary(q, slot, 0x04E96B)
+                self.assertEqual(motion(q, slot), (x*256+456, 696942, vx, vy))
+                self.assertEqual(q.byte(slot+58), heading)
+                self.assertEqual(q.byte(0x09FF), 16)
+
+
 def impact_frame(scene, shots, t):
     """Associate one complete producer with the next physical display."""
     from collections import Counter
