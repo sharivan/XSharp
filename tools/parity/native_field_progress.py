@@ -15,8 +15,9 @@ PRIOR = "79557df3ad0057453b814c19d0a5fc44f185ef4f"
 INTERMEDIATE = "ce0f310a6cdcdf87e155493f6df2f85840e8997f"
 BEFORE_DASH = "8a7af9301c118ab7fd0a0ed2444e5d8aa37d093b"
 BEFORE_TURN = "654638a98a8a6a4031a8850a92b484a1a6c2c5a3"
-REVISION = "78be450ea58391343df487a277d8339b13e9d38e"
-BLOB = "806dcbc559e4a97aeae90cb6c0e1155271cff61b"
+BEFORE_SUPPORT = "78be450ea58391343df487a277d8339b13e9d38e"
+REVISION = "12d90e3ea87b48a14846a9298e24379a6834dbf2"
+BLOB = "55093bb38a46e1f93b96d1e7e3bcfec1bd733b49"
 LATEST = ("P01", "P02")
 PRIOR_EDITS = ("P01", "P03", "P04", "B348", "B349", "B355", "B379", "B387", "B388", "B389",
           "B391", "B394", "B395", "B397", "B399")
@@ -39,6 +40,16 @@ STUDIES = (
      "Measure the old slot on 515. Landing changes the step, then the next visit prepares the jump."),
     (("P01",), "Invisible satellite", "p01-neons-invisible-satellite.md",
      "Keep the hidden weapon eligible on 530. The support belongs to the newer slot. Check trail expiry on 562."),
+    (("P01",), "Neons slot reuse", "p01-neons-release.md",
+     "Carry the half-pixel Y from $0D58 into 527. Check 530, the last two fall speeds and the vertical exit on 573."),
+    (("P01",), "Disk Boy second hop", "p01-neons-second-hop.md",
+     "Use incoming Y for lifetime. Both actors enter removal on 606 and release on 607."),
+    (("P01",), "Life and heart", "p01-neons-life.md",
+     "Keep the floor flags across the 614 release. The heart consumes the bit on 627 before testing its own floor."),
+    (("P01",), "Neons ramp", "p01-neons-climb.md",
+     "Measure both floor classifications at 617–620 before comparing the heart contact at 686."),
+    (("P01",), "Burner aura", "p01-burner-aura.md",
+     "Separate the camera hold on 610–698 from the aura hold on 611–699 and the dash cancellation with five counts left."),
     (("P01",), "Neons wall kicks", "p01-neons-wall.md",
      "Check the fall on 561 with side contact still set. Compare the late terrain pass independently on all 74 calls."),
     (("P01",), "Burner recovery", "p01-burner-recovery.md",
@@ -57,6 +68,20 @@ STUDIES = (
      "At 733 take the active count exit. Charge 332, 220 and 218 before the phase index. Exclude held display 734."),
     (("P02",), "Player clocks on 733", "p02-frost-residual.md",
      "Split the remaining 8,054 clocks across five intervals. Avoid charging the palette, motion, animation or pose services twice."),
+    (("P02",), "Player return", "p02-frost-tail.md",
+     "Keep 2,074 before the pose gate and 470 after the transfer on 733. Check the shorter 666-clock prefix on 350."),
+    (("P02", "P04"), "Frost reuse", "p02-frost-reuse.md",
+     "Check $197F at 2985, the spark on 3034 and the inherited Y fraction on 3166. Compare the occupied words on 3191."),
+    (("P02", "P04"), "Compiled fragments", "p02-frost-piece-host.md",
+     "The third and fourth slots carry different Y fractions before motion. Check previous owners at 2838 and 3019."),
+    (("P02", "P04"), "Recoil spark", "p02-frost-spark.md",
+     "Use the new recoil marker for the two $0B/$00 requests. Retire after the final coordinate refresh on 3204 and 3582."),
+    (("P02",), "Player action costs", "p02-frost-actions.md",
+     "At 733 split the residual 5,510 into 3,242 before the callee, 2,096 inside the walking action and 172 after it."),
+    (("P02", "P04"), "Reservation controls", "p02-frost-piece-reservations.md",
+     "Check 13 earlier explosions and both sparks. Age five is separated from four and six by the effect lifetimes."),
+    (("P02", "P04"), "Explosion clock", "p02-frost-explosions.md",
+     "Count 22 admitted ticks after setup. The $02/$05 handler reads the new marker. Watch the nine missed updates after 4034."),
     (("P02",), "Stored charge", "p02-frost-stock.md",
      "On 996 check ownership before energy. Returning to Buster on 997 changes the next palette selector before the blink tick."),
     (("B39", "B45"), "Mecha Arm grip", "b39-mecha-phase.md",
@@ -157,10 +182,24 @@ STUDIES = (
      "Measure the trigger after movement with the target descriptor. Check the first eligible contact on u35 and release on u53."),
     (("B353",), "Jedi volley", "b353-jedi-volley.md",
      "Check both decisions after the slash. Preserve the five shot times, seed and stale fractions on slot reuse."),
+    (("B353",), "Jedi guard", "b353-jedi-guard.md",
+     "Test guard and body in order. The muzzle may claim both visits. Count the charged Spark reflections before its rear hit."),
+    (("B353",), "Jedi conversion", "b353-jedi-conversion.md",
+     "Separate the first defeat from final victory. Check the manager callbacks on d603 and the independent formation request on d374."),
+    (("B355",), "Carrier debris", "b355-carrier-debris.md",
+     "Count submissions 0, 7, 8 on 2357–2359. The last two records release on 2435."),
+    (("B353",), "Wolf hand", "b353-wolf-hand.md",
+     "Follow the right hand through 23 outward steps, 60 waiting scans and 46 return steps. Separate rider displacement from a hit."),
+    (("B353",), "Wolf volleys", "b353-wolf-volleys.md",
+     "The hand competes with the fan and sweep. Measure the $1528 claim on u1353 and the delayed pair with six slots."),
+    (("B355",), "Debris pixels", "b355-carrier-visibility.md",
+     "Compare the 15 debris owners on displays 2359–2428. On 2360 the 34-column limit reveals seven pixels."),
     (("B355",), "Flight trails", "b355-aircraft-trails.md",
      "Compare the producer camera with the later object camera and keep pilot impacts separate."),
     (("B360", "B361"), "Mac room characters", "b361-mac-room.md",
      "Check character bank 1 at the change to Zero and all 203 replacements before the first Mac actor."),
+    (("B361",), "Mac load signal", "b361-mac-transfer.md",
+     "Compare the one-call signal after the last grant with the packaged layer selection. Test bank one separately."),
     (("B362",), "Maoh room", "b362-maoh-room.md",
      "Separate the door threshold from the BG2 reset, fade and the first two admitted hits."),
     (("B362",), "Maoh background clock", "b362-maoh-plane.md",
@@ -223,7 +262,9 @@ def from_git():
     check_latest(middle, before_dash, PRIOR_EDITS)
     before_turn = subprocess.check_output(["git", "show", BEFORE_TURN + ":" + REPORT], cwd=base.ROOT).decode("utf-8")
     check_latest(before_dash, before_turn)
-    check_latest(before_turn, current)
+    before_support = subprocess.check_output(["git", "show", BEFORE_SUPPORT + ":" + REPORT], cwd=base.ROOT).decode("utf-8")
+    check_latest(before_turn, before_support)
+    check_latest(before_support, current)
     return snapshot(current)
 
 
@@ -279,11 +320,23 @@ def render(data):
     intermediate = URL.replace(REVISION, INTERMEDIATE)
     before_dash = URL.replace(REVISION, BEFORE_DASH)
     before_turn = URL.replace(REVISION, BEFORE_TURN)
-    lines += ["", f"## Edits since {BEFORE_TURN[:9]}", "",
+    before_support = URL.replace(REVISION, BEFORE_SUPPORT)
+    lines += ["", f"## Edits since {BEFORE_SUPPORT[:9]}", "",
+              f"The [December 27 register]({before_support}) retains the same 430 IDs and leading labels. "
+              "The [December 31 update](field-addendum-2026-12-31.md) adds B400–B409 separately "
+              "and revisits B220, B227 and B275. Keep the ten additions outside this historical total.", "",
+              "- " + link("P01") + " · The managed Neons route reaches 529 with 1,880 arrival checks. "
+              "Compare [the two owners on 530](p01-neons-invisible-satellite.md), the "
+              "[life and heart](p01-neons-life.md) and [later slopes](p01-neons-climb.md).",
+              "- " + link("P02") + " · The managed shoulder check covers 770 clocks on 733. "
+              "Of the 8,054 remaining at that checkpoint, 5,510 belong to the "
+              "[action](p02-frost-actions.md) and 2,544 to the [player return](p02-frost-tail.md). "
+              "Use the [effect controls](p02-frost-piece-reservations.md) for a separate divergence on 3166.", "",
+              f"## Changes from {BEFORE_TURN[:9]} to {BEFORE_SUPPORT[:9]}", "",
               f"The [previous register]({before_turn}) has the same 430 IDs, leading labels and line numbers. "
               "The following two results changed.", "",
-              "- " + link("P01") + " · Neons reaches display 524. The two routes now check 1,840 arrival times. "
-              "Continue at the air dash exit on 525 and the later Burner contacts.",
+              "- " + link("P01") + " · Neons reached display 524. The two routes checked 1,840 arrival times. "
+              "The next checks were the air dash exit on 525 and the later Burner contacts.",
               "- " + link("P02") + " · The original player accounts for 8,824 clocks at 733. "
               "Keep the [three calls](p02-frost-shoulders.md) separate from the "
               "[five other spans](p02-frost-residual.md) and the display services. "

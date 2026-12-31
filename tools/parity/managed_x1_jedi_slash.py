@@ -41,7 +41,7 @@ def check_sources():
             raise ValueError("Review changes in " + path)
 
 
-PROGRAM = r"""
+FIXTURE = r"""
 #nullable disable
 using XSharp.Engine;
 using XSharp.Engine.Entities;
@@ -89,6 +89,10 @@ var sigma = engine.AddJediSigma(new Vector(160, 160)).Target;
 sigma.CreateResources();
 sigma.Alive = true;
 sigma.CheckTouchingEntities = false;
+"""
+
+
+PROGRAM = FIXTURE + r"""
 var place = typeof(Sprite).GetMethod("PlaceWithoutCollision", instance);
 var run = typeof(JediSigma).GetMethod("OnAttacking", instance);
 var slash = typeof(JediSigma).GetMethod("OnSlashing", instance);

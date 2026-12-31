@@ -34,7 +34,7 @@ class FieldProgress(unittest.TestCase):
             if row["status"] in ("Testing", "Partial"):
                 self.assertIn(f"[{row['id']}]({progress.URL}#L{row['line']})", page)
         self.assertEqual(sha256(progress.DEST.read_text(encoding="utf-8").encode()).hexdigest(),
-                         "b17c8ee7fbbdb65b8e6e8d4936ff691f18205891583ca97906aa07c4c6dd0d72")
+                         "b1a3ba2d631f54986c1db21628c3981c1608f8c2062c94a1e71320bd0a81a37e")
 
     def test_inline_dispositions_remain_findable_after_a_link_moves(self):
         statuses = {r["id"]: r["status"] for r in self.data["rows"]}
@@ -77,6 +77,11 @@ class FieldProgress(unittest.TestCase):
         section = progress.render(self.data).split("## Edits since ")[1].split("## Earlier edits")[0]
         recent, prior = section.split("## Previous edits")
         self.assertIn(progress.BEFORE_TURN, recent)
+        self.assertIn(progress.BEFORE_SUPPORT, recent)
+        self.assertIn("1,880", recent)
+        self.assertIn("5,510", recent)
+        self.assertIn("2,544", recent)
+        self.assertIn("field-addendum-2026-12-31.md", recent)
         self.assertIn(progress.BEFORE_DASH, prior)
         self.assertIn("1,840", recent)
         self.assertIn("525", recent)

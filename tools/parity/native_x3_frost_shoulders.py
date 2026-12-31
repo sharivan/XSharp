@@ -33,7 +33,7 @@ def observe(tr, pc, rows):
         rows.append(row)
 
 
-def visits(image, root, last, *, marks=MARKS):
+def scan(image, root, last, marks, record):
     # Only the archive drives execution. The pinned independent samples are comparisons.
     archive = root/scenes.FROST/"source.bk2"
     reference = scenes.load_scene(root, scenes.FROST)
@@ -45,7 +45,7 @@ def visits(image, root, last, *, marks=MARKS):
     class Timed(carry.Drive):
         def append(self, pc):
             if pc in marks:
-                observe(self, pc, rows)
+                record(self, pc, rows)
             super().append(pc)
 
     pc, pending = fp.WAIT, []
@@ -56,10 +56,15 @@ def visits(image, root, last, *, marks=MARKS):
         require(d.low == reference.sample(i), f"Different low WRAM at display {i}")
         require(sum(at == 0x9C54 for at, *_ in d.rows) == bool(rows), f"Unexpected player count at {i}")
         if rows:
-            require([r[0] for r in rows if r[0] in SITES] == list(SITES), f"Split selector at {i}")
             yield i, tuple(rows)
         pc, offset = d.following
     require(not pending and pc in carry.IDLE, "Prediction stopped with a pending span")
+
+
+def visits(image, root, last, *, marks=MARKS):
+    for i, rows in scan(image, root, last, marks, observe):
+        require([r[0] for r in rows if r[0] in SITES] == list(SITES), f"Split selector at {i}")
+        yield i, rows
 
 
 def selector(fields):

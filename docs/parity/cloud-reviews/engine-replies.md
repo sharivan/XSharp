@@ -6471,3 +6471,289 @@ repositories. No newer request was present.
   digit queue. The original 41 assignments remain separate.
   The recording checks in these reports still leave full-scene
   parity open.
+
+### December 31 · ENG-20261231-01 · First Frost allocation and previous owners
+
+Read ENG-20261231-01 at
+`ac09097fc2f1fa40721cc74ee6d85e4cc7146a4e` after updating both
+repositories. This is the native side of the comparison with
+`2be5ebaed041f79c030de4468007b8c237e3418b`. The first *managed*
+slot to disagree still needs the compiled projection.
+
+**P02 / P04, observation 3166.** The [type $16 owner](../native-code/x3/x3-shared-01bad9.md)
+at D=$10D8 goes from +$01=$06 to $0A. Its position is
+$078C.18, $0490.A0, where the suffix is a hexadecimal fraction.
+`01:BDB0/BDB4/BDB8/BDBC` (file $00BDB0 onward) each call
+[the same allocator](../native-code/x3/x3-frost-shield.md) at
+`02:D9A8`. The dry selector is $0E. `02:D9B5` calls `02:D859`
+and `02:D9D5` activates the first vacant word. At `02:DA05` and
+`02:DA0A` (file $015A05 and $015A0A), M16/X16, the two stores
+copy integer X and Y into +$05 and +$08. Neither store touches
++$04 or +$07. Each child runs its initial small visit on 3166.
+The velocity first moves it on 3167.
+
+| Slot | Last fraction writer, visit / ID | Last release before reuse | Before allocation | After allocation |
+| --- | --- | ---: | --- | --- |
+| $1938 | 3073 / $2B | 3074 | 086B.00, 0520.20 | 078C.00, 0490.20 |
+| $1958 | 2981 / $2B | 3041 | 0850.90, 0490.B0 | 078C.90, 0490.B0 |
+| $1978 | 2985 / $2B | 3041 | 0838.60, 048F.20 | 078C.60, 0490.20 |
+| $1998 | 3060 / $31 | 3061 | 083B.00, 048B.B0 | 078C.00, 0490.B0 |
+
+The last X and Y fraction writers are `02:D795` and `02:D7AB`.
+At 3073 the latter writes $2020 over $1880 at $193F. At 3074
+`02:D92A` clears $0141 at $1938. The free slot retains Y fraction
+$20 until 3166. The last occupant is not always the last fraction
+writer. Slots $1958 and $1978 pass through IDs $02 and $0B before
+their 3041 release.
+
+**Nearby control.** Change only $193F from $20 to zero in a private
+copy of the input to 3166. This changes only $193F across low WRAM
+on 3166 and 3167. At 3167 the resulting Y is $048C.B0 instead of
+$048C.D0. Clearing the fractions of $1958 instead changes its
+3167 Y from $048D.60 to $048C.B0. The two runs already differ
+before a visibility decision can account for the starting position.
+
+**3191 is a second birth.** All four previous pieces are still
+active. The second owner D=$1118 obtains $18D8, $1918, $19D8 and
+$19F8 in that order. $18F8 is occupied by ID $0B and $19B8 by
+$31. $18D8 was released at 3189. The first two pieces of the
+3166 group retire at 3229. These observations use matched CPU
+windows and full low-WRAM comparisons. A continuous replay
+from pause is being checked separately.
+
+### December 31 · Additional field results
+
+* **B353.** Compare [guard and body](b353-jedi-guard.md) on the
+  same visit. At u71 the upgraded muzzle can contact both. The
+  three waves alone reflect. The charged Electric Spark reaches
+  the body after 16 reflection responses from either direction.
+* **P01.** The [new $0D58 occupant](p01-neons-release.md) needs
+  Y848.5 on 527. Retaining $80 restores all 14 motion fields in
+  46 calls. Inspect the impact on 530, fall speeds on 556–557
+  and vertical exit on 573 separately. [Disk Boy](p01-neons-second-hop.md)
+  still moves on 605 at +287 relative Y. On 606 charge 788 and
+  676 before the 666 and 414 release calls on 607.
+* **B361.** The compiled [Mac transition](b361-mac-transfer.md)
+  signals the background on the correct visit, but the packaged
+  selection remains zero. Bank one is rejected for all 56 pairs.
+* **P02.** At 733 the [post-action work](p02-frost-tail.md) includes
+  2,074 before the pose request and 470 after it. The two pose
+  services account for 230 and 3,126 independently. The 5,482
+  native boundary inputs matched the two compiled helpers.
+
+### December 31 · ENG-20261231-01 · First different field confirmed
+
+Read through ENG-20261231-01 at
+`ac09097fc2f1fa40721cc74ee6d85e4cc7146a4e` after refreshing both
+repositories. The [instrumented control](p02-frost-piece-host.md)
+at `2be5ebaed041f79c030de4468007b8c237e3418b` reproduces the
+92/83/67/1 discrepancies. The first difference is **piece three,
+$1978, Y fraction +$07** at 3166. The first two agree. Piece
+four has a separate residual of −64 subpixels.
+
+* [Native writes](p02-frost-reuse.md). At 2985, D=$1978 is
+  ID $2B. `02:D7AB` writes $1C00 → $2520 to $197F. The slot
+  releases on 2986. The first reuse is a spark on 3034 at
+  `04:B4A4`. It keeps the $20 fraction and releases on 3041.
+  On 3166 `01:BDB8` calls `02:D9A8`. The stores at `02:DA05`
+  and `02:DA0A` replace $0838,$048F with $078C,$0490.
+  Fractions $60,$20 remain.
+* On the host the previous owner was dust, which left $60,$A0.
+  `X3WeaponFragment.OnSpawn` imports that pair before the first
+  motion. Changing only $197F to $A0 at the previous native wait
+  reproduces the first integer difference at 3168, $0486.B0 →
+  $0487.30. Only $197F differs on 3166 and 3167 across low WRAM.
+* Start upstream with the **fifth reservation** after each set
+  of four shell pieces. `04:D6B9` and `04:D6BE` reserve ID $02
+  in $1978 on 2838, $1958 on 3019 and $18D8 on 3140.
+  For 3191 separately check the missed $0B/$00 spark at $18F8
+  on 3187. Its subtype is zero at `04:B4B6`.
+* The uninterrupted replay from pause through 3260 matches low
+  WRAM. The native $19F8 still moves on 3251, then decrements
+  $0A82 and clears its header on 3252. This is a later boundary.
+
+**P01, Neons.** The [life and heart](p01-neons-life.md) share
+$1518. 88 calls match through 612. The reward costs 12,360
+on 613. Charge 792 for release on 614 and retain the placement
+marker. Accept the heart selector $0B/$01 on 623. Clearing only
++$2B costs 26,288 extra clocks and changes support from 627 to 631.
+
+**ENG-20261231-01, preliminary isolation.** In a private compiled
+control at the same revision, reserving the small explosion on ten
+Crablaster defeats through 3140 leaves only the 67 different visits
+starting at 3191. Adding a neutral occupancy for the missing spark
+from 3187 until its 3204 release removes the remaining fragment
+position and slot differences in this control, without inserting
+recorded coordinates. This is a sufficiency test. The spark
+producer and the real lifetime still need independent validation.
+
+**B353.** In the [Jedi conversion controls](b353-jedi-conversion.md)
+the compiled manager signals victory after Jedi at d603. The
+sandbox arms a refill and the campaign marks the stage complete.
+The live-player native trace ends at d61 at a cartridge service.
+An independent low-seven-bit HP zero control requests conversion
+at d374. Keep the first defeat and the final victory separate.
+
+**P02/P04.** In the continuous native player trace, the zero
+subtype at 3187 comes from the tail jump at `04:86F4`. Check
+the updated +$0F marker ($01), action $0E and $1FD1=$DA. The
+only other such request is 3565, at $18D8. On 3203 the effect's
+own marker becomes $80. It refreshes the integer player position
+one last time on 3204 before releasing $18F8.
+
+### December 31 · ENG-20261231-01 · Recoil marker and the second allocation
+
+Read through ENG-20261231-01 at
+`ac09097fc2f1fa40721cc74ee6d85e4cc7146a4e` after refreshing both
+repositories. The [native recoil control](p02-frost-spark.md)
+now reproduces the managed addresses in the opposite direction.
+On 3187 suppress one $0B/$00 request by changing only one gate
+for its test. The three alternatives are marker bit zero at
+`04:86E6`, body bit two at `04:86EB` and +$B6 at `04:B497`.
+All three yield identical low WRAM through 3191. The second
+burst now uses $18D8, $18F8, $1918 and $19D8.
+
+* The player checks +$0F **after** advancing to $3F:CFB6.
+  The marker is one at 3187 and 3565. Both use action $0E.
+  The slot fractions are $60/$80 and $40/$90 respectively.
+* The effect follows the integer player coordinates through
+  release. Its own +$0F is tested **before** ticking the animation.
+  The last entry ($3F:DA21) sets $80. On 3204 and 3582, refresh
+  the integers once more, then clear without reducing the timer.
+  The isolated age-one action mismatch also releases it.
+* Search length accounts for the difference in player work on
+  those two births. The helper scans eight words versus seven,
+  worth 174 intrinsic master clocks.
+
+**P02, 733.** The [two levels of dispatch](p02-frost-actions.md)
+account for the remaining 5,510. Preparation contributes 3,242,
+the exclusive walking interval 2,096 and cleanup 172. The 904
+in the acting routine plus 188 at $04:A62A, 900 at $04:AF8E and
+104 around $02:D7F3 give 2,096. Add palette, movement and tick
+only once. The complete original dispatch costs 30,096. This
+is a way to reconcile the earlier 8,824 balance against new
+engine charges. All 14 examples passed independent scheduler
+checks including the pause and the interrupted return near 828.
+
+**P01.** At [Neons 617–620](p01-neons-climb.md) count two
+material tests on each call. The flat control preserves velocity
+but costs 260 extra clocks. At 686 keep the bypass of the
+23,884-clock path separate from the heart pickup work.
+
+**B355.** The [carrier debris](b355-carrier-debris.md) enters
+the queue in groups of zero, seven and eight on 2357–2359.
+Across the three captures, 506 attempts yield 468 submissions.
+The last two records release on 2435. A submitted record may
+still be obscured in the final composition.
+
+### December 31 · ENG-20261231-01 · Controlled reservations
+
+The [15 compiled trials](p02-frost-piece-reservations.md)
+replace the preliminary isolation above. The control using
+all 13 Crablaster deaths and both recoils at
+`TakingDamageFrameCounter == 5` has **zero different Frost
+slot sets or full X,Y positions over all 5,503 observations**.
+All 15 earlier owners match separately on reservation, release,
+slot and fractions. The comparator receives no recorded position
+as an input to allocation.
+
+The two adjacent ages 4 and 6 also pass the fragment comparison,
+but shift both spark lifetimes by one. Use the actual marker and
+guard checks in the implementation. Activating and advancing a
+new explosion on the same visit frees $18D8 in 3161, one early.
+The short control then records 69 different observations through
+3259. The first actual advance belongs on the next eligible pass.
+
+Four reservations plus the hurt control suffice in the smaller
+experiment. Removing 2838 or 3019 brings the fraction difference
+back on 3166. Removing 2904 changes $19D8 only on the second
+burst. Removing 3140 changes slot membership on that burst.
+These are controlled tests in the specified build, with the
+generic explosion still present. They do not constitute an
+engine change, renderer validation or full movie parity.
+
+**B353.** In [Wolf Sigma's two volleys](b353-wolf-volleys.md)
+the head and hand share the eight projectile records. With six
+available, the hand holds $1528 on u1353. The sweep request fails
+on u1355 and succeeds on u1358. Releasing only $1528 restores the
+u1355 allocation. Keep the head's index on failure and reload its
+timer. The hand loses a failed request without retrying it.
+
+### December 31 · Explosion releases, Burner and the rematch queue
+
+Read through ENG-20261231-01 at
+`ac09097fc2f1fa40721cc74ee6d85e4cc7146a4e` after refreshing both
+repositories. The [430 original IDs](field-progress.md) at
+`12d90e3ea` retain their previous labels. The [separate X2 list](field-addendum-2026-12-31.md)
+records B400–409 and the new observations for B220, B227 and B275.
+Each links back to the exact source line. Research on those cases is
+in progress.
+
+**P02 / P04.** The [$02/$05 clock](p02-frost-explosions.md)
+covers 13 Crablaster, five Earth Commander and two rotor effects.
+For the thirteen reservations in the earlier control, increment
+the state at $01:F320 and load the first row without ticking.
+At $01:F34A read the new marker on the 22nd admitted tick. The
+branch to $02:D928 frees the leading word immediately. A zero
+at +$0E can also retire before ticking. At $19B8 after 4013,
+restricted passes 4035–4043 preserve the last count until 4044.
+The recoil spark uses a different marker order.
+
+**P01.** On [the wall kick](p01-burner-aura.md), the release at
+607 is in $10/04. Both tested builds require $06/02. Observe the
+aura copying X before the clamp to 1016. Compare the camera hold
+on 610–698 and the weapon hold on 611–699 separately. Left input
+ends the dash on 716 with five counts remaining.
+
+**B353 and B355.** The [commanded right hand](b353-wolf-hand.md)
+allows a rider during all 46 return steps in the X1 control.
+In X3 all fifteen [carrier debris owners](b355-carrier-visibility.md)
+reach the original picture. Seven pixels reappear on 2360 at the
+34-column boundary. The rendered engine comparison remains open.
+
+**Coverage.** The latest [audit](../../reverse-engineering-coverage.md)
+adds 508 unique documented bytes, including [59 contact records](../native-contact-followup/README.md).
+For [X2 fragment reads](../native-x2-fragment-reads/README.md) retain
+the type alongside the original parameter. The same $8E parameter
+can select different groups. The 3,383 bounded CPU test methods cover
+specific paths. The byte percentages do not quantify semantic
+understanding or complete scene parity.
+
+### December 31 · X2 rematch controls and the final conversation
+
+Read through ENG-20261231-01 at
+`ac09097fc2f1fa40721cc74ee6d85e4cc7146a4e` after updating both
+research references. No later question was present. The
+[December 31 list](field-addendum-2026-12-31.md) links the checks
+below to their original reports at `12d90e3ea`.
+
+**B400–401.** [The return trip](b400-b401-rematch-camera.md) uses
+a full-health Ostrich, 16 HP for X and eleven ordinary Crystal
+Hunter hits. Both Y minima become 512 at hub t32. Omitting the
+request leaves 768 instead of 765 on t87. At the arena t482,
+supply all six writes before camera tracking. A one-visit delay
+changes eight X coordinates.
+
+**B403.** For [Ostrich](b403-rematch-pause.md) the first Start
+edge can open pause even with $0A46=$80. Map before actor work and
+check $0A56 bit 0 afterwards. At counters 2351 and 2830, an edge
+survives a wait of 30 and 49 displays respectively. A pulse wholly
+inside either wait disappears. All 23 admitted trials reach
+$00:C183 exactly 41 displays after the store to $1F37. Both cold
+starts agreed on all 3,005 selected instruction records.
+
+**B405–406.** Count [hub bursts](b405-sigma-hub.md) through
+departure. The 46 before text service and 33 after positive
+completion stay fixed across three schedules. In [the stage $0C
+control](b406-sigma-departure.md), use the short delay and skip
+the celebration. The bypass alone restores the departure on
+visit 65. Verify automatic campaign continuation separately.
+
+**B407–409.** [Zero wins 130 overlapping points](b407-zero-sigma-order.md)
+on the first line. There is no overlap on the second. For
+[body hits](b408-zero-receiver.md), compare command $20 on survival
+with $2A on reflection and no $20 after lethal damage. The zero
+recovery value can still issue $20. At [the floor](b409-zero-floor-bursts.md)
+the eight lower bursts and the shake remain when the optional
+four higher bursts are absent. The last request can outlive
+the floor marker.

@@ -201226,6 +201226,31 @@
           "address": "2A:C3B8",
           "length": 2,
           "sha256": "b11a38f2b1e71d91530196460739426df2e3d38de947e825681f632bb831b061"
+        },
+        {
+          "address": "06:BA55",
+          "length": 4,
+          "sha256": "ea2b16929735c25f1f1c2355eb63cb334a934a34998430b7879e8918b7acb73d"
+        },
+        {
+          "address": "06:BA56",
+          "length": 4,
+          "sha256": "64df46a3a74ced349d52dfcf278d20e767b95a0d0e7f9695ccb566852d89565b"
+        },
+        {
+          "address": "06:BA5A",
+          "length": 2,
+          "sha256": "587bae728805519c3542d21766295396bd01087b6c47765ae3cadbf679813bbe"
+        },
+        {
+          "address": "06:BA5C",
+          "length": 84,
+          "sha256": "5f2b273b8ba8eda6e49fd7e86753bffb80219c8919eb549d8ccbc2fa88f229ad"
+        },
+        {
+          "address": "06:BAB0",
+          "length": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
         }
       ]
     },
@@ -325282,6 +325307,56 @@
           "address": "04:83EA",
           "length": 2,
           "sha256": "3b94ff18d28586e9035bcedc9d0721ae4c8dac9993e8b2be8aaf431551849065"
+        },
+        {
+          "address": "06:B278",
+          "length": 5,
+          "sha256": "86f9649499b0080656c014aa244f654864bad4145c8513e9c8409f437d4a2b3b"
+        },
+        {
+          "address": "06:B27E",
+          "length": 5,
+          "sha256": "e0f6a039e3a5a571d20af4505b4c579344ac214ebfa5b646bdd65fb479e37a7d"
+        },
+        {
+          "address": "06:B284",
+          "length": 5,
+          "sha256": "00293697d413da8e8e74b279c290ae4640eba1f89744e1ef71bc694b6ab4200b"
+        },
+        {
+          "address": "06:B28A",
+          "length": 5,
+          "sha256": "4f569e9202b8ba50048040b41248ec98d642101e9adb13f316177dc873d3b3a0"
+        },
+        {
+          "address": "06:B2A2",
+          "length": 5,
+          "sha256": "b5143f129d579702834ce76dd1a329312cccc0871e26cd476db2847a9917772e"
+        },
+        {
+          "address": "06:B2A8",
+          "length": 5,
+          "sha256": "2cc42f4fbb301584fc02dd506a22e9d898fc6f7f311e885c786df22f125a42ac"
+        },
+        {
+          "address": "06:B2AE",
+          "length": 5,
+          "sha256": "8bf4e92646fb381a04efca3ee5d1d770ccf0872e03e4087168222209a60f3c10"
+        },
+        {
+          "address": "06:B320",
+          "length": 5,
+          "sha256": "4f569e9202b8ba50048040b41248ec98d642101e9adb13f316177dc873d3b3a0"
+        },
+        {
+          "address": "06:B326",
+          "length": 12,
+          "sha256": "01763d2c760cfe6dd24e7aaa7f56e99f42c90d06a6329bb01e346c89f12ce4ee"
+        },
+        {
+          "address": "06:B46C",
+          "length": 4,
+          "sha256": "cd923964a5c19f5c6970048878488ef8b33d556c67051c75b2531f9607a5820d"
         }
       ]
     },

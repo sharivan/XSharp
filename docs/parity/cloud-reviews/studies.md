@@ -1,6 +1,6 @@
 # Cadernos de pesquisa
 
-[Voltar ao balanço](research-handoff.md) · 250 cadernos em `docs/parity/native-*`.
+[Voltar ao balanço](research-handoff.md) · 252 cadernos em `docs/parity/native-*`.
 
 Cada título abre o relatório com o escopo e a reprodução da análise.
 Alguns estudos tratam dos três jogos. Os nomes das pastas são as
@@ -39,6 +39,7 @@ chaves de busca no XSharp e na cópia do HunterBaseStudio.
 | `native-code` | [Annotated ROM routines](../native-code/README.md) |
 | `native-column-contacts` | [X3 Blast Hornet stage · Columns and Hangerter](../native-column-contacts/README.md) |
 | `native-contact-edges` | [Inclusive rectangle boundaries in three original readers](../native-contact-edges/README.md) |
+| `native-contact-followup` | [Contact rectangles from additional +$20 stores](../native-contact-followup/README.md) |
 | `native-contact-revisions` | [When the damage decision and its signal separate](../native-contact-revisions/README.md) |
 | `native-crab-waterline` | [X2 Bubble Crab waterline at entry and after a full cycle](../native-crab-waterline/README.md) |
 | `native-crawfish-capture` | [X3 Crush Crawfish and Triad Thunder on the same visit](../native-crawfish-capture/README.md) |
@@ -179,6 +180,7 @@ chaves de busca no XSharp e na cópia do HunterBaseStudio.
 | `native-x1-stage-composition` | [X1 water and power-plant windows](../native-x1-stage-composition/README.md) |
 | `native-x1-stage01-columns` | [X1 stage 01 four-column cycle](../native-x1-stage01-columns/README.md) |
 | `native-x1-terrain-boxes` | [X1 terrain shapes behind actor contact pointers](../native-x1-terrain-boxes/README.md) |
+| `native-x2-fragment-reads` | [X2 USA · Fragment identity at the first small-slot visit](../native-x2-fragment-reads/README.md) |
 | `native-x2-health` | [B99 • X2 ordinary health refills and the first resumed pose](../native-x2-health/README.md) |
 | `native-x2-palette-requests` | [X2 palette updates that share an upload](../native-x2-palette-requests/README.md) |
 | `native-x2-slidame-closure` | [B37 and B38 • X2 Slidame, the two moving banks and the jump window](../native-x2-slidame-closure/README.md) |

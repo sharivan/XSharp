@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 3282 additional test methods exercise the 12566 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 3287 additional test methods exercise the 12725 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -14809,5 +14809,174 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X1 | [`84:9AFE`](../native-code/x1/x1-actor-15.md) | `84:9AFE` | `021AFE` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
 | X1 | [`84:9AFF`](../native-code/x1/x1-actor-15.md) | `84:9AFF` | `021AFF` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
 | X1 | [`84:9B02`](../native-code/x1/x1-actor-15.md) | `84:9B02` | `021B02` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+
+## Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`2A:C31B`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C31B` | `15431B` | 8/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C31D`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C31D` | `15431D` | 8/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C320`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C320` | `154320` | 8/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C322`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C322` | `154322` | 8/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C324`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C324` | `154324` | 8/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C326`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C326` | `154326` | 8/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C328`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C328` | `154328` | 8/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C329`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C329` | `154329` | 8/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C32B`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C32B` | `15432B` | 8/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C32D`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C32D` | `15432D` | 8/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C32F`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C32F` | `15432F` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C331`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C331` | `154331` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C334`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C334` | `154334` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C335`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C335` | `154335` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C336`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C336` | `154336` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C337`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C337` | `154337` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C33A`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C33A` | `15433A` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C33D`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C33D` | `15433D` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C340`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C340` | `154340` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C342`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C342` | `154342` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C345`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C345` | `154345` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C346`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C346` | `154346` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C348`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C348` | `154348` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C34A`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C34A` | `15434A` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C34D`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C34D` | `15434D` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C350`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C350` | `154350` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C353`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C353` | `154353` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C355`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C355` | `154355` | 16/8 | 2 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C358`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C358` | `154358` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C359`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C359` | `154359` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C35B`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C35B` | `15435B` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C35D`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C35D` | `15435D` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C360`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C360` | `154360` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C362`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C362` | `154362` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C365`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C365` | `154365` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C367`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C367` | `154367` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C369`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C369` | `154369` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C36C`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C36C` | `15436C` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C36D`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C36D` | `15436D` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C36E`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C36E` | `15436E` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C36F`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C36F` | `15436F` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C372`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C372` | `154372` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C374`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C374` | `154374` | 16/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C37E`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C37E` | `15437E` | 8/8 | 2 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C3D4`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C3D4` | `1543D4` | 8/8 | 1 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C3D7`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C3D7` | `1543D7` | 8/8 | 1 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C3DB`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C3DB` | `1543DB` | 8/8 | 1 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C3DE`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C3DE` | `1543DE` | 8/8 | 1 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C3E2`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C3E2` | `1543E2` | 8/8 | 1 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C432`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C432` | `154432` | 8/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C434`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C434` | `154434` | 8/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C436`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C436` | `154436` | 8/8 | 2 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C438`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C438` | `154438` | 8/8 | 2 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C43B`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C43B` | `15443B` | 8/8 | 2 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C43D`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C43D` | `15443D` | 8/8 | 1 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C43F`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C43F` | `15443F` | 8/8 | 1 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C441`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C441` | `154441` | 8/8 | 2 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C443`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C443` | `154443` | 8/8 | 2 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C446`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C446` | `154446` | 8/8 | 2 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C448`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C448` | `154448` | 8/8 | 2 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C44A`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C44A` | `15444A` | 16/8 | 2 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C44D`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C44D` | `15444D` | 16/8 | 2 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C44F`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C44F` | `15444F` | 16/8 | 2 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C452`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C452` | `154452` | 16/8 | 2 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C454`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C454` | `154454` | 16/8 | 2 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C456`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C456` | `154456` | 8/8 | 2 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C458`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C458` | `154458` | 8/8 | 2 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C459`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C459` | `154459` | 8/8 | 2 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C45B`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C45B` | `15445B` | 8/8 | 2 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C45D`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C45D` | `15445D` | 8/8 | 3 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C45E`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C45E` | `15445E` | 8/8 | 1 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C460`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C460` | `154460` | 16/16 | 1 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C462`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C462` | `154462` | 16/16 | 1 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C465`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C465` | `154465` | 16/16 | 1 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C466`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C466` | `154466` | 16/16 | 1 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C469`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C469` | `154469` | 16/16 | 1 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C46A`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C46A` | `15446A` | 16/16 | 1 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C46C`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C46C` | `15446C` | 16/16 | 1 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C46E`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C46E` | `15446E` | 16/16 | 1 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+| X2 | [`2A:C470`](../native-code/x2/x2-pool-f9ea-05.md) | `2A:C470` | `154470` | 8/8 | 1 | — | Purple Buster satellite history, pooled readers and delayed retirement |
+
+## Eight X3 action records and both levels of the walking speed selection
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X3 | [`04:AF69`](../native-code/x3/x3-player-states.md) | `04:AF69` | `022F69` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:AF6C`](../native-code/x3/x3-player-states.md) | `04:AF6C` | `022F6C` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:AF6D`](../native-code/x3/x3-player-states.md) | `04:AF6D` | `022F6D` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:AF6E`](../native-code/x3/x3-player-states.md) | `04:AF6E` | `022F6E` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:AF71`](../native-code/x3/x3-player-states.md) | `04:AF71` | `022F71` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:AF72`](../native-code/x3/x3-player-states.md) | `04:AF72` | `022F72` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:AF74`](../native-code/x3/x3-player-states.md) | `04:AF74` | `022F74` | 16/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:AF77`](../native-code/x3/x3-player-states.md) | `04:AF77` | `022F77` | 16/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:AF79`](../native-code/x3/x3-player-states.md) | `04:AF79` | `022F79` | 16/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:AF7B`](../native-code/x3/x3-player-states.md) | `04:AF7B` | `022F7B` | 16/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:AF7E`](../native-code/x3/x3-player-states.md) | `04:AF7E` | `022F7E` | 16/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:AF7F`](../native-code/x3/x3-player-states.md) | `04:AF7F` | `022F7F` | 16/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:AF81`](../native-code/x3/x3-player-states.md) | `04:AF81` | `022F81` | 16/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:AF84`](../native-code/x3/x3-player-states.md) | `04:AF84` | `022F84` | 16/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:AF86`](../native-code/x3/x3-player-states.md) | `04:AF86` | `022F86` | 16/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:AF88`](../native-code/x3/x3-player-states.md) | `04:AF88` | `022F88` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:AF8B`](../native-code/x3/x3-player-states.md) | `04:AF8B` | `022F8B` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:AF8D`](../native-code/x3/x3-player-states.md) | `04:AF8D` | `022F8D` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:AF8E`](../native-code/x3/x3-player-states.md) | `04:AF8E` | `022F8E` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:AF92`](../native-code/x3/x3-player-states.md) | `04:AF92` | `022F92` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:AF93`](../native-code/x3/x3-player-states.md) | `04:AF93` | `022F93` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:AF94`](../native-code/x3/x3-player-states.md) | `04:AF94` | `022F94` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:AF96`](../native-code/x3/x3-player-states.md) | `04:AF96` | `022F96` | 16/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:AF99`](../native-code/x3/x3-player-states.md) | `04:AF99` | `022F99` | 16/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:AF9B`](../native-code/x3/x3-player-states.md) | `04:AF9B` | `022F9B` | 16/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:AF9D`](../native-code/x3/x3-player-states.md) | `04:AF9D` | `022F9D` | 16/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:AFA0`](../native-code/x3/x3-player-states.md) | `04:AFA0` | `022FA0` | 16/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:AFA1`](../native-code/x3/x3-player-states.md) | `04:AFA1` | `022FA1` | 16/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:AFA3`](../native-code/x3/x3-player-states.md) | `04:AFA3` | `022FA3` | 16/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:AFA5`](../native-code/x3/x3-player-states.md) | `04:AFA5` | `022FA5` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CAD9`](../native-code/x3/x3-player-states.md) | `04:CAD9` | `024AD9` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CADB`](../native-code/x3/x3-player-states.md) | `04:CADB` | `024ADB` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CADD`](../native-code/x3/x3-player-states.md) | `04:CADD` | `024ADD` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CADF`](../native-code/x3/x3-player-states.md) | `04:CADF` | `024ADF` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CAE1`](../native-code/x3/x3-player-states.md) | `04:CAE1` | `024AE1` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CAE2`](../native-code/x3/x3-player-states.md) | `04:CAE2` | `024AE2` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CAE4`](../native-code/x3/x3-player-states.md) | `04:CAE4` | `024AE4` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CAE6`](../native-code/x3/x3-player-states.md) | `04:CAE6` | `024AE6` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CAE7`](../native-code/x3/x3-player-states.md) | `04:CAE7` | `024AE7` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CAE8`](../native-code/x3/x3-player-states.md) | `04:CAE8` | `024AE8` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CAEA`](../native-code/x3/x3-player-states.md) | `04:CAEA` | `024AEA` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CAEC`](../native-code/x3/x3-player-states.md) | `04:CAEC` | `024AEC` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CAED`](../native-code/x3/x3-player-states.md) | `04:CAED` | `024AED` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CAEE`](../native-code/x3/x3-player-states.md) | `04:CAEE` | `024AEE` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CAF0`](../native-code/x3/x3-player-states.md) | `04:CAF0` | `024AF0` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CAF2`](../native-code/x3/x3-player-states.md) | `04:CAF2` | `024AF2` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CAF3`](../native-code/x3/x3-player-states.md) | `04:CAF3` | `024AF3` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CAF4`](../native-code/x3/x3-player-states.md) | `04:CAF4` | `024AF4` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CAF6`](../native-code/x3/x3-player-states.md) | `04:CAF6` | `024AF6` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CAF8`](../native-code/x3/x3-player-states.md) | `04:CAF8` | `024AF8` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CAF9`](../native-code/x3/x3-player-states.md) | `04:CAF9` | `024AF9` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CAFA`](../native-code/x3/x3-player-states.md) | `04:CAFA` | `024AFA` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CAFB`](../native-code/x3/x3-player-states.md) | `04:CAFB` | `024AFB` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CAFD`](../native-code/x3/x3-player-states.md) | `04:CAFD` | `024AFD` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CAFF`](../native-code/x3/x3-player-states.md) | `04:CAFF` | `024AFF` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CB01`](../native-code/x3/x3-player-states.md) | `04:CB01` | `024B01` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CB05`](../native-code/x3/x3-player-states.md) | `04:CB05` | `024B05` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CB07`](../native-code/x3/x3-player-states.md) | `04:CB07` | `024B07` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CB09`](../native-code/x3/x3-player-states.md) | `04:CB09` | `024B09` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CB0B`](../native-code/x3/x3-player-states.md) | `04:CB0B` | `024B0B` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CB0D`](../native-code/x3/x3-player-states.md) | `04:CB0D` | `024B0D` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CB0F`](../native-code/x3/x3-player-states.md) | `04:CB0F` | `024B0F` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CB10`](../native-code/x3/x3-player-states.md) | `04:CB10` | `024B10` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CB12`](../native-code/x3/x3-player-states.md) | `04:CB12` | `024B12` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CB14`](../native-code/x3/x3-player-states.md) | `04:CB14` | `024B14` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CB15`](../native-code/x3/x3-player-states.md) | `04:CB15` | `024B15` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CB18`](../native-code/x3/x3-player-states.md) | `04:CB18` | `024B18` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CB19`](../native-code/x3/x3-player-states.md) | `04:CB19` | `024B19` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CB1D`](../native-code/x3/x3-player-states.md) | `04:CB1D` | `024B1D` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CB1F`](../native-code/x3/x3-player-states.md) | `04:CB1F` | `024B1F` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CB21`](../native-code/x3/x3-player-states.md) | `04:CB21` | `024B21` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CB23`](../native-code/x3/x3-player-states.md) | `04:CB23` | `024B23` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CB25`](../native-code/x3/x3-player-states.md) | `04:CB25` | `024B25` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CB27`](../native-code/x3/x3-player-states.md) | `04:CB27` | `024B27` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CB28`](../native-code/x3/x3-player-states.md) | `04:CB28` | `024B28` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CB2A`](../native-code/x3/x3-player-states.md) | `04:CB2A` | `024B2A` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CB2C`](../native-code/x3/x3-player-states.md) | `04:CB2C` | `024B2C` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CB2D`](../native-code/x3/x3-player-states.md) | `04:CB2D` | `024B2D` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
+| X3 | [`04:CB30`](../native-code/x3/x3-player-states.md) | `04:CB30` | `024B30` | 8/8 | 1 | — | Player dispatch, walk startup and direction-dependent ground speed |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

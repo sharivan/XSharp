@@ -6,9 +6,9 @@
       "romBytes": 1572864,
       "totals": {
         "instructions": 194685,
-        "otherDocumented": 1293570,
+        "otherDocumented": 1293674,
         "localOnly": 1147,
-        "unaccounted": 83462
+        "unaccounted": 83358
       },
       "banks": [
         {
@@ -139,9 +139,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 74,
-          "otherDocumented": 25153,
+          "otherDocumented": 25257,
           "localOnly": 293,
-          "unaccounted": 7248,
+          "unaccounted": 7144,
           "unaccountedFileRanges": [
             "03007B..030132",
             "03087C..0308AF",
@@ -221,33 +221,41 @@
             "034036..034039",
             "03403E..034045",
             "03404A..03406D",
-            "0340B2..0340C0",
-            "0340CE..0340DF",
+            "0340B6..0340BB",
+            "0340C0..0340C0",
+            "0340DA..0340DF",
             "034115..034115",
             "034125..034125",
             "034133..03413C",
             "034141..034145",
-            "03414B..0342D0",
-            "0342DA..034310",
+            "03414F..0342D0",
+            "0342DA..0342FC",
+            "034301..034306",
+            "03430B..034310",
             "034319..0343A1",
             "0343A7..0343D6",
             "0343DB..0343DB",
             "0343E1..034431",
             "034436..034436",
             "034447..03445A",
-            "0344C0..0344CF",
+            "0344C0..0344CA",
+            "0344CF..0344CF",
             "0344DC..0344F6",
             "034547..034550",
-            "03458D..03461A",
+            "03458D..0345E2",
+            "0345EB..03461A",
             "0346FD..034700",
             "034705..034705",
             "034771..034775",
             "0347AF..03480A",
             "03480D..034812",
-            "034815..0348CA",
-            "0348DF..0348F4",
+            "034815..03482E",
+            "034833..034838",
+            "03483D..0348CA",
+            "0348E3..0348F4",
             "03490D..034912",
-            "034917..034949",
+            "034917..03492A",
+            "03492F..034949",
             "03494F..034953",
             "034959..03495C",
             "034A43..034A43",
@@ -259,7 +267,8 @@
             "034B2D..034B2D",
             "034B5A..034B69",
             "034BE5..034BE8",
-            "034BF8..034C1C",
+            "034BF8..034C17",
+            "034C1C..034C1C",
             "034C21..034C26",
             "034C34..034C34",
             "034C42..034C45",
@@ -267,7 +276,8 @@
             "034CC6..034CCB",
             "034CD0..034CD0",
             "034D11..034D47",
-            "034D7A..034E15",
+            "034D7E..034D8D",
+            "034D9E..034E15",
             "034E1A..034E29",
             "034E2E..034E60",
             "034EFF..034F04",
@@ -279,7 +289,8 @@
             "034FC1..034FD5",
             "034FDB..034FFD",
             "035016..03501E",
-            "035024..035037",
+            "035028..03502D",
+            "035032..035037",
             "03503E..035043",
             "03504A..03504F",
             "035056..03505B",
@@ -302,7 +313,8 @@
             "03579C..03579C",
             "0357A1..0357DB",
             "035802..03581F",
-            "035824..035847",
+            "035824..035829",
+            "03582E..035847",
             "035859..03588F",
             "035892..03589A",
             "03589F..03589F",
@@ -312,7 +324,8 @@
             "0358B7..0358B7",
             "0358BC..0358BC",
             "0358C1..0358C1",
-            "0358C6..0358D0",
+            "0358C6..0358C6",
+            "0358CB..0358D0",
             "0358E9..0358EE",
             "035A03..035A0E",
             "035A27..035A2B",
@@ -323,7 +336,7 @@
             "035A5E..035A9E",
             "035AA7..035AA7",
             "035AAC..035AAC",
-            "035B46..035B52",
+            "035B4A..035B52",
             "035B57..035B57",
             "035B5C..035B61",
             "035BA1..035BA1",
@@ -1399,7 +1412,7 @@
       "possibleSuccessors": [],
       "gapSurvey": {
         "uniformBytes": 70473,
-        "remainingBytes": 12989,
+        "remainingBytes": 12885,
         "uniformRuns": [
           {
             "fileOffset": "007BE3",
@@ -1813,9 +1826,9 @@
             ]
           },
           {
-            "fileOffset": "03414B",
-            "highMirror": "86:C14B",
-            "size": 390,
+            "fileOffset": "03414F",
+            "highMirror": "86:C14F",
+            "size": 386,
             "targets": []
           },
           {
@@ -1861,21 +1874,9 @@
             "targets": []
           },
           {
-            "fileOffset": "034815",
-            "highMirror": "86:C815",
-            "size": 182,
-            "targets": []
-          },
-          {
             "fileOffset": "036115",
             "highMirror": "86:E115",
             "size": 172,
-            "targets": []
-          },
-          {
-            "fileOffset": "034D7A",
-            "highMirror": "86:CD7A",
-            "size": 156,
             "targets": []
           },
           {
@@ -1897,8 +1898,8 @@
             "targets": []
           },
           {
-            "fileOffset": "03458D",
-            "highMirror": "86:C58D",
+            "fileOffset": "03483D",
+            "highMirror": "86:C83D",
             "size": 142,
             "targets": []
           },
@@ -1930,6 +1931,12 @@
             "fileOffset": "0326F1",
             "highMirror": "86:A6F1",
             "size": 125,
+            "targets": []
+          },
+          {
+            "fileOffset": "034D9E",
+            "highMirror": "86:CD9E",
+            "size": 120,
             "targets": []
           },
           {
@@ -1984,6 +1991,12 @@
             "fileOffset": "037103",
             "highMirror": "86:F103",
             "size": 90,
+            "targets": []
+          },
+          {
+            "fileOffset": "03458D",
+            "highMirror": "86:C58D",
+            "size": 86,
             "targets": []
           },
           {
@@ -2107,12 +2120,6 @@
             "targets": []
           },
           {
-            "fileOffset": "0342DA",
-            "highMirror": "86:C2DA",
-            "size": 55,
-            "targets": []
-          },
-          {
             "fileOffset": "034D11",
             "highMirror": "86:CD11",
             "size": 55,
@@ -2137,12 +2144,6 @@
             "targets": []
           },
           {
-            "fileOffset": "034917",
-            "highMirror": "86:C917",
-            "size": 51,
-            "targets": []
-          },
-          {
             "fileOffset": "034E2E",
             "highMirror": "86:CE2E",
             "size": 51,
@@ -2163,6 +2164,12 @@
           {
             "fileOffset": "0343A7",
             "highMirror": "86:C3A7",
+            "size": 48,
+            "targets": []
+          },
+          {
+            "fileOffset": "0345EB",
+            "highMirror": "86:C5EB",
             "size": 48,
             "targets": []
           },
@@ -2251,12 +2258,6 @@
             "targets": []
           },
           {
-            "fileOffset": "034BF8",
-            "highMirror": "86:CBF8",
-            "size": 37,
-            "targets": []
-          },
-          {
             "fileOffset": "034F98",
             "highMirror": "86:CF98",
             "size": 37,
@@ -2269,14 +2270,14 @@
             "targets": []
           },
           {
-            "fileOffset": "035824",
-            "highMirror": "86:D824",
-            "size": 36,
+            "fileOffset": "033DFA",
+            "highMirror": "86:BDFA",
+            "size": 35,
             "targets": []
           },
           {
-            "fileOffset": "033DFA",
-            "highMirror": "86:BDFA",
+            "fileOffset": "0342DA",
+            "highMirror": "86:C2DA",
             "size": 35,
             "targets": []
           },
@@ -2325,6 +2326,12 @@
           {
             "fileOffset": "033B18",
             "highMirror": "86:BB18",
+            "size": 32,
+            "targets": []
+          },
+          {
+            "fileOffset": "034BF8",
+            "highMirror": "86:CBF8",
             "size": 32,
             "targets": []
           },
@@ -2455,6 +2462,12 @@
             "targets": []
           },
           {
+            "fileOffset": "03492F",
+            "highMirror": "86:C92F",
+            "size": 27,
+            "targets": []
+          },
+          {
             "fileOffset": "0AE500",
             "highMirror": "95:E500",
             "size": 27,
@@ -2464,6 +2477,18 @@
             "fileOffset": "0AF89B",
             "highMirror": "95:F89B",
             "size": 27,
+            "targets": []
+          },
+          {
+            "fileOffset": "034815",
+            "highMirror": "86:C815",
+            "size": 26,
+            "targets": []
+          },
+          {
+            "fileOffset": "03582E",
+            "highMirror": "86:D82E",
+            "size": 26,
             "targets": []
           },
           {
@@ -2593,12 +2618,6 @@
             "targets": []
           },
           {
-            "fileOffset": "0348DF",
-            "highMirror": "86:C8DF",
-            "size": 22,
-            "targets": []
-          },
-          {
             "fileOffset": "034FC1",
             "highMirror": "86:CFC1",
             "size": 21,
@@ -2623,14 +2642,14 @@
             "targets": []
           },
           {
-            "fileOffset": "034F1D",
-            "highMirror": "86:CF1D",
+            "fileOffset": "034917",
+            "highMirror": "86:C917",
             "size": 20,
             "targets": []
           },
           {
-            "fileOffset": "035024",
-            "highMirror": "86:D024",
+            "fileOffset": "034F1D",
+            "highMirror": "86:CF1D",
             "size": 20,
             "targets": []
           },
@@ -2677,8 +2696,8 @@
             "targets": []
           },
           {
-            "fileOffset": "0340CE",
-            "highMirror": "86:C0CE",
+            "fileOffset": "0348E3",
+            "highMirror": "86:C8E3",
             "size": 18,
             "targets": []
           },
@@ -2707,14 +2726,14 @@
             "targets": []
           },
           {
-            "fileOffset": "0344C0",
-            "highMirror": "86:C4C0",
+            "fileOffset": "034B5A",
+            "highMirror": "86:CB5A",
             "size": 16,
             "targets": []
           },
           {
-            "fileOffset": "034B5A",
-            "highMirror": "86:CB5A",
+            "fileOffset": "034D7E",
+            "highMirror": "86:CD7E",
             "size": 16,
             "targets": []
           },
@@ -3013,12 +3032,6 @@
             "targets": []
           },
           {
-            "fileOffset": "0340B2",
-            "highMirror": "86:C0B2",
-            "size": 15,
-            "targets": []
-          },
-          {
             "fileOffset": "0353D9",
             "highMirror": "86:D3D9",
             "size": 15,
@@ -3045,12 +3058,6 @@
           {
             "fileOffset": "033A58",
             "highMirror": "86:BA58",
-            "size": 13,
-            "targets": []
-          },
-          {
-            "fileOffset": "035B46",
-            "highMirror": "86:DB46",
             "size": 13,
             "targets": []
           },
@@ -3091,8 +3098,8 @@
             "targets": []
           },
           {
-            "fileOffset": "0358C6",
-            "highMirror": "86:D8C6",
+            "fileOffset": "0344C0",
+            "highMirror": "86:C4C0",
             "size": 11,
             "targets": []
           },
@@ -3201,6 +3208,12 @@
           {
             "fileOffset": "035892",
             "highMirror": "86:D892",
+            "size": 9,
+            "targets": []
+          },
+          {
+            "fileOffset": "035B4A",
+            "highMirror": "86:DB4A",
             "size": 9,
             "targets": []
           },
@@ -4267,8 +4280,38 @@
             "targets": []
           },
           {
+            "fileOffset": "0340B6",
+            "highMirror": "86:C0B6",
+            "size": 6,
+            "targets": []
+          },
+          {
+            "fileOffset": "0340DA",
+            "highMirror": "86:C0DA",
+            "size": 6,
+            "targets": []
+          },
+          {
+            "fileOffset": "034301",
+            "highMirror": "86:C301",
+            "size": 6,
+            "targets": []
+          },
+          {
+            "fileOffset": "03430B",
+            "highMirror": "86:C30B",
+            "size": 6,
+            "targets": []
+          },
+          {
             "fileOffset": "03480D",
             "highMirror": "86:C80D",
+            "size": 6,
+            "targets": []
+          },
+          {
+            "fileOffset": "034833",
+            "highMirror": "86:C833",
             "size": 6,
             "targets": []
           },
@@ -4315,6 +4358,18 @@
             "targets": []
           },
           {
+            "fileOffset": "035028",
+            "highMirror": "86:D028",
+            "size": 6,
+            "targets": []
+          },
+          {
+            "fileOffset": "035032",
+            "highMirror": "86:D032",
+            "size": 6,
+            "targets": []
+          },
+          {
             "fileOffset": "03503E",
             "highMirror": "86:D03E",
             "size": 6,
@@ -4353,6 +4408,18 @@
           {
             "fileOffset": "035656",
             "highMirror": "86:D656",
+            "size": 6,
+            "targets": []
+          },
+          {
+            "fileOffset": "035824",
+            "highMirror": "86:D824",
+            "size": 6,
+            "targets": []
+          },
+          {
+            "fileOffset": "0358CB",
+            "highMirror": "86:D8CB",
             "size": 6,
             "targets": []
           },
@@ -5701,6 +5768,12 @@
             "targets": []
           },
           {
+            "fileOffset": "0340C0",
+            "highMirror": "86:C0C0",
+            "size": 1,
+            "targets": []
+          },
+          {
             "fileOffset": "034115",
             "highMirror": "86:C115",
             "size": 1,
@@ -5721,6 +5794,12 @@
           {
             "fileOffset": "034436",
             "highMirror": "86:C436",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "0344CF",
+            "highMirror": "86:C4CF",
             "size": 1,
             "targets": []
           },
@@ -5757,6 +5836,12 @@
           {
             "fileOffset": "034B2D",
             "highMirror": "86:CB2D",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "034C1C",
+            "highMirror": "86:CC1C",
             "size": 1,
             "targets": []
           },
@@ -5817,6 +5902,12 @@
           {
             "fileOffset": "0358C1",
             "highMirror": "86:D8C1",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "0358C6",
+            "highMirror": "86:D8C6",
             "size": 1,
             "targets": []
           },
@@ -6927,9 +7018,9 @@
       "romBytes": 1572864,
       "totals": {
         "instructions": 232445,
-        "otherDocumented": 1251102,
+        "otherDocumented": 1251410,
         "localOnly": 4025,
-        "unaccounted": 85292
+        "unaccounted": 84984
       },
       "banks": [
         {
@@ -7093,9 +7184,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 12,
-          "otherDocumented": 21106,
+          "otherDocumented": 21414,
           "localOnly": 1025,
-          "unaccounted": 10625,
+          "unaccounted": 10317,
           "unaccountedFileRanges": [
             "030087..030179",
             "030742..030744",
@@ -7171,7 +7262,7 @@
             "0335E2..0335ED",
             "0335F2..0335F5",
             "033688..03368B",
-            "0336AE..033753",
+            "0336B2..033753",
             "033780..03378F",
             "033794..0337A5",
             "0337AA..0337AF",
@@ -7180,20 +7271,23 @@
             "03385D..03399C",
             "0339F5..033A16",
             "033A1B..033A38",
-            "033A3D..033B34",
+            "033A3D..033A54",
+            "033AB1..033B34",
             "033B39..033B3C",
             "033B3F..033B40",
             "033B43..033B58",
             "0340ED..0341B6",
             "0342C3..0342CD",
             "0342D3..0342D7",
-            "034320..03434D",
+            "034324..034329",
+            "03432E..03433D",
+            "034342..03434D",
             "034385..034388",
             "034393..0343B0",
             "0343BB..0343C4",
             "0343C9..0343CE",
             "034401..034406",
-            "03441B..03442E",
+            "03441F..03442E",
             "03443E..03443E",
             "034446..034446",
             "03444E..03444E",
@@ -7203,8 +7297,9 @@
             "03446E..03446E",
             "034476..034476",
             "034487..03449A",
-            "0344A5..0344DA",
-            "0344E7..034524",
+            "0344A5..0344B0",
+            "0344B5..0344DA",
+            "0344EB..034524",
             "034529..03452E",
             "034532..034532",
             "034536..034540",
@@ -7259,13 +7354,18 @@
             "034B66..034B7C",
             "034C59..034C59",
             "034C9A..034CE9",
-            "034D6A..034D7F",
-            "034D8A..034D93",
+            "034D6A..034D73",
+            "034D78..034D7F",
+            "034D8E..034D93",
             "034D98..034D9D",
             "034DA2..034DD3",
             "034DDC..034DDC",
             "034DE1..034DF5",
-            "034E00..034EF5",
+            "034E00..034E25",
+            "034E2A..034E2F",
+            "034E34..034E39",
+            "034E3E..034E43",
+            "034E48..034EF5",
             "034F67..034F6C",
             "034F71..034F9C",
             "034FA5..034FA8",
@@ -7282,11 +7382,15 @@
             "035066..035077",
             "035164..03529A",
             "035300..03535F",
-            "035390..0354F0",
-            "0354F9..03558A",
+            "035394..035399",
+            "03539E..0353A3",
+            "0353A8..0354F0",
+            "0354F9..035530",
+            "035535..03558A",
             "035591..0355D6",
             "03560D..0356C8",
-            "0357E3..0358D2",
+            "0357E3..03588E",
+            "035893..0358D2",
             "0358DB..03590E",
             "035915..03597E",
             "035983..0359C0",
@@ -7319,13 +7423,17 @@
             "035E05..035E1D",
             "035E4E..035E5B",
             "035E64..035E81",
-            "035E8C..035EDD",
+            "035E8C..035EAB",
+            "035EB0..035EDD",
             "035EE2..035EE2",
             "035EFC..035F16",
             "035F1B..035F1B",
             "035F29..035F2D",
             "035FF8..036007",
-            "036049..036081",
+            "036049..03606D",
+            "036072..036072",
+            "036077..036077",
+            "03607C..036081",
             "0360CC..036130",
             "036165..036217",
             "03621C..03621C",
@@ -7335,7 +7443,6 @@
             "03632D..03632E",
             "03634D..036356",
             "03635B..036364",
-            "036371..036374",
             "0363BD..0363C2",
             "0363CF..0363D4",
             "0363F3..036404",
@@ -7366,12 +7473,19 @@
             "036944..03694B",
             "0369CA..0369D9",
             "0369E1..036A08",
-            "036AE7..036B4F",
+            "036AE7..036B37",
+            "036B44..036B4F",
             "036B58..036B63",
             "036B84..036B87",
-            "036B9C..036BCB",
-            "036BE4..036D1F",
-            "036D34..036E37",
+            "036B9C..036B9F",
+            "036BA4..036BB7",
+            "036BE4..036C47",
+            "036C5C..036C5F",
+            "036C68..036D1F",
+            "036D34..036D3F",
+            "036D48..036D6B",
+            "036D74..036DA7",
+            "036DAC..036E0F",
             "036E58..036E5A",
             "0370C3..03719F",
             "0371B8..0371F8",
@@ -8220,7 +8334,7 @@
       ],
       "gapSurvey": {
         "uniformBytes": 65537,
-        "remainingBytes": 19755,
+        "remainingBytes": 19447,
         "uniformRuns": [
           {
             "fileOffset": "007E77",
@@ -8871,27 +8985,21 @@
             "targets": []
           },
           {
-            "fileOffset": "035390",
-            "highMirror": "86:D390",
-            "size": 353,
-            "targets": []
-          },
-          {
             "fileOffset": "0349EA",
             "highMirror": "86:C9EA",
             "size": 332,
             "targets": []
           },
           {
-            "fileOffset": "03385D",
-            "highMirror": "86:B85D",
-            "size": 320,
+            "fileOffset": "0353A8",
+            "highMirror": "86:D3A8",
+            "size": 329,
             "targets": []
           },
           {
-            "fileOffset": "036BE4",
-            "highMirror": "86:EBE4",
-            "size": 316,
+            "fileOffset": "03385D",
+            "highMirror": "86:B85D",
+            "size": 320,
             "targets": []
           },
           {
@@ -8904,12 +9012,6 @@
             "fileOffset": "007163",
             "highMirror": "80:F163",
             "size": 282,
-            "targets": []
-          },
-          {
-            "fileOffset": "036D34",
-            "highMirror": "86:ED34",
-            "size": 260,
             "targets": []
           },
           {
@@ -8931,27 +9033,9 @@
             "targets": []
           },
           {
-            "fileOffset": "033A3D",
-            "highMirror": "86:BA3D",
-            "size": 248,
-            "targets": []
-          },
-          {
-            "fileOffset": "034E00",
-            "highMirror": "86:CE00",
-            "size": 246,
-            "targets": []
-          },
-          {
             "fileOffset": "030087",
             "highMirror": "86:8087",
             "size": 243,
-            "targets": []
-          },
-          {
-            "fileOffset": "0357E3",
-            "highMirror": "86:D7E3",
-            "size": 240,
             "targets": []
           },
           {
@@ -9021,6 +9105,12 @@
             "targets": []
           },
           {
+            "fileOffset": "036C68",
+            "highMirror": "86:EC68",
+            "size": 184,
+            "targets": []
+          },
+          {
             "fileOffset": "002EFF",
             "highMirror": "80:AEFF",
             "size": 183,
@@ -9041,21 +9131,27 @@
             ]
           },
           {
+            "fileOffset": "034E48",
+            "highMirror": "86:CE48",
+            "size": 174,
+            "targets": []
+          },
+          {
+            "fileOffset": "0357E3",
+            "highMirror": "86:D7E3",
+            "size": 172,
+            "targets": []
+          },
+          {
             "fileOffset": "0CF600",
             "highMirror": "99:F600",
             "size": 168,
             "targets": []
           },
           {
-            "fileOffset": "0336AE",
-            "highMirror": "86:B6AE",
-            "size": 166,
-            "targets": []
-          },
-          {
-            "fileOffset": "0354F9",
-            "highMirror": "86:D4F9",
-            "size": 146,
+            "fileOffset": "0336B2",
+            "highMirror": "86:B6B2",
+            "size": 162,
             "targets": []
           },
           {
@@ -9080,6 +9176,12 @@
             "fileOffset": "035A09",
             "highMirror": "86:DA09",
             "size": 137,
+            "targets": []
+          },
+          {
+            "fileOffset": "033AB1",
+            "highMirror": "86:BAB1",
+            "size": 132,
             "targets": []
           },
           {
@@ -9131,12 +9233,6 @@
             "targets": []
           },
           {
-            "fileOffset": "036AE7",
-            "highMirror": "86:EAE7",
-            "size": 105,
-            "targets": []
-          },
-          {
             "fileOffset": "0C9830",
             "highMirror": "99:9830",
             "size": 104,
@@ -9152,6 +9248,18 @@
             "fileOffset": "0360CC",
             "highMirror": "86:E0CC",
             "size": 101,
+            "targets": []
+          },
+          {
+            "fileOffset": "036BE4",
+            "highMirror": "86:EBE4",
+            "size": 100,
+            "targets": []
+          },
+          {
+            "fileOffset": "036DAC",
+            "highMirror": "86:EDAC",
+            "size": 100,
             "targets": []
           },
           {
@@ -9197,6 +9305,12 @@
             "targets": []
           },
           {
+            "fileOffset": "035535",
+            "highMirror": "86:D535",
+            "size": 86,
+            "targets": []
+          },
+          {
             "fileOffset": "006482",
             "highMirror": "80:E482",
             "size": 83,
@@ -9209,9 +9323,9 @@
             "targets": []
           },
           {
-            "fileOffset": "035E8C",
-            "highMirror": "86:DE8C",
-            "size": 82,
+            "fileOffset": "036AE7",
+            "highMirror": "86:EAE7",
+            "size": 81,
             "targets": []
           },
           {
@@ -9295,6 +9409,12 @@
             "targets": []
           },
           {
+            "fileOffset": "035893",
+            "highMirror": "86:D893",
+            "size": 64,
+            "targets": []
+          },
+          {
             "fileOffset": "0C1DD8",
             "highMirror": "98:9DD8",
             "size": 64,
@@ -9337,12 +9457,6 @@
             "targets": []
           },
           {
-            "fileOffset": "0344E7",
-            "highMirror": "86:C4E7",
-            "size": 62,
-            "targets": []
-          },
-          {
             "fileOffset": "035983",
             "highMirror": "86:D983",
             "size": 62,
@@ -9373,9 +9487,9 @@
             "targets": []
           },
           {
-            "fileOffset": "036049",
-            "highMirror": "86:E049",
-            "size": 57,
+            "fileOffset": "0344EB",
+            "highMirror": "86:C4EB",
+            "size": 58,
             "targets": []
           },
           {
@@ -9387,6 +9501,12 @@
           {
             "fileOffset": "02CBE8",
             "highMirror": "85:CBE8",
+            "size": 56,
+            "targets": []
+          },
+          {
+            "fileOffset": "0354F9",
+            "highMirror": "86:D4F9",
             "size": 56,
             "targets": []
           },
@@ -9418,12 +9538,6 @@
             "fileOffset": "0322A9",
             "highMirror": "86:A2A9",
             "size": 55,
-            "targets": []
-          },
-          {
-            "fileOffset": "0344A5",
-            "highMirror": "86:C4A5",
-            "size": 54,
             "targets": []
           },
           {
@@ -9459,6 +9573,12 @@
           {
             "fileOffset": "036843",
             "highMirror": "86:E843",
+            "size": 52,
+            "targets": []
+          },
+          {
+            "fileOffset": "036D74",
+            "highMirror": "86:ED74",
             "size": 52,
             "targets": []
           },
@@ -9499,12 +9619,6 @@
             "targets": []
           },
           {
-            "fileOffset": "036B9C",
-            "highMirror": "86:EB9C",
-            "size": 48,
-            "targets": []
-          },
-          {
             "fileOffset": "0C95F8",
             "highMirror": "99:95F8",
             "size": 48,
@@ -9523,8 +9637,8 @@
             "targets": []
           },
           {
-            "fileOffset": "034320",
-            "highMirror": "86:C320",
+            "fileOffset": "035EB0",
+            "highMirror": "86:DEB0",
             "size": 46,
             "targets": []
           },
@@ -9619,6 +9733,18 @@
             "targets": []
           },
           {
+            "fileOffset": "0344B5",
+            "highMirror": "86:C4B5",
+            "size": 38,
+            "targets": []
+          },
+          {
+            "fileOffset": "034E00",
+            "highMirror": "86:CE00",
+            "size": 38,
+            "targets": []
+          },
+          {
             "fileOffset": "037669",
             "highMirror": "86:F669",
             "size": 38,
@@ -9631,8 +9757,20 @@
             "targets": []
           },
           {
+            "fileOffset": "036049",
+            "highMirror": "86:E049",
+            "size": 37,
+            "targets": []
+          },
+          {
             "fileOffset": "014457",
             "highMirror": "82:C457",
+            "size": 36,
+            "targets": []
+          },
+          {
+            "fileOffset": "036D48",
+            "highMirror": "86:ED48",
             "size": 36,
             "targets": []
           },
@@ -9675,6 +9813,12 @@
           {
             "fileOffset": "02B6E0",
             "highMirror": "85:B6E0",
+            "size": 32,
+            "targets": []
+          },
+          {
+            "fileOffset": "035E8C",
+            "highMirror": "86:DE8C",
             "size": 32,
             "targets": []
           },
@@ -9781,6 +9925,12 @@
             "targets": []
           },
           {
+            "fileOffset": "033A3D",
+            "highMirror": "86:BA3D",
+            "size": 24,
+            "targets": []
+          },
+          {
             "fileOffset": "0C11C0",
             "highMirror": "98:91C0",
             "size": 24,
@@ -9847,12 +9997,6 @@
             "targets": []
           },
           {
-            "fileOffset": "034D6A",
-            "highMirror": "86:CD6A",
-            "size": 22,
-            "targets": []
-          },
-          {
             "fileOffset": "0366AE",
             "highMirror": "86:E6AE",
             "size": 22,
@@ -9883,12 +10027,6 @@
             "targets": []
           },
           {
-            "fileOffset": "03441B",
-            "highMirror": "86:C41B",
-            "size": 20,
-            "targets": []
-          },
-          {
             "fileOffset": "034487",
             "highMirror": "86:C487",
             "size": 20,
@@ -9897,6 +10035,12 @@
           {
             "fileOffset": "0367F3",
             "highMirror": "86:E7F3",
+            "size": 20,
+            "targets": []
+          },
+          {
+            "fileOffset": "036BA4",
+            "highMirror": "86:EBA4",
             "size": 20,
             "targets": []
           },
@@ -10053,6 +10197,18 @@
           {
             "fileOffset": "033780",
             "highMirror": "86:B780",
+            "size": 16,
+            "targets": []
+          },
+          {
+            "fileOffset": "03432E",
+            "highMirror": "86:C32E",
+            "size": 16,
+            "targets": []
+          },
+          {
+            "fileOffset": "03441F",
+            "highMirror": "86:C41F",
             "size": 16,
             "targets": []
           },
@@ -10327,6 +10483,18 @@
             "targets": []
           },
           {
+            "fileOffset": "034342",
+            "highMirror": "86:C342",
+            "size": 12,
+            "targets": []
+          },
+          {
+            "fileOffset": "0344A5",
+            "highMirror": "86:C4A5",
+            "size": 12,
+            "targets": []
+          },
+          {
             "fileOffset": "035B53",
             "highMirror": "86:DB53",
             "size": 12,
@@ -10363,8 +10531,20 @@
             "targets": []
           },
           {
+            "fileOffset": "036B44",
+            "highMirror": "86:EB44",
+            "size": 12,
+            "targets": []
+          },
+          {
             "fileOffset": "036B58",
             "highMirror": "86:EB58",
+            "size": 12,
+            "targets": []
+          },
+          {
+            "fileOffset": "036D34",
+            "highMirror": "86:ED34",
             "size": 12,
             "targets": []
           },
@@ -10453,8 +10633,8 @@
             "targets": []
           },
           {
-            "fileOffset": "034D8A",
-            "highMirror": "86:CD8A",
+            "fileOffset": "034D6A",
+            "highMirror": "86:CD6A",
             "size": 10,
             "targets": []
           },
@@ -10557,6 +10737,12 @@
           {
             "fileOffset": "032417",
             "highMirror": "86:A417",
+            "size": 8,
+            "targets": []
+          },
+          {
+            "fileOffset": "034D78",
+            "highMirror": "86:CD78",
             "size": 8,
             "targets": []
           },
@@ -11263,6 +11449,12 @@
             "targets": []
           },
           {
+            "fileOffset": "034324",
+            "highMirror": "86:C324",
+            "size": 6,
+            "targets": []
+          },
+          {
             "fileOffset": "0343C9",
             "highMirror": "86:C3C9",
             "size": 6,
@@ -11317,8 +11509,32 @@
             "targets": []
           },
           {
+            "fileOffset": "034D8E",
+            "highMirror": "86:CD8E",
+            "size": 6,
+            "targets": []
+          },
+          {
             "fileOffset": "034D98",
             "highMirror": "86:CD98",
+            "size": 6,
+            "targets": []
+          },
+          {
+            "fileOffset": "034E2A",
+            "highMirror": "86:CE2A",
+            "size": 6,
+            "targets": []
+          },
+          {
+            "fileOffset": "034E34",
+            "highMirror": "86:CE34",
+            "size": 6,
+            "targets": []
+          },
+          {
+            "fileOffset": "034E3E",
+            "highMirror": "86:CE3E",
             "size": 6,
             "targets": []
           },
@@ -11343,6 +11559,24 @@
           {
             "fileOffset": "03505C",
             "highMirror": "86:D05C",
+            "size": 6,
+            "targets": []
+          },
+          {
+            "fileOffset": "035394",
+            "highMirror": "86:D394",
+            "size": 6,
+            "targets": []
+          },
+          {
+            "fileOffset": "03539E",
+            "highMirror": "86:D39E",
+            "size": 6,
+            "targets": []
+          },
+          {
+            "fileOffset": "03607C",
+            "highMirror": "86:E07C",
             "size": 6,
             "targets": []
           },
@@ -11677,12 +11911,6 @@
             "targets": []
           },
           {
-            "fileOffset": "036371",
-            "highMirror": "86:E371",
-            "size": 4,
-            "targets": []
-          },
-          {
             "fileOffset": "03683B",
             "highMirror": "86:E83B",
             "size": 4,
@@ -11697,6 +11925,18 @@
           {
             "fileOffset": "036B84",
             "highMirror": "86:EB84",
+            "size": 4,
+            "targets": []
+          },
+          {
+            "fileOffset": "036B9C",
+            "highMirror": "86:EB9C",
+            "size": 4,
+            "targets": []
+          },
+          {
+            "fileOffset": "036C5C",
+            "highMirror": "86:EC5C",
             "size": 4,
             "targets": []
           },
@@ -12631,6 +12871,18 @@
             "targets": []
           },
           {
+            "fileOffset": "036072",
+            "highMirror": "86:E072",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "036077",
+            "highMirror": "86:E077",
+            "size": 1,
+            "targets": []
+          },
+          {
             "fileOffset": "03621C",
             "highMirror": "86:E21C",
             "size": 1,
@@ -13263,9 +13515,9 @@
       "romBytes": 2097152,
       "totals": {
         "instructions": 233250,
-        "otherDocumented": 1709086,
+        "otherDocumented": 1709182,
         "localOnly": 993,
-        "unaccounted": 153823
+        "unaccounted": 153727
       },
       "banks": [
         {
@@ -13500,9 +13752,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 12,
-          "otherDocumented": 21265,
+          "otherDocumented": 21361,
           "localOnly": 424,
-          "unaccounted": 11067,
+          "unaccounted": 10971,
           "unaccountedFileRanges": [
             "030087..03017F",
             "030807..03083A",
@@ -13532,15 +13784,24 @@
             "0330BC..033101",
             "033112..033121",
             "03326E..03326F",
-            "033277..03329B",
-            "0332A1..0332CB",
-            "0332D1..033332",
+            "033277..033277",
+            "03327D..03327D",
+            "033283..033283",
+            "033289..033289",
+            "03328F..03329B",
+            "0332A1..0332A1",
+            "0332A7..0332A7",
+            "0332AD..0332AD",
+            "0332B3..0332CB",
+            "0332D1..03331F",
+            "033325..033325",
+            "033332..033332",
             "033335..033335",
             "0333A1..0333A1",
             "0333B1..0333B3",
             "0333C6..033403",
             "03341C..03342B",
-            "03346C..033470",
+            "033470..033470",
             "033486..03348A",
             "033490..033492",
             "033496..03349A",
@@ -13557,18 +13818,20 @@
             "033562..033565",
             "0336A0..0336A8",
             "0337C6..0337FA",
-            "0337FF..033816",
+            "0337FF..03380E",
+            "033813..033816",
             "033837..03385E",
             "033867..03393B",
             "033B0A..033B19",
-            "033B1E..033BF5",
+            "033B1E..033BF1",
             "033BFA..033BFC",
             "033C0E..033C25",
             "033C4C..033C8D",
             "033CC3..033CD2",
             "033CD7..033CDC",
             "033CE1..033CE6",
-            "033CF7..033E08",
+            "033CF7..033DC2",
+            "033DC7..033E08",
             "033F57..033F5B",
             "033FD1..03408A",
             "03408F..0340A8",
@@ -13581,12 +13844,13 @@
             "0344BC..0344C3",
             "0344CF..0344DB",
             "03451A..03459D",
-            "0345A2..0345DD",
+            "0345A2..0345D3",
+            "0345D8..0345DD",
             "0345E2..0345F7",
             "0345FE..034623",
             "034628..034641",
             "034652..0346A8",
-            "0346B1..0346C4",
+            "0346B5..0346C4",
             "0346CB..0346FB",
             "034726..03473B",
             "0348B2..03492B",
@@ -13611,7 +13875,8 @@
             "035249..03529E",
             "0352A3..0352EE",
             "035305..035416",
-            "035469..0354E2",
+            "035469..0354C6",
+            "0354CB..0354E2",
             "035501..03550A",
             "03550F..035596",
             "03559B..03559E",
@@ -13620,7 +13885,8 @@
             "03562F..035652",
             "03572B..035736",
             "0357F7..035830",
-            "035835..035851",
+            "035835..035845",
+            "03584A..035851",
             "03585E..0358E9",
             "03590A..03591D",
             "035926..035965",
@@ -13684,11 +13950,13 @@
             "036A39..036A40",
             "036A45..036A6E",
             "036A73..036A78",
-            "036A7D..036AA4",
+            "036A7D..036A82",
+            "036A87..036AA4",
             "036ACB..036AD0",
             "036AD5..036ADA",
             "036ADF..036AE4",
-            "036C69..036CAA",
+            "036C69..036CA0",
+            "036CA5..036CAA",
             "036CC7..036CCE",
             "036CDB..036D47",
             "036D4C..036D72",
@@ -13702,7 +13970,8 @@
             "036DFE..036E54",
             "036F1E..036F26",
             "036F74..036F95",
-            "036F9A..03715E",
+            "036F9A..0370EC",
+            "0370F1..03715E",
             "037161..037178",
             "03717B..037186",
             "037188..037193",
@@ -14980,7 +15249,7 @@
       ],
       "gapSurvey": {
         "uniformBytes": 122987,
-        "remainingBytes": 30836,
+        "remainingBytes": 30740,
         "uniformRuns": [
           {
             "fileOffset": "007D20",
@@ -16001,12 +16270,6 @@
             "targets": []
           },
           {
-            "fileOffset": "036F9A",
-            "highMirror": "86:EF9A",
-            "size": 453,
-            "targets": []
-          },
-          {
             "fileOffset": "0324A6",
             "highMirror": "86:A4A6",
             "size": 371,
@@ -16019,18 +16282,18 @@
             "targets": []
           },
           {
+            "fileOffset": "036F9A",
+            "highMirror": "86:EF9A",
+            "size": 339,
+            "targets": []
+          },
+          {
             "fileOffset": "007206",
             "highMirror": "80:F206",
             "size": 284,
             "targets": [
               "00:F206"
             ]
-          },
-          {
-            "fileOffset": "033CF7",
-            "highMirror": "86:BCF7",
-            "size": 274,
-            "targets": []
           },
           {
             "fileOffset": "035305",
@@ -16069,12 +16332,6 @@
             "targets": []
           },
           {
-            "fileOffset": "033B1E",
-            "highMirror": "86:BB1E",
-            "size": 216,
-            "targets": []
-          },
-          {
             "fileOffset": "0288C1",
             "highMirror": "85:88C1",
             "size": 214,
@@ -16087,9 +16344,21 @@
             "targets": []
           },
           {
+            "fileOffset": "033B1E",
+            "highMirror": "86:BB1E",
+            "size": 212,
+            "targets": []
+          },
+          {
             "fileOffset": "02A115",
             "highMirror": "85:A115",
             "size": 208,
+            "targets": []
+          },
+          {
+            "fileOffset": "033CF7",
+            "highMirror": "86:BCF7",
+            "size": 204,
             "targets": []
           },
           {
@@ -16243,12 +16512,6 @@
             "targets": []
           },
           {
-            "fileOffset": "035469",
-            "highMirror": "86:D469",
-            "size": 122,
-            "targets": []
-          },
-          {
             "fileOffset": "1E2254",
             "highMirror": "BC:A254",
             "size": 121,
@@ -16275,6 +16538,12 @@
           {
             "fileOffset": "035181",
             "highMirror": "86:D181",
+            "size": 110,
+            "targets": []
+          },
+          {
+            "fileOffset": "0370F1",
+            "highMirror": "86:F0F1",
             "size": 110,
             "targets": []
           },
@@ -16336,6 +16605,12 @@
             "fileOffset": "042CED",
             "highMirror": "88:ACED",
             "size": 95,
+            "targets": []
+          },
+          {
+            "fileOffset": "035469",
+            "highMirror": "86:D469",
+            "size": 94,
             "targets": []
           },
           {
@@ -16473,8 +16748,8 @@
             "targets": []
           },
           {
-            "fileOffset": "036C69",
-            "highMirror": "86:EC69",
+            "fileOffset": "033DC7",
+            "highMirror": "86:BDC7",
             "size": 66,
             "targets": []
           },
@@ -16488,12 +16763,6 @@
             "fileOffset": "1FDACD",
             "highMirror": "BF:DACD",
             "size": 66,
-            "targets": []
-          },
-          {
-            "fileOffset": "0332F2",
-            "highMirror": "86:B2F2",
-            "size": 65,
             "targets": []
           },
           {
@@ -16557,12 +16826,6 @@
             "targets": []
           },
           {
-            "fileOffset": "0345A2",
-            "highMirror": "86:C5A2",
-            "size": 60,
-            "targets": []
-          },
-          {
             "fileOffset": "0357F7",
             "highMirror": "86:D7F7",
             "size": 58,
@@ -16577,6 +16840,12 @@
           {
             "fileOffset": "03269F",
             "highMirror": "86:A69F",
+            "size": 56,
+            "targets": []
+          },
+          {
+            "fileOffset": "036C69",
+            "highMirror": "86:EC69",
             "size": 56,
             "targets": []
           },
@@ -16626,6 +16895,12 @@
             "fileOffset": "04266A",
             "highMirror": "88:A66A",
             "size": 51,
+            "targets": []
+          },
+          {
+            "fileOffset": "0345A2",
+            "highMirror": "86:C5A2",
+            "size": 50,
             "targets": []
           },
           {
@@ -16695,6 +16970,12 @@
             "targets": []
           },
           {
+            "fileOffset": "0332F2",
+            "highMirror": "86:B2F2",
+            "size": 46,
+            "targets": []
+          },
+          {
             "fileOffset": "015940",
             "highMirror": "82:D940",
             "size": 45,
@@ -16707,12 +16988,6 @@
             "targets": [
               "00:EF51"
             ]
-          },
-          {
-            "fileOffset": "0332A1",
-            "highMirror": "86:B2A1",
-            "size": 43,
-            "targets": []
           },
           {
             "fileOffset": "03B36E",
@@ -16759,12 +17034,6 @@
           {
             "fileOffset": "036423",
             "highMirror": "86:E423",
-            "size": 40,
-            "targets": []
-          },
-          {
-            "fileOffset": "036A7D",
-            "highMirror": "86:EA7D",
             "size": 40,
             "targets": []
           },
@@ -16819,12 +17088,6 @@
           {
             "fileOffset": "01A6B4",
             "highMirror": "83:A6B4",
-            "size": 37,
-            "targets": []
-          },
-          {
-            "fileOffset": "033277",
-            "highMirror": "86:B277",
             "size": 37,
             "targets": []
           },
@@ -17141,14 +17404,14 @@
             "targets": []
           },
           {
-            "fileOffset": "025691",
-            "highMirror": "84:D691",
-            "size": 29,
+            "fileOffset": "036A87",
+            "highMirror": "86:EA87",
+            "size": 30,
             "targets": []
           },
           {
-            "fileOffset": "035835",
-            "highMirror": "86:D835",
+            "fileOffset": "025691",
+            "highMirror": "84:D691",
             "size": 29,
             "targets": []
           },
@@ -17213,6 +17476,12 @@
             "targets": []
           },
           {
+            "fileOffset": "0332B3",
+            "highMirror": "86:B2B3",
+            "size": 25,
+            "targets": []
+          },
+          {
             "fileOffset": "036097",
             "highMirror": "86:E097",
             "size": 25,
@@ -17255,14 +17524,14 @@
             "targets": []
           },
           {
-            "fileOffset": "0337FF",
-            "highMirror": "86:B7FF",
+            "fileOffset": "033C0E",
+            "highMirror": "86:BC0E",
             "size": 24,
             "targets": []
           },
           {
-            "fileOffset": "033C0E",
-            "highMirror": "86:BC0E",
+            "fileOffset": "0354CB",
+            "highMirror": "86:D4CB",
             "size": 24,
             "targets": []
           },
@@ -17473,12 +17742,6 @@
             "targets": []
           },
           {
-            "fileOffset": "0346B1",
-            "highMirror": "86:C6B1",
-            "size": 20,
-            "targets": []
-          },
-          {
             "fileOffset": "03521D",
             "highMirror": "86:D21D",
             "size": 20,
@@ -17545,6 +17808,12 @@
             "targets": []
           },
           {
+            "fileOffset": "035835",
+            "highMirror": "86:D835",
+            "size": 17,
+            "targets": []
+          },
+          {
             "fileOffset": "06FFEF",
             "highMirror": "8D:FFEF",
             "size": 17,
@@ -17587,6 +17856,12 @@
             "targets": []
           },
           {
+            "fileOffset": "0337FF",
+            "highMirror": "86:B7FF",
+            "size": 16,
+            "targets": []
+          },
+          {
             "fileOffset": "033B0A",
             "highMirror": "86:BB0A",
             "size": 16,
@@ -17595,6 +17870,12 @@
           {
             "fileOffset": "033CC3",
             "highMirror": "86:BCC3",
+            "size": 16,
+            "targets": []
+          },
+          {
+            "fileOffset": "0346B5",
+            "highMirror": "86:C6B5",
             "size": 16,
             "targets": []
           },
@@ -17926,6 +18207,12 @@
             "fileOffset": "0A6535",
             "highMirror": "94:E535",
             "size": 14,
+            "targets": []
+          },
+          {
+            "fileOffset": "03328F",
+            "highMirror": "86:B28F",
+            "size": 13,
             "targets": []
           },
           {
@@ -18307,6 +18594,12 @@
           {
             "fileOffset": "0344BC",
             "highMirror": "86:C4BC",
+            "size": 8,
+            "targets": []
+          },
+          {
+            "fileOffset": "03584A",
+            "highMirror": "86:D84A",
             "size": 8,
             "targets": []
           },
@@ -19193,6 +19486,12 @@
             "targets": []
           },
           {
+            "fileOffset": "0345D8",
+            "highMirror": "86:C5D8",
+            "size": 6,
+            "targets": []
+          },
+          {
             "fileOffset": "034C86",
             "highMirror": "86:CC86",
             "size": 6,
@@ -19247,6 +19546,12 @@
             "targets": []
           },
           {
+            "fileOffset": "036A7D",
+            "highMirror": "86:EA7D",
+            "size": 6,
+            "targets": []
+          },
+          {
             "fileOffset": "036ACB",
             "highMirror": "86:EACB",
             "size": 6,
@@ -19261,6 +19566,12 @@
           {
             "fileOffset": "036ADF",
             "highMirror": "86:EADF",
+            "size": 6,
+            "targets": []
+          },
+          {
+            "fileOffset": "036CA5",
+            "highMirror": "86:ECA5",
             "size": 6,
             "targets": []
           },
@@ -19441,12 +19752,6 @@
           {
             "fileOffset": "032391",
             "highMirror": "86:A391",
-            "size": 5,
-            "targets": []
-          },
-          {
-            "fileOffset": "03346C",
-            "highMirror": "86:B46C",
             "size": 5,
             "targets": []
           },
@@ -19699,6 +20004,12 @@
           {
             "fileOffset": "033562",
             "highMirror": "86:B562",
+            "size": 4,
+            "targets": []
+          },
+          {
+            "fileOffset": "033813",
+            "highMirror": "86:B813",
             "size": 4,
             "targets": []
           },
@@ -20723,6 +21034,60 @@
             "targets": []
           },
           {
+            "fileOffset": "033277",
+            "highMirror": "86:B277",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "03327D",
+            "highMirror": "86:B27D",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "033283",
+            "highMirror": "86:B283",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "033289",
+            "highMirror": "86:B289",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "0332A1",
+            "highMirror": "86:B2A1",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "0332A7",
+            "highMirror": "86:B2A7",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "0332AD",
+            "highMirror": "86:B2AD",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "033325",
+            "highMirror": "86:B325",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "033332",
+            "highMirror": "86:B332",
+            "size": 1,
+            "targets": []
+          },
+          {
             "fileOffset": "033335",
             "highMirror": "86:B335",
             "size": 1,
@@ -20731,6 +21096,12 @@
           {
             "fileOffset": "0333A1",
             "highMirror": "86:B3A1",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "033470",
+            "highMirror": "86:B470",
             "size": 1,
             "targets": []
           },
@@ -21591,7 +21962,7 @@
       }
     }
   },
-  "probeTests": 3282,
+  "probeTests": 3287,
   "followUps": [
     {
       "game": "X2",
@@ -321097,6 +321468,3631 @@
       "missing": [],
       "exits": [
         "RTL 84:9B02"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C31B",
+      "source": "2A:C31B",
+      "fileOffset": "15431B",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 56,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C31D",
+      "source": "2A:C31D",
+      "fileOffset": "15431D",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 55,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C320",
+      "source": "2A:C320",
+      "fileOffset": "154320",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 54,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C322",
+      "source": "2A:C322",
+      "fileOffset": "154322",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 53,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C324",
+      "source": "2A:C324",
+      "fileOffset": "154324",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 52,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C326",
+      "source": "2A:C326",
+      "fileOffset": "154326",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 51,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C328",
+      "source": "2A:C328",
+      "fileOffset": "154328",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 50,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C329",
+      "source": "2A:C329",
+      "fileOffset": "154329",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 49,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C32B",
+      "source": "2A:C32B",
+      "fileOffset": "15432B",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 48,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C32D",
+      "source": "2A:C32D",
+      "fileOffset": "15432D",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 47,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C32F",
+      "source": "2A:C32F",
+      "fileOffset": "15432F",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 46,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C331",
+      "source": "2A:C331",
+      "fileOffset": "154331",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 45,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C334",
+      "source": "2A:C334",
+      "fileOffset": "154334",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 44,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C335",
+      "source": "2A:C335",
+      "fileOffset": "154335",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 43,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C336",
+      "source": "2A:C336",
+      "fileOffset": "154336",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 42,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C337",
+      "source": "2A:C337",
+      "fileOffset": "154337",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 41,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C33A",
+      "source": "2A:C33A",
+      "fileOffset": "15433A",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 40,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C33D",
+      "source": "2A:C33D",
+      "fileOffset": "15433D",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 39,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C340",
+      "source": "2A:C340",
+      "fileOffset": "154340",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 38,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C342",
+      "source": "2A:C342",
+      "fileOffset": "154342",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 37,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C345",
+      "source": "2A:C345",
+      "fileOffset": "154345",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 36,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C346",
+      "source": "2A:C346",
+      "fileOffset": "154346",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 35,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C348",
+      "source": "2A:C348",
+      "fileOffset": "154348",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 34,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C34A",
+      "source": "2A:C34A",
+      "fileOffset": "15434A",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 33,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C34D",
+      "source": "2A:C34D",
+      "fileOffset": "15434D",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 32,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C350",
+      "source": "2A:C350",
+      "fileOffset": "154350",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 31,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C353",
+      "source": "2A:C353",
+      "fileOffset": "154353",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 30,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C355",
+      "source": "2A:C355",
+      "fileOffset": "154355",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C358",
+      "source": "2A:C358",
+      "fileOffset": "154358",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 28,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C359",
+      "source": "2A:C359",
+      "fileOffset": "154359",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 27,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C35B",
+      "source": "2A:C35B",
+      "fileOffset": "15435B",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 26,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C35D",
+      "source": "2A:C35D",
+      "fileOffset": "15435D",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 25,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C360",
+      "source": "2A:C360",
+      "fileOffset": "154360",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 24,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C362",
+      "source": "2A:C362",
+      "fileOffset": "154362",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 23,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C365",
+      "source": "2A:C365",
+      "fileOffset": "154365",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 22,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C367",
+      "source": "2A:C367",
+      "fileOffset": "154367",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 21,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C369",
+      "source": "2A:C369",
+      "fileOffset": "154369",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 20,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C36C",
+      "source": "2A:C36C",
+      "fileOffset": "15436C",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 19,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C36D",
+      "source": "2A:C36D",
+      "fileOffset": "15436D",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 18,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C36E",
+      "source": "2A:C36E",
+      "fileOffset": "15436E",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 17,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C36F",
+      "source": "2A:C36F",
+      "fileOffset": "15436F",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 16,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C372",
+      "source": "2A:C372",
+      "fileOffset": "154372",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 15,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C374",
+      "source": "2A:C374",
+      "fileOffset": "154374",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432",
+        "JSR 2A:C4AB",
+        "JSR 2A:C4DF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C37E",
+      "source": "2A:C37E",
+      "fileOffset": "15437E",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "JML 00:D859"
+      ],
+      "calls": [
+        "JSL 08:C690",
+        "JSL 08:C9B8",
+        "JSR 2A:C432"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C3D4",
+      "source": "2A:C3D4",
+      "fileOffset": "1543D4",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "JMP 2A:C45E"
+      ],
+      "calls": [
+        "JSL 00:D9AF",
+        "JSR 2A:C432"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C3D7",
+      "source": "2A:C3D7",
+      "fileOffset": "1543D7",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "JMP 2A:C45E"
+      ],
+      "calls": [
+        "JSL 00:D9AF"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C3DB",
+      "source": "2A:C3DB",
+      "fileOffset": "1543DB",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "JMP 2A:C45E"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C3DE",
+      "source": "2A:C3DE",
+      "fileOffset": "1543DE",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C3E2"
+      ],
+      "calls": [
+        "JSL 00:D9E3"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C3E2",
+      "source": "2A:C3E2",
+      "fileOffset": "1543E2",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C3E2"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C432",
+      "source": "2A:C432",
+      "fileOffset": "154432",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 21,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C45D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C434",
+      "source": "2A:C434",
+      "fileOffset": "154434",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 20,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C45D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C436",
+      "source": "2A:C436",
+      "fileOffset": "154436",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 19,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C45D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C438",
+      "source": "2A:C438",
+      "fileOffset": "154438",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 19,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C45D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C43B",
+      "source": "2A:C43B",
+      "fileOffset": "15443B",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 19,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C45D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C43D",
+      "source": "2A:C43D",
+      "fileOffset": "15443D",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 19,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C45D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C43F",
+      "source": "2A:C43F",
+      "fileOffset": "15443F",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 19,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C45D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C441",
+      "source": "2A:C441",
+      "fileOffset": "154441",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C45D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C443",
+      "source": "2A:C443",
+      "fileOffset": "154443",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 13,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C45D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C446",
+      "source": "2A:C446",
+      "fileOffset": "154446",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C45D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C448",
+      "source": "2A:C448",
+      "fileOffset": "154448",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C45D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C44A",
+      "source": "2A:C44A",
+      "fileOffset": "15444A",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C45D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C44D",
+      "source": "2A:C44D",
+      "fileOffset": "15444D",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C45D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C44F",
+      "source": "2A:C44F",
+      "fileOffset": "15444F",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C45D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C452",
+      "source": "2A:C452",
+      "fileOffset": "154452",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C45D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C454",
+      "source": "2A:C454",
+      "fileOffset": "154454",
+      "m": 16,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C45D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C456",
+      "source": "2A:C456",
+      "fileOffset": "154456",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C45D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C458",
+      "source": "2A:C458",
+      "fileOffset": "154458",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C45D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C459",
+      "source": "2A:C459",
+      "fileOffset": "154459",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C45D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C45B",
+      "source": "2A:C45B",
+      "fileOffset": "15445B",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C45D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C45D",
+      "source": "2A:C45D",
+      "fileOffset": "15445D",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_independent_motion_retains_the_y_word_but_only_integrates_x",
+        "test_x2_satellite_motion.SatelliteMotion.test_nonzero_duration_skips_both_the_sentinel_and_new_loads",
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C45D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C45E",
+      "source": "2A:C45E",
+      "fileOffset": "15445E",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C470"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C460",
+      "source": "2A:C460",
+      "fileOffset": "154460",
+      "m": 16,
+      "x": 16,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C470"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C462",
+      "source": "2A:C462",
+      "fileOffset": "154462",
+      "m": 16,
+      "x": 16,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C470"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C465",
+      "source": "2A:C465",
+      "fileOffset": "154465",
+      "m": 16,
+      "x": 16,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C470"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C466",
+      "source": "2A:C466",
+      "fileOffset": "154466",
+      "m": 16,
+      "x": 16,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C470"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C469",
+      "source": "2A:C469",
+      "fileOffset": "154469",
+      "m": 16,
+      "x": 16,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C470"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C46A",
+      "source": "2A:C46A",
+      "fileOffset": "15446A",
+      "m": 16,
+      "x": 16,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C470"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C46C",
+      "source": "2A:C46C",
+      "fileOffset": "15446C",
+      "m": 16,
+      "x": 16,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C470"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C46E",
+      "source": "2A:C46E",
+      "fileOffset": "15446E",
+      "m": 16,
+      "x": 16,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C470"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:C470",
+      "source": "2A:C470",
+      "fileOffset": "154470",
+      "m": 8,
+      "x": 8,
+      "review": "x2-pool-f9ea-05",
+      "group": "Purple Buster satellites fetch paired offsets and advance around opposite halves of one ring",
+      "title": "Purple Buster satellite history, pooled readers and delayed retirement",
+      "tests": [
+        "test_x2_satellite_motion.SatelliteMotion.test_seed_and_rewind_load_the_next_segment_without_an_idle_visit"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTS 2A:C470"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:AF69",
+      "source": "04:AF69",
+      "fileOffset": "022F69",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_action_word_sign_comes_from_the_high_byte_of_bit"
+      ],
+      "localInstructions": 18,
+      "missing": [],
+      "exits": [
+        "RTS 04:AF8D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:AF6C",
+      "source": "04:AF6C",
+      "fileOffset": "022F6C",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_action_word_sign_comes_from_the_high_byte_of_bit"
+      ],
+      "localInstructions": 17,
+      "missing": [],
+      "exits": [
+        "RTS 04:AF8D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:AF6D",
+      "source": "04:AF6D",
+      "fileOffset": "022F6D",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_action_word_sign_comes_from_the_high_byte_of_bit"
+      ],
+      "localInstructions": 16,
+      "missing": [],
+      "exits": [
+        "RTS 04:AF8D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:AF6E",
+      "source": "04:AF6E",
+      "fileOffset": "022F6E",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_action_word_sign_comes_from_the_high_byte_of_bit"
+      ],
+      "localInstructions": 15,
+      "missing": [],
+      "exits": [
+        "RTS 04:AF8D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:AF71",
+      "source": "04:AF71",
+      "fileOffset": "022F71",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_action_word_sign_comes_from_the_high_byte_of_bit"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "RTS 04:AF8D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:AF72",
+      "source": "04:AF72",
+      "fileOffset": "022F72",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_action_word_sign_comes_from_the_high_byte_of_bit"
+      ],
+      "localInstructions": 13,
+      "missing": [],
+      "exits": [
+        "RTS 04:AF8D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:AF74",
+      "source": "04:AF74",
+      "fileOffset": "022F74",
+      "m": 16,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_action_word_sign_comes_from_the_high_byte_of_bit"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "RTS 04:AF8D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:AF77",
+      "source": "04:AF77",
+      "fileOffset": "022F77",
+      "m": 16,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_action_word_sign_comes_from_the_high_byte_of_bit"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTS 04:AF8D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:AF79",
+      "source": "04:AF79",
+      "fileOffset": "022F79",
+      "m": 16,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_action_word_sign_comes_from_the_high_byte_of_bit"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTS 04:AF8D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:AF7B",
+      "source": "04:AF7B",
+      "fileOffset": "022F7B",
+      "m": 16,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_action_word_sign_comes_from_the_high_byte_of_bit"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "RTS 04:AF8D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:AF7E",
+      "source": "04:AF7E",
+      "fileOffset": "022F7E",
+      "m": 16,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_action_word_sign_comes_from_the_high_byte_of_bit"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "RTS 04:AF8D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:AF7F",
+      "source": "04:AF7F",
+      "fileOffset": "022F7F",
+      "m": 16,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_action_word_sign_comes_from_the_high_byte_of_bit"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "RTS 04:AF8D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:AF81",
+      "source": "04:AF81",
+      "fileOffset": "022F81",
+      "m": 16,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_action_word_sign_comes_from_the_high_byte_of_bit"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTS 04:AF8D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:AF84",
+      "source": "04:AF84",
+      "fileOffset": "022F84",
+      "m": 16,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_action_word_sign_comes_from_the_high_byte_of_bit"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTS 04:AF8D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:AF86",
+      "source": "04:AF86",
+      "fileOffset": "022F86",
+      "m": 16,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_action_word_sign_comes_from_the_high_byte_of_bit"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTS 04:AF8D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:AF88",
+      "source": "04:AF88",
+      "fileOffset": "022F88",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_action_word_sign_comes_from_the_high_byte_of_bit"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTS 04:AF8D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:AF8B",
+      "source": "04:AF8B",
+      "fileOffset": "022F8B",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_action_word_sign_comes_from_the_high_byte_of_bit"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 04:AF8D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:AF8D",
+      "source": "04:AF8D",
+      "fileOffset": "022F8D",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_action_word_sign_comes_from_the_high_byte_of_bit"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTS 04:AF8D"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:AF8E",
+      "source": "04:AF8E",
+      "fileOffset": "022F8E",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "RTS 04:AFA5"
+      ],
+      "calls": [
+        "JSL 04:CAFB"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:AF92",
+      "source": "04:AF92",
+      "fileOffset": "022F92",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTS 04:AFA5"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:AF93",
+      "source": "04:AF93",
+      "fileOffset": "022F93",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTS 04:AFA5"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:AF94",
+      "source": "04:AF94",
+      "fileOffset": "022F94",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "RTS 04:AFA5"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:AF96",
+      "source": "04:AF96",
+      "fileOffset": "022F96",
+      "m": 16,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "RTS 04:AFA5"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:AF99",
+      "source": "04:AF99",
+      "fileOffset": "022F99",
+      "m": 16,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "RTS 04:AFA5"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:AF9B",
+      "source": "04:AF9B",
+      "fileOffset": "022F9B",
+      "m": 16,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTS 04:AFA5"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:AF9D",
+      "source": "04:AF9D",
+      "fileOffset": "022F9D",
+      "m": 16,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTS 04:AFA5"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:AFA0",
+      "source": "04:AFA0",
+      "fileOffset": "022FA0",
+      "m": 16,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTS 04:AFA5"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:AFA1",
+      "source": "04:AFA1",
+      "fileOffset": "022FA1",
+      "m": 16,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTS 04:AFA5"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:AFA3",
+      "source": "04:AFA3",
+      "fileOffset": "022FA3",
+      "m": 16,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 04:AFA5"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:AFA5",
+      "source": "04:AFA5",
+      "fileOffset": "022FA5",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTS 04:AFA5"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CAD9",
+      "source": "04:CAD9",
+      "fileOffset": "024AD9",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 22,
+      "missing": [],
+      "exits": [
+        "RTL 04:CAE1",
+        "RTL 04:CAE6",
+        "RTL 04:CAEC",
+        "RTL 04:CAF2",
+        "RTL 04:CAF8",
+        "RTL 04:CAFA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CADB",
+      "source": "04:CADB",
+      "fileOffset": "024ADB",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 21,
+      "missing": [],
+      "exits": [
+        "RTL 04:CAE1",
+        "RTL 04:CAE6",
+        "RTL 04:CAEC",
+        "RTL 04:CAF2",
+        "RTL 04:CAF8",
+        "RTL 04:CAFA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CADD",
+      "source": "04:CADD",
+      "fileOffset": "024ADD",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 20,
+      "missing": [],
+      "exits": [
+        "RTL 04:CAE1",
+        "RTL 04:CAE6",
+        "RTL 04:CAEC",
+        "RTL 04:CAF2",
+        "RTL 04:CAF8",
+        "RTL 04:CAFA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CADF",
+      "source": "04:CADF",
+      "fileOffset": "024ADF",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTL 04:CAE1"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CAE1",
+      "source": "04:CAE1",
+      "fileOffset": "024AE1",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTL 04:CAE1"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CAE2",
+      "source": "04:CAE2",
+      "fileOffset": "024AE2",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 17,
+      "missing": [],
+      "exits": [
+        "RTL 04:CAE6",
+        "RTL 04:CAEC",
+        "RTL 04:CAF2",
+        "RTL 04:CAF8",
+        "RTL 04:CAFA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CAE4",
+      "source": "04:CAE4",
+      "fileOffset": "024AE4",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 16,
+      "missing": [],
+      "exits": [
+        "RTL 04:CAE6",
+        "RTL 04:CAEC",
+        "RTL 04:CAF2",
+        "RTL 04:CAF8",
+        "RTL 04:CAFA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CAE6",
+      "source": "04:CAE6",
+      "fileOffset": "024AE6",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTL 04:CAE6"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CAE7",
+      "source": "04:CAE7",
+      "fileOffset": "024AE7",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "RTL 04:CAEC",
+        "RTL 04:CAF2",
+        "RTL 04:CAF8",
+        "RTL 04:CAFA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CAE8",
+      "source": "04:CAE8",
+      "fileOffset": "024AE8",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 13,
+      "missing": [],
+      "exits": [
+        "RTL 04:CAEC",
+        "RTL 04:CAF2",
+        "RTL 04:CAF8",
+        "RTL 04:CAFA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CAEA",
+      "source": "04:CAEA",
+      "fileOffset": "024AEA",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "RTL 04:CAEC",
+        "RTL 04:CAF2",
+        "RTL 04:CAF8",
+        "RTL 04:CAFA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CAEC",
+      "source": "04:CAEC",
+      "fileOffset": "024AEC",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTL 04:CAEC"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CAED",
+      "source": "04:CAED",
+      "fileOffset": "024AED",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTL 04:CAF2",
+        "RTL 04:CAF8",
+        "RTL 04:CAFA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CAEE",
+      "source": "04:CAEE",
+      "fileOffset": "024AEE",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "RTL 04:CAF2",
+        "RTL 04:CAF8",
+        "RTL 04:CAFA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CAF0",
+      "source": "04:CAF0",
+      "fileOffset": "024AF0",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "RTL 04:CAF2",
+        "RTL 04:CAF8",
+        "RTL 04:CAFA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CAF2",
+      "source": "04:CAF2",
+      "fileOffset": "024AF2",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTL 04:CAF2"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CAF3",
+      "source": "04:CAF3",
+      "fileOffset": "024AF3",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTL 04:CAF8",
+        "RTL 04:CAFA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CAF4",
+      "source": "04:CAF4",
+      "fileOffset": "024AF4",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTL 04:CAF8",
+        "RTL 04:CAFA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CAF6",
+      "source": "04:CAF6",
+      "fileOffset": "024AF6",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTL 04:CAF8",
+        "RTL 04:CAFA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CAF8",
+      "source": "04:CAF8",
+      "fileOffset": "024AF8",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTL 04:CAF8"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CAF9",
+      "source": "04:CAF9",
+      "fileOffset": "024AF9",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTL 04:CAFA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CAFA",
+      "source": "04:CAFA",
+      "fileOffset": "024AFA",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTL 04:CAFA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CAFB",
+      "source": "04:CAFB",
+      "fileOffset": "024AFB",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 27,
+      "missing": [],
+      "exits": [
+        "RTL 04:CB0F",
+        "RTL 04:CB18",
+        "RTL 04:CB27",
+        "RTL 04:CB30"
+      ],
+      "calls": [
+        "JSL 04:CAD9"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:CAFD",
+      "source": "04:CAFD",
+      "fileOffset": "024AFD",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 26,
+      "missing": [],
+      "exits": [
+        "RTL 04:CB0F",
+        "RTL 04:CB18",
+        "RTL 04:CB27",
+        "RTL 04:CB30"
+      ],
+      "calls": [
+        "JSL 04:CAD9"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:CAFF",
+      "source": "04:CAFF",
+      "fileOffset": "024AFF",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 25,
+      "missing": [],
+      "exits": [
+        "RTL 04:CB0F",
+        "RTL 04:CB18",
+        "RTL 04:CB27",
+        "RTL 04:CB30"
+      ],
+      "calls": [
+        "JSL 04:CAD9"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:CB01",
+      "source": "04:CB01",
+      "fileOffset": "024B01",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "RTL 04:CB0F",
+        "RTL 04:CB18"
+      ],
+      "calls": [
+        "JSL 04:CAD9"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:CB05",
+      "source": "04:CB05",
+      "fileOffset": "024B05",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTL 04:CB0F",
+        "RTL 04:CB18"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CB07",
+      "source": "04:CB07",
+      "fileOffset": "024B07",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTL 04:CB0F",
+        "RTL 04:CB18"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CB09",
+      "source": "04:CB09",
+      "fileOffset": "024B09",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTL 04:CB0F"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CB0B",
+      "source": "04:CB0B",
+      "fileOffset": "024B0B",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTL 04:CB0F"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CB0D",
+      "source": "04:CB0D",
+      "fileOffset": "024B0D",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTL 04:CB0F"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CB0F",
+      "source": "04:CB0F",
+      "fileOffset": "024B0F",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTL 04:CB0F"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CB10",
+      "source": "04:CB10",
+      "fileOffset": "024B10",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTL 04:CB18"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CB12",
+      "source": "04:CB12",
+      "fileOffset": "024B12",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTL 04:CB18"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CB14",
+      "source": "04:CB14",
+      "fileOffset": "024B14",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTL 04:CB18"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CB15",
+      "source": "04:CB15",
+      "fileOffset": "024B15",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTL 04:CB18"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CB18",
+      "source": "04:CB18",
+      "fileOffset": "024B18",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTL 04:CB18"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CB19",
+      "source": "04:CB19",
+      "fileOffset": "024B19",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "RTL 04:CB27",
+        "RTL 04:CB30"
+      ],
+      "calls": [
+        "JSL 04:CAD9"
+      ]
+    },
+    {
+      "game": "X3",
+      "entry": "04:CB1D",
+      "source": "04:CB1D",
+      "fileOffset": "024B1D",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTL 04:CB27",
+        "RTL 04:CB30"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CB1F",
+      "source": "04:CB1F",
+      "fileOffset": "024B1F",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTL 04:CB27",
+        "RTL 04:CB30"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CB21",
+      "source": "04:CB21",
+      "fileOffset": "024B21",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTL 04:CB27"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CB23",
+      "source": "04:CB23",
+      "fileOffset": "024B23",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTL 04:CB27"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CB25",
+      "source": "04:CB25",
+      "fileOffset": "024B25",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTL 04:CB27"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CB27",
+      "source": "04:CB27",
+      "fileOffset": "024B27",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTL 04:CB27"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CB28",
+      "source": "04:CB28",
+      "fileOffset": "024B28",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTL 04:CB30"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CB2A",
+      "source": "04:CB2A",
+      "fileOffset": "024B2A",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTL 04:CB30"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CB2C",
+      "source": "04:CB2C",
+      "fileOffset": "024B2C",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTL 04:CB30"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CB2D",
+      "source": "04:CB2D",
+      "fileOffset": "024B2D",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTL 04:CB30"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "04:CB30",
+      "source": "04:CB30",
+      "fileOffset": "024B30",
+      "m": 8,
+      "x": 8,
+      "review": "x3-player-states",
+      "group": "Eight X3 action records and both levels of the walking speed selection",
+      "title": "Player dispatch, walk startup and direction-dependent ground speed",
+      "tests": [
+        "test_x3_motion_rows.MotionRows.test_all_surface_bytes_previous_motion_and_independent_facing"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTL 04:CB30"
       ],
       "calls": []
     }

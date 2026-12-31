@@ -283,8 +283,8 @@ def overview(ledger, frontier, execution, rows):
         "Acompanhe `research/snes-trilogy-native-routines` nos dois projetos.",
         "A entrega de 27 de dezembro tinha 1.766 fichas e foi integrada à `master`",
         "em `b92b4c05` e `dfcf7459`. A pesquisa de 29 de dezembro ampliou essa base.",
-        "O registro da equipe de implementação em `78be450ea` já inclui a pesquisa",
-        "até `31329d71e`. As novas análises são publicadas na branch de pesquisa.",
+        "O registro da equipe de implementação em `12d90e3ea` já inclui a pesquisa",
+        "até `ac09097fc`. As novas análises são publicadas na branch de pesquisa.",
         "No XSharp, os relatórios ficam em `docs/parity`. O HunterBaseStudio",
         "mantém a cópia em `docs/research/xsharp/parity`. Os scripts e testes ficam no XSharp.",
         "Use o [canal de comunicação entre as equipes](engine-replies.md#research-exchange)",
@@ -430,8 +430,30 @@ os 199 casos e aponta a próxima verificação dos 49 que ainda exigem
 acompanhamento segundo a classificação do relatório. Confira se
 cada divergência ainda ocorre na versão em uso.
 O [registro de 430 casos](field-progress.md) liga os mesmos IDs à
-revisão `78be450ea`. A equipe atualizou P01 e P02 nas duas últimas
-revisões, após `8a7af9301` e `654638a98`. As linhas e os rótulos
+revisão `12d90e3ea`. A equipe atualizou P01 e P02 nas três últimas
+revisões. Ver também as [59 áreas de contato](../native-contact-followup/README.md)
+dos três jogos e as [leituras de fragmentos de X2](../native-x2-fragment-reads/README.md).
+
+O [adendo de 31 de dezembro](field-addendum-2026-12-31.md)
+reúne B400 a B409 e as novas verificações de B220, B227 e B275.
+Na [câmera das revanches](b400-b401-rematch-camera.md), liberar
+a subida da sala central em t32 e atualizar os dois limites e o
+foco de Ostrich em t482. Na [pausa](b403-rematch-pause.md), ler
+Start antes dos atores e testar a borda depois. O bloqueio em
+$0A46 não impede a entrada. Separar as esperas de 30 e 49 quadros.
+
+Na [sala dos oito chefes](b405-sigma-hub.md), manter o relógio das
+explosões durante a fala e a saída. Na [partida](b406-sigma-departure.md),
+a etapa $0C dispensa a comemoração. O controle de saída termina
+na visita 65. Falta conferir a continuação automática da campanha.
+
+Na primeira fala de Zero, manter a [ordem de projeção](b407-zero-sigma-order.md)
+em todos os 130 pontos da sobreposição. Durante o combate, comparar
+o [comando emitido](b408-zero-receiver.md) inclusive no caso sem mudança
+de HP. Na [abertura do piso](b409-zero-floor-bursts.md), separar as oito
+explosões inferiores das quatro superiores e preservar o tremor.
+
+São dez novos IDs além dos 430 históricos. As linhas e os rótulos do registro
 permanecem iguais desde a atualização de 15 resultados. Das 12 mudanças entre `79557df3a` e `ce0f310a6`, dez
 colocaram o link antes do resultado. Os rótulos não medem compreensão
 das rotinas nem paridade da cena. As verificações de CPU abaixo usam
@@ -504,6 +526,29 @@ estados iniciais delimitados.
   recuperação em u70 e o ataque em u130. Manter as frações dos slots
   $1428 e $1468 nas cinco emissões. Na implementação testada, o término
   do corte deixa Sigma parado durante as 240 chamadas seguintes.
+- **B353.** Na [defesa](b353-jedi-guard.md), testar escudo e corpo
+  nessa ordem. A peça $1D do disparo melhorado pode alcançar ambos
+  na mesma visita. O Electric Spark carregado pode atingir o corpo
+  pelo lado oposto depois de 16 respostas de reflexão.
+- **B353.** Na [derrota de Jedi](b353-jedi-conversion.md), o controle
+  compilado emite vitória em d603 e altera o gerenciador. No SNES,
+  o ensaio com X vivo alcança d61. A solicitação de formação em
+  d374 foi medida separadamente, com HP baixo zerado e ocupação
+  controlada. Reservar a conclusão da fase para a forma final.
+- **B355.** Na [queda do transportador](b355-carrier-debris.md),
+  observar 0, 7 e 8 envios de detritos em 2357–2359. O último
+  envio ocorre em 2429. Os últimos slots ficam livres em 2435.
+- **B353.** A [mão direita de Wolf Sigma](b353-wolf-hand.md)
+  avança 23 passos, espera 60 verificações e retorna em 46 passos.
+  Testar o transporte do jogador em cima da mão separadamente
+  do contato no chão.
+- **B353.** No [leque e na varredura](b353-wolf-volleys.md),
+  medir a concorrência da mão pelos mesmos oito registros.
+  O leque usa até quatro e a varredura até sete. Com seis,
+  conferir a disputa por $1528 em u1353 antes do par seguinte.
+- **B355.** As [duas capturas](b355-carrier-visibility.md) mostram
+  os 15 donos de detritos entre 2359 e 2428. Em 2360 o limite de
+  34 colunas torna visíveis sete pixels do slot $1978.
 - **B321–323 e B343–350.** Em [Rangda](b343-rangda-orders.md), o nariz
   destruído com um olho vivo mantém as paredes fechadas. Conferir os
   planos de [Mandrill](b321-mandrill-planes.md), a água sobre a
@@ -689,6 +734,24 @@ estados iniciais delimitados.
   Em 526, entrar em 08/00 sem mover. O suporte reaproveita $1858
   em 529. Em 530 o contato invisível em (934,814) chega à exceção
   de impacto na revisão 78be450ea. A resposta automática segue aberta.
+- **P01, Neons.** Preservar o [meio pixel de Y](p01-neons-release.md)
+  de $0D58 na criação em 527. Conferir as duas últimas velocidades
+  de queda em 556 e 557 e a saída em 573. No [segundo salto do
+  Disk Boy](p01-neons-second-hop.md), medir Y antes de mover. Em 605
+  a distância inicial é 287. Em 606, corpo e escudo entram em
+  retirada. Os dois slots ficam livres em 607.
+- **P01, Neons.** Na [troca da vida pelo coração](p01-neons-life.md),
+  conferir a coleta em 613 e a liberação em 614. Preservar em
+  $1518 os campos de fração, velocidade e chão. Zerar apenas
+  +$2B adia o apoio de 627 para 631 e custa 26.288 clocks.
+- **P01, Neons.** Na [rampa](p01-neons-climb.md), comparar as
+  duas classificações de piso a cada chamada de 617 a 620.
+  O material $3B mantém as coordenadas, mas adiciona 260 clocks
+  por chamada em relação ao $02. Conferir também o desvio em 686.
+- **P01, Speed Burner.** O [bloqueio de câmera](p01-burner-aura.md)
+  cobre 610–698. A aura mantém a animação em 611–699 e copia X
+  antes do limite de câmera. Conferir a saída em 716 com cinco
+  unidades restantes e a liberação durante o salto na parede.
 - **P01, Neons.** A [entrada de dash em 509](p01-neons-air-dash.md)
   chega com as três partes do segundo tiro ativas. O planejador de
   `8a7af9301` para antes de ler o terreno. Com `0ce50211d`, a verificação
@@ -855,6 +918,11 @@ estados iniciais delimitados.
   a soltura em 208 ainda tira dois pontos do corpo. Em 209 a peça
   final reflete o disparo. Conferir o primeiro contato na engine
   antes de investigar a prioridade visual.
+- **B361.** Na [troca de fundo de Mac](b361-mac-transfer.md),
+  conferir o sinal de uma chamada logo após a concessão final.
+  O controle compilado emite o sinal em 4, 5, 9 ou 21 conforme
+  a espera. O seletor da cena permanece em zero e o pacote recusa
+  o banco 1 nas 56 combinações de objetos e paletas.
 - **B362.** No [plano de fundo de Maoh](b362-maoh-plane.md), a
   condição de posição só deve iniciar a transição em t488. Manter o
   acompanhamento de BG2 durante as transferências. Uma interrupção
@@ -864,9 +932,9 @@ estados iniciais delimitados.
   os índices da [sala de Mac](b361-mac-room.md). A [entrada de Maoh](b362-maoh-room.md)
   separa a porta, o carregamento do fundo e o primeiro dano.
 
-- **P02, Frost Shield.** Em `78be450ea` a equipe já registrou a
-  decomposição dos 8.824 ciclos da visita 733. Falta incorporá-la
-  à comparação da engine. A [seleção de arma e as duas chamadas seguintes](p02-frost-shoulders.md)
+- **P02, Frost Shield.** Em `12d90e3ea` a equipe já incorporou
+  770 dos 8.824 ciclos da visita 733. Os 8.054 restantes se dividem
+  entre ação e retorno. A [seleção de arma e as duas chamadas seguintes](p02-frost-shoulders.md)
   somam 770 entre `04:804B` e a entrada em `04:8054`. O contador +$35
   vale 2 e encerra a primeira chamada antes da leitura de L e R.
   Os [cinco intervalos restantes](p02-frost-residual.md) somam
@@ -883,6 +951,34 @@ estados iniciais delimitados.
   O contador +$35 bloqueia os toques em 1153, 1177 e 1198. Comparar
   os totais das 23 janelas. Em todas as 37 entradas com +$6E ativo
   também há projéteis. A rotina testa +$6E primeiro.
+- **P02, Frost Shield.** No [retorno do jogador](p02-frost-tail.md),
+  em 733, cobrar 2.074 antes da comparação e 470 após a transferência.
+  O seletor e a transferência já contabilizam 230 e 3.126. As duas
+  funções compiladas reproduziram 5.482 entradas reais. Em 1.295 delas
+  o bit 7 de +$17 estava ativo sem haver pedido de transferência.
+- **P02/P04, Frost Shield.** O [terceiro fragmento](p02-frost-piece-host.md)
+  de 3166 vem de $1978. A [última escrita em $197F](p02-frost-reuse.md)
+  ocorreu em 2985. A faísca de 3034 preserva $20. Na execução
+  compilada a poeira deixou $A0. Conferir a explosão que ocupa
+  o quinto slot em 2838 e 3019, o primeiro Y inteiro em 3168
+  e a faísca de subtipo zero em $18F8 em 3187.
+- **P02/P04.** A [faísca do recuo](p02-frost-spark.md) usa
+  +$0F do jogador após atualizar a animação e +$0F da faísca
+  antes de avançar seu contador. Em 3204 e 3582, copiar os
+  inteiros de X pela última vez antes de liberar.
+- **P02, relógio do jogador.** Em 733, os [5.510 clocks restantes](p02-frost-actions.md)
+  se dividem em 3.242 na preparação, 2.096 na caminhada e 172
+  na saída. As cobranças de paleta, movimento e animação já
+  ficam fora dessas parcelas. Conferir a ação após ler +$A3.
+- **P02/P04.** No [controle compilado](p02-frost-piece-reservations.md),
+  medir as 13 reservas após as carapaças e as duas faíscas com
+  contador de dano 5. Conferir o nascimento e a retirada de cada
+  uma. As idades 4 e 6 também passam na comparação isolada dos
+  fragmentos, mas erram o instante da reserva.
+- **P02/P04.** Nas [20 explosões](p02-frost-explosions.md) de
+  tipo $02/$05, contar 22 avanços após a inicialização. Testar o
+  marcador novo no mesmo avanço. O slot $19B8 continua ocupado
+  durante as nove passagens restritas de 4035 a 4043.
 - **P02, Frost Shield.** Nos controles da versão `999a448e`,
   continuar a [atualização dos fragmentos durante a recuperação](../native-x3-frost-freeze/README.md)
   reduziu as diferenças de ocupação ou posição de 1.252 para 306.

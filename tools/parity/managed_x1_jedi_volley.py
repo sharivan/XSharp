@@ -11,12 +11,8 @@ SOURCES = (*slash.SOURCES, *EXTRA)
 
 
 def program():
-    # Reuse the verified entity and placeholder poses without running the
-    # independent origin matrix in the slash control.
-    setup, marker, _ = slash.PROGRAM.partition("while (Console.ReadLine() is string row)")
-    if not marker:
-        raise ValueError("Review the Jedi callback fixture")
-    return setup + r"""
+    return slash.FIXTURE + r"""
+var place = typeof(Sprite).GetMethod("PlaceWithoutCollision", instance);
 var first = typeof(JediSigma).GetField("firstAttack", instance);
 var prior = typeof(JediSigma).GetField("lastState", instance);
 place.Invoke(sigma, [new Vector(168, 175)]);

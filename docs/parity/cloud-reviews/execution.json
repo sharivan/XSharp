@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "tests": 3378,
+  "tests": 3383,
   "tracked": [
     "x1-actor-01",
     "x1-actor-03",
@@ -417,6 +417,7 @@
     "x2-pool-f90d-10",
     "x2-pool-f90d-16",
     "x2-pool-f9ea-01",
+    "x2-pool-f9ea-05",
     "x2-pool-f9ea-07",
     "x2-pool-fa37-10",
     "x2-pool-fa37-15",
@@ -14556,11 +14557,11 @@
     "X2": {
       "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
       "instructions": 102269,
-      "reached": 67474,
-      "matchingWidths": 67361,
+      "reached": 67476,
+      "matchingWidths": 67363,
       "conditionals": 8986,
       "observed": 6046,
-      "bothDirections": 4928,
+      "bothDirections": 4929,
       "openStarts": 0,
       "candidateRuns": [],
       "partialBranches": [
@@ -23245,14 +23246,6 @@
           "review": "x2-pool-f90d-1d"
         },
         {
-          "fileOffset": "154434",
-          "canonicalSite": "2A:C434",
-          "condition": "BNE",
-          "unseenOutcome": "taken",
-          "canonicalNext": "2A:C45D",
-          "review": "x2-pool-f90d-1d"
-        },
-        {
           "fileOffset": "154478",
           "canonicalSite": "2A:C478",
           "condition": "BEQ",
@@ -25168,11 +25161,11 @@
         },
         "x2-pool-f90d-1d": {
           "instructions": 665,
-          "reached": 563,
-          "matchingWidths": 563,
+          "reached": 565,
+          "matchingWidths": 565,
           "conditionals": 68,
           "observed": 60,
-          "bothDirections": 42
+          "bothDirections": 43
         },
         "x2-pool-f90d-24": {
           "instructions": 495,
@@ -25224,11 +25217,11 @@
         },
         "x2-pool-f9ea-05": {
           "instructions": 500,
-          "reached": 411,
-          "matchingWidths": 411,
+          "reached": 413,
+          "matchingWidths": 413,
           "conditionals": 43,
           "observed": 36,
-          "bothDirections": 24
+          "bothDirections": 25
         },
         "x2-pool-f9ea-06": {
           "instructions": 355,
@@ -29339,11 +29332,11 @@
     "X3": {
       "romSha1": "b226f7ec59283b05c1e276e2f433893f45027cac",
       "instructions": 103511,
-      "reached": 58626,
-      "matchingWidths": 58471,
+      "reached": 58636,
+      "matchingWidths": 58481,
       "conditionals": 9504,
-      "observed": 5433,
-      "bothDirections": 4113,
+      "observed": 5434,
+      "bothDirections": 4119,
       "openStarts": 60,
       "candidateRuns": [
         {
@@ -35903,46 +35896,6 @@
           "review": "x3-service-04ca52"
         },
         {
-          "fileOffset": "024AEA",
-          "canonicalSite": "04:CAEA",
-          "condition": "BPL",
-          "unseenOutcome": "not taken",
-          "canonicalNext": "04:CAEC",
-          "review": "x3-player-states"
-        },
-        {
-          "fileOffset": "024AF0",
-          "canonicalSite": "04:CAF0",
-          "condition": "BPL",
-          "unseenOutcome": "not taken",
-          "canonicalNext": "04:CAF2",
-          "review": "x3-player-states"
-        },
-        {
-          "fileOffset": "024AF6",
-          "canonicalSite": "04:CAF6",
-          "condition": "BPL",
-          "unseenOutcome": "not taken",
-          "canonicalNext": "04:CAF8",
-          "review": "x3-player-states"
-        },
-        {
-          "fileOffset": "024B07",
-          "canonicalSite": "04:CB07",
-          "condition": "BNE",
-          "unseenOutcome": "taken",
-          "canonicalNext": "04:CB10",
-          "review": "x3-player-states"
-        },
-        {
-          "fileOffset": "024B2A",
-          "canonicalSite": "04:CB2A",
-          "condition": "BVC",
-          "unseenOutcome": "not taken",
-          "canonicalNext": "04:CB2C",
-          "review": "x3-player-states"
-        },
-        {
           "fileOffset": "024B61",
           "canonicalSite": "04:CB61",
           "condition": "BNE",
@@ -41154,11 +41107,11 @@
         },
         "x3-player-states": {
           "instructions": 448,
-          "reached": 406,
-          "matchingWidths": 406,
+          "reached": 416,
+          "matchingWidths": 416,
           "conditionals": 68,
-          "observed": 62,
-          "bothDirections": 42
+          "observed": 63,
+          "bothDirections": 48
         },
         "x3-pool-f49b-01": {
           "instructions": 358,
