@@ -1,3 +1,4 @@
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Math.Fixed.Geometry;
 
@@ -5,7 +6,7 @@ namespace XSharp.Engine.Entities.Effects;
 
 /// <summary>X3 small effect $0B/00. The TakingDamage atlas already includes
 /// its image. The small slot retains its own position and animation clock.</summary>
-internal sealed class X3RecoilSpark : SpriteEffect
+internal sealed class X3RecoilSpark : SpriteEffect, IMovieActorState
 {
     private EntityReference<Player> owner;
     private int age;
@@ -67,5 +68,10 @@ internal sealed class X3RecoilSpark : SpriteEffect
     }
 
     protected override Box GetHitbox() => Box.EMPTY_BOX;
+    object IMovieActorState.DescribeMovieActor() => new
+    {
+        animationFrame = Image, animationScript = Cursor, animationRemaining = Remaining
+    };
+
     protected override void DoPhysics() { }
 }

@@ -9,6 +9,8 @@ internal sealed class X3WallSlideDust : SpriteEffect
     private int age;
     private long initialized;
 
+    protected override byte? OriginalObjectQueue => 2;
+    protected override int? ObjectSubmissionIndex => X3SubmissionOrder(CameraEventSlotAddress);
     public override bool InitializeInCurrentUpdate => true;
     public override bool UpdateAfterCamera => true;
 
