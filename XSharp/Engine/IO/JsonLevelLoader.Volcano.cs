@@ -8,6 +8,7 @@ internal sealed partial class JsonLevelLoader
 {
     private AtlasTransfer surfaceTiles, risingTiles, propellerTiles;
     private AtlasTransfer dopplerFloorTiles, dopplerBackgroundTiles;
+    internal int DopplerFloorPage => dopplerFloorTiles?.Selected ?? -1;
     private byte[] transferBuffer;
 
     // The exporter coalesces initially identical tiles. Recover the cells from
