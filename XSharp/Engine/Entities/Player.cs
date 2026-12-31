@@ -2149,6 +2149,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnThink()
     {
+        // $08:C12D reads +$70 from the previous terrain pass. The beam
+        // can re-enable the collider before it moves on this very visit.
+        x2WetAtEntry = Engine.CurrentGame == Content.OriginalGame.X2 && CheckCollisionWithWorld && WorldCollider.Underwater;
         // A side stop retains the walking row and clears +$4F. $04:82D0
         // sets up idle before $82F8 can test support on the next visit.
         bool initializeX3Idle = !Engine.Paused && Standing && x3WalkIdlePending &&

@@ -97,6 +97,8 @@ public partial class Player : IEntitySnapshotListener
                 if (!EmitWaterEffect((x, y), 2)) break;
     }
 
+    [XSharp.Serialization.NotSerializable] private bool x2WetAtEntry;
+
     private void AdvanceWaterEffects(Vector before)
     {
         if (Engine.Paused || NoClip || Static || !CheckCollisionWithWorld || Dying) return;
@@ -110,10 +112,18 @@ public partial class Player : IEntitySnapshotListener
         }
 
         // $08:C12D tests the tile-water flag, independent of the moving line.
-        if (Health > 0 && WorldCollider.Underwater && ++breathTicks >= 60)
+        bool x2 = Engine.CurrentGame == OriginalGame.X2;
+        if (Health > 0 && (x2 ? x2WetAtEntry : WorldCollider.Underwater) && ++breathTicks >= 60)
         {
             // $81:9BB0, $08:C16C, $04:B3BF clear +$71 on both allocator returns.
             breathTicks = 0;
+            // On X2 the position is already integrated at $08:C141,
+            // before $08:D261 can correct the feet to the floor.
+            if (x2)
+            {
+                x = RequestedPhysicsOrigin.X.Floor();
+                y = RequestedPhysicsOrigin.Y.Floor();
+            }
             // ADC of the signed horizontal offset carries into the Y offset.
             int mouth = x + (Direction == Direction.RIGHT ? 7 : -7);
             EmitWaterEffect((mouth, y - (mouth < x && mouth >= 0 ? 5 : 6)), 3);

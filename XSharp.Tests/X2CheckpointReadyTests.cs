@@ -1,7 +1,9 @@
 using System.Security.Cryptography;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Logical;
+using XSharp.Math.Fixed;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -9,6 +11,61 @@ namespace XSharp.Tests;
 [Collection("Engine singleton")]
 public sealed class X2CheckpointReadyTests
 {
+    [Fact]
+    public void CrabBreathUsesTheIntegratedPositionBeforeTheFloorResponse()
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        stage.LoadX2(3, 1);
+        for (int t = 0; t <= 288; t++) stage.Tick();
+        var p = stage.Game.Player;
+        Assert.Equal(1112, p.Origin.Y.Floor());
+        p.RestoreX2Breath(59);
+        stage.Tick();
+        Assert.Equal(1119, p.Origin.Y.Floor());
+        var bubble = Assert.Single(stage.Game.Entities.OfType<X3WaterSplash>(), e => e.Selector == 3);
+        // $08:C141 reads 1120, then $08:D261 corrects the player down to 1119.
+        Assert.Equal(FixedSingle.FromSubpixels((1120 - 6) * 256 - 320), bubble.Origin.Y);
+        Assert.Equal(1, bubble.BreathPhase);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CrabCheckpointCountsTheFirstWetVisitAfterTheBeamCrossesTheSurface(bool limited)
+    {
+        // The X2 CPU dispatches $08:C12D before committing the next
+        // tile flag. The PKG visit 277 publishes wet=1 with timer zero.
+        using var stage = new PackagedStage(limited, nativeCameraBounds: true);
+        stage.LoadX2(3, 1);
+        var game = stage.Game;
+        game.HealthCapacity = 18;
+        game.RNG.UpdateSeed(45320);
+        for (int t = 0; t <= 338; t++)
+        {
+            stage.Tick();
+            var player = game.Player;
+            if (t is >= 276 and <= 278)
+            {
+                Assert.Equal(PlayerState.SPAWN, player.State);
+                Assert.Equal((368, 1024 + 8 * (t - 277)), (player.Origin.X.Floor(), player.Origin.Y.Floor()));
+                Assert.Equal(8, player.Velocity.Y.Floor());
+                Assert.Equal(t >= 277, player.WorldCollider.Underwater);
+            }
+            if (t < 336) continue;
+            var bubbles = game.Entities.OfType<X3WaterSplash>().Where(e => e.Selector == 3);
+            if (t == 336)
+            {
+                Assert.Empty(bubbles);
+                continue;
+            }
+            var bubble = Assert.Single(bubbles);
+            Assert.Equal(t - 336, bubble.BreathPhase);
+            Assert.Equal(375, bubble.Origin.X.Floor());
+            Assert.Equal(FixedSingle.FromSubpixels(1113 * 256 - 320 * (t - 336)), bubble.Origin.Y);
+            Assert.Equal(FixedSingle.FromSubpixels(-320), bubble.Velocity.Y);
+        }
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
