@@ -14,9 +14,10 @@ public sealed partial class X3TaskClockCaptureTests
     private sealed partial class FrostActorWalk
     {
         private readonly record struct Slot(byte Family, Entity? Owner = null, X3ActorMotion Motion = default,
-            byte Phase = 0, long Age = 0, bool Visible = false, byte Priority = 0, int Health = 0);
+            byte Phase = 0, long Age = 0, bool Visible = false, byte Priority = 0, int Health = 0, byte Timer = 0);
 
         public int Moves { get; private set; }
+        public int Steering { get; private set; }
 
         private static Slot Capture(byte family, Entity entity)
         {
@@ -25,16 +26,17 @@ public sealed partial class X3TaskClockCaptureTests
             var motion = new X3ActorMotion((position.X.RawValue >> 8) & 0xFFFFFF,
                 (position.Y.RawValue >> 8) & 0xFFFFFF, (short)(velocity.X.RawValue >> 8),
                 (short)-(velocity.Y.RawValue >> 8));
-            byte phase = entity is X3FrostShieldWeapon shot ? shot.TraceController!.Value.Phase : (byte)0;
+            var flight = (entity as X3FrostShieldWeapon)?.TraceController;
             byte priority = entity is Sprite actor ? actor.ReleasedQueue ?? (byte)0 : (byte)0;
-            return new(family, entity, motion, phase, entity.FrameCounter, entity is Sprite { Visible: true },
-                priority, entity is Sprite body ? body.Health.Floor() : 0);
+            return new(family, entity, motion, flight?.Phase ?? 0, entity.FrameCounter, entity is Sprite { Visible: true },
+                priority, entity is Sprite body ? body.Health.Floor() : 0, (byte)(flight?.Timer ?? 0));
         }
 
         private SweepInput ProjectMotion(SweepInput sweep, Dictionary<ushort, Slot> before,
-            Dictionary<ushort, Slot> after)
+            Dictionary<ushort, Slot> after, byte pad)
         {
             var moves = new List<MotionCall>();
+            var steering = new List<SteeringCall>();
             void Visit(ushort page)
             {
                 if (!before.TryGetValue(page, out var old) || !after.TryGetValue(page, out var now)) return;
@@ -61,6 +63,14 @@ public sealed partial class X3TaskClockCaptureTests
                             : new(page, X3MotionKind.HorizontalOnly, 0, 0);
                         break;
                     case X3FrostShieldWeapon:
+                        if (old.Phase == 2)
+                        {
+                            // $01:A7BF adjusts vertical speed after the
+                            // signed horizontal integration in this pass.
+                            var flight = new X3FrostFlightClock(page, old.Timer, start.Vy, pad);
+                            var (timer, speed) = flight.Advance(out _);
+                            steering.Add(new(flight, timer, speed));
+                        }
                         entry = old.Phase switch
                         {
                             0 => new(page, X3MotionKind.HorizontalOnly, 16, 0),
@@ -106,6 +116,10 @@ public sealed partial class X3TaskClockCaptureTests
             foreach (var (first, stride, count) in Pools)
                 for (int i = 0; i < count; ++i)
                     Visit((ushort)(first + i * stride));
+            Assert.NotNull(sweep.Display);
+            Assert.Equal(sweep.Display.Steering, steering);
+            sweep = sweep with { Display = sweep.Display with { Steering = steering.ToArray() } };
+            Steering += steering.Count;
             if (moves.Count == 0)
             {
                 Assert.Null(sweep.Motion);
