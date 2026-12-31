@@ -14984,5 +14984,88 @@
       "X2 07:DDFC": "x2-shared-07dc95",
       "X2 07:DE99": "x2-shared-07dc95"
     }
+  },
+  {
+    "title": "X2 Mecha Arm signed pose pairs and preserved coordinates",
+    "tests": "test_x2_mecha_angles",
+    "targets": {
+      "X2 07:8EF1": "x2-shared-078e68",
+      "X2 07:8F01": "x2-shared-078e68",
+      "X2 07:8F0B": "x2-shared-078e68",
+      "X2 07:8F17": "x2-shared-078e68",
+      "X2 07:8F1B": "x2-shared-078e68",
+      "X2 07:8F25": "x2-shared-078e68",
+      "X2 07:8F31": "x2-shared-078e68",
+      "X2 07:8F36": "x2-shared-078e68",
+      "X2 01:E7CF": "x2-shared-078e68",
+      "X2 01:E7DF": "x2-shared-078e68",
+      "X2 01:E7E9": "x2-shared-078e68",
+      "X2 01:E7F5": "x2-shared-078e68",
+      "X2 01:E7F9": "x2-shared-078e68",
+      "X2 01:E803": "x2-shared-078e68",
+      "X2 01:E80E": "x2-shared-078e68",
+      "X2 01:E810": "x2-shared-078e68"
+    }
+  },
+  {
+    "title": "X2 Pararoid S-38 signed vector columns and attribute read before departure",
+    "tests": "test_x2_bank01_actors",
+    "targets": {
+      "X2 01:C9F4": "x2-shared-01c9d9",
+      "X2 01:C9FA": "x2-shared-01c9d9",
+      "X2 01:CA03": "x2-shared-01c9d9",
+      "X2 01:CA17": "x2-shared-01c9d9"
+    }
+  },
+  {
+    "title": "X3 Blast Hornet path sample, bee admission and notification wait",
+    "tests": "test_x3_hornet_orbit",
+    "targets": {
+      "X3 39:A160": "x3-blast-hornet",
+      "X3 39:A16F": "x3-blast-hornet",
+      "X3 39:A173": "x3-blast-hornet",
+      "X3 39:A17C": "x3-blast-hornet",
+      "X3 39:A186": "x3-blast-hornet",
+      "X3 39:A18E": "x3-blast-hornet",
+      "X3 39:A198": "x3-blast-hornet",
+      "X3 39:A19C": "x3-blast-hornet",
+      "X3 39:A099": "x3-blast-hornet",
+      "X3 39:A0A1": "x3-blast-hornet",
+      "X3 39:A0A9": "x3-blast-hornet",
+      "X3 39:A1B1": "x3-blast-hornet"
+    }
+  },
+  {
+    "title": "X3 terrain rows with both boxes and conditional foreground patch",
+    "tests": "test_x3_bank07",
+    "targets": {
+      "X3 07:B9FC": "x3-event-0c",
+      "X3 07:BA01": "x3-event-0c",
+      "X3 07:BA06": "x3-event-0c",
+      "X3 07:BAD4": "x3-event-0c",
+      "X3 07:BADD": "x3-event-0c",
+      "X3 07:BAED": "x3-event-0c",
+      "X3 07:BA16": "x3-event-0c",
+      "X3 07:BA7D": "x3-event-0c",
+      "X3 07:BA0B": "x3-event-0c"
+    }
+  },
+  {
+    "title": "X1 Armored Armadillo body and ball selectors with both armor maps",
+    "tests": "test_x1_armadillo_requests",
+    "targets": {
+      "X1 83:B9C8": "x1-service-83b9c8",
+      "X1 83:B9CD": "x1-service-83b9c8",
+      "X1 83:B9D4": "x1-service-83b9c8",
+      "X1 83:B9D7": "x1-service-83b9c8",
+      "X1 83:B9DE": "x1-service-83b9c8",
+      "X1 83:B9E9": "x1-service-83b9c8",
+      "X1 83:B9EA": "x1-service-83b9c8",
+      "X1 83:B9F0": "x1-service-83b9c8",
+      "X1 83:B9FD": "x1-service-83b9c8",
+      "X1 84:8F1C": "x1-service-83b9c8",
+      "X1 84:8F24": "x1-service-83b9c8",
+      "X1 84:8F34": "x1-service-83b9c8"
+    }
   }
 ]

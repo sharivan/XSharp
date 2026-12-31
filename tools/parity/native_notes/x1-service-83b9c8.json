@@ -2,7 +2,7 @@
   "id": "x1-service-83b9c8",
   "game": "X1",
   "title": "Armored Armadillo animation requests and marker timing",
-  "summary": "The X1 USA boss helper translates a request byte, not a final script number. Request $0B always selects assembly $63 and script zero. Other requests index $86:C95D, adding $0B after armor loss, then use assembly $62. The low word and bank of the script directory come from a three-byte entry at $AF:A000 + 3 * assembly. Each selector indexes a word relative to that directory. The rebound and health-fill transitions call the script loader directly with $02 and $15. They bypass the request map. Two projectile variants also initialize scripts directly and advance once during initialization. Marker ages below count calls to the animation advance routine, not video frames.",
+  "summary": "The X1 USA boss helper translates a request byte, not a final script number. Request $0B always selects assembly $63 and script zero. Other requests index $86:C95D, adding $0B after armor loss, then use assembly $62. The low word and bank of the script directory come from a three-byte entry at $AF:A000 + 3 * assembly. Each selector indexes a word relative to that directory. The rebound and health-fill transitions call the script loader directly with $02 and $15. They bypass the request map. Two projectile variants also initialize scripts directly and advance once during initialization. Marker ages below count calls to the animation advance routine, not video frames. The two maps occupy 19 bytes. The body uses one of eleven selectors with armor or eight after armor loss. A separate ball request bypasses both maps in every tested configuration.",
   "sources": [
     "docs/bosses/review/X1-ArmoredArmadillo.md",
     "docs/bosses/review/armored-armadillo/README.md",
@@ -14,7 +14,8 @@
     "XSharpShared/Engine/Enemies/Native/NativeSpriteAnimation.cs",
     "XSharp.Tests/X1ArmadilloAtlasTests.cs",
     "docs/parity/native-code/x1/x1-armored-armadillo.md",
-    "docs/parity/native-code/x1/x1-boss-door.md"
+    "docs/parity/native-code/x1/x1-boss-door.md",
+    "tools/parity/test_x1_armadillo_requests.py"
   ],
   "blocks": [
     {
@@ -863,7 +864,27 @@
   "gaps": [
     "The 19-byte request map contains only eight exposed entries. There is no bounds check. Do not infer exposed mappings for requests $08 through $0A. Shock is selected with armor intact, guard acquisition tests armor and the guarded counter requires a prior reflection.",
     "The original rebound handler stops advancing the script once +$03 is nonzero. Armadillo.cs can still call animation.Advance while the previous state is Rebound. How long selector $02 can remain active before landing, and whether any visible divergence occurs, require a live trace.",
-    "The original loader reinitializes a record on every request. Armadillo.cs generally restarts only when the selector or ball mode changes, or on exit from Delay. Repeated idle requests can therefore differ in internal timers even when the pose stays constant. No emulation, rendering or managed test run was performed.",
+    "A second request for idle script $07 reloads the entry at $AF:CD3C and resets its countdown to 20, even when eight visits remained. The host usually restarts only on selector, mode or exit from Delay. Compare a repeated idle request under the same conditions in a running scene. The direct request controls cover all 19 entries and both ball paths, including an explicit nonzero armor flag and both status widths. They do not prove reachability from each combat phase.",
     "Only the directory lookup portion of the shared loader is included here to associate its indexed loads with these two verified long pointers. Script progression uses the existing X1 shared animation review. This is not a transfer or display-timing analysis."
+  ],
+  "dataReads": [
+    {
+      "at": "86C95D",
+      "use": "83B9D7",
+      "count": 19,
+      "stride": 1,
+      "meaning": "Assembly $62 request map in bank $86. X is the low request byte for the first eleven entries, or request plus eleven for the eight reviewed exposed entries. Request $0B bypasses this load."
+    },
+    {
+      "at": "AFA000",
+      "uses": [
+        "848F1C",
+        "848F24"
+      ],
+      "firstIndex": 294,
+      "count": 2,
+      "stride": 3,
+      "meaning": "Three-byte pointers for assemblies $62 and $63. The word and bank loads share X = 3 times the assembly number. They select $AF:CCB8 and $AF:CE13 before the relative selector word is read."
+    }
   ]
 }

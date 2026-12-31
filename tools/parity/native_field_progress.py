@@ -13,9 +13,11 @@ import native_field_index as base
 
 PRIOR = "79557df3ad0057453b814c19d0a5fc44f185ef4f"
 INTERMEDIATE = "ce0f310a6cdcdf87e155493f6df2f85840e8997f"
-REVISION = "8a7af9301c118ab7fd0a0ed2444e5d8aa37d093b"
-BLOB = "dde7a2ad9b3e95dfe8c06c3a1421dae7e4fc76c5"
-LATEST = ("P01", "P03", "P04", "B348", "B349", "B355", "B379", "B387", "B388", "B389",
+BEFORE_DASH = "8a7af9301c118ab7fd0a0ed2444e5d8aa37d093b"
+REVISION = "654638a98a8a6a4031a8850a92b484a1a6c2c5a3"
+BLOB = "a883fec74ba834d1105a9465b88bd09eaf98e1c9"
+LATEST = ("P01", "P02")
+PRIOR_EDITS = ("P01", "P03", "P04", "B348", "B349", "B355", "B379", "B387", "B388", "B389",
           "B391", "B394", "B395", "B397", "B399")
 MOVED = tuple(f"B{i}" for i in (*range(346, 351), *range(355, 360)))
 REVISED = (*MOVED, "B388", "B399")
@@ -68,6 +70,8 @@ STUDIES = (
      "Separate the claimed threat from the contact slot and check guard bit 0 before the radial response."),
     (("B306",), "Armadillo idle timer", "b306-armadillo-clock.md",
      "Watch the repeated request after the fan. Both gameplay delays agree while the pose duration differs."),
+    (("B306",), "Muzzle and wave order", "b306-armadillo-order.md",
+     "Check the damage event before boss update at 54 pixels. Compare first wave contact at 55 and 80 pixels."),
     (("B307",), "Factory chute", "b307-factory-chute.md",
      "Test the platform during descent, rebound and compression, then re-enter the source column."),
     (("B308",), "Factory press", "b308-factory-press.md",
@@ -131,7 +135,7 @@ def check_revision(old_source, new_source):
         base.require("). " + label + ". " in new[k][1], "Review inline disposition")
 
 
-def check_latest(earlier, current):
+def check_latest(earlier, current, expected=LATEST):
     """A changed test description can have the very same label, ID and line."""
     a, b = (snapshot(text)["rows"] for text in (earlier, current))
     base.require(a == b and [r["id"] for r in a] == list(CASES), "Review label, ID or line movement")
@@ -143,7 +147,7 @@ def check_latest(earlier, current):
             left, right = (base.ROW.fullmatch(line.strip()) for line in (before[i], after[i]))
             base.require(left[2] == right[2], "Review a changed request")
             changes.append(row["id"])
-    base.require(tuple(changes) == LATEST, "Review the latest implementation edits")
+    base.require(tuple(changes) == expected, "Review the latest implementation edits")
 
 
 def from_git():
@@ -154,7 +158,9 @@ def from_git():
     old = subprocess.check_output(["git", "show", PRIOR + ":" + REPORT], cwd=base.ROOT).decode("utf-8")
     middle = subprocess.check_output(["git", "show", INTERMEDIATE + ":" + REPORT], cwd=base.ROOT).decode("utf-8")
     check_revision(old, middle)
-    check_latest(middle, current)
+    before_dash = subprocess.check_output(["git", "show", BEFORE_DASH + ":" + REPORT], cwd=base.ROOT).decode("utf-8")
+    check_latest(middle, before_dash, PRIOR_EDITS)
+    check_latest(before_dash, current)
     return snapshot(current)
 
 
@@ -208,11 +214,20 @@ def render(data):
         ids = [k for k in differences if previous[k] == before and latest[k]["status"] == after]
         lines.append(f"- {before} → {after} ({len(ids)}) · " + ", ".join(map(link, ids)))
     intermediate = URL.replace(REVISION, INTERMEDIATE)
-    lines += ["", f"## Edits since {INTERMEDIATE[:9]}", "",
-              f"The [last register]({intermediate}) has the same 430 IDs, leading labels and line numbers. "
-              "Fifteen results changed. Keep the new controls when deciding whether another run is useful.", "",
-              "- " + link("P01") + " · Check the dash at 509 and the next Burner visits. The two Neons "
-              "approaches now include 1,712 arrival times.",
+    before_dash = URL.replace(REVISION, BEFORE_DASH)
+    lines += ["", f"## Edits since {BEFORE_DASH[:9]}", "",
+              f"The [previous register]({before_dash}) has the same 430 IDs, leading labels and line numbers. "
+              "Two implementation results moved forward.", "",
+              "- " + link("P01") + " · The air dash and the returning shield bring the Neons checks to "
+              "1,760 arrival times. Compare the surviving Reploid on display 515 and later Burner visits. "
+              "The [dash exception](p01-neons-air-dash.md) describes the earlier planner at `8a7af9301`.",
+              "- " + link("P02") + " · Separating the player prepass from three terrain reads across 5,482 "
+              "inputs accounts for 20,713,808 clocks. At 733 the gap fell from 12,622 to 8,824 clocks. "
+              "Start with shoulder selection at `04:804B`.", "",
+              f"## Earlier edits from {INTERMEDIATE[:9]} to {BEFORE_DASH[:9]}", "",
+              f"Fifteen results changed since the [intermediate register]({intermediate}). "
+              "The IDs, leading labels and line numbers stayed the same.", "",
+              "- " + link("P01") + " · The two Neons approaches reached 1,712 arrival times at that checkpoint.",
               "- " + link("P03") + " and " + link("P04") + " · Six Penguin transfer controls now use the "
               "current dispatcher. Separate these from the snow routes and the Catfish wall kick checks.",
               "- " + link("B348") + " and " + link("B349") + " · The D-Rex head and jaw flash a visit apart. "

@@ -11,7 +11,8 @@
     "XSharp.Bosses.X3/Controllers/BlastHornetControl.cs",
     "XSharpShared/Engine/Enemies/Native/NativeAim32.cs",
     "XSharp.Tests/X3BlastHornetControlTests.cs",
-    "XSharp.Bosses.X3/BlastHornetProjectiles.cs"
+    "XSharp.Bosses.X3/BlastHornetProjectiles.cs",
+    "docs/parity/cloud-reviews/x3-hornet-orbit.md"
   ],
   "blocks": [
     {
@@ -2067,6 +2068,22 @@
     "Static analysis of the local USA revision only. No encounter replay, measured timing or verification of gameplay equivalence.",
     "Startup loads DBR $06 at $00:803B. Absolute indexed octant and flight references assume that mapping in the actor context. The intervening bank history was not traced. The scheduler and its tables use the $80 LoROM mirror of bank $00.",
     "The admission and defeat handlers, Gravity Well interruption, full hitbox resolution and later projectile motion are outside this control-flow slice. No positive writer of the volley gate was established here.",
-    "BlastHornetControl.AdvanceTracker checks BeesRemaining == 0 independently of tracker status. At $39:A09F an unfinished tracker and zero capacity return to the same dispatch instead. Test four successful bee launches, no retirements and both flags clear, then supply expiry on a later update. No native trace established frequency or whole-fight impact."
+    "The isolated Fly and AdvanceTracker implementations at ec8ed7b1f agree on all 2,048 orbit updates and 48 dispatch cases tested. The two fixed-point files and the controller are unchanged at ce0f310a6. With neither status bit and zero capacity both wait for a notification. The earlier suspicion of immediate closure in this case did not reproduce. Verify the first notification and actual retirement order after four successful launches in a full encounter."
+  ],
+  "dataReads": [
+    {
+      "at": "06EAE5",
+      "use": "39A18E",
+      "count": 256,
+      "stride": 1,
+      "meaning": "Low integer X from the updated byte at +$3A. Full period in the forward nontracking control. Retains the room byte and fraction."
+    },
+    {
+      "at": "06EBE5",
+      "use": "39A198",
+      "count": 128,
+      "stride": 1,
+      "meaning": "Raw low integer Y from the same index masked by $7F. Add eight with carry clear and preserve the room byte and fraction."
+    }
   ]
 }

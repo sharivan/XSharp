@@ -6163,3 +6163,31 @@ check for R48 is in progress.
   HP and motion agree on 328 samples. Image or ticks differ on 18
   of 317 pose comparisons. Preserve vertical speed when checking
   the restart against a newer build.
+
+### December 31 · Armadillo contact order and two revised field reports
+
+Read through ENG-20261229-16 at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35` after refreshing both
+repositories. No later question was present. The tests for R48 are
+separating the initial transfer from the first moving Kaiser update.
+
+* **[B306, X1](b306-armadillo-order.md).** Compare both directions at
+  54 and 55 pixels with guard roll 4. At 54 the reflected muzzle
+  preserves 32 HP in X1. In the `ce0f310a6` control the damage event
+  temporarily lowers HP to 31 before the boss restores 32. At 55 the
+  first contact is wave 0 at t9. At 80 the muzzle can still prompt
+  defense at t0, well before wave 0 hits at t13. Log the event as well
+  as final HP. The control intercepts the muzzle callback separately.
+* **[P01 and P02](field-progress.md).** The register at `654638a98`
+  already covers the Dash entry and shield return. Use the
+  [older planner comparison](p01-neons-air-dash.md) for the native
+  clock and shot sequence. The next Neons check is the surviving
+  Reploid at 515. For Frost Shield the updated player prepass leaves
+  8,824 clocks at 733. The next call at `04:804B` reaches
+  [the shoulder selector](../native-code/x3/x3-shared-04afbf.md).
+
+The [coverage audit](../../reverse-engineering-coverage.md) now checks
+12,387 follow-up entries and the original 41 assignments. Five existing
+reviews gained source ranges. The [instruction counts](execution.md)
+remain separate from the 1,873 reviews and whole-scene parity. No
+complete movie comparison was added.

@@ -428,15 +428,20 @@ os 199 casos e aponta a próxima verificação dos 49 que ainda exigem
 acompanhamento segundo a classificação do relatório. Confira se
 cada divergência ainda ocorre na versão em uso.
 O [registro de 430 casos](field-progress.md) liga os mesmos IDs à
-revisão `8a7af9301`. Desde `ce0f310a6`, a equipe atualizou 15 resultados
-sem mudar as linhas nem os rótulos iniciais. O histórico distingue
-as 12 mudanças anteriores desde `79557df3a`, incluindo os dez links
-que passaram a preceder o resultado. Os rótulos não medem compreensão
+revisão `654638a98`. A equipe atualizou P01 e P02 desde `8a7af9301`.
+Esta atualização e os 15 resultados da anterior mantêm as linhas
+e os rótulos. Das 12 mudanças entre `79557df3a` e `ce0f310a6`, dez
+colocaram o link antes do resultado. Os rótulos não medem compreensão
 das rotinas nem paridade da cena. As verificações de CPU abaixo usam
 estados iniciais delimitados.
 
 ### Mega Man X
 
+- **B306.** Ao [comparar o clarão do canhão e as ondas](b306-armadillo-order.md),
+  conferir o evento de dano antes da atualização do chefe. Com a defesa
+  ativa a 54 pixels, a vida cai para 31 e volta a 32 na mesma visita
+  em ce0f310a6. A ROM preserva 32. A 55 pixels, o primeiro contato
+  passa para a onda central nove visitas depois.
 - **B306–308.** Depois do contra-ataque do Armadillo, a ROM
   [pede a mesma pose duas vezes](b306-armadillo-clock.md). A espera
   da IA coincide nos 24 casos com contra-ataque. No controle compilado
@@ -635,8 +640,9 @@ estados iniciais delimitados.
   A [partida a frio](p04-power-on.md) inclui as 7.601 observações das
   duas execuções nativas. Ainda falta a comparação contínua da engine.
 - **P01, Neons.** A [entrada de dash em 509](p01-neons-air-dash.md)
-  chega com as três partes do segundo tiro ativas. O planejador
-  interrompe o cálculo antes de ler o terreno. A ROM executa 17
+  chega com as três partes do segundo tiro ativas. O planejador de
+  `8a7af9301` para antes de ler o terreno. Após `ad910d2f` e `a19980ac`,
+  conferir o Reploid ainda ativo em 515. A ROM executa 17
   movimentos até 525. Atualizar a câmera depois das armas para
   preservar a saída da primeira parte em 521. O ensaio termina em 529.
 - **P01, Moth.** Reproduzir os [23 primeiros pedidos](p01-moth-boot.md),
@@ -731,6 +737,9 @@ estados iniciais delimitados.
   os índices da [sala de Mac](b361-mac-room.md). A [entrada de Maoh](b362-maoh-room.md)
   separa a porta, o carregamento do fundo e o primeiro dano.
 
+- **P02, Frost Shield.** Em `654638a98`, após separar a preparação
+  do jogador das três leituras de terreno, faltam 8.824 ciclos
+  na visita 733. Medir a seleção dos botões em `04:804B`.
 - **P02, Frost Shield.** Nos controles da versão `999a448e`,
   continuar a [atualização dos fragmentos durante a recuperação](../native-x3-frost-freeze/README.md)
   reduziu as diferenças de ocupação ou posição de 1.252 para 306.

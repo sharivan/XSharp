@@ -2,7 +2,7 @@
   "id": "x3-event-0c",
   "game": "X3",
   "title": "Terrain group admission, receiver rows and delayed retirement",
-  "summary": "X3 USA SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. Type 2 ID $0C tests other occupied event slots by ID alone, then consumes one descending enemy row per creation call. The first attempt is immediate. A full enemy pool consumes the attempt. After the last attempt, the next call tests a half-open scroll interval. Crossing a limit schedules retirement on the following call. Cleanup collects all occupied enemy slots of the chosen ID and clears three words in reverse discovery order, without checking group, row or origin. The nine placed entrances in decimal stages 1, 2, 3, 4, 6 and 8 select seven distinct groups and 23 distinct rows. Group two has no listed placement. Its row 16 is the only zero destruction mask in the 24-row table. A returning receiver with a latched bit requests its foreground change immediately, then consumes a retained byte at +$36 rather than a new four-count timer. At stage 04 marker 42 ($3C:DDC9, headerless file $1E5DC9), group 3 installs the lower motor before the upper one. With both active the first lethal contact selects phase 4. Its bit appears on the next receiver visit and its patch request four further visits later.",
+  "summary": "X3 USA SHA-1 b226f7ec59283b05c1e276e2f433893f45027cac. Type 2 ID $0C tests other occupied event slots by ID alone, then consumes one descending enemy row per creation call. The first attempt is immediate. A full enemy pool consumes the attempt. After the last attempt, the next call tests a half-open scroll interval. Crossing a limit schedules retirement on the following call. Cleanup collects all occupied enemy slots of the chosen ID and clears three words in reverse discovery order, without checking group, row or origin. The nine placed entrances in decimal stages 1, 2, 3, 4, 6 and 8 select seven distinct groups and 23 distinct rows. Group two has no listed placement. Its row 16 is the only zero destruction mask in the 24-row table. A returning receiver with a latched bit requests its foreground change immediately, then consumes a retained byte at +$36 rather than a new four-count timer. At stage 04 marker 42 ($3C:DDC9, headerless file $1E5DC9), group 3 installs the lower motor before the upper one. With both active the first lethal contact selects phase 4. Its bit appears on the next receiver visit and its patch request four further visits later. Initialization and an isolated destruction phase read 379 bytes of the 24 receiver rows. The control supplies unplaced row 16 directly. Its zero mask excludes five patch bytes from this measurement.",
   "sources": [
     "docs/levels/native-event-handlers-source.json",
     "docs/levels/type2-runtime-coverage.md",
@@ -992,10 +992,52 @@
         "07BA7D",
         "07BA0B"
       ],
-      "firstIndex": 48993,
-      "count": 2,
+      "firstIndex": 48721,
+      "count": 16,
       "stride": 16,
-      "meaning": "Rows 17 and 18. X/Y, box, patch deltas, foreground and effect selectors, destruction mask and second box. Index X is the whole 16-bit DBR-relative address."
+      "meaning": "Rows 0–15. Integer origin, first box, deltas, foreground and effect choices, stage mask and second box. X holds the complete address within bank $06."
+    },
+    {
+      "at": "060000",
+      "uses": [
+        "07B9FC",
+        "07BA01",
+        "07BA06"
+      ],
+      "firstIndex": 48977,
+      "count": 1,
+      "stride": 6,
+      "meaning": "Unplaced row 16, explicitly supplied. Only the two coordinates and first box before the five unused bytes. No mask bit permits a patch."
+    },
+    {
+      "at": "06000B",
+      "uses": [
+        "07BA16",
+        "07BA7D",
+        "07BA0B"
+      ],
+      "firstIndex": 48977,
+      "count": 1,
+      "stride": 5,
+      "meaning": "Unplaced row 16. Effect selector, zero mask and second box. No credit for the skipped deltas or foreground selector."
+    },
+    {
+      "at": "060000",
+      "uses": [
+        "07B9FC",
+        "07BA01",
+        "07BA06",
+        "07BAD4",
+        "07BADD",
+        "07BAED",
+        "07BA16",
+        "07BA7D",
+        "07BA0B"
+      ],
+      "firstIndex": 48993,
+      "count": 7,
+      "stride": 16,
+      "meaning": "Rows 17–23. Integer origin, first box, deltas, foreground and effect choices, stage mask and second box. X holds the complete address within bank $06."
     }
   ]
 }

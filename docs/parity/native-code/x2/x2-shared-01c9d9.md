@@ -1,6 +1,6 @@
 # X2 — Pararoid S-38 exit debris and the descent delay draw
 
-Entry `$01:C9D9` at file offset `$00C9D9` in the unheadered image. X2 ID $12 action eight reaches $01:C5F2. At step zero the parent attempts three ID $2B allocations, clearing horizontal motion and entering descent on the same visit. Each success uses a vector draw followed by a subtype draw. The Y threshold can add a separate draw after movement. D is the parent, DBR=$06, A8/X8 at entry and return. The allocator returns A8/X16 with Z set for a free slot.
+Entry `$01:C9D9` at file offset `$00C9D9` in the unheadered image. X2 ID $12 action eight reaches $01:C5F2. At step zero the parent attempts three ID $2B allocations, clearing horizontal motion and entering descent on the same visit. Each success uses a vector draw followed by a subtype draw. The Y threshold can add a separate draw after movement. D is the parent, DBR=$06, A8/X8 at entry and return. The allocator returns A8/X16 with Z set for a free slot. For each eight-byte vector the effect reads three words and one attribute byte. The eight separate seven-byte spans deliberately leave each final byte without a read claim.
 
 USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review index](../README.md).
 
@@ -47,6 +47,14 @@ The source is a SNES address. The file offset is hexadecimal in the headerless i
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
 | `06:C34E` | `03434E` | `01:C62C` | 4 | 2 | 2 | 8 | Post-descent delay words indexed by the even offset 0, 2, 4 or 6. |
 | `06:C42F` | `03442F` | `01:CA29` | 8 | 1 | 1 | 8 | Subtype bytes for the second draw. |
+| `06:C437` | `034437` | `01:C9F4`, `01:C9FA`, `01:CA03`, `01:CA17` | 1 | 7 | 2 + 2 + 2 + 1 | 7 | First draw 0, Y = 0 in DBR $06. Word speeds, signed X offset, then byte render flags. The physical pitch is eight. Leave $06:C43E unclaimed. |
+| `06:C43F` | `03443F` | `01:C9F4`, `01:C9FA`, `01:CA03`, `01:CA17` | 1 | 7 | 2 + 2 + 2 + 1 | 7 | Operand `06:C437`, first byte index 8. First draw 1, Y = 8 in DBR $06. Word speeds, signed X offset, then byte render flags. The physical pitch is eight. Leave $06:C446 unclaimed. |
+| `06:C447` | `034447` | `01:C9F4`, `01:C9FA`, `01:CA03`, `01:CA17` | 1 | 7 | 2 + 2 + 2 + 1 | 7 | Operand `06:C437`, first byte index 16. First draw 2, Y = 16 in DBR $06. Word speeds, signed X offset, then byte render flags. The physical pitch is eight. Leave $06:C44E unclaimed. |
+| `06:C44F` | `03444F` | `01:C9F4`, `01:C9FA`, `01:CA03`, `01:CA17` | 1 | 7 | 2 + 2 + 2 + 1 | 7 | Operand `06:C437`, first byte index 24. First draw 3, Y = 24 in DBR $06. Word speeds, signed X offset, then byte render flags. The physical pitch is eight. Leave $06:C456 unclaimed. |
+| `06:C457` | `034457` | `01:C9F4`, `01:C9FA`, `01:CA03`, `01:CA17` | 1 | 7 | 2 + 2 + 2 + 1 | 7 | Operand `06:C437`, first byte index 32. First draw 4, Y = 32 in DBR $06. Word speeds, signed X offset, then byte render flags. The physical pitch is eight. Leave $06:C45E unclaimed. |
+| `06:C45F` | `03445F` | `01:C9F4`, `01:C9FA`, `01:CA03`, `01:CA17` | 1 | 7 | 2 + 2 + 2 + 1 | 7 | Operand `06:C437`, first byte index 40. First draw 5, Y = 40 in DBR $06. Word speeds, signed X offset, then byte render flags. The physical pitch is eight. Leave $06:C466 unclaimed. |
+| `06:C467` | `034467` | `01:C9F4`, `01:C9FA`, `01:CA03`, `01:CA17` | 1 | 7 | 2 + 2 + 2 + 1 | 7 | Operand `06:C437`, first byte index 48. First draw 6, Y = 48 in DBR $06. Word speeds, signed X offset, then byte render flags. The physical pitch is eight. Leave $06:C46E unclaimed. |
+| `06:C46F` | `03446F` | `01:C9F4`, `01:C9FA`, `01:CA03`, `01:CA17` | 1 | 7 | 2 + 2 + 2 + 1 | 7 | Operand `06:C437`, first byte index 56. First draw 7, Y = 56 in DBR $06. Word speeds, signed X offset, then byte render flags. The physical pitch is eight. Leave $06:C476 unclaimed. |
 
 ## Annotated 65C816 instructions
 

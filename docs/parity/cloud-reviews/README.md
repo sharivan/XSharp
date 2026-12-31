@@ -18,9 +18,9 @@ The Windows task owns [engine feedback](engine-feedback.md). Cloud records
 the last revision read and answers in [engine replies](engine-replies.md).
 
 The [430-case field report](field-progress.md) compares the December 27
-register at `8a7af9301` with the earlier [field report index](field-evidence.md).
-The latest update distinguishes 15 revised results even though no ID or
-leading label moved. Use the earlier index for evidence and a specific
+register at `654638a98` with the earlier [field report index](field-evidence.md).
+P01 and P02 advanced after the previous 15 revisions. All retained
+their IDs and leading labels. Use the earlier index for evidence and a specific
 next check for each of the 49 pending or unlabelled cases at `b278f85d`.
 Keep the case IDs across checkouts.
 The notes below distinguish native playback, bounded CPU experiments and
@@ -173,6 +173,8 @@ comparisons with the managed implementation.
 - **B306, X1.** In [Armadillo's guard](b306-armadillo-guard.md), follow
   the arm muzzle and three waves separately. The second and third
   contacts push the boss without delaying the radial volley.
+  At 54 pixels, [check the damage event before the boss update](b306-armadillo-order.md).
+  The final HP can hide a transient hit when the muzzle is reflected.
   After the fan, [compare both idle requests](b306-armadillo-clock.md)
   before changing the wait duration.
 - **B307 and B308, X1.** Follow [both factory outputs](b307-factory-chute.md)
@@ -218,8 +220,9 @@ comparisons with the managed implementation.
 - **Blast Hornet, X3.** Check [the orbit and the tracker](x3-hornet-orbit.md)
   with four bees out, then compare the distinct response to a full pool.
 - **P01, X2.** For [Neons 509–529](p01-neons-air-dash.md), check the
-  new Dash edge with the second arm shot in flight. The planner stops
-  before terrain. On the original, advance the camera after weapons.
+  new Dash edge with the second arm shot in flight. The planner at
+  `8a7af9301` stops before terrain. In `654638a98`, check the surviving
+  Reploid on 515. On the original, advance the camera after weapons.
 - **P01, X2.** Start with the [receiver clock from the saved state](p01-moth-receiver.md)
   and [the two mode changes](p01-moth-modes.md). Compare
   [the interrupted transfer](p01-moth-transfer.md) against both,

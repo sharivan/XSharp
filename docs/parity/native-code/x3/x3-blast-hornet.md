@@ -122,6 +122,15 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | `08:A2F1` | `85 A3` | `08` | `08:A385` | `08:A2F0` | Test retirement after every tracker state update. |
 | `08:A1E8` | `F1 A4` | `08` | `08:A4F1` | `08:A1E7` | Bypass ordinary callbacks on owner defeat. |
 
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `06:EAE5` | `036AE5` | `39:A18E` | 256 | 1 | 1 | 256 | Low integer X from the updated byte at +$3A. Full period in the forward nontracking control. Retains the room byte and fraction. |
+| `06:EBE5` | `036BE5` | `39:A198` | 128 | 1 | 1 | 128 | Raw low integer Y from the same index masked by $7F. Add eight with carry clear and preserve the room byte and fraction. |
+
 ## Annotated 65C816 instructions
 
 M and X give the accumulator and index widths in bits before each instruction. Each block starts with the indicated widths.
@@ -1421,10 +1430,11 @@ Publish the boss state for the projectile pool.
 - `XSharpShared/Engine/Enemies/Native/NativeAim32.cs`
 - `XSharp.Tests/X3BlastHornetControlTests.cs`
 - `XSharp.Bosses.X3/BlastHornetProjectiles.cs`
+- `docs/parity/cloud-reviews/x3-hornet-orbit.md`
 
 ## Open questions
 
 - Static analysis of the local USA revision only. No encounter replay, measured timing or verification of gameplay equivalence.
 - Startup loads DBR $06 at $00:803B. Absolute indexed octant and flight references assume that mapping in the actor context. The intervening bank history was not traced. The scheduler and its tables use the $80 LoROM mirror of bank $00.
 - The admission and defeat handlers, Gravity Well interruption, full hitbox resolution and later projectile motion are outside this control-flow slice. No positive writer of the volley gate was established here.
-- BlastHornetControl.AdvanceTracker checks BeesRemaining == 0 independently of tracker status. At $39:A09F an unfinished tracker and zero capacity return to the same dispatch instead. Test four successful bee launches, no retirements and both flags clear, then supply expiry on a later update. No native trace established frequency or whole-fight impact.
+- The isolated Fly and AdvanceTracker implementations at ec8ed7b1f agree on all 2,048 orbit updates and 48 dispatch cases tested. The two fixed-point files and the controller are unchanged at ce0f310a6. With neither status bit and zero capacity both wait for a notification. The earlier suspicion of immediate closure in this case did not reproduce. Verify the first notification and actual retirement order after four successful launches in a full encounter.

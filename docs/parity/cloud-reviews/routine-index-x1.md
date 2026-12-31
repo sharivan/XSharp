@@ -486,7 +486,7 @@ Consulte também [despacho](../native-dispatch/x1.md), [eventos](../native-place
 | [`83:B2E8`](../native-code/x1/x1-shared-83b6d2.md) | `01B2E8` | Armored Armadillo, volley admission, muzzle effect and failed shot cost | 1 | 64/64 | 6/6 | [3](../native-code/x1/x1-shared-83b6d2.md#open-questions) |
 | [`83:B2E8`](../native-code/x1/x1-shared-83b7b0.md) | `01B2E8` | Armored Armadillo, counter requests, radial fan and recovery | 2 | 78/78 | 7/7 | [3](../native-code/x1/x1-shared-83b7b0.md#open-questions) |
 | [`83:B826`](../native-code/x1/x1-shared-83baca.md) | `01B826` | Armored Armadillo shock slide and five mirrored armor fragments | 1 | 201/201 | 18/19 | [3](../native-code/x1/x1-shared-83baca.md#open-questions) |
-| [`83:B9C8`](../native-code/x1/x1-service-83b9c8.md) | `01B9C8` | Armored Armadillo animation requests and marker timing | 0 | 311/352 | 17/26 | [4](../native-code/x1/x1-service-83b9c8.md#open-questions) |
+| [`83:B9C8`](../native-code/x1/x1-service-83b9c8.md) | `01B9C8` | Armored Armadillo animation requests and marker timing | 12 | 311/352 | 17/26 | [4](../native-code/x1/x1-service-83b9c8.md#open-questions) |
 | [`83:BC76`](../native-code/x1/x1-shared-83bce4.md) | `01BC76` | Two cave rocks settle at different floor heights in one approach | 24 | 67/67 | 4/10 | [5](../native-code/x1/x1-shared-83bce4.md#open-questions) |
 | [`83:BD6A`](../native-code/x1/x1-shared-83be9d.md) | `01BD6A` | The live buster breaks only the second settled cave rock | 29 | 129/129 | 9/12 | [5](../native-code/x1/x1-shared-83be9d.md#open-questions) |
 | [`83:BEC3`](../native-code/x1/x1-shared-83befe.md) | `01BEC3` | Live cave fragment row and the first independent movement | 14 | 63/63 | 4/4 | [5](../native-code/x1/x1-shared-83befe.md#open-questions) |

@@ -2,7 +2,7 @@
   "id": "x2-shared-01c9d9",
   "title": "Pararoid S-38 exit debris and the descent delay draw",
   "game": "X2",
-  "summary": "Entry `$01:C9D9` at file offset `$00C9D9` in the unheadered image. X2 ID $12 action eight reaches $01:C5F2. At step zero the parent attempts three ID $2B allocations, clearing horizontal motion and entering descent on the same visit. Each success uses a vector draw followed by a subtype draw. The Y threshold can add a separate draw after movement. D is the parent, DBR=$06, A8/X8 at entry and return. The allocator returns A8/X16 with Z set for a free slot.",
+  "summary": "Entry `$01:C9D9` at file offset `$00C9D9` in the unheadered image. X2 ID $12 action eight reaches $01:C5F2. At step zero the parent attempts three ID $2B allocations, clearing horizontal motion and entering descent on the same visit. Each success uses a vector draw followed by a subtype draw. The Y threshold can add a separate draw after movement. D is the parent, DBR=$06, A8/X8 at entry and return. The allocator returns A8/X16 with Z set for a free slot. For each eight-byte vector the effect reads three words and one attribute byte. The eight separate seven-byte spans deliberately leave each final byte without a read claim.",
   "sources": [
     "docs/parity/native-code/x2/x2-actor-pararoid-s38.md",
     "docs/parity/native-code/x2/x2-pool-f653-02.md",
@@ -330,6 +330,110 @@
       "count": 8,
       "stride": 1,
       "meaning": "Subtype bytes for the second draw."
+    },
+    {
+      "at": "06C437",
+      "firstIndex": 0,
+      "uses": [
+        "01C9F4",
+        "01C9FA",
+        "01CA03",
+        "01CA17"
+      ],
+      "count": 1,
+      "stride": 7,
+      "meaning": "First draw 0, Y = 0 in DBR $06. Word speeds, signed X offset, then byte render flags. The physical pitch is eight. Leave $06:C43E unclaimed."
+    },
+    {
+      "at": "06C437",
+      "firstIndex": 8,
+      "uses": [
+        "01C9F4",
+        "01C9FA",
+        "01CA03",
+        "01CA17"
+      ],
+      "count": 1,
+      "stride": 7,
+      "meaning": "First draw 1, Y = 8 in DBR $06. Word speeds, signed X offset, then byte render flags. The physical pitch is eight. Leave $06:C446 unclaimed."
+    },
+    {
+      "at": "06C437",
+      "firstIndex": 16,
+      "uses": [
+        "01C9F4",
+        "01C9FA",
+        "01CA03",
+        "01CA17"
+      ],
+      "count": 1,
+      "stride": 7,
+      "meaning": "First draw 2, Y = 16 in DBR $06. Word speeds, signed X offset, then byte render flags. The physical pitch is eight. Leave $06:C44E unclaimed."
+    },
+    {
+      "at": "06C437",
+      "firstIndex": 24,
+      "uses": [
+        "01C9F4",
+        "01C9FA",
+        "01CA03",
+        "01CA17"
+      ],
+      "count": 1,
+      "stride": 7,
+      "meaning": "First draw 3, Y = 24 in DBR $06. Word speeds, signed X offset, then byte render flags. The physical pitch is eight. Leave $06:C456 unclaimed."
+    },
+    {
+      "at": "06C437",
+      "firstIndex": 32,
+      "uses": [
+        "01C9F4",
+        "01C9FA",
+        "01CA03",
+        "01CA17"
+      ],
+      "count": 1,
+      "stride": 7,
+      "meaning": "First draw 4, Y = 32 in DBR $06. Word speeds, signed X offset, then byte render flags. The physical pitch is eight. Leave $06:C45E unclaimed."
+    },
+    {
+      "at": "06C437",
+      "firstIndex": 40,
+      "uses": [
+        "01C9F4",
+        "01C9FA",
+        "01CA03",
+        "01CA17"
+      ],
+      "count": 1,
+      "stride": 7,
+      "meaning": "First draw 5, Y = 40 in DBR $06. Word speeds, signed X offset, then byte render flags. The physical pitch is eight. Leave $06:C466 unclaimed."
+    },
+    {
+      "at": "06C437",
+      "firstIndex": 48,
+      "uses": [
+        "01C9F4",
+        "01C9FA",
+        "01CA03",
+        "01CA17"
+      ],
+      "count": 1,
+      "stride": 7,
+      "meaning": "First draw 6, Y = 48 in DBR $06. Word speeds, signed X offset, then byte render flags. The physical pitch is eight. Leave $06:C46E unclaimed."
+    },
+    {
+      "at": "06C437",
+      "firstIndex": 56,
+      "uses": [
+        "01C9F4",
+        "01C9FA",
+        "01CA03",
+        "01CA17"
+      ],
+      "count": 1,
+      "stride": 7,
+      "meaning": "First draw 7, Y = 56 in DBR $06. Word speeds, signed X offset, then byte render flags. The physical pitch is eight. Leave $06:C476 unclaimed."
     }
   ]
 }

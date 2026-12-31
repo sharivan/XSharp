@@ -2,7 +2,7 @@
   "id": "x2-shared-078e68",
   "game": "X2",
   "title": "Mecha Arm claw steering, shared angular commands and pose timing",
-  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. $07:8E68 updates the single claw angle at D+$35 toward the high byte of the sixth command at $7F:CD5B. A byte comparison holds on equality, decrements on a positive nonzero difference and increments on a negative wrapped difference. The helper restores the incoming flags including carry and register widths. Its visible result is the byte written to the claw and left in the low accumulator. Three bank-local jumps return directly to the common post-action code, while one subroutine call returns to the release sequence. The anchor supplies the goal and later pose code converts the angle to a point relative to the last link.",
+  "summary": "X2 USA SHA-1 637079014421563283CDED6AEAA0604597B2E33C. $07:8E68 updates the single claw angle at D+$35 toward the high byte of the sixth command at $7F:CD5B. A byte comparison holds on equality, decrements on a positive nonzero difference and increments on a negative wrapped difference. The helper restores the incoming flags including carry and register widths. Its visible result is the byte written to the claw and left in the low accumulator. Three bank-local jumps return directly to the common post-action code, while one subroutine call returns to the release sequence. The anchor supplies the goal and later pose code converts the angle to a point relative to the last link. Separate pose probes verify the signed byte pairs for all 64 masked indices, with both caller index widths on the claw. Only a subset belongs to ordinary steering.",
   "sources": [
     "docs/parity/native-code/x2/x2-actor-mecha-arm.md",
     "XSharp.Enemies.X2/Enemies/Functional/MechaArm.cs",
@@ -10,7 +10,8 @@
     "XSharp.Enemies.X2/Roster.cs",
     "XSharp.Enemies.X2/Module.cs",
     "docs/enemies/common-enemy-inventory.json",
-    "EnemyExtractor/Cpu65816.cs"
+    "EnemyExtractor/Cpu65816.cs",
+    "docs/parity/cloud-reviews/b39-mecha-phase.md"
   ],
   "blocks": [
     {
@@ -1886,8 +1887,30 @@
     "The placement inventory gives type 3 anchor $05 at stage 0 record 44 (6344,856), parameter zero, and stage 9 records 41 and 51 (1000,1328) and (1432,1296), parameter one. Coordinates and indices are decimal. No direct type 3 $07 or $13 appears in this inventory. The anchor constructs $07 dynamically. Other target producers or subtype paths remain unresolved.",
     "For normal deltas the anchor computes bend = clamp(8 * delta, -768, 768) and the claw goal is the high byte of 8192 - 6 * bend. Deltas -96, -80, 0, 1, 80 and 96 give angles 50, 47, 32, 31, 17 and 14. MechaArm.TurnClaw uses Math.Sign. Its direction agrees with the wrapped byte N and Z branches for all 1369 current and goal pairs from 14 through 50. Both signed offset tables also match the managed calculations at all 37 angles each, including the special X treatment at 48. These are static checks of expressions and table values.",
     "The native compare uses the raw byte. A difference of $80 increments and 63 toward zero decrements. The word scaling wraps before sign clamping, so a hypothetical X delta of 4096 yields goal 50 while the managed integer calculation gives 14. Reachability beyond the normal range is unproven.",
-    "On tracking loss $07:8D78 and $07:8D7C reset the two selectors while leaving the arming gate and waiting countdown intact. A centered, armed claw can therefore try again at the next waiting visit. The managed ResetGrip disarms and resets clawTimer to three, which can postpone reacquisition. The managed range check also considers only the player. The native fallback scans ID $13. The extra managed CanBeCaptured and invincibility checks have no proved one-to-one mapping here.",
-    "Native state is shared across separate slots. In ordinary processing the claw reads a tail pose before that frame's small-link updates. MechaArm.UpdateController calls AdvanceLinks before ApplyPose on one entity. Relative pose timing, pool competition and simultaneous anchors require runtime corroboration. If the anchor runs before the claw when hold falls from one to zero, the actual claw can move on the previous command. The managed paused value sampled before decrement suppresses that turn.",
-    "X2MechaArmReviewTests covers the 47 versus 48 boundary, hold and direction cases. No tests, replays or emulation were run. Frame-level effects of the above differences, alternate release behavior and equivalence of the complete collision and player response services remain unverified."
+    "On tracking loss $07:8D78 and $07:8D7C reset the two selectors while leaving the arming gate and waiting countdown intact. A centered, armed claw can therefore retry on the next waiting visit. Check the host reset and invincibility conditions separately. The early player-only host comparison predates c5420d0b5. The version at ce0f310a6 includes a fallback to actor $13.",
+    "In the B39 and B45 controls the link records $1818 through $1898 initialize at age zero. The claw consumes the previous tail coordinates. The managed controller at ec8ed7b1f advances from a delayed command but initializes the five link counters to 6 through 10. It differs on 550 of 1,890 measured claw positions and releases the player one update late in six captures. With 5 through 9 only in the isolated fixture all eight reported field groups agree. The listed report gives the exact alignment, build and exclusions.",
+    "The claw clears $7F:CD6C at $07:8DD8 before it requests fall at $07:8E06. Phase six still holds the player pointer. Neither direct table probes nor that controlled clock test establish displays, simultaneous anchors, other target producers or every placement of the packaged game."
+  ],
+  "dataReads": [
+    {
+      "at": "06C069",
+      "uses": [
+        "078F01",
+        "078F1B"
+      ],
+      "count": 64,
+      "stride": 2,
+      "meaning": "Claw offsets at file $034069. A8/Y8 in DBR $06. Y equals twice the low six bits of +$35. Signed X and Y are added to the last link, with another 12 added to Y. Index 48 gives X = −8."
+    },
+    {
+      "at": "06E755",
+      "uses": [
+        "01E7DF",
+        "01E7F9"
+      ],
+      "count": 64,
+      "stride": 2,
+      "meaning": "Link offsets at file $036755. A8/Y8 in DBR $06. Y comes from +$1E by the same mask. Index 48 gives X = −14. The two integer additions preserve fractions and restore the entry status."
+    }
   ]
 }
