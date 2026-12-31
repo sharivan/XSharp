@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine.Content;
 using XSharp.Engine.Demos;
@@ -23,7 +24,10 @@ public sealed class DopplerSigmaPart : Enemy, IMovieActorState
     public DopplerSigma Body => owner?.Target;
     public byte Kind { get; private set; }
     public override OriginalGame SoundGame => OriginalGame.X3;
-    public override byte? OriginalObjectPriority => 3;
+    // $07:8F1D initializes $39. $07:8EBC clears bit four for $44/02.
+    public override byte? OriginalObjectPriority => Kind == 2 ? (byte)2 : (byte)3;
+    protected override int GetSpawnPriority(IReadOnlyList<Sprite> sprites) =>
+        Body?.InsertBehindKaiser(sprites, behindPage: Kind == 2) ?? base.GetSpawnPriority(sprites);
     public override byte? OriginalObjectPalette => 4;
     protected override byte? OriginalObjectQueue => 6;
     public override bool OwnsWeaponCollisionPass => true;
@@ -43,6 +47,7 @@ public sealed class DopplerSigmaPart : Enemy, IMovieActorState
         if (!CameraEventSpawner.TryCreateX3Enemy(body.Origin, out DopplerSigmaPart actor)) return false;
         actor.owner = Engine.Entities.GetReferenceTo(body);
         actor.Kind = kind;
+        actor.Layer = body.Layer;
         actor.Spawn();
         return true;
     }
@@ -105,10 +110,12 @@ public sealed class DopplerSigmaPart : Enemy, IMovieActorState
             pose.Set(DopplerSigmaOpening.KaiserScripts, next, DopplerSigma.Read);
         }
         else if (Kind == 4) battle.Feedback = pose.Flags;
-        Visible = body.Opening.Step >= 6 || body.Opening.Combat;
+        Visible = !body.KaiserLinksHeld;
+        // $07:8F28 queues the pointer. The packer reads its frame
+        // after the $07:8E9A step, but feedback used the old flags.
+        pose.Advance(0x3F0000, DopplerSigma.Read);
         SetCurrentAnimationByName("Original", pose.Frame);
         Animating = false;
-        pose.Advance(0x3F0000, DopplerSigma.Read);
         if (!body.Fighting || Engine.Player is not { Alive: true, Dying: false } player) return;
         CheckFirstX3Weapon();
         var victim = player.MountedVehicle ?? player;

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine;
@@ -8,11 +9,38 @@ namespace XSharp.Bosses.X3;
 
 public sealed partial class DopplerSigma : IBackgroundScrollSource
 {
+    private int revealX;
+
     public bool ControlsBackground => Kaiser && Alive && !MarkedToRemove;
     public bool BackgroundVisible => false;
     public bool RepeatHorizontally => false;
-    public Vector BackgroundCameraPosition => Opening.Action is 0 or 2 or 4 or 6 or 8 && !Opening.Combat
-        ? new(128, 0) : new(Battle.BackgroundX, Battle.BackgroundY);
+
+    // $00:E28E adds half the foreground X and all of Y. $05:9A73/78
+    // change the low bytes of the offsets on one 256x256 BG2 page.
+    public Vector BackgroundCameraPosition
+    {
+        get
+        {
+            if (!Kaiser) return new(128, 0);
+            var camera = Engine.Camera.LeftTop;
+            int x = Opening.Combat ? Battle.BackgroundX : revealX;
+            return new(((camera.X.Floor() >> 1) + x) & 255, (camera.Y.Floor() + Battle.BackgroundY) & 255);
+        }
+    }
+
+    // The owner is temporarily in the suppressed list $0C while the
+    // links spawn. Keep the $05:9A28 submission order (owner, 4, 0, 2)
+    // and place high BG2 between the last two without adding an OBJ.
+    internal int InsertBehindKaiser(IReadOnlyList<Sprite> sprites, bool behindPage)
+    {
+        for (int i = 0; i < sprites.Count; i++)
+            if (sprites[i] == this ||
+                sprites[i] is DopplerSigmaPart { Kind: not 2 } part && part.Body == this ||
+                behindPage && sprites[i] is DopplerSigmaHull hull && hull.Body == this)
+                return i;
+        return -1;
+    }
+
     internal bool HullVisible => ControlsBackground && (Opening.Action >= 10 || Opening.Combat) &&
         (!Closing || PartsVisible);
 }
@@ -25,7 +53,12 @@ public sealed class DopplerSigmaHull : Sprite, IMovieActorState
     private int repeat;
     public override byte? OriginalObjectPalette => 4;
     protected override bool UsesX3BackgroundPage => true;
-    public override byte? OriginalObjectPriority => 1;
+    internal DopplerSigma Body => owner?.Target;
+    // Both repeats must use this visit's scroll even if unrelated
+    // entities have freed a lower host slot.
+    public override int ControllerPriority => 1;
+    protected override int GetSpawnPriority(IReadOnlyList<Sprite> sprites) =>
+        Body?.InsertBehindKaiser(sprites, behindPage: false) ?? base.GetSpawnPriority(sprites);
     protected override byte? OriginalObjectQueue => null;
     object IMovieActorState.DescribeMovieActor() => new
     {
@@ -42,6 +75,7 @@ public sealed class DopplerSigmaHull : Sprite, IMovieActorState
             if (!Engine.Entities.TryCreate<DopplerSigmaHull>(out var reference)) return;
             var hull = reference.Target;
             hull.repeat = i;
+            hull.Layer = body.Layer;
             hull.owner = Engine.Entities.GetReferenceTo(body);
             hull.Origin = body.Origin;
             hull.Spawn();
@@ -81,7 +115,8 @@ public sealed class DopplerSigmaHull : Sprite, IMovieActorState
             Kill();
             return;
         }
-        PlaceWithoutCollision(Engine.WorldCameraLeftTop.RoundToFloor() - body.BackgroundCameraPosition + (256 * repeat, 0));
+        // Scanline y reads BG2 y + 1, independently of the OBJ row.
+        PlaceWithoutCollision(Engine.WorldCameraLeftTop.RoundToFloor() - body.BackgroundCameraPosition + (256 * repeat, -1));
         Visible = body.HullVisible;
     }
 }
