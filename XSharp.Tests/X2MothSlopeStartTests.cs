@@ -97,6 +97,45 @@ public sealed class X2MothSlopeStartTests
             target.WeaponScan(true, [shot with { XRaw = 109 << 8 }], out _));
     }
 
+    [Theory]
+    [InlineData(true, 0, 5468)]
+    [InlineData(true, 8, 5474)]
+    [InlineData(true, 9, 2854)]
+    [InlineData(false, 0, 5556)]
+    [InlineData(false, 8, 5562)]
+    [InlineData(false, 9, 2910)]
+    public void StandingEdgeUsesTheCurrentFacingAndChecksTheLowerCornerFirst(bool right, int row, int clocks)
+    {
+        int cost = X2PlayerDispatchWorkPlanner.StandingEdge(new(136 << 8, 144 << 8, 0, 0, 376, -1536, 64),
+            right, (x, y) => x >> 4 == 8 && y >> 4 == row ? (byte)0x3B : (byte)0, out bool blocked);
+        Assert.Equal(clocks, cost);
+        Assert.Equal(row != 0, blocked);
+    }
+
+    [Theory]
+    [InlineData(128, 7, true, 13436)]
+    [InlineData(128, 7, false, 13388)]
+    [InlineData(143, 9, true, 17338)]
+    [InlineData(143, 9, false, 17266)]
+    public void SideSupportReadsTheSlopeAndStopsAtTheLowerCellEdge(ushort x, int column, bool right, int clocks)
+    {
+        foreach (byte support in new byte[] { 0x39, 0x3A })
+        {
+            (int, int) last = default;
+            byte Read(ushort col, ushort y)
+            {
+                last = (col >> 4, y >> 4);
+                if (last.Item1 != column) return 0;
+                return last.Item2 switch { 10 => support, 9 => 1, _ => 0 };
+            }
+
+            var result = X2LatePlayerWorkPlanner.Measure(x, 144, x, 144, -1,
+                (byte)(right ? 0x62 : 0x22), 8, 0, 0xA153, Read);
+            Assert.Equal(new X2LatePlayerWork(clocks, x, 143, 4), result);
+            Assert.Equal((column, 9), last);
+        }
+    }
+
     private sealed class SlopeStartAttribute : FactAttribute
     {
         public SlopeStartAttribute()
@@ -159,7 +198,7 @@ public sealed class X2MothSlopeStartTests
         using var fields = new BinaryWriter(projected);
         using var arrivals = new MemoryStream();
         using var clocks = new BinaryWriter(arrivals);
-        for (int t = 1; t <= 56; t++)
+        for (int t = 1; t <= 109; t++)
         {
             if (t > 1)
             {
@@ -183,14 +222,18 @@ public sealed class X2MothSlopeStartTests
             occupied = work.SmallSlots;
             if (work.SelectionSound is byte command) commands.Enqueue(command);
             if (work.RefreshArmor && work.Player.Mode == 0x14) commands.Enqueue(10);
-            if (prior is { Mode: 6, Substate: 0 }) commands.Enqueue(8);
+            if (prior is { Mode: 6, Substate: 0 } || work.Player.Mode == 6 && prior.Mode == 4) commands.Enqueue(8);
+            if (prior.Mode is 6 or 8 && game.Player.Mode == 4) commands.Enqueue(9);
+            if (work.ChargeParticleRequested) commands.Enqueue(2);
             if (work.Player.Mode == 6 && prior.Mode != 6) floor = 8;
             if (firing && chain.Cue is byte cue) commands.Enqueue(cue);
             entrants.Visit(game, floor, image, weapons: firing ? chain.Targets : []);
+            if (game.Player.Mode == 4) floor = 0;
             if (firing)
                 game.ResolveStrikeChain(chain, floor, terrain, [.. entrants.EnemyWork]);
             else
-                game.ResolvePlayer(floor, work.Player.Ladder.Skip64, terrain, pool0D18: [.. entrants.EnemyWork]);
+                game.ResolveChargingPlayer(floor, work.Player.Ladder.Skip64, terrain, particle,
+                    game.Player.ArmCharge, ram[0x9FF], true, [.. entrants.EnemyWork]);
             game.TrackCamera(bounds);
 
             int count = 0;
@@ -200,12 +243,12 @@ public sealed class X2MothSlopeStartTests
             int active = X2NormalStageTasks.VisitEffects(game, effects, fractions, ref occupied, handlers,
                 sprites, ref count, out int sparks);
             int front = count - sparks;
-            if (entrants.DiskSprite is { } body)
-            {
-                sprites.AsSpan(front, sparks).CopyTo(sprites.AsSpan(front + 1));
-                sprites[front] = body;
-                count++;
-            }
+            int extra = (particle.Submitted ? 1 : 0) + (entrants.DiskSprite.HasValue ? 1 : 0);
+            sprites.AsSpan(front, sparks).CopyTo(sprites.AsSpan(front + extra));
+            count = front;
+            if (particle.Submitted) sprites[count++] = particle.Sprite;
+            if (entrants.DiskSprite is { } body) sprites[count++] = body;
+            count += sparks;
             int update = palette.Visit(game.Loader.Queue, image.AsSpan(5 * 32768, 32768),
                 image.AsSpan(6 * 32768, 32768), 1, (ushort)(game.Player.Motion.XRaw >> 8),
                 (ushort)(game.Player.Motion.YRaw >> 8), ram[0x9FF]).IntrinsicMasterCycles;
@@ -241,14 +284,21 @@ public sealed class X2MothSlopeStartTests
                 Assert.Equal("82B6D7023AFE702E226C12AB03C5071DDEE44762E3EBD4C935EF9E27C2AD1C2B", Hash(projected));
                 Assert.Equal("15384832713DB375C0DF36CE78F5A13C82A52E5B7FCABA3BAB9FA10E1280809D", Hash(arrivals));
             }
+            if (t == 56)
+            {
+                Assert.Equal(56 * 76, projected.Length);
+                Assert.Equal(56 * 7 * 8, arrivals.Length);
+                Assert.Equal(2101, chainLog.Length);
+                Assert.Equal("3F185ECFFE530519CEC70EB3A58C5E3AEE6311DB86FC5BB051825974DBD932E9", Hash(projected));
+                Assert.Equal("D40C1AF0B327BAC189E781DD3D28E217048A5C60F41FCFA1990D7EFD6FC1E236", Hash(arrivals));
+            }
         }
 
         // test_x2_moth_saved_load regenerates the digests from the CPU.
-        Assert.Equal(56 * 76, projected.Length);
-        Assert.Equal(56 * 7 * 8, arrivals.Length);
-        Assert.Equal(2101, chainLog.Length);
-        Assert.Equal("3F185ECFFE530519CEC70EB3A58C5E3AEE6311DB86FC5BB051825974DBD932E9", Hash(projected));
-        Assert.Equal("D40C1AF0B327BAC189E781DD3D28E217048A5C60F41FCFA1990D7EFD6FC1E236", Hash(arrivals));
+        Assert.Equal(109 * 76, projected.Length);
+        Assert.Equal(109 * 7 * 8, arrivals.Length);
+        Assert.Equal("DE7C8FFD63BAFDD3B12E966CD4ACB9B3A5CB3A8CDEC639820E42D69B7BC597F7", Hash(projected));
+        Assert.Equal("685965474757A8A42862D1BC3DF9DEDA58283B8AD9ADB6259488ECEC26AC35E2", Hash(arrivals));
         Assert.Equal("C4DAD1E93C9ABA70291C6AFD6482FEFE10EFA486FEC6A4F58A87C746B23E2BF9", Hash(chainLog));
     }
 

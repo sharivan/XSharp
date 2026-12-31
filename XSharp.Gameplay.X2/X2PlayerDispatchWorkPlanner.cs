@@ -130,6 +130,9 @@ public static partial class X2PlayerDispatchWorkPlanner
         // $9436 samples tile and actor contact together, before +2C
         // is cleared for this visit's solid actor pass.
         bool actorFloor = (player.Contact2C & 4) != 0;
+        // +$2B can contain floor contact while the jump still owns
+        // dispatch. On the next visit $986C falls through to $98DC.
+        bool landedJump = player is { Mode: 6, Substate: 2, Contacts2B: 4, Motion.VelocityY: < 0 };
         int direction = input.Held & (Left | Right);
         bool standing = player.Mode == 0 && player.Substate is 0 or 2;
         bool idleDash = standing && player.Substate == 2 && player.Timers is { WalkGrace: 0, Tap: 0 } &&
@@ -146,9 +149,9 @@ public static partial class X2PlayerDispatchWorkPlanner
         bool airRecovery = player.Mode == 0x56 && player.Substate is 0 or 1;
         bool recovering = player.Mode == 0x20 && player.Substate is 0 or 1;
         bool ground = !dash && (standing || player.Mode is 2 or 4 && player.Substate is 0 or 2);
-        // A walk stopped with a known negative +$50 can enter the idle
-        // countdown without reconstructing a missing buster posture.
-        bool walking = inactiveShot && ground && player is { Mode: 4, Substate: 2 } && input.Pressed == 0;
+        // A walk can stop when the +$50 shooting countdown is known.
+        bool walking = (inactiveShot || firingPose) && ground &&
+            player is { Mode: 4, Substate: 2 } && input.Pressed is 0 or Down;
         bool right = (player.Flags11 & 0x40) != 0;
         bool settling = inactiveShot && player is { Mode: 10, Substate: 2, Contacts2B: 4, Descriptor20: 0xA153 } &&
             player.Timers.StepTime is >= 1 and <= 3 && (direction == 0 || direction == (right ? Right : Left));
@@ -218,6 +221,10 @@ public static partial class X2PlayerDispatchWorkPlanner
         int buttons = Dash | Left | Right;
         if (shooting || second) buttons |= FireButton;
         if (seek || ladder) buttons |= Up | Down;
+        // Down can end the horizontal walk. $C52E still sees the
+        // direction nibble before $9803 samples the horizontal bits.
+        bool stopOnDown = walking && direction == 0 && input.Pressed == Down;
+        if (stopOnDown) buttons |= Down;
         // $97DB tests a new press. A held jump can survive a walking landing.
         if (airDash || airRecovery || strideJump || launch || jumping || falling || sliding || kicking || ladder ||
             (player.Mode == 4 && ground && (input.Pressed & JumpButton) == 0))
@@ -237,9 +244,10 @@ public static partial class X2PlayerDispatchWorkPlanner
         // landing at $99C2 nor $9803..9826 reads or resets that byte.
         // After $9DCA selects walking the button can still be held.
         bool coast = inactiveShot && player.Mode == 4 && buttonDash && input.Pressed == 0;
+        bool resumeWalk = (inactiveShot || firingPose) && standing && direction != 0 && player.Timers.WalkGrace != 0;
         if (ground && (((input.Held & Dash) != 0 && !coast) || (!standing && !walking && direction == 0) ||
-            (input.Pressed != 0 && !strideJump && (!standing || player.Timers.Tap != 0)) ||
-            (standing && direction != 0 && player.Timers.WalkGrace != 0) || player.Descriptor20 != 0xA153))
+            (input.Pressed != 0 && !stopOnDown && !strideJump && (!standing || player.Timers.Tap != 0)) ||
+            (!resumeWalk && standing && direction != 0 && player.Timers.WalkGrace != 0) || player.Descriptor20 != 0xA153))
             throw new NotSupportedException("An X2 ground turn, stop or double tap requires a different path.");
         // $BAE7 records the first horizontal tap even when $9847, rather
         // than a ground routine, receives control after the kick.
@@ -267,9 +275,9 @@ public static partial class X2PlayerDispatchWorkPlanner
             throw new NotSupportedException("Unsupported X2 jump or descriptor during dash release.");
         bool walkEntry = player.Mode == 4 && player.Substate == 0;
         int leadingSide = walkEntry ? direction >> 8 : right ? 1 : 2;
-        if ((ground || dash) && ((!walkEntry && !reverseDash && direction != 0 && direction != (right ? Right : Left)) ||
+        if ((ground || dash) && ((!resumeWalk && !walkEntry && !reverseDash && direction != 0 && direction != (right ? Right : Left)) ||
             ((player.Contacts2B & 4) == 0 && !actorFloor && !(walking && player.Contacts2B == 0) && (!launch || fresh)) ||
-            (player.Contacts2B & leadingSide) != 0))
+            (player.Contacts2B & leadingSide) != 0 && !(walking && direction == 0)))
             throw new NotSupportedException("Turn, collision or support loss requires another path.");
         if (falling && player.Substate == 0 && (player.Contacts2B != 0 ||
             (player.Descriptor20 != 0xA153 && !((stored || second) && player.Descriptor20 == 0xB045))))
@@ -290,7 +298,7 @@ public static partial class X2PlayerDispatchWorkPlanner
             !actorFloor && player.Motion.VelocityY >= 0 && (input.Held & JumpButton) != 0;
         // $9938 tests the retained side bit after jump release. The next
         // slide visit requires the same contact and held direction.
-        if (jumping && ((player.Contacts2B != 0 && (player.Contacts2B != (right ? 1 : 2) ||
+        if (jumping && ((player.Contacts2B != 0 && !landedJump && (player.Contacts2B != (right ? 1 : 2) ||
             player.SideTile2D == 0x36)) ||
             ((player.Substate == 0 && !turnOnEntry || player.Contacts2B != 0) && direction != (right ? Right : Left)) ||
             player.Descriptor20 != 0xA153 || player.Motion.GravityY != 64))
@@ -510,8 +518,8 @@ public static partial class X2PlayerDispatchWorkPlanner
         else if (jumping)
         {
             clocks += Jump(ref player, ref motion, direction, (input.Held & JumpButton) != 0, animation,
-                ref timers, ref animationEntry, firingPose, actorFloor, seek ? readTile : null);
-            if (actorFloor && player.Mode == 8)
+                ref timers, ref animationEntry, firingPose, actorFloor || landedJump, seek ? readTile : null);
+            if ((actorFloor || landedJump) && player.Mode == 8)
                 clocks += Land(ref player, ref motion, ref timers, direction, right, animation, readTile,
                     out animationEntry, firingPose);
         }
@@ -538,7 +546,9 @@ public static partial class X2PlayerDispatchWorkPlanner
         clocks += 996 + 148 + 500 + 116;
         if (firingTimer is byte countdown)
         {
-            if (animationEntry == 212) // $B930 visits +50 before $C65F.
+            // $B930 handles moving poses and $B957 handles standing.
+            // Both decrement +50 before the frame advance.
+            if (animationEntry is 212 or 180)
             {
                 if (countdown == 0)
                 {
@@ -755,9 +765,9 @@ public static partial class X2PlayerDispatchWorkPlanner
                 // With +$50 negative $B957 advances the standing image
                 // immediately. Expiring at zero reinstalls it instead.
                 motion = motion with { VelocityX = 0, VelocityY = 0, GravityY = 0, AirSpeed = 0x178 };
-                animation.Set(0x49);
+                animation.Set(firingPose ? (byte)0 : (byte)0x49);
                 player = player with { Substate = 2 };
-                if (inactiveShot)
+                if (inactiveShot || firingPose)
                     idle += 2942 + HelmetSelection(player) + (right ? 0 : 32);
                 else
                 {
@@ -773,7 +783,23 @@ public static partial class X2PlayerDispatchWorkPlanner
             }
             if (direction == 0)
                 return idle;
-            int probe = CheckLeadingEdge(motion, right, readTile);
+            // $9706 uses the incoming facing. Even a blocked step
+            // keeps the new direction from $B96A for the next visit.
+            int probe = StandingEdge(motion, right, readTile, out bool blocked);
+            player = player with { Flags11 = (byte)((player.Flags11 & ~64) | (direction == Right ? 64 : 0)) };
+            if (blocked)
+            {
+                if (!inactiveShot && !firingPose)
+                    throw new NotSupportedException("A blocked standing step needs the X2 shooting timer.");
+                return idle + 16 + 62 + probe;
+            }
+            if (timers.WalkGrace != 0)
+            {
+                // $9717 changes to walking via $C664 and skips $B957.
+                animationEntry = 0;
+                player = player with { Mode = 4, Substate = 0 };
+                return idle - 242 + 446 + probe;
+            }
             player = player with { Mode = 2, Substate = 0 };
             return idle - 22 + 310 + probe;
         }
@@ -885,14 +911,26 @@ public static partial class X2PlayerDispatchWorkPlanner
     private static int CheckLeadingEdge(X2PlayerDispatchMotion motion, bool right,
         Func<ushort, ushort, byte> readTile)
     {
+        int probe = StandingEdge(motion, right, readTile, out bool blocked);
+        if (blocked)
+            throw new NotSupportedException("The leading edge found a blocking tile.");
+        return probe;
+    }
+
+    internal static int StandingEdge(X2PlayerDispatchMotion motion, bool right,
+        Func<ushort, ushort, byte> readTile, out bool blocked)
+    {
         // $D60C with descriptor $06:A153. Negative offsets take the
         // sign-extension branch in both $CB60 calls.
         ushort x = unchecked((ushort) ((motion.XRaw >> 8) + (right ? 7 : -7)));
         int y = motion.YRaw >> 8;
-        if ((readTile(x, unchecked((ushort) (y + 8))) & 63) >= 0x33 ||
-            (readTile(x, unchecked((ushort) (y - 10))) & 63) >= 0x33)
-            throw new NotSupportedException("The leading edge found a blocking tile.");
-        return 868 + 2284 + 2316 + (right ? 0 : 24 + 64);
+        if ((readTile(x, unchecked((ushort) (y + 8))) & 63) >= 0x33)
+        {
+            blocked = true;
+            return 2854 + (right ? 0 : 24 + 32);
+        }
+        blocked = (readTile(x, unchecked((ushort) (y - 10))) & 63) >= 0x33;
+        return 868 + 2284 + 2316 + (right ? 0 : 24 + 64) + (blocked ? 6 : 0);
     }
 
     // $08:B981 tests $1FD0 bit zero. Selecting sheet $18 takes

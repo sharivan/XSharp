@@ -65,13 +65,19 @@ public static partial class X2PlayerDispatchWorkPlanner
         ReadOnlySpan<byte> bank06, ushort inventory, bool armUpgrade)
     {
         var arm = player.Arm;
+        // $01:9A32 retires the tip. The selected weapon retains the
+        // arm bits in +$A5 and its shooting pose runs to completion.
+        bool chain = arm.Weapon33 == 12 && (arm.TriggerA5 & 0xFE) == 0x0A;
+        byte timer = player.Shot.Timer50;
         if (!armUpgrade || input.WeaponSlots != 0 || (input.Pressed & ~input.Held) != 0 ||
             (input.Held & FireButton) == 0 || (input.Pressed & FireButton) != 0 ||
-            player.Shot is not { Timer50: 255, ChargeMode58: 0 or 2 or 4 or 6 or 8 or 10, Active35: 0 } ||
+            timer != 255 && (!chain || timer > 15 || player.Mode is not (8 or 4 or 0)) ||
+            player.Shot is not { ChargeMode58: 0 or 2 or 4 or 6 or 8 or 10, Active35: 0 } ||
+            !chain && arm.TriggerA5 > (player.Shot.ChargeMode58 <= 2 ? 0 : 1) ||
             player.Shot.ChargeMode58 <= 2 && arm is not
-                { Stock8E: 0, TriggerA5: 0, PaletteTimer5B: 0, PaletteCountdown5A: 0 } ||
+                { Stock8E: 0, PaletteTimer5B: 0, PaletteCountdown5A: 0 } ||
             player.Shot is { ChargeMode58: 2, Charge57: >= 20 } ||
-            arm is not { Active7E: 0 or 0x40, Charged7D: 0, TriggerA5: <= 1, Direction69: 0 or 0x40 } ||
+            arm is not { Active7E: 0 or 0x40, Charged7D: 0, Direction69: 0 or 0x40 } ||
             arm.Weapon33 > 0x14 || (arm.Weapon33 & 1) != 0 || arm.Stock8E != arm.Stock8F)
             throw new NotSupportedException("Expected a held X2 arm charge with vacant projectile slots.");
 
@@ -81,7 +87,7 @@ public static partial class X2PlayerDispatchWorkPlanner
         {
             Held = (ushort)(input.Held & ~(0x30 | FireButton)),
             Pressed = (ushort)(input.Pressed & ~0x30)
-        }, readTile, inactiveShot: true, useArmDirection: true);
+        }, readTile, inactiveShot: timer == 255, firingTimer: timer == 255 ? null : timer, useArmDirection: true);
         var (weapon, selector) = X2SpawnDispatch.Select(new(input.Held, input.Pressed,
             input.Seed.GetValueOrDefault(), 0), inventory, bank06, 0, arm.Stock8E, queue, arm.Weapon33);
         bool switching = (input.Pressed & 0x30) != 0;
@@ -100,11 +106,15 @@ public static partial class X2PlayerDispatchWorkPlanner
             {
                 Arm = movement.Player.Arm with
                 {
-                    Direction69 = player.Mode == 6 ? (byte)(movement.Player.Flags11 & 64) : arm.Direction69,
+                    Direction69 = player.Mode is 6 or 0 ? (byte)(movement.Player.Flags11 & 64) : arm.Direction69,
                     Weapon33 = weapon, PaletteTimer5B = next.PaletteLevel, PaletteCountdown5A = next.PaletteTimer,
                     PaletteSelector82 = next.PaletteIndex, Stock8E = next.FirstStored, Stock8F = next.SecondStored
                 },
-                Shot = player.Shot with { Charge57 = next.Counter, ChargeMode58 = next.Phase }
+                Shot = player.Shot with
+                {
+                    Timer50 = timer == 255 ? timer : movement.Player.Shot.Timer50,
+                    Charge57 = next.Counter, ChargeMode58 = next.Phase
+                }
             }
         };
     }

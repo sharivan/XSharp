@@ -2473,6 +2473,34 @@ first charge tier, dry terrain, vacant items, and two missed enemy
 receivers. Other hook paths still need their own timing checks.
 Visit 57 starts the post-hook descent with an active shooting pose.
 
+### Recovering the pose and jumping from the slope
+
+The connected test formerly rejected the held arm on visit 57.
+The retired tip leaves its trigger bits in +$A5. The new charge
+can start while the shot timer at +$50 still controls the pose.
+The moving and standing animation handlers both age that timer.
+
+| Visit | CPU observation also checked in the connected run |
+| ---: | --- |
+| 58–59 | X lands and the first charge particle appears |
+| 65–66 | The grounded sweep reports a wall and floor together, then clears the side bit when X stops |
+| 67 | Pressing left still probes the lower corner on the right, which is blocked |
+| 68 | The next probe on the left clears and walk grace selects $C664 |
+| 74–75 | The moving shooting pose ends and X jumps left |
+| 99 | The right foot samples $39 and reads slope 1 above it. Y changes from 784 to 783 |
+| 100 | Dispatch consumes the floor contact from the jump apex |
+| 108 | Down stops the walk and advances the directional sequence from 2 to 4 |
+
+The independent CPU cases cover both facings and each blocking
+height at $08:D60C. The $08:C314 cases put $39 and $3A below
+a slope on each side of the player. The side branch at $D4CD
+keeps the upper material and snaps to the edge of the lower cell.
+
+Through 109 the comparison covers 8,284 bytes of player and world
+state and 763 clock readings from the same saved start. The earlier
+38 and 56 boundaries and hook projections remain checked separately.
+The next visit selects Disk Boy's throw.
+
 ## Limits and reproduction
 
 The Neons and Burner checks combine the connected gameplay controls
