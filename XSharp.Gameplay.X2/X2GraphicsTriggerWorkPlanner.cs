@@ -3,7 +3,10 @@ using XSharp.Engine.Parity;
 
 namespace XSharp.Gameplay.X2;
 
-public readonly record struct X2TriggerView(byte Stage, ushort PlayerX, ushort PlayerY, ushort CameraX, ushort CameraY);
+public readonly record struct X2TriggerView(byte Stage, ushort PlayerX, ushort PlayerY, ushort CameraX, ushort CameraY)
+{
+    public byte Checkpoint { get; init; }
+}
 [XSharp.Serialization.Serializable]
 public readonly record struct X2GraphicsTrigger(byte Id, byte Packed, byte Routine, byte Side,
     ushort X, ushort Y, bool Linked, ushort PlacementAddress = 0, byte Slot = byte.MaxValue);
@@ -12,6 +15,7 @@ public readonly record struct X2GraphicsTriggerVisit(int IntrinsicMasterCycles, 
 {
     /// <summary>A positive header skipped by the held trigger scan at $D089.</summary>
     public bool Held { get; init; }
+    public byte? CheckpointWrite { get; init; }
 
     // The camera event aliases +4..+9 with a ROM pointer and two bounds.
     // Expose the three words even on retirement, before slot reuse.
@@ -21,6 +25,7 @@ public readonly record struct X2GraphicsTriggerVisit(int IntrinsicMasterCycles, 
     {
         if (Retired) throw new InvalidOperationException("A retired trigger has no next visit.");
         if (Held) return actor;
+        if (actor.Id == 0x0B) return actor with { Routine = 1, Side = Side };
         if (CameraScratch is not { } words)
             return actor with { Routine = 2, Side = Side };
         // The shared marker view reads integer positions at +5 and +8.
@@ -61,6 +66,7 @@ public static class X2GraphicsTriggerWorkPlanner
     public static X2GraphicsTriggerVisit Visit(X2GraphicsTrigger actor, X2TriggerView view,
         ReadOnlySpan<byte> bank02, ReadOnlySpan<byte> bank06)
     {
+        if (actor.Id == 0x0B) return Checkpoint(actor, view);
         if (actor.Routine is not (0 or 2))
             throw new NotSupportedException("Unknown X2 trigger routine.");
         if (actor.Id == 0)
@@ -104,6 +110,34 @@ public static class X2GraphicsTriggerWorkPlanner
         clocks += outsideX ? 420 : 568;
         if (retired) clocks += 56 + Clear(actor.Linked);
         return new(clocks, retired, side, load, palette);
+    }
+
+    // $01:FC64 keeps the axis in +02 after its first visit. The
+    // checkpoint filter runs once. $FC91 tests the unsigned carry,
+    // so equality belongs to the reverse crossing.
+    private static X2GraphicsTriggerVisit Checkpoint(X2GraphicsTrigger actor, X2TriggerView view)
+    {
+        if (actor.Routine > 1 || (actor.Routine == 1 && actor.Side is not (0 or 64)))
+            throw new NotSupportedException("Unexpected X2 checkpoint state.");
+        byte target = (byte)(actor.Packed & 63);
+        byte axis = actor.Side;
+        int clocks = 0;
+        if (actor.Routine == 0)
+        {
+            if (target <= view.Checkpoint)
+                return new((target == view.Checkpoint ? 222 : 232) + Clear(actor.Linked), true);
+            axis = (byte)(actor.Packed & 64);
+            clocks += 230;
+        }
+        bool positive = axis == 0 ? view.PlayerX > actor.X : view.PlayerY > actor.Y;
+        clocks += axis == 0 ? 444 : 428;
+        if (positive == ((actor.Packed & 128) == 0))
+            return new(clocks + Clear(actor.Linked), true) { CheckpointWrite = target };
+
+        bool outsideX = unchecked((ushort)(actor.X - view.CameraX + 64)) >= 384;
+        bool expired = outsideX || unchecked((ushort)(actor.Y - view.CameraY + 64)) >= 352;
+        clocks += outsideX ? 270 : 418;
+        return expired ? new(clocks + Clear(actor.Linked), true) : new(clocks + 18, false, axis);
     }
 
     internal static int PaletteCommand(ReadOnlySpan<byte> bank, int stage, int selector)

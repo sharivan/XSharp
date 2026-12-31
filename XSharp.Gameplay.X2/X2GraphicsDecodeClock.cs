@@ -23,6 +23,7 @@ public sealed class X2GraphicsDecodeClock
     internal bool AwaitingNmi { get; private set; }
 
     public int NmiCount => timing.Count;
+    internal (byte Offset, byte Units)? SubmittedQueue { get; private set; }
     public bool LastNmiReplacedIdle => timing.ReplacedIdle;
     public long LastNmiEntry => timing.LastEntry;
     public X2NmiWorkResult LastHandler => timing.LastHandler;
@@ -384,6 +385,9 @@ public sealed class X2GraphicsDecodeClock
             timing.Return(X2BlockedNmiWorkPlanner.Run(timing.Clock));
         else
         {
+            // The display boundary precedes acknowledgement of $A4
+            // and $1F38. Save both counters before the transfer runs.
+            SubmittedQueue = ((byte)(queue.Transfers.Length * 8), queue.UsedUnits);
             timing.Return(queue.ServiceNormalNmi(timing.Clock, tiles, audio, loader));
             tiles = [];
             audio = default;

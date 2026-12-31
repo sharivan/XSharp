@@ -15,13 +15,25 @@ internal readonly record struct X2GarakutaWork(int HandlerMasterCycles, X2Player
         return new(X2MainActorWorkPlanner.LongHandler(clocks), pose, null);
     }
 
+    // $D813 rejects X before probing Y. $A48E posts mode four.
+    // $A57F clears the placement only on the following invocation.
+    internal static int? BeginRetirement(ushort x, ushort y, ushort cameraX, ushort cameraY)
+    {
+        bool outsideX = unchecked((ushort)(x - cameraX + 64)) >= 384;
+        if (!outsideX && unchecked((ushort)(y - cameraY + 64)) < 352) return null;
+        return X2MainActorWorkPlanner.LongHandler(250 + (outsideX ? 264 : 412));
+    }
+
+    internal static int Retire(bool linked) =>
+        X2MainActorWorkPlanner.LongHandler(310 + (linked ? 454 : 306));
+
     internal static X2GarakutaWork Approach(int priorX, int priorY, short initialVy, byte gravity,
         bool right, ushort cameraX, ushort cameraY, bool visible, byte count, X2PlayerAnimationState prior,
         ReadOnlySpan<byte> bank2F, X2PlayerDispatchState player, ReadOnlySpan<X2ArmFlightActor> weapons,
         Func<ushort, ushort, byte> readTile, out X2LatePlayerWork result)
     {
         ushort px = (ushort)(priorX >> 8), py = (ushort)(priorY >> 8);
-        if (unchecked((ushort)(px - cameraX + 64)) >= 384 || unchecked((ushort)(py - cameraY + 64)) >= 352 ||
+        if (BeginRetirement(px, py, cameraX, cameraY).HasValue ||
             gravity is not (0 or 64) || initialVy > 0)
             throw new NotSupportedException("Expected an active intact Garakuta Robot falling or walking.");
 

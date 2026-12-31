@@ -18,6 +18,7 @@ public readonly record struct X2NormalDisplayResult(X2SpriteCommandResult Sprite
 {
     /// <summary>Separate from decoder service. No tile or object transfers are consumed here.</summary>
     public X2BlockedSpriteNmi? BlockedNmi { get; init; }
+    internal (byte Offset, byte Units)? SubmittedQueue { get; init; }
 
     /// <summary>CPU arrivals at $CF49, $DC50 and $D25A respectively, including any prior refresh.</summary>
     public long ArmorEntry { get; init; }
@@ -52,6 +53,8 @@ public sealed partial class X2NormalGameplayClock
     public ushort Pressed { get; private set; }
     public ushort Seed { get; private set; }
     public byte LogicCounter { get; private set; }
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    public byte Checkpoint { get; private set; }
     internal byte? SelectedEnergy => selectedEnergy;
     public X2PlayerDispatchState Player { get; private set; }
     public ushort CameraX { get; private set; }
@@ -178,6 +181,7 @@ public sealed partial class X2NormalGameplayClock
             // from the current BG2 coordinates. Both survive a scheduler return.
             backgroundOffsetX = Signed(memory, 0x1EA2),
             backgroundOffsetY = Signed(memory, 0x1EA4),
+            Checkpoint = memory[0x1FB4],
             lockedFall = new(p[0x6E], p[0x73], p[0xA3], p[0xA2], p[0x5E], p[0x6A]),
             weaponStock = memory.Slice(0x1FB9, 21).ToArray(),
             selectedWeapon = player.Arm.Weapon33,
@@ -429,7 +433,8 @@ public sealed partial class X2NormalGameplayClock
         // keeps the kick velocity and facing, even on the opposite wall.
         bool kickSide = Player.Mode == 0x10 && Player.Substate == 4 && Player.Motion.VelocityY > 0 &&
             Player.Motion.VelocityX != 0 && (contacts == 0 || contacts == (Player.Motion.VelocityX > 0 ? 1 : 2));
-        bool ceiling = Player.Mode == 0x10 && Player.Substate == 4 && Player.Motion.VelocityY > 0 &&
+        bool ceiling = (Player is { Mode: 0x10, Substate: 4 } or { Mode: 6, Substate: 2 }) &&
+            Player.Motion.VelocityY > 0 &&
             Player.Contacts2B == 0 && contacts == 8;
         bool clearCeiling = Player.Mode == 8 && Player.Substate == 0 && Player.Contacts2B == 8 && contacts == 0;
         // A walking player can reach a wall and follow the slope on
@@ -611,6 +616,7 @@ public sealed partial class X2NormalGameplayClock
         return new(sprites, visits, entry, timing.NmiCount == 0 ? null : timing.LastNmiEntry,
             timing.LastHandler.ElapsedMasterCycles, discarded)
         {
+            SubmittedQueue = timing.SubmittedQueue,
             BlockedNmi = preparation.Interruption,
             SlotAcknowledgement = acknowledgement,
             ArmorEntry = armorEntry,
@@ -652,8 +658,9 @@ public sealed partial class X2NormalGameplayClock
         var view = new X2TriggerView(stage, X, Y, CameraX, CameraY);
         for (int i = 0; i < triggers.Length; i++)
         {
-            var visit = X2GraphicsTriggerWorkPlanner.Visit(triggers[i], view,
+            var visit = X2GraphicsTriggerWorkPlanner.Visit(triggers[i], view with { Checkpoint = Checkpoint },
                 image.Slice(2 * 0x8000, 0x8000), image.Slice(6 * 0x8000, 0x8000));
+            if (visit.CheckpointWrite is byte checkpoint) Checkpoint = checkpoint;
             if (visit.LoadSet is byte set)
                 Loader.Request(stage, set);
             if (visit.Palette.HasValue)

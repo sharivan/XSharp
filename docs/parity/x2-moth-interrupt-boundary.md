@@ -2566,6 +2566,108 @@ player and world bytes through visit 388 into agreement. A separate
 digest checks 1,116 bytes from the first 62 robot visits. The next
 input releases the charged Strike Chain during a dash.
 
+### Charged Strike Chain and checkpoint startup
+
+The same replay previously failed at visit 389 with a held-charge
+guard on the first released input. $08:BD5D consumes both stocks
+and $08:B6E7 reserves a charged tip ($15). On the enhanced arm
+the base debit is 64 subunits. $06:AF4A supplies a zero surcharge.
+The displayed palette returns to normal as the aura releases +$A5
+bit zero. Later synthetic requests use the ordinary ID and refund
+the debit, leaving the original charged hook in the first slot.
+
+| Visits | Measured behavior |
+| ---: | --- |
+| 389–390 | $01:A6A4 retains the old +$37 timer and starts with +$17 equal to $0C |
+| 397–400 | The dash jump changes the live gun pose. The wind-up continues to read the reserved +$3C for X until the hook extends |
+| 410–412 | The ceiling sets +$2B bit three. The next $9856 reaches $BA25 before clearing velocity. The following fall initializes the firing pose |
+| 415–417 | Contact with material $3B precedes the switch to phase six and the first pull |
+| 419–420 | $07:A48E puts the robot in mode four. $A57F retires its linked placement on the next visit |
+| 425–426 | The camera admits $0B/$01. $01:FC64 stores the checkpoint axis on its first visit |
+| 427–428 | The gun crosses the tip, the links clear and the tip releases +$7D |
+
+The [CPU controls](../../tools/parity/test_x2_moth_saved_load.py)
+cover charged slot admission, active and pending stock, equipment
+reductions and the checkpoint's unsigned X and Y comparisons. The
+checkpoint tests include equality, both polarities, early removal,
+cached axes and linked and unlinked headers. The [robot controls](../../tools/parity/test_x2_garakuta_work.py)
+check each camera boundary and both release costs. Through visit 428,
+the connected test matches 32,528 player and world bytes, 2,996
+timestamps, 6,391 bytes from the two hook flights and 1,656 bytes
+from 92 intact robot calls. The checkpoint is still pending here.
+
+### Slope jumps through the last input
+
+The next failure was the missing NMI entry at 429. The preceding
+decoder service had already consumed it. Carry that entry to the
+following sample without consuming another input or advancing the
+sound command queue again. For the same reason, the CPU display sample still
+sees the transfer offset and tile budget at 452 and 453. Reading
+them after acknowledgement had returned zero for both bytes.
+
+* The charged gun times out on the fall. The next landing keeps the
+  selected weapon and the arm bits through the walk and dash jump.
+* At 459 player X equals the horizontal checkpoint coordinate (2688).
+  $01:FC91 still leaves $1FB4 at zero. At 460 it writes one.
+* The third hook is an ordinary shot. The later gun offsets reach
+  a new indexed page during extension. Releasing the physical button
+  at 478 ends the short charge while the synthetic edge keeps the
+  firing pose through the wall pull.
+* All 568 inputs from the saved BK2 state now agree on 43,168
+  projected player and world bytes, 3,976 full-width clock readings,
+  8,212 hook bytes and 568 checkpoint values. The native CPU and
+  the managed gameplay clock compute these independently. The
+  earlier disk, robot and launch checks are retained. This does
+  not establish a visual match or exercise a live host.
+
+Use the local USA X2 image, the supplied movie directory and the
+corresponding packaged stage as in the earlier checks.
+
+```sh
+(cd tools/parity && python3.14 -B -m unittest test_x2_moth_saved_load test_x2_garakuta_work)
+dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release -p:EnableWindowsTargeting=true --filter 'FullyQualifiedName~X2MothSlopeStartTests|FullyQualifiedName~X2GarakutaWorkTests|FullyQualifiedName~X2TeleportPlayerTests'
+```
+
+**Open P01 video check.** No further gameplay deviation is known in
+this projection. The first unverified output is the display stream
+from the suspended state onward. At the next authorized measurement,
+reserve one isolated and muted BizHawk session, an unused private
+directory with at least 768 MiB free and the same emulator, movies,
+firmware and ROM variables as the Burner check. Use Python with
+Pillow installed for the image reader. The following single-movie
+invocation uses the existing observer without changing
+its command-line defaults. It has not yet been run for this route.
+
+```sh
+(cd tools/parity && python -B - <<'PY'
+from os import environ
+from pathlib import Path
+import linux_x2_neons_display as observer
+
+series = observer.Series("Moth Stage (slope jumps).bk2", 568, "MS")
+folder = observer.private(Path(environ["XSHARP_TEST_X2_SLOPE_VIDEO"]))
+sources = ("EMUHAWK", "XSHARP_TEST_MOVIES", "XSHARP_TEST_ROM_X2", "XSHARP_TEST_CX4")
+observer.capture(folder, *(Path(environ[name]) for name in sources), series=series)
+observer.verify(folder, series)
+path = folder / "normal"
+index = observer.rgb24_index(path, series)
+assert len(index) == 569 * 32
+with (path / "slope-rgb24.sha256").open("xb") as output:
+    output.write(index)
+PY
+)
+```
+
+Keep both runs private. The observer compares normal and paused
+playback, including memory and port logs. Check the initial screen
+and the 568 following images in order at 256 × 224 (8:7). Reuse
+the Neons and Burner memory and sprite pipeline with the live
+starting pages from this BK2. Check the first actual brightness
+and pending OAM submission before assuming the teleport fixtures'
+initial blank display. Compare VRAM, CGRAM, OAM, scroll, brightness
+and each native RGB24 hash, preserving the first differing display
+and register or address. PCM and the host GPU remain separate checks.
+
 ## Limits and reproduction
 
 The Neons and Burner checks combine the connected gameplay controls

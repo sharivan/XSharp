@@ -116,7 +116,22 @@ public sealed partial class X2TeleportPlayerTests
             int priorX = body.Origin.X.RawValue >> 8, priorY = body.Origin.Y.RawValue >> 8;
             short vy = (short)-(body.Velocity.Y.RawValue >> 8);
             byte gravity = body.Gravity;
+            if (body.Mode == 4)
+            {
+                EnemyWork.Add(X2GarakutaWork.Retire(links.Remove(robotSlot)));
+                retiredBodies[robotSlot] = new((ushort)(0x0D18 + 64 * robotSlot), (byte)priorX, (byte)priorY);
+                Occupied &= (ushort)~(1 << robotSlot);
+                robot = null;
+                return;
+            }
             bool first = body.Mode == 0;
+            if (!first && X2GarakutaWork.BeginRetirement((ushort)(priorX >> 8), (ushort)(priorY >> 8),
+                run.CameraX, run.CameraY) is int retirement)
+            {
+                body.RetireForCamera();
+                EnemyWork.Add(retirement);
+                return;
+            }
             body.Advance(playerX, run.LogicCounter, Material, _ => throw new InvalidOperationException(),
                 () => throw new InvalidOperationException(), () => throw new InvalidOperationException());
             if (first)

@@ -16,13 +16,16 @@ public static partial class X2PlayerDispatchWorkPlanner
         bool dash = player is { Mode: 0x14, Substate: 1, Contacts2B: 4, Contact2C: 0 };
         bool rising = player is { Mode: 6, Substate: 0 or 2, Contacts2B: 0, Contact2C: 0 } &&
             player.Motion.VelocityY >= 0 && (input.Held & JumpButton) != 0;
-        if (!standing && !dash && !rising && (player.Mode is not (8 or 0x54) || player.Contacts2B != 0) ||
+        bool chain = arm.Weapon33 == 12 && arm.TriggerA5 == 10 && player.Mode is 0 or 4 or 8;
+        byte timer = player.Shot.Timer50;
+        if (!chain && !standing && !dash && !rising && (player.Mode is not (8 or 0x54) || player.Contacts2B != 0) ||
             (input.Pressed & ~input.Held) != 0 ||
             ((input.Held | input.Pressed) & FireButton) != 0 || input.WeaponSlots != 0 ||
             arm.Active7E is not (0 or 0x40) || arm.Weapon33 > 0x14 || (arm.Weapon33 & 1) != 0 ||
-            player.Shot is not { Timer50: 255, ChargeMode58: 0, Active35: 0 } ||
+            (timer != 255 && (!chain || timer > 15)) ||
+            player.Shot is not { ChargeMode58: 0, Active35: 0 } ||
             arm is not { Stock8E: 0, Stock8F: 0, PaletteTimer5B: 0, Charged7D: 0 } ||
-            arm.TriggerA5 != 0 && !((standing || dash || rising) && arm.TriggerA5 == 0x0A))
+            !chain && arm.TriggerA5 != 0 && !((standing || dash || rising) && arm.TriggerA5 == 0x0A))
             throw new NotSupportedException("Expected a weapon selector during standing, a dash, ascent or free fall.");
 
         // $9D51 tests the fire edge only during an active dash.
@@ -34,7 +37,8 @@ public static partial class X2PlayerDispatchWorkPlanner
         {
             Held = (ushort)(input.Held & ~0x30),
             Pressed = (ushort)(input.Pressed & ~excluded)
-        }, readTile, inactiveShot: false, useArmDirection: rising);
+        }, readTile, inactiveShot: chain && timer == 255, firingTimer: timer == 255 ? null : timer,
+            useArmDirection: rising);
         var (weapon, selector) = X2SpawnDispatch.Select(new(input.Held, input.Pressed,
             input.Seed.GetValueOrDefault(), 0), inventory, bank06, 0, 0, queue, arm.Weapon33);
         int selection = selector + X2SpawnDispatch.FireWork(weapon, input.Held);
@@ -53,7 +57,7 @@ public static partial class X2PlayerDispatchWorkPlanner
                     Weapon33 = weapon,
                     Direction69 = rising ? (byte)(movement.Player.Flags11 & 64) : arm.Direction69
                 },
-                Shot = player.Shot
+                Shot = timer == 255 ? player.Shot : player.Shot with { Timer50 = movement.Player.Shot.Timer50 }
             }
         };
     }
