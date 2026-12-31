@@ -25,6 +25,9 @@ public interface INativeRecoilContact
 
     /// <summary>Accept damage in the actor pass and enter recoil on the next player update.</summary>
     bool DefersPlayerRecoil => false;
+
+    /// <summary>Choose the recoil side from whole pixels before player terrain correction.</summary>
+    bool UsesPreTerrainContact(Player player) => false;
 }
 
 /// <summary>Incoming contact from an original projectile pool. Body event IDs

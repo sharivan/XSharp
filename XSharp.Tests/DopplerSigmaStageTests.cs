@@ -112,7 +112,8 @@ public sealed class DopplerSigmaStageTests
             Assert.False(player.InputLocked);
         }
         WaitForCombat(false);
-        Assert.Single(engine.Entities.OfType<DopplerSigmaShot>(), s => s.Kind == 0);
+        var shield = Assert.Single(engine.Entities.OfType<DopplerSigmaShot>(), s => s.Kind == 0);
+        Assert.False(((INativeRecoilContact)shield).DefersPlayerRecoil);
         player.Hurt(body, 32);
         Assert.True(body.Exploding);
         SampleDefeat(false);

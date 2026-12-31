@@ -262,11 +262,16 @@ class Impact(unittest.TestCase):
                                       for a in range(0x1818, 0x1D18, 32) if p.byte(a) and p.word(a+10) == 0x0502]
                             self.assertEqual(bursts, [(1819, 2612, 36, 0) if shift == 49 else (1812, 2663, 36, 0)])
                             self.assertEqual(0x04CE17 in p.trace, hp == 3)
+                            expected = (0x0206, 0, 45) if shift == 49 else (0x0210, -256, 0)
+                            self.assertEqual((p.word(0x09DA), *motion(p, redirect.HERO)[2:]), expected)
+                            self.assertEqual(p.byte(0x0A7B), 0x8C if hp == 3 else 0x8E)
                         if t >= contact:
                             self.assertEqual(motion(p, SHOT)[:2], (1819*256+68, 2612*256+16) if shift == 49
                                              else (1812*256, 2663*256))
                     self.assertEqual([row[0] for row in probe.hurt], [contact])
                     self.assertEqual(p.word(redirect.HERO+2), 0x020C if hp == 3 else 0x020E)
+                    if hp == 16:
+                        self.assertEqual(motion(p, redirect.HERO)[2:], (138, -512))
 
 
 @unittest.skipUnless(ROOM and ROM, "Requires the X3 opening pair and USA image")
@@ -313,18 +318,70 @@ class Aim(unittest.TestCase):
                 self.assertEqual(motion(q, SHOT), ((1812 if x == 1813 else x-2)*256, y*256, vx, vy))
                 self.assertEqual(q.byte(redirect.HERO+39), 0x80 if hp == 0 else hp)
 
-    def test_steering_uses_the_same_pre_pushout_position(self):
+    def steering(self, protected):
         p = deepcopy(self.start)
         p.put(0x09D6, 0, 2)
-        p.put(attacks.BODY+53, 0)
+        # The opening has Kaiser in $0D58. The isolated launch tests use $0D18.
+        p.put(redirect.BODY+53, 0)
         p.put(0x09FF, 16)
-        p.put(0x1F1D, 1)  # Suppress player damage throughout this control.
+        p.put(0x1F1D, int(protected))
         for t in range(1, 240):
-            redirect.wall.inputs(p, 59+t, 0x4200 if t < 232 else 0xC200)
-            p.put(0x09CB, 91+t)
-            p.run(0x009C40, stop=(0x009C54,), limit=35000)
+            self.steer_step(p, t)
+            if t == 70:
+                self.assertEqual((p.byte(SHOT+55), motion(p, SHOT)), (0, (492032, 657152, -512, 0)))
+            self.assertEqual(p.byte(0x09FF) & 127, 16 if protected or t < 201 else 8)
+            if not protected and t in (201, 202, 203, 232):
+                action, command, speed = {
+                    201: (0x0200, 0x8E, (464605, 700335, 0, 0)),
+                    202: (0x020E, 0, (464605, 700335, 138, -512)),
+                    203: (0x020E, 0, (464743, 699887, 138, -448)),
+                    232: (0, 0, (468607, 700399, 138, 64)),
+                }[t]
+                self.assertEqual((p.word(0x09DA), p.byte(0x0A7B), motion(p, redirect.HERO)), (action, command, speed))
+        first = 0x13D8 if protected else 0x1358
+        self.assertEqual(p.word(first+10), 0x082C)
+        self.assertEqual(motion(p, first), (489700, 671287, 228, -457))
+        return p
+
+    @staticmethod
+    def steer_step(p, t):
+        redirect.wall.inputs(p, 59+t, 0x4200 if t < 232 else 0xC200)
+        p.put(0x09CB, 91+t)
+        p.run(0x009C40, stop=(0x009C54,), limit=35000)
+
+    def test_first_missile_releases_its_slot_before_the_burst(self):
+        p = self.steering(False)
+        self.steer_step(p, 240)
+        self.assertEqual(motion(p, redirect.HERO), (467207, 700399, -376, 0))
+        self.assertEqual(motion(p, SHOT), (489928, 670830, 124, -496))
+
+    def test_steering_hit_chooses_recoil_from_whole_pixels_before_pushout(self):
+        p = self.steering(True)
         slot = 0x13D8
-        self.assertEqual(motion(p, slot), (489700, 671287, 228, -457))
+        for fx, vx in ((27, 138), (28, -138), (56, -138), (57, -138), (228, -138)):
+            with self.subTest(fx=fx):
+                q = deepcopy(p)
+                q.put(0x1398+5, 1995, 2)  # Move the overlapping periodic shot out of range.
+                q.put(slot+5, 1812, 2)
+                q.put(slot+4, fx)
+                q.put(slot+8, 2702, 2)
+                q.put(0x1F1D, 0)
+                self.steer_step(q, 240)
+                self.assertEqual(motion(q, slot)[0], 464100+fx)
+                self.assertIn(0x04CE2D, q.trace)
+                self.assertIn(0x04CE34, q.trace)
+                self.assertEqual(q.byte(0x0A41), 0 if vx > 0 else 0x40)
+                self.assertEqual((q.byte(0x09FF), q.byte(0x0A7B), q.word(0x09DA)), (0x82, 0x8E, 0x0206))
+                self.assertEqual(motion(q, redirect.HERO), (464413, 691735, -376, -851))
+                self.steer_step(q, 241)
+                self.assertEqual(q.word(slot), 0)
+                self.assertIn(0x04AF79, q.trace)
+                self.assertEqual((q.byte(0x0A7B), q.word(0x09DA)), (0, 0x020E))
+                self.assertEqual(motion(q, redirect.HERO), (464413, 691735, vx, -512))
+
+    def test_steering_uses_the_same_pre_pushout_position(self):
+        p = self.steering(True)
+        slot = 0x13D8
         for x, vx, vy, heading in ((1799, 307, -409, 3), (1800, 456, -914, 2), (1801, 456, -914, 2)):
             with self.subTest(x=x):
                 q = deepcopy(p)

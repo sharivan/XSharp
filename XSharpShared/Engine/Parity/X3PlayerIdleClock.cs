@@ -1,5 +1,4 @@
 using System;
-using System.Buffers.Binary;
 
 namespace XSharp.Engine.Parity;
 
@@ -49,22 +48,6 @@ internal readonly record struct X3PlayerIdleClock(byte Phase, byte Resume, byte 
         return this with { Resume = resume, Fire = Fire >= 128 ? Fire : (byte)(Fire - 1), Frame = next };
     }
 
-    private static X3AnimationTick StartIdle(ReadOnlySpan<byte> bank3F, ref int clocks)
-    {
-        // $04:B967 takes the group-zero table from $3F:8000. The word
-        // at selector $50 is relative to that table, including the header.
-        if (bank3F.Length != 0x8000 || bank3F[2] != 0x3F)
-            throw new NotSupportedException("Expected the X3 script bank.");
-        int group = BinaryPrimitives.ReadUInt16LittleEndian(bank3F);
-        int index = group - 0x8000 + 2 * 0x50;
-        if (group < 0x8000 || index > bank3F.Length - 2)
-            throw new NotSupportedException("Idle selector leaves the script bank.");
-        int next = group + BinaryPrimitives.ReadUInt16LittleEndian(bank3F[index..]);
-        if (next > 0xFFFD)
-            throw new NotSupportedException("Idle record leaves the script bank.");
-        // $B9A2 and $B9A7 have separate page penalties.
-        clocks += 1178 + ((next & 255) switch { 255 => 12, 254 => 6, _ => 0 });
-        var entry = bank3F[(next - 0x8000)..];
-        return new(0x09D8, entry[0], (ushort)next, entry[1], (byte)(entry[2] | 0x80));
-    }
+    private static X3AnimationTick StartIdle(ReadOnlySpan<byte> bank3F, ref int clocks) =>
+        X3AnimationStart.Install(0x09D8, 0, 0x50, bank3F, ref clocks);
 }

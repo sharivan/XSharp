@@ -101,6 +101,11 @@ public sealed partial class DopplerSigmaLayerTests
             bool damaged = hit != 0 && t >= hit;
             Assert.Equal((t, damaged ? System.Math.Max(hp - 8, 0) : hp), (t, player.Health.Floor()));
             Assert.Equal(shift == 20 && t >= 190 ? 30 : 32, body.Health.Floor());
+            if (damaged && hp == 16)
+            {
+                Assert.Equal(t > hit, player.TakingDamage);
+                Assert.Equal(t > hit ? (138, -512) : shift == 49 ? (0, 45) : (-256, 0), Raw(player.Velocity));
+            }
             if (t < 94) continue;
             if (t == 94)
             {

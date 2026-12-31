@@ -1,0 +1,87 @@
+"""P02. Price the opening volleys and late lethal contact in US X3."""
+import os
+import unittest
+
+from native_x3_catfish_scenes import FROST, load_scene, word
+from native_x3_catfish_scheduler import TaskProbe
+from x3_task_work import CameraTrace, asm, cost
+
+
+ROOT = os.environ.get("XSHARP_TEST_X3_CAPTURES")
+
+
+@unittest.skipUnless(ROOT and os.environ.get("XSHARP_TEST_ROM_X3"), "Requires US X3 and Frost Shield")
+class CrablasterWork(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.scene = load_scene(ROOT, FROST)
+        cls.image = asm.load_game("X3")
+
+    def visit(self, n, edit=None):
+        class Fixture(CameraTrace):
+            def append(self, pc):
+                if edit and pc == 0x07B68F:
+                    edit(self.cpu)
+                super().append(pc)
+
+        p = TaskProbe(self.image, self.scene.sample(n-1))
+        start = p.admit(self.scene.pad(n), word(self.scene.sample(n), 0x02FD))
+        p.run(start, stop=(0x9987,), limit=20000)
+        p.trace = trace = Fixture(p)
+        p.run(0x9987, stop=(0x9C54,), limit=45000)
+        clocks = [cost(*op, dest) for op, dest in zip(trace.operations, trace[1:] + [p.pc])]
+        data = trace.sweep(clocks)
+        if not data or "Crabs" not in data:
+            return None
+        before = next(data[k]["Other"] for k in ("Windups", "Taps", "Idle", "Markers", "Sparks", "Dust", "Arcs", "Action")
+                      if k in data)
+        crab = data["Crabs"]
+        self.assertEqual(len(crab["Calls"]), 1)
+        return before - crab["Other"], crab["Other"], crab["Calls"][0]
+
+    def test_opening_volley_can_fire_before_frost_queues_death(self):
+        for n, expected in ((242, 3632), (243, 1290), (289, 1290), (290, 8666),
+                            (691, 3632), (692, 1290), (719, 1290), (720, 4154)):
+            with self.subTest(sample=n):
+                clocks, other, call = self.visit(n)
+                self.assertEqual((clocks, other), (expected, 0))
+                self.assertEqual(call["Commands"], [0x38, 0x38] if n == 290 else [])
+                if n in (290, 720):
+                    hit = call["Weapon"]
+                    self.assertEqual((hit["Page"], hit["Routine"], hit["Next"]), (0x10D8, 2, 6))
+                    self.assertEqual((hit["X"], hit["Y"]), (1930 if n == 290 else 1931, 1163))
+                else:
+                    self.assertNotIn("Weapon", call)
+        for n in (291, 721):
+            self.assertIsNone(self.visit(n))
+
+    def test_each_success_reserves_a_word_and_emits_one_command(self):
+        for bits, final, expected in ((0, 3, 8318), (1, 7, 8666), (2, 7, 8492), (3, 15, 9014),
+                                      (0x55, 0x5F, 8840), (0x7E, 255, 9362), (0x7F, 255, 9200), (255, 255, 7820)):
+            with self.subTest(occupied=bits):
+                def fill(p):
+                    for i in range(8):
+                        p.put(0x1318 + 64*i, (bits >> i & 1) << 8, 2)
+                    p.put(0x09D3, 30)
+                clocks, _, call = self.visit(290, fill)
+                self.assertEqual((clocks, call["Shots"], call["NextShots"]), (expected, bits, final))
+                count = (final ^ bits).bit_count()
+                self.assertEqual(call["Commands"], [0x38] * count)
+                self.assertEqual(call["NextQueue"], (30 + 2*count) & 30)
+                self.assertEqual([s["Selector"] for s in call["Spawns"]], list(range(count)))
+
+    def test_facing_ceiling_and_second_expiry(self):
+        for x, work in ((1951, 3632), (1952, 3616), (1953, 3616)):
+            self.assertEqual(self.visit(242, lambda p: p.put(0x09DD, x, 2))[0], work)
+
+        def ceiling(p):
+            p.put(p.d+11, 128)
+            p.put(p.d+16, 173)
+
+        clocks, _, call = self.visit(290, ceiling)
+        self.assertEqual(clocks, 8758)
+        self.assertEqual([(s["Selector"], s["X"], s["Y"]) for s in call["Spawns"]],
+                         [(2, 1936, 1178), (3, 1968, 1178)])
+        for n, work in ((243, 1396), (290, 4260)):
+            clocks, _, call = self.visit(n, lambda p: p.put(p.d+55, 257, 2))
+            self.assertEqual((clocks, call["Spawns"], call["Commands"]), (work, [], []))

@@ -43,25 +43,114 @@ public sealed partial class DopplerSigmaLayerTests
     public void MissileAimForASteeringTurnUsesTheSamePosition(int x, int vx, int vy)
     {
         using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true);
-        var game = stage.Game;
-        CapturedFight(stage, 16, 0);
-        game.RNG.UpdateSeed(0);
-        var player = game.Player;
-        player.AlignX3LogicClock(59);
-        player.Invincible = true;
-        for (int t = 1; t <= 239; t++) stage.Tick(Keys.LEFT | Keys.SHOT | (t >= 232 ? Keys.JUMP : Keys.NONE));
-        var shots = game.Entities.OfType<DopplerSigmaShot>().Where(s => s.Alive && s.Kind == 8)
-            .OrderBy(s => s.CameraEventSlotAddress).ToArray();
-        Assert.Equal(4, shots.Length);
-        var first = shots[0];
-        Assert.Equal(0x13D8, first.CameraEventSlotAddress);
-        Assert.Equal((489700, 671287), Raw(first.Origin));
+        var first = FirstVolley(stage, true);
+        var player = stage.Game.Player;
         first.Origin += (x - 1912, 2724 - 2622);
-        stage.Tick(Keys.LEFT | Keys.SHOT | Keys.JUMP);
+        stage.Tick(Steer(240));
         Assert.Equal((464157, 691735), Raw(player.RequestedPhysicsOrigin));
         Assert.Equal((464413, 691735), Raw(player.Origin));
         Assert.Equal((x * 256 + 456, 696942), Raw(first.Origin));
         Assert.Equal((vx, vy), Raw(first.Velocity));
         Assert.Equal(16, player.Health.Floor());
+    }
+
+    private static Keys Steer(int t) => Keys.LEFT | Keys.SHOT | (t >= 232 ? Keys.JUMP : Keys.NONE);
+
+    private static DopplerSigmaShot FirstVolley(PackagedStage stage, bool protect)
+    {
+        var game = stage.Game;
+        CapturedFight(stage, 16, 0);
+        game.RNG.UpdateSeed(0);
+        var player = game.Player;
+        player.AlignX3LogicClock(59);
+        player.Invincible = protect;
+        for (int t = 1; t <= 239; t++)
+        {
+            stage.Tick(Steer(t));
+            if (t == 70)
+            {
+                var first = Assert.Single(game.Entities.OfType<DopplerSigmaShot>(), s => s.Alive && s.Kind == 6);
+                Assert.Equal(game.UseOriginalObjectSlots ? 0x1358 : 0, first.CameraEventSlotAddress);
+                Assert.Equal((492032, 657152), Raw(first.Origin));
+                Assert.Equal((-512, 0), Raw(first.Velocity));
+            }
+            Assert.Equal(protect || t < 201 ? 16 : 8, player.Health.Floor());
+            if (protect) continue;
+            switch (t)
+            {
+                case 201:
+                    Assert.True(player.Standing);
+                    Assert.Equal((464605, 700335), Raw(player.Origin));
+                    Assert.Equal((0, 0), Raw(player.Velocity));
+                    break;
+                case 202:
+                    Assert.True(player.TakingDamage);
+                    Assert.Equal((464605, 700335), Raw(player.Origin));
+                    Assert.Equal((138, -512), Raw(player.Velocity));
+                    break;
+                case 203:
+                    Assert.Equal((464743, 699887), Raw(player.Origin));
+                    Assert.Equal((138, -448), Raw(player.Velocity));
+                    break;
+                case 232:
+                    Assert.True(player.Standing);
+                    Assert.Equal((468607, 700399), Raw(player.Origin));
+                    Assert.Equal((138, 64), Raw(player.Velocity));
+                    break;
+            }
+        }
+        var shots = game.Entities.OfType<DopplerSigmaShot>().Where(s => s.Alive && s.Kind == 8)
+            .OrderBy(s => s.CameraEventSlotAddress).ThenByDescending(s => s.Origin.X.RawValue).ToArray();
+        Assert.Equal(4, shots.Length);
+        var leader = shots[0];
+        Assert.Equal(!game.UseOriginalObjectSlots ? 0 : protect ? 0x13D8 : 0x1358, leader.CameraEventSlotAddress);
+        Assert.Equal((489700, 671287), Raw(leader.Origin));
+        return leader;
+    }
+
+    [FinalRoom]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void MissileRecoilFollowsTheHitAndTheBurstReusesAnyReleasedSlot(bool slots)
+    {
+        using var stage = new PackagedStage(slots, keepFrames: true, nativeCameraBounds: true);
+        var leader = FirstVolley(stage, false);
+        stage.Tick(Steer(240));
+        Assert.Equal((467207, 700399), Raw(stage.Game.Player.Origin));
+        Assert.Equal((-376, 0), Raw(stage.Game.Player.Velocity));
+        Assert.Equal((489928, 670830), Raw(leader.Origin));
+        Assert.Equal((124, -496), Raw(leader.Velocity));
+    }
+
+    [FinalRoom]
+    [InlineData(27, 138)]
+    [InlineData(28, -138)]
+    [InlineData(56, -138)]
+    [InlineData(57, -138)]
+    [InlineData(228, -138)]
+    public void MissileRecoilUsesThePreCorrectionPixelEvenForFractionalTies(int fraction, int vx)
+    {
+        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true);
+        var leader = FirstVolley(stage, true);
+        var game = stage.Game;
+        var player = game.Player;
+        // The periodic missile also crosses the player on t240. Move only its X out of range.
+        var periodic = Assert.Single(game.Entities.OfType<DopplerSigmaShot>(),
+            s => s.Alive && s.CameraEventSlotAddress == 0x1398);
+        periodic.Origin = (1995, periodic.Origin.Y);
+        leader.Origin = (1812 + fraction / 256.0, 2702 + 55 / 256.0);
+        player.Invincible = false;
+        stage.Tick(Steer(240));
+        Assert.Equal((464100 + fraction, 691310), Raw(leader.Origin));
+        Assert.Equal((464157, 691735), Raw(player.RequestedPhysicsOrigin));
+        Assert.Equal((464413, 691735), Raw(player.Origin));
+        Assert.Equal(2, player.Health.Floor());
+        Assert.False(player.TakingDamage);
+        Assert.Equal((-376, -851), Raw(player.Velocity));
+        stage.Tick(Steer(241));
+        Assert.False(leader.Alive);
+        Assert.True(player.TakingDamage);
+        Assert.Equal((464413, 691735), Raw(player.Origin));
+        Assert.Equal((vx, -512), Raw(player.Velocity));
     }
 }

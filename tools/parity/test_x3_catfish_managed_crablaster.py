@@ -376,6 +376,14 @@ def native_bodies(r, left=1760):
     return actors
 
 
+def check_lethal_handoff(test, records):
+    """The second placement leaves discharge on the lethal visit."""
+    for t, states in ((1537, (2, 6, 0)), (1538, (0, 0, 1))):
+        body = records[t][3][SECOND]
+        test.assertEqual((body[0], body[3], body[11]), states, t)
+    test.assertNotIn(SECOND, records[1539][3])
+
+
 def native_children(r, left=1760):
     return {m: [r[m + 39] & 127, *point(r, m, left), r[m + 23] & 127, r[m + 19]] for m in CHILDREN
             if r[m] and r[m + 10] == 9 and r[m + 1]}
@@ -416,14 +424,11 @@ class ManagedCrablaster(unittest.TestCase):
         for t, (_, _, _, actors, shots) in self.main.items():
             r = self.scene.sample(t)
             expected = native_bodies(r)
-            if t == 1538:
-                self.assertEqual((actors[SECOND][3], expected[SECOND][3]), (6, 0))
-                self.assertEqual(actors[SECOND][11], 1)
-                expected[SECOND][3] = 6
             self.assertEqual(actors, expected, t)
             self.assertEqual(shots, native_children(r), t)
             bodies.update(actors.keys())
             children.update(shots.keys())
+        check_lethal_handoff(self, self.main)
         self.assertEqual(bodies, {BODY: 175, SECOND: 174})
         self.assertEqual(children, {0x1398: 70, 0x13D8: 97, 0x1498: 97, 0x14D8: 80, 0x1318: 32})
 
