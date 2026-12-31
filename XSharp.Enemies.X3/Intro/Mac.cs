@@ -241,6 +241,7 @@ public sealed class Mac : Sprite, IPlayerControlSource
             Engine.Entities.Create<X3ZeroPresentation>().Target.Start(player);
         }
         if (capture.LoadObjects) objectWork = 3;
+        if (capture.LoadBackground) Engine.RequestX3MacCharacters();
         if (objectWork > 0) objectWork--;
         player.Visible = entering;
         if (!entering)

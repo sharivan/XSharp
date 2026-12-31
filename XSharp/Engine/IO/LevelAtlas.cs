@@ -71,6 +71,15 @@ public sealed class LevelAtlas
         MapCount = nextMap;
     }
 
+    // A resident character transfer changes the index image alone.
+    internal LevelAtlas(LevelAtlas layout)
+    {
+        MapOffsets = layout.MapOffsets;
+        MapCount = layout.MapCount;
+        ReservesEmptyMap = layout.ReservesEmptyMap;
+        PaletteName = layout.PaletteName;
+    }
+
     // Only internal prepared layers share pixels. Public atlas construction
     // still owns its mutable byte array. All snapshots of a layout use the
     // same reservation if even one variant needs the extra empty map.

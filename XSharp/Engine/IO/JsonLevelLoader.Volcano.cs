@@ -86,12 +86,17 @@ internal sealed partial class JsonLevelLoader
 
         internal void Draw(ITexture texture, LevelAtlas atlas, byte[] target)
         {
-            if (texture == null || Selected < 0 || !atlas.MapOffsets.TryGetValue(tilemap, out int offset)) return;
+            if (texture != null && Fill(atlas, tilemap, target)) Upload(texture, target);
+        }
+
+        internal bool Fill(LevelAtlas atlas, string mapName, byte[] target)
+        {
+            if (Selected < 0 || !atlas.MapOffsets.TryGetValue(mapName, out int offset)) return false;
             atlas.Pixels.CopyTo(target, 0);
             for (int i = 0; i < maps.Length; i++)
             {
                 int id = offset + maps[i];
-                if ((uint)id >= atlas.MapCount) return;
+                if ((uint)id >= atlas.MapCount) return false;
                 int start = id / 32 * 16 * LevelAtlas.Width + id % 32 * 16;
                 for (int row = 0; row < 16; row++)
                 {
@@ -108,7 +113,7 @@ internal sealed partial class JsonLevelLoader
                     }
                 }
             }
-            Upload(texture, target);
+            return true;
         }
     }
 
