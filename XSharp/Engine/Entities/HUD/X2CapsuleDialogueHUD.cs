@@ -88,10 +88,16 @@ public sealed class X2CapsuleDialogueHUD : HUD, IX2CapsuleDialogueSignals
         canvas = new(data.Font, data.Palette); window = new(); text = null; mouth = visible = 0; printing = true;
         DefaultDirection = Direction = Direction.RIGHT; Animating = false; Invincible = true;
         CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
-        initializedFrame = Engine.FrameCounter; Advance();
+        // In the hub $02:E7B4 registers the slot before the small pass.
+        // The font request runs on the next visit and $02:E642 waits
+        // for the palette service. The first opening step is four visits
+        // after registration. The other speakers start in the late pass.
+        initializedFrame = Engine.FrameCounter;
+        if (InitialMessageId == 0x30) initializedFrame++;
+        else Advance();
     }
     protected override void OnThink()
-    { base.OnThink(); if (!Engine.Paused && Engine.FrameCounter != initializedFrame) Advance(); }
+    { base.OnThink(); if (!Engine.Paused && Engine.FrameCounter > initializedFrame) Advance(); }
     private void Advance()
     {
         var keys = InputOverride ?? Engine.Player?.PhysicalKeys ?? Keys.NONE;

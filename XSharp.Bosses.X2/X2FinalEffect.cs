@@ -69,14 +69,8 @@ public sealed class X2FinalEffect : Sprite, IMovieActorState
     internal static void FloorBurst(Vector origin, int tick) =>
         RegionBurst(origin + (-64, 38), tick, 7, 0x20, 0x14);
 
-    private static void RegionBurst(Vector origin, int tick, int mask, int maskX, int maskY)
-    {
-        if ((tick & 15) == 0)
-            Cue((Engine.RNG.NextValue() & 1) == 0 ? (byte)0x23 : (byte)0x26);
-        if ((tick & mask) != 0) return;
-        var shift = new Vector(Engine.RNG.NextValue() & maskX, Engine.RNG.NextValue() & maskY);
-        Engine.SpawnSilentX2Explosion(origin.RoundToFloor() + shift);
-    }
+    private static void RegionBurst(Vector origin, int tick, int mask, int maskX, int maskY) =>
+        Engine.EmitX2RegionBurst(origin, tick, mask, maskX, maskY, Cue);
 
     internal static void Explode(Vector origin)
     {

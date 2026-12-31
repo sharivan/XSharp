@@ -7966,6 +7966,17 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             Player?.CurrentStateID, RNG.Value));
     }
 
+    // X2 $08:E10B. The sound draw precedes the clock gate and the
+    // independent X and Y draws. A failed allocation consumes all draws.
+    public void EmitX2RegionBurst(Vector origin, int tick, int mask, int maskX, int maskY, Action<byte> cue)
+    {
+        if ((tick & 15) == 0)
+            cue((RNG.NextValue() & 1) == 0 ? (byte)0x23 : (byte)0x26);
+        if ((tick & mask) != 0) return;
+        var shift = new Vector(RNG.NextValue() & maskX, RNG.NextValue() & maskY);
+        SpawnSilentX2Explosion(origin.RoundToFloor() + shift);
+    }
+
     // $08:E0BE allocates the X2 small effect independently for each map
     // change. The calling event supplies its own sound once for the pair.
     public void SpawnSilentX2Explosion(Vector origin)
