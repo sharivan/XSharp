@@ -581,6 +581,54 @@
                     data.Write(page, 0, page.Length);
                 }
             }
+            else if (Game == "DopplerCorridor" || Game == "DopplerRescue")
+            {
+                // Stage 13 set 4. The first row is $3F:ECA2's group $B8.
+                // $03:B5F9 uses the third row for the alternate partner.
+                bool body = Game == "DopplerCorridor";
+                int directory = 0x088623;
+                int level = directory + word(directory + 2 * 13);
+                int resource = directory + word(level + 8) + (body ? 0 : 12);
+                int row = 0x06F732 + 5 * rom[offset(resource)];
+                int program = 0x060000 | word(0x068180 + word(resource + 3));
+                int group = body ? 0xB8 : 0xBA;
+                int poses = pointer(0x0D8000 + 3 * group);
+                int scripts = pointer(0x3F8000 + 3 * group);
+                if (rom[offset(program)] != 16 || word(row + 3) != 32 * (body ? 41 : 76) ||
+                    pointer(0x0D8000 + 3 * (group + 1)) - poses != 27 ||
+                    scripts != (body ? 0x3FE10C : 0x3FE17A))
+                    throw new InvalidDataException("Unexpected final corridor object set.");
+                data.Write(rom, offset(0x0C0000 | word(program + 1)), 32);
+                var tiles = new byte[word(row + 3)];
+                decompress(offset(pointer(row)), tiles);
+                data.Write(tiles, 0, tiles.Length);
+                for (int i = 0; i < 9; i++)
+                {
+                    int at = offset(pointer(poses + 3 * i));
+                    data.Write(rom, at, 1 + 4 * rom[at]);
+                }
+                data.Write(rom, offset(scripts), body ? 69 : 79);
+                if (body)
+                {
+                    // Paired orbit coordinates and the four independent window requests.
+                    data.Write(rom, offset(0x06CF11), 32 * 4);
+                    int[] messages = { 0x50, 0x18, 0, 1 };
+                    int[] lengths = { 54, 105, 449, 516 };
+                    for (int i = 0; i < messages.Length; i++)
+                    {
+                        int at = offset(0x390000 | word(0x39C1BC + 2 * messages[i]));
+                        if (rom[at + lengths[i] - 1] != 0x82)
+                            throw new InvalidDataException("Unterminated final corridor message.");
+                        data.Write(rom, at, lengths[i]);
+                    }
+                }
+                else
+                {
+                    // Only selector zero of $4B. The previous $4A program,
+                    // body frames and blade already belong to the Zero banks.
+                    data.Write(rom, offset(pointer(0x3F8000 + 3 * 0x4B)), 143);
+                }
+            }
             else if (Game == "DopplerVirus")
             {
                 // $05:A28B selects one color. $05:A216 selects rows 0
@@ -2129,6 +2177,8 @@
                 : Game == "DoctorDoppler" ? "2CAE4073E4AB431752B6E12AF6F6559DF1A3D6553431E3962154345E84CD6955"
                 : Game == "DopplerSigma" ? "779DA69DEF0F105B70ACD7F0F934B12B6A8AEB0A570BB5B89B6CAC72B5A201A6"
                 : Game == "DopplerKaiser" ? "1738F1960D5FC75C33773722F7C1CE59A76080E3C3DA50F726505DA5A9D1EC1A"
+                : Game == "DopplerCorridor" ? "3B70E49860D756796A8CAA312D987D801A61AEC6F0EADAAFE8A1DD674D3394E4"
+                : Game == "DopplerRescue" ? "8374C6998F63039397169B8088E122FAAEC6E4F926105CCF6376DEB81E945AB5"
                 : Game == "DopplerVirus" ? "E9351FBBA2AE6B8BD6EE6C27F681FD68B996FC53A1BE259E5FC55AED60473247"
                 : Game == "DopplerRise" ? "0376D382D32522CD5DCEA28E32D09986DE0FF9741C1E35C7BF5C3CF451FD1A26"
                 : Game == "DopplerHatch" ? "4D9FF0E7460013CCF2C8348D505E562A53C2547F65F879DF95EA284CC79BEC6F"
@@ -2224,7 +2274,7 @@
     <StageEffectGame Update="ThunderSlimer;ThunderSlimerPalette" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx" Object="%(Identity)" Package="X1" />
     <StageEffectGame Update="LaunchWhirlpool" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx" Object="%(Identity)" Package="X1" />
     <StageEffectGame Update="X1" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx" Object="ElectricDischarge" Package="X1" />
-    <StageEffectGame Update="Godkarmachine;DopplerFloor;DopplerBackground;DopplerSigma;DopplerKaiser;DopplerVirus;DopplerRise;DopplerHatch;DoctorDoppler;DopplerEscape;Bit;Byte;BitAndByte;VileArmor;VilePilot;VileKangaroo;VileRider;VoltKurageil" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
+    <StageEffectGame Update="Godkarmachine;DopplerFloor;DopplerBackground;DopplerSigma;DopplerKaiser;DopplerVirus;DopplerRise;DopplerHatch;DopplerCorridor;DopplerRescue;DoctorDoppler;DopplerEscape;Bit;Byte;BitAndByte;VileArmor;VilePilot;VileKangaroo;VileRider;VoltKurageil" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="PressFlood" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="PressFlood" Package="X3" />
     <StageEffectGame Update="PressDisposer" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="PressDisposer" Package="X3" />
     <StageEffectGame Update="GravityWellPlatform;ShaftLift;VileLift;VileTransporter;VileCountdown;VileFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" />
