@@ -156,14 +156,16 @@ def finish(p,r,prior_mask=0):
     require((p.byte(BODY),p.byte(0x1F36),p.byte(0x1FB4),p.byte(0x1FD9))==(0,128,1,prior_mask|64),"Room exit")
 
 
-def victory(image, *, prior_mask=0):
+def victory(image, *, prior_mask=0, selected=None):
     """Stop before the return transfer, with the actual $40 bit set.
 
     A nonzero prior_mask models other victories before the first hub load.
     The B400 and B401 route leaves the initial completion mask untouched.
+    An optional probe can continue from the full campaign selector, including
+    the weapon-award gate that the shorter pad fixture bypasses.
     """
     require(0 <= prior_mask < 256 and not prior_mask & 64, "Ostrich selector must be open")
-    p=route.select(image)
+    p=route.select(image) if selected is None else selected
     route.start(p)
     watch(p)
     for t in range(395):
