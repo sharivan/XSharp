@@ -1,9 +1,10 @@
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities.Weapons;
 
 namespace XSharp.Engine.Entities.Effects;
 
 /// <summary>X3 ground dash spark, small effect $0B/01 on sheet $60.</summary>
-internal sealed class X3GroundDashSpark : SpriteEffect
+internal sealed class X3GroundDashSpark : SpriteEffect, IMovieActorState
 {
     private EntityReference<Player> owner;
     private int age;
@@ -84,6 +85,11 @@ internal sealed class X3GroundDashSpark : SpriteEffect
         Visible = Engine.Camera is { } camera &&
             X3WeaponArea.Contains(Origin, Engine.EffectCameraLeftTop, camera.Width.Floor(), camera.Height.Floor(), 32);
     }
+
+    object IMovieActorState.DescribeMovieActor() => new
+    {
+        animationFrame = Image, animationScript = Cursor, animationRemaining = Remaining
+    };
 
     protected override void DoPhysics() { }
 }

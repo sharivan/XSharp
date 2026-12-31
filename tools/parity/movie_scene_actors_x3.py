@@ -41,6 +41,21 @@ DRILL = WEAPON + 'X3TornadoFangWeapon'
 CROSS = WEAPON + 'X3CrossShotWeapon'
 BUSTER = WEAPON + 'NativeX3Buster'
 TRAIL = EFFECT + 'X3BusterTrailEffect'
+DASH_DUST = EFFECT + 'X3DashDust'
+WALL_DUST = EFFECT + 'X3WallSlideDust'
+WALL_FLASH = EFFECT + 'X3WallKickFlash'
+DASH_SPARK = EFFECT + 'X3GroundDashSpark'
+RECOIL_SPARK = EFFECT + 'X3RecoilSpark'
+# Dispatcher, subtype after setup, sheet. The two wall requests clear
+# +0B at setup and keep distinct scripts on the same sheet.
+MOVEMENT_EFFECTS = {
+    DASH_DUST: (0x31, 0, 0x17),
+    WALL_DUST: (0x10, 0, 0x17),
+    WALL_FLASH: (0x10, 0, 0x17),
+    DASH_SPARK: (0x0B, 1, 0x60),
+    RECOIL_SPARK: (0x0B, 0, 0x60),
+}
+DUST_CELLS = {0: 3, 4: 4, 9: 5, 14: 6, 17: 7, 20: 31}
 CRAB = ENEMY + 'Crablaster'
 SPARK = ENEMY + 'CrablasterShot'
 GUNS = (ENEMY + 'HeadGunner', ENEMY + 'HeadGunnerCustomer')
@@ -63,6 +78,7 @@ STATIC = {
     'stage': {ENTITIES + 'Items.SmallAmmoRecover': 1, ENTITIES + 'Items.BigAmmoRecover': 1,
               ENTITIES + 'Items.SmallHealthRecover': 2, ENTITIES + 'Items.BigHealthRecover': 2},
     'effect': {ENEMY + 'HellCrusherLink': 0x35, EFFECT + 'X3SmallExplosionEffect': 2, EFFECT + 'X3WaterSplash': 0x0C,
+               **{kind: code for kind, (code, _, _) in MOVEMENT_EFFECTS.items()},
                EFFECT + 'X3DrillDebris': 0x10, EFFECT + 'CurrentParticle': 0x10,
                EFFECT + 'X3FrostTrail': 0x10, ENEMY + 'X3MovementTrail': 0x10,
                ENEMY + 'MetaCapsuleMount': 0x16, MOTOR: 0x1E, **dict.fromkeys(SHARDS, 0x2B),
@@ -200,8 +216,31 @@ def weapon(actor, slot, details):
     return fields
 
 
+def movement_effect(kind, actor, slot, details):
+    _, subtype, sheet = MOVEMENT_EFFECTS[kind]
+    fields = dict(subtype=(slot[11], subtype), sheet=(slot[22], sheet),
+                  drawRequested=(bool(slot[14] & 128), actor['visible']))
+    if kind in (WALL_DUST, DASH_DUST):
+        # X3WallSlideDust.FrameAt selects one atlas entry per native image.
+        # Stationary wall dust can retain motion from the old occupant.
+        frame = image(actor, details, ('WallSlideEffect',))
+        current = DUST_CELLS.get(frame) if type(frame) is int else None
+        if kind == DASH_DUST:
+            fields['velocity'] = velocity(actor, slot)
+    else:
+        # The recoil visual is part of the player's atlas. Its own slot
+        # clock is unavailable in traces that predate the projection.
+        current = image(actor, details, ('WallKickEffect',)) if kind == WALL_FLASH else details.get('animationFrame')
+        fields.update(animationRemaining=(slot[19], details.get('animationRemaining')),
+                      animationScript=(word(slot, 20), details.get('animationScript')))
+    fields['animationFrame'] = (slot[23] & 127, current)
+    return fields
+
+
 def effect(actor, slot, details):
     kind = actor['type']
+    if kind in MOVEMENT_EFFECTS:
+        return movement_effect(kind, actor, slot, details)
     fields = {}
     # extract_x23_movie_checks.py checks the shatter motion, flicker, and
     # detached trail. X3SmallEffectImport restores the motor's separate clock.

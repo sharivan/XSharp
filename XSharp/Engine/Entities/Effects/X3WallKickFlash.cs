@@ -1,13 +1,16 @@
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities.Weapons;
 
 namespace XSharp.Engine.Entities.Effects;
 
 /// <summary>X3 wall-kick flash. The $10/0E request becomes $10/00 on sheet $17.</summary>
-internal sealed class X3WallKickFlash : SpriteEffect
+internal sealed class X3WallKickFlash : SpriteEffect, IMovieActorState
 {
     private int age;
     private long initialized;
 
+    protected override byte? OriginalObjectQueue => 2;
+    protected override int? ObjectSubmissionIndex => X3SubmissionOrder(CameraEventSlotAddress);
     public override bool InitializeInCurrentUpdate => true;
     public override bool UpdateAfterCamera => true;
     public override byte? OriginalObjectPalette => 2;
@@ -62,6 +65,11 @@ internal sealed class X3WallKickFlash : SpriteEffect
         Visible = CurrentAnimation != null && Engine.Camera is { } camera &&
             X3WeaponArea.Contains(Origin, Engine.EffectCameraLeftTop, camera.Width.Floor(), camera.Height.Floor(), 32);
     }
+
+    object IMovieActorState.DescribeMovieActor() => new
+    {
+        animationScript = Cursor, animationRemaining = Remaining
+    };
 
     protected override void DoPhysics() { }
 }
