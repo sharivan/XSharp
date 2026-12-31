@@ -123,6 +123,14 @@ be regenerated. `--clip-store` shares encoded SFX directly across contexts,
 avoiding thousands of redundant encoder invocations. Its `.clip.json` records
 retain PCM identity, encoder-specific key, file hash, sample count and format.
 
+For an existing X3 import, repeat your `tools/Import-NativeAudio.ps1`
+invocation with `-OnlyGame X3 -Resume` using the updated extractor. Keep the
+same source paths, output directory, format, capture limits, core and encoder.
+A previous music manifest without `captureBanks` on command `$22` triggers a
+selective refresh of the officer battle track. The importer validates the new
+file and preserves any alias of the previous one. The next host build refreshes
+the distribution cache. See the [resident bank comparison](../docs/parity/x3-godkarmachine-introduction.md#resident-instrument-and-stereo-comparison).
+
 The verifier decodes each unique file with FFmpeg, checks frame counts and
 lossless PCM hashes, validates every catalog mapping, canonical state hash,
 loop bounds, duplicate and orphan file. MP3 is checked as lossy decoded PCM.

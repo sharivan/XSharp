@@ -160,7 +160,7 @@ try
     {
         MusicSequence? sequence = music ? MusicSequence.Read(rom, id) :
             MusicSequence.IsMusicEffect(rom.Game, id) ? MusicSequence.ReadEffect(rom, id, banks) : null;
-        var selected = music ? catalog.Songs.Single(s => s.Id == id).Banks.Select(b => (byte) b).Concat(banks).ToArray() : banks;
+        var selected = music ? catalog.Songs.Single(s => s.Id == id).CaptureBanks(rom.Game).Concat(banks).ToArray() : banks;
         var resources = selected.SelectMany(bank => rom.ReadBank(bank));
         if (music && !sequence!.Silent)
             resources = resources.Concat(rom.ReadBank((byte) sequence.Sequence));
@@ -243,6 +243,7 @@ try
             end,
             leadingTrimFrames = first,
             sourceAudioFrames = length,
+            captureBanks = music ? selected.Select(bank => (int) bank).ToArray() : null,
             sequence
         });
         Console.WriteLine($"{rom.Game} {id:X2}: {exported?.File ?? end}");

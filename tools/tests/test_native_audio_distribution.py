@@ -14,7 +14,25 @@ import wave
 REPO = Path(__file__).resolve().parents[2]
 
 
+class NativeMusicImportTests(unittest.TestCase):
+    def test_resume_replaces_only_stale_x3_boss_track(self):
+        shell = shutil.which("pwsh") or shutil.which("powershell")
+        if not shell:
+            self.skipTest("PowerShell is unavailable")
+        subprocess.run([shell, "-NoProfile", "-NonInteractive", "-File",
+                        str(REPO / "tools/Test-NativeMusicResume.ps1")], check=True)
+
+
 class NativeAudioDistributionTests(unittest.TestCase):
+    def copy_extractor_dependencies(self):
+        project = ET.parse(REPO / "AudioExtractor/AudioExtractor.csproj")
+        for item in project.findall(".//*[@Include]"):
+            relative = item.get("Include")
+            if relative.startswith("../"):
+                target = self.root / "AudioExtractor" / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(REPO / "AudioExtractor" / relative, target)
+
     def test_executable_hosts_request_mp3_music_without_changing_lossless_source_assets(self):
         for name in ("XSharpDemo", "XSharp.LevelSandbox"):
             project = ET.parse(REPO / name / (name + ".csproj"))
@@ -70,6 +88,7 @@ class NativeAudioDistributionTests(unittest.TestCase):
         tool = self.root / "AudioExtractor"
         tool.mkdir()
         shutil.copy(REPO / "AudioExtractor/AudioExtractor.csproj", tool)
+        self.copy_extractor_dependencies()
         (tool / "Data").mkdir()
         (tool / "Data/native-sound-names.json").write_text("{}")
         source = tool / "Program.cs"
@@ -245,6 +264,7 @@ File.WriteAllText(Path.Combine(output, "game.txt"), args[Array.IndexOf(args, "--
         self.make_music_fixture()
         tool = self.root / "AudioExtractor"
         shutil.copytree(REPO / "AudioExtractor", tool, ignore=shutil.ignore_patterns("obj", "bin", ".vs"))
+        self.copy_extractor_dependencies()
         binary = self.root / "app" / "XSharp.Tools.Audio.dll"
 
         def prepare():

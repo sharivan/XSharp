@@ -57,6 +57,62 @@ function Read-Manifest($path) {
     }
     return $manifest
 }
+# Earlier X3 captures of $22 did not include the bank left by the stage.
+# Refresh one verified entry. Keep any other commands sharing its file intact.
+function Update-X3BattleMusic($rom, $catalog, $path, $seconds, $manifest, $old, $expectedBanks) {
+    $work = Join-Path $path ('.capture-' + [guid]::NewGuid().ToString('N'))
+    [IO.Directory]::CreateDirectory($work) | Out-Null
+    $preserve = $false
+    try {
+        Capture $rom $catalog $work $seconds @(0x22) @() $true
+        $batch = Read-Manifest (Join-Path $work 'manifest.json')
+        $track = $batch.entries[0]
+        if ($batch.entries.Count -ne 1 -or $track.id -ne 0x22 -or
+            ($track.captureBanks -join ',') -ne $expectedBanks -or !$track.file -or
+            [IO.Path]::GetFileName($track.file) -ne $track.file -or
+            [IO.Path]::GetExtension($track.file) -ne ".$Format") {
+            throw 'The new X3 battle capture is missing its resident bank or output file.'
+        }
+        foreach ($key in 'romSha1','coreSha256','canonicalStateSha256','format','encoderSha256','bootFrames','loopPolicy','captureProfile') {
+            if ($manifest.$key -ne $batch.$key) { throw "X3 battle capture mismatch: $key" }
+        }
+        if ($Format -eq 'mp3' -and $manifest.mp3Quality -ne $batch.mp3Quality) {
+            throw 'Resume MP3 quality differs from the original batch.'
+        }
+        $source = Join-Path $work $track.file
+        if ((Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash -ne $track.sha256) {
+            throw 'Invalid replacement X3 battle capture.'
+        }
+        $shared = @($manifest.entries | Where-Object { $_.file -eq $old.file }).Count -gt 1
+        if (!$old.file -or [IO.Path]::GetFileName($old.file) -ne $old.file -or
+            [IO.Path]::GetExtension($old.file) -ne ".$Format") {
+            throw 'Unexpected path for old X3 battle capture.'
+        }
+        $track.file = if ($shared) { "x3-music-22-bank51.$Format" } else { $old.file }
+        $target = Join-Path $path $track.file
+        $manifest.entries = @($manifest.entries | ForEach-Object { if ($_.id -eq 0x22) { $track } else { $_ } })
+        $updated = Join-Path $work 'updated.json'
+        Write-Json $updated $manifest
+        $backup = Join-Path $work 'old'
+        if ($shared) { [IO.File]::Move($source, $target) }
+        else { [IO.File]::Replace($source, $target, $backup) }
+        try {
+            [IO.File]::Replace($updated, (Join-Path $path 'manifest.json'), (Join-Path $work 'old.json'))
+        } catch {
+            if ($shared) { [IO.File]::Move($target, $source) }
+            else {
+                $preserve = $true
+                [IO.File]::Replace($backup, $target, $source)
+                $preserve = $false
+            }
+            throw
+        }
+        Write-Host 'X3 battle music $22 refreshed with its stage instrument bank.'
+    } finally {
+        if ($preserve) { Write-Warning "Could not restore previous X3 audio. Backup retained at $work" }
+        else { Remove-Item -LiteralPath $work -Recurse -Force }
+    }
+}
 function Capture($rom, $catalog, $path, $seconds, $ids, $banks, $music) {
     $manifestPath = Join-Path $path 'manifest.json'
     if (Test-Path -LiteralPath $manifestPath) {
@@ -76,6 +132,16 @@ function Capture($rom, $catalog, $path, $seconds, $ids, $banks, $music) {
                     throw "Missing or altered capture: $file"
                 }
             }
+        }
+        if ($music -and $catalog.Game -eq 'x3' -and $ids -contains 0x22) {
+            $track = $manifest.entries | Where-Object { $_.id -eq 0x22 }
+            $song = $catalog.Songs | Where-Object { $_.Id -eq 0x22 }
+            $expected = (@(0x51) + $song.Banks) -join ','
+            if ($null -eq $track.captureBanks) {
+                Update-X3BattleMusic $rom $catalog $path $seconds $manifest $track $expected
+                return
+            }
+            if (($track.captureBanks -join ',') -ne $expected) { throw "X3 battle capture banks differ: $path" }
         }
         Write-Json $manifestPath $manifest
         return

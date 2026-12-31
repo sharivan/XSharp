@@ -1,6 +1,17 @@
 namespace XSharp.Tools.Audio;
 
-public sealed record AudioSong(int Id, int Sequence, int[] Banks);
+public sealed record AudioSong(int Id, int Sequence, int[] Banks)
+{
+    /// <summary>Static uploads into a quiet baseline, before optional overrides and the sequence.</summary>
+    public IEnumerable<byte> CaptureBanks(string game)
+    {
+        // X3 $22 never reloads the instrument at SPC $39B4/$3AD6/$B240.
+        // Both routes ($17 Doppler I and $2C Vile) leave it resident.
+        // Keep Banks itself equal to the ROM preset for catalog and SFX use.
+        if (game == "x3" && Id == 0x22) yield return 0x51;
+        foreach (int bank in Banks) yield return checked((byte)bank);
+    }
+}
 public sealed record AudioEffectContext(string Name, int[] Banks, int[] Ids)
 {
     /// <summary>Other native presets with exactly the same ordered resource uploads.</summary>

@@ -35,7 +35,7 @@ public static class NativeMusicLoopProbe
         if (peak > 8) throw new InvalidDataException("The native audio baseline is not quiet.");
         int header = rom.Game == "x1" ? 0xDB0 : 0xDD0;
         byte[] state = SnesAudioState.WithResources(core.Save(), rom.ReadBank(1).Concat(rom.ReadBank(2)),
-            song.Banks.SelectMany(b => rom.ReadBank((byte)b)).Concat(rom.ReadBank((byte)song.Sequence)), header);
+            song.CaptureBanks(rom.Game).SelectMany(b => rom.ReadBank(b)).Concat(rom.ReadBank((byte)song.Sequence)), header);
         byte[] resourceRam = state.AsSpan(SnesAudioState.FindSoundBlock(state), 65536).ToArray();
         var observed = Capture(out var boundary);
         var control = Capture(out var secondBoundary);

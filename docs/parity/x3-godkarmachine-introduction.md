@@ -30,8 +30,37 @@ At `$05:8F89` the requested command is `$22`. The upload routine
 The sequence block matches that of the isolated preset. The directory
 entry at `$39B4` and the region starting at `$3400` retain data from
 the prior stage. The cursor probe saw all eight voices advance during the
-opening combat interval. No conclusion about audible instrumentation or
-the user's installed audio files follows from the cursor counts alone.
+opening combat interval. Cursor activity alone cannot verify the sample data.
+
+### Resident instrument and stereo comparison
+
+The supplied image leaves bank `$51` in SPC memory after both the Doppler I
+(`$17`) and Vile (`$2C`) presets. This includes the sample directory entry
+at `$39B4`, the instrument at `$3AD6` and `$1A16` bytes at `$B240`.
+Isolating `$22` on a quiet baseline previously lost this state. The capture
+and loop probe now initialize that bank before replaying the observed
+uploads. The native preset table and sound effect contexts are unchanged.
+
+The audio harness used Snes9x 1.63 af870e0 at 32,040 Hz after 300 boot
+frames. It hashed interleaved signed 16-bit stereo directly in memory
+for 935 updates (498,469 sample frames, including the capture margin).
+Isolated and stage-initialized runs differed on 933 updates, first at
+zero-based update 2. Initializing only `$51` before the preset matched
+both stage-initialized runs on every update. Individually adding `$4D`,
+`$53` or `$60` left the isolated result unchanged.
+
+| Initial state | L/R RMS | SHA-256 of callback samples |
+| --- | --- | --- |
+| Isolated preset | 4182.50 / 4012.65 | `EBE1FC912D02ED534CA966A1B33E7D0108DA7F5D1D67659ACB8EFC9EE0F34934` |
+| Stage resources or resident instrument | 4404.18 / 4272.81 | `5D501670E6A1D61E9A240C56FA55A5DE32988AD66C9747C0C2CDAE37DDC47035` |
+
+The corrected driver probe reported stable controls across two runs of
+1,970 updates. Set `XSHARP_TEST_ROM_X3` and `XSHARP_TEST_AUDIO_CORE`
+to the local image and audio core, then run `X3BossMusicTests` in
+`AudioExtractor.Tests` to check both transitions. These compare the
+extraction harness under matched starting conditions. They do not measure
+a user's installed files or live gameplay mixed with sound effects.
+See [updating existing captures](../../AudioExtractor/README.md#regenerable-local-assets).
 
 ## Reproduce
 
