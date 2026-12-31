@@ -376,12 +376,13 @@ public sealed partial class X3TaskClockCaptureTests
     }
 
     // Carry the pause phase, camera and input through the first interrupted
-    // task. The clock still needs measured actor work and event links.
+    // task. The clock still needs measured actor work and command-port requests.
     // The game only receives the BK2, never a predicted or captured state.
     internal static void CheckFrostVideoTasks(DemoMovie movie, byte[] image, BaseEngine game,
         Func<int, byte[], byte[], int[]> projectActors)
     {
         var display = new FrostDisplayState(movie.BizHawk!.LowRam.ToArray());
+        var events = new FrostEventSlots(movie.BizHawk.InitialX3EventLinks.Span);
         var clock = X3PauseReturnTests.AfterPause(image);
         var anchors = Read("Frost Shield", "visits.jsonl").Where(r => r.Sample <= 733).ToDictionary(r => r.Sample);
         ushort Joy(int n) => (ushort)X2OpeningCapture.Joy(movie[n]);
@@ -396,7 +397,8 @@ public sealed partial class X3TaskClockCaptureTests
             display.ProjectUploads(game, image, ram, row);
             Assert.Equal(row.First, Joy(sample));
             Assert.Equal(row.Second, Joy(sample + 1));
-            var input = row with { Memory = ram, CameraVisit = camera, First = Joy(sample), Second = Joy(sample + 1) };
+            byte[] links = events.Project(game, row, ram);
+            var input = row with { Memory = ram, Links = links, CameraVisit = camera, First = Joy(sample), Second = Joy(sample + 1) };
             long start = clock.MasterCycles;
             var result = Run(input, clock, image);
             Assert.Equal(slots, result.Records.Select(call => call.Slot));
@@ -417,6 +419,7 @@ public sealed partial class X3TaskClockCaptureTests
         }
         Assert.Equal((178, 5, 431, 181568), (display.PoseUploads, display.WeaponLists, display.Packets, display.PayloadBytes));
         Assert.Equal((181, 26, 12), (display.FullPalettes, display.PartialPalettes, display.SimultaneousPalettes));
+        Assert.Equal(62727, events.Checks);
         Assert.Empty(anchors);
         Assert.Equal((733, 712, 9), (sample, display.Movements, display.Held));
     }

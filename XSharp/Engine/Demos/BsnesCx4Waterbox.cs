@@ -8,7 +8,7 @@ namespace XSharp.Engine.Demos;
 internal readonly record struct X3SchedulerWait(int Clocks, ushort A, ushort X, ushort Y);
 
 /// <summary>BizHawk 2.11 BSNESv115+ NTSC CX4, US X2 and X3. Only the
-/// timing, scheduler wait, X3 pause records and pending port handshake are decoded here. All are optional
+/// timing, scheduler wait, X3 pause records, event links and pending port handshake are decoded here. All are optional
 /// for input playback. The receiver memory and transferred data stay opaque.</summary>
 internal static class BsnesCx4Waterbox
 {
@@ -68,6 +68,38 @@ internal static class BsnesCx4Waterbox
         }
         if (preceding >= (state.Length - Data - Footer) / PageSize) return default;
         return state.Slice(Data + preceding * PageSize, PageSize);
+    }
+
+    // $00:DD90 builds 257 column offsets followed by five-byte records.
+    // The clear at $00:DD69 covers 1024 bytes starting at $7E:FA02. Read
+    // only complete in-range directories. Saved WRAM can omit either page.
+    internal static ReadOnlyMemory<byte> X3EventLinks(ReadOnlySpan<byte> state)
+    {
+        const int directory = 0x5AE46C + 0xF800;
+        const int columns = 257 * 2, start = 0xFA02, stride = 5;
+        var first = Page(state, directory / PageSize);
+        if (first.IsEmpty) return default;
+        var table = first.Slice(directory % PageSize, columns);
+        if (BinaryPrimitives.ReadUInt16LittleEndian(table) != start) return default;
+        int end = start;
+        for (int column = 2; column < columns; column += 2)
+        {
+            int next = BinaryPrimitives.ReadUInt16LittleEndian(table[column..]);
+            if (next < end || next > start + 1024 || (next - start) % stride != 0)
+                return default;
+            end = next;
+        }
+
+        var records = first[(directory % PageSize + columns)..];
+        var rest = end - start > records.Length ? Page(state, directory / PageSize + 1) : default;
+        if (end - start > records.Length && rest.IsEmpty) return default;
+        var links = new byte[(end - start) / stride];
+        for (int i = 0; i < links.Length; i++)
+        {
+            int at = stride * i;
+            links[i] = at < records.Length ? records[at] : rest[at - records.Length];
+        }
+        return links;
     }
 
     // X3 US $00:C679 saves seven small effects at $7F:C840. The menu
