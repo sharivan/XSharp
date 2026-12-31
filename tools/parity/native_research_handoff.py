@@ -427,8 +427,24 @@ O [índice do relatório em `b278f85d`](field-evidence.md) registra
 os 199 casos e aponta a próxima verificação dos 49 que ainda exigem
 acompanhamento segundo a classificação do relatório. Confira se
 cada divergência ainda ocorre na versão em uso.
+O [registro de 430 casos](field-progress.md) liga os mesmos IDs à
+revisão `ce0f310a6` e discrimina os 12 textos alterados desde
+`79557df3a`. Em dez deles, o link do relato passou a preceder o
+resultado. Os rótulos não medem compreensão das rotinas nem paridade
+da cena. As verificações de CPU abaixo usam estados iniciais delimitados.
 
 ### Mega Man X
+
+- **B306 e B310–317.** Em [Armored Armadillo](b306-armadillo-guard.md),
+  separar o disparo detectado na guarda daquele que efetivamente
+  toca o chefe. Os [seis subtipos de estilhaço](../native-code/x1/x1-pool-f3cf-22.md)
+  escolhem três poses. No aeroporto, verificar [o retorno das plataformas](b310-airport-returns.md)
+  e a ordem dos eventos no [embarque](b314-airport-scene.md).
+- **B321–323 e B343–350.** Em [Rangda](b343-rangda-orders.md), o nariz
+  destruído com um olho vivo mantém as paredes fechadas. Conferir os
+  planos de [Mandrill](b321-mandrill-planes.md), a água sobre a
+  [explosão de Octopus](b344-sigma3-defeat.md) e a habilitação da
+  [mandíbula de D-Rex](b347-drex-planes.md) antes de comparar a imagem.
 
 - **B72, Kuwanger.** Verificar os [14 marcadores](../native-x1-kuwanger-locks/README.md)
   da fase 07 e o [controle de câmera](../native-x1-kuwanger-focus/README.md).
@@ -524,6 +540,22 @@ cada divergência ainda ocorre na versão em uso.
   As gravações de outra revisão não servem como referência desta ROM.
 
 ### Mega Man X2
+
+- **B39, B45 e B51.** Comparar [a garra e os cinco elos](b39-mecha-phase.md)
+  antes da passagem dos objetos pequenos. A configuração experimental
+  5–9 dos contadores coincide nos 1.890 instantes medidos. A fase
+  completa continua em aberto. Na [plataforma da Probe 8201-U](../native-code/x2/x2-shared-07dc95.md)
+  verificar os cinco tempos de espera e o percurso horizontal de 96 pixels.
+- **B52, B58, B60, B61 e B68.** Distinguir a mudança de paleta no
+  [segundo efeito](b52-x2-flashes.md) da prioridade do [piloto do Rabbit](b68-rabbit-cockpit.md).
+  Em Flame Stag, conferir a [câmera antes do deslocamento](b58-stag-pillar.md),
+  a [admissão dos fragmentos](b60-beetron-pieces.md) e os
+  [seis impactos de Morgun](b61-morgun-display.md).
+- **B97 e B209–210.** No [Pararoid](b97-pararoid-competition.md), duas
+  colunas continuam elegíveis após a defesa. Comparar a primeira
+  atualização do Giga Crush no controlador e na fase. No [cabo de
+  Wire Sponge](b209-b210-sponge-cable.md), distinguir a volta e a
+  extensão antes de ajustar o desenho.
 
 - **B160 e B107, início da partida.** No [primeiro trajeto](b160-x2-intro-first.md)
   comparar a câmera no momento da seleção e no envio. O primeiro
@@ -655,6 +687,15 @@ cada divergência ainda ocorre na versão em uso.
   os testes existentes antes de programar novas medições.
 
 ### Mega Man X3
+
+- **B194–195.** Separar a [subida de Doppler](b194-doppler-ascent.md)
+  da [página de BG2 do Kaiser](b195-kaiser-layers.md) e da
+  [sobreposição das partes](b195-kaiser-occlusion.md). O controle
+  em emulador para a primeira passagem não estabelece a segunda forma.
+- **B355–362.** Na [abertura](b355-aircraft.md), distinguir os rastros
+  dos impactos dos tiros. Na troca para Zero, exportar o banco 1 com
+  os índices da [sala de Mac](b361-mac-room.md). A [entrada de Maoh](b362-maoh-room.md)
+  separa a porta, o carregamento do fundo e o primeiro dano.
 
 - **P02, Frost Shield.** Nos controles da versão `999a448e`,
   continuar a [atualização dos fragmentos durante a recuperação](../native-x3-frost-freeze/README.md)

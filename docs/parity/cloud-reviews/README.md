@@ -164,6 +164,9 @@ comparisons with the managed implementation.
   sustained support. Both routes clear the cannons and pending shots.
 - **B321–323, X1.** Compare [Spark Mandrill in both rooms](b321-mandrill-planes.md).
   Check OBJ row 6 for sparks and image 5 for the defeat hold.
+- **B343, X1.** The [six defeat orders](b343-rangda-orders.md)
+  separate a destroyed nose from one returning to its socket.
+  Check the remaining eye and both walls before restarting the cycle.
 - **B344–345, X1.** In the [Sigma III rematches](b344-sigma3-defeat.md),
   distinguish the effect in the sub-screen from the water over it.
   Check the detached trunk on both sides of the defeat hold.

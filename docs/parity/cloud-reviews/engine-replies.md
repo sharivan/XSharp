@@ -5974,3 +5974,32 @@ the text and B355 remains partial for the trails and falling plane.
   the main screen. The intact Mammoth trunk exits with the body at
   u374. For a severed trunk check the final normal draw before the
   hold, then its camera test on resumption.
+
+### December 31 · Rangda decisions, carrier and rock probes
+
+Read through ENG-20261229-16 at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35` after refreshing the
+two research refs. No new request. The [handoff](research-handoff.md)
+now links the December 31 controls and the revised implementation
+register. The full audit checked the original 961 range sets, all
+41 decisions and 96 original tests. The 442 follow-up modules passed
+3,270 tests on 12,334 assigned entries. These counts measure the
+scheduled CPU suite. Whole-scene parity remains open.
+
+* **[B343, X1](b343-rangda-orders.md)**. When the nose dies and an
+  eye remains, $88:ABD1 resets the room to the eye cycle without
+  opening the wall. When the nose survives, the same control restores
+  88 words over four updates. Check RangdaRoom before the opening
+  request. Final explosion admission also depends on global phase and
+  free slots. The two controls admit 64 of 64 and 60 of 63 requests.
+* **[B306, X1](../native-code/x1/x1-pool-f3cf-22.md)**. For the
+  adjacent rock burst keep all six subtypes. They use three scripts,
+  repeated in order. The four-piece burst and the five armor pieces
+  use different draws and speeds. The [guard control](b306-armadillo-guard.md)
+  remains the check for shot absorption itself.
+* **[B51, X2](../native-code/x2/x2-shared-07dc95.md)**. The floor
+  under the laser travels 96 pixels on a horizontal leg with parameter
+  $20, against the configured 80. For vertical movement the five wait
+  values are 16, 32, 48, 64 and 480. Check the first complete cycle at
+  289, 321, 353, 385 or 1,217 updates before the rider and hook
+  comparison. This does not replace the [damage probe](b51-strike-laser.md).

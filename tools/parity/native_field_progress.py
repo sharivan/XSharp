@@ -55,6 +55,8 @@ STUDIES = (
      "Compare the door, lift, player pose and both cannon claims on each boarding path."),
     (("B321", "B322", "B323"), "Spark Mandrill", "b321-mandrill-planes.md",
      "Check entrance masks, OBJ row 6 on arcs and the image 5 loop on defeat in both rooms."),
+    (("B343",), "Rangda Bangda", "b343-rangda-orders.md",
+     "Check if the nose survived before requesting the next wall opening. Compare both final burst phases."),
     (("B344", "B345"), "Sigma III defeats", "b344-sigma3-defeat.md",
      "Check the water layer on each screen and whether the detached trunk drew on the last ordinary visit."),
     (tuple(f"B{i}" for i in range(346, 351)), "D-Rex", "b347-drex-planes.md",

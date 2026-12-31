@@ -14948,5 +14948,41 @@
       "X3 04:CF9F": "x3-buster-hit",
       "X3 04:CFA3": "x3-buster-hit"
     }
+  },
+  {
+    "title": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+    "tests": "test_x2_barite_carrier",
+    "targets": {
+      "X2 07:DC99": "x2-shared-07dc95",
+      "X2 07:DC9F": "x2-shared-07dc95",
+      "X2 07:DCF5": "x2-shared-07dc95",
+      "X2 07:DCFA": "x2-shared-07dc95",
+      "X2 07:DCFF": "x2-shared-07dc95",
+      "X2 07:DD08": "x2-shared-07dc95",
+      "X2 07:DD10": "x2-shared-07dc95",
+      "X2 07:DD19": "x2-shared-07dc95",
+      "X2 07:DD26": "x2-shared-07dc95",
+      "X2 07:DD31": "x2-shared-07dc95",
+      "X2 07:DD38": "x2-shared-07dc95",
+      "X2 07:DD3D": "x2-shared-07dc95",
+      "X2 07:DD42": "x2-shared-07dc95",
+      "X2 07:DD4B": "x2-shared-07dc95",
+      "X2 07:DD53": "x2-shared-07dc95",
+      "X2 07:DD62": "x2-shared-07dc95",
+      "X2 07:DD66": "x2-shared-07dc95",
+      "X2 07:DD76": "x2-shared-07dc95",
+      "X2 07:DD7B": "x2-shared-07dc95",
+      "X2 07:DD81": "x2-shared-07dc95",
+      "X2 07:DD8A": "x2-shared-07dc95",
+      "X2 07:DD8E": "x2-shared-07dc95",
+      "X2 07:DD9E": "x2-shared-07dc95",
+      "X2 07:DDA3": "x2-shared-07dc95",
+      "X2 07:DDA9": "x2-shared-07dc95",
+      "X2 07:DDF2": "x2-shared-07dc95",
+      "X2 07:DDF7": "x2-shared-07dc95",
+      "X2 07:DDFB": "x2-shared-07dc95",
+      "X2 07:DDFC": "x2-shared-07dc95",
+      "X2 07:DE99": "x2-shared-07dc95"
+    }
   }
 ]

@@ -2,14 +2,17 @@
   "id": "x1-pool-f3cf-22",
   "game": "X1",
   "title": "X1 small effect $22 animates in place and retires on the next negative control byte",
-  "summary": "Both $80:F3CF scans route effect $22 through $80:F413 to $80:F4F5 and $82:F611. There are no direct family 1 placements for this selector in the supplied extract. Traced runtime requests include the Armored Armadillo rock burst, Bee Blader wreck and deck impacts, and another subtype $02 path. The first update merges mask $34 with the incoming attributes, installs group $17 and the requested variant, then ticks the script immediately. Each actual update retires the record when the post-tick control is negative. Leaving the visibility window only suppresses presentation. XSharp models the same 31-record pool in original-slot mode. Its ArmadilloShot and BeeBlader emitters preserve the conditional and paired request orders. The Armored Armadillo research copies in XSharp and HunterBaseStudio include the bridge, the effect entry and the burst helper.",
+  "summary": "Both $80:F3CF scans route effect $22 through $80:F413 to $80:F4F5 and $82:F611. There are no direct family 1 placements for this selector in the supplied extract. Traced runtime requests include the Armored Armadillo rock burst, Bee Blader wreck and deck impacts, and another subtype $02 path. The first update merges mask $34 with the incoming attributes, installs group $17 and the requested variant, then ticks the script immediately. Each actual update retires the record when the post-tick control is negative. Leaving the visibility window only suppresses presentation. XSharp models the same 31-record pool in original-slot mode. Its ArmadilloShot and BeeBlader emitters preserve the conditional and paired request orders. The Armored Armadillo research copies in XSharp and HunterBaseStudio include the bridge, the effect entry and the burst helper. On the stage 03 roll impact, four successful $2B allocations use one shared variant draw and two new speed draws each. The 19-byte selector window and two sixteen-word speed tables are adjacent. The independent effect initializer consumes the six subtypes as three pairs of poses before it reuses +$0B for slot parity.",
   "sources": [
     "XSharp.Bosses.X1/ArmadilloShot.cs",
     "XSharp.Bosses.X1/BeeBlader.cs",
     "XSharp/Engine/X1SmallEffectSlots.cs",
     "MegaEDXCore/Research/mmx1-armored-armadillo.json",
     "docs/bosses/encounters/X1-ArmoredArmadillo.md",
-    "XSharp/Engine/Content/EnemyContentRegistry.cs"
+    "XSharp/Engine/Content/EnemyContentRegistry.cs",
+    "tools/parity/test_x1_armadillo.py",
+    "tools/parity/native_notes/x1-shared-83baca.json",
+    "docs/parity/native-code/x1/x1-shared-83b4cd.md"
   ],
   "blocks": [
     {
@@ -295,10 +298,12 @@
       "role": "After four fragment successes, attempt one stationary subtype zero effect in the same pool.",
       "notes": {
         "83BB55": "Install fragment $2B first.",
-        "83BB62": "Use the shared nibble plus the decreasing counter for a variant.",
+        "83BB62": "DBR $86. Y = shared low nibble + remaining counter, in 0..18. Subtype = $24 + Y modulo six, with the modulo applied before the addition.",
         "83BB6D": "First additional draw for this accepted fragment.",
+        "83BB79": "Y is twice the next low nibble. LDA preserves carry from the counter shift. The first and third accepted velocities are negated.",
         "83BB7C": "Counter parity determines whether to negate the horizontal word.",
         "83BB85": "Second additional draw selects the vertical word.",
+        "83BB8E": "Y is twice a separate low nibble. Store the upward velocity before the first gravity update.",
         "83BB97": "Use the saved center.",
         "83BBA4": "Only the fragment receives this $40 at +$1E.",
         "83BBAC": "Attempt the next fragment while the counter is nonnegative.",
@@ -701,6 +706,37 @@
         "83BB45",
         "83BB5B"
       ]
+    },
+    {
+      "base": "Rock fragment at X",
+      "offset": "+$0B",
+      "size": 1,
+      "meaning": "Subtype $24..$29 until $83:F9AC. Never reread this byte as a variant after initialization.",
+      "refs": [
+        "83BB65"
+      ]
+    },
+    {
+      "base": "Rock fragment at X",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in 1/256 pixel per update. Negation depends on counter parity.",
+      "refs": [
+        "83BB79",
+        "83BB7C",
+        "83BB82"
+      ]
+    },
+    {
+      "base": "Rock fragment at X",
+      "offset": "+$1C",
+      "size": 2,
+      "meaning": "Upward velocity in 1/256 pixel per update before the first $40 subtraction.",
+      "refs": [
+        "83BB8E",
+        "83BB91",
+        "83BBA4"
+      ]
     }
   ],
   "pointers": [
@@ -852,6 +888,30 @@
   "gaps": [
     "These are four verified emitter paths. The supplied zero-count placement extract cannot exclude other dynamic producers or establish all valid variants. The identity of the $82:EA27 caller is left open.",
     "Script records and presentation handlers beyond the checked control flow remain outside this review. Exact per-variant durations and rendered results are unverified.",
-    "Armored Armadillo and Bee Blader request order agrees with the cited C# code. Test first-frame ticking, the restricted resubmission window, all 31 occupied slots and same-sweep allocation on both sides of the current index before asserting parity. Engine.EmitX1SmallEffect also requires a registered and prepared actor. Availability in each encounter has not been exercised."
+    "Armored Armadillo and Bee Blader request order agrees with the cited C# code. Test first-frame ticking, the restricted resubmission window, all 31 occupied slots and same-sweep allocation on both sides of the current index before asserting parity. Engine.EmitX1SmallEffect also requires a registered and prepared actor. Availability in each encounter has not been exercised.",
+    "The first twenty small-effect slots remain occupied in the actor-only stage 03 fixture. The new rock starts at $1BA8 on visit 360. Other room actors and earlier effect retirement can change the free slots. The two speed tables match ArmadilloFragment.BreakRock and the three host selector numbers match after native initialization. This does not establish matching palettes, culling or whole-room timing."
+  ],
+  "dataReads": [
+    {
+      "at": "86C9D8",
+      "count": 19,
+      "stride": 1,
+      "use": "83BB62",
+      "meaning": "DBR $86, A8/Y16 at the stage 03 impact. Seventeen controlled seeds reach all sums 0..18 of the masked draw and the 3..0 counter."
+    },
+    {
+      "at": "86C9EB",
+      "count": 16,
+      "stride": 2,
+      "use": "83BB79",
+      "meaning": "Horizontal magnitudes. A16/Y16 and DBR $86. The same probes reach all even displacements 0..30."
+    },
+    {
+      "at": "86CA0B",
+      "count": 16,
+      "stride": 2,
+      "use": "83BB8E",
+      "meaning": "Vertical speeds. A16/Y16 and DBR $86. The second independent index reaches every even displacement 0..30."
+    }
   ]
 }
