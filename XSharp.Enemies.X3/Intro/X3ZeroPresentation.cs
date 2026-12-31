@@ -25,6 +25,10 @@ internal sealed class X3ZeroPresentation : Entity, IPlayerPoseEffect
             0x3FD0E8 - X3ZeroPoseControl.Scripts, 64, 96, 1, 128, assembly);
         Engine.PrecacheObjectBank("Objects/X3/ZeroBlade.bin", [Player.X3ZeroBladeSheet], 0, 14,
             0, 96, 96, 1, 128, assembly);
+        // Older packs can still enter and leave the scene. The existing
+        // buster art remains available when this optional bank is absent.
+        Engine.PrecacheObjectBank("Objects/X3/ZeroBuster.bin", [XSharp.Engine.Entities.Weapons.NativeX3Buster.ZeroSheet],
+            0, 28, 0, 0x48, 96, 1, 96, assembly, mirrorHorizontally: true);
         Scripts.AddOrUpdate(Engine, data);
     }
 

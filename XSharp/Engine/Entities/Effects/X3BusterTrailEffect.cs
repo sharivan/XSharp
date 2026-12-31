@@ -1,3 +1,4 @@
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
 
@@ -18,6 +19,17 @@ public sealed class X3BusterTrailEffect : SpriteEffect
         sheet.ReleaseCurrentTexture();
     }
     private X3BusterTrailControl control = new();
+    [XSharp.Serialization.NamedSnapshotOnly] private bool zero;
+    public override byte? OriginalObjectPriority => zero ? (byte)2 : base.OriginalObjectPriority;
+    public override byte? OriginalObjectPalette => zero ? (byte)3 : base.OriginalObjectPalette;
+
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        // $01:87C9 keeps group $9E. Its four cells read the resident
+        // tiles uploaded by the full charge, even after the parent retires.
+        if (zero && NativeX3Buster.TryRenderZeroCell(target, animation, 12 + control.Image)) return;
+        base.RenderAnimation(target, animation);
+    }
     private EntityReference<Sprite> emitter;
     private long initializedFrame;
     private int lastParentX;
@@ -45,6 +57,7 @@ public sealed class X3BusterTrailEffect : SpriteEffect
     }
     protected override void OnSpawn()
     {
+        zero = Emitter is NativeX3Buster { UsesZeroBuster: true };
         initializedFrame = Engine.FrameCounter;
         base.OnSpawn();
         // When the emitter has already retired, use the position, direction

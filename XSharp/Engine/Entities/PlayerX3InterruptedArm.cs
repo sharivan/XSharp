@@ -14,7 +14,7 @@ public partial class Player
     [XSharp.Serialization.NotSerializable] private bool? x3ArmGateBeforeDispatch;
 
     internal bool UsesX3ArmInterruptions => Engine.PlayerProfile.SourceGame == OriginalGame.X3 &&
-        Physics is MegaManX3PhysicsProfile && HasX3ArmUpgrade &&
+        Physics is MegaManX3PhysicsProfile && (PlayingX3Zero || HasX3ArmUpgrade) &&
         NativeChargeGame == OriginalGame.X3 && UsesNativeCharge && Engine.SelectedSpecialWeapon == null;
 
     internal void RestorePendingX3ArmRequest(byte request)
@@ -26,6 +26,7 @@ public partial class Player
     // $04:9C31 / $04:9C51. Unlike an animation marker, an interrupted
     // shot is debited before a weapon slot is requested. For X, the first
     // tier always maps to $06. The second maps through $06:B332.
+    // Zero uses that table for the first request and $08 for the second.
     private void QueueX3InterruptedArm()
     {
         if (NativeArmFiring.Emitted)
@@ -35,7 +36,12 @@ public partial class Player
         byte tier = second ? stock.SecondStored : stock.FirstStored;
         if (tier == 0)
             return;
-        PendingX3ArmRequest = !second ? (byte)6 : tier == 1 ? (byte)2 : (byte)8;
+        PendingX3ArmRequest = (PlayingX3Zero, second) switch
+        {
+            (false, false) => 6,
+            (true, true) => 8,
+            _ => tier == 1 ? (byte)2 : (byte)8
+        };
         NativeCharge.ConsumeStored(second);
     }
 
@@ -103,7 +109,9 @@ public partial class Player
         Direction facing = kick ? Direction : WallSlideDirection;
         byte image = kick ? (byte)0x2F : (byte)0x2C;
         // $04:A402 drops the request even when the allocator fails.
-        if (!Engine.FireX3StoredArmShot(this, request != 6, request == 2 ? (byte)1 : (byte)2, image, facing))
+        // A pending Zero request already encodes its resolved size.
+        // Both interrupted slots use the ordinary list at $04:A54A.
+        if (!Engine.FireX3StoredArmShot(this, !PlayingX3Zero && request != 6, request == 2 ? (byte)1 : (byte)2, image, facing))
             return;
         Shooting = true;
         shotFrameCounter = 0;

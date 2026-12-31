@@ -1710,6 +1710,43 @@
                     data.Write(rom, offset(line), length);
                 }
             }
+            else if (Game == "ZeroBuster")
+            {
+                // $04:8E49 reloads Zero's projectile palette in OBJ row 3.
+                // $01:89BE and $01:8FE3 bind charge groups $4D and $4E.
+                data.Write(rom, offset(0x0CB5A0), 32);
+                for (int i = 0; i < 28; i++)
+                {
+                    int group = i < 12 ? 0x4D : 0x4E;
+                    int image = i < 12 ? i : i - 12;
+                    int table = i < 12 ? 0x05DD84 : 0x05DDE5;
+                    int source = image >= 12 ? 0 : image;
+                    // Empty rows reuse the preceding transfer. Effect $34
+                    // reads tiles $36/$37/$46/$47 from the first full shot.
+                    int row;
+                    do
+                    {
+                        if (source < 0) throw new InvalidDataException("Missing Zero shot upload.");
+                        row = table + word(table + 2 * source--);
+                    } while (rom[offset(row)] == 0);
+                    for (int pass = 0; ; pass++, row += 6)
+                    {
+                        int length = rom[offset(row)] * 16, address = word(row + 4);
+                        int first = ((address & 0x7FFF) - 0x6000) / 16;
+                        if (pass >= 4 || length == 0 || (length & 31) != 0 || (address & 15) != 0 ||
+                            first < 0x30 || first + length / 32 > 0x48)
+                            throw new InvalidDataException("Invalid Zero shot page.");
+                        data.WriteByte((byte)(length / 32));
+                        data.WriteByte((byte)first);
+                        data.Write(rom, offset(pointer(row + 1)), length);
+                        if ((address & 0x8000) != 0) break;
+                    }
+                    data.WriteByte(0);
+                    int poses = pointer(0x0D8000 + group * 3);
+                    int at = offset(pointer(poses + 3 * image));
+                    data.Write(rom, at, 1 + 4 * rom[at]);
+                }
+            }
             else if (Game == "CapturedX" || Game == "ZeroBody" || Game == "ZeroBlade")
             {
                 bool captured = Game == "CapturedX", blade = Game == "ZeroBlade";
@@ -2206,6 +2243,7 @@
                 : Game == "Mac" ? "55AEB673CBF6935554D162DE9A7B902713E1F5668641A880D5AFA12782403B87"
                 : Game == "CapturedX" ? "9EFE89B43AB03E4505EDD93A3E354629D4C4497CA269E46E389C98F0996AECDF"
                 : Game == "ZeroBody" ? "D740F39D2DCB9313DD5C4073E2B75CB28BE2D5D3518B4414EA145D8384D7C537"
+                : Game == "ZeroBuster" ? "45D23A1D7381E15D2FA0130D013CCBA7BD397DF984D178115460278D697AAB65"
                 : Game == "ZeroBlade" ? "166F39915C81602786309309485F449DC8D2F070FEF1FA3C93384B1256E07C9B"
                 : Game == "Mosquitus" ? "91CF3ECE39FE908C4819D8561B7B657FF59010356BCB36F38317D2AB67490548"
                 : Game == "MosquitusRescue" ? "782669B9A134BF61998DF7B3C7ED5F1C41C5AD6C5A0C0F325DFEF82509AFCBF7"
@@ -2274,6 +2312,7 @@
     <StageEffectGame Update="SeaCanthllerLight" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="ChopRegisterGeometry" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="ChopRegisterGeometry" Package="X2" />
     <StageEffectGame Update="X2DefeatEffects" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="ZeroBuster" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="FallingCeiling;MineImpactWall;BeetleBridge;DopplerWall;WeaponDispenser;IntroPlanes;IntroCarrier;FlightTrail;FlightX;FlightZero;FlightSaber;Mac;CapturedX;ZeroBody;ZeroBlade" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="X3DefeatEffects;ToxicPropellers;CrawfishDebris;BeetleSky;Genjibo;ShurikeinGeometry;HellCrusher;Rex;RexGate;RexPilot;RexPilotHit;RexPartner;Mosquitus;MosquitusRescue;MosquitusHazard;WormSeeker;WormSeekerMotion;CarryArmDeck;CarryArmHull;CarryArmCarrier" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="X2" Package="X2" />
