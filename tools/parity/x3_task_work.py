@@ -1562,6 +1562,9 @@ class CameraTrace(PlayerTrace):
         if markers := self.markers.project(self, windows, result, clocks, residual):
             result["Markers"] = markers
             residual = markers["Other"]
+        if idle := self.action.project_idle(self, result, clocks, residual):
+            result["Idle"] = idle
+            residual = idle["Other"]
         if not masks:
             dispatch = recovery(self, clocks, residual)
             if dispatch:
