@@ -12,16 +12,16 @@ public sealed partial class X3TaskClockCaptureTests
 
     private sealed record ArcInput(ArcCall[] Calls, int Skipped, int Other);
 
-    private static int ArcWork(SweepInput pass, int before)
+    private static int ArcWork(SweepInput pass, int before, int? nested = null)
     {
-        if (pass.Arcs is not { } input) return before;
+        if (pass.Arcs is not { } input) return nested ?? before;
         Assert.NotEmpty(input.Calls);
         Assert.InRange(input.Other, 0, before);
         Assert.True(input.Skipped >= 0);
         if (pass.Wrappers is { } wrappers)
             Assert.Equal(wrappers.Calls.Count(w => w.Entry == 0x04EC0A), input.Calls.Length + input.Skipped);
         else Assert.Empty(pass.Visits);
-        int total = input.Other;
+        int total = nested ?? input.Other;
         foreach (var call in input.Calls)
         {
             byte[] row = call.Before, after = call.After;
