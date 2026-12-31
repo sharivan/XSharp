@@ -14,7 +14,8 @@ public sealed partial class X3TaskClockCaptureTests
     private sealed partial class FrostActorWalk
     {
         private readonly record struct Slot(byte Family, Entity? Owner = null, X3ActorMotion Motion = default,
-            byte Phase = 0, long Age = 0, bool Visible = false, byte Priority = 0, int Health = 0, byte Timer = 0);
+            byte Phase = 0, long Age = 0, bool Visible = false, byte Priority = 0, int Health = 0, byte Timer = 0,
+            ushort Limit = 0, byte[]? Equipment = null);
 
         public int Moves { get; private set; }
         public int Steering { get; private set; }

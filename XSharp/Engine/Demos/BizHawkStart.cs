@@ -29,6 +29,8 @@ public sealed class BizHawkStart
     internal ReadOnlyMemory<byte> InitialX3PauseEffects { get; private init; }
     /// <summary>Optional claim byte of each saved X3 camera event.</summary>
     internal ReadOnlyMemory<byte> InitialX3EventLinks { get; private init; }
+    /// <summary>Six action masks read by X3 $00:E49E from $7E:FFC0.</summary>
+    internal ReadOnlyMemory<byte> InitialX3ControlBindings { get; private init; }
     internal ReadOnlyMemory<byte> InitialX2Oam { get; private init; }
     internal ReadOnlyMemory<byte> InitialX2PendingOam { get; private init; }
     internal ReadOnlyMemory<byte> InitialX2Vram { get; private init; }
@@ -178,6 +180,8 @@ public sealed class BizHawkStart
                 ? BsnesCx4Waterbox.X3PauseEffects(state) : default,
             InitialX3EventLinks = game == OriginalGame.X3 && master.HasValue
                 ? BsnesCx4Waterbox.X3EventLinks(state) : default,
+            InitialX3ControlBindings = game == OriginalGame.X3 && master.HasValue && state.Length >= offset + 0xFFC6
+                ? state.Slice(offset + 0xFFC0, 6).ToArray() : default,
             InitialX2LoadClocks = game == OriginalGame.X2 && master.HasValue
                 ? BsnesCx4Waterbox.PendingX2Load(state, master.Value, state[offset + 0x9CE]) : null,
             InitialX2Port = port,
