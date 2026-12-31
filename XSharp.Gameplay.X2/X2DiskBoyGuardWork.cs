@@ -87,7 +87,7 @@ internal readonly record struct X2DiskBoyGuardWork(
         return Submit(clocks, pose, x, y, right, cameraX, cameraY);
     }
 
-    private static X2DiskBoyGuardWork Submit(int clocks, X2PlayerAnimationState pose, ushort x, ushort y,
+    internal static X2DiskBoyGuardWork Submit(int clocks, X2PlayerAnimationState pose, ushort x, ushort y,
         bool right, ushort cameraX, ushort cameraY)
     {
         bool outsideX = unchecked((ushort)(x - cameraX + 32)) >= 320;

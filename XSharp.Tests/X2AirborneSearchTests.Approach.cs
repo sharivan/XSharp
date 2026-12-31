@@ -60,11 +60,14 @@ public sealed partial class X2AirborneSearchTests
             Assert.Equal(0x7015, Seed);
         }
 
-        private void DiskBoy(int playerX)
+        private void DiskBoy(int playerX) => Assert.Equal(0, AdvanceDiskBoy(playerX));
+
+        private byte AdvanceDiskBoy(int playerX)
         {
-            Assert.Equal(0, boy.Advance(playerX, 0, 8, Draw, Material));
+            byte sound = boy.Advance(playerX, 0, 8, Draw, Material);
             Assert.Equal(0, shield.Advance(new(boy.Origin, boy.Facing, boy.Animation.Flags,
                 boy.ShieldCondition, boy.ShieldVisible, true)));
+            return sound;
         }
 
         private void FirstShot(bool retainedFractions)
@@ -147,13 +150,49 @@ public sealed partial class X2AirborneSearchTests
         }
 
         internal int[] Enemies(X2ArmFlightWork flight, ushort cx, ushort cy, ReadOnlySpan<byte> bank,
-            List<X2Cx4SpriteRecord> before, List<X2Cx4SpriteRecord> after, byte[] queues, int[]? row)
+            List<X2Cx4SpriteRecord> before, List<X2Cx4SpriteRecord> after, byte[] queues, int[]? row, out byte sound)
         {
             int playerX = flight.Player.Motion.XRaw >> 8;
-            DiskBoy(playerX);
+            byte previousStep = boy.Step;
+            var old = boy.Animation;
+            var prior = new X2PlayerAnimationState(old.Remaining, old.Flags,
+                (byte)(old.Frame | 128), (ushort)old.ScriptAddress);
+            int yBefore = boy.Origin.Y.RawValue >> 8;
+            sound = AdvanceDiskBoy(playerX);
             Assert.False(shield.Visible);
-            var owner = X2DiskBoyHopWork.Measure((ushort)boy.Origin.X.Floor(), boy.Origin.Y.RawValue >> 8,
-                (short)-(boy.Velocity.Y.RawValue >> 8), false, true, 0, cx, cy, flight.Player, flight.Weapons, Tile);
+            Assert.Equal(6, boy.State);
+            ushort x = (ushort)boy.Origin.X.Floor();
+            int y = boy.Origin.Y.RawValue >> 8;
+            short vy = (short)-(boy.Velocity.Y.RawValue >> 8);
+            X2DiskBoyHopWork owner;
+            if (boy.Step == 6)
+            {
+                X2DiskBoyGuardWork recovery;
+                if (previousStep == 4)
+                {
+                    Assert.Equal(9, sound);
+                    recovery = X2DiskBoyHopWork.Land(x, yBefore - vy, vy, false, true, 0, cx, cy,
+                        flight.Player, flight.Weapons, Tile, bank, out ushort snapped);
+                    Assert.Equal((snapped << 8) | ((yBefore - vy) & 255), y);
+                }
+                else
+                {
+                    Assert.Equal(6, previousStep);
+                    Assert.Equal(0, sound);
+                    recovery = X2DiskBoyHopWork.Recover(x, (ushort)(y >> 8), false, true, cx, cy,
+                        flight.Player, flight.Weapons, prior, bank);
+                }
+                var frame = boy.Animation;
+                Assert.Equal(recovery.Animation, new(frame.Remaining, frame.Flags,
+                    (byte)(frame.Frame | 128), (ushort)frame.ScriptAddress));
+                owner = new(recovery.HandlerMasterCycles, X2DiskBoyHopWork.HiddenShieldMasterCycles, recovery.Sprite);
+            }
+            else
+            {
+                Assert.Equal(0, sound);
+                owner = X2DiskBoyHopWork.Measure(x, y, vy, false, true, 0, cx, cy,
+                    flight.Player, flight.Weapons, Tile);
+            }
             before.Add(owner.Sprite!.Value);
             queues[2]++;
             var script = Surviving.Animation;
@@ -331,7 +370,7 @@ public sealed partial class X2AirborneSearchTests
         int admitted = 0;
         if (inputs != null) Assert.Equal(475, cursor);
         ushort Pad() => inputs == null ? (ushort)0xC100 : X2NormalPlayerAdmission.Pad(inputs[cursor++]);
-        int continuation = inputs is null ? 0 : 5;
+        int continuation = inputs is null ? 0 : 7;
         for (int display = 1; display <= 16 + continuation; display++)
         {
             // The cartridge reference is only an assertion. Drive each
@@ -387,7 +426,13 @@ public sealed partial class X2AirborneSearchTests
                     before.Insert(0, sprite);
                 }
             }
-            var enemies = encounter.Enemies(work, game.CameraX, game.CameraY, bank, before, after, counts, row);
+            var enemies = encounter.Enemies(work, game.CameraX, game.CameraY, bank,
+                before, after, counts, row, out byte sound);
+            if (sound != 0)
+            {
+                Assert.False(audio.Pending);
+                audio = new(true, true, sound);
+            }
             game.ResolvePlayer(8, 0, Tile, work.WeaponHandlers, work.EffectHandlers, pool1518: handlers, pool0D18: enemies);
             long resolved = clock.MasterCycles;
             game.TrackCamera(bounds);
@@ -541,12 +586,12 @@ public sealed partial class X2AirborneSearchTests
         {
             // Independent BSNES observations. Compare each of the eight
             // dispatch boundaries and 50 selected state bytes per update.
-            Assert.Equal(496, cursor);
+            Assert.Equal(498, cursor);
             clocks.BaseStream.Position = 0;
             state.BaseStream.Position = 0;
-            Assert.Equal("4EC76DD105A70A0CB784EBCDC86FF852D9D247865AC1AF7000F5EA95FC7EA9FE",
+            Assert.Equal("7C03F5D48F530E27E442FE9C90BC064D5F40E79079AD648401AE760416819DE4",
                 Convert.ToHexString(SHA256.HashData(clocks.BaseStream)));
-            Assert.Equal("3B42B46730811D8E284A38E48FDC0C436CA5EB5C2A1B957306F11236E6DBBD9A",
+            Assert.Equal("467AC75417DC5B69B18D5C7CD36A9216C10A251A90B1C148CC6DC535444C508F",
                 Convert.ToHexString(SHA256.HashData(state.BaseStream)));
         }
         var reference = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor", "neons.csv"))

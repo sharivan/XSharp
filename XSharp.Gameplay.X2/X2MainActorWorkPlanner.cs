@@ -32,6 +32,13 @@ public static class X2MainActorWorkPlanner
             Scan(8, pool1318) + Scan(16, pool1518) + Scan(15, pool0D18));
     }
 
+    // $00:851E takes the signed half-distance. Include the caller's JSL.
+    internal static int PositionedCue(ushort x, ushort playerX)
+    {
+        int delta = unchecked((short)(x - playerX));
+        return delta switch { < -254 => 868, < 0 or >= 254 => 828, _ => 810 };
+    }
+
     /// <summary>Wrap the long handler from its first instruction through RTL.</summary>
     public static int LongHandler(int intrinsicMasterCycles)
     {

@@ -1343,10 +1343,37 @@ also check signed offsets that wrap through zero.
 XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2AirborneSearchTests|FullyQualifiedName~X2TeleportPlayerTests'
 ```
 
+## The hop ends during the second airborne shot
+
+The same controller run now reaches display 498 (admission 308).
+On 497 the first terrain probe at $08:CD5E reports contact. Disk Boy
+moves down first, keeps the fractional Y, snaps to Y 893 and enters
+action 6 step 6. $05:8E35 requests sound 9 before $8E3B installs pose 2.
+The shield stays attached and hidden. Its slot continues to cost 798
+clocks. The following call decrements the pose timer with no further
+movement, floor test or sound. The X2 sound queue stays live with host
+output muted.
+
+The body uses the same signed panning work at $00:851E as the released
+Reploid. The native and managed tests check 16 visits for each of nine
+cases, including both headings, a hidden previous body, a new offscreen
+submission and the four panning thresholds. The first frame change costs
+574 extra clocks. The tests stop before the guard chooses another action.
+
+The seven calls on 492–498 now check 56 absolute callback times and
+350 state bytes. The earlier interrupted pair and the 475–492 player
+checks still run. The last arm image is selected on 498. Extending the
+test to the release of that image is a separate step.
+
+```sh
+(cd tools/parity && python -B -m unittest test_x2_disk_boy_ascent test_x2_reploid_burst_clock test_x2_stage_task_clock)
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2AirborneSearchTests|FullyQualifiedName~X2DiskBoyHopTests|FullyQualifiedName~X2TeleportPlayerTests'
+```
+
 ## Limits and reproduction
 
 Complete the missing enemy and display intervals between arrival and
-the connected interrupt window. Extend the checks past 496 and compare
+the connected interrupt window. Extend the checks past 498 and compare
 all invisible owners, layers, draw order and animations. Repeat with the
 Burner entrance, Gator, Sponge and Stag.
 Full scene verification and the unpaced host integration remain open.

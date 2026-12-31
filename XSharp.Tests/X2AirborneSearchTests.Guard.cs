@@ -109,4 +109,45 @@ public sealed partial class X2AirborneSearchTests
         Assert.Throws<NotSupportedException>(() => Measure(1, 0, 0));
         Assert.Throws<NotSupportedException>(() => Measure(1, 1, 4));
     }
+
+    [CartridgeFact]
+    public void LandingCueDependsOnDistanceAndRecoveryKeepsTheShieldHidden()
+    {
+        var bank = BootstrapGraphicsSource.ReadImage().AsSpan(0x2F * 32768, 32768);
+        foreach (var (right, dx, visible, cy, landing, recovery) in new[]
+        {
+            (false, -255, true, 700, 15906, 7242), (false, -254, true, 700, 15866, 7242),
+            (false, -1, true, 700, 16590, 7966), (false, 0, true, 700, 16572, 7966),
+            (true, 0, true, 700, 16574, 7944), (true, 253, true, 700, 15850, 7220),
+            (true, 254, true, 700, 15868, 7220), (false, 1, false, 700, 11468, 7912),
+            (true, 1, true, 653, 16190, 2478)
+        })
+        {
+            var player = new X2PlayerDispatchState { Descriptor20 = 0xB045, Flags11 = 66,
+                Motion = new X2PlayerDispatchMotion { XRaw = (720 - dx) << 8, YRaw = 790 << 8 } };
+            const int afterGravity = (885 << 8) + 160 + 1145;
+            var item = X2DiskBoyHopWork.Land(720, afterGravity, -1145, right, visible, 0, 578, (ushort)cy,
+                player, [], (x, y) =>
+                {
+                    Assert.Equal((720, 912), ((int)x, (int)y));
+                    return 0x3B;
+                }, bank, out ushort floorY);
+            Assert.Equal(893, floorY);
+            for (int age = 0; age < 16; age++)
+            {
+                if (age > 0)
+                    item = X2DiskBoyHopWork.Recover(720, floorY, right, item.Sprite.HasValue, 578, (ushort)cy,
+                        player, [], item.Animation, bank);
+                Assert.Equal(age == 0 ? landing : recovery + (age == 4 ? 574 : 0), item.HandlerMasterCycles);
+                Assert.Equal(798, X2DiskBoyHopWork.HiddenShieldMasterCycles);
+                Assert.Equal(age < 4 ? 0xF2FE : 0xF301, item.Animation.ScriptAddress);
+                Assert.Equal((age < 4 ? 4 : 16) - age, item.Animation.Remaining);
+                Assert.Equal(age < 4 ? 128 : 129, item.Animation.FrameFlags);
+                Assert.Equal(cy == 700, item.Sprite.HasValue);
+                if (item.Sprite.HasValue)
+                    Assert.Equal(new X2Cx4SpriteRecord(0x7D, (byte)(age < 4 ? 0 : 1), (byte)(right ? 64 : 0), floorY),
+                        item.Sprite.Value);
+            }
+        }
+    }
 }

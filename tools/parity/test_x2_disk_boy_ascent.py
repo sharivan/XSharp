@@ -146,3 +146,35 @@ class DiskBoyAscent(unittest.TestCase):
             self.assertEqual((expected, 798), handlers(p, clocks(p)))
             self.assertEqual(3, p.trace.count(0x08D14E))
             self.assertEqual((11, 18, 0), tuple(p.byte(BODY + i) for i in range(41, 44)))
+
+    def test_landing_posts_one_positioned_cue_and_recovers_with_the_shield_hidden(self):
+        for face, dx, visible, cy, pan, entry, steady in (
+                (0, -255, 1, 700, 129, 15906, 7242), (0, -254, 1, 700, 129, 15866, 7242),
+                (0, -1, 1, 700, 255, 16590, 7966), (0, 0, 1, 700, 0, 16572, 7966),
+                (64, 0, 1, 700, 0, 16574, 7944), (64, 253, 1, 700, 126, 15850, 7220),
+                (64, 254, 1, 700, 127, 15868, 7220), (0, 1, 0, 700, 0, 11468, 7912),
+                (64, 1, 1, 653, 0, 16190, 2478)):
+            with self.subTest(face=face, dx=dx, visible=visible, cy=cy):
+                p = spawn(self.image)
+                for a, v in ((5, 720), (8, 885), (28, (-1081) & 65535)):
+                    p.put(BODY + a, v, 2)
+                for a, v in ((3, 4), (7, 160), (17, face), (47, 0), (14, visible)):
+                    p.put(BODY + a, v)
+                for a, v in ((PLAYER + 5, 720 - dx), (PLAYER + 8, 790), (PLAYER + 32, 0xB045),
+                             (0x1E5D, 578), (0x1E60, cy)):
+                    p.put(a, v, 2)
+                p.put(PLAYER + 17, 66)
+                p.put(0x9D3, 30)
+                for age in range(16):
+                    reset(p)
+                    p.run(0xD1C1, limit=10000)
+                    elapsed = entry if not age else steady + (574 if age == 4 else 0)
+                    self.assertEqual((elapsed, 798), handlers(p, clocks(p)))
+                    self.assertEqual(int(age == 0), p.trace.count(0x00851E))
+                    self.assertEqual((9, pan, 0), (p.byte(0x9C0), p.byte(0x9C1), p.byte(0x9D3)))
+                    self.assertEqual((0x606, 25, 893, 0xFB87),
+                                     (p.word(BODY + 2), p.byte(BODY + 7), p.word(BODY + 8), p.word(BODY + 28)))
+                    self.assertEqual((0xF2FE, 4 - age, 128) if age < 4 else (0xF301, 16 - age, 129),
+                                     (p.word(BODY + 20), p.byte(BODY + 19), p.byte(BODY + 23)))
+                    self.assertEqual(0x81 if cy == 700 else 0, p.byte(BODY + 14))
+                    self.assertEqual(0, p.byte(SHIELD + 14))

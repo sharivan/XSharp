@@ -7,10 +7,9 @@ public readonly partial record struct X2ReploidWork
     // $00:851E clamps the signed half-distance for sound $23.
     internal static int BeginBurst(ushort x, ushort playerX, ulong occupied, out int? flash)
     {
-        int delta = unchecked((short)(x - playerX));
-        int pan = delta switch { < -254 => 58, < 0 or >= 254 => 18, _ => 0 };
+        int sound = X2MainActorWorkPlanner.PositionedCue(x, playerX);
         flash = Reserve(ref occupied);
-        return pan + (flash.HasValue ? 3448 + flash.Value * 174 : 9878);
+        return sound + (flash.HasValue ? 2638 + flash.Value * 174 : 9068);
     }
 
     // $01:C291. The counter starts at seven. Each of six attempts
