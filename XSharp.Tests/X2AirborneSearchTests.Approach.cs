@@ -494,7 +494,7 @@ public sealed partial class X2AirborneSearchTests
     internal static void VerifyWindow(X2NormalGameplayClock game, X2AirborneBusterTask task,
         X2CameraBoundsControl bounds, byte[] image, Approach encounter, ulong occupied,
         X2GraphicsTrigger[] triggers, byte[] items, X2PaletteUploadTask? palette, bool entryPalette,
-        bool stored, DemoMovie? inputs, int cursor = 0)
+        bool stored, DemoMovie? inputs, int cursor = 0, byte lives = 0)
     {
         var clock = game.Clock;
         var loader = game.Loader;
@@ -536,7 +536,7 @@ public sealed partial class X2AirborneSearchTests
         X2ReploidSupport? support = null;
         ulong supportSlots = 0;
         byte floorState = 8;
-        int continuation = inputs is null ? 0 : 116;
+        int continuation = inputs is null ? 0 : 132;
         for (int display = 1; display <= 16 + continuation; display++)
         {
             // The cartridge reference is only an assertion. Drive each
@@ -571,6 +571,9 @@ public sealed partial class X2AirborneSearchTests
                 audio = work.Display.NotifyStoredShot ? new(true, true, 7) :
                     work.Launch.HasValue ? new(true, true, work.Launch.Value.Sound) :
                     prior.Player.Mode != 0x54 && work.Player.Mode == 0x54 ? new(true, true, 10) :
+                    // $08:998F and $08:9C81 use the same queue on a landing and dash.
+                    prior.Player.Mode == 8 && work.Player.Mode == 4 ? new(true, true, 9) :
+                    prior.Player.Mode != 0x14 && work.Player.Mode == 0x14 ? new(true, true, 10) :
                     // $08:9BB5 and $08:9AA3 post directly to $00:8549.
                     prior.Player is { Mode: 0x12, Substate: 0 } ? new(true, true, 0x12) :
                     prior.Player is { Mode: 0x10, Substate: 0 } ? new(true, true, 8) : default;
@@ -590,7 +593,20 @@ public sealed partial class X2AirborneSearchTests
             if (items[0] != 0)
             {
                 var item = X2PlacedLifeWork.Visit(items.AsSpan(0, 48), bank,
-                    game.CameraX, game.CameraY, work.Player, life, Tile);
+                    game.CameraX, game.CameraY, work.Player, life, Tile, lives);
+                if (item.UpdatedLives is { } received)
+                {
+                    Assert.Equal(2, lives);
+                    Assert.Equal(3, received);
+                    Assert.NotNull(item.Sprite);
+                    lives = received;
+                }
+                if (item.SoundRequest is { } cue)
+                {
+                    Assert.Equal(0x1A, cue);
+                    Assert.False(audio.Pending);
+                    audio = new(true, true, cue);
+                }
                 handlers = [item.HandlerMasterCycles];
                 if (item.Sprite is { } sprite)
                 {
@@ -696,9 +712,9 @@ public sealed partial class X2AirborneSearchTests
                 Assert.False(audio.Pending);
                 audio = new(true, true, sound);
             }
-            // $BA5B clears the reach flag on a slide. A direct kick from
-            // a fall bypasses it and retains +$2F through the kick.
-            if (work.Player.Mode == 0x12)
+            // $BA5B and $BA31 clear the reach flag on slides and
+            // landings. A direct kick from a fall retains +$2F.
+            if (work.Player.Mode == 0x12 || prior.Player.Mode == 8 && work.Player.Mode == 4)
                 floorState = 0;
             else if (work.Player.Mode == 8 && prior.Player.Mode != 8)
                 floorState = 8;
@@ -823,10 +839,21 @@ public sealed partial class X2AirborneSearchTests
             if (!placements.ItemSlots.IsEmpty)
             {
                 placements.ItemSlots.CopyTo(items);
-                var gate = Assert.Single(placements.Added);
-                Assert.Equal(0xFA39, gate.PlacementAddress);
-                Assert.Equal(2, gate.Slot);
-                triggers = [.. triggers, gate];
+                if (items[10] == 4)
+                {
+                    var gate = Assert.Single(placements.Added);
+                    Assert.Equal(0xFA39, gate.PlacementAddress);
+                    Assert.Equal(2, gate.Slot);
+                    triggers = [.. triggers, gate];
+                }
+                else
+                {
+                    Assert.Equal(0x0B, items[10]);
+                    Assert.Equal(0xFA4D, items[12] | items[13] << 8);
+                    Assert.Equal(220, items[7]);
+                    Assert.Equal(4, items[0x2B]);
+                    Assert.Empty(placements.Added);
+                }
             }
             else if (placements.Added.Count != 0)
             {
@@ -849,7 +876,9 @@ public sealed partial class X2AirborneSearchTests
                 clocks.Write(result.HudEntry);
                 clocks.Write(result.SlotAcknowledgement);
                 WriteState(state, game, occupied | sparkSlots | fieldSlots | supportSlots);
-                if (cursor is 529 or 530 or 531 or 535 or 544 or 549 or 554 or 555 or 556 or 557 or 562 or 573 or 574 or 575 or 584 or 593 or 594 or 597 or 605 or 606)
+                if (cursor is 529 or 530 or 531 or 535 or 544 or 549 or 554 or 555 or 556 or 557
+                    or 562 or 573 or 574 or 575 or 584 or 593 or 594 or 597 or 605 or 606 or 607
+                    or 608 or 612 or 613 or 614)
                     CheckNeonsPrefix(cursor, clocks, state);
                 continue;
             }
@@ -938,7 +967,11 @@ public sealed partial class X2AirborneSearchTests
         {
             // Independent BSNES observations. Compare each of the eight
             // dispatch boundaries and 54 selected state bytes per update.
-            Assert.Equal(607, cursor);
+            Assert.Equal(623, cursor);
+            Assert.Equal(3, lives);
+            Assert.Equal(1, items[0]);
+            Assert.Equal(220, items[7]);
+            Assert.Equal(4, items[0x2B]);
             CheckNeonsPrefix(cursor, clocks, state);
             Assert.Null(support);
         }

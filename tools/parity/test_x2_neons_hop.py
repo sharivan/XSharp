@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import native_x2_neons_life as item
 import native_x2_neons_release as release
 import native_x2_neons_reploid as actor
 import native_x2_neons_second_hop as disk
@@ -22,7 +23,7 @@ class WallTrace(release.Capture):
         if 530 <= cpu.display <= cpu.last:
             if pc == 0xCF1A:
                 cpu.floor_states[cpu.display] = cpu.byte(0x09D8 + 0x2F)
-            if pc == 0x8549 and self[-1] >> 16 == 8:
+            if pc == 0x8549 and (self[-1] >> 16 == 8 or self[-1] == 0x01DA7D):
                 cpu.player_calls.append((cpu.display, self[-1], cpu.a & 255))
         super().append(pc)
 
@@ -218,27 +219,57 @@ class ReploidHop(unittest.TestCase):
         self.assertEqual(disk.guard.link(self.image, mode=4)[:5], [676, 1, 4, 2, 2])
         self.assertEqual(disk.guard.link(self.image, mode=0, active=0, retiring=True)[:5], [414, 0, 0, 0, 0])
 
+    def test_extra_life_uses_the_current_player_box_and_skips_the_last_animation(self):
+        cpu = item.start(self.image)
+        for _ in range(3):
+            item.call(cpu, item.LIFE)
+        for lives, expected in ((2, 13732), (9, 13126)):
+            trial = item.ex.fork(cpu)
+            self.assertEqual(item.collect(trial, (839, 674, lives, 26))[4], expected)
+            self.assertEqual(item.call(trial, item.LIFE), 792)
+        for _ in range(2):
+            item.call(cpu, item.LIFE)
+        for descriptor, y, expected, acquired in (
+            (0xA153, 662, 11916, False), (0xA153, 663, 12360, True), (0xA153, 709, 12414, True),
+            (0xA153, 710, 11970, False), (0xB045, 697, 12396, True), (0xB045, 698, 11952, False)
+        ):
+            with self.subTest(descriptor=descriptor, y=y):
+                trial = item.ex.fork(cpu)
+                trial.put(0x09F8, descriptor, 2)
+                result = item.collect(trial, (839, y, 2, 26))
+                self.assertEqual((result[4], result[6], result[12], result[-1]),
+                                 (expected, 4 if acquired else 2, 3 if acquired else 2, int(acquired)))
+                if acquired:
+                    self.assertEqual(trial.byte(item.K + 19), cpu.byte(item.K + 19))
+
     @unittest.skipUnless(MOVIE.is_file() and importlib.util.find_spec("compression"), "Needs the private BK2 and Python 3.14")
     def test_neons_prefix_is_inside_the_verified_release_stream(self):
         route = release.route
         self.assertEqual(route.full.live.digest(MOVIE).upper(), route.full.live.reference("MN")["movie_sha256"].upper())
         cpu, phase, pc, offset, pads = route.start(self.image, MOVIE, "MN")
-        cpu.last = disk.LAST
+        cpu.last = 623
         cpu.visits = {}
         cpu.floor_states = {}
         cpu.player_calls = []
         cpu.trace = WallTrace(cpu, None)
         rows = list(route.game.advance(cpu, phase, pc, offset, pads[:cpu.last-route.FIRST+1]))
         self.assertEqual(release.digest_rows(rows), release.read()["dispatch"])
-        self.assertEqual(cpu.floor_states, {t: 0 if 536 <= t < 558 or 583 <= t < 607 else 8
-                                            for t in range(530, disk.LAST + 1)})
+        self.assertEqual(cpu.floor_states, {t: 0 if 536 <= t < 558 or 583 <= t < 607 or t >= 617 else 8
+                                            for t in range(530, cpu.last + 1)})
         self.assertEqual(cpu.player_calls, [(537, 0x089BB5, 0x12), (540, 0x089AA3, 8),
                                             (562, 0x089AA3, 8), (573, 0x08BC4E, 2),
-                                            (584, 0x089BB5, 0x12), (590, 0x089AA3, 8)])
+                                            (584, 0x089BB5, 0x12), (590, 0x089AA3, 8),
+                                            (613, 0x01DA7D, 0x1A), (617, 0x08998F, 9), (621, 0x089C81, 10)])
         digests = release.ex.digests(rows)
         for display, expected in disk.read()["dispatch"].items():
             self.assertEqual(digests[display], expected)
+        for display, expected in item.read()["dispatch"].items():
+            if int(display) <= cpu.last:
+                self.assertEqual(digests[display], expected)
         for row in rows:
+            if 612 <= row.phase.display <= 623:
+                self.assertEqual(row.low[0x1FB3], 2 if row.phase.display == 612 else 3)
+                self.assertEqual([row.low[item.K + k] for k in (7, 28, 29, 43)], [220, 146, 255, 4])
             if row.phase.display in (595, 596):
                 self.assertEqual(int.from_bytes(row.low[0x1E70:0x1E72], "little"),
                                  2048 if row.phase.display == 595 else 768)

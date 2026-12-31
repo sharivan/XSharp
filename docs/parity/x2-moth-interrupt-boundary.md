@@ -1693,10 +1693,40 @@ check both axes, the shorter draw window, and both placement cases.
 The same movie replay now agrees with the connected comparison
 on 928 timestamps and 6,264 selected bytes from 492 through 607.
 
+### Extra life, ramp and heart placement
+
+The next unsupported visit was 613, after the last horizontal
+miss at 612. The [extra life](cloud-reviews/p01-neons-life.md)
+now takes the spare count from the initial state. At 613 X earns
+the third life and the item posts command $1A. The selected sprite
+remains in the queue and the animation waits. The next pass clears
+the header only. The two calls cost 12,360 and 792 clocks.
+
+The [contact controls](../../XSharp.Tests/X2AirborneSearchTests.Life.cs)
+check masked HP, the cap at nine and both player descriptors.
+The item offset is (+1,−2) from its current integer origin.
+With the item resting at (848,687) both descriptors accept
+player X from 837 through 861. The standing Y interval is
+663–709. The shorter dash box accepts 663–697. The falling
+path uses a different jump to the same award routine.
+
+The clock then rejected landing on material 02 at 617. Both
+classifications on 617–620 now use the actual material. The
+[84 speed controls](cloud-reviews/p01-neons-climb.md) cover the
+previous velocity, stationary facing and requested direction.
+The landing clears the floor reach and posts command 9. The dash
+posts $0A on 621.
+
+At 623 selector $0B reuses the vacant item slot. Its integer
+origin, mask and link replace the old ones. It inherits Y fraction
+$DC, vertical speed −110 and floor bit 2. The connected comparison
+now covers 1,056 timestamps and 7,128 selected bytes through
+placement. This does not include the first heart handler on 624.
+
 ## Limits and reproduction
 
 Complete the missing enemy and display intervals between arrival and
-the connected interrupt window. Continue to the ramp from 608. Compare
+the connected interrupt window. Continue the heart visits from 624. Compare
 all invisible owners, layers, draw order and animations. Repeat with the
 Burner entrance, Gator, Sponge and Stag.
 Full scene verification and the unpaced host integration remain open.

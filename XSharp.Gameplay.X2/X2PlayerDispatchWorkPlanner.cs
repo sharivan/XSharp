@@ -40,7 +40,8 @@ public readonly record struct X2PlayerDispatchState(X2PlayerDispatchMotion Motio
     // +$A5 retains the two arm flags after both counters reach zero.
     // Bit zero belongs to the charge particle and may stay set after a
     // failed allocation. Ordinary single shots do not have these flags.
-    internal bool ResumingArmCharge => SupportsArmMotion &&
+    internal bool ResumingArmCharge =>
+        (SupportsArmMotion || Mode == 4 && Substate is 0 or 2 || Mode == 0x14 && Substate == 1) &&
         Arm is { Weapon33: 0, Active7E: 0 or 0x40, Stock8E: 0, Stock8F: 0, Charged7D: 0, TriggerA5: 0x0A or 0x0B } &&
         Shot is { Timer50: 255, Active35: 0, ChargeMode58: 2 or 4 or 6 };
 
@@ -234,10 +235,10 @@ public static partial class X2PlayerDispatchWorkPlanner
             (player.Descriptor20 != 0xA153 && !((stored || second) && player.Descriptor20 == 0xB045))))
             throw new NotSupportedException("Unexpected contact at the start of an X2 fall.");
         // $98DC tests the floor bit. $BA31 clears +55 unconditionally.
-        // $D242 establishes this floor bit only on a supported tile.
-        // A retained contact with an air tile is not a flat landing.
+        // Slopes 01..0C and flat supports both set the floor bit.
+        // Reject a retained contact with an air tile.
         bool landing = falling && player.Contacts2B == 4 &&
-            (player.Slope2E & 63) is 0x13 or >= 0x33 and <= 0x36 or >= 0x3B and <= 0x3D &&
+            (player.Slope2E & 63) is >= 1 and <= 12 or 0x13 or >= 0x33 and <= 0x36 or >= 0x3B and <= 0x3D &&
             direction == (right ? Right : Left) && player.Descriptor20 == 0xA153;
         bool fallSlide = falling && player.Substate == 2 && player.Contacts2B == (right ? 1 : 2) &&
             direction == (right ? Right : Left) && player.SideTile2D != 0x36 && player.Descriptor20 == 0xA153;
@@ -519,7 +520,9 @@ public static partial class X2PlayerDispatchWorkPlanner
         return clocks;
     }
 
-    private static int Facing(short vx, byte slope, bool right)
+    private static int Facing(short vx, byte slope, bool right) => Facing(vx, slope, right, out _);
+
+    private static int Facing(short vx, byte slope, bool right, out int surface)
     {
         // $D71C uses velocity if nonzero and +11 otherwise. $D6FA advances
         // through CPX/BPL thresholds, testing the sign of each byte result.
@@ -541,7 +544,18 @@ public static partial class X2PlayerDispatchWorkPlanner
             }
         }
         bool positive = vx == 0 ? right : vx > 0;
+        // $06:B08F permutes the two slope pairs on positive travel.
+        surface = level == 4 ? (positive ? 4 : 5) : (positive ? level ^ 1 : level);
         return clocks + 266 + (vx == 0 ? 6 : 0) + (level == 4 ? (positive ? 0 : 10) : (positive ? 46 : 6));
+    }
+
+    // $08:BE9B calls $D71C before reading $06:AF11. The old velocity
+    // selects a magnitude. The requested direction at +$69 sets the sign.
+    internal static (short Velocity, int MasterCycles) WalkStep(short vx, byte slope, bool right, bool moveRight)
+    {
+        int clocks = Facing(vx, slope, right, out int surface) + 314;
+        int speed = surface switch { 0 => 0x1C8, 2 => 0x198, _ => 0x178 };
+        return ((short)(moveRight ? speed : -speed), clocks + (moveRight ? 0 : 32));
     }
 
     internal static int DirectionTimers(ref X2PlayerDispatchTimers state, int direction, bool right,
@@ -654,15 +668,11 @@ public static partial class X2PlayerDispatchWorkPlanner
         }
         else
         {
-            // $BE9B repeats $D71C after setting the walking speed.
-            // $06:AF11 gives $0178 for either direction on flat ground.
-            if (player.Slope2E is > 0 and < 13 or > 130)
-                throw new NotSupportedException("X2 slope-specific walk speed is outside this path.");
             // $9803 updates +69 after $97C1 has read the old facing.
-            // $BE9B consults that loaded speed, then signs the new step.
             bool moveRight = direction == Right;
-            clocks += 1484 + Facing(motion.VelocityX, player.Slope2E, right) + (moveRight ? 0 : 32);
-            motion = motion with { VelocityX = (short) (moveRight ? 0x178 : -0x178) };
+            var step = WalkStep(motion.VelocityX, player.Slope2E, right, moveRight);
+            clocks += 1170 + step.MasterCycles;
+            motion = motion with { VelocityX = step.Velocity };
             player = player with { Flags11 = (byte) ((player.Flags11 & ~0x40) | (moveRight ? 0x40 : 0)) };
             animationEntry = 212; // $B930..B954, then $C65F.
         }

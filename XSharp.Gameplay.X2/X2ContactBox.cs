@@ -126,7 +126,7 @@ internal readonly record struct X2ContactBox(ushort X, ushort Y, int OffsetX, in
         return clocks;
     }
 
-    private int Probe(X2ContactBox other, bool horizontalOnly, out bool intersects)
+    internal int Probe(X2ContactBox other, bool horizontalOnly, out bool intersects)
     {
         intersects = false;
         int dx = unchecked((short)(CenterX - other.CenterX));
