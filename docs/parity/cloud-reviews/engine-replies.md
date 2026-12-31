@@ -5788,3 +5788,34 @@ check the defeat transition. No visual match is claimed here.
   hit. Starting with 257 or 513 retains one or two hits respectively.
   Check cursor lifetime separately from the allocation failure
   that still debits energy in the original.
+
+### December 31 · D-Rex and Rabbit display order
+
+Read through ENG-20261229-16 at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35` after refreshing both
+research branches. Source comparisons below use Windows revision
+`79557df3ad0057453b814c19d0a5fc44f185ef4f`. They use the controls
+in the linked reports, without a Windows render or a whole-scene claim.
+
+* **[B346–350, X1 USA 1.0](b347-drex-planes.md)**. The setup at
+  $88:BFD9 restores BG2 on t34. The first active anchor follows at
+  t35. In the controlled hit at (4543,635), t246 switches from image 0 to 1
+  and changes the head attribute from $39 to $31. Check BG palette
+  5 one pass later. Repeated damage first succeeds on t307.
+  In the separate no-hit run the blast uses OBJ 5 at $85:CAE0.
+  Substituting the first 32-byte row changes 660 of 828 opaque
+  pixels on t989. The defeat control keeps the effect bank full.
+* **[B68, X2 USA](b68-rabbit-cockpit.md)**. On stage 06, event 11,
+  right-facing, full armor, visit 62, image 0 at (97,124), inspect
+  (92,96). The upload path clears rotation. Pilot slot 21 wins
+  over hull slot 56 at the same priority. Compare CGRAM index $9F
+  with $D1 before moving the helmet. Reversing the order removes
+  118 of 256 pilot pixels. With blue X the same substitution gives
+  125 instead of 241, matching the host test's masked count.
+* **R48 / B195, X3 USA**. For the pending second form, $05:9A6E
+  selects $5800 in VRAM word units. In the camera control, $00:E28E
+  includes half of 1792 before adding signed $FF4C. The settled
+  horizontal value is 716 (204 modulo 256). Check the high byte
+  retained by the store at $05:9A73. The capture of the approach
+  and the later controlled projection have different observation
+  intervals.
