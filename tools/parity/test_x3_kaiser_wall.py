@@ -1,9 +1,29 @@
 """B195. X3 controls for a real charged shot from the left wall."""
+from hashlib import sha256
+import json
 import os
+from struct import pack
+import sys
 import unittest
 
 import native_x3_kaiser_wall as study
 from native_x3_kaiser_wall import BODY, LINKS
+
+
+ENGINE = study.DEST.with_name("b195-kaiser-engine-wall.json")
+
+
+def signatures(shots):
+    """Retain the order and integer separations of all 980 CPU returns."""
+    rows = []
+    for edge, shot in shots.items():
+        digest = sha256()
+        for check in shot.checks:
+            digest.update(pack("<BBHHhhB", check.visit, study.TARGETS.index(check.owner),
+                               check.x, check.y, check.dx, check.dy, check.carry))
+        rows.append(dict(release=edge, last=shot.checks[-1].visit, routine=shot.state,
+                         checks=len(shot.checks), geometry=digest.hexdigest().upper()))
+    return rows
 
 
 class WallControls(unittest.TestCase):
@@ -81,9 +101,44 @@ class WallReleases(unittest.TestCase):
         self.assertEqual(checks(209, 212)[0], study.Check(212, BODY, 1852, 2646, 0xEDA8, 1, -22, False))
         self.assertEqual(checks(209, 212)[-1], study.Check(212, LINKS[2], 1852, 2646, 0xEA3D, -31, 0, True))
 
+    def test_left_release_pierces_the_periodic_missile_without_touching_kaiser(self):
+        # Observe the receiver that the four-actor wall study excludes.
+        p = study.start(self.image)
+        missile, shot = 0x1358, study.BUSTER
+        hits = []
+
+        class Receivers:
+            def __contains__(self, pc):
+                if pc == 0x04CF0E and p.x == shot:
+                    hits.append((t, p.d, p.word(p.d+10), p.y, p.byte(0x06E4A5+p.y)))
+                return pc == 0x009C54
+
+        for t in range(1, 195):
+            study.inputs(p, t, study.controls(t, 183))
+            p.run(0x009C40, stop=Receivers() if t >= 183 else (0x009C54,), limit=35000)
+            if t < 183:
+                continue
+            state = (p.word(missile), p.byte(missile+39), p.word(shot), p.byte(shot+48))
+            self.assertEqual(state, (0x0201, 1, 0x0201, 2) if t == 183 else
+                             (0x0401, 128, 0x0601, 0) if t == 184 else
+                             (0, 128, 0x0201, 0) if t < 193 else
+                             (0, 128, 0x0801 if t == 193 else 0, 4))
+            if t == 184:
+                self.assertEqual((p.word(missile+5), p.word(missile+8)), (1812, 2625))
+        self.assertEqual(hits, [(184, missile, 0x062C, 0xBB, 9)])
+
+    def test_room_receiver_reference(self):
+        self.assertEqual(signatures(self.shots), json.loads(ENGINE.read_text(encoding="utf-8")))
+
     def test_report(self):
         self.assertEqual(study.render(self.shots, self.poses), study.DEST.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
-    unittest.main()
+    if sys.argv[1:] == ["--write-engine"]:
+        shots, poses = study.measure(study.asm.load_game("X3"))
+        if study.render(shots, poses) != study.DEST.read_text(encoding="utf-8"):
+            raise ValueError("Review the historical wall report before updating the packaged comparison")
+        ENGINE.write_text(json.dumps(signatures(shots), indent=2)+"\n", encoding="utf-8")
+    else:
+        unittest.main()
