@@ -49,10 +49,13 @@ public class ReadyHUD : HUD
             Color.Transparent, new Color(29, 29, 29), new Color(44, 59, 121),
             new Color(120, 160, 232), new Color(165, 209, 236), new Color(222, 222, 222)
         ]);
-        Engine.PrecachePalette("Ready.X1", [
+        static Color[] BannerColors(Color highlight) => [
             Color.Transparent, new Color(24, 24, 24), new Color(33, 49, 132),
-            new Color(82, 165, 247), new Color(123, 222, 247), new Color(231, 231, 231)
-        ]);
+            new Color(82, 165, 247), new Color(123, 222, 247), highlight
+        ];
+        Engine.PrecachePalette("Ready.X1", BannerColors(new Color(231, 231, 231)));
+        // X2 uses OBJ palette 1, index 13 ($7BDE).
+        Engine.PrecachePalette("Ready.X2", BannerColors(new Color(247, 247, 247)));
         var frames = spriteSheet.AddFrameSquence("X1");
         for (int i = 0; i < 12; i++)
         {
@@ -72,7 +75,7 @@ public class ReadyHUD : HUD
         // Anchor the completed banner, including while only the R is visible.
         var center = (engine.Camera.Size * FixedSingle.HALF).RoundToFloor();
         var offset = center - (20, 5);
-        var palette = engine.GetPaletteByName("Ready.X1");
+        var palette = engine.GetPaletteByName(engine.CurrentGame == Content.OriginalGame.X2 ? "Ready.X2" : "Ready.X1");
         float scale = engine.AnimationDrawScale;
         if (image == 0)
         {
@@ -136,6 +139,8 @@ public class ReadyHUD : HUD
     // only its next visit can write colors. Use the spawn stamp so both
     // the early and the after-camera effect passes see the same gate.
     internal bool AllowsCheckpointPaletteUpdate => !x2Checkpoint || LifecycleFrame - SpawnFrame >= 2;
+
+    internal bool ShowsX2StartingLife => x2Checkpoint && Engine.Player?.Alive != true;
 
     internal bool AdmitsX2Enemies => x2Checkpoint && remaining <= 0;
 

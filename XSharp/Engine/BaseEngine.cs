@@ -1569,6 +1569,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             ShowReadyHUD();
             ReadyHUD.BeginX2Checkpoint();
+            // $00:D25A already submits the life meter during READY.
+            EnsurePlayerLifeMeter();
         }
         else
             FadingControl.Start(Color.Black, SpawnFadeFrames, FadingFlags.COLORS, FadingFlags.COLORS, StartReadyHUD);
@@ -2910,6 +2912,12 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     private bool CheckpointFacesLeft => romLoaded ? mmx.CheckpointFacesLeft : CurrentCheckpoint?.FacesLeft == true;
 
+    private void EnsurePlayerLifeMeter()
+    {
+        if (HP is { Alive: false, Spawning: false } meter)
+            meter.Spawn();
+    }
+
     public void SpawnPlayer()
     {
         var spawnPos = PlayerSpawnOrigin;
@@ -2925,7 +2933,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         CurrentLevelDefinition?.OnPlayerSpawned(this);
         ApplyPlayerConsoleSettings();
         DispatchLevelScriptEvent("OnPlayerSpawned");
-        HP?.Spawn();
+        EnsurePlayerLifeMeter();
         SpawnWeaponEnergyHUD();
 
         Camera.FocusOn = Player;
