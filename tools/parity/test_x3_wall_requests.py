@@ -1,11 +1,12 @@
-"""P04. X3 wall kick requests, preparation and launch on stage 05 terrain."""
+"""P04. X3 wall kick requests, preparation and launch on stage 05 and stage 0A terrain."""
 import os
 import unittest
 
 import annotated_routines as asm
 from test_x3_bank01_pickups import foreground
 from test_x3_player_actions import D, available, player
-from test_x3_vehicle_controls import DASH, JUMP, RIGHT
+from test_x3_bank03_successors import setup_jobs
+from test_x3_vehicle_controls import DASH, JUMP, LEFT, RIGHT, SHOT
 
 
 def slide(image, base):
@@ -44,6 +45,50 @@ class WallRequests(unittest.TestCase):
     def setUpClass(cls):
         cls.image = asm.load_game("X3")
         cls.base = foreground(cls.image, 5, 5)
+
+    def test_falling_shot_uses_the_previous_facing_until_wall_preparation(self):
+        # $04:8523 accepts Jump before horizontal steering. $04:A786
+        # records the wall separately. The next $04:8858 restores it.
+        for stage, x, y, left, top, wall in ((10, 2587, 684, 2560, 512, 0),
+                                             (5, 1625, 1124, 1497, 1024, 64)):
+            base = self.base if stage == 5 else foreground(self.image, stage, stage)
+            for facing in (0, 64):
+                for horizontal in (0, LEFT, RIGHT):
+                    with self.subTest(stage=stage, facing=facing, horizontal=horizontal):
+                        p = player(self.image, 0x0208, x=x, y=y, stage=stage, base=base)
+                        setup_jobs(p)
+                        p.put(0x4210, 0x82)
+                        p.put(0x1E5D, left, 2)
+                        p.put(0x1E60, top, 2)
+                        p.d = D
+                        p.put(D + 0x6F, 0)
+                        p.put(D + 0x67, 3)
+                        p.run(0x04A63C)
+                        p.a = 0x0E
+                        p.run(0x04B8F4)
+                        for offset, value in ((4, 24), (7, 173), (15, 1), (17, 0x22 | facing),
+                                              (19, 4), (20, 0x27), (23, 26), (0x69, facing)):
+                            p.put(D + offset, value)
+                        keys = JUMP | SHOT | horizontal
+                        sign = 1 if facing else -1
+                        for t in range(2):
+                            available(p)
+                            p.put(D + 0x36, keys, 2)
+                            p.put(D + 0x3A, keys if not t else 0, 2)
+                            p.put(0x09CB, 50 + t)
+                            p.run(0x00D957, limit=24000)
+                            if not t:
+                                self.assertLess(p.trace.index(0x048523), p.trace.index(0x04A786))
+                                self.assertLess(p.trace.index(0x04A786), p.trace.index(0x018BA0))
+                            else:
+                                self.assertIn(0x048858, p.trace)
+                            self.assertEqual((p.word(D + 2), p.byte(D + 0x4F), p.byte(D + 0x69),
+                                              p.byte(D + 0x17)),
+                                             (0x0210 if t else 0x10, wall, wall if t else facing,
+                                              47 if t else 35))
+                            dx = (27 if facing else -28) if t else 23 * sign
+                            self.assertEqual((p.word(0x10D8), p.word(0x10DD), p.word(0x10E0), p.word(0x10F2)),
+                                             (0x0201, x + dx, y - 8, sign * (1024 + 64*t) & 0xFFFF))
 
     def test_request_leads_preparation_and_the_impulse_leads_movement(self):
         for dash, velocity in ((0, -376), (DASH, -885)):

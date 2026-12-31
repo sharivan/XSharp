@@ -2578,9 +2578,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             var x2GroundPose = ReadX2GroundGunPose();
             var dashPose = ReadHorizontalDashPose();
             var dashTicks = ActiveDashTicks;
-            // $08:9AA7 restores the retained wall before $9ADC samples
-            // the first preparation shot. The request still faced the old way.
-            if (X2WallKickRequest)
+            // X2 $08:9AA7 and X3 $04:8858 restore the retained wall on
+            // the first preparation visit, after the request has fired.
+            if (X23WallKickRequest)
                 Direction = stateDirection;
             var x2Contact = ReadX2ContactShot();
             var kickWall = Direction.NONE;
@@ -3208,11 +3208,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 wallJumpFrameCounter = 0;
                                 if (Physics is StrictMegaManXPhysicsProfile)
                                     x1DashShotArmed = false; // $81:9693 precedes the wall impulse.
-                                // X1 $81:9690 and X2 $08:BA50 store the wall in +$4F.
+                                // X1 $81:9690, X2 $08:BA50 and X3 $04:A786 store the wall in +$4F.
                                 // The outgoing fall can still face away from it.
                                 if (UsesX1WallKickDispatch || UsesX23WallKickDispatch)
                                     kickWall = wallJumpDir;
-                                if (UsesX2WallKickDispatch)
+                                if (UsesX2WallKickDispatch || (UsesX23WallKickDispatch && Falling))
                                     Direction = lastDirection;
                                 else if (Physics is not StrictMegaManXPhysicsProfile { UseOriginalWalkingResumeTiming: true })
                                     Direction = wallJumpDir;

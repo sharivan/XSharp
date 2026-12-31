@@ -27,6 +27,40 @@ public sealed partial class LadderGapPhysicsTests
         return player;
     }
 
+    [Theory]
+    [InlineData(true, Direction.RIGHT, Keys.NONE)]
+    [InlineData(false, Direction.LEFT, Keys.NONE)]
+    [InlineData(true, Direction.RIGHT, Keys.LEFT)]
+    [InlineData(false, Direction.LEFT, Keys.RIGHT)]
+    [InlineData(true, Direction.LEFT, Keys.RIGHT)]
+    [InlineData(false, Direction.RIGHT, Keys.LEFT)]
+    public void X3FallingWallKickRetainsTheOutgoingFacingUntilPreparation(bool left, Direction incoming, Keys steering)
+    {
+        // $04:8523 reaches $04:A786 before steering. The buster reads
+        // the old facing. $04:8858 restores the wall on the next visit.
+        engine.PlayerProfile = PlayerProfile.X3;
+        engine.World.ForegroundLayout.AddMap((left ? 192 : 256, 240), CollisionData.SOLID);
+        var player = engine.Entities.Create<Probe>().Target;
+        player.Prepare(PlayerPhysicsProfile.MegaManX3);
+        player.ClearFloorContact();
+        player.Fall();
+        player.Direction = incoming;
+        player.Origin = (left ? 214 : 249, 250);
+        player.PushKeys(Keys.NONE);
+        var start = player.Origin;
+        var wall = left ? Direction.LEFT : Direction.RIGHT;
+        player.Tick(steering | Keys.JUMP);
+        Assert.Equal(1, player.WallJumpAge);
+        Assert.Equal(start, player.Origin);
+        Assert.Equal(incoming, player.X3ArmFacing);
+        Assert.Equal(incoming, player.Direction);
+        player.Tick(steering | Keys.JUMP);
+        Assert.Equal(2, player.WallJumpAge);
+        Assert.Equal(start, player.Origin);
+        Assert.Equal(wall, player.Direction);
+        Assert.Equal(wall, player.X3ArmFacing);
+    }
+
     [Fact]
     public void X3RepeatedWallKickRetainsTheOutgoingImageAndTimerForOnlyTheNewRequest()
     {
