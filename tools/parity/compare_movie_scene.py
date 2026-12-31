@@ -742,11 +742,15 @@ def compare(movie, trace, entry, captures, root=ROOT, *, observer=None, actor_ob
 
 
 def compare_records(trace, identity, inputs, read_native, pin, entry=None, root=ROOT, *,
-                    observer=None, actor_observer=None):
-    """Check already identified records. Only compare() authenticates a BK2."""
+                    observer=None, actor_observer=None, order_observer=None):
+    """Check identified records. Only compare() authenticates a BK2 here.
+
+    order_observer receives (frame, address, peer, native, managed) for
+    each same-layer pair. Discard all observations if validation fails.
+    """
     if read_native:
         from movie_scene_actors import ActorComparison
-        actor_comparison = ActorComparison(identity['game'], actor_observer)
+        actor_comparison = ActorComparison(identity['game'], actor_observer, order_observer=order_observer)
     metrics = {key: dict(equal=0, different=0, unavailable=0) for key in FIELDS}
     metrics['rawStateFamily'] = dict(equal=0, different=0, unavailable=0)
     if identity['game'] == 'x2':

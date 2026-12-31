@@ -215,7 +215,7 @@ def check_fetch_limit(path, t, entries, rejected, registers):
     return changed
 
 
-def presentation(path, series=NEONS):
+def presentation(path, series=NEONS, *, on_command=None):
     """Follow actual submissions across the posted waits and compare accepted slots."""
     from linux_x2_pararoid_order import fetch_rows
     from native_obj_order import unpack
@@ -273,6 +273,8 @@ def presentation(path, series=NEONS):
             if rows:
                 require(pending is None, f"Overwritten pending command at {t}")
                 pending = command(image, stream.read(8192), rows)
+                if on_command is not None:
+                    on_command(t, tuple(row[1] for row in rows[1:-1]))
                 submits += 1
                 records += len(rows)-2
                 accepted += len(pending)

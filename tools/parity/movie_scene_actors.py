@@ -47,7 +47,8 @@ SUBMISSION_GROUPS = {10: 0, 0: 1, 2: 2, 4: 4, 6: 5, 8: 6}
 
 
 class SubmissionOrder:
-    def __init__(self, game):
+    def __init__(self, game, observer=None):
+        self.observer = observer
         self.player, self.counters, self.lists = ((0xBA8, 0xE7, 0x920) if game == 'x1'
                                                   else (0x9D8, 0xE8, 0x700))
         self.counts = dict(equal=0, different=0, unavailable=0)
@@ -97,6 +98,8 @@ class SubmissionOrder:
             # between different queues or choose a winner in a tie.
             managed = (int(order > previous) if order is not None and previous is not None and
                        order != previous else None)
+            if self.observer is not None:
+                self.observer(frame, address, peer, native, managed)
             if native is None or managed is None:
                 self.counts['unavailable'] += 1
                 self.counts.setdefault('firstUnavailable', dict(frame=frame, address=address, peer=peer))
@@ -110,10 +113,10 @@ class SubmissionOrder:
 
 
 class ActorComparison:
-    def __init__(self, game, observer=None):
+    def __init__(self, game, observer=None, *, order_observer=None):
         self.layout = profile(game)
         self.x3 = game == 'x3'
-        self.order = SubmissionOrder(game)
+        self.order = SubmissionOrder(game, order_observer)
         self.related = getattr(self.layout, 'related_measurements', None)
         self.link_images = getattr(self.layout, 'linked_images', None)
         self.observer = observer
