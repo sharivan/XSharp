@@ -247,6 +247,10 @@ public sealed partial class DopplerSigma : CapSigma, IPlayerControlSource, IMovi
                 DopplerSigmaHull.Attach(this);
                 break;
             case Request.Parts:
+                // $05:99F5 replaces +11 with $39. Cap may have died
+                // facing right. Keep the face and its weak point on the
+                // left of the new anchor before attaching the children.
+                Direction = Direction.LEFT;
                 wait?.Cancel();
                 player.ReleaseSceneInput(this);
                 approach.Begin(Engine, this, Destination);
