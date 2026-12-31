@@ -48,13 +48,16 @@ public static class X2LatePlayerWorkPlanner
         clocks += 16 + 290;
         int facing = (flags11 & 0x40) != 0 ? 16 + 14 : 6;
         byte contacts = 0;
-        clocks += Horizontal(previousX, ref x, y, facing, readTile, ref contacts);
+        clocks += Horizontal(previousX, ref x, y, facing, readTile, ref contacts,
+            HalfWidth, CenterY, HalfHeight - Inset, player: true);
         clocks += Vertical(previousY, x, ref y, velocityY, floorState2F, facing, readTile, ref contacts);
         return new(clocks, x, y, contacts);
     }
 
-    private static int Horizontal(ushort previousX, ref ushort x, ushort y, int facing,
-        Func<ushort, ushort, byte> readTile, ref byte contacts)
+    // $08:CE4C uses terrain bytes +6..+9 of the current actor's descriptor.
+    internal static int Horizontal(ushort previousX, ref ushort x, ushort y, int facing,
+        Func<ushort, ushort, byte> readTile, ref byte contacts, int halfWidth, int centerY,
+        int edgeY, bool player)
     {
         // $CE4C..CE57 compares the integer words. BIT $00 at $CE65 then
         // tests bit 7 of the displacement, independently of facing.
@@ -63,13 +66,13 @@ public static class X2LatePlayerWorkPlanner
             return clocks + 6;
 
         bool left = ((x - previousX) & 0x80) != 0;
-        int dx = left ? -HalfWidth : HalfWidth;
+        int dx = left ? -halfWidth : halfWidth;
         ushort sampleX = unchecked((ushort) (x + dx));
         clocks += 122 + facing + (left ? 40 + 74 : 46 + 52);
         for (int probe = 0; probe < 3; probe++)
         {
             // $CE73, $CE7F, $CE93. Center first, then inset top and bottom.
-            int dy = probe == 0 ? CenterY : probe == 1 ? CenterY - HalfHeight + Inset : CenterY + HalfHeight - Inset;
+            int dy = centerY + (probe == 0 ? 0 : probe == 1 ? -edgeY : edgeY);
             clocks += (probe == 0 ? 144 : 256) + 410 + Lookup(dx, dy);
             int tile = readTile(sampleX, unchecked((ushort) (y + dy))) & 0x3F;
             if (tile is 0x11 or 0x3E or 0x3F)
@@ -79,7 +82,8 @@ public static class X2LatePlayerWorkPlanner
             bool hit = tile >= 0x33;
             if (hit)
             {
-                clocks += 156 + (left ? 6 : 92) + 346;
+                // $CF9F skips the +$A7 word clear when $1F2E is zero.
+                clocks += 156 + (left ? 6 : 92) + (player ? 346 : 270);
                 int column = (sampleX & 15) + 1;
                 x = unchecked((ushort) (x + (left ? 17 - column : -column)));
                 contacts |= (byte) (left ? 2 : 1);

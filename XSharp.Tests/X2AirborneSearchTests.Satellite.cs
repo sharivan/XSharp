@@ -99,12 +99,12 @@ public sealed partial class X2AirborneSearchTests
         return released;
     }
 
-    // Isolate the remaining $00:CEA8..CEBD scans after the 531 prefix.
+    // Isolate the remaining $00:CEA8..CEBD scans after the connected prefix.
     // Hold the player and camera fixed, outside the scheduler.
-    private static void CheckSatelliteRetirement(X2AirborneBusterTask task, X2NormalGameplayClock game)
+    private static void CheckSatelliteRetirement(int display, X2AirborneBusterTask task, X2NormalGameplayClock game)
     {
         var player = game.Player;
-        for (int t = 532; t <= 562; t++)
+        for (int t = display + 1; t <= 562; t++)
         {
             var visit = task.Visit(new(0, player, 0, null, null, []), game.CameraX, game.CameraY,
                 new(), X2PlayerGraphicsData.Bank05);
@@ -152,7 +152,8 @@ public sealed partial class X2AirborneSearchTests
         }
     }
 
-    // Independent cumulative BSNES targets in p01-neons-exit.json and p01-neons-release.json.
+    // Cumulative stamps and state from the paired BSNES studies and the
+    // independent 535 CPU prefix checked in test_x2_neons_hop.py.
     private static void CheckNeonsPrefix(int display, BinaryWriter clocks, BinaryWriter state)
     {
         (string dispatch, string selected) = display switch
@@ -163,6 +164,8 @@ public sealed partial class X2AirborneSearchTests
                     "50BA29DD55AD87447ACA61ED771471E21762FC640217D117796EFC4E8E23B73B"),
             531 => ("ED0A616A3E0B4BBB22FA1A0D8684DAFF7DE0B6A6C200521E1B27C70ADEAB10BC",
                     "926F79D21532B5858E7C30400F09B475C2D862A02B15FA2BF4644D6BDD998672"),
+            535 => ("2B3AC1AEBA4608EE22D0DE9EC62C6B6E2002E50552AC7B74EB96800852782C7D",
+                    "B89EACD229F2729C1AAD22F010F3BF4D40398A0C3A5976A53CAF7543769D4571"),
             _ => throw new ArgumentOutOfRangeException(nameof(display))
         };
         Assert.Equal(dispatch, Convert.ToHexString(SHA256.HashData(((MemoryStream)clocks.BaseStream).ToArray())));

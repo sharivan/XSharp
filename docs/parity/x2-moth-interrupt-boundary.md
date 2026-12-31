@@ -1556,10 +1556,46 @@ Run with audio output muted, `XSHARP_TEST_ROM_X2` and
 XSHARP_MUTE_AUDIO=1 XSHARP_TEST_AUDIO_DEVICE=0 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2AirborneSearchTests|FullyQualifiedName~X2TeleportPlayerTests.BothEntrancesMatchEveryTeleportVisit&DisplayName~neons'
 ```
 
+### Reploid side probes and ascent
+
+At 532 the existing motion controller tested the upper side at Y911,
+then the center at Y925 and the lower side at Y939. It skipped the
+ceiling. The [CPU controls](../../tools/parity/test_x2_neons_hop.py)
+record the actual $08:CB6F probe arguments. The leading side for
+the first rightward hop is X650. Its opposite-direction control
+uses X637. In either case $06:C2FE gives a half-height of 16 and
+an inset of 4. The two axes use this order.
+
+| Axis | Positions |
+| --- | --- |
+| Horizontal | Leading edge at Y925, Y913 and Y937 |
+| Upward | Y909 at the corrected X, X−5 and X+5 |
+| Downward | Bottom plus four at X, X−5 and X+5 |
+
+The [managed tests](../../XSharp.Tests/X2AirborneSearchTests.Hop.cs)
+check the first 13 movement calls in either direction and six cases
+with one solid cell. A wall or ceiling stops horizontal velocity and
+keeps the moving Y velocity. The snap preserves both fractional
+bytes. X keeps his original terrain dimensions. The actor skips
+the extra player write at $08:CF9F.
+
+The connected Neons check reached the unimplemented jump at 532
+after the 531 hashes passed. It now checks 352 dispatch timestamps
+and 2,376 selected bytes for displays 492–535. The CPU comparison
+derives the 535 prefix from the same approved Neons recording
+and checks the cumulative digests published through 574 in the
+[release study](cloud-reviews/p01-neons-release.md). The managed
+comparison continues weapon scans in isolation from 536 through
+562. It does not advance the entire scene during those scans.
+
+```sh
+(cd tools/parity && python3.14 -B -m unittest test_x2_neons_hop)
+```
+
 ## Limits and reproduction
 
 Complete the missing enemy and display intervals between arrival and
-the connected interrupt window. Continue from the first jump and fall movements at 532. Compare
+the connected interrupt window. Continue from the first side contact with the second arm shot on 536. Compare
 all invisible owners, layers, draw order and animations. Repeat with the
 Burner entrance, Gator, Sponge and Stag.
 Full scene verification and the unpaced host integration remain open.
