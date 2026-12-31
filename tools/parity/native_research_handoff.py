@@ -428,10 +428,12 @@ os 199 casos e aponta a próxima verificação dos 49 que ainda exigem
 acompanhamento segundo a classificação do relatório. Confira se
 cada divergência ainda ocorre na versão em uso.
 O [registro de 430 casos](field-progress.md) liga os mesmos IDs à
-revisão `ce0f310a6` e discrimina os 12 textos alterados desde
-`79557df3a`. Em dez deles, o link do relato passou a preceder o
-resultado. Os rótulos não medem compreensão das rotinas nem paridade
-da cena. As verificações de CPU abaixo usam estados iniciais delimitados.
+revisão `8a7af9301`. Desde `ce0f310a6`, a equipe atualizou 15 resultados
+sem mudar as linhas nem os rótulos iniciais. O histórico distingue
+as 12 mudanças anteriores desde `79557df3a`, incluindo os dez links
+que passaram a preceder o resultado. Os rótulos não medem compreensão
+das rotinas nem paridade da cena. As verificações de CPU abaixo usam
+estados iniciais delimitados.
 
 ### Mega Man X
 

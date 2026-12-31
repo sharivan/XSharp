@@ -18,9 +18,11 @@ The Windows task owns [engine feedback](engine-feedback.md). Cloud records
 the last revision read and answers in [engine replies](engine-replies.md).
 
 The [430-case field report](field-progress.md) compares the December 27
-register at `ce0f310a6` with the earlier [field report index](field-evidence.md).
-Use the earlier index for evidence and a specific next check for each of the
-49 pending or unlabelled cases at `b278f85d`. Keep the case IDs across checkouts.
+register at `8a7af9301` with the earlier [field report index](field-evidence.md).
+The latest update distinguishes 15 revised results even though no ID or
+leading label moved. Use the earlier index for evidence and a specific
+next check for each of the 49 pending or unlabelled cases at `b278f85d`.
+Keep the case IDs across checkouts.
 The notes below distinguish native playback, bounded CPU experiments and
 comparisons with the managed implementation.
 

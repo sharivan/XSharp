@@ -12,8 +12,11 @@ import subprocess
 import native_field_index as base
 
 PRIOR = "79557df3ad0057453b814c19d0a5fc44f185ef4f"
-REVISION = "ce0f310a6cdcdf87e155493f6df2f85840e8997f"
-BLOB = "cd86af0d678fd2bfdee27637305174a669d55849"
+INTERMEDIATE = "ce0f310a6cdcdf87e155493f6df2f85840e8997f"
+REVISION = "8a7af9301c118ab7fd0a0ed2444e5d8aa37d093b"
+BLOB = "dde7a2ad9b3e95dfe8c06c3a1421dae7e4fc76c5"
+LATEST = ("P01", "P03", "P04", "B348", "B349", "B355", "B379", "B387", "B388", "B389",
+          "B391", "B394", "B395", "B397", "B399")
 MOVED = tuple(f"B{i}" for i in (*range(346, 351), *range(355, 360)))
 REVISED = (*MOVED, "B388", "B399")
 DEST = base.FOLDER / "field-progress.json"
@@ -110,13 +113,30 @@ def check_revision(old_source, new_source):
         base.require("). " + label + ". " in new[k][1], "Review inline disposition")
 
 
+def check_latest(earlier, current):
+    """A changed test description can have the very same label, ID and line."""
+    a, b = (snapshot(text)["rows"] for text in (earlier, current))
+    base.require(a == b and [r["id"] for r in a] == list(CASES), "Review label, ID or line movement")
+    before, after = earlier.splitlines(), current.splitlines()
+    changes = []
+    for row in a:
+        i = row["line"] - 1
+        if before[i] != after[i]:
+            left, right = (base.ROW.fullmatch(line.strip()) for line in (before[i], after[i]))
+            base.require(left[2] == right[2], "Review a changed request")
+            changes.append(row["id"])
+    base.require(tuple(changes) == LATEST, "Review the latest implementation edits")
+
+
 def from_git():
     spec = REVISION + ":" + REPORT
     blob = subprocess.check_output(["git", "rev-parse", spec], cwd=base.ROOT, text=True).strip()
     base.require(blob == BLOB, "Register blob changed")
     current = subprocess.check_output(["git", "show", spec], cwd=base.ROOT).decode("utf-8")
     old = subprocess.check_output(["git", "show", PRIOR + ":" + REPORT], cwd=base.ROOT).decode("utf-8")
-    check_revision(old, current)
+    middle = subprocess.check_output(["git", "show", INTERMEDIATE + ":" + REPORT], cwd=base.ROOT).decode("utf-8")
+    check_revision(old, middle)
+    check_latest(middle, current)
     return snapshot(current)
 
 
@@ -169,9 +189,31 @@ def render(data):
     for before, after in sorted({(previous[k], latest[k]["status"]) for k in differences}):
         ids = [k for k in differences if previous[k] == before and latest[k]["status"] == after]
         lines.append(f"- {before} → {after} ({len(ids)}) · " + ", ".join(map(link, ids)))
+    intermediate = URL.replace(REVISION, INTERMEDIATE)
+    lines += ["", f"## Edits since {INTERMEDIATE[:9]}", "",
+              f"The [last register]({intermediate}) has the same 430 IDs, leading labels and line numbers. "
+              "Fifteen results changed. Keep the new controls when deciding whether another run is useful.", "",
+              "- " + link("P01") + " · Check the dash at 509 and the next Burner visits. The two Neons "
+              "approaches now include 1,712 arrival times.",
+              "- " + link("P03") + " and " + link("P04") + " · Six Penguin transfer controls now use the "
+              "current dispatcher. Separate these from the snow routes and the Catfish wall kick checks.",
+              "- " + link("B348") + " and " + link("B349") + " · The D-Rex head and jaw flash a visit apart. "
+              "The energy ball stays on OBJ 5. Device output remains a separate check.",
+              "- " + link("B355") + " · The implementation team expanded the paired aircraft checks to 753,000 "
+              "opaque samples. Debris, post-crash reuse and final composition remain open. See their "
+              f"[updated limits]({URL.rsplit('/', 1)[0]}/b355-aircraft-trails.md) before repeating a capture.",
+              "- " + link("B379") + " and " + link("B397") + " · Two questions still need evidence from "
+              "the target machine. Measure frame times in the packaged Direct3D 9 scene and check the "
+              "affected installation separately.",
+              "- " + link("B387") + " and " + link("B388") + " · Distinguish the 17 player poses from "
+              "the projectile, and check both Neon Tiger claw paths against the task clock.",
+              "- " + ", ".join(map(link, ("B389", "B391", "B394"))) + " · Keep the REX entrance, "
+              "the 32 to 29 HP recovery and the dialogue window as distinct comparisons.",
+              "- " + link("B395") + " and " + link("B399") + " · The fusion room excludes X and the meters "
+              "from its sample count. The palm check includes two misses and both health outcomes.", ""]
     earlier = URL.replace(REVISION, PRIOR)
-    lines += ["", f"## Edits since {PRIOR[:9]}", "",
-              f"Twelve entries changed from the [previous register]({earlier}). "
+    lines += [f"## Earlier edits from {PRIOR[:9]} to {INTERMEDIATE[:9]}", "",
+              f"Twelve entries changed from the [earlier register]({earlier}). "
               "Ten now lead with the field report link where the previous text started with Testing. "
               "This accounts for the shift from 86 to 76 leading Testing labels and from 122 to 132 "
               "unlabelled entries. It establishes no change in technical coverage by itself.", "",
