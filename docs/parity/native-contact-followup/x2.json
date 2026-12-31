@@ -11,21 +11,21 @@
     "test_x2_croaker_hop.py": "c2ab90e60f77cbff4fde8b591d85d04944459abdf7192769892319f6f906a71c",
     "test_x2_croaker_toss.py": "bfe8e738ce1ed8f761cf23089ec30851d25aea62ba43c229ace34312838993e2",
     "test_x2_gator_capture.py": "e9f72833451cb954aced7608a2ce6e04ff8c03dab2971d2d986193b1788213c2",
-    "test_x2_gator_wave.py": "d4a926223b2e395805b1e3b7ec06000050be66593bb5a357e94febff9cd0be92",
+    "test_x2_gator_wave.py": "10751a900e6b2693ed9f79ab0a8145d6938887028183b7d372d7adae0f6e66cd",
     "test_x2_pararoid_full_hp.py": "422f47a4c3322a32dba864f86df7c166b2684ad841029ebcbef0dda9e51b5ca5",
-    "test_x2_pararoid_receivers.py": "df1eba6362653077a6fd3428b9615596dd0a52d180917554f48cd2ad9b31c11f",
+    "test_x2_pararoid_receivers.py": "5837b5e4a9b52253c43a7c308cf6eee37cafc4dbb6b10e1d6ad6cc7cec86a796",
     "test_x2_pararoid_teardown.py": "c4970f832de1afc90fac427c798b25b60417217b75ee3aa7b73192cc38b29a22",
     "test_x2_pararoid_tube.py": "20757af871dea4811b03f2102e1112bf00fe48e9dc37ac6f557986882f046ed1",
     "test_x2_raider_special.py": "4509030f5ef7b4630f7f0d4e82c6e1adb284c94da9fb4d5760e5af8c1d1a844c",
     "test_x2_scanner_route.py": "673d3c0bd238c29282d35d63555ceb98d01c8d48366ebe53e05e960661578a2c",
-    "test_x2_solar_chain.py": "5c328746bd4368ff3fb3080dc73301417976af74c364e3019e6ea32347a8afd8",
-    "test_x2_solar_flight.py": "49f7038983779872355503903fe2a2e891b1c5bafa95cd0be71626ee732f0880",
+    "test_x2_solar_chain.py": "2207a4f7a1e86299eb3443bdf28552c855b452ff78d7ac37b08c130386629e72",
+    "test_x2_solar_flight.py": "23fbfc8e3527d68ca0a56d43678e01e6a7fd0126009649ea977c709878efd8d9",
     "test_x2_solar_light.py": "a56a28715393b69b736c10f1853f9de002783eafdda75440e6e444466ff20c45",
     "test_x2_strike_receivers.py": "5da9876bf6681636851b362604a2249a3dd174f9ad86afbb12f55f354ca7dc24",
     "test_x2_weather_commands.py": "9c4559acfbedec975a906528445ffa58f8c47ebd3a90e9d6f5473fa0e66ff1a8",
     "native_contact_followup_cases.json": "6dea59d04aa015e86a10b78a0602420e411faa1a7af08a0175b86070469916c9",
     "native_contact_followup.py": "0e94f21d3059ab8d130311320079ff5c1f3204b756f27b5b99851f7e9e1c9c45",
-    "x2.json": "746e4c8fe7639a047e97e66399605cb6174e91bf4834b16f4184c01217bd77dc"
+    "x2.json": "a62376a935144a2a736fc09d868a5fc89bf83258184bcad2b5665b7fe86cb7cb"
   },
   "cases": 17,
   "producers": 26,
@@ -425,7 +425,7 @@
       "y": -14,
       "halfWidth": 8,
       "halfHeight": 25,
-      "calls": 1301,
+      "calls": 1313,
       "vertical": 14,
       "witnesses": [
         30,
@@ -474,8 +474,8 @@
       "y": 25,
       "halfWidth": 9,
       "halfHeight": 14,
-      "calls": 1301,
-      "vertical": 12,
+      "calls": 1310,
+      "vertical": 15,
       "witnesses": [
         35,
         47,
@@ -2040,9 +2040,9 @@
       "source": "01C6A3",
       "store": "01C6A6",
       "reads": {
-        "08D8A5": 436,
-        "08D8B0": 436,
-        "08D8D7": 436,
+        "08D8A5": 448,
+        "08D8B0": 448,
+        "08D8D7": 448,
         "08D925": 12
       }
     },
@@ -2055,10 +2055,10 @@
       "source": null,
       "store": "048B78",
       "reads": {
-        "08D8A5": 446,
-        "08D8B0": 446,
-        "08D8D7": 446,
-        "08D925": 32
+        "08D8A5": 457,
+        "08D8B0": 457,
+        "08D8D7": 457,
+        "08D925": 38
       }
     },
     {
@@ -2070,9 +2070,9 @@
       "source": null,
       "store": "048E1A",
       "reads": {
-        "08D8A5": 732,
-        "08D8B0": 732,
-        "08D8D7": 732,
+        "08D8A5": 744,
+        "08D8B0": 744,
+        "08D8D7": 744,
         "08D925": 0
       }
     },
@@ -2085,10 +2085,10 @@
       "source": null,
       "store": "048A0F",
       "reads": {
-        "08D8A5": 443,
-        "08D8B0": 443,
-        "08D8D7": 443,
-        "08D925": 25
+        "08D8A5": 453,
+        "08D8B0": 453,
+        "08D8D7": 453,
+        "08D925": 29
       }
     },
     {
@@ -2100,9 +2100,9 @@
       "source": null,
       "store": "048EDA",
       "reads": {
-        "08D8A5": 732,
-        "08D8B0": 732,
-        "08D8D7": 732,
+        "08D8A5": 744,
+        "08D8B0": 744,
+        "08D8D7": 744,
         "08D925": 0
       }
     },
@@ -2115,10 +2115,10 @@
       "source": "048FB6",
       "store": "048FB9",
       "reads": {
-        "08D8A5": 433,
-        "08D8B0": 433,
-        "08D8D7": 433,
-        "08D925": 12
+        "08D8A5": 442,
+        "08D8B0": 442,
+        "08D8D7": 442,
+        "08D925": 15
       }
     },
     {
@@ -2130,9 +2130,9 @@
       "source": null,
       "store": "0896B4",
       "reads": {
-        "08D8A9": 2918,
-        "08D8B4": 2918,
-        "08D8BD": 2918,
+        "08D8A9": 2963,
+        "08D8B4": 2963,
+        "08D8BD": 2963,
         "08D913": 2
       }
     },
@@ -2145,10 +2145,10 @@
       "source": null,
       "store": "0185DC",
       "reads": {
-        "08D8A9": 290,
-        "08D8B4": 290,
-        "08D8BD": 290,
-        "08D913": 66
+        "08D8A9": 311,
+        "08D8B4": 311,
+        "08D8BD": 311,
+        "08D913": 79
       }
     },
     {

@@ -9,9 +9,20 @@ and the reader's signed offsets and unsigned half-extents.
 
 | Game | Tests | Stores | Records | Physical bytes | X reads | Y reads | Records with no Y read |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [X1](x1.md) | 14 | 26 | 26 | 104 | 24,424 | 2,753 | 5 |
-| [X2](x2.md) | 17 | 26 | 23 | 92 | 16,244 | 2,679 | 4 |
+| [X1](x1.md) | 14 | 26 | 26 | 104 | 24,580 | 2,753 | 5 |
+| [X2](x2.md) | 17 | 26 | 23 | 92 | 16,265 | 2,682 | 4 |
 | [X3](x3.md) | 13 | 10 | 10 | 40 | 1,074 | 89 | 3 |
+
+## Integrated producer controls
+
+Replaying the same 44 methods with the integrated sources adds 156
+horizontal reads for Slimer. The three ground jump variants in
+`da339c7af` each run for 13 visits. The three bolt slots and the
+body each add 39 reads, with no additional vertical reads. The
+previous-display checks for Pararoid in `bccc56e12` add 12 horizontal
+reads at `06:C33E` and nine at `06:C41B`. Three of the latter reach
+the vertical read. X3 has new source signatures and unchanged counts.
+No record, extent, store, exclusion or edge result changed.
 
 ## Reproducing the attribution
 

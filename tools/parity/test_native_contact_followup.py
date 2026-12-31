@@ -12,8 +12,8 @@ from audit_research_symbols import evidence_ranges, verify
 
 # Test methods, producers, distinct records, excluded rows, X loads, Y loads, records without Y.
 EXPECTED = {
-    "X1": (14, 26, 26, 77, 24424, 2753, 5),
-    "X2": (17, 26, 23, 83, 16244, 2679, 4),
+    "X1": (14, 26, 26, 77, 24580, 2753, 5),
+    "X2": (17, 26, 23, 83, 16265, 2682, 4),
     "X3": (13, 10, 10, 48, 1074, 89, 3),
 }
 
@@ -46,6 +46,22 @@ class Receipts(unittest.TestCase):
                 self.assertEqual({rows[i]["origin"] for i in credited}, {"immediate"})
                 self.assertTrue(all(rows[i]["origin"] in {"input", "unresolved"} for i in data["controls"]))
                 sample.asm.verify(sample.documents(data), sample.DEST)
+
+    def test_integrated_slimer_and_pararoid_controls_reach_their_own_receivers(self):
+        # The integrated CPU tests exercise an extra grounded jump and
+        # previous-display forks. Attribute their reads before totaling games.
+        for game, module, x, y, expected in (
+            ("X1", "test_x1_slimer_goo", "849C4E", "849CCE",
+             {"86C2FD": (858, 105), "86C4CB": (509, 102)}),
+            ("X2", "test_x2_pararoid_receivers", "08D8A5", "08D925",
+             {"06C33E": (448, 12), "06C41B": (442, 15)}),
+        ):
+            data = cached(game)
+            for box, counts in expected.items():
+                rows = [r["reads"] for r in data["witnesses"]
+                        if r["test"].startswith(module + ".") and r["origin"] == "immediate" and r["at"] == box]
+                with self.subTest(game=game, box=box):
+                    self.assertEqual(counts, (sum(r[x] for r in rows), sum(r[y] for r in rows)))
 
     def test_independent_flags_and_role(self):
         for game in EXPECTED:

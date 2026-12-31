@@ -18,11 +18,11 @@
     "test_x1_player_stagger.py": "1470b6cdfe23029685d7c054d698067210b763e585bab1bbefa0952890b2de4f",
     "test_x1_road_readers.py": "81984e7a30558c520d773f496f6af672e9a9d1977651d6731374abea0318b9e1",
     "test_x1_slimer_anchor.py": "8d82e430034caafb70bba2a1122dc3424df4e9208ecb15e9b632732b2f7e665f",
-    "test_x1_slimer_goo.py": "a339fcb4f005502ae4194caceaaaabfd21e4f1464d551838de056e06aa96d4fd",
+    "test_x1_slimer_goo.py": "e8c6b242b0f508579d45c5536751e4d61e3be1f1eb48532c3ef4ce618d3f8d0e",
     "test_x1_terrain_rounds.py": "c310c05b7fbe117ff25b5df895d2916dab9b27cc22e8b38af4b0a2ebd83f4c8e",
     "native_contact_followup_cases.json": "6dea59d04aa015e86a10b78a0602420e411faa1a7af08a0175b86070469916c9",
     "native_contact_followup.py": "0e94f21d3059ab8d130311320079ff5c1f3204b756f27b5b99851f7e9e1c9c45",
-    "x1.json": "b87fd66b068a83e0f83d512ffc054eafec83f05c7a9d8ab30ce695fee1770c6b"
+    "x1.json": "d38904900322602b37e661c5b27d3acd1fdb6858af7cd951985cdde15912b5ec"
   },
   "cases": 14,
   "producers": 26,
@@ -598,7 +598,7 @@
       "y": 0,
       "halfWidth": 7,
       "halfHeight": 7,
-      "calls": 741,
+      "calls": 858,
       "vertical": 105,
       "witnesses": [
         126,
@@ -694,7 +694,7 @@
       "y": 0,
       "halfWidth": 28,
       "halfHeight": 24,
-      "calls": 748,
+      "calls": 787,
       "vertical": 150,
       "witnesses": [
         114,
@@ -3278,9 +3278,9 @@
       "source": "84AEF0",
       "store": "84AEF3",
       "reads": {
-        "849C4E": 470,
-        "849C59": 470,
-        "849C80": 470,
+        "849C4E": 509,
+        "849C59": 509,
+        "849C80": 509,
         "849CCE": 102
       }
     },
@@ -3428,9 +3428,9 @@
       "source": "83A8FB",
       "store": "83A8FE",
       "reads": {
-        "849C4E": 149,
-        "849C59": 149,
-        "849C80": 149,
+        "849C4E": 188,
+        "849C59": 188,
+        "849C80": 188,
         "849CCE": 0
       }
     },
@@ -3458,9 +3458,9 @@
       "source": "83A8FB",
       "store": "83A8FE",
       "reads": {
-        "849C4E": 199,
-        "849C59": 199,
-        "849C80": 199,
+        "849C4E": 238,
+        "849C59": 238,
+        "849C80": 238,
         "849CCE": 0
       }
     },
@@ -3518,9 +3518,9 @@
       "source": "83A8FB",
       "store": "83A8FE",
       "reads": {
-        "849C4E": 213,
-        "849C59": 213,
-        "849C80": 213,
+        "849C4E": 252,
+        "849C59": 252,
+        "849C80": 252,
         "849CCE": 75
       }
     },
@@ -3608,9 +3608,9 @@
       "source": null,
       "store": "818300",
       "reads": {
-        "849C52": 1523,
-        "849C5D": 1523,
-        "849C66": 1523,
+        "849C52": 1679,
+        "849C5D": 1679,
+        "849C66": 1679,
         "849CBC": 208
       }
     },

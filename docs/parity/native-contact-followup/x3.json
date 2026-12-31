@@ -15,12 +15,12 @@
     "test_x3_gravity_deck.py": "01d675637242eca3eb6f0da1d12ee837e9107427a3a981e0f2da4374d7268c69",
     "test_x3_intro_rescue.py": "c15e12b6ecfa23727d14aef48c34c2978b71934fd1fdac08e1b7f953edfc8a1a",
     "test_x3_neon_guard.py": "43681c8dbef7912d7cc8b7c9c6bf1a3b2baf7e9f90a78309956cb553d5634200",
-    "test_x3_rex_events.py": "6e88e9e34af4c48e0bc9441dbf0efb858892c36b004ec90626e4c401cfc09192",
+    "test_x3_rex_events.py": "0789d1d1e18bfdf75a763969f0ddbe1458139afdd064bc0f414a8537f50be7a4",
     "test_x3_sigma_hits.py": "e46f36f430254f81a85c4c7701435a8c0f5fcdd329b842d724a6a289f1b594ad",
     "test_x3_small_effect_steps.py": "c3436ea0785bca9bb491a05d07554c078fbd3b4ffb02e680acbc1f4a310d4977",
     "native_contact_followup_cases.json": "6dea59d04aa015e86a10b78a0602420e411faa1a7af08a0175b86070469916c9",
     "native_contact_followup.py": "0e94f21d3059ab8d130311320079ff5c1f3204b756f27b5b99851f7e9e1c9c45",
-    "x3.json": "b4988592c25ceadc87cd8307f58e4249c31793545a6127f607f0717f8ab324e5"
+    "x3.json": "e3c626f116f3049ac87364dd32eff8dbffd8d3280e53ffeeb8c0159368f176fe"
   },
   "cases": 13,
   "producers": 10,
