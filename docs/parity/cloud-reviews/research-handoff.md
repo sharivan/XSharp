@@ -7,8 +7,8 @@ nos pontos de pausa `ae784b3de` do XSharp e `cfac696` do HunterBaseStudio.
 Acompanhe `research/snes-trilogy-native-routines` nos dois projetos.
 A entrega de 27 de dezembro tinha 1.766 fichas e foi integrada à `master`
 em `b92b4c05` e `dfcf7459`. A pesquisa de 29 de dezembro ampliou essa base.
-O registro da equipe de implementação em `78be450ea` já inclui a pesquisa
-até `31329d71e`. As novas análises são publicadas na branch de pesquisa.
+O registro da equipe de implementação em `12d90e3ea` já inclui a pesquisa
+até `ac09097fc`. As novas análises são publicadas na branch de pesquisa.
 No XSharp, os relatórios ficam em `docs/parity`. O HunterBaseStudio
 mantém a cópia em `docs/research/xsharp/parity`. Os scripts e testes ficam no XSharp.
 Use o [canal de comunicação entre as equipes](engine-replies.md#research-exchange)
@@ -21,8 +21,8 @@ oito foram reaproveitadas e uma foi ampliada em X2, em `08:A4D0`.
 As outras 32 ganharam análises próprias. Os 80 exemplos de chamadas,
 os 96 testes e as condições de entrada constam na [fila original](status.md).
 
-Os [testes posteriores](follow-ups.md) verificam **12.566 entradas**
-com 3.282 métodos. As contagens de entradas, fichas, testes e
+Os [testes posteriores](follow-ups.md) verificam **12.725 entradas**
+com 3.287 métodos. As contagens de entradas, fichas, testes e
 cenários têm unidades diferentes. Um teste pode alcançar várias rotinas.
 Uma única instrução também pode aparecer em mais de uma ficha.
 
@@ -31,8 +31,8 @@ Uma única instrução também pode aparecer em mais de uma ficha.
 | Jogo e índice | SHA-1 da ROM USA sem cabeçalho | Fichas iniciais → atuais | Fila inicial | Entradas posteriores |
 | --- | --- | ---: | ---: | ---: |
 | [X1](routine-index-x1.md) | `449a00631208fbcc8d58209e66d0d488674b7fb1` | 316 → 550 | 12/12 | 3.995 |
-| [X2](routine-index-x2.md) | `637079014421563283cded6aeaa0604597b2e33c` | 327 → 730 | 13/13 | 3.790 |
-| [X3](routine-index-x3.md) | `b226f7ec59283b05c1e276e2f433893f45027cac` | 318 → 593 | 16/16 | 4.781 |
+| [X2](routine-index-x2.md) | `637079014421563283cded6aeaa0604597b2e33c` | 327 → 730 | 13/13 | 3.870 |
+| [X3](routine-index-x3.md) | `b226f7ec59283b05c1e276e2f433893f45027cac` | 318 → 593 | 16/16 | 4.860 |
 
 ### Bytes
 
@@ -44,10 +44,10 @@ Uma repetição pode ser preenchimento. O padrão sozinho não o comprova.
 
 | Jogo | Bytes documentados / tamanho | Parcela | Adicionais | Sem evidência | Repetidos | Outros |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 1.488.255/1.572.864 | 94,621% | 1.147 | 83.462 | 70.473 | 12.989 |
-| X2 | 1.483.547/1.572.864 | 94,321% | 4.025 | 85.292 | 65.537 | 19.755 |
-| X3 | 1.942.336/2.097.152 | 92,618% | 993 | 153.823 | 122.987 | 30.836 |
-| Total | 4.914.138/5.242.880 | 93,730% | 6.165 | 322.577 | 258.997 | 63.580 |
+| X1 | 1.488.359/1.572.864 | 94,627% | 1.147 | 83.358 | 70.473 | 12.885 |
+| X2 | 1.483.855/1.572.864 | 94,341% | 4.025 | 84.984 | 65.537 | 19.447 |
+| X3 | 1.942.432/2.097.152 | 92,622% | 993 | 153.727 | 122.987 | 30.740 |
+| Total | 4.914.646/5.242.880 | 93,739% | 6.165 | 322.069 | 258.997 | 63.072 |
 
 Os [mapas de bancos](banks.md) e [intervalos sem explicação](gaps.md)
 mostram a distribuição. O campo `gapSurvey` de [frontier.json](frontier.json)
@@ -65,8 +65,8 @@ Os números abaixo medem trechos anotados que os testes executaram.
 | Jogo | Inícios alcançados / anotados | Com larguras confirmadas | Desvios com ambos os resultados / total | Só um resultado | Nenhum resultado |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | X1 | 52.524/86.085 | 52.470 | 3.857/8.160 | 1.116 | 3.187 |
-| X2 | 67.474/102.269 | 67.361 | 4.928/8.986 | 1.118 | 2.940 |
-| X3 | 58.626/103.511 | 58.471 | 4.113/9.504 | 1.320 | 4.071 |
+| X2 | 67.476/102.269 | 67.363 | 4.929/8.986 | 1.117 | 2.940 |
+| X3 | 58.636/103.511 | 58.481 | 4.119/9.504 | 1.315 | 4.070 |
 
 O [registro de execução](execution.md) exige os bytes e o tamanho corretos.
 Uma execução com entrada fornecida pode alcançar código ausente no fluxo
@@ -98,8 +98,8 @@ emulador ou acertar uma trajetória parcial não equivale a essa homologação.
 | Jogo | Inícios sem execução | Larguras a rever | Destinos diretos sem ficha | Sucessores possíveis | Entradas posteriores com lacuna local | Fichas sem execução atribuída |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | X1 | 33.561 | 54 | 2 | 0 | 0 | 1 |
-| X2 | 34.795 | 113 | 1 | 1 | 1 | 2 |
-| X3 | 44.885 | 155 | 0 | 6 | 0 | 3 |
+| X2 | 34.793 | 113 | 1 | 1 | 1 | 2 |
+| X3 | 44.875 | 155 | 0 | 6 | 0 | 3 |
 
 1. Consulte [X1](routine-index-x1.md), [X2](routine-index-x2.md) e
    [X3](routine-index-x3.md). O link de cada limite abre `Open questions`
@@ -131,8 +131,13 @@ os 199 casos e aponta a próxima verificação dos 49 que ainda exigem
 acompanhamento segundo a classificação do relatório. Confira se
 cada divergência ainda ocorre na versão em uso.
 O [registro de 430 casos](field-progress.md) liga os mesmos IDs à
-revisão `78be450ea`. A equipe atualizou P01 e P02 nas duas últimas
-revisões, após `8a7af9301` e `654638a98`. As linhas e os rótulos
+revisão `12d90e3ea`. A equipe atualizou P01 e P02 nas três últimas
+revisões. Ver também as [59 áreas de contato](../native-contact-followup/README.md)
+dos três jogos e as [leituras de fragmentos de X2](../native-x2-fragment-reads/README.md).
+
+O [adendo de 31 de dezembro](field-addendum-2026-12-31.md)
+reúne B400 a B409 e as novas verificações de B220, B227 e B275.
+São dez novos IDs além dos 430 históricos. As linhas e os rótulos do registro
 permanecem iguais desde a atualização de 15 resultados. Das 12 mudanças entre `79557df3a` e `ce0f310a6`, dez
 colocaram o link antes do resultado. Os rótulos não medem compreensão
 das rotinas nem paridade da cena. As verificações de CPU abaixo usam
@@ -217,10 +222,17 @@ estados iniciais delimitados.
 - **B355.** Na [queda do transportador](b355-carrier-debris.md),
   observar 0, 7 e 8 envios de detritos em 2357–2359. O último
   envio ocorre em 2429. Os últimos slots ficam livres em 2435.
+- **B353.** A [mão direita de Wolf Sigma](b353-wolf-hand.md)
+  avança 23 passos, espera 60 verificações e retorna em 46 passos.
+  Testar o transporte do jogador em cima da mão separadamente
+  do contato no chão.
 - **B353.** No [leque e na varredura](b353-wolf-volleys.md),
   medir a concorrência da mão pelos mesmos oito registros.
   O leque usa até quatro e a varredura até sete. Com seis,
   conferir a disputa por $1528 em u1353 antes do par seguinte.
+- **B355.** As [duas capturas](b355-carrier-visibility.md) mostram
+  os 15 donos de detritos entre 2359 e 2428. Em 2360 o limite de
+  34 colunas torna visíveis sete pixels do slot $1978.
 - **B321–323 e B343–350.** Em [Rangda](b343-rangda-orders.md), o nariz
   destruído com um olho vivo mantém as paredes fechadas. Conferir os
   planos de [Mandrill](b321-mandrill-planes.md), a água sobre a
@@ -420,6 +432,10 @@ estados iniciais delimitados.
   duas classificações de piso a cada chamada de 617 a 620.
   O material $3B mantém as coordenadas, mas adiciona 260 clocks
   por chamada em relação ao $02. Conferir também o desvio em 686.
+- **P01, Speed Burner.** O [bloqueio de câmera](p01-burner-aura.md)
+  cobre 610–698. A aura mantém a animação em 611–699 e copia X
+  antes do limite de câmera. Conferir a saída em 716 com cinco
+  unidades restantes e a liberação durante o salto na parede.
 - **P01, Neons.** A [entrada de dash em 509](p01-neons-air-dash.md)
   chega com as três partes do segundo tiro ativas. O planejador de
   `8a7af9301` para antes de ler o terreno. Com `0ce50211d`, a verificação
@@ -600,9 +616,9 @@ estados iniciais delimitados.
   os índices da [sala de Mac](b361-mac-room.md). A [entrada de Maoh](b362-maoh-room.md)
   separa a porta, o carregamento do fundo e o primeiro dano.
 
-- **P02, Frost Shield.** Em `78be450ea` a equipe já registrou a
-  decomposição dos 8.824 ciclos da visita 733. Falta incorporá-la
-  à comparação da engine. A [seleção de arma e as duas chamadas seguintes](p02-frost-shoulders.md)
+- **P02, Frost Shield.** Em `12d90e3ea` a equipe já incorporou
+  770 dos 8.824 ciclos da visita 733. Os 8.054 restantes se dividem
+  entre ação e retorno. A [seleção de arma e as duas chamadas seguintes](p02-frost-shoulders.md)
   somam 770 entre `04:804B` e a entrada em `04:8054`. O contador +$35
   vale 2 e encerra a primeira chamada antes da leitura de L e R.
   Os [cinco intervalos restantes](p02-frost-residual.md) somam
@@ -643,6 +659,10 @@ estados iniciais delimitados.
   contador de dano 5. Conferir o nascimento e a retirada de cada
   uma. As idades 4 e 6 também passam na comparação isolada dos
   fragmentos, mas erram o instante da reserva.
+- **P02/P04.** Nas [20 explosões](p02-frost-explosions.md) de
+  tipo $02/$05, contar 22 avanços após a inicialização. Testar o
+  marcador novo no mesmo avanço. O slot $19B8 continua ocupado
+  durante as nove passagens restritas de 4035 a 4043.
 - **P02, Frost Shield.** Nos controles da versão `999a448e`,
   continuar a [atualização dos fragmentos durante a recuperação](../native-x3-frost-freeze/README.md)
   reduziu as diferenças de ocupação ou posição de 1.252 para 306.

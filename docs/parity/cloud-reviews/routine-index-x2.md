@@ -1,6 +1,6 @@
 # X2 · Rotinas, testes e limites
 
-[Voltar ao balanço](research-handoff.md) · 730 fichas · 2.714 observações nas seções de questões abertas.
+[Voltar ao balanço](research-handoff.md) · 730 fichas · 2.715 observações nas seções de questões abertas.
 
 A primeira coluna liga o primeiro bloco listado ao assembly comentado.
 O arquivo usa a ROM sem cabeçalho de copiador. O endereço de execução
@@ -739,9 +739,9 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | [`80:D0A0`](../native-code/x2/x2-pool-f90d-12.md) | `0050A0` | Charged Silk Shot allocation, release and material branches | 0 | 629/940 | 51/130 | [3](../native-code/x2/x2-pool-f90d-12.md#open-questions) |
 | [`80:D0A0`](../native-code/x2/x2-pool-f90d-17.md) | `0050A0` | X2 weapon $17 follows the two charged Speed Burner actions | 0 | 580/746 | 53/105 | [3](../native-code/x2/x2-pool-f90d-17.md#open-questions) |
 | [`80:D0A0`](../native-code/x2/x2-pool-f90d-19.md) | `0050A0` | Rabbit Ride Armor attack collision and the $19 to $1A weapon change | 0 | 435/479 | 44/51 | [3](../native-code/x2/x2-pool-f90d-19.md#open-questions) |
-| [`80:D0A0`](../native-code/x2/x2-pool-f90d-1d.md) | `0050A0` | X2 purple arm shot $1D with two satellites and six possible trail records | 0 | 563/665 | 42/68 | [4](../native-code/x2/x2-pool-f90d-1d.md#open-questions) |
+| [`80:D0A0`](../native-code/x2/x2-pool-f90d-1d.md) | `0050A0` | X2 purple arm shot $1D with two satellites and six possible trail records | 0 | 565/665 | 43/68 | [4](../native-code/x2/x2-pool-f90d-1d.md#open-questions) |
 | [`80:D0A0`](../native-code/x2/x2-pool-f90d-24.md) | `0050A0` | Vehicle shot that inherits its launch frame motion | 0 | 419/495 | 29/45 | [3](../native-code/x2/x2-pool-f90d-24.md#open-questions) |
-| [`80:D107`](../native-code/x2/x2-pool-f9ea-05.md) | `005107` | Purple Buster satellite history, pooled readers and delayed retirement | 0 | 411/500 | 24/43 | [5](../native-code/x2/x2-pool-f9ea-05.md#open-questions) |
+| [`80:D107`](../native-code/x2/x2-pool-f9ea-05.md) | `005107` | Purple Buster satellite history, pooled readers and delayed retirement | 80 | 413/500 | 25/43 | [6](../native-code/x2/x2-pool-f9ea-05.md#open-questions) |
 | [`80:D107`](../native-code/x2/x2-pool-f9ea-07.md) | `005107` | Spin Wheel dust allocation, commands and release | 1 | 260/661 | 15/61 | [5](../native-code/x2/x2-pool-f9ea-07.md#open-questions) |
 | [`80:D14D`](../native-code/x2/x2-pool-f9ea-02.md) | `00514D` | Ordinary Sonic Slicer history followers, pool $0B48 ID $02 | 0 | 272/475 | 17/43 | [3](../native-code/x2/x2-pool-f9ea-02.md#open-questions) |
 | [`80:D14D`](../native-code/x2/x2-pool-f9ea-06.md) | `00514D` | Pool $F9EA ID $06, free motion and paired followers of weapon $0E | 0 | 115/355 | 9/32 | [4](../native-code/x2/x2-pool-f9ea-06.md#open-questions) |

@@ -117,6 +117,18 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | `2A:C3FF` | `59 D8 00` | encoded | `00:D859` | `2A:C3FE` | Tail-call display. |
 | `2A:C42F` | `67 DB 00` | encoded | `00:DB67` | `2A:C42E` | Clear the weapon slot through the projectile retirement service. |
 
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `06:BA55` | `033A55` | `2A:C337` | 2 | 2 | 2 | 4 | At file $033A55, X8 is 0 or 2 for satellite 1 or 2. DBR $06. The word load takes the low byte as a signed integer horizontal offset, +8 or -8. Facing does not mirror it. |
+| `06:BA56` | `033A56` | `2A:C34A` | 2 | 2 | 2 | 4 | The overlapping word at file $033A56 or $033A58 supplies Y offsets -21 and +21. The high byte of the second load is $06:BA59. AND #$00FF discards it. This is a physical read, with no subtype-zero selector claim. |
+| `06:BA5A` | `033A5A` | `2A:C31D` | 2 | 1 | 1 | 2 | Operand `06:BA59`, first byte index 1. DBR $06, A8/X8. At file $033A5A the two nonzero subtypes select offsets 0 and $2A. Each primes +$38 to one and runs the first fetch at $2A:C37E before publication or velocity integration. |
+| `06:BA5C` | `033A5C` | `2A:C438`, `2A:C443`, `2A:C44A`, `2A:C44F` | 14 | 6 | 1 + 1 + 2 + 2 | 84 | Fourteen adjacent rows at file $033A5C. Each has duration 1, draw class 2 or 6, then signed 8.8 VX and positive-up VY. Rows 7 through 13 negate both velocities of rows 0 through 6. Only A widens for the last two reads. The cursor advances by six. The first ordinary attached motion advances again before integration and adds only the integer parent X delta. |
+| `06:BAB0` | `033AB0` | `2A:C438` | 1 | 1 | 1 | 1 | Operand `06:BA5C`, first byte index 84. Only the zero duration at file $033AB0 is read. STZ +$37 and BRA reload row zero during this same update. Both satellites cross the sentinel twice in 28 attached motion updates. The detached path at $2A:C3DE leaves cursor, draw class and VY alone while integrating X. |
+
 ## Annotated 65C816 instructions
 
 M and X give the accumulator and index widths in bits before each instruction. Each block starts with the indicated widths.
@@ -994,6 +1006,7 @@ Prepare all 32 history entries before creating children.
 - `XSharp/Engine/PlayerX2ArmBuster.cs`
 - `XSharp.Tests/X2ArmBusterTests.cs`
 - `XSharp.Tests/PlayerX2ArmFiringTests.cs`
+- `tools/parity/test_x2_satellite_motion.py`
 
 ## Open questions
 
@@ -1002,3 +1015,4 @@ Prepare all 32 history entries before creating children.
 - The reader follows a raw owner address for the cursor and a copied page address for the data, without validating owner occupancy, identity or generation. Each satellite validates its own core by occupancy and local ID only. These tests establish no protection against stale links or two concurrent writers choosing the same subtype page. Actual coexistence, slot contention and interruption behavior remain unmeasured.
 - X2ArmBusterControl models the unmirrored initial offsets, movement records, parent displacement, cursor increments and the 30-update drain. X2PurpleBuster synchronizes the current part and suppresses visibility in routine ten. The inspected paths do not show a corresponding 32-record history buffer or six separately reserved $0B48 readers. The managed arm tests compare TrailIndex and the root and two satellite variants. Those checks alone cannot verify delayed child coordinates or sentinel timing.
 - Normal and restricted dispatch can differ. The restricted pass skips controller updates for occupancy one, even when an older display flag permits presentation. Age estimates above count cursor advances, not unconditional game frames. This is a static review with no emulator, rendered output or test execution.
+- The bounded movement tests run both subtypes under both facing values. Initialization rejoins at $2A:C37E after separately testing the position and seed. Parent X deltas vary independently of orientation. Two complete periods check every reader and both rewinds, without assuming the child pool or renderer is available. The duration checks 0, 2, 128, 129 and 255 are synthetic. Zero predecrements to 255 without reading a new row.

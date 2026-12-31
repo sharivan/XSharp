@@ -63,6 +63,23 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | `04:CB1A` | `D9 CA 04` | encoded | `04:CAD9` | `04:CB19` | Long call for the base class while stationary. |
 | `04:B863` | `F3 D7 02` | encoded | `02:D7F3` | `04:B862` | Long call to the signed horizontal adder. |
 
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `06:B278` | `033278` | `04:AF74`, `04:AF81`, `04:AF88` | 1 | 5 | 2 + 2 + 1 | 5 | Operand `06:B272`, first byte index 6. Action $02, byte displacement $06, file $033278. Under DBR $06 the two words give horizontal magnitude 256 and positive-up velocity 0 in 8.8 units. Gravity is 0. Only five bytes of the six-byte record are read. A widens for the words, X stays short. |
+| `06:B27E` | `03327E` | `04:AF74`, `04:AF81`, `04:AF88` | 1 | 5 | 2 + 2 + 1 | 5 | Operand `06:B272`, first byte index 12. Action $04, byte displacement $0C, file $03327E. Under DBR $06 the two words give horizontal magnitude 376 and positive-up velocity 0 in 8.8 units. Gravity is 0. Only five bytes of the six-byte record are read. A widens for the words, X stays short. |
+| `06:B284` | `033284` | `04:AF74`, `04:AF81`, `04:AF88` | 1 | 5 | 2 + 2 + 1 | 5 | Operand `06:B272`, first byte index 18. Action $06, byte displacement $12, file $033284. Under DBR $06 the two words give horizontal magnitude 0 and positive-up velocity 1363 in 8.8 units. Gravity is 64. Only five bytes of the six-byte record are read. A widens for the words, X stays short. |
+| `06:B28A` | `03328A` | `04:AF74`, `04:AF81`, `04:AF88` | 1 | 5 | 2 + 2 + 1 | 5 | Operand `06:B272`, first byte index 24. Action $08, byte displacement $18, file $03328A. Under DBR $06 the two words give horizontal magnitude 0 and positive-up velocity 0 in 8.8 units. Gravity is 64. Only five bytes of the six-byte record are read. A widens for the words, X stays short. |
+| `06:B2A2` | `0332A2` | `04:AF74`, `04:AF81`, `04:AF88` | 1 | 5 | 2 + 2 + 1 | 5 | Operand `06:B272`, first byte index 48. Action $10, byte displacement $30, file $0332A2. Under DBR $06 the two words give horizontal magnitude 376 and positive-up velocity 1363 in 8.8 units. Gravity is 64. Only five bytes of the six-byte record are read. A widens for the words, X stays short. |
+| `06:B2A8` | `0332A8` | `04:AF74`, `04:AF81`, `04:AF88` | 1 | 5 | 2 + 2 + 1 | 5 | Operand `06:B272`, first byte index 54. Action $12, byte displacement $36, file $0332A8. Under DBR $06 the two words give horizontal magnitude 256 and positive-up velocity -512 in 8.8 units. Gravity is 0. Only five bytes of the six-byte record are read. A widens for the words, X stays short. |
+| `06:B2AE` | `0332AE` | `04:AF74`, `04:AF81`, `04:AF88` | 1 | 5 | 2 + 2 + 1 | 5 | Operand `06:B272`, first byte index 60. Action $14, byte displacement $3C, file $0332AE. Under DBR $06 the two words give horizontal magnitude 885 and positive-up velocity 0 in 8.8 units. Gravity is 0. Only five bytes of the six-byte record are read. A widens for the words, X stays short. |
+| `06:B320` | `033320` | `04:AF74`, `04:AF81`, `04:AF88` | 1 | 5 | 2 + 2 + 1 | 5 | Operand `06:B272`, first byte index 174. Action $3A, byte displacement $AE, file $033320. Under DBR $06 the two words give horizontal magnitude 0 and positive-up velocity 0 in 8.8 units. Gravity is 64. Only five bytes of the six-byte record are read. A widens for the words, X stays short. |
+| `06:B326` | `033326` | `04:AF96` | 6 | 2 | 2 | 12 | At file $033326, the six 8.8 walk magnitudes are 456, 376, 408, 376, 376 and 376. A16, X8, DBR $06. The old velocity and pose determine X. Bit 6 of +$69 independently determines the new sign through the word BIT at $04:AF99. Y velocity is preserved. |
+| `06:B46C` | `03346C` | `04:CB15` | 4 | 1 | 1 | 4 | DBR $06, A8/X8. At file $03346C a positive prior VX maps surface classes 0, 1, 2, 3 to 1, 0, 3, 2. When stationary the same four bytes are fetched at $04:CB2D if +$11 bit 6 is set. Base class four bypasses both table reads. |
+
 ## Annotated 65C816 instructions
 
 M and X give the accumulator and index widths in bits before each instruction. Each block starts with the indicated widths.
@@ -1001,6 +1018,7 @@ Exempt a first masked sample of $3F.
 - `docs/parity/x3-player-wait-source.json`
 - `tools/parity/extract_armor_source.py`
 - `XSharp/Engine/Entities/Player.cs`
+- `tools/parity/test_x3_motion_rows.py`
 
 ## Open questions
 
@@ -1008,3 +1026,4 @@ Exempt a first masked sample of $3F.
 - Data reads assume DBR $06, matching the setup at $00:8036 through $00:803B and the existing X3 motion receipt. The review does not prove every caller preserves DBR. Program-bank indexed jump tables use bank $04 independently.
 - The class thresholds and remaps are decoded. The full producer and legal range of +$2E, geometric slope names and external adjustments to motion are outside this pass. The first and second map-sample comparisons are distinct. The map reader itself and the descriptor producer were not traced end to end.
 - The wider action table, exceptional request $EC, jump, weapon, pose and vertical-transition services are not expanded. Contact and jump gates can return before movement.
+- The eight actions in the motion check were selected from prior intro and Sigma visits. Timings of their transitions are separate. At $04:CAD9 the CPX and BPL chain maps surface zero or $0D through $82 to base 4. Values 1, 2 and $83 through $FF give 0, then 3 to 4 give 1, 5 to 8 give 2, and 9 to 12 give 3. Tests cover every byte with two motion signs, both stationary poses and two independent new headings. This is a classifier test. It does not imply that every surface value occurs in a stage.

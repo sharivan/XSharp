@@ -6677,3 +6677,43 @@ available, the hand holds $1528 on u1353. The sweep request fails
 on u1355 and succeeds on u1358. Releasing only $1528 restores the
 u1355 allocation. Keep the head's index on failure and reload its
 timer. The hand loses a failed request without retrying it.
+
+### December 31 · Explosion releases, Burner and the rematch queue
+
+Read through ENG-20261231-01 at
+`ac09097fc2f1fa40721cc74ee6d85e4cc7146a4e` after refreshing both
+repositories. The [430 original IDs](field-progress.md) at
+`12d90e3ea` retain their previous labels. The [separate X2 list](field-addendum-2026-12-31.md)
+records B400–409 and the new observations for B220, B227 and B275.
+Each links back to the exact source line. Research on those cases is
+in progress.
+
+**P02 / P04.** The [$02/$05 clock](p02-frost-explosions.md)
+covers 13 Crablaster, five Earth Commander and two rotor effects.
+For the thirteen reservations in the earlier control, increment
+the state at $01:F320 and load the first row without ticking.
+At $01:F34A read the new marker on the 22nd admitted tick. The
+branch to $02:D928 frees the leading word immediately. A zero
+at +$0E can also retire before ticking. At $19B8 after 4013,
+restricted passes 4035–4043 preserve the last count until 4044.
+The recoil spark uses a different marker order.
+
+**P01.** On [the wall kick](p01-burner-aura.md), the release at
+607 is in $10/04. Both tested builds require $06/02. Observe the
+aura copying X before the clamp to 1016. Compare the camera hold
+on 610–698 and the weapon hold on 611–699 separately. Left input
+ends the dash on 716 with five counts remaining.
+
+**B353 and B355.** The [commanded right hand](b353-wolf-hand.md)
+allows a rider during all 46 return steps in the X1 control.
+In X3 all fifteen [carrier debris owners](b355-carrier-visibility.md)
+reach the original picture. Seven pixels reappear on 2360 at the
+34-column boundary. The rendered engine comparison remains open.
+
+**Coverage.** The latest [audit](../../reverse-engineering-coverage.md)
+adds 508 unique documented bytes, including [59 contact records](../native-contact-followup/README.md).
+For [X2 fragment reads](../native-x2-fragment-reads/README.md) retain
+the type alongside the original parameter. The same $8E parameter
+can select different groups. The 3,383 bounded CPU test methods cover
+specific paths. The byte percentages do not quantify semantic
+understanding or complete scene parity.

@@ -1,0 +1,85 @@
+{
+  "revision": "12d90e3ea87b48a14846a9298e24379a6834dbf2",
+  "source": "docs/parity/cloud-reviews/status-2026-12-31.md",
+  "blob": "f8a834aa3b2fbb1eff3a47be88d0e227a6cc4d42",
+  "rows": [
+    {
+      "id": "B220",
+      "line": 789,
+      "topic": "Crab no checkpoint 1",
+      "resultSHA256": "d30bc146c4dfee9662a3ecd7e9f269a46be52c5f07bc94031e17a36846c9d129"
+    },
+    {
+      "id": "B227",
+      "line": 790,
+      "topic": "Alarme do Centipede e da Final Stage",
+      "resultSHA256": "68a97db1226d52252b4259a480008d931f0092217edd38828dd471872a3bee97"
+    },
+    {
+      "id": "B400",
+      "line": 791,
+      "topic": "Subida na volta à sala central",
+      "resultSHA256": "0669789fc3e41c247fcef5663a6e845bc190d5f47cd1a094f8af86c93f1bf09d"
+    },
+    {
+      "id": "B401",
+      "line": 792,
+      "topic": "Câmera na revanche do Ostrich",
+      "resultSHA256": "3c414a8ea09d28569c04758e3aa827d399933bb080f5f74d4ebdc58b7df3ea8a"
+    },
+    {
+      "id": "B402",
+      "line": 793,
+      "topic": "Queda do Stag após a derrota",
+      "resultSHA256": "7a94c7f8590539fa90cd7559d8b7196b8e24374c09c88e8b5fd73fa51f7eff67"
+    },
+    {
+      "id": "B403",
+      "line": 794,
+      "topic": "Pausa na apresentação dos chefes",
+      "resultSHA256": "c73c55f1d5e26d13c82004b1f28d553293b90258d975455d7540b9c65af2f259"
+    },
+    {
+      "id": "B404",
+      "line": 795,
+      "topic": "Óleo durante a explosão do Gator",
+      "resultSHA256": "45e6c2971ec1ffae995c63db7aba9e24ac8059af8468d9833c4959ee2d4a7633"
+    },
+    {
+      "id": "B405",
+      "line": 796,
+      "topic": "Explosões na sala dos oito chefes",
+      "resultSHA256": "543194cb4c6ad62349d781314e29dc0fcdae81d1982e15a149852138115ea042"
+    },
+    {
+      "id": "B406",
+      "line": 797,
+      "topic": "Saída da sala após o diálogo",
+      "resultSHA256": "94d75d0df184e450f9d0b09d37e37580dc40ffb128eb945b1686d56eb16436b2"
+    },
+    {
+      "id": "B407",
+      "line": 798,
+      "topic": "Zero e Sigma na Final Stage",
+      "resultSHA256": "16b4fa9441c67d75e9f34776d5c760a1cb8a5bf6754e3f646dc1407e40226229"
+    },
+    {
+      "id": "B408",
+      "line": 799,
+      "topic": "Som de dano do Zero",
+      "resultSHA256": "64bf86ac1d607612af24f9afb8d82eb95777dfd17760c45bf83f17b464a01ffe"
+    },
+    {
+      "id": "B409",
+      "line": 800,
+      "topic": "Abertura do piso pelo Zero",
+      "resultSHA256": "493048b545f643c1eed8eede8e0c5bdabb54cdf24dc24cc3bc843138a9d2a30d"
+    },
+    {
+      "id": "B275",
+      "line": 801,
+      "topic": "Descida até o Sigma",
+      "resultSHA256": "713c2f8f303db4e912012e4f6c3e0329230a4f90677a32598f03dd02c2235e25"
+    }
+  ]
+}

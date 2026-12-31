@@ -1,6 +1,6 @@
 # X3 · Rotinas, testes e limites
 
-[Voltar ao balanço](research-handoff.md) · 593 fichas · 2.201 observações nas seções de questões abertas.
+[Voltar ao balanço](research-handoff.md) · 593 fichas · 2.202 observações nas seções de questões abertas.
 
 A primeira coluna liga o primeiro bloco listado ao assembly comentado.
 O arquivo usa a ROM sem cabeçalho de copiador. O endereço de execução
@@ -301,7 +301,7 @@ Consulte também [despacho](../native-dispatch/x3.md), [eventos](../native-place
 
 | Primeiro bloco | Arquivo | Estudo | Entradas | Inícios | Desvios | Limites |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| [`04:8000`](../native-code/x3/x3-player-states.md) | `020000` | Player dispatch, walk startup and direction-dependent ground speed | 59 | 406/448 | 42/68 | [4](../native-code/x3/x3-player-states.md#open-questions) |
+| [`04:8000`](../native-code/x3/x3-player-states.md) | `020000` | Player dispatch, walk startup and direction-dependent ground speed | 138 | 416/448 | 48/68 | [5](../native-code/x3/x3-player-states.md#open-questions) |
 | [`04:8000`](../native-code/x3/x3-service-04b497.md) | `020000` | Dash effect $0B allocation, scheduling and retirement | 12 | 185/186 | 18/18 | [5](../native-code/x3/x3-service-04b497.md#open-questions) |
 | [`04:8002`](../native-code/x3/x3-hyper-charge.md) | `020002` | Hyper Charge selection, stock latches and conditional energy debit | 17 | 330/378 | 37/74 | [4](../native-code/x3/x3-hyper-charge.md#open-questions) |
 | [`04:8002`](../native-code/x3/x3-service-04a89d.md) | `020002` | Ladder entry, signed climbing motion and the lethal-contact action | 0 | 121/332 | 8/41 | [3](../native-code/x3/x3-service-04a89d.md#open-questions) |

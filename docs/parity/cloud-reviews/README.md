@@ -17,9 +17,15 @@ before applying an earlier finding to the current game.
 The Windows task owns [engine feedback](engine-feedback.md). Cloud records
 the last revision read and answers in [engine replies](engine-replies.md).
 
+The [59 additional contact rectangles](../native-contact-followup/README.md)
+span all three games. For X2, keep the record type when resolving
+the [first fragment reads](../native-x2-fragment-reads/README.md).
+
 The [430-case field report](field-progress.md) compares the December 27
-register at `78be450ea` with the earlier [field report index](field-evidence.md).
-Both of the latest updates changed P01 and P02 after the preceding 15 edits. All retained
+register at `12d90e3ea` with the earlier [field report index](field-evidence.md).
+The [December 31 addendum](field-addendum-2026-12-31.md) tracks ten further
+X2 reports and three earlier IDs. The last three register updates changed
+P01 and P02 after the preceding 15 edits. All retained
 their IDs and leading labels. Use the earlier index for evidence and a specific
 next check for each of the 49 pending or unlabelled cases at `b278f85d`.
 Keep the case IDs across checkouts.
@@ -255,8 +261,12 @@ comparisons with the managed implementation.
 - **B355, X3.** Trace the [fifteen fragments](b355-carrier-debris.md)
   from carrier impact to the last two releases. Check the queue
   independently of rendered pixels.
+- **B353, X1.** Trace the [right hand](b353-wolf-hand.md) with
+  X on the floor and riding the return arc.
 - **B353, X1.** Measure [the two Wolf volleys](b353-wolf-volleys.md)
   with the hand present. Check the first missed reservation.
+- **B355, X3.** Compare the [visible debris](b355-carrier-visibility.md)
+  from two cold starts and check the 34-column boundary on 2360.
 - **B355–359, X3.** Check [the aircraft and dialogue](b355-aircraft.md).
   The saber changes color math during a pose. The window wait signal
   gates the animation of the mouth on a separate clock.
@@ -295,6 +305,8 @@ comparisons with the managed implementation.
   through the reward on 613 and the next use of $1518 on 623.
 - **P01, X2.** Compare [two slope checks](p01-neons-climb.md)
   per visit on 617–620. Verify the heart branch independently.
+- **P01, X2.** Check the [Speed Burner aura](p01-burner-aura.md)
+  one visit after the camera hold, then the left input on 716.
 - **P01, X2.** For the [Neons wall kicks](p01-neons-wall.md), use
   539 and 589 as slide controls. On 561 X can kick during a fall
   with the previous side contact still set. Test the shot guard first.
@@ -359,6 +371,8 @@ comparisons with the managed implementation.
   the extra word tested by the allocator accounts for 174 clocks.
 - **P02/P04, X3.** Compare [fifteen pool reservations](p02-frost-piece-reservations.md)
   independently of the fragment coordinates before selecting a recoil age.
+- **P02/P04, X3.** Count the [explosion updates](p02-frost-explosions.md)
+  after setup. The 22nd tick frees the slot in the recorded cohort.
 - **P02, X3.** Keep [Fang ownership and energy](p02-frost-stock.md)
   separate on 996. Check both stock markers on 997 before the next
   blink. The two altered charge transfers have their own controls.
