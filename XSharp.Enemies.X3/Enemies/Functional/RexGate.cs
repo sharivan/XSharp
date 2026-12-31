@@ -22,6 +22,7 @@ public sealed class RexGate : Enemy, IX3WeaponTarget
     private NativeSpriteAnimation pose = new();
     private bool started, quiet, hit;
     private long requested;
+    public override bool InitializeInCurrentUpdate => true;
     public override OriginalGame SoundGame => OriginalGame.X3;
     public override bool OwnsPlayerCollisionPass => true;
     public override bool OwnsWeaponCollisionPass => true;
@@ -78,6 +79,16 @@ public sealed class RexGate : Enemy, IX3WeaponTarget
         started = hit = quiet = Retiring = false;
     }
 
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        // $3C:B369 runs later in the same scan as $51. A recycled
+        // slot below the body has already missed that scan.
+        if (Engine.FrameCounter == requested && Body?.Target is { } owner &&
+            (CameraEventSlotAddress == 0 || CameraEventSlotAddress > owner.Record))
+            InitializeWriters();
+    }
+
     private void InitializeWriters()
     {
         started = true;
@@ -104,11 +115,9 @@ public sealed class RexGate : Enemy, IX3WeaponTarget
     protected override void OnThink()
     {
         base.OnThink();
-        if (Held) return;
+        if (Held || Engine.FrameCounter == requested) return;
         if (!started)
         {
-            if (Engine.FrameCounter == requested && CameraEventSlotAddress != 0 &&
-                CameraEventSlotAddress < Body.Target.Record) return;
             InitializeWriters();
             return;
         }

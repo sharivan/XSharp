@@ -1,7 +1,7 @@
 """Observe X3 USA Doppler I $51 on an isolated BSNESv115+ core."""
 from linux_movie_audit import require
 from linux_x2_water import private
-from linux_x3_boss_trace import BossTrace, MODES
+from linux_x3_boss_trace import BossTrace, MODES, OBJ_UPLOADS
 
 FIRST, LAST = 1180, 2460
 SITES = (
@@ -46,10 +46,151 @@ TRACE = BossTrace(
     B=n>=1530 and n%6<2,Y=n>=2200 and n%24<3,A=false,Up=false,Down=false},1)
 """,
     check=" assert(applied)\n",
+    extra=OBJ_UPLOADS,
 )
 script = TRACE.script
 capture = TRACE.capture
 compare = TRACE.compare
+
+
+def completed_visits(sample):
+    """Skip only an unfinished pass. Both presentations remain in the display check."""
+    for n in range(1448, 2376):
+        if sample(n)[0x9CB:0x9CD] != sample(n + 1)[0x9CB:0x9CD]:
+            yield n
+
+
+def first_window(w):
+    # Effect slot $1838 is reused by the wall kick after the conversation.
+    return w[0x1838] and w[0x1842] == 0x2A and w[0x183E] == 0x48
+
+
+def actor_clocks(sample):
+    """The scene controller precedes positive enemies and the pilot follows them."""
+    from hashlib import sha256
+    from struct import pack
+    digest = sha256()
+    visits = 0
+    for n in completed_visits(sample):
+        w = sample(n)
+
+        def at(a, size=2):
+            return int.from_bytes(w[a:a + size], "little")
+
+        def pos(addr):
+            return (at(addr + 4, 3), at(addr + 7, 3))
+
+        r, pilot, partner = 0x0D18, 0x1818, 0x0CC8
+        timers = (0x0D98, 0x0DD8, 0x0E18)
+        counter = at(timers[0] + 52)
+        require(all(at(t + 52) == counter for t in timers), f"Writer clocks at {n}")
+        require(w[r + 18] == w[pilot + 18] == 6, f"Pilot queue at {n}")
+        line = [w[0x9CB], w[0x9CC], at(0x1E5D), at(0x1E60), *pos(0x9D8),
+                w[0x1F58], counter, w[r + 1], w[r + 2], w[r + 3], *pos(r),
+                int.from_bytes(w[r + 26:r + 28], "little", signed=True),
+                w[r + 39] & 127, w[r + 55], w[r + 15], w[r + 19], w[r + 23] & 127]
+        if w[partner] and w[partner + 2]:
+            require(w[partner + 18] == 0, f"Zero queue at {n}")
+            line += [w[partner + 2], *pos(partner), at(partner + 60), w[partner + 15],
+                     w[partner + 19], w[partner + 23] & 127]
+        if first_window(w):
+            line += [w[0x1852], w[0x1853]]
+        digest.update(pack(f"<{len(line)}i", *line))
+        visits += 1
+    return visits, digest.hexdigest()
+
+
+def verify_actors(root, sample):
+    """Match the OAM submissions to their display, including overlaps with the message."""
+    from collections import Counter
+    from functools import lru_cache
+    from hashlib import sha256
+    from struct import pack_into, unpack_from
+    from PIL import Image
+    from linux_x3_flight import indices, rgb
+    from linux_x3_tunnel import object_bounds, object_cutoffs
+
+    @lru_cache(maxsize=1024)
+    def opaque(size, flip, upper, lower):
+        # Pack the two tile rows at their hardware stride for the existing decoder.
+        tiles = upper.ljust(16 * 32, b"\x00") + lower
+        return indices(tiles, [(0, 0, 0, flip, size)])
+
+    obj = (root / "obj.bin").read_bytes()
+    require(len(obj) == (LAST - FIRST + 1) * 16384, "Truncated OBJ capture")
+    coverage = Counter()
+    indexed, colors = sha256(), sha256()
+    visits = 0
+    complete = set(completed_visits(sample))
+    for n in range(1448, 2376):
+        current, display = sample(n), sample(n + 1)
+        page = (n + 1 - FIRST) * 16384
+        oam = display[8704:]
+        cutoffs = object_cutoffs(oam)
+        palette = unpack_from("<128H", display, 8448)
+        rgb555 = [rgb(c) for c in palette]
+        bgra = [0xFF000000 | (c & 31) << 19 | ((c >> 5) & 31) << 11 |
+                ((c >> 10) & 31) << 3 for c in palette]
+        visible, actors = {}, {}
+        for slot in range(128):
+            x, y, size = object_bounds(oam, slot)
+            if y > 240:
+                y -= 256
+            if not (-size < x < 256 and -size < y < 224):
+                continue
+            tile, attr = oam[4 * slot + 2:4 * slot + 4]
+            tile += (attr & 1) << 8
+            row = (attr >> 1) & 7
+            actor = None
+            if 256 <= tile < 471 and row in (0, 1, 4, 5):
+                actor = "pilot" if row & 1 else "body"
+            elif 48 <= tile < 112 and row == 6:
+                actor = "partner"
+
+            def strip(t):
+                a = page + t * 32
+                if size == 8:
+                    return obj[a:a + 32]
+                b = page + ((t & ~15) | ((t + 1) & 15)) * 32
+                return obj[a:a + 32] + obj[b:b + 32]
+
+            lower = strip((tile & 256) | ((tile + 16) & 255)) if size == 16 else b""
+            for (u, v), ink in opaque(size, attr & 192, strip(tile), lower).items():
+                px, py = at = x + u, y + v
+                if 0 <= px < 256 and 0 <= py < 224:
+                    color = row * 16 + ink
+                    if actor:
+                        actors.setdefault(at, (actor, ink, bgra[color]))
+                    if px < cutoffs.get((slot, py), 256):
+                        visible.setdefault(at, (actor, rgb555[color]))
+
+        w, h = current[0x1852:0x1854] if first_window(current) else (0, 0)
+        plane = bytearray(256 * 224)
+        rgba = bytearray(4 * len(plane))
+        with Image.open(root / f"native-{n+1}.png") as pic:
+            image = pic.convert("RGB")
+        pixels = image.load()
+        for at, (actor, ink, color) in actors.items():
+            x, y = at
+            offset = y * 256 + x
+            plane[offset] = ink
+            pack_into("<I", rgba, 4 * offset, color)
+            owner, expected = visible[at]
+            if 128 - w <= x <= 128 + w and 80 - h <= y < 80 + h:
+                expected = (0, 0, 0)
+                coverage["message"] += 1
+            else:
+                coverage[actor if actor == owner else "covered"] += 1
+            if pixels[at] != expected:
+                raise ValueError(f"{actor} pixel {at} at display {n+1}")
+        # The timer patch splits a single dispatch over two presentations.
+        # Keep both displays above. Hash the finished dispatch once.
+        if n in complete:
+            visits += 1
+            indexed.update(plane)
+            colors.update(rgba)
+    return dict(visits=visits, pixels=dict(coverage), indices=indexed.hexdigest(),
+                bgra=colors.hexdigest(), obj=sha256(obj).hexdigest())
 
 
 def check_room(root):
@@ -97,7 +238,13 @@ def check_room(root):
         require(row[0xD4F] == (max(0, 2375 - n) if n >= 2315 else 0), f"Damage timer at {n}")
         require((row[0xD29] & 14, row[0x1829] & 14) == ((0, 2) if flash else (8, 10)),
                 f"Pilot selector at {n}")
-    return {"admission": 1247, "closing": 1366, "start": 1448, "first_message": 1794, "damage": 2315}
+    require(sample(1794)[0x1F38] == 0x21 and not sample(1795)[0x1F38], "Message transfer")
+    result = {"admission": 1247, "closing": 1366, "start": 1448, "first_message": 1794,
+              "damage": 2315, "clocks": actor_clocks(sample)}
+    # Older pairs predate the OBJ bank capture.
+    if (root / "obj.bin").is_file():
+        result["actors"] = verify_actors(root, sample)
+    return result
 
 
 if __name__ == "__main__":

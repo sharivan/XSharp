@@ -20,7 +20,7 @@ public sealed class RexPartner : Sprite, IPlayerControlSource
     public override int ControllerPriority => -100;
     public override byte? OriginalObjectPalette => 6;
     public override byte? OriginalObjectPriority => 2;
-    protected override byte? OriginalObjectQueue => 4;
+    protected override byte? OriginalObjectQueue => 0;
     public bool ControlsPlayer(Player player) => approach.Controls(player);
     public PlayerControlFrame AdvancePlayerControl(Player player) => approach.Advance(player);
 
@@ -65,6 +65,7 @@ public sealed class RexPartner : Sprite, IPlayerControlSource
     {
         base.OnThink();
         var dialogue = window?.Target;
+        if (dialogue != null) dialogue.ResourceBusy = false;
         var signals = dialogue?.DialogueSignals ?? default;
         bool held = Control.RestrictEnemies;
         var player = Engine.Player;
@@ -103,6 +104,9 @@ public sealed class RexPartner : Sprite, IPlayerControlSource
             throw new InvalidOperationException("Dialogue allocation changed during the fixed pass.");
         hud.InitialMessageId = id;
         hud.SetSceneMessage(Rex.Message(id));
+        // $02:F9F5 cannot queue the font while the landing transfer
+        // still occupies $1F38. The next fixed pass sees it drained.
+        hud.ResourceBusy = Control.Phase == RexPartnerControl.Step.FirstMessage;
         hud.Spawn();
     }
 

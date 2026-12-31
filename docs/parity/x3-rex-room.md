@@ -78,6 +78,51 @@ APURAM, raw records and hook visits. The optional test pins their
 digests. XSharp regression tests compare controller visits. This does
 not assert a complete movie match or reproduce BSNES scheduling stalls.
 
+### Pilot occlusion and the first message
+
+The X3 body and pilot both queue at 6. The enemy slot precedes the
+small effect in OAM, so a nontransparent chassis pixel hides the pilot.
+Zero queues at 0 and covers both. Previously the pilot could cover the
+hatch, even with the right ink and color selectors.
+
+The gate in a later slot runs $3C:B369 in the scan that created it.
+If allocation reuses a slot below the owner, that slot waits for the
+next scan. Each of the three writers starts at 300 before it can
+decrement. The first terrain write sets the vertical shake. Visit 1748
+contains the body pass and 1749 contains the pilot pass at the same
+pair of clocks. Both output images are checked.
+
+On the first message request $1F38 still holds $21 from Zero's landing.
+The font request at $02:F9F5 waits one fixed pass. The transfer clears
+on 1795, the window initializes on 1796 and opens on 1797. The dialog
+slot $1838 is reused by a movement effect after the window closes.
+The comparison checks the effect and message IDs before sampling its
+dimensions. On 2304, X accepts Jump and Shot during a fall next to
+the left wall. $04:A786 retains the wall in +$4F while the shot still
+faces right. $04:8858 restores the wall facing on the next visit.
+
+`RexEntranceMatchesRoomClocksAndCompositedActorsThroughFirstDamage`
+starts with the packaged door approach and aligns the two X3 counters
+once, on admission. The input sequence continues through the first hit
+and the end of recovery without intervening state writes. For the 927
+completed updates from 1448 through 2375, it compares the controllers,
+stored fractions, velocity, HP, recovery, terrain and window clocks,
+scroll and the renderer's submitted 256 by 224 actor plane. Each update
+contributes both the original nonzero texture indices and the resolved
+colors in draw order. Native BGRA uses the same 5-bit expansion as the
+packaged palettes.
+
+The independent recordings now retain the OBJ tile bank alongside the
+existing domain hashes. For all 928 presentations following these visits,
+the checker decodes the OAM, palette, VRAM and scanline limits. It checks
+3,079,260 exposed chassis pixels, 96,492 pilot pixels and 435,138 Zero
+pixels against the video buffer. The window covers 129,748 samples and
+other sprites account for 20. Only the finished dispatch contributes to
+the managed actor digest. This comparison covers the three actors and
+their overlap. Background reconstruction, lettering and a Windows device
+readback are outside this test. Earlier recordings without `obj.bin`
+still verify the clocks and full emulator video pair.
+
 ## Reproduction and limits
 
 The managed controls are RexControlTests, RexStageTests and

@@ -17,6 +17,7 @@ class RexRoomCapture(unittest.TestCase):
             self.assertIn("client.SetSoundOn(false)", normal)
             self.assertIn("client.speedmode(100)", normal)
             self.assertIn("BSNESv115+", normal)
+            self.assertIn("obj.bin", normal)
             self.assertIn("assert(emu.framecount()==n", normal)
             self.assertNotIn("@SITES@", normal)
             self.assertNotIn("@LAST@", normal)
@@ -33,7 +34,18 @@ class RexRoomCapture(unittest.TestCase):
             "calls.csv": "409c94991fc881d66c36ab0357e960e76b6f3fab46cf043d1df3d7c25797a83c",
             "low.bin": "84fccf8f69e5c1e9cc90fbba45eca4b594420c4ce9435b568250fe01c276a9dc",
         }, result["hashes"])
-        self.assertEqual(1448, live.check_room(normal)["start"])
+        room = live.check_room(normal)
+        self.assertEqual(1448, room["start"])
+        self.assertEqual((927, "8028015a180bb04b6bdfe97f60055c4129b89adbe3cbd53a7fd98f288658ee77"),
+                         room["clocks"])
+        if (normal / "obj.bin").is_file():
+            self.assertEqual({
+                "visits": 927,
+                "pixels": {"body": 3079260, "pilot": 96492, "partner": 435138, "message": 129748, "covered": 20},
+                "indices": "11db3dc89429fb6d84c292c0f91d2452ce04a0ec266d6b95a46d7acaca2e145f",
+                "bgra": "61571f904c6e73ab73497435bcf06034e073922aad973f9b6aa951a6604eaf79",
+                "obj": "2e382eee97821011f5457221d69759dd3787b84f96465fec314731115751b4a3",
+            }, room["actors"])
 
 
 if __name__ == "__main__":

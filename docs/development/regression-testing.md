@@ -646,6 +646,18 @@ Run `dotnet test XSharp.Tests -c Release --filter FullyQualifiedName~X2Blecker` 
 The [release tests](../parity/cloud-reviews/x2-blecker.md) cover the two slot
 services in each game and all eight Blecker placements through stage rebuild.
 
+### Doppler I REX entrance
+
+Run `X3ApproachSceneTests`, `RexStageTests`, `RexControlTests` and
+`LadderGapPhysicsTests.X3FallingWallKick` for the [REX room](../parity/x3-rex-room.md#pilot-occlusion-and-the-first-message).
+The managed test checks ordered actor pixels and room state for 927
+completed updates. Set `XSHARP_TEST_X3_REX` to the parent of the
+`normal` and `paused` captures for `test_linux_x3_rex`. New pairs include
+both OBJ dumps. With `XSHARP_TEST_ROM_X3` available, `test_x3_wall_requests`
+checks the outgoing shot on both walls with each steering combination.
+`test_x3_rex_events` covers timer allocation and recycled slots. The
+paired actor check does not establish whole-movie parity.
+
 ### Neon Tiger charge and rising claw
 
 Run `NeonTigerStageTests` and the `X3NeonTiger` tests for the two charge

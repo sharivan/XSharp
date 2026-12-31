@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using Moq;
 using XSharp.Engine.Entities.Objects;
 using Moq.Protected;
@@ -132,7 +134,106 @@ public sealed class X3ApproachSceneTests
         for (int i = 0; i < 8; i++) stage.Tick();
         Waiting();
         Assert.Equal(RexPartnerControl.Step.FirstMessage, zero.Control.Phase);
-        Assert.Equal(0x48, Assert.Single(game.Entities.OfType<X3CapsuleDialogueHUD>()).InitialMessageId);
+        var hud = Assert.Single(game.Entities.OfType<X3CapsuleDialogueHUD>());
+        Assert.Equal(0x48, hud.InitialMessageId);
+        Assert.Equal(X3CapsuleDialogueWindowControl.Phase.WaitForFont, hud.WindowState!.Value.Phase);
+        stage.Tick();
+        Assert.Equal(X3CapsuleDialogueWindowControl.Phase.WaitForPaletteBackup, hud.WindowState!.Value.Phase);
+        stage.Tick();
+        Assert.Equal(X3CapsuleDialogueWindowControl.Phase.Initialize, hud.WindowState!.Value.Phase);
+    }
+
+    [Fact]
+    public void RexEntranceMatchesRoomClocksAndCompositedActorsThroughFirstDamage()
+    {
+        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true) { ProfileOverride = PlayerProfile.X3 };
+        Enter(stage, 10, 2304, 512, 2512, 575);
+        var game = stage.Game;
+        game.StageSize = (256, 224);
+        game.DrawScale = 1;
+        var player = game.Player;
+        for (int i = 0; i < 30 && !player.CrossingBossDoor; i++) stage.Tick(Keys.RIGHT);
+        Assert.True(player.CrossingBossDoor);
+        var rex = Assert.Single(game.Entities.OfType<Rex>());
+        var calls = Mock.Get(game).Invocations;
+        using var colors = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        using var indexed = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        using var clocks = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var ink = new byte[256 * 224];
+        var textures = new HashSet<ITexture>();
+        var record = new List<int>(28);
+
+        void Include(Sprite? actor)
+        {
+            if (actor is not { Alive: true, Visible: true }) return;
+            var animation = actor.CurrentAnimation;
+            textures.Add(actor.SpriteSheet.GetFrameSequence(animation.FrameSequenceName)[animation.CurrentFrame].Texture);
+        }
+
+        // Align at the door once. The inputs are those of linux_x3_rex.py.
+        player.AlignX3TaskClock(18);
+        player.AlignX3LogicClock(72);
+        int visits = 0;
+        for (int n = 1247; n <= 2375; n++)
+        {
+            // The terrain write spans two displays. The clocks do not advance
+            // between them. Compare the completed pass after the pilot ran.
+            if (n == 1748) continue;
+            if (n > 1247)
+            {
+                var keys = n <= 1365 ? Keys.RIGHT : Keys.NONE;
+                if (n >= 1530 && n % 6 < 2) keys |= Keys.JUMP;
+                if (n >= 2200 && n % 24 < 3) keys |= Keys.SHOT;
+                stage.Tick(keys);
+            }
+            if (n < 1448) continue;
+            visits++;
+
+            var body = rex.Control;
+            var pilot = game.Entities.OfType<RexAttachment>().FirstOrDefault();
+            var zero = game.Entities.OfType<RexPartner>().FirstOrDefault();
+            var hud = game.Entities.OfType<X3CapsuleDialogueHUD>().FirstOrDefault(m => m.Alive);
+            var scroll = game.ObserveForegroundScroll();
+            var timers = game.Entities.OfType<RexTimer>().ToArray();
+            Assert.Equal(3, timers.Length);
+            int ticks = timers[0].Control.Ticks;
+            Assert.All(timers, t => Assert.Equal(ticks, t.Control.Ticks));
+
+            // Same little-endian int fields as actor_clocks. Positions retain
+            // the low byte and velocity is signed.
+            record.Clear();
+            record.AddRange([player.X3TaskCounter, player.X3LogicCounter, scroll.X.Floor(), scroll.Y.Floor(),
+                player.Origin.X.RawValue >> 8, player.Origin.Y.RawValue >> 8, rex.Countdown, ticks,
+                (int)body.Phase, body.Action, body.Step, body.Origin.X.RawValue >> 8, body.Origin.Y.RawValue >> 8,
+                body.Velocity.RawValue >> 8, rex.Health.Floor(), body.Flash, body.Flags, body.Remaining, body.Image]);
+            if (zero?.Control is { Phase: not RexPartnerControl.Step.Start } partner)
+                record.AddRange([(int)partner.Phase, partner.Origin.X.RawValue >> 8, partner.Origin.Y.RawValue >> 8,
+                    partner.Timer, partner.Flags, partner.Remaining, partner.Image]);
+            if (hud?.WindowState is { } window)
+                record.AddRange([window.HalfWidth, window.HalfHeight]);
+            clocks.AppendData(MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(record)));
+
+            textures.Clear();
+            Include(rex);
+            Include(pilot);
+            Include(zero);
+            calls.Clear();
+            game.DrawWorldActors(0);
+            game.DrawWorldActors(1);
+            var draws = calls.Where(c => c.Method.Name == nameof(BaseEngine.RenderSprite) &&
+                textures.Contains((ITexture)c.Arguments[0])).ToArray();
+            Array.Clear(ink);
+            var pixels = X2IndexedActorPlane.Compose(scroll, draws, ink);
+            indexed.AppendData(ink);
+            colors.AppendData(MemoryMarshal.AsBytes(pixels.AsSpan()));
+        }
+        Assert.Equal(927, visits);
+        Assert.Equal("11db3dc89429fb6d84c292c0f91d2452ce04a0ec266d6b95a46d7acaca2e145f",
+            Convert.ToHexStringLower(indexed.GetHashAndReset()));
+        Assert.Equal("61571f904c6e73ab73497435bcf06034e073922aad973f9b6aa951a6604eaf79",
+            Convert.ToHexStringLower(colors.GetHashAndReset()));
+        Assert.Equal("8028015a180bb04b6bdfe97f60055c4129b89adbe3cbd53a7fd98f288658ee77",
+            Convert.ToHexStringLower(clocks.GetHashAndReset()));
     }
 
     [Theory]

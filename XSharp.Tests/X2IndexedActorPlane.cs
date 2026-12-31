@@ -19,7 +19,10 @@ internal static class X2IndexedActorPlane
 
     // Keep pixel identity across palette changes, even when two entries
     // map to the same color. The caller supplies a blank viewport.
-    internal static int[] Compose(BaseEngine engine, IInvocation[] calls, byte[]? indices)
+    internal static int[] Compose(BaseEngine engine, IInvocation[] calls, byte[]? indices) =>
+        Compose(engine.Camera.LeftTop, calls, indices);
+
+    internal static int[] Compose(Vector camera, IInvocation[] calls, byte[]? indices)
     {
         var screen = new int[256 * 224];
         foreach (var call in calls)
@@ -35,8 +38,8 @@ internal static class X2IndexedActorPlane
             Assert.Equal(0f, matrix.M21);
             Assert.Equal(0f, matrix.M42);
             var colors = Enumerable.Range(0, palette.Count).Select(i => palette.GetColor(i).ToBgra()).ToArray();
-            int left = (box.Left - engine.Camera.Left).Floor();
-            int top = (box.Top - engine.Camera.Top).Floor();
+            int left = (box.Left - camera.X).Floor();
+            int top = (box.Top - camera.Y).Floor();
             var region = texture.LockRectangle();
             try
             {

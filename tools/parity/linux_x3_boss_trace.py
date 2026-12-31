@@ -13,6 +13,12 @@ from linux_probe_series import check_inputs
 from linux_x2_water import private
 
 MODES = ("normal", "paused")
+OBJ_UPLOADS = r"""   local vr=assert(io.open(out.."obj.bin",n==@FIRST@ and "wb" or "ab"))
+   local vb=memory.read_bytes_as_array(0xC000,16384,"VRAM")
+   local firsttile=vb[0]~=nil and 0 or 1
+   for p=firsttile,16383+firsttile,256 do vr:write(string.char(table.unpack(vb,p,p+255)))end
+   vr:close()
+"""
 HEADER = "n,pc,clock,d,a,x,y,action,step,image,attr,sheet,xp,yp"
 LUA = r"""
 local STEP=@STEP@
@@ -146,6 +152,15 @@ class BossTrace:
             samples = list(reader)
         require([int(r["frame"]) for r in samples] == list(range(self.first, self.last + 1)), "Frame gap")
         require(all(len(row[k]) == 64 for row in samples for k in reader.fieldnames[1:]), "Missing digest")
+        # The complete VRAM digests above also cover older recordings.
+        # When an OBJ payload was requested compare both copies directly.
+        if any((path / "obj.bin").exists() for path in (normal, paused)):
+            size = (self.last - self.first + 1) * 16384
+            for root in (normal, paused):
+                path = root / "obj.bin"
+                require(path.is_file() and path.stat().st_size == size, "Incomplete OBJ upload capture")
+            require((normal / "obj.bin").read_bytes() == (paused / "obj.bin").read_bytes(),
+                    "Mismatch in OBJ uploads")
         for name in {p.name for folder in (normal, paused) for p in folder.glob("vram-*.bin")}:
             require((normal / name).read_bytes() == (paused / name).read_bytes(), f"Mismatch in {name}")
         pixels = sha256()

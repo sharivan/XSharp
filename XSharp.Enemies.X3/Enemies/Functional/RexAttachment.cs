@@ -15,6 +15,9 @@ public sealed class RexAttachment : SpriteEffect
     private long initialized;
     public override bool InitializeInCurrentUpdate => true;
     public override bool UpdateAfterCamera => true;
+    // $01:D390 queues the pilot in $06 after the ordinary enemy pass.
+    // Lower OAM indices on the chassis hide the pilot below the hatch.
+    protected override byte? OriginalObjectQueue => 6;
     public override byte? OriginalObjectPriority => 2;
     public override byte? OriginalObjectPalette => (byte)((body?.Target?.OriginalObjectPalette ?? 4) + 1);
 

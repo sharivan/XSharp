@@ -9,7 +9,7 @@ import sys
 
 from linux_movie_audit import require
 from linux_x2_water import private
-from linux_x3_boss_trace import BossTrace, MODES
+from linux_x3_boss_trace import BossTrace, MODES, OBJ_UPLOADS
 
 ROOT = Path(__file__).resolve().parents[2]
 FIRST, LAST = 2070, 2340
@@ -40,12 +40,7 @@ TRACE = BossTrace(
     B=false,Y=false,A=false,Up=false,Down=false},1)
 """,
     check=" assert(applied and encounter==1806 and armed==2077)\n",
-    extra=r"""   local vr=assert(io.open(out.."obj.bin",n==@FIRST@ and "wb" or "ab"))
-   local vb=memory.read_bytes_as_array(0xC000,16384,"VRAM")
-   local firsttile=vb[0]~=nil and 0 or 1
-   for p=firsttile,16383+firsttile,256 do vr:write(string.char(table.unpack(vb,p,p+255)))end
-   vr:close()
-""",
+    extra=OBJ_UPLOADS,
     header="n,pc,clock,d,a,x,y,phase,action,step,hp,image,attributes,level,timer,clock9cb,bodyx,bodyy,playerx,playery",
     fields=("b(r.D+1),b(r.D+2),b(r.D+3),b(r.D+0x27),b(r.D+0x17),b(r.D+0x11),b(r.D+0x36),"
             "b(r.D+0x39),b(0x9CB),w(r.D+5),w(r.D+8),w(0x09DD),w(0x09E0)"),
