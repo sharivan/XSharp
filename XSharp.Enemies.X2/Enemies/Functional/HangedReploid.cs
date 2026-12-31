@@ -21,6 +21,8 @@ public sealed class HangedReploid : ContentEnemy
     } = new(typeof(HangedReploid), new(EnemyMotion.Stationary, EnemyAttack.None,
         EnemyDefense.Normal, Health: 1, Damage: 2, Speed: 0, Range: 64, Period: 150, Active: 80, JumpSpeed: 0, ShotSpeed: 2), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
+    protected override byte? OriginalObjectQueue => ObjectSubmissionIndex.HasValue ? (byte)4 : base.OriginalObjectQueue;
+    protected override int? ObjectSubmissionIndex => X2ActorDispatcher.CameraEnemyAddress(this);
     public override bool ReflectCrystalHunter => true; // $01:BDF5 selects row2, response80.
     public override bool UsesGenericController => false;
     [Precache]

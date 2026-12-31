@@ -22,6 +22,52 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void X2CameraSubmissionOrdersTheReploidSupportDiskAndShieldAroundThePlayer()
+    {
+        PrepareX2CameraPool(true);
+        Prepare(typeof(HangedReploid));
+        Prepare(typeof(DiskBoy08));
+        var player = Target();
+        player.Origin = (220, 100);
+        Assert.True(engine.Content.TryCreate(engine.CurrentGame, (ushort) HangedReploid.Data.Art.EventId,
+            engine, 0, (100, 100), out var body));
+        Assert.True(engine.Content.TryCreate(engine.CurrentGame, (ushort) DiskBoy08.Data.Art.EventId,
+            engine, 0, (101, 100), out var disk));
+        var dispatcher = Assert.Single(engine.Entities.OfType<X2ActorDispatcher>());
+        dispatcher.NotifySpawn();
+        dispatcher.PostSpawn();
+        Assert.Single(engine.Entities.OfType<CameraEventSpawner>()).OnCameraUpdated();
+        Assert.True(body.Spawning && disk.Spawning);
+        var hanging = Assert.IsType<HangedReploid>(body);
+        var standing = Assert.IsType<DiskBoy08>(disk);
+
+        // The camera has reserved the slots before either control spawns.
+        Assert.Equal(0, hanging.GetSpawnPriority([player]));
+        Assert.Equal(-1, standing.GetSpawnPriority([player]));
+        foreach (var actor in new Sprite[] { hanging, standing })
+        {
+            actor.CreateResources();
+            actor.NotifySpawn();
+            actor.PostSpawn();
+        }
+        TickPlatformSprite(hanging);
+        TickPlatformSprite(hanging);
+        var support = Assert.Single(engine.Entities.OfType<HangedReploidSupport>());
+        var shield = Assert.Single(engine.Entities.OfType<DiskBoyShield>());
+        var debris = new X2EnemyDebris { FragmentSubtype = 0x94 };
+        debris.AssignNativeSlot(new(0x1878, 0, 0));
+
+        // $00:D42A emits earlier entries in front. The layer is painted in reverse.
+        Sprite[] frontToBack = [shield, standing, debris, player, hanging, support];
+        foreach (var entry in frontToBack)
+        {
+            var peers = frontToBack.Reverse().Where(actor => actor != entry).ToArray();
+            int expected = Array.IndexOf(frontToBack, entry);
+            Assert.Equal(expected == 0 ? -1 : peers.Length - expected, entry.GetSpawnPriority(peers));
+        }
+    }
+
+    [Fact]
     public void X2CameraEnemyKeepsRecycledSubpixelsThroughPostSpawn()
     {
         PrepareX2CameraPool(true);

@@ -20,6 +20,8 @@ internal sealed class DiskBoyShield : Enemy
     private long initializedFrame;
     [NotSerializable] private bool checkingWeapons;
     public override bool InitializeInCurrentUpdate => true;
+    protected override byte? OriginalObjectQueue => slot.Address == 0 ? base.OriginalObjectQueue : (byte)0;
+    protected override int? ObjectSubmissionIndex => slot.Address == 0 ? base.ObjectSubmissionIndex : slot.Address;
     public override int ControllerPriority => slot.Address == 0 ? 101 : 100 + (slot.Address - 0xD18) / 64;
     public override OriginalGame SoundGame => OriginalGame.X2;
     // $06:F5D1 + 07 is 01. The one-HP shield breaks without forming a crystal.

@@ -23,6 +23,8 @@ public sealed class DiskBoy08 : ContentEnemy
         new(EnemyMotion.Stationary, EnemyAttack.None, EnemyDefense.Normal, Health: 16, Damage: 2, Speed: 0,
             Range: 128, Period: 60, Active: 1, JumpSpeed: 0, ShotSpeed: 4), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
+    protected override byte? OriginalObjectQueue => ObjectSubmissionIndex.HasValue ? (byte)2 : base.OriginalObjectQueue;
+    protected override int? ObjectSubmissionIndex => X2ActorDispatcher.CameraEnemyAddress(this);
     public override bool CanBeCrystallized => true; // $05:8C34 row1, response01; the shield owns a separate row.
     public override bool UsesGenericController => false;
     [NotSerializable] private DiskBoyControl? control;

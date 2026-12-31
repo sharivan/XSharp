@@ -17,6 +17,8 @@ internal sealed class HangedReploidSupport : Sprite, IMovieActorState
     private NativeSpriteAnimation animation = new();
 
     internal ushort Address => slot.Address;
+    protected override byte? OriginalObjectQueue => Address == 0 ? base.OriginalObjectQueue : (byte)4;
+    protected override int? ObjectSubmissionIndex => Address == 0 ? base.ObjectSubmissionIndex : Address;
     public override bool InitializeInCurrentUpdate => true;
     public override bool UpdateAfterCamera => true;
     public override int ControllerPriority => 200 + (Address == 0 ? 0 : (Address - 0x1818) / 32);

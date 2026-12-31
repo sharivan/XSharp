@@ -166,6 +166,19 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
             ? 100 + (slot.Address - 0x0D18) / 0x40
             : 0;
 
+    // Camera placement reserves the record before OnSpawn can bind the
+    // controller. Query the owning pool again when a layer changes or a
+    // recycled actor returns. Managed entity indices need not be in slot order.
+    internal static int? CameraEnemyAddress(Sprite actor)
+    {
+        if (Engine?.UseOriginalObjectSlots != true || actor.Index < 0) return null;
+        foreach (var entry in Engine.Entities)
+            if (entry is X2ActorDispatcher dispatcher && dispatcher.enemySlots != null &&
+                dispatcher.enemySlots.TryGetOwnedSlot(actor.Index, out var slot))
+                return slot.Address;
+        return null;
+    }
+
     internal bool HasFreeEnemySlot => enemySlots.HasFree;
     private void PrepareEarlyPools()
     {

@@ -17,6 +17,11 @@ public sealed class X2EnemyDebris : Sprite
     private X2DebrisMotion motion = new();
     private SnesObjectSlot nativeSlot;
     public ushort NativeSlotAddress => nativeSlot.Address;
+
+    // The loose pieces of the hanging Reploid move into the list before X.
+    private bool ReploidPiece => NativeSlotAddress != 0 && FragmentSubtype is >= 0x94 and <= 0x99;
+    protected override byte? OriginalObjectQueue => ReploidPiece ? (byte)2 : base.OriginalObjectQueue;
+    protected override int? ObjectSubmissionIndex => ReploidPiece ? NativeSlotAddress : base.ObjectSubmissionIndex;
     public X2DebrisOriginalState OriginalState => new(motion.Counter, motion.Animation.Remaining,
         motion.Animation.Flags, motion.Animation.Frame, motion.Animation.ScriptAddress);
     internal void AssignNativeSlot(SnesObjectSlot slot)
