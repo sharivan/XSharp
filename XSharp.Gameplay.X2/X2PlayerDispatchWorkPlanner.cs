@@ -29,7 +29,7 @@ public readonly record struct X2PlayerDispatchState(X2PlayerDispatchMotion Motio
     // The airborne second shot releases +$7E before the last charged parts
     // leave the weapon pool. Stock and charge mode distinguish it from shot one.
     internal bool SecondArmInFlight =>
-        Arm is { Weapon33: 0, Active7E: 0, Stock8E: 0, Stock8F: 0, PaletteTimer5B: 0, Charged7D: >= 1 and <= 3 } &&
+        Arm is { Weapon33: 0, Active7E: 0 or 0x40, Stock8E: 0, Stock8F: 0, PaletteTimer5B: 0, Charged7D: >= 1 and <= 3 } &&
         Shot is { Timer50: 255, ChargeMode58: 2 } && Shot.Active35 == Arm.Charged7D;
 }
 
@@ -113,23 +113,29 @@ public static partial class X2PlayerDispatchWorkPlanner
         bool right = (player.Flags11 & 0x40) != 0;
         // The +35/+7D counts can still describe the first arm projectile
         // after +7E releases the player's action. The +50 dash shot uses a separate timer.
+        bool manual = falling && player.Substate == 2 && input.Pressed == Dash && player.AirDashEquipped &&
+            player.Motion.AirSpeed != 0x375 && player.Descriptor20 is 0xA153 or 0xB045;
+        bool buttonDash = manual || (player.Arm.Active7E & 0x40) != 0;
+        int airButtons = Left | Right | JumpButton | (buttonDash ? Dash : 0);
         bool stored = (falling || player.Mode == 0x54) && player.Contacts2B == 0 &&
-            player.Arm is { Weapon33: 0, Active7E: 0, Stock8E: 0, Stock8F: 2, PaletteTimer5B: 1, Charged7D: <= 1 } &&
+            player.Arm is { Weapon33: 0, Active7E: 0 or 0x40, Stock8E: 0, Stock8F: 2, PaletteTimer5B: 1, Charged7D: <= 1 } &&
             player.Shot is { ChargeMode58: 0, Timer50: 255 } && player.Shot.Active35 == player.Arm.Charged7D &&
-            (input.Held & ~(Left | Right | JumpButton)) == 0;
-        bool second = falling && player.SecondArmInFlight && player.Contacts2B == 0 &&
-            input.Pressed == 0 && (input.Held & FireButton) != 0 &&
-            (input.Held & ~(Left | Right | FireButton | JumpButton)) == 0;
+            (input.Held & ~airButtons) == 0;
+        bool second = (falling || player.Mode == 0x54) && player.SecondArmInFlight && player.Contacts2B == 0 &&
+            (input.Pressed == 0 || manual) && (input.Held & FireButton) != 0 &&
+            (input.Held & ~(airButtons | FireButton)) == 0;
         bool dashTap = (jumping || falling) && player.Substate == 2 && direction != 0 && input.Pressed == direction &&
             player.Timers.Tap == 2 && player.Timers.TapTime != 0 &&
             player.Timers.TapDirection == (direction >> 8) && player.AirDashEquipped && player.Motion.AirSpeed != 0x375;
-        bool airDash = dashTap || player.Mode == 0x54;
+        bool startAirDash = dashTap || manual;
+        bool airDash = startAirDash || player.Mode == 0x54;
         // $08:96C3, $9C85 and $9D16 issue $B97C before a second
         // action can replace the visible result in the same pass.
-        bool refreshArmor = (standing && player.Substate == 0) || fresh || dashTap;
+        bool refreshArmor = (standing && player.Substate == 0) || fresh || startAirDash;
         if (airDash && (direction != (right ? Right : Left) || player.Contacts2B != 0 ||
-            player.Motion.SurfaceDrift != 0 || (!stored && player.Shot != default) || (input.Held & Dash) != 0 ||
-            (!dashTap && (player.Substate != 1 || player.Descriptor20 != 0xB045 || input.Pressed != 0 ||
+            player.Motion.SurfaceDrift != 0 || (!stored && !second && player.Shot != default) ||
+            ((input.Held & Dash) != 0) != buttonDash ||
+            (!startAirDash && (player.Substate != 1 || player.Descriptor20 != 0xB045 || input.Pressed != 0 ||
                 player.Timers.DashTime is 0 or > 15 || player.Motion.VelocityX != (right ? 0x375 : -0x375)))))
             throw new NotSupportedException("Expected an unobstructed X2 air dash with the original heading.");
         bool fire = input.Pressed == FireButton && input.CanStartDashShot && player.Shot == default;
@@ -177,7 +183,7 @@ public static partial class X2PlayerDispatchWorkPlanner
         if (recovering && (player.Contacts2B != 4 || player.Descriptor20 != (player.Substate == 0 ? 0xB045 : 0xA153) ||
             (input.Pressed != 0 && (input.Pressed != direction || player.Timers.Tap != 0))))
             throw new NotSupportedException("Unexpected X2 dash recovery contact, box or input.");
-        if (!ground && !recovering && !launch && !dashTap && !airKick && !airTap && !seek && !ladder && !lateDash && !fire &&
+        if (!ground && !recovering && !launch && !startAirDash && !airKick && !airTap && !seek && !ladder && !lateDash && !fire &&
             !(sliding && input.Pressed == JumpButton) &&
             input.Pressed != (fresh ? Dash : 0))
             throw new NotSupportedException("Unexpected new button while dashing or airborne.");
@@ -294,9 +300,9 @@ public static partial class X2PlayerDispatchWorkPlanner
         }
         if (airDash)
         {
-            if (dashTap && falling)
+            if (startAirDash && falling)
             {
-                // $BB0C..BB24 tests the saved contact before calling
+                // $BB0C and $BBAA test the saved contact before calling
                 // $D673. A latched wall opens +56 without another probe.
                 var wall = player.Wall;
                 if ((player.Contact2C & 128) != 0)
@@ -308,12 +314,12 @@ public static partial class X2PlayerDispatchWorkPlanner
                 {
                     clocks += 154 + ProbeWall(motion, readTile, out byte height, out _, out int tile, allowClear: true);
                     if (tile != -1)
-                        throw new NotSupportedException("The X2 falling double tap found a wall.");
+                        throw new NotSupportedException("The X2 falling dash found a wall.");
                     wall = wall with { Probe81 = height };
                 }
                 player = player with { Wall = wall };
             }
-            clocks += AirDash(ref player, ref motion, ref timers, dashTap, right, animation, readTile, ref slots, out spark);
+            clocks += AirDash(ref player, ref motion, ref timers, startAirDash, manual, right, animation, readTile, ref slots, out spark);
         }
         else if (strideJump)
         {
@@ -740,21 +746,29 @@ public static partial class X2PlayerDispatchWorkPlanner
     // $BA6B replaces the current action. $9D04 changes only the high
     // byte of vertical speed. $C610 advances X without gravity.
     private static int AirDash(ref X2PlayerDispatchState player, ref X2PlayerDispatchMotion motion,
-        ref X2PlayerDispatchTimers timers, bool start, bool right, X2PlayerAnimationClock animation,
+        ref X2PlayerDispatchTimers timers, bool start, bool manual, bool right, X2PlayerAnimationClock animation,
         Func<ushort, ushort, byte> readTile, ref ulong slots, out int? spark)
     {
         int clocks = 0;
         if (start)
         {
-            // Replace the inactive tap visit in DirectionTimers. Its
-            // sequence work has already run for the current direction.
-            clocks += CheckLeadingEdge(motion, right, readTile) + (right ? 1268 : 1214);
+            // $BB24 replaces the inactive tap visit. The button path
+            // finishes $BAE7 normally, then $BBCB sets bit 6 of +7E.
+            clocks += CheckLeadingEdge(motion, right, readTile) + (manual ? 1094 : right ? 1268 : 1214);
+            if (manual)
+                player = player with { Arm = player.Arm with { Active7E = (byte)(player.Arm.Active7E | 0x40) } };
             clocks += 2878 + HelmetSelection(player) + (right ? 0 : 18);
             animation.Set(0x5C);
             timers = timers with { DashTime = 16, DustCount = 0 };
             motion = motion with { AirSpeed = 0x375, VelocityX = right ? (short)0x375 : (short)-0x375,
                 VelocityY = (short)((motion.VelocityY & 255) - 256) };
             player = player with { Mode = 0x54, Substate = 1, Descriptor20 = 0xB045, DashBoost55 = 16 };
+        }
+        else if ((player.Arm.Active7E & 0x40) != 0)
+        {
+            // On further visits $C2ED tests the held dash button.
+            // The initial $BBCB path already includes this test.
+            clocks += 68;
         }
         clocks += DashSpark(animation, ref slots, out spark);
         motion = motion with { XRaw = (motion.XRaw + motion.VelocityX) & 0xFFFFFF };

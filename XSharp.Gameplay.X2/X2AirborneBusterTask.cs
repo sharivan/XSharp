@@ -112,15 +112,15 @@ public sealed partial class X2AirborneBusterTask
         // blinks. +35 and +7D must both be retired before taking the
         // empty-pool path on a fall or a dash.
         bool betweenShots = player.Mode is 8 or 0x54 && player.Arm is
-            { Active7E: 0, Stock8E: 0, Stock8F: 2 } && player.Shot.Active35 == 0;
+            { Active7E: 0 or 0x40, Stock8E: 0, Stock8F: 2 } && player.Shot.Active35 == 0;
         bool beforeMarker = player.Mode == 0x50 && player.Substate == 0 &&
             player.Arm is { Active7E: 1, Stock8E: 0, Stock8F: 2 } && player.Shot.Active35 == 0;
         if ((player.Mode == 0x4E || betweenShots || beforeMarker) && dispatch.ArmRequest == null &&
             partCount == 0 && player.Arm.Charged7D == 0)
             return new(player, [], 0) { Display = dispatch.ArmDisplay };
-        bool falling = player.Mode == 8 && player.Substate is 0 or 2 && player.SecondArmInFlight &&
-            dispatch.ArmRequest is null;
-        if ((!falling && (player.Mode != 0x50 || player.Substate != 2)) || player.Arm.Charged7D != partCount)
+        bool released = (player.Mode == 8 && player.Substate is 0 or 2 || player.Mode == 0x54 && player.Substate == 1) &&
+            player.SecondArmInFlight && dispatch.ArmRequest is null;
+        if ((!released && (player.Mode != 0x50 || player.Substate != 2)) || player.Arm.Charged7D != partCount)
             throw new NotSupportedException("Expected the airborne arm action with its live charged parts.");
         if (partCount == 0 && !dispatch.ArmRequest.HasValue)
             return new(player, [], 0) { Display = dispatch.ArmDisplay };
@@ -149,8 +149,9 @@ public sealed partial class X2AirborneBusterTask
             var before = part.OriginalState;
             if (!launch)
             {
+                int previousX = part.Velocity.X.RawValue >> 8;
                 part.Step(cameraX, cameraY, parts[0], histories[i]);
-                handlers[i] = Movement(before, part);
+                handlers[i] = Movement(before, previousX, part);
             }
             if (!part.Visible || part.OriginalState is not { Routine: 2, State: 0 })
                 throw new NotSupportedException("The X2 arm shot left ordinary visible flight.");
@@ -222,17 +223,18 @@ public sealed partial class X2AirborneBusterTask
         handlers[0] = X2MainActorWorkPlanner.LongHandler(root);
     }
 
-    private static int Movement(X2ArmBusterState before, X2ArmBusterControl part)
+    private static int Movement(X2ArmBusterState before, int previousX, X2ArmBusterControl part)
     {
         var after = part.OriginalState;
         var velocity = part.Velocity;
         if (before.Variant == 0)
         {
-            // $C287 accelerates before the cap. $C673 follows the signed
-            // loop only on expiration of a flagged script entry.
-            if (System.Math.Abs(velocity.X.RawValue >> 8) >= 2048)
-                throw new NotSupportedException("The arm core reached the speed limit.");
+            // $C287 applies the increment to motion before capping the
+            // stored speed. $C2A5 clamps at -$800, $C2B6 only above +$800.
             int clocks = 2934 + (velocity.X < 0 ? 40 : 0);
+            if (previousX <= -0x7C0) clocks += 54;
+            if (previousX > 0x7C0) clocks += 32;
+            // $C673 follows the signed loop only on a flagged entry.
             if (before.AnimationScript != after.AnimationScript)
                 clocks += 3388 + ((before.AnimationFlags & 128) != 0 ? 108 : 0);
             return X2MainActorWorkPlanner.LongHandler(clocks);

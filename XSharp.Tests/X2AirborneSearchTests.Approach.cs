@@ -218,7 +218,7 @@ public sealed partial class X2AirborneSearchTests
         }
 
         internal int[] Fragments(ushort cx, ushort cy, ReadOnlySpan<byte> bank, List<X2Cx4SpriteRecord> before,
-            byte[] queues, int visit, int[][] expected, ushort first, ref ulong occupied)
+            byte[] queues, int visit, int[][] expected, ushort first, ref ulong occupied, Span<byte> fractionsY)
         {
             int[] handlers = new int[fragments.Length];
             int count = 0;
@@ -241,6 +241,7 @@ public sealed partial class X2AirborneSearchTests
                     Assert.False(piece.Step(cx, cy));
                     Assert.Equal(previous, (piece.Origin, piece.VelocityX, piece.VelocityY));
                     handlers[count++] = retirement;
+                    fractionsY[(slot - 0x1818) / 32] = (byte)((piece.Origin.Y.RawValue >> 8) & 255);
                     occupied &= ~mask;
                     continue;
                 }
@@ -370,7 +371,10 @@ public sealed partial class X2AirborneSearchTests
         int admitted = 0;
         if (inputs != null) Assert.Equal(475, cursor);
         ushort Pad() => inputs == null ? (ushort)0xC100 : X2NormalPlayerAdmission.Pad(inputs[cursor++]);
-        int continuation = inputs is null ? 0 : 17;
+        var effects = new X2NormalStageTasks.DashEffect?[40];
+        var fractionsY = new byte[40];
+        ulong sparkSlots = 0;
+        int continuation = inputs is null ? 0 : 21;
         for (int display = 1; display <= 16 + continuation; display++)
         {
             // The cartridge reference is only an assertion. Drive each
@@ -398,10 +402,13 @@ public sealed partial class X2AirborneSearchTests
             }
             var timeline = new SnesNtscCpuClock(clock.MasterCycles, clock.HorizontalMasterCycles,
                 clock.Scanline, clock.OddField);
-            var work = game.DispatchAirborneBuster(task, occupied, Tile);
+            var work = game.DispatchAirborneBuster(task, occupied | sparkSlots, Tile, out var move);
+            X2NormalStageTasks.AllocateEffects(prior.Player, move, effects, fractionsY);
+            sparkSlots = move.SmallSlots & ~occupied;
             if (stored)
                 audio = work.Display.NotifyStoredShot ? new(true, true, 7) :
-                    work.Launch.HasValue ? new(true, true, work.Launch.Value.Sound) : default;
+                    work.Launch.HasValue ? new(true, true, work.Launch.Value.Sound) :
+                    prior.Player.Mode != 0x54 && work.Player.Mode == 0x54 ? new(true, true, 10) : default;
             long dispatched = clock.MasterCycles;
             if (row is not null)
             {
@@ -437,11 +444,24 @@ public sealed partial class X2AirborneSearchTests
             long resolved = clock.MasterCycles;
             game.TrackCamera(bounds);
             long tracked = clock.MasterCycles;
+            // A dash spark can take a former debris slot. It is visited
+            // before the remaining pieces, in ascending pool order.
+            int[] sparks = new int[1];
+            var draws = new X2Cx4SpriteRecord[1];
+            int submissions = 0;
+            int sparksVisited = X2NormalStageTasks.VisitEffects(game, effects, fractionsY, ref sparkSlots,
+                sparks, draws, ref submissions, out int drawn);
+            Assert.Equal(drawn, submissions);
+            if (submissions != 0)
+            {
+                counts[2]++;
+                before.Add(draws[0]);
+            }
             var small = encounter.Fragments(game.CameraX, game.CameraY, bank, before, counts, index,
-                pieces, firstFragment, ref occupied);
+                pieces, firstFragment, ref occupied, fractionsY);
             int marker = X2SmallObjectWorkPlanner.ItemTracerMarker(816, 768, game.CameraX, game.CameraY, true, out bool retired);
             Assert.False(retired);
-            int[] handlersAfterTracking = [marker, .. small];
+            int[] handlersAfterTracking = [marker, .. sparks.AsSpan(0, sparksVisited), .. small];
             if (palette is not null)
             {
                 var update = palette.Visit(loader.Queue, image.AsSpan(5 * 32768, 32768),
@@ -498,7 +518,7 @@ public sealed partial class X2AirborneSearchTests
                 clocks.Write(result.EventScanEntry);
                 clocks.Write(result.HudEntry);
                 clocks.Write(result.SlotAcknowledgement);
-                WriteState(state, game, occupied);
+                WriteState(state, game, occupied | sparkSlots);
                 continue;
             }
 
@@ -585,13 +605,13 @@ public sealed partial class X2AirborneSearchTests
         else
         {
             // Independent BSNES observations. Compare each of the eight
-            // dispatch boundaries and 50 selected state bytes per update.
-            Assert.Equal(508, cursor);
+            // dispatch boundaries and 54 selected state bytes per update.
+            Assert.Equal(512, cursor);
             clocks.BaseStream.Position = 0;
             state.BaseStream.Position = 0;
-            Assert.Equal("19BA5AAC8736335C835733E4F404ACECD3D932C09C1EC69D826B675762E497C5",
+            Assert.Equal("3F92BC4A033B55FE54D2CB9894CC81FA1214F0C4B510D17334A1FEA6FE01B532",
                 Convert.ToHexString(SHA256.HashData(clocks.BaseStream)));
-            Assert.Equal("895DB6CDB741031AFA4225D2E663B3C5A2D76813ACB288B7A5F7FF8CBA6A9919",
+            Assert.Equal("F9DD22DE06B40C7CECD3E8EBD85D3798FA0522EA4C5B4B5C6BE59574F22E0D05",
                 Convert.ToHexString(SHA256.HashData(state.BaseStream)));
         }
         var reference = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor", "neons.csv"))
@@ -629,6 +649,10 @@ public sealed partial class X2AirborneSearchTests
             writer.Write(p.Shot.Active35);
             writer.Write(p.Arm.Stock8F);
             writer.Write(p.Arm.TriggerA5);
+            writer.Write(p.Arm.Charged7D);
+            writer.Write(p.Arm.Active7E);
+            writer.Write(p.Timers.DashTime);
+            writer.Write(p.DashBoost55);
             writer.Write(game.CameraX);
             writer.Write(game.CameraY);
             writer.Write(game.BackgroundX);

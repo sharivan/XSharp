@@ -86,18 +86,18 @@ class TaskObservation(unittest.TestCase):
 
 @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_TASKS"), "Requires the X2 task observations")
 class MothTaskClock(unittest.TestCase):
-    def test_first_removals_after_the_second_shot(self):
+    def test_approach_through_the_dash_spark_after_the_second_shot(self):
         folder = Path(os.environ["XSHARP_TEST_X2_TASKS"], "Moth Stage (begin with neons)")
         memory = (folder / "scene-memory.bin").read_bytes()
         self.assertEqual(918 * 8192, len(memory))
         sites = (0xCE75, 0xCEA8, 0xCF26, 0xCF2F, 0xCF49, 0xDC50, 0xD25A, 0x812B)
-        visits = range(492, 509)
+        visits = range(492, 513)
         observed = [(n, pc, tick) for n, pc, tick, *_ in task.read_events(folder / "tasks.csv", 917)
                     if n in visits and pc in sites]
         self.assertEqual([(n, pc) for n in visits for pc in sites],
                          [(n, pc) for n, pc, _ in observed])
         clocks = b"".join(struct.pack("<Q", tick) for _, _, tick in observed)
-        self.assertEqual("19ba5aac8736335c835733e4f404acecd3d932c09c1ec69d826b675762e497c5",
+        self.assertEqual("3f92bc4a033b55fe54d2cb9894cc81fa1214f0c4b510d17334a1fea6fe01b532",
                          hashlib.sha256(clocks).hexdigest())
 
         # Independent layout for WriteState in X2AirborneSearchTests.Approach.
@@ -112,12 +112,13 @@ class MothTaskClock(unittest.TestCase):
             state.extend(p[2:4] + p[4:7] + b"\0" + p[7:10] + b"\0" + p[26:30] + p[0x5C:0x5E])
             state.extend(p[0x20:0x22] + p[17:18] + p[20:22])
             state.extend(p[a] for a in (19, 15, 23, 0xA4, 0x50, 0x57, 0x58, 0x35, 0x8F, 0xA5))
+            state.extend(p[a] for a in (0x7D, 0x7E, 0x52, 0x55))
             for a in (0x1E5D, 0x1E60, 0x1E9D, 0x1EA0, 0x9D6):
                 state.extend(b[a:a+2])
             state.extend(struct.pack("<BQ", b[0x9CC], slots))
-        self.assertEqual([(492, 0xFF), (493, 0xCF), (500, 0x8F), (508, 0x8B)], changes)
-        self.assertEqual(50 * len(visits), len(state))
-        self.assertEqual("895db6cdb741031afa4225d2e663b3c5a2d76813acb288b7a5f7ff8cba6a9919",
+        self.assertEqual([(492, 0xFF), (493, 0xCF), (500, 0x8F), (508, 0x8B), (512, 0x8F)], changes)
+        self.assertEqual(54 * len(visits), len(state))
+        self.assertEqual("f9dd22de06b40c7cecd3e8ebd85d3798fa0522ea4c5b4b5c6be59574f22e0d05",
                          hashlib.sha256(state).hexdigest())
 
 

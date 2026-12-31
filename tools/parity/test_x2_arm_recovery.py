@@ -90,6 +90,42 @@ class ArmRecovery(unittest.TestCase):
                                          tuple(p.word(PLAYER+i) for i in (2, 20, 26, 28, 32)))
                         self.assertEqual((1, 2, 15), tuple(p.byte(PLAYER+i) for i in (19, 0x51, 0x52)))
 
+    def test_button_dash_in_free_fall_keeps_the_tap_timer_and_the_charged_parts(self):
+        for sign, base in ((1, (41406, 15916, 11818, 16600)), (-1, (41548, 15952, 11854, 16636))):
+            direction = 0x100 if sign == 1 else 0x200
+            for stored in (False, True):
+                for latch in (0, 128):
+                    for tap in (0, 2):
+                        p = falling(self.image, sign, dash=True, timer=2)
+                        p.put(PLAYER + 0x20, 0xB045, 2)
+                        parts = 1 if stored else 3
+                        held = direction | 0x8080 | (0 if stored else 0x4000)
+                        p.put(PLAYER + 0x36, held, 2)
+                        p.put(PLAYER + 0x38, held & ~0x80, 2)
+                        p.put(PLAYER + 0x3A, 0x80, 2)
+                        for k, v in ((0x2C, latch), (0x35, parts), (0x51, 8), (0x54, tap), (0x57, 200),
+                                     (0x58, 0 if stored else 2), (0x5B, int(stored)), (0x7D, parts),
+                                     (0x8F, 2 if stored else 0)):
+                            p.put(PLAYER + k, v)
+                        for i, pose in enumerate((0xA614, 0xA617, 0xA61A, 0xA61D)):
+                            if i:
+                                p.put(PLAYER + 0x3A, 0, 2)
+                                p.put(PLAYER + 0x36, held & 0x7FFF, 2)
+                                p.put(0x09CC, 160 + i)
+                            cost = base[i] + (80 if tap else 0)
+                            if latch:
+                                cost += 38 if i else -16562
+                            if stored:
+                                cost += (754, 5718, 216, 5716)[i]
+                            self.assertEqual(cost, dispatch(p))
+                            self.assertEqual(i == 0, 0x08BBCB in p.trace)
+                            self.assertNotIn(0x08BB24, p.trace)
+                            self.assertEqual(i == 0 and not latch, 0x08D673 in p.trace)
+                            self.assertEqual((0x0154, pose, sign * 885 & 65535, 0xFF93, 0xB045),
+                                             tuple(p.word(PLAYER + k) for k in (2, 20, 26, 28, 32)))
+                            self.assertEqual((parts, 7-i if tap else 8, 15-i, 10-i if latch else 0, parts, 64),
+                                             tuple(p.byte(PLAYER + k) for k in (0x35, 0x51, 0x52, 0x56, 0x7D, 0x7E)))
+
     def test_compact_receiver_and_saved_contact(self):
         for sign, active, latched in ((1, 47836, 31274), (-1, 47924, 31362)):
             for contact in (0, 128):

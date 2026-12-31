@@ -121,6 +121,43 @@ class ArmFlight(unittest.TestCase):
                                    (12936, 29692, 0, 4), (12936, 33080, 8, 4),
                                    (12936, 33188, 8, 4)])
 
+    def test_three_core_clock_edges_after_an_airborne_launch(self):
+        for sign, origin, costs in ((1, 218240, (6534, 3070, 6458)), (-1, 137088, (6628, 3132, 6520))):
+            p = start(self.image, left=sign < 0)
+            p.put(PLAYER + 0x50, 255)
+            for visit, _, _, handlers in visits(p, 34):
+                if visit < 7:
+                    continue
+                x = p.word(WEAPON + 5) * 256 + p.byte(WEAPON + 4)
+                p.put(0x1E5D, (x >> 8) - 128, 2)
+                if visit < 31:
+                    continue
+                self.assertEqual(origin + (visit - 31) * sign * 2112, x)
+                self.assertEqual(sign * 2048 & 65535, p.word(WEAPON + 26))
+                self.assertEqual(costs[visit-31], handlers[0])
+                self.assertEqual(3, p.byte(PLAYER + 0x7D))
+
+    def test_core_moves_before_the_asymmetric_velocity_limit(self):
+        for sign in (1, -1):
+            for magnitude in (1983, 1984, 1985, 2048):
+                p = start(self.image, left=sign < 0)
+                for _ in visits(p, 12):
+                    pass
+                p.put(WEAPON + 26, sign * magnitude & 65535, 2)
+                p.put(WEAPON + 19, 2)
+                origin = p.word(WEAPON + 5) * 256 + p.byte(WEAPON + 4)
+                empty_queues(p)
+                clocks = flight(p)[0]
+                moved = magnitude + 64
+                if sign > 0:
+                    self.assertEqual(3070 if moved > 2048 else 3038, clocks)
+                    self.assertEqual(moved > 2048, 0x2AC2B8 in p.trace)
+                else:
+                    self.assertEqual(3132 if moved >= 2048 else 3078, clocks)
+                    self.assertEqual(moved >= 2048, 0x2AC2A7 in p.trace)
+                self.assertEqual(origin + sign * moved, p.word(WEAPON + 5) * 256 + p.byte(WEAPON + 4))
+                self.assertEqual(sign * min(2048, moved) & 65535, p.word(WEAPON + 26))
+
     def test_word_occupancy_truncates_only_the_remaining_allocations(self):
         for weapons, effects, costs, trails in (
                 (2, 0, [9618, 21192, 25796], 6),

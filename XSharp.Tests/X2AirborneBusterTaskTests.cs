@@ -45,6 +45,35 @@ public sealed class X2AirborneBusterTaskTests
         return (X2AirborneBusterTask)serializer.ReadObject();
     }
 
+    [Theory]
+    [InlineData(1, 218240, 6534, 3070, 6458)]
+    [InlineData(-1, 137088, 6628, 3132, 6520)]
+    public void TheCoreMovesBeforeLimitingItsStoredVelocity(int side, int atCap, params int[] costs)
+    {
+        var ram = Memory(left: side < 0);
+        ram[P + 0x50] = 0xFF; // No outstanding normal shot when control returns to falling.
+        var task = new X2AirborneBusterTask(ram);
+        var p = X2AirborneBusterWorkTests.Load(ram).Player;
+        var bank = X2PlayerGraphicsData.Bank05;
+        ushort cameraX = 576;
+        for (int visit = 0; visit < 31 + costs.Length; visit++)
+        {
+            var dispatch = X2PlayerDispatchWorkPlanner.MeasureNormal(p,
+                new((ushort)(side < 0 ? 0xC200 : 0xC100), 0, (byte)(82 + visit), 0, WeaponSlots: task.WeaponMask), Dry);
+            var step = task.Visit(dispatch, cameraX, 705, new(), bank);
+            p = step.Player;
+            if (visit < 7) continue;
+            var core = step.Weapons[0];
+            cameraX = (ushort)((core.XRaw >> 8) - 128);
+            if (visit < 31) continue;
+            Assert.Equal(3, step.Weapons.Length);
+            Assert.Equal(0, core.Variant);
+            Assert.Equal(atCap + (visit - 31) * 2112 * side, core.XRaw);
+            Assert.Equal(side * 2048, core.VelocityX);
+            Assert.Equal(costs[visit - 31], core.HandlerMasterCycles);
+        }
+    }
+
     [Fact]
     public void BothDirectionsKeepEverySlotAndPriorityAcrossSaveAndRestore()
     {

@@ -85,6 +85,62 @@ public sealed class X2ArmRecoveryTests
     }
 
     [Theory]
+    [InlineData(1, 41406, 15916, 11818, 16600)]
+    [InlineData(-1, 41548, 15952, 11854, 16636)]
+    public void DashButtonKeepsTheTapTimerAndTheArmPartsInFlight(int sign, params int[] costs)
+    {
+        byte facing = (byte)(sign == 1 ? 64 : 0);
+        byte direction = (byte)(sign == 1 ? 1 : 2);
+        foreach (bool stored in new[] { true, false })
+        foreach (byte tap in new byte[] { 0, 2 })
+        foreach (byte contact in new byte[] { 0, 128 })
+        {
+            byte parts = (byte)(stored ? 1 : 3);
+            var p = new X2PlayerDispatchState
+            {
+                Motion = new(580 * 256, 927 * 256, 0, -621, 376, -1408, 64),
+                Animation = new(2, 130, 27, 0xA530), CachedFrame = 27, Mode = 8, Substate = 2,
+                Descriptor20 = 0xB045, Contact2C = contact,
+                Flags11 = (byte)(facing | 0x22), DashBoost55 = 16, AirDashEquipped = true,
+                Timers = new(2, 9, tap, 8, 8, 0, TapDirection: direction),
+                Shot = new(255, 200, (byte)(stored ? 0 : 2), parts),
+                Arm = new(0, (byte)(stored ? 2 : 0), 2, facing, PaletteTimer5B: (byte)(stored ? 1 : 0))
+                {
+                    Charged7D = parts, PaletteCountdown5A = 2, PaletteSelector82 = 4
+                }
+            };
+            int[] poses = [0xA614, 0xA617, 0xA61A, 0xA61D];
+            int[] stockCosts = [754, 5718, 216, 5716];
+            for (int i = 0; i < poses.Length; i++)
+            {
+                int buttons = (direction << 8) | 0x80 | (stored ? 0 : 0x4000) | (i == 0 ? 0x8000 : 0);
+                var work = X2PlayerDispatchWorkPlanner.MeasureNormal(p,
+                    new((ushort)buttons, (ushort)(i == 0 ? 0x80 : 0), (byte)(160 + i), 0), (_, _) => 0);
+                p = work.Player;
+                int clocks = costs[i] + (tap == 0 ? 0 : 80) + (stored ? stockCosts[i] : 0);
+                if (contact != 0) clocks += i == 0 ? -16562 : 38;
+                Assert.Equal(clocks, work.IntrinsicMasterCycles);
+                Assert.Equal(0x54, p.Mode);
+                Assert.Equal(1, p.Substate);
+                Assert.Equal(0x40, p.Arm.Active7E);
+                Assert.Equal(parts, p.Arm.Charged7D);
+                Assert.Equal(parts, p.Shot.Active35);
+                Assert.Equal(0xB045, p.Descriptor20);
+                Assert.Equal(poses[i], p.Animation.ScriptAddress);
+                Assert.Equal(15 - i, p.Timers.DashTime);
+                Assert.Equal(tap == 0 ? 8 : 7 - i, p.Timers.TapTime);
+                Assert.Equal(contact == 0 ? 0 : 10 - i, p.Wall.DashWindow56);
+                Assert.Equal(sign * 885, p.Motion.VelocityX);
+                Assert.Equal(-109, p.Motion.VelocityY);
+                Assert.Equal(580 * 256 + sign * 885 * (i + 1), p.Motion.XRaw);
+                Assert.Equal(927 * 256, p.Motion.YRaw);
+                Assert.Equal(i == 0, work.RefreshArmor);
+                Assert.Equal(i == 3 ? 0 : (int?)null, work.SparkSlot);
+            }
+        }
+    }
+
+    [Theory]
     [InlineData(1, 47836, 31274)]
     [InlineData(-1, 47924, 31362)]
     public void FallKeepsTheCompactDescriptorAndTheSecondTapChecksForAWall(int sign, int full, int latched)

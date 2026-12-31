@@ -1388,21 +1388,52 @@ six controller and speed combinations, and one or three live parts
 over three consecutive calls. Reloading the player while the shot
 is in flight also preserves the counters.
 
-The controller run now reaches display 508 (admission 318). The
-492–508 check compares 136 absolute execution times and 850 state
-bytes. The small actor mask changes from FF to CF on 493, to 8F on
-500 and to 8B on 508. The dash input on 509 and the remainder of
-the recording are outside this check.
+The controller run through display 508 (admission 318) compares
+136 absolute execution times from 492 through 508. The small actor
+mask changes from FF to CF on 493, to 8F on 500 and to 8B on 508.
+
+### Air dash with the second shot still in flight
+
+The [button control](../../tools/parity/test_x2_arm_recovery.py) starts
+in free fall. The path at `$08:BB8D` follows the ordinary tap timer.
+It checks saved contact bit 7 before using the forward probes. When
+the way is clear `$BBCB` sets bit 6 of +$7E. This is independent of
+bit 0, which stopped selecting the arm action on release. The
+directional double tap at `$BB24` leaves bit 6 alone. On a continuing
+button dash `$C2ED` checks the held button for another 68 clocks.
+
+The manual launch retains the low byte of vertical velocity, sets
+the high byte to FF and moves horizontally by $375. It posts sound
+$0A and refreshes armor. In the Neons recording the first four
+scripts are `$A614`, `$A617`, `$A61A` and `$A61D`. The last one
+reserves the first available small slot for a spark. This slot
+previously belonged to retired debris. The [continuous test](../../XSharp.Tests/X2AirborneSearchTests.Approach.cs)
+tracks the two occupants separately, including the retained fraction.
+
+The [core control](../../tools/parity/test_x2_arm_flight_work.py)
+follows the projectile with a separate test camera. At `$2A:C287`
+the new speed drives motion before the stored value is limited.
+The left path takes its clamp branch on equality with -$800. The
+right path only clamps above +$800. In both directions the step
+after reaching the limit therefore moves $840 while retaining $800
+in magnitude. The control checks equality and both neighboring
+values, then follows three successive visits in both directions.
+
+The extended 492–512 interval now checks 168 absolute execution
+times and 1,134 selected state bytes. It includes all four new
+visits through admission 322. The state comparison now includes
++$7D, +$7E, +$52 and +$55 on every visit. The mask goes from $8B
+back to $8F on 512. The following shield activation remains open.
 
 ```sh
-(cd tools/parity && python -B -m unittest test_x2_airborne_buster_work test_x2_stage_task_clock)
-XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2AirborneBusterWorkTests|FullyQualifiedName~X2TeleportPlayerTests'
+(cd tools/parity && python -B -m unittest test_x2_airborne_buster_work test_x2_stage_task_clock test_x2_arm_recovery test_x2_arm_flight_work)
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2AirborneBusterWorkTests|FullyQualifiedName~X2TeleportPlayerTests|FullyQualifiedName~X2ArmRecoveryTests|FullyQualifiedName~X2AirborneBusterTaskTests'
 ```
 
 ## Limits and reproduction
 
 Complete the missing enemy and display intervals between arrival and
-the connected interrupt window. Extend the checks past 508 and compare
+the connected interrupt window. Extend the checks past 512 and compare
 all invisible owners, layers, draw order and animations. Repeat with the
 Burner entrance, Gator, Sponge and Stag.
 Full scene verification and the unpaced host integration remain open.
