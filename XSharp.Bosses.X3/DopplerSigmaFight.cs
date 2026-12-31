@@ -26,7 +26,11 @@ public sealed partial class DopplerSigma
             Battle.AdvanceCap(player.Origin, (int)Health, Engine.World.ForegroundLayout, Read, Fire);
             Direction = Battle.Right ? Direction.RIGHT : Direction.LEFT;
         }
-        if (Battle.Sound != 0) PlayNativeSound((byte)Battle.Sound, "Sigma attack");
+        // The final stage loads bank $61. Its two beam commands have
+        // null entries in Common, even after the battle theme changes.
+        if (Battle.Sound != 0)
+            PlayNativeSound((byte)Battle.Sound, "Sigma attack",
+                Battle.Sound is 0x72 or 0x73 ? LaserOverlay : "Common");
         PlaceWithoutCollision(Battle.Origin);
         if (!Kaiser) Present(true, Battle.Image);
         var previous = Health;

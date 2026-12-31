@@ -13,6 +13,11 @@ public sealed partial class DopplerSigma : IBackgroundScrollSource
 
     public bool ControlsBackground => Kaiser && Alive && !MarkedToRemove;
     public bool BackgroundVisible => false;
+
+    // $05:8B78 sets CGRAM 0 to $7210. Window 1 masks BG1 and BG2,
+    // leaving the backdrop (and any visible OBJ) inside the beam.
+    public XSharp.Graphics.Color? BackdropColor => WindowActor?.Control.Published == true
+        ? new XSharp.Graphics.Color(128, 128, 224, 255) : null;
     public bool RepeatHorizontally => false;
 
     // $00:E28E adds half the foreground X and all of Y. $05:9A73/78

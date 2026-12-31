@@ -22,6 +22,7 @@ public sealed partial class DopplerSigma : CapSigma, IPlayerControlSource, IMovi
     internal const string CapSheet = "X3.DopplerSigma";
     internal const string ShieldSheet = "X3.DopplerShield";
     internal const string KaiserSheet = "X3.DopplerKaiser";
+    private const string LaserOverlay = "Overlay-61";
     private const int CapLength = 0x161, KaiserLength = 0x176, Columns = 38;
     private const int ShotTable = CapLength + Columns + 249;
     private const int MissileBank = KaiserLength + Columns + 142 + 177;
@@ -97,6 +98,7 @@ public sealed partial class DopplerSigma : CapSigma, IPlayerControlSource, IMovi
         Engine.PrecacheEntityAssets<DopplerSigmaShot>();
         Engine.PrecacheEntityAssets<DopplerSigmaWindow>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X3);
+        Engine.PrecacheNativeSoundContext(OriginalGame.X3, LaserOverlay);
     }
 
     internal static int Read(int address, bool single)
