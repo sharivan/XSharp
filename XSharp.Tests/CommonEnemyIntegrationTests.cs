@@ -351,10 +351,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
     {
         Prepare(typeof(XSharp.Enemies.X2.SeaCanthller));
         var body = (XSharp.Enemies.X2.SeaCanthller) Spawn(typeof(XSharp.Enemies.X2.SeaCanthller));
-        body.PreThink();
-        body.DoFrame();
-        body.PostThink();
-        CompleteSpawns();
+        InitializeSeaCanthllerParts(body);
         var dispatcher = engine.Entities.OfType<XSharp.Enemies.X2.X2ActorDispatcher>().SingleOrDefault() ??
             X2EnemyFactories.EnsureDispatcher(engine);
         dispatcher.NotifySpawn();
@@ -373,7 +370,16 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             Assert.True(pose.Mirrored);
             Assert.Equal((pose.DrawOrigin + pose.CurrentFrameBoundingBox).Mirror(pose.DrawOrigin), pose.DrawBox);
         });
-        // This direct spawn has already submitted the part. $03:90DC
+        // The first submission follows the part initialization visit.
+        foreach (var part in parts)
+        {
+            Assert.False(part.Visible);
+            part.PreThink();
+            part.DoFrame();
+            part.PostThink();
+            Assert.True(part.Visible);
+        }
+        // $03:90DC
         // sets bit 6 and the contact scan negates the descriptor's X.
         // SeaCanthllerLinkedTests checks the earlier, unsubmitted record.
         Assert.Equal(new[] { 45, 24, -1, -26, -32, 8, 46, -11 },

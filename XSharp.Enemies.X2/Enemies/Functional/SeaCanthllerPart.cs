@@ -34,7 +34,10 @@ internal sealed class SeaCanthllerPart : Enemy
     public override bool OwnsWeaponCollisionPass => Engine.PlayerBuster.SourceGame == OriginalGame.X2;
     public override bool ReflectCrystalHunter => true;
     public override int ControllerPriority => Body?.Target?.LinkedPriority(this) ?? 0;
-    public override bool InitializeInCurrentUpdate => Body?.Target is { } parent && ControllerPriority > parent.ControllerPriority;
+    // A free pool appends every newly claimed part after its owner.
+    // A bounded pool can reuse an earlier slot, which has already run.
+    public override bool InitializeInCurrentUpdate => Body?.Target is { } parent &&
+        (!Engine.UseOriginalObjectSlots || ControllerPriority > parent.ControllerPriority);
     internal int Part
     {
         get; set;

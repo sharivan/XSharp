@@ -16,7 +16,9 @@ O espelho foi gerado pelo sincronizador do projeto.
 
 O lote seguinte passou em 510 testes Release com recursos locais,
 35 controles de CPU e 11 testes de integração do espelho e do estudo
-de contato. Os resultados não incluem uma sessão Direct3D 9.
+de contato. Após a mudança da comporta e da ordem na entrada do Moth,
+passaram as 426 verificações de integração específicas. Os resultados
+não incluem uma sessão Direct3D 9.
 
 Os cinco patches do adendo passaram pela verificação individual de
 aplicação. A integração incluiu testes e ajustes além dos rascunhos.
@@ -27,7 +29,7 @@ O gerador experimental de HUD ficou fora do projeto.
 | ID | Verificação feita | Limite ou próximo passo |
 |---|---|---|
 | B195 | [Kaiser](b195-kaiser-engine.md) com cenário, paleta e prioridade entre objetos. Foram comparadas 48 amostras da CPU com a sala e 20 leituras de vídeo com OAM, VRAM e CGRAM. As duas rotas de saída reproduziram 7.751 imagens cada no BizHawk normal e pausado. | A projeção cobre 589 telas com BG2 ativo e a ordem em 490 atualizações. Em 7332 some o plano e em 7333 saem as peças da OAM. Falta conferir o míssil junto com a explosão. |
-| B220 | [Chegada no Crab](b220-crab-arrival.md) com 18 e 32 HP. O feixe, a posição da pose 63, a ativação de BG3 e o primeiro ciclo de respiração agora usam as visitas da CPU. | A comparação visual da entrada com slots nativos está descrita abaixo. O modo de slots livres tem cinco diferenças. |
+| B220 | [Chegada no Crab](b220-crab-arrival.md) com 18 e 32 HP. O feixe, a posição da pose 63, a ativação de BG3 e o primeiro ciclo de respiração agora usam as visitas da CPU. | O [teste de apresentação](b220-crab-scanout.md) cobre os dois modos de slots e a ordem da comporta. |
 | B275 | [A descida](b275-sigma-shaft-alignment.md) agora para nas 12 visitas a partir de D319 e retém as duas velocidades ao orientar X. A mesma entrada produz a mesma posição nos dois trajetos. | Seis amostras cobrem BG1 e BG2 com prioridade e cores. Falta a imagem composta com os objetos. |
 | B277/B278 | [Neo Sigma](b277-b278-engine.md) preserva a velocidade na saída do teto e a direção após a garra. A carga do feixe altera as cores OBJ. | Comparação de software. Falta o vídeo do dispositivo. |
 | B403 | `f201cdd4f` mantém a visita de entrada da pausa após a lógica dos atores e usa a entrada real na pose parada do Ostrich. Passaram as oito admissões, os dois limites do enchimento e a retomada após Start. | As 19 ramificações de emulador cobrem Ostrich. A cobertura do motor para os outros sete inclui os testes de admissão. |
@@ -49,12 +51,14 @@ abaixo não habilitam nenhuma gravação em `verified-movies.json`.
   O motor parte do checkpoint 1 da fase 3, sem comandos, com 18 HP e
   semente 45320. Para o estado na WRAM, a visita t do motor corresponde
   a t+61 na captura. Comparar o vídeo assim produz 262/360 coincidências
-  com os limites ativos e 258/360 sem eles.
+  nos dois modos de slots.
   A OAM, a CGRAM e a imagem da visita só chegam à tela seguinte.
   No recorte de apresentação t+62, o total com os limites ativos
   passou de 332 para 359 coincidências em 359 pares, incluindo 107
-  telas pretas e 252 visíveis. Sem limites, 354/359. Restaram diferenças
-  na comporta em t323, 327, 331, 335 e 339. O ensaio usa o compositor de software.
+  telas pretas e 252 visíveis. Sem limites, a correção da inicialização
+  do pai e das peças elevou o resultado de 354 para 359. As diferenças
+  na comporta em t323, 327, 331, 335 e 339 desapareceram. O ensaio usa o
+  compositor de software.
   Em separado, a CPU reproduziu as entradas 1 a 805 de *Sea Canthller*
   sem os três ajustes desse diagnóstico.
 * **P01 · Begin with Neons.** O [ensaio de interrupções](../x2-moth-interrupt-boundary.md)

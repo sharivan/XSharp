@@ -16,6 +16,7 @@ internal sealed class SnesPassCapture : IDisposable
     private readonly BaseEngine game;
     private readonly object? original;
 
+    public IRenderTarget StageTarget => ((ITexture)Stage.GetValue(game)!).RenderTarget;
     public Action<ITexture, int[]>? Read { get; set; }
     public Action<ITexture>? Upload { get; set; }
 

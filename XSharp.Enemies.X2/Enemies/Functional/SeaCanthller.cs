@@ -92,9 +92,10 @@ public sealed class SeaCanthller : ContentEnemy
             base.UpdateController();
             return;
         }
-        // $07:D776 ends at $D7BE. In the original slot pass, the first
-        // visit initializes this body. $D7BF claims its parts one pass later.
-        if (Engine.UseOriginalObjectSlots && FrameCounter == 0)
+        // $07:D776 ends at $D7BE. Only the body initializes on this
+        // visit. $D7BF and the first $D80E are separate later visits,
+        // irrespective of whether the host enforces a slot limit.
+        if (FrameCounter == 0)
             return;
         bool moving = active.PartsSpawned;
         active.Advance(Engine.Player?.Origin.X.Floor() ?? Origin.X.Floor(), Health <= 0);

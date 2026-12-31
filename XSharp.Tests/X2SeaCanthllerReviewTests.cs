@@ -8,15 +8,28 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    private void InitializeSeaCanthllerParts(SeaCanthller body)
+    {
+        // Run the two distinct body visits even in these direct, unbounded
+        // fixtures. The claim pass itself cannot integrate the first step.
+        var start = body.Origin;
+        for (int visit = 0; visit < 2; visit++)
+        {
+            body.PreThink();
+            body.DoFrame();
+            body.PostThink();
+            CompleteSpawns();
+            Assert.Equal(start, body.Origin);
+            Assert.Equal(visit * 8, engine.Entities.OfType<SeaCanthllerPart>().Count());
+        }
+    }
+
     [Fact]
     public void SeaCanthllerRetiresOnlySurvivingPartsAfterRestoringAVacatedSlot()
     {
         Prepare(typeof(SeaCanthller));
         var body = (SeaCanthller) Spawn(typeof(SeaCanthller));
-        body.PreThink();
-        body.DoFrame();
-        body.PostThink();
-        CompleteSpawns();
+        InitializeSeaCanthllerParts(body);
 
         var encounter = body.ActiveEncounter!;
         var parts = engine.Entities.OfType<SeaCanthllerPart>().ToArray();
@@ -52,10 +65,7 @@ public partial class CommonEnemyIntegrationTests
     {
         Prepare(typeof(SeaCanthller));
         var body = (SeaCanthller) Spawn(typeof(SeaCanthller));
-        body.PreThink();
-        body.DoFrame();
-        body.PostThink();
-        CompleteSpawns();
+        InitializeSeaCanthllerParts(body);
         var dispatcher = X2EnemyFactories.EnsureDispatcher(engine);
         dispatcher.NotifySpawn();
         dispatcher.PostSpawn();
