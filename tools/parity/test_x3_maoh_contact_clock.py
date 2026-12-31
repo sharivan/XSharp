@@ -1,4 +1,4 @@
-"""B452. Compare the two scroll registers before and after Maoh's landing pulses."""
+"""B452. Measure the camera, contacts and player requests through the last hit."""
 import os
 import unittest
 
@@ -17,10 +17,18 @@ class MaohClock(unittest.TestCase):
         cls.protection = {}
         cls.bounds = [(cart.word(0x1E66), cart.word(0x1E6E))]
         previous = 0
-        for t in range(1035, 1360):
+        cls.walk = []
+        cls.recovery = {}
+        for t in range(1035, 2988):
             held = fight.controls(t, cart.word(0x09DD))
             fight.visit(cart, t, held, previous)
-            cls.rows.append(room.snapshot(cart, t))
+            if t < 1360:
+                cls.rows.append(room.snapshot(cart, t))
+            if 2338 <= t <= 2346:
+                cls.walk.append((cart.word(0x09DA), cart.word(0x09DD) * 256 + cart.byte(0x09DC),
+                                 cart.byte(0x09EF), cart.byte(0x09EB), cart.byte(0x0A28)))
+            if t in (1089, 1090, 2843, 2986, 2987):
+                cls.recovery[t] = (cart.byte(0x0D3F) & 127, cart.byte(0x0D4F))
             if t == 1035:
                 cls.bounds.append((cart.word(0x1E66), cart.word(0x1E6E)))
             if t in (1266, 1267, 1298, 1357, 1358, 1359):
@@ -29,6 +37,25 @@ class MaohClock(unittest.TestCase):
             if t in (1163, 1180, 1276, 1355):
                 cls.samples[t] = (cart.word(0x09D6), tuple((s.owner, s.queue) for s in room.group(cart)))
             previous = held
+
+    def test_last_landing_requests_idle_before_the_first_step(self):
+        # +$02, X in Q8, image, +$13 and +$50. The final landing visit
+        # requests idle, which installs its own row before accepting Left.
+        self.assertEqual([
+            (0x0000, 1773964, 29, 3, 255),
+            (0x0200, 1773964, 0, 80, 255),
+            (0x0002, 1773964, 0, 79, 255),
+            (0x0202, 1773708, 81, 7, 255),
+            (0x0202, 1773452, 81, 6, 255),
+            (0x0202, 1773196, 81, 5, 255),
+            (0x0202, 1772940, 81, 4, 255),
+            (0x0004, 1772940, 81, 4, 255),
+            (0x0204, 1772564, 3, 1, 255),
+        ], self.walk)
+
+    def test_lethal_hit_does_not_reload_recovery(self):
+        self.assertEqual({1089: (30, 60), 1090: (30, 59), 2843: (2, 60),
+                          2986: (2, 0), 2987: (0, 0)}, self.recovery)
 
     def test_first_attack_changes_the_left_boundary(self):
         # $02:E8C7 publishes the low byte of $1E6E after choosing an attack.

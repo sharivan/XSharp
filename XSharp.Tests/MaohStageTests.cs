@@ -142,10 +142,11 @@ public sealed class MaohStageTests
         var plane = Assert.Single(game.Entities.OfType<ParallaxPlane>(), p => p.BackgroundRisePixels > 0);
         var player = game.Player;
         game.RNG.UpdateSeed(0x5034);
-        int hits = 0;
+        var hits = new List<int>();
+        var wounds = new List<int>();
         for (int t = 1035; t <= 4000 && !boss.Exploding; t++)
         {
-            int hp = boss.Health.Floor();
+            int hp = boss.Health.Floor(), health = player.Health.Floor();
             var input = Pilot(t, player.Origin.X.Floor());
             if (t is >= 1180 and <= 1210 or >= 1276 and <= 1306)
             {
@@ -173,10 +174,22 @@ public sealed class MaohStageTests
                     Assert.True(player.IsDamageImmune);
                 }
             }
+            if (player.Health.Floor() < health) wounds.Add(t);
+            if (t is >= 2338 and <= 2346)
+            {
+                int shift = t switch { <= 2340 => 0, <= 2344 => 256 * (t - 2340), 2345 => 1024, _ => 1400 };
+                Assert.Equal(XSharp.Math.Fixed.FixedSingle.FromSubpixels(1773964 - shift), player.Origin.X);
+            }
+            if (t is 1089 or 1090 or 2843 or 2986 or 2987)
+            {
+                var timer = typeof(Maoh).GetProperty("DamageFlashTicks",
+                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                Assert.Equal(t >= 2986 ? 0 : t == 1090 ? 59 : 60, Assert.IsType<int>(timer!.GetValue(boss)));
+            }
             if (hp > boss.Health.Floor())
             {
-                hits++;
-                Assert.Equal(32 - 2 * hits, boss.Health.Floor());
+                hits.Add(t);
+                Assert.Equal(32 - 2 * hits.Count, boss.Health.Floor());
             }
             if (t is 1035 or 1163 or 1259)
                 Assert.Equal(t == 1035 ? MaohControl.Phase.Oscillating :
@@ -202,8 +215,10 @@ public sealed class MaohStageTests
             }
         }
         Assert.True(boss.Exploding);
-        Assert.Equal(16, hits);
-        Assert.True(player.Health > 0 && player.Health < 16);
+        Assert.Equal(new[] { 1089, 1156, 1223, 1357, 1424, 1692, 1759, 1826,
+            1893, 2161, 2228, 2295, 2709, 2776, 2843, 2987 }, hits);
+        Assert.Equal(new[] { 1267, 1359, 1602, 1945, 2037, 2301, 2622, 2861 }, wounds);
+        Assert.Equal(8, player.Health.Floor());
         Assert.True(player.InputLocked);
     }
 
