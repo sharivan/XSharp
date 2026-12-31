@@ -537,7 +537,8 @@ public sealed partial class X2AirborneSearchTests
         X2ReploidSupport? support = null;
         ulong supportSlots = 0;
         byte floorState = 8;
-        int continuation = inputs is null ? 0 : 194;
+        byte acquisition = 0;
+        int continuation = inputs is null ? 0 : 285;
         for (int display = 1; display <= 16 + continuation; display++)
         {
             // The cartridge reference is only an assertion. Drive each
@@ -591,6 +592,7 @@ public sealed partial class X2AirborneSearchTests
             var before = work.BeforePlayer.ToArray().ToList();
             var after = work.AfterPlayer.ToArray().ToList();
             int[] handlers = [];
+            X2PlacedHeartWork? grant = null;
             if (items[0] != 0 && items[10] == 0x0B)
             {
                 var graphics = X2PlacedHeartWork.Graphics(loader, image.AsSpan(6 * 32768, 32768));
@@ -598,7 +600,24 @@ public sealed partial class X2AirborneSearchTests
                     game.CameraX, game.CameraY, work.Player, inventory with { Health = life }, Tile, graphics);
                 handlers = [item.HandlerMasterCycles];
                 Assert.False(item.ReleasePlacement);
-                Assert.False(item.PausesActors);
+                acquisition = item.Acquisition ?? acquisition;
+                if (item.PausesActors || item.HeldOnEntry)
+                {
+                    grant = item;
+                    if (!item.HeldOnEntry)
+                    {
+                        Assert.Equal(0xB6, inventory.Owned);
+                        Assert.Equal(0xB7, item.Owned);
+                        Assert.Equal(13426, item.HandlerMasterCycles);
+                        Assert.Equal((byte)0x19, item.SoundRequest);
+                        inventory = inventory with { Owned = item.Owned };
+                    }
+                }
+                if (item.SoundRequest is byte command)
+                {
+                    Assert.False(audio.Pending);
+                    audio = new(true, true, command);
+                }
                 Assert.Equal(inventory.Owned, item.Owned);
                 if (item.Sprite is { } heart)
                 {
@@ -653,8 +672,20 @@ public sealed partial class X2AirborneSearchTests
             }
             if (cursor is >= 532 and <= 562)
                 CheckWeaponScan(cursor, task, work);
-            if (cursor >= 536)
+            if (cursor is >= 536 and <= 686)
                 CheckWallVisit(cursor, move);
+            if (move.HeldByHeart)
+            {
+                Assert.Equal(prior.Player.Motion, work.Player.Motion);
+                Assert.Equal(0x18, work.Player.Mode);
+                Assert.Equal(133, work.Player.Shot.Charge57);
+                Assert.Null(work.Launch);
+            }
+            if (cursor == 776)
+            {
+                Assert.Equal(152012, work.Player.Motion.YRaw);
+                Assert.Equal(134, work.Player.Shot.Charge57);
+            }
             var enemies = encounter.Enemies(work, game.CameraX, game.CameraY, bank,
                 before, after, counts, row, game.NextRandom, floorState, out byte sound);
             if (encounter.SurvivorRetired)
@@ -734,11 +765,27 @@ public sealed partial class X2AirborneSearchTests
                 floorState = 0;
             else if (work.Player.Mode == 8 && prior.Player.Mode != 8)
                 floorState = 8;
-            game.ResolvePlayer(floorState, 0, Tile, work.WeaponHandlers,
-                chargeParticle is null ? work.EffectHandlers : [chargeParticle.HandlerMasterCycles],
-                pool1518: handlers, pool0D18: enemies);
-            long resolved = clock.MasterCycles;
-            game.TrackCamera(bounds);
+            int[] effectHandlers = chargeParticle is null ? work.EffectHandlers.ToArray() : [chargeParticle.HandlerMasterCycles];
+            bool held = grant is { PausesActors: true };
+            if (grant is { } pickup)
+            {
+                Assert.Empty(enemies);
+                Assert.Equal(0UL, sparkSlots | fieldSlots | supportSlots);
+                var late = game.ResolveHeartGrant(pickup, inventory, work.WeaponHandlers, effectHandlers, floorState, Tile);
+                Assert.Equal(!held, late.HasValue);
+                if (pickup.Award is { } awarded)
+                {
+                    Assert.Equal((byte)0x15, pickup.SoundRequest);
+                    inventory = awarded with { Health = (byte)(awarded.Health & 127) };
+                    life = inventory.Health;
+                }
+            }
+            else
+                game.ResolvePlayer(floorState, 0, Tile, work.WeaponHandlers, effectHandlers,
+                    pool1518: handlers, pool0D18: enemies);
+            long resolved = held ? 0 : clock.MasterCycles;
+            if (!held)
+                game.TrackCamera(bounds);
             long tracked = clock.MasterCycles;
             // A dash spark can take a former debris slot. It is visited
             // before the remaining pieces, in ascending pool order.
@@ -768,11 +815,22 @@ public sealed partial class X2AirborneSearchTests
             }
             var small = encounter.Fragments(game.CameraX, game.CameraY, bank, before, counts, index,
                 pieces, firstFragment, ref occupied, fractionsY);
-            int marker = X2SmallObjectWorkPlanner.ItemTracerMarker(816, 768, game.CameraX, game.CameraY, true, out bool retired);
-            Assert.False(retired);
-            int[] handlersAfterTracking = fieldWork == 0
-                ? [marker, .. sparks.AsSpan(0, sparksVisited), .. small]
-                : [marker, .. sparks.AsSpan(0, sparksVisited), fieldWork, .. small];
+            int[] handlersAfterTracking;
+            if (held)
+            {
+                // Only the palette actor has bit 7. The invisible marker
+                // is still occupied and reads +$0E without running.
+                Assert.Empty(small);
+                handlersAfterTracking = [];
+            }
+            else
+            {
+                int marker = X2SmallObjectWorkPlanner.ItemTracerMarker(816, 768, game.CameraX, game.CameraY, true, out bool retired);
+                Assert.False(retired);
+                handlersAfterTracking = fieldWork == 0
+                    ? [marker, .. sparks.AsSpan(0, sparksVisited), .. small]
+                    : [marker, .. sparks.AsSpan(0, sparksVisited), fieldWork, .. small];
+            }
             if (support is { } rope)
             {
                 Assert.Equal(0, sparksVisited);
@@ -815,12 +873,14 @@ public sealed partial class X2AirborneSearchTests
             if (row is not null)
                 Assert.Equal(uploads[index], Uploads(index + 48, loader.Queue, game.Tiles));
             var result = game.CompleteDisplay(image, 1, handlersAfterTracking, triggers, life, life, true, before.ToArray(), after.ToArray(),
-                true, true, audio: audio, placements: placements, priorityCounts: counts, itemSlots: items);
+                true, true, audio: audio, placements: placements, priorityCounts: counts, itemSlots: items,
+                heldHiddenSmall: held ? 1 : 0, acquisition: acquisition);
             Assert.Equal(triggers.Length, result.Triggers.Count);
             for (int i = 0; i < triggers.Length; i++)
             {
                 var visit = result.Triggers[i];
                 Assert.False(visit.Retired);
+                Assert.Equal(held, visit.Held);
                 // $02:EF4D and $02:EF43 share the same horizontal range.
                 // Their Y ranges select different writes after tracking.
                 var actor = triggers[i];
@@ -886,7 +946,7 @@ public sealed partial class X2AirborneSearchTests
                     observed.Add(Snapshot(game.Player, true));
                 clocks.Write(timeline.MasterCycles);
                 clocks.Write(dispatched);
-                clocks.Write(resolved);
+                if (!held) clocks.Write(resolved);
                 clocks.Write(tracked);
                 clocks.Write(result.ArmorEntry);
                 clocks.Write(result.EventScanEntry);
@@ -895,7 +955,8 @@ public sealed partial class X2AirborneSearchTests
                 WriteState(state, game, occupied | sparkSlots | fieldSlots | supportSlots);
                 if (cursor is 529 or 530 or 531 or 535 or 544 or 549 or 554 or 555 or 556 or 557
                     or 562 or 573 or 574 or 575 or 584 or 593 or 594 or 597 or 605 or 606 or 607
-                    or 608 or 612 or 613 or 614 or 623 or 624 or 625 or 626 or 627)
+                    or 608 or 612 or 613 or 614 or 623 or 624 or 625 or 626 or 627 or 685 or 686
+                    or 687 or 766 or 770 or 774 or 775)
                     CheckNeonsPrefix(cursor, clocks, state);
                 continue;
             }
@@ -982,13 +1043,17 @@ public sealed partial class X2AirborneSearchTests
         }
         else
         {
-            // Independent BSNES observations. Compare each of the eight
-            // dispatch boundaries and 54 selected state bytes per update.
-            Assert.Equal(685, cursor);
+            // Compare the observed boundaries and 54 selected state bytes.
+            // The heart grant skips $CF26 until the release call.
+            Assert.Equal(776, cursor);
             Assert.Equal(3, lives);
-            Assert.Equal(1, items[0]);
+            Assert.Equal(0, acquisition);
+            Assert.Equal(28, life);
+            Assert.Equal(28, inventory.Capacity);
+            Assert.Equal(0xB7, inventory.Owned);
+            Assert.Equal(new byte[4], items[..4]);
+            Assert.Equal(151500, game.Player.Motion.YRaw);
             Assert.Equal(74, items[7]);
-            Assert.Equal(4, items[2]);
             Assert.Equal(4, items[0x2B]);
             Assert.Equal(599, items[8] | items[9] << 8);
             Assert.Equal(-55, (short)(items[28] | items[29] << 8));

@@ -147,7 +147,7 @@ public sealed partial class X2AirborneBusterTask
             { Active7E: 0 or 0x40, Stock8E: 0, Stock8F: 2 } && player.Shot.Active35 == 0;
         bool beforeMarker = player.Mode == 0x50 && player.Substate == 0 &&
             player.Arm is { Active7E: 1, Stock8E: 0, Stock8F: 2 } && player.Shot.Active35 == 0;
-        bool recharging = player.ResumingArmCharge && followerCount == 0;
+        bool recharging = (player.ResumingArmCharge || dispatch.HeldByHeart) && followerCount == 0;
         if ((player.Mode == 0x4E || betweenShots || beforeMarker || recharging) &&
             dispatch.ArmRequest == null && partCount == 0 && player.Arm.Charged7D == 0)
             return new(player, [], 0) { Display = dispatch.ArmDisplay };

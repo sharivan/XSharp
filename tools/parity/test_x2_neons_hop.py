@@ -1,7 +1,9 @@
 """Native X2 USA controls for the first live Reploid hop and the stage clock."""
+from hashlib import sha256
 import importlib.util
 import os
 from pathlib import Path
+from struct import pack
 import sys
 import unittest
 from unittest.mock import patch
@@ -23,7 +25,7 @@ class WallTrace(release.Capture):
         if 530 <= cpu.display <= cpu.last:
             if pc == 0xCF1A:
                 cpu.floor_states[cpu.display] = cpu.byte(0x09D8 + 0x2F)
-            if pc == 0x8549 and (self[-1] >> 16 == 8 or self[-1] == 0x01DA7D):
+            if pc == 0x8549 and (self[-1] >> 16 == 8 or self[-1] in (0x01DA7D, 0x01E4B8, 0x01E4F4)):
                 cpu.player_calls.append((cpu.display, self[-1], cpu.a & 255))
         super().append(pc)
 
@@ -295,32 +297,148 @@ class ReploidHop(unittest.TestCase):
         self.assertEqual(item.call(q, item.HEART), 446)
         self.assertEqual((q.byte(item.K), q.byte(0x1F4F), q.byte(0x7EFA4D)), (0, 0, 1))
 
+    def test_held_heart_capacity_and_hud_flag_controls(self):
+        # $E52C touches only seven CPU-owned bytes. Deliberately seed
+        # different contents across these entries so XOR and restore differ.
+        q = item.start(self.image)
+        q.put(item.K, 0x81)
+        q.put(item.K + 1, 2)
+        q.put(item.K + 2, 6)
+        q.put(item.K + 3, 4)
+        q.put(item.K + 10, 0x010B, 2)
+        q.put(item.K + 38, 1)
+        q.put(0x1F4F, 6)
+        q.put(0x1FD3, 0xB7)
+        flags = list(range(0x066003, 0x06601C, 4))
+        for hp, cap, remaining, cost, step in (
+            (26, 26, 2, 3302, 4), (26, 26, 1, 3342, 6),
+            (26, 31, 2, 3358, 6), (26, 31, 1, 3398, 6),
+            (0, 26, 2, 2414, 6), (128, 26, 1, 2414, 6)
+        ):
+            with self.subTest(health=hp, capacity=cap, remaining=remaining):
+                trial = item.ex.fork(q)
+                for addr, value in zip(flags, range(7)):
+                    trial.put(addr, value)
+                trial.put(0x09FF, hp)
+                trial.put(0x1FD1, cap)
+                trial.put(item.K + 39, remaining)
+                self.assertEqual(item.call(trial, item.HEART), cost)
+                self.assertEqual(trial.byte(item.K + 3), step)
+                self.assertEqual([(addr, v) for addr, v in trial.writes if addr in flags],
+                                 [(flags[i], i ^ 4) for i in reversed(range(7))])
+                self.assertEqual(trial.byte(0x09FF), (hp + 1) | 128 if hp & 127 else hp)
+                self.assertEqual(trial.byte(0x1FD1), min(cap + int(bool(hp & 127)), 32))
+                if step == 6:
+                    trial.writes.clear()
+                    self.assertEqual(item.call(trial, item.HEART), 2756)
+                    self.assertEqual([(addr, v) for addr, v in trial.writes if addr in flags],
+                                     [(addr, 0x34) for addr in reversed(flags)])
+                    self.assertEqual((trial.byte(0x1F2B), trial.byte(0x1F4F)), (0, 6))
+
+    def check_heart_dispatches(self, rows):
+        # Alternate the live direction and timer on independent copies.
+        # Stop immediately after $CEA8, before the second terrain correction.
+        player = 0x09D8
+        samples = {r.phase.display: r.low for r in rows if r.phase.display in (686, 687, 775)}
+        scene = item.foreground(self.image, 1)
+        item.preload(scene)
+
+        def dispatch(t, held, flags, timer, direct=False):
+            q = item.ex.fork(scene)
+            q._ram.update(enumerate(samples[t - 1], 0x7E0000))
+            q.s, q.db, q.d = 0x136, 6, 0
+            q._status(0x36)
+            old = q.word(player + 0x36)
+            for key, value in ((0x36, held), (0x38, old), (0x3A, held & ~old)):
+                q.put(player + key, value, 2)
+            for key, value in ((0x11, flags), (0x69, flags & 64), (0x5A, timer), (0x82, 0 if t == 776 else 2)):
+                q.put(player + key, value)
+            if direct:
+                for key, value in ((2, 8), (3, 2), (0xA3, 0), (0xA5, 11)):
+                    q.put(player + key, value)
+            q.trace = item.dash.Trace(q)
+            q.run(0xCE75, stop=(0xCEA4,))
+            self.assertEqual(q.trace.elapsed, 596 if t == 776 else 458)
+            q.run(0xCEA4, stop=(0xCEA8,), limit=4000)
+            return q.trace.elapsed, item.dash.span(q, player)
+
+        for t, held, timer, expected in ((687, 0x4100, 1, 15038), (687, 0x4000, 2, 9538),
+                                         (688, 0x4200, 2, 9180), (688, 0x4400, 2, 9150),
+                                         (688, 0x4000, 1, 14564), (688, 0, 2, 9064)):
+            cost, player_bytes = dispatch(t, held, 98, timer)
+            self.assertEqual(cost, expected)
+            self.assertEqual(player_bytes[4:10], samples[t - 1][player + 4:player + 10])
+            self.assertEqual(player_bytes[0x57], 133)
+        for held, flags, expected in ((0x4000, 98, 14078), (0x4000, 34, 14088),
+                                      (0x4100, 98, 14472), (0x4100, 34, 14396),
+                                      (0x4200, 98, 14372), (0x4200, 34, 14468)):
+            for timer in (1, 2):
+                with self.subTest(held=held, flags=flags, timer=timer):
+                    cost, body = dispatch(776, held, flags, timer)
+                    ordinary, reference = dispatch(776, held, flags, timer, direct=True)
+                    self.assertEqual(body, reference)
+                    self.assertEqual(cost, expected + (5502 if timer == 1 else 0))
+                    self.assertEqual(cost - ordinary, 304)
+
+    def check_heart_window(self, rows):
+        # Do not synthesize an arrival for the skipped camera call. The
+        # original final seven-site digest for 686 is also checked below.
+        clocks, states = sha256(), sha256()
+        visits = 0
+        for row in rows:
+            t = row.phase.display
+            if t < release.ex.FIRST:
+                continue
+            held = 686 <= t < 775
+            points = [pc for pc in release.ex.POINTS if pc != 0xCF26 or not held]
+            observed = [(pc, stamp) for pc, stamp, *_ in row.schedule if pc in release.ex.POINTS]
+            self.assertEqual([pc for pc, _ in observed], points, t)
+            visits += len(observed)
+            clocks.update(pack(f"<{len(points)}Q", *(stamp for _, stamp in observed)))
+            states.update(release.ex.state(row.low))
+            if t < 686:
+                continue
+            low = row.low
+            self.assertEqual(low[0x1F25:0x1F2C], bytes([int(held)]) * 7)
+            self.assertEqual(low[0x1F4F], 6 if t < 776 else 0)
+            self.assertEqual(low[0x1FD3], 0xB7)
+            health = 26 + int(t >= 770) + int(t >= 774)
+            self.assertEqual((low[0x9FF], low[0x1FD1]), (health, health))
+            if t < 776:
+                self.assertEqual(int.from_bytes(low[0x9DF:0x9E2], "little"), 151372)
+                self.assertEqual(low[0x9D8 + 0x57], 133)
+        self.assertEqual(visits, 2191)
+        self.assertEqual(clocks.hexdigest(), "20a23ebe99799ccf3dc89901d07d99d5253730b16c99c121e7cfad9d44e69ca4")
+        self.assertEqual(states.hexdigest(), "642f5a6732a97d18a8f48e46eec079a123c5a93473325ba7d8ae3e2cc005c934")
+
     @unittest.skipUnless(MOVIE.is_file() and importlib.util.find_spec("compression"), "Needs the private BK2 and Python 3.14")
     def test_neons_prefix_is_inside_the_verified_release_stream(self):
         route = release.route
         self.assertEqual(route.full.live.digest(MOVIE).upper(), route.full.live.reference("MN")["movie_sha256"].upper())
         cpu, phase, pc, offset, pads = route.start(self.image, MOVIE, "MN")
-        cpu.last = 685
+        cpu.last = 776
         cpu.visits = {}
         cpu.floor_states = {}
         cpu.player_calls = []
         cpu.trace = WallTrace(cpu, None)
         rows = list(route.game.advance(cpu, phase, pc, offset, pads[:cpu.last-route.FIRST+1]))
-        self.assertEqual(release.digest_rows(rows), release.read()["dispatch"])
+        through_miss = [row for row in rows if row.phase.display <= 685]
+        self.assertEqual(release.digest_rows(through_miss), release.read()["dispatch"])
+        self.assertEqual(item.dispatch(rows[:len(through_miss) + 1]), item.read()["dispatch"])
+        self.check_heart_window(rows)
+        self.check_heart_dispatches(rows)
         self.assertEqual(cpu.floor_states, {t: 0 if 536 <= t < 558 or 583 <= t < 607 or 617 <= t < 644
                                             or 660 <= t < 678 else 8
-                                            for t in range(530, cpu.last + 1)})
+                                            for t in range(530, cpu.last + 1) if not 686 <= t < 775})
         self.assertEqual(cpu.player_calls, [(537, 0x089BB5, 0x12), (540, 0x089AA3, 8),
                                             (562, 0x089AA3, 8), (573, 0x08BC4E, 2),
                                             (584, 0x089BB5, 0x12), (590, 0x089AA3, 8),
                                             (613, 0x01DA7D, 0x1A), (617, 0x08998F, 9), (621, 0x089C81, 10),
-                                            (645, 0x08983B, 8), (661, 0x089BB5, 0x12), (664, 0x089AA3, 8)])
-        digests = release.ex.digests(rows)
+                                            (645, 0x08983B, 8), (661, 0x089BB5, 0x12), (664, 0x089AA3, 8),
+                                            (686, 0x01E4B8, 0x19), (770, 0x01E4F4, 0x15), (774, 0x01E4F4, 0x15)])
+        digests = release.ex.digests(through_miss)
         for display, expected in disk.read()["dispatch"].items():
             self.assertEqual(digests[display], expected)
-        for display, expected in item.read()["dispatch"].items():
-            if int(display) <= cpu.last:
-                self.assertEqual(digests[display], expected)
         for row in rows:
             if 612 <= row.phase.display <= 623:
                 self.assertEqual(row.low[0x1FB3], 2 if row.phase.display == 612 else 3)

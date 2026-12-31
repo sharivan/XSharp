@@ -6,16 +6,23 @@ namespace XSharp.Gameplay.X2;
 public readonly record struct X2HeartInventory(byte Health, byte Capacity, byte Owned, bool PickupBlocked = false);
 
 /// <summary>
-/// X2 USA $00:F603, heart placement through the initial grant at $01:E470.
+/// X2 USA $00:F603, heart placement through removal at $01:E525.
 /// A submitted sprite survives the collection call. PausesActors reports the
 /// seven gates set for the rest of the current dispatch.
 /// </summary>
-public readonly record struct X2PlacedHeartWork(int HandlerMasterCycles, X2Cx4SpriteRecord? Sprite, byte Owned)
+public readonly partial record struct X2PlacedHeartWork(int HandlerMasterCycles, X2Cx4SpriteRecord? Sprite, byte Owned)
 {
     public bool ReleasePlacement { get; init; }
     public byte? Acquisition { get; init; }
     public bool PausesActors { get; init; }
-    public byte? SoundRequest => PausesActors ? (byte)0x19 : null;
+    /// <summary>Whether $1F28 was already set when this item was reached.</summary>
+    public bool HeldOnEntry { get; init; }
+    public X2HeartHudChange HudChange { get; init; }
+
+    /// <summary>The grant writes HP with bit 7, cleared by the next HUD pass.</summary>
+    public X2HeartInventory? Award { get; init; }
+
+    public byte? SoundRequest => Award.HasValue ? (byte)0x15 : PausesActors && !HeldOnEntry ? (byte)0x19 : null;
 
     // $01:E363 reads the live resource, then combines its attributes
     // with the stage entry at $06:AF78. This is independent of X's flags.
@@ -34,9 +41,11 @@ public readonly record struct X2PlacedHeartWork(int HandlerMasterCycles, X2Cx4Sp
     {
         if (slot.Length != 48 || bank2F.Length != 0x8000)
             throw new ArgumentException("Supply a full X2 item slot and animation bank.");
-        if (slot[0] != 1 || slot[10] != 0x0B || Word(slot, 12) == 0)
-            throw new NotSupportedException("Expected a linked X2 heart before the grant delay.");
+        if (slot[0] is not (1 or 129) || slot[10] != 0x0B || Word(slot, 12) == 0)
+            throw new NotSupportedException("Expected a linked X2 heart.");
         ArgumentNullException.ThrowIfNull(readTile);
+        if (slot[0] == 129)
+            return ContinueGrant(slot, inventory, cameraX, cameraY);
 
         Span<byte> item = stackalloc byte[48];
         slot.CopyTo(item);

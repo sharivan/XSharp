@@ -286,6 +286,7 @@ public sealed partial class X2AirborneSearchTests
             683 => (19416, 8, 2, 252337, 149836, 885, -384),
             684 => (13916, 8, 2, 253222, 150284, 885, -448),
             685 => (24090, 8, 2, 254107, 150796, 885, -512),
+            686 => (13916, 8, 2, 254992, 151372, 885, -576),
             _ => throw new ArgumentOutOfRangeException(nameof(display))
         };
         Assert.Equal(expected, (work.IntrinsicMasterCycles, (int)player.Mode, (int)player.Substate,
