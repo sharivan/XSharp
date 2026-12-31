@@ -114,8 +114,8 @@ public sealed class X3FusionStageTests
             game.World.BackgroundLayout.FadingControl, boss.FadingControl };
         for (int t = 0; t < 335; t++)
         {
-            // First decrement 25 visits after the window hand-off, then every eight.
-            int minimum = t < 25 ? 31 : System.Math.Max(0, 30 - (t - 25) / 8);
+            // WRAM changes after 24 visits. CGRAM presents it one visit later.
+            int minimum = t < 24 ? 31 : System.Math.Max(0, 30 - (t - 24) / 8);
             Assert.Equal(FusionPhase.Reveal, boss.Control.Phase);
             Assert.Equal(minimum, boss.Control.RevealWhite);
             int rgb = (minimum << 3) | (minimum >> 2);

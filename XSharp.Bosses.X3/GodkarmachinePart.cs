@@ -2,6 +2,7 @@ using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
 using XSharp.Graphics;
@@ -18,6 +19,8 @@ public sealed class GodkarmachinePart : Enemy
     private NativeSpriteAnimation animation = new();
     private FusionPart part;
     private int selector = -1, timer;
+    // $07:8CCD and $8D46 initialize the mouth latch independently.
+    [XSharp.Serialization.NamedSnapshotOnly] private byte lastMouth;
     private Vector carrier;
     private long initialized;
     // The two $43 slots are ahead of $5D. The palm signals the punch
@@ -29,6 +32,15 @@ public sealed class GodkarmachinePart : Enemy
         _ => base.ControllerPriority
     };
     internal bool Throwing { get; private set; }
+    // The lower officer slot wins ties in queue 4. Bit changes to
+    // queue 2 on the first step toward Bite ($07:8D28).
+    protected override byte? OriginalObjectQueue => part switch
+    {
+        FusionPart.Bit when owner?.Target?.Control.Convergence > 0 => 2,
+        FusionPart.Bit or FusionPart.Byte => 4,
+        _ => base.OriginalObjectQueue
+    };
+    protected override int? ObjectSubmissionIndex => part <= FusionPart.Byte ? (int)part : null;
     public bool Ready { get; private set; }
     public bool Returning { get; private set; }
     public override bool OwnsWeaponCollisionPass => true;
@@ -76,6 +88,7 @@ public sealed class GodkarmachinePart : Enemy
         Visible = Animating = false;
         HitResponse = HitResponse.IGNORE;
         InitializeHealth(127);
+        lastMouth = 24;
         if (part is FusionPart.Hook or FusionPart.Fist)
         {
             initialized = Engine.FrameCounter;
@@ -107,6 +120,7 @@ public sealed class GodkarmachinePart : Enemy
         var c = body.Control;
         if (c.Phase >= FusionPhase.Reveal) { Kill(); return; }
         bool isBit = part == FusionPart.Bit;
+        if (isBit && c.Phase == FusionPhase.Merge && c.Timer == 1) RefreshObjectOrder();
         int x = isBit ? 160 + c.Convergence : 208 - c.Convergence;
         PlaceWithoutCollision(body.Room + (x, c.ArrivalY));
         string row = isBit ? Godkarmachine.Bit : Godkarmachine.Byte;
@@ -127,11 +141,22 @@ public sealed class GodkarmachinePart : Enemy
         else if (c.Phase != FusionPhase.Flash)
             PaletteName = row;
 
-        Select((isBit ? 3 : 5) + (speaking && mouth == 0 ? 1 : 0));
-        Visible = true;
+        int idle = isBit ? 3 : 5;
+        if (selector == -1) Select(idle);
+        // $07:8D05/$8D7E tick the eligible speaker even on a new
+        // script's setup visit. The other officer holds the last pose.
+        if (speaking)
+        {
+            if (mouth != lastMouth)
+            {
+                Select(lastMouth == 0 ? idle : idle + 1);
+                lastMouth = mouth;
+            }
+            animation.Advance(0x3F0000, Godkarmachine.Read);
+        }
+        Visible = X3WeaponArea.Contains(Origin, Engine.Camera);
         SetCurrentAnimationByName("Original", animation.Frame);
         Animating = false;
-        animation.Advance(0x3F0000, Godkarmachine.Read);
     }
 
     protected override void OnThink()

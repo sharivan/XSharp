@@ -24,6 +24,63 @@ warnings and zero Waterbox hash mismatches. The compared images come from
 the emulator video buffer. The extra upload observer in the paused fusion
 run has no counterpart in the first normal run. Both damage runs include it.
 
+## From the standard door to the battle cue
+
+The packaged replay starts at checkpoint 2. After landing it waits until
+the three palette programs reach frame 3 with six ticks left. It aligns
+the two player clocks once. From then on, the input matches
+`linux_x3_godkarmachine.py` with no further state changes by the test.
+The original setup leaves both officers alive. The separate CPU test
+also runs the allocator and speaker request with each officer alone.
+
+| Controller visits | Observed rule |
+| --- | --- |
+| 1302–1353 | The vertical standard door uses the single-panel program. The first pose lasts four visits. |
+| 1354–1471 | The crossing stores 116/256 before the first movement. The camera reaches the next room before the panel closes. |
+| 1472–1553 | The 82-visit closing program holds X. Grounded action `$1E/04` keeps the horizontal speed without integrating it. `$01:E248` restores the incoming 376/256 on 1554. |
+| 1554–1573 | Setup locks the room. The next visit requests object program `$0D`. Seventeen busy checks precede allocation. `$07:8B1D` saves the room colors before the three small palette actors run. |
+| 1574–1605 | Both officers converge vertically. The submission bounds at `$02:D636` reject centers at or beyond the bottom margin. The parent sees the landing signal one visit later. |
+| 1606–2181 | The message begins. Only the active speaker advances, including the first tick of a new mouth script. At the end `$07:8BC8` tests the print bit before the message slot is released. |
+| 2182–2276 | Bit moves ahead of Bite in the object queue on the first horizontal step. The two travel 24 pixels apiece. Their palette ramps continue after the movement stops. |
+| 2277–2549 | The restored backdrop uses the colors saved at allocation. `$05:8E8B` requests the previous BG2 page. The camera moves 16 pixels per visit from 2296 to 2311. |
+| 2550–2678 | `$05:8F1D` releases the three palette programs. They resume with four ticks left, write again at 2553 and continue through the health fill and the battle cue. |
+
+The original 47-visit lead was visible only when entering through the
+door. Comparing the relative movement from the start of the merge had
+hidden it. The shared [door handler](native-code/x3/x3-boss-door.md),
+[officer dispatch](native-code/x3/x3-actor-45.md) and
+[secondary camera](native-code/x3/x3-shared-00e1a3.md) drive the check.
+
+### Which image is compared
+
+The main controller writes the two officer palettes and queues their
+sprites for the next presentation. The window registers `$2126/7` are
+different. The PPU applies writes during the visible scan. The first
+central column therefore appears on the same display as the final
+white officer colors. The renderer uses the next window width with
+the current buffered objects while keeping the controller radius intact.
+The first lines of the actual display retain the preceding width until
+the register write. The largest measured split is 13 lines.
+
+`X3FusionEntryTests` checks the following independent digests.
+
+* 1,449 visits from 1230 through 2678 include both clocks, camera,
+  fixed-point player position, stored velocity, door and palette hold.
+* 703 visits from 1574 through 2276 include both positions, arrival
+  parameters, poses, indexed pixels and submitted BGRA. The 3,032,694
+  nontransparent samples count the frontmost officer at overlaps.
+* 497 images from 2183 through 2679 cover 26,831,330 RGB555 samples.
+  The test composes the two scene layers, white window, ordered actors
+  and fades from the packaged renderer's submissions at 1:1. It excludes
+  the three bounding rectangles for X and both gauges, plus the first 13
+  lines on the 65 live window images. The original and the game are
+  sampled once per visit, with no duplicate or omitted presentation.
+
+This is a software check of the submitted layers. It does not cover
+subscanline timing, the entire HUD, the Windows graphics driver or the
+complete movie. The original paired recordings also agree across the
+299 distinct VRAM pages used to decode the objects.
+
 ## Component restoration
 
 At visit 2277 the convergence window hands off to a white background.
@@ -184,8 +241,12 @@ to a private folder containing `fusion/normal`, `fusion/paused`,
 `damage/normal` and `damage/paused`. Set `XSHARP_TEST_X3_HANDS` to the folder
 containing corresponding pairs for `grab`, `throw`, `miss` and `high`.
 Set `XSHARP_TEST_X3_AIM` to the parent of `aim/normal` and `aim/paused`.
-With the packaged
-XSharp resources, `GodkarmachineTests` and `X3FusionStageTests` check controller timing,
+For the full entrance check, set `XSHARP_TEST_X3_FUSION_ENTRY` to a
+parent of `fusion/normal` and `fusion/paused` recorded with VRAM output.
+Earlier captures still exercise the original timing tests. The added
+`vram.bin` payload uses the order of first occurrence in `samples.csv`.
+Each page is checked against its own digest. Keep these files outside Git.
+With the packaged XSharp resources, `GodkarmachineTests` and `X3FusionStageTests` check controller timing,
 relative placement, palette increments, scene visibility, subsequent
 damage, hand returns and wall impacts. The measurements cover register
 values and selected scene behavior. They do not establish identical final

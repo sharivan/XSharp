@@ -658,6 +658,17 @@ checks the outgoing shot on both walls with each steering combination.
 `test_x3_rex_events` covers timer allocation and recycled slots. The
 paired actor check does not establish whole-movie parity.
 
+### Doppler I officers and fusion
+
+Run `X3FusionEntryTests`, `X3FusionStageTests` and `GodkarmachineTests`.
+The [door-to-battle check](../parity/x3-godkarmachine-introduction.md#from-the-standard-door-to-the-battle-cue)
+covers the door handoff, speakers, object order, window, palette clocks and
+BG2 movement. `test_x3_godkarmachine_attacks` uses the supplied X3 USA
+image for all three survivor combinations. Set `XSHARP_TEST_X3_FUSION_ENTRY`
+to the parent of `fusion/normal` and `fusion/paused` for the paired VRAM
+and video check in `test_linux_x3_godkarmachine`. This is separate from
+the earlier `XSHARP_TEST_X3_FUSION` recordings without tile data.
+
 ### Neon Tiger charge and rising claw
 
 Run `NeonTigerStageTests` and the `X3NeonTiger` tests for the two charge

@@ -209,6 +209,10 @@ public sealed partial class PaletteAnimation : LogicalEntity
     internal void AdvanceSequence()
     {
         if (!Enabled || data == null || MarkedToRemove) return;
+        // X3 $33 checks $1F5F bit 7 before testing the bounds or
+        // decrementing the clock. A restore can replace colors while held.
+        if (DeferCameraAdmission && Engine.Boss is { Alive: true, MarkedToRemove: false, PausesX3PaletteCycles: true })
+            return;
         if (IsOstrichSand)
         {
             AdvanceOstrichSand();

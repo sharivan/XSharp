@@ -49,6 +49,8 @@ class FusionCapture(unittest.TestCase):
                 self.assertIn("client.speedmode(100)", normal)
                 self.assertIn("client.SetSoundOn(false)", normal)
                 self.assertNotIn("@SITES@", normal)
+                self.assertNotIn("@VRAM@", normal)
+                self.assertEqual('out.."vram.bin"' in normal, trial == "fusion")
                 self.assertNotIn("@FIRE@", normal)
                 self.assertNotIn("@HEALTH@", normal)
                 self.assertNotIn("@RUN@", normal)
@@ -57,6 +59,23 @@ class FusionCapture(unittest.TestCase):
                 self.assertEqual("Y=fight and false" in normal, trial in live.HAND_TRIALS or trial == "aim")
                 self.assertNotIn("@AIM@", normal)
                 self.assertEqual("0x04D38F" in normal, trial == "aim")
+
+    @unittest.skipUnless(os.getenv("XSHARP_TEST_X3_FUSION_ENTRY"), "Requires the private fusion VRAM capture pair")
+    def test_entry_images_and_clocks(self):
+        from x3_godkarmachine_fusion import entry_digests
+        folder = live.private(Path(os.environ["XSHARP_TEST_X3_FUSION_ENTRY"])) / "fusion"
+        normal, paused = [folder / mode for mode in live.MODES]
+        first, last = live.TRIALS["fusion"]
+        result = live.compare(normal, paused, first, last)
+        self.assertEqual(EXPECTED["fusion"], (result["rgba"], result["hashes"]["samples.csv"]))
+        self.assertEqual(335, live.check_fusion(normal, first)["reveal"])
+        for run in (normal, paused):
+            with self.subTest(run=run.name):
+                self.assertEqual(dict(
+                    player="E18C65ABD507821A12B058706356FC3EE07F198CC1963279FF9B9294F2E1A230",
+                    officers="CC8264B50B2209A7DBBC45EB17024C23E9FCA3EBBE3C7CA89FC1C97049584F6B",
+                    room="4EC8F522686A67E363A76AF757575CB236B1F9CF04FBC423B0338DBBAC1B82D4",
+                    pixels=3032694, pages=299), entry_digests(run, first))
 
     @unittest.skipUnless(os.getenv("XSHARP_TEST_X3_FUSION"), "Requires private BSNESv115+ captures")
     def test_capture_pairs(self):

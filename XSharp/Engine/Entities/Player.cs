@@ -1513,9 +1513,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             if (X2RematchTakesOverBeam) Velocity = Vector.NULL_VECTOR;
             return;
         }
-        // X2 $1E/04 has already parked X. Starting the encounter on
-        // the same pass as $01:E150 must not erase its speed registers.
-        if (Physics is MegaManX2PhysicsProfile && resumeDoorIdle && HoldDoorLanding)
+        // Grounded $1E/04 has already parked X. Starting the encounter on
+        // the same pass as X2 $01:E150 or X3 $01:E248 keeps the stored speed.
+        if (resumeDoorIdle && HoldDoorLanding &&
+            (Physics is MegaManX2PhysicsProfile || Engine.CurrentGame == Content.OriginalGame.X3))
             return;
         WallJumping = false;
         jumping = false;
@@ -5362,7 +5363,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             if (collider.Landed)
             {
                 doorFloorReached = true;
-                SetStandState(stop: Physics is not StrictMegaManXPhysicsProfile);
+                // X3 $04:9397 loads the standing script without calling
+                // the airborne motion reset. The door still owns +$1A.
+                SetStandState(stop: Physics is not StrictMegaManXPhysicsProfile &&
+                    Engine.CurrentGame != Content.OriginalGame.X3);
                 return;
             }
             Velocity = Vector.NULL_VECTOR;

@@ -79,7 +79,9 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement,
 
     private bool X3VerticalPass => IsVerticalDoor && Engine.CurrentGame == OriginalGame.X3;
     [field: XSharp.Serialization.NamedSnapshotOnly] internal bool OpenAtEntry { get; set; }
-    internal bool RoomPanel => X3VerticalPass && (Style == BossDoorStyle.Room || OpenAtEntry);
+    // $07 and $11 share the single-panel controller. Bit 6 bypasses
+    // opening, but does not select a different door or closing script.
+    internal bool RoomPanel => X3VerticalPass;
     internal bool FloorPanel => !IsVerticalDoor && Engine.CurrentGame == OriginalGame.X2 && Engine.CurrentStage == 0;
     internal bool SinglePanel => RoomPanel || FloorPanel;
     private bool X2VerticalPass => IsVerticalDoor && Engine.CurrentGame == OriginalGame.X2;
@@ -454,7 +456,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement,
     {
         base.OnTrigger(entity);
         // Keep checking a held contact when a room unlocks or X lands at the threshold.
-        if ((SinglePanel || X3VerticalPass) && AutoCross && entity is Player && !crossing &&
+        if (SinglePanel && AutoCross && entity is Player && !crossing &&
             CanContinueTrigger(entity, requireContact: true))
             OnStartTrigger(entity);
     }

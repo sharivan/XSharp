@@ -305,14 +305,14 @@ internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
 
     internal void FinishPanelBeforeActors()
     {
-        if (Engine.CurrentGame != OriginalGame.X2 && Door?.OpenAtEntry != true) return;
+        if (Engine.CurrentGame != OriginalGame.X2 && Door?.RoomPanel != true) return;
         if (State == BossDoorState.CLOSING && Door is { Orientation: BossDoorOrientation.VERTICAL, Style: BossDoorStyle.Standard } &&
             CurrentAnimation is { Name: "Closing", Animating: true } panel &&
             panel.CurrentFrame == panel.SequenceLength - 1)
         {
             // X3 finishes the item pass after X's last locked visit. Keep
             // the new request pending for the following player pass.
-            if (Door.OpenAtEntry) Engine.HoldPlayerForCurrentUpdate();
+            if (Door.RoomPanel) Engine.HoldPlayerForCurrentUpdate();
             panel.NextFrame();
         }
     }

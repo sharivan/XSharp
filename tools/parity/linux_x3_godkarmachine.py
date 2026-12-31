@@ -33,6 +33,20 @@ AIM_HEADER = ",hx,hy,px,py,ix,iy,tx,ty,low,high,inc,anim,hvx,hvy"
 AIM_FIELDS = (",w(0xD5D),w(0xD60),w(0x9DD),w(0x9E0),w(0),w(2),w(4),w(6),w(8),w(10),w(12),"
               "b(0xD6F),w(0xD72),w(0xD74)")
 HEADER = "n,pc,clock,d,a,x,y,action,step,image,timer,contact,hp,gate"
+# Only the fusion study needs the tile maps and pattern data. The
+# existing VRAM hash in samples.csv selects a page, stored once at its
+# first occurrence. The independent display checks never infer tiles
+# from the submitted XSharp images.
+FUSION_VRAM = r"""  if not saved[parts[3]] then
+   saved[parts[3]]=true
+   local v=assert(io.open(out.."vram.bin",n==@FIRST@ and "wb" or "ab"))
+   assert(memory.getmemorydomainsize("VRAM")==65536)
+   local bytes=memory.read_bytes_as_array(0,65536,"VRAM")
+   local first=bytes[0]~=nil and 0 or 1
+   for p=first,65535+first,256 do v:write(string.char(table.unpack(bytes,p,p+255)))end
+   v:close()
+  end
+"""
 LUA = r"""
 local STEP=@STEP@
 local out=[[@OUT@/]]
@@ -58,12 +72,13 @@ local function trial()
  local audio=assert(io.open(out.."audio.csv","w"))
  audio:write("frame,changed,volume,sequence,directory,bank51,bank60\n")
  local cursors={}
+ local saved={}
  local function record(n)
   local parts={n}
   for _,name in ipairs({"WRAM","VRAM","CGRAM","OAM","APURAM"})do
    parts[#parts+1]=memory.hash_region(0,memory.getmemorydomainsize(name),name)
   end
-  frame:write(table.concat(parts,","),"\n")
+@VRAM@  frame:write(table.concat(parts,","),"\n")
   frame:flush()
   client.screenshot(out.."native-"..n..".png")
   if n%15==0 or b(0x1f54)==2 then
@@ -170,6 +185,7 @@ def script(folder, mode, trial):
     root = private(folder)
     require(mode in MODES and not any(c in str(root) for c in ("]]", "\r", "\n")), "Bad mode or path")
     return (LUA.replace("@STEP@", str(mode == "paused").lower()).replace("@OUT@", root.as_posix())
+            .replace("@VRAM@", FUSION_VRAM if trial == "fusion" else "")
             .replace("@ROM@", audit.REVISIONS["X3"].upper()).replace("@FIRST@", str(first))
             .replace("@LAST@", str(last)).replace("@HEADER@", HEADER + AIM_HEADER if aim else HEADER)
             .replace("@AIM@", AIM_FIELDS if aim else "")
@@ -582,6 +598,10 @@ def main():
         first, last = TRIALS[args.trial]
         report = compare(root, other, first, last)
         if args.trial == "fusion":
+            if (root / "vram.bin").exists() or (other / "vram.bin").exists():
+                from x3_godkarmachine_fusion import entry_digests
+                report["entry"] = entry_digests(root, first)
+                require(report["entry"] == entry_digests(other, first), "Fusion entry differs")
             report["timing"] = check_fusion(root, first)
             report["wallImpacts"] = check_waves(root, first)
         elif args.trial == "aim":

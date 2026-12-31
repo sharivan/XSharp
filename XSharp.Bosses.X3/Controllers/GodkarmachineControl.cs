@@ -28,18 +28,42 @@ public sealed class GodkarmachineControl
     public int FlashRadius { get; private set; }
     public int Fill { get; private set; }
     public int Pose => animation.Frame;
-    internal FixedSingle ArrivalStep => FixedSingle.FromSubpixels(-speed);
+    public FixedSingle ArrivalStep => FixedSingle.FromSubpixels(-speed);
     public int ArrivalY => 160 + ((Timer & 1) == 0 ? -distance : distance);
     // $07:8D16/$8D8F stop at 24. The independent color pass at
     // $07:8BF1 still runs until both rows reach white.
     public int Convergence => Phase == FusionPhase.Flash ? 24 :
         Phase == FusionPhase.Merge ? System.Math.Min(Timer, 24) : 0;
 
+    private const int MergeVisits = 30;
+    private static int WidenBy(int visit) => visit < 16 ? 1 : visit < 32 ? 2 : 4;
+    // $2126/7 are live writes. The image with this update's buffered
+    // OAM/CGRAM already contains the next window dispatch. Keep the
+    // controller radius independent of this presentation lead.
+    internal int? DisplayRadius => Phase switch
+    {
+        FusionPhase.Merge when Timer == MergeVisits - 1 => 0,
+        FusionPhase.Flash => FlashRadius >= 176 ? FlashRadius : FlashRadius + WidenBy(Timer + 1),
+        _ => null
+    };
+
     // $05:8E52 waits for the stage transfer before $02:E1FD starts
     // restoring colors. Both $1E countdowns and their setup visits follow.
-    private const int RevealVisits = 19 + 254 + 30 + 31 + 1;
+    private const int TransferVisits = 19;
+    private const int PostRestoreVisits = 30 + 31 + 1;
+    private const int RevealVisits = TransferVisits + 254 + PostRestoreVisits;
+    private int RevealAge => RevealVisits - Timer;
+    // $07:8BD5 sets $1F5F bit 7. $05:8F1D clears it after both rows finish.
+    public bool HoldStageColors => Phase is FusionPhase.Merge or FusionPhase.Flash ||
+        Phase == FusionPhase.Reveal && Timer > PostRestoreVisits;
+    // $05:8E8B selects the preceding BG2 page. The camera at
+    // $00:E1BB moves at most 16 pixels on each visit, including setup.
+    public int LowerBodyOffset => Phase == FusionPhase.Reveal
+        ? System.Math.Clamp(256 - (RevealAge - TransferVisits + 1) * 16, 0, 256) : 0;
+    // Match the WRAM write. As with the two officers it reaches CGRAM
+    // on the next display, one visit after the controller's decision.
     public int RevealWhite => Phase == FusionPhase.Reveal
-        ? System.Math.Clamp(31 - (RevealVisits - Timer - 17) / 8, 0, 31) : 0;
+        ? System.Math.Clamp(31 - (RevealAge - 16) / 8, 0, 31) : 0;
     public bool Fighting => Phase >= FusionPhase.Idle && Phase < FusionPhase.Defeated;
 
     public static int Damage(int column)
@@ -57,15 +81,23 @@ public sealed class GodkarmachineControl
         switch (Phase)
         {
             case FusionPhase.Arrival:
+                // The parent checks $7FCD90 before the officers. They post
+                // their landing on the even visit and it is read one pass later.
+                if (Timer > 0 && (Timer & 1) == 0 && distance == 0)
+                {
+                    Timer = 0;
+                    Phase = FusionPhase.Dialogue;
+                    break;
+                }
                 if ((++Timer & 7) == 0) speed >>= 1;
                 if ((Timer & 1) != 0) distance -= speed;
-                else if (distance < 4) { distance = 0; Timer = 0; Phase = FusionPhase.Dialogue; }
+                else if (distance < 4) distance = 0;
                 break;
             case FusionPhase.Dialogue:
                 if (!speaking) Phase = FusionPhase.Merge;
                 break;
             case FusionPhase.Merge:
-                if (++Timer == 30) { Timer = 0; Phase = FusionPhase.Flash; }
+                if (++Timer == MergeVisits) { Timer = 0; Phase = FusionPhase.Flash; }
                 break;
             case FusionPhase.Flash:
                 // $07:8C32 expands a window from column 176 to both edges.
@@ -73,8 +105,7 @@ public sealed class GodkarmachineControl
                 if (FlashRadius >= 176) Enter(FusionPhase.Reveal, RevealVisits, 0);
                 else
                 {
-                    Timer++;
-                    FlashRadius += Timer < 16 ? 1 : Timer < 32 ? 2 : 4;
+                    FlashRadius += WidenBy(++Timer);
                 }
                 break;
             case FusionPhase.Reveal:

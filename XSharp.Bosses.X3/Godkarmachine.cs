@@ -28,6 +28,11 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
     private EntityReference<GodkarmachinePart> bit, bite, hook, fist;
     protected override byte? OriginalObjectQueue => 6;
     private int message;
+    // $07:8AB9 locks the room, $8AE3 requests program $0D, then
+    // $8AEC sees $0040 busy for 17 more visits before allocation.
+    private const int EntryVisits = 2 + 17 + 1;
+    [XSharp.Serialization.NamedSnapshotOnly] private int entryRemaining;
+    [XSharp.Serialization.NamedSnapshotOnly] private Color[] roomColors;
     private bool guard, hitPalette;
     internal FixedSingle PalmSlotY { get; set; }
     internal FixedSingle FistSlotY { get; set; }
@@ -35,6 +40,7 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
     public Vector Room { get; private set; }
     public override bool ControlsDoorIntroduction => true;
     public override bool OwnsWeaponCollisionPass => true;
+    public override bool PausesX3PaletteCycles => Control.HoldStageColors;
     public bool ControlsBackground => Alive && !MarkedToRemove;
     // $05:921A decrements on setup. Two separate dispatches ($9230,
     // $9236) follow. $925D takes positive +$34 into the final 30-count.
@@ -52,7 +58,7 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
     }
     public bool UpperBackgroundOverTerrain => true;
     public bool RepeatHorizontally => false;
-    public Vector BackgroundCameraPosition => Room + (-1792, -256 + 138 - Control.Y.Floor());
+    public Vector BackgroundCameraPosition => Room + (-1792, -256 + Control.LowerBodyOffset + 138 - Control.Y.Floor());
 
     [Precache(PerLevel = true)]
     internal static void Precache()
@@ -109,8 +115,9 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
         player.InputLocked = player.Invincible = true;
         player.StopMoving();
         message = Engine.BitDestroyed ? 1 : Engine.ByteDestroyed ? 0 : 2;
-        bit = message != 1 ? GodkarmachinePart.Attach(this, FusionPart.Bit) : null;
-        bite = message != 0 ? GodkarmachinePart.Attach(this, FusionPart.Byte) : null;
+        roomColors = null;
+        bit = bite = null;
+        entryRemaining = EntryVisits;
     }
 
     protected override void DoPhysics() { }
@@ -138,10 +145,27 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
             return;
         }
         if (Engine.Player is not { Alive: true, Dying: false } player) return;
+        if (entryRemaining > 0)
+        {
+            if (--entryRemaining == 0)
+            {
+                // $07:8B1D saves the shared BG colors before the dialogue.
+                // Palette programs keep running until $07:8BD5.
+                if (Engine.ForegroundPalette is { Capacity: >= 128 } palette)
+                {
+                    roomColors = new Color[128];
+                    palette.CopyColors(roomColors);
+                }
+                if (message != 1) bit = GodkarmachinePart.Attach(this, FusionPart.Bit);
+                if (message != 0) bite = GodkarmachinePart.Attach(this, FusionPart.Byte);
+            }
+            return;
+        }
         var previous = Control.Phase;
         int fill = Control.Fill;
         var step = Control.Advance(player.Origin - Room, static () => (byte)Engine.RNG.NextValue(), Read,
-            speaking: dialogue?.Target is { Spawning: true } or { Alive: true, MarkedToRemove: false },
+            // $07:8BC8 reads the print flag, which clears before the window task retires.
+            speaking: dialogue?.Target is { Spawning: true } or { Alive: true, MarkedToRemove: false, DialogueSignals.Printing: true },
             tracking: Active(left?.Target) || Active(right?.Target),
             firstReady: hook?.Target is { Ready: true },
             // Either hand can set bit 7 of $7FCD90 before $05:91B5.
@@ -157,6 +181,16 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
                 d.Spawn();
             }
             if (previous == FusionPhase.Dialogue) { dialogue?.Target?.Kill(); dialogue = null; }
+            if (Control.Phase == FusionPhase.Reveal && roomColors != null)
+            {
+                // $02:E1FD restores colors $11..$7F from the saved table,
+                // leaving the counters of the paused effects untouched.
+                var destination = roomColors.AsSpan(17);
+                Engine.ForegroundPalette.SetColors(17, destination);
+                if (Engine.BackgroundPalette != Engine.ForegroundPalette)
+                    Engine.BackgroundPalette?.SetColors(17, destination);
+                roomColors = null;
+            }
             if (Control.Phase == FusionPhase.Filling) HealthHUD.Visible = true;
             if (Control.Phase == FusionPhase.Aim && previous == FusionPhase.Idle)
                 GodkarmachinePart.Attach(this, FusionPart.Cannon);
@@ -170,7 +204,7 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
             bit?.Target?.PresentOfficer(this, text?.Visible == 2, text?.Mouth ?? 0);
             bite?.Target?.PresentOfficer(this, text?.Visible == 1, text?.Mouth ?? 0);
         }
-        Visible = Control.Phase >= FusionPhase.Flash;
+        Visible = Control.DisplayRadius.HasValue || Control.Phase >= FusionPhase.Reveal;
         if (Control.Phase < FusionPhase.Reveal) return;
         PlaceWithoutCollision(Room + (156, Control.Y));
         SetCurrentAnimationByName("Original", Control.Pose);
@@ -240,13 +274,13 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
 
     public override void Render(IRenderTarget target)
     {
-        if (Control.Phase != FusionPhase.Flash) base.Render(target);
+        if (Control.DisplayRadius is not int radius) base.Render(target);
         else
         {
             float scale = (float)Engine.DrawScale;
             float center = (float)(Room.X + 176 - Engine.Camera.LeftTop.X) * scale;
-            Engine.FillRectangle(new XSharp.Math.Geometry.RectangleF(center - Control.FlashRadius * scale, 0,
-                (2 * Control.FlashRadius + 1) * scale, (float)Engine.StageSize.Y), Color.White);
+            Engine.FillRectangle(new XSharp.Math.Geometry.RectangleF(center - radius * scale, 0,
+                (2 * radius + 1) * scale, (float)Engine.StageSize.Y), Color.White);
         }
     }
 

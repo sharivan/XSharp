@@ -1,4 +1,4 @@
-"""X3 USA Godkarmachine hand recovery and wall-split slot order.
+"""X3 USA Godkarmachine entrance, hand recovery and wall-split slot order.
 
 Run the actor instructions with explicit owner positions and free slots.
 This exercises the actual velocity integrators without a renderer or mixer.
@@ -18,6 +18,52 @@ class GodkarmachineAttacks(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.image = asm.load_game("X3")
+
+    def test_entry_waits_for_the_object_program_then_dispatches_each_survivor_before_dialogue(self):
+        # Stop before the player request, loader, draw and message itself.
+        # Keep both parent and later officer slots on the original dispatcher.
+        body = 0x0D18
+        for flags, roles, message in ((0, (2, 4), 0x4C), (2, (4,), 0x4B), (12, (2,), 0x4A)):
+            with self.subTest(flags=flags):
+                p = Probe(self.image, db=7, d=body)
+                p.put(body, 1)
+                p.put(body + 10, 0x45)
+                p.put(0x1FD8, flags)
+                p.put(0x1E5D, 5632, 2)
+                p.put(0x1E60, 1792, 2)
+                cues = []
+                p.run(0x078AA3, stop=(0x04D1CA,), hooks={0x00856D: lambda q: cues.append((q.a & 255, q.y))})
+                self.assertEqual([(0xF6, 1)], cues)
+                self.assertEqual((0x04D1CA, 1), (p.pc, p.byte(body + 2)))
+                p.run(0x078AA3, stop=(0x00B1DC,))
+                self.assertEqual((0x00B1DC, 2, 13), (p.pc, p.byte(body + 2), p.byte(0x1F18)))
+                for busy in (2, 2, 1):
+                    p.put(0x40, busy)
+                    p.run(0x078AA3)
+                    self.assertEqual((0, 0), (p.byte(body + 1), p.byte(body + 64)))
+                    self.assertNotIn(0x078AF1, p.trace)
+                p.put(0x40, 0)
+                p.run(0x078AA3, limit=3000)
+                slots = [body + (i + 1) * 64 for i in range(len(roles))]
+                self.assertEqual(roles, tuple(p.byte(s + 11) for s in slots))
+                self.assertEqual(0, p.byte(slots[-1] + 64))
+                for t in range(33):
+                    if t:
+                        p.d = body
+                        p.run(0x078AA3, stop=(0x02FCB1,))
+                        self.assertNotEqual(0x02FCB1, p.pc)
+                    for s, role in zip(slots, roles):
+                        p.d = s
+                        p.run(0x078AA3, stop=(0x02D636,))
+                        self.assertEqual(5792 if role == 2 else 5840, p.word(s + 5))
+                        self.assertEqual(5 if role == 2 else 7, p.byte(s + 23) & 127)
+                        if t in (0, 1, 2, 31, 32):
+                            self.assertEqual({0: 0, 1: 2160, 2: 1744}.get(t, 1952), p.word(s + 8))
+                        self.assertEqual(2 if t >= 32 else 0, p.byte(s + 2))
+                    self.assertEqual(int(t >= 32), p.byte(0x7FCD90))
+                p.d = body
+                p.run(0x078AA3, stop=(0x02FCB1,))
+                self.assertEqual((0x02FCB1, message), (p.pc, p.byte(8)))
 
     def test_both_returns_integrate_x_then_correct_only_low_y(self):
         body, hand = 0x0D18, 0x0D58

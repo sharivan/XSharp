@@ -1,0 +1,213 @@
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using Moq;
+using Moq.Protected;
+using XSharp.Bosses.X3;
+using XSharp.Engine;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Logical;
+using XSharp.Engine.Entities.Objects;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
+using XSharp.Engine.World;
+using XSharp.Graphics;
+using XSharp.Math.Fixed.Geometry;
+using Xunit;
+
+namespace XSharp.Tests;
+
+[Collection("Engine singleton")]
+public sealed class X3FusionEntryTests
+{
+    [Fact]
+    public void StandardDoorToBattleMatchesTheOfficersAndBothBackgrounds()
+    {
+        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true) { ProfileOverride = PlayerProfile.X3 };
+        stage.LoadX3(10, 2, levelTest: true);
+        var game = stage.Game;
+        game.StageSize = (256, 224);
+        game.DrawScale = 1;
+        var player = game.Player;
+        var boss = Assert.Single(game.Entities.OfType<Godkarmachine>());
+        var door = game.Entities.OfType<BossDoor>().Single(d => d.StartBossBattle && d.Origin.Y > 1792 && d.Origin.Y < 2048);
+        for (int t = 0; t < 500 && (!player.Alive || !player.Landed || player.InputLocked || player.PlayerSpawning); t++)
+            stage.Tick();
+        // Enter the reference at the checkpoint with the three $33 programs
+        // on frame 3, six ticks left. No state corrections during playback.
+        for (int t = 0; t < 44; t++) stage.Tick();
+        var cycles = game.Entities.OfType<PaletteAnimation>().Where(a => a.Alive && !a.MarkedToRemove).ToArray();
+        Assert.Equal(3, cycles.Length);
+        Assert.All(cycles, c => Assert.Equal((3, 6), (c.AnimationFrame, c.Remaining)));
+        player.AlignX3LogicClock(72);
+        player.AlignX3TaskClock(0);
+
+        var calls = Mock.Get(game).Invocations;
+        var layers = new List<Layer>();
+        foreach (var grid in new Layout[] { game.World.ForegroundLayout, game.World.BackgroundLayout })
+        foreach (var scene in grid.Where(s => s != null).Distinct())
+        {
+            Mock.Get(scene).Protected().Setup("RenderLayer", ItExpr.IsAny<int>(), ItExpr.IsAny<ITexture>(),
+                    ItExpr.IsAny<Palette>(), ItExpr.IsAny<FadingControl>(), ItExpr.IsAny<Box>())
+                .Callback<int, ITexture, Palette, FadingControl, Box>((plane, atlas, pal, fade, box) =>
+                    layers.Add(new Layer(scene, calls.Count, plane, atlas, pal, fade, box)));
+        }
+
+        using var motion = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        using var officers = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        using var room = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var textures = new HashSet<ITexture>();
+        var indices = new byte[256 * 224];
+        var screen = new int[256 * 224];
+        var rgb = new byte[3 * screen.Length];
+        var covered = 0;
+
+        void Track(Sprite actor)
+        {
+            var pose = actor.CurrentAnimation;
+            if (actor.Visible)
+                textures.Add(actor.SpriteSheet.GetFrameSequence(pose.FrameSequenceName)[pose.CurrentFrame].Texture);
+        }
+
+        for (int n = 1230; n <= 2678; n++)
+        {
+            var keys = game.Camera.Left.Floor() != 5632 ? Keys.RIGHT : n % 6 < 2 ? Keys.JUMP : Keys.NONE;
+            layers.Clear();
+            if (n >= 2182) stage.TickAndRender(keys);
+            else stage.Tick(keys);
+            int mode = door.State switch
+            {
+                BossDoorState.OPENING => 4,
+                BossDoorState.OPEN => 6,
+                BossDoorState.CLOSING => 8,
+                _ => n < 1554 ? 2 : 0
+            };
+            var state = boss.Control;
+            Record(motion, game.Camera.Left.Floor(), game.Camera.Top.Floor(), player.X3TaskCounter, player.X3LogicCounter,
+                player.Origin.X.RawValue >> 8, player.Origin.Y.RawValue >> 8, player.Velocity.X.RawValue >> 8,
+                player.Velocity.Y.RawValue >> 8, boss.PausesX3PaletteCycles ? 1 : 0, mode);
+            if (n == 1553) Assert.Equal(BossDoorState.CLOSING, door.State);
+            if (n == 1554) Assert.Equal(BossDoorState.READY, door.State);
+            if (n == 1572) Assert.Empty(game.Entities.OfType<GodkarmachinePart>().Where(p => p.Alive));
+            if (n < 1574) continue;
+            if (n == 1606) Assert.Equal(FusionPhase.Dialogue, state.Phase);
+            if (n == 2182) Assert.Equal((FusionPhase.Merge, 0), (state.Phase, state.Timer));
+            if (n == 2212) Assert.Equal(FusionPhase.Flash, state.Phase);
+            if (n == 2277) Assert.Equal((FusionPhase.Reveal, 335), (state.Phase, state.Timer));
+            if (n == 2612) Assert.Equal(FusionPhase.Filling, state.Phase);
+            if (n == 2678) Assert.True(state.Fighting);
+            if (n is >= 2181 and < 2550)
+                Assert.All(cycles, c => Assert.Equal((2, 4), (c.AnimationFrame, c.Remaining)));
+            if (n == 2550) Assert.All(cycles, c => Assert.Equal((2, 3), (c.AnimationFrame, c.Remaining)));
+            if (n is >= 2277 and < 2612)
+                Assert.Equal(1792 - System.Math.Clamp((n - 2295) * 16, 0, 256), boss.BackgroundCameraPosition.Y.Floor());
+
+            textures.Clear();
+            var view = game.ObserveForegroundScroll();
+            if (n < 2277)
+            {
+                var pair = game.Entities.OfType<GodkarmachinePart>().Where(p => p.Alive && !p.MarkedToRemove)
+                    .OrderBy(p => p.SpriteSheetName, StringComparer.Ordinal).ToArray();
+                Assert.Equal(2, pair.Length);
+                foreach (var part in pair)
+                {
+                    Track(part);
+                    Record(officers, part.Origin.X.Floor(), part.Origin.Y.Floor(), System.Math.Abs(state.ArrivalY - 160),
+                        -(state.ArrivalStep.RawValue >> 8), part.CurrentAnimation.CurrentFrame);
+                }
+                if (n < 2182)
+                {
+                    calls.Clear();
+                    game.DrawWorldActors(0);
+                    game.DrawWorldActors(1);
+                }
+                var actors = calls.Where(i => i.Method.Name == nameof(BaseEngine.RenderSprite)
+                    && textures.Contains((ITexture)i.Arguments[0])).ToArray();
+                Array.Clear(indices);
+                var pixels = X2IndexedActorPlane.Compose(view, actors, indices);
+                covered += indices.Count(p => p != 0);
+                officers.AppendData(indices);
+                officers.AppendData(MemoryMarshal.AsBytes(pixels.AsSpan()));
+            }
+            else Track(boss);
+
+            if (n < 2182) continue;
+            Array.Clear(screen);
+            int slot = 0;
+            foreach (var call in calls.ToArray())
+            {
+                foreach (var layer in layers)
+                    if (layer.Slot == slot) layer.Paint(screen, view);
+                slot++;
+                if (call.Method.Name == nameof(BaseEngine.RenderSprite) && textures.Contains((ITexture)call.Arguments[0]))
+                {
+                    var pixels = X2IndexedActorPlane.Compose(view, [call], null);
+                    var fade = (FadingControl)call.Arguments[2];
+                    for (int i = 0; i < screen.Length; i++)
+                        if ((uint)pixels[i] >> 24 != 0)
+                            screen[i] = FadingControl.Apply(Color.FromBgra(pixels[i]), fade).ToBgra();
+                }
+                else if (call.Method.Name == "FillRectangle" && (Color)call.Arguments[1] == Color.White)
+                {
+                    var r = (XSharp.Math.Geometry.RectangleF)call.Arguments[0];
+                    if (r.Y != 0 || r.Height != 224) continue;
+                    int left = System.Math.Max(0, (int)r.X), right = System.Math.Min(256, (int)(r.X + r.Width));
+                    for (int y = 0; y < 224; y++)
+                        screen.AsSpan(y * 256 + left, right - left).Fill(Color.White.ToBgra());
+                }
+            }
+            // Only X and the two gauge boxes are out of scope. Live window
+            // writes also split the first 1..13 scanlines on the console.
+            for (int i = 0; i < screen.Length; i++)
+            {
+                int x = i % 256, y = i / 256;
+                bool mask = x is >= 9 and <= 22 && y is >= 44 and <= 95 ||
+                    x is >= 13 and <= 42 && y is >= 157 and <= 190 ||
+                    x is >= 233 and <= 246 && y is >= 12 and <= 95 ||
+                    n is >= 2211 and <= 2275 && y < 13;
+                var color = Color.FromBgra(mask ? 0 : screen[i]);
+                rgb[i * 3] = (byte)(color.R >> 3);
+                rgb[i * 3 + 1] = (byte)(color.G >> 3);
+                rgb[i * 3 + 2] = (byte)(color.B >> 3);
+            }
+            room.AppendData(rgb);
+        }
+        Assert.Equal(3032694, covered);
+        Assert.Equal("CC8264B50B2209A7DBBC45EB17024C23E9FCA3EBBE3C7CA89FC1C97049584F6B", Convert.ToHexString(officers.GetHashAndReset()));
+        Assert.Equal("4EC8F522686A67E363A76AF757575CB236B1F9CF04FBC423B0338DBBAC1B82D4", Convert.ToHexString(room.GetHashAndReset()));
+        Assert.Equal("E18C65ABD507821A12B058706356FC3EE07F198CC1963279FF9B9294F2E1A230", Convert.ToHexString(motion.GetHashAndReset()));
+    }
+
+    private static void Record(IncrementalHash hash, params int[] fields) =>
+        hash.AppendData(MemoryMarshal.AsBytes(fields.AsSpan()));
+
+    // Replay each real scene submission at 1:1. The atlas contains 16x16
+    // maps, each quadrant has its own priority and transparent bank entry.
+    private sealed record Layer(Scene Scene, int Slot, int Plane, ITexture Atlas, Palette Palette, FadingControl Fade, Box Box)
+    {
+        internal void Paint(int[] screen, Vector camera)
+        {
+            int left = (Box.Left - camera.X).Floor(), top = (Box.Top - camera.Y).Floor();
+            if (left >= 256 || top >= 224 || left <= -256 || top <= -256) return;
+            var data = Assert.IsType<LevelReaderTests.MemoryTexture>(Atlas);
+            var colors = Enumerable.Range(0, Palette.Count)
+                .Select(i => FadingControl.Apply(Palette.GetColor(i), Fade).ToBgra()).ToArray();
+            for (int y = 0; y < 256; y += 8)
+            for (int x = 0; x < 256; x += 8)
+            {
+                var map = Scene.GetMapFrom((x, y));
+                var cell = map?[y / 8 % 2, x / 8 % 2];
+                if (cell == null || cell.UpLayer != (Plane == 1)) continue;
+                int src = (map.ID / 32 * 16 + (y & 8)) * data.Pitch + map.ID % 32 * 16 + (x & 8);
+                for (int v = 0; v < 8; v++)
+                for (int u = 0; u < 8; u++)
+                {
+                    int sx = left + x + u, sy = top + y + v;
+                    if ((uint)sx >= 256 || (uint)sy >= 224) continue;
+                    int index = data.Bytes[src + v * data.Pitch + u];
+                    if (index != 0 && (uint)colors[index] >> 24 != 0)
+                        screen[sy * 256 + sx] = colors[index];
+                }
+            }
+        }
+    }
+}
