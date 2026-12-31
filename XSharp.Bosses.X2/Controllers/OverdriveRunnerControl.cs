@@ -15,6 +15,7 @@ public sealed class OverdriveRunnerControl
 
     public Phase Mode { get; private set; }
     public bool Active => Mode is not (Phase.Idle or Phase.Finished);
+    internal Boss.Handoff? CompletedHandoff => Mode == Phase.Finished ? new(x, Y, Right) : null;
     public bool Visible { get; private set; }
     public bool Right { get; private set; }
     public Vector Origin => new(x, FixedSingle.FromRawValue(y256 << 8));

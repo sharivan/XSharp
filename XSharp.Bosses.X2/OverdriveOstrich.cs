@@ -126,12 +126,19 @@ public sealed class OverdriveOstrich : X2Maverick, IX2OstrichArena
             // fall X first touches down in $1E/02, then stands in $1E/04.
             if (!player.Landed || player.Falling || player.NoClip || player.InputLocked || player.PlayerSpawning ||
                 // $08:E72A skips the idle-action check only in stage $07.
-                // In the rematch a grounded beam can still be in $22/04.
-                player.CrossingBossDoor || Rematch && !player.Standing || !TryBeginPlacedEncounter(Rematch))
+                // The last beam visit requests idle but retains its downward
+                // speed. $08:E722 still sees the preceding clear contact.
+                player.CrossingBossDoor || Rematch && (!player.Standing || player.Velocity.Y > 0) ||
+                !TryBeginPlacedEncounter(Rematch))
                 return;
         }
 
-        if (Runner.Active)
+        // During this rematch the primary slot ($0D18) precedes both
+        // projections ($0D58 and $0D98). It reads their handoff next visit.
+        bool opening = Rematch && Control.Mode == Body.State.Approach;
+        if (opening)
+            input = input with { ApproachResult = Runner.CompletedHandoff };
+        else if (Runner.Active)
         {
             input = input with { ApproachResult = Runner.Advance(input) };
             PlayCue(Runner.Sound);
@@ -199,6 +206,13 @@ public sealed class OverdriveOstrich : X2Maverick, IX2OstrichArena
                 }
                 break;
         }
+        if (Rematch && Control.Mode == Body.State.Approach && Runner.Active)
+        {
+            // $08:F160 and $08:F2C9 each run in the pass that allocated
+            // the corresponding role. Role 04 overlaps role 02 briefly.
+            Runner.Advance(input, admitChildImmediately: true);
+            PlayCue(Runner.Sound);
+        }
         if (Control.Mode is Body.State.Fill or Body.State.Hold || result.Room == Body.Request.StartBattle)
         {
             InitializeHealth(Control.Health);
@@ -209,13 +223,16 @@ public sealed class OverdriveOstrich : X2Maverick, IX2OstrichArena
         // controller's position independent from the projection of the runner.
         if (Runner.Active)
         {
-            Visible = Runner.Visible;
+            bool trail = Rematch && Control.Mode == Body.State.Approach && Runner.TrailVisible;
+            Visible = trail || Runner.Visible;
             if (Visible)
             {
-                PlaceWithoutCollision(Runner.Origin);
-                Velocity = Runner.Velocity;
+                PlaceWithoutCollision(trail ? Runner.TrailOrigin : Runner.Origin);
+                Velocity = trail ? Vector.NULL_VECTOR : Runner.Velocity;
                 Direction = Runner.Right ? Direction.RIGHT : Direction.LEFT;
-                SetCurrentAnimationByName("Runner", OverdriveAtlas.RunnerIndex(Runner.Group, Runner.Frame, Runner.Scale));
+                int image = trail ? OverdriveAtlas.RunnerIndex(0x4B, Runner.TrailFrame, 0)
+                    : OverdriveAtlas.RunnerIndex(Runner.Group, Runner.Frame, Runner.Scale);
+                SetCurrentAnimationByName("Runner", image);
                 Animating = false;
             }
             outside = true;

@@ -22,11 +22,7 @@ public sealed class X2RematchLifetimeTests
         stage.LoadX2(12, 1, levelTest: true);
         for (int i = 0; i < 330; i++) stage.Tick();
         Assert.True(game.TryReloadRoom(9));
-        stage.Tick();
         var player = game.Player;
-        Assert.True(player.PlayerSpawning);
-        Assert.Equal(new Vector(816, 1280), player.Origin);
-        Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
         // t=0 is the first $03:B6A1 dispatch after the room reload.
         for (int t = 0; t <= 179; t++)
         {
@@ -38,6 +34,7 @@ public sealed class X2RematchLifetimeTests
             if (t == 0)
             {
                 Assert.True(player.PlayerSpawning);
+                Assert.Equal(new Vector(816, 1280), player.Origin);
                 Assert.Equal(PlayerState.SPAWN, player.State);
                 Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
             }

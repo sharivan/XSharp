@@ -2161,6 +2161,12 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 if (waitForX2Player && added.IsX2CameraEnemy)
                     continue;
                 CompleteEntitySpawn(added);
+                // A short X2 transfer has no READY pass to scan the arrival
+                // band. The player must already be live for arena checks.
+                // Reserve enemies in time for the first $00:98F6 visit.
+                if (added == Player && Player.StartingX2Rematch)
+                    foreach (var scanner in Entities.OfType<CameraEventSpawner>())
+                        if (!IsInterfaceEntity(scanner)) scanner.RestartScan();
                 spawnedEntities.Remove(added);
                 processed = true;
             }
@@ -2585,8 +2591,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         // $00:E52E samples the edge before the rematch. $00:9F3E tests
         // admission after the actor pass, including its final camera work.
-        bool rematch = keys.HasFlag(Keys.START) && InX2RematchRoom &&
-            PauseMenu?.SourceGame == XSharp.Engine.Content.OriginalGame.X2;
+        bool rematch = keys.HasFlag(Keys.START) && DefersX2RematchPause;
         var startPlayer = rematch && Player is { } candidate && !candidate.Keys.HasFlag(Keys.START)
             ? candidate : null;
         if (!rematch && TryOpenNativePauseFromInput(keys))
@@ -2871,6 +2876,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         else
             PauseGame();
     }
+
+    internal bool DefersX2RematchPause => InX2RematchRoom &&
+        PauseMenu?.SourceGame == XSharp.Engine.Content.OriginalGame.X2;
 
     public void PauseGame()
     {

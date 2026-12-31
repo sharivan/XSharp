@@ -45,6 +45,8 @@ public partial class Player
         }
     }
 
+    internal bool StartingX2Rematch => x2ArrivalSteps == 2 && Engine.InX2RematchRoom;
+
     private bool X2RematchTakesOverBeam => inputLocked && Engine.BossIntroducing && state == PlayerState.SPAWN &&
         Engine.Boss is IX2RematchBoss room && Engine.IsX2RematchRoom(room.RematchCheckpoint);
 

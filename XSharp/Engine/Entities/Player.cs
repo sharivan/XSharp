@@ -1048,7 +1048,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     public bool WasPressingStart => !InputLocked && LastKeys.HasFlag(Keys.START);
 
-    public bool PressedStart => !WasPressingStart && PressingStart;
+    // In the X2 rematch the world consumes this edge after all actors.
+    // Pausing here would cancel X's final teleport visit before the boss
+    // can observe it. Keep the sampled button and the menu input intact.
+    public bool PressedStart => !WasPressingStart && PressingStart && (Engine.Paused || !Engine.DefersX2RematchPause);
 
     public bool PressingSelect => !InputLocked && Keys.HasFlag(Keys.SELECT);
 
