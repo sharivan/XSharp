@@ -276,13 +276,16 @@ public sealed partial class X3TaskClockCaptureTests
     // The optional projection splits $DFC6 and $E0C6 out of the
     // instruction count. Neither final plane nor the expected total
     // participates in the prediction.
-    private static int FrontWork(TaskInput input, byte[] image)
+    private static int FrontWork(TaskInput input, byte[] image) => FrontWork(input, image, out _);
+
+    private static int FrontWork(TaskInput input, byte[] image, out int remainder)
     {
+        remainder = input.Front;
         if (input.Restricted is { } restricted)
         {
             Assert.Null(input.CameraVisit);
             Assert.Empty(restricted.Visits);
-            int work = ActorWork(restricted, new byte[8192], input.Memory, image);
+            int work = ActorWork(restricted, new byte[8192], input.Memory, image, out remainder);
             Assert.Equal(input.Front, work);
             return work;
         }
@@ -297,10 +300,10 @@ public sealed partial class X3TaskClockCaptureTests
         Assert.Equal(128, visit.Planes.Length);
         visit.Planes.CopyTo(ram, 0x1E58);
         var camera = X3CameraVisitClock.Advance(ram);
-        int other = visit.Other;
+        int other = remainder = visit.Other;
         if (visit.Sweep is { } pass)
         {
-            other = ActorWork(pass, ram, input.Memory, image, visit);
+            other = ActorWork(pass, ram, input.Memory, image, out remainder, visit);
             Assert.Equal(visit.Other, other);
         }
         int predicted = other + camera.CpuMasterCycles;
@@ -311,7 +314,7 @@ public sealed partial class X3TaskClockCaptureTests
     }
 
     private static int ActorWork(SweepInput pass, byte[] ram, byte[] expected, byte[] image,
-        CameraInput? camera = null)
+        out int remainder, CameraInput? camera = null)
     {
         int otherWork = pass.Display?.Other ?? pass.Terrain?.Residual ?? pass.Terrain?.Other ?? pass.Measured;
         int beforeMotion = pass.Motion?.Other ?? otherWork;
@@ -340,6 +343,8 @@ public sealed partial class X3TaskClockCaptureTests
         int beforeRecovery = pass.Idle?.Other ?? beforeIdle;
         int beforeTaps = pass.Recovery?.Other ?? beforeRecovery;
         int beforeWindups = pass.Taps?.Other ?? beforeTaps;
+        remainder = pass.CrabBreaks?.Other ?? pass.FragmentStarts?.Other ?? pass.Crabs?.Other ??
+            pass.Windups?.Other ?? beforeWindups;
         int afterWindups = CrablasterWork(pass, pass.Windups?.Other ?? beforeWindups, image);
         int afterTaps = WindupWork(pass, beforeWindups, image, afterWindups);
         int afterRecovery = TapWork(pass, beforeTaps, afterTaps);
