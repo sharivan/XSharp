@@ -395,7 +395,7 @@ class Aim(unittest.TestCase):
                 self.assertEqual(q.byte(0x09FF), 16)
 
 
-def impact_frame(scene, shots, t):
+def impact_frame(scene, shots, t, *, player=False):
     """Associate one complete producer with the next physical display."""
     from collections import Counter
     from PIL import Image
@@ -425,8 +425,29 @@ def impact_frame(scene, shots, t):
     # The first opaque physical object wins before Mode 1 compares backgrounds.
     owners = {item.entry.slot:item.owner for item in c.project(scene.image)}
     selected = {a[0] for a in expected}
+    if player:
+        hero = [(a.attr, a.queue, a.pose & 127, a.x, a.y) for a in c.actors if a.owner == redirect.HERO]
+        expected = [(98 if t <= 149 else 34 if t < 179 else 32, "fixed", 34 if t <= 149 else 51,
+                     1829, 2628+max(0, 146-t))] if t < 180 else []
+        live.require(hero == expected, f"Player submission at {t}: {hero}")
+        if hero:
+            check_player_source(scene, vram, hero[0][2])
+            selected.add(redirect.HERO)
     entries = display.unpack(oam)
     points = display.oam_points([e for e in entries if owners.get(e.slot) in selected], vram)
+    if player:
+        hidden = Counter()
+        for actor in selected:
+            layer = display.oam_points([e for e in entries if owners.get(e.slot) == actor], vram)
+            for p in layer:
+                winner = owners[points[p][0].slot]
+                if actor != winner:
+                    hidden[actor, winner] += 1
+        expected = Counter()
+        expected[SHOT, redirect.HERO] = {146: 1, 147: 8, 148: 8, 149: 10}.get(t, int(150 <= t < 180))
+        expected[SHOT, 0x1898] = 76 if 149 <= t < 180 else 0
+        expected[redirect.HERO, 0x1898] = 8 if t == 149 else 0
+        live.require(hidden == +expected, f"Changed OAM ownership at {t}: {hidden}")
     all_obj = display.oam_points(entries, vram, points)
     fx, fy, h, v = scene.scrolls(dma)
     page = display.high_page(vram)
@@ -452,7 +473,8 @@ def impact_frame(scene, shots, t):
         winner = display.mode1_winner(9, obj, kind)
         observed = display.rgb5(frame.getpixel((x,y)))
         live.require(observed == display.palette(colors, indices[winner]), f"Color mismatch at {n} ({x},{y})")
-        counts[("other" if obj.slot != own.slot else "shot" if owners[obj.slot] == SHOT else "effect")
+        counts[("other" if obj.slot != own.slot else "hero" if owners[obj.slot] == redirect.HERO else
+                "shot" if owners[obj.slot] == SHOT else "effect")
                if winner.startswith("OBJ") else winner] += 1
     return pixels, counts, colors
 
@@ -496,7 +518,81 @@ def projectile_windows(scene, shots):
     return dict(missile=colors[0], impact=colors[1], windows=windows)
 
 
-def paired_projection(base):
+def check_player_source(scene, vram, pose):
+    """Recompute the transfer from the private X3 cartridge and compare live VRAM."""
+    def read(a, n):
+        return display.asm.read(scene.image, a, n)
+
+    def word(a, n=2):
+        return int.from_bytes(read(a, n), "little")
+
+    table = 0x050000 + word(0x06B268)
+    row = table + word(table+2*pose)
+    for _ in range(3):
+        dest = word(row+4)
+        start = (dest & 0x7FFF)*2
+        data = read(word(row+1, 3), word(row, 1)*16)
+        live.require(vram[start:start+len(data)] == data, f"Player pose {pose} has a different tile transfer")
+        if dest & 0x8000:
+            return
+        row += 6
+    raise AssertionError(f"Incomplete transfer for pose {pose}")
+
+
+def contact_layers(scene):
+    """Project all ordinary armor lists onto the verified tile transfers."""
+    from dataclasses import replace
+
+    groups = (0, 0x18, 0x5D, 0x5F, 0x5E)
+    layers = []
+    for t in (149, 150, 179):
+        n = ROOT+t+1
+        command, _ = scene.active(n)
+        vram = scene.vram(n)
+        actor, = (a for a in command.actors if a.owner == redirect.HERO)
+        digest = sha256()
+        for group in groups:
+            pose = replace(actor, group=group, attr=0x62, x=32, y=32)
+            probe = replace(command, actors=(pose,), camera=(0, 0), reserve=0)
+            entries = [item.entry for item in probe.project(scene.image)]
+            pixels = bytearray(64*64)
+            for (x, y), (_, color) in display.oam_points(entries, vram).items():
+                live.require(x < 64 and y < 64, f"Player group {group} exceeds the texture")
+                index = color & 15
+                if t != 179:
+                    index = {1: 13, 13: 1}.get(index, index)
+                pixels[64*y+x] = index
+            digest.update(pixels)
+        layers.append(digest.hexdigest().upper())
+    return layers
+
+
+def contact_windows(scene, shots):
+    """Compose only X, the missile and the burst, with the recorded physical OAM winners."""
+    from collections import Counter
+
+    total = Counter()
+    windows = []
+    for first, last in ((143, 148), (149, 149), (150, 178), (179, 179), (180, 180)):
+        coverage, colors = sha256(), sha256()
+        for t in range(first, last+1):
+            pixels, counts, palette = impact_frame(scene, shots, t, player=True)
+            total.update(counts)
+            # Keep zero transparent. Bit 15 distinguishes opaque black.
+            ink = bytearray(len(pixels)*2)
+            for p, index in enumerate(pixels):
+                if index:
+                    ink[2*p:2*p+2] = (0x8000 | display.palette(palette, index)).to_bytes(2, "little")
+            coverage.update(bytes(int(bool(i)) for i in pixels))
+            colors.update(ink)
+        windows.append(dict(first=first, last=last, coverage=coverage.hexdigest().upper(),
+                            colors=colors.hexdigest().upper()))
+    live.require(total == Counter(hero=19943, effect=6525, shot=3585, other=1746, BG1H=41),
+                 f"Changed player composition: {total}")
+    return dict(windows=windows, layers=contact_layers(scene))
+
+
+def paired_projection(base, windows=projectile_windows):
     folder, raw, visits, pixels, _ = live.pairs(base, TRIAL)
     live.require(pixels == "a06060b63c4717d9cb6047af31636bec3e1d36b1add476bb6b1de4f8d895591f",
                  "Unexpected opening RGBA sequence")
@@ -505,14 +601,19 @@ def paired_projection(base):
     shots = (folder/"projectiles.bin").read_bytes()
     live.require((base/live.MODES[1]/"projectiles.bin").read_bytes() == shots, "Projectile histories diverged")
     scene = display.Scene(folder, raw, visits, display.asm.load_game("X3"))
-    return projectile_windows(scene, shots)
+    return windows(scene, shots)
 
 
 DEST = display.DEST.with_name("b195-kaiser-engine-missiles.json")
+PLAYER_DEST = display.DEST.with_name("b195-kaiser-engine-player.json")
 
 
 @unittest.skipUnless(BASE and ROM, "Requires both private missile runs and X3 USA")
 class PhysicalImpact(unittest.TestCase):
+    def test_player_submission_at_contact_and_during_the_freeze(self):
+        self.assertEqual(paired_projection(Path(BASE), contact_windows),
+                         json.loads(PLAYER_DEST.read_text(encoding="utf-8")))
+
     def test_missile_and_effect_through_the_release(self):
         self.assertEqual(paired_projection(Path(BASE)), json.loads(DEST.read_text(encoding="utf-8")))
 
@@ -522,6 +623,9 @@ if __name__ == "__main__":
 
     if "--capture" in sys.argv:
         live.main(TRIAL)
+    elif sys.argv[1:] == ["--write-player"]:
+        PLAYER_DEST.write_text(json.dumps(paired_projection(Path(BASE), contact_windows), indent=2)+"\n",
+                               encoding="utf-8")
     elif sys.argv[1:] == ["--write"]:
         DEST.write_text(json.dumps(paired_projection(Path(BASE)), indent=2)+"\n", encoding="utf-8")
     else:
