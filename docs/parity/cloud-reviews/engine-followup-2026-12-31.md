@@ -28,11 +28,11 @@ O gerador experimental de HUD ficou fora do projeto.
 
 | ID | Verificação feita | Limite ou próximo passo |
 |---|---|---|
-| B195 | [Kaiser](b195-kaiser-engine.md) com cenário, paleta e prioridade entre objetos. Foram comparadas 48 amostras da CPU com a sala e 20 leituras de vídeo com OAM, VRAM e CGRAM. As duas rotas de saída reproduziram 7.751 imagens cada no BizHawk normal e pausado. | A projeção cobre 589 telas com BG2 ativo e a ordem em 490 atualizações. Em 7332 some o plano e em 7333 saem as peças da OAM. Falta conferir o míssil junto com a explosão. |
+| B195 | [Kaiser](b195-kaiser-engine.md) com cenário, paleta e prioridade entre objetos. Foram comparadas 48 amostras da CPU com a sala e 20 leituras de vídeo com OAM, VRAM e CGRAM. As duas rotas de saída reproduziram 7.751 imagens cada no BizHawk normal e pausado. | A projeção cobre 589 telas com BG2 ativo e a ordem em 490 atualizações. Em 7332 some o plano e em 7333 saem as peças da OAM. O lote de 16h15 acrescenta o míssil e a explosão. |
 | B220 | [Chegada no Crab](b220-crab-arrival.md) com 18 e 32 HP. O feixe, a posição da pose 63, a ativação de BG3 e o primeiro ciclo de respiração agora usam as visitas da CPU. | O [teste de apresentação](b220-crab-scanout.md) cobre os dois modos de slots e a ordem da comporta. |
 | B275 | [A descida](b275-sigma-shaft-alignment.md) agora para nas 12 visitas a partir de D319 e retém as duas velocidades ao orientar X. A mesma entrada produz a mesma posição nos dois trajetos. | Seis amostras cobrem BG1 e BG2 com prioridade e cores. Falta a imagem composta com os objetos. |
 | B277/B278 | [Neo Sigma](b277-b278-engine.md) preserva a velocidade na saída do teto e a direção após a garra. A carga do feixe altera as cores OBJ. | Comparação de software. Falta o vídeo do dispositivo. |
-| B403 | `f201cdd4f` mantém a visita de entrada da pausa após a lógica dos atores e usa a entrada real na pose parada do Ostrich. Passaram as oito admissões, os dois limites do enchimento e a retomada após Start. | As 19 ramificações de emulador cobrem Ostrich. A cobertura do motor para os outros sete inclui os testes de admissão. |
+| B403 | `f201cdd4f` mantém a visita de entrada da pausa após a lógica dos atores e usa a entrada real na pose parada do Ostrich. Passaram as oito admissões, os dois limites do enchimento e a retomada após Start. | Além das 19 ramificações de Ostrich, o lote de 16h15 cobre as oito salas no emulador e no motor. |
 | B405/B406 | [Saída do hub](b405-rematch-engine.md) nos dois relógios e nas três formas de avançar a fala. A [campanha](b406-return-engine.md) passa pela senha e pelo seletor após a oitava vitória. Chega à fase 5, variante 4, ponto 0 e preserva a sessão. | Testadas seis senhas e cinco restaurações de estado. Conferir a coleta dos tanques durante a sessão e os pixels dos menus. |
 | B407/B408/B409/B410 | [Zero e o piso](b409-floor-engine.md). Os dois controles de CPU e os casos no pacote distinguem três explosões superiores de quatro. A ordem, o comando de Zero e as três rotas normais continuam cobertos. | O [relógio do ataque](b275-sigma-shaft-alignment.md) explica os 54 e 46 HP alternados. Os controles exercitam as duas fases do contato e a virada de 255 para 0. |
 | B411/B412 | [Bosspider](b411-b412-engine.md) mantém o corpo visível durante 24 visitas de invulnerabilidade. A linha 0 fica restrita ao impacto. As pontes usam a linha 5 no recolhimento. | Os testes cobrem paleta, dano e chamadas de desenho. |
@@ -69,8 +69,8 @@ abaixo não habilitam nenhuma gravação em `verified-movies.json`.
   componentes da fase. As 727 chamadas produziram 4.597 registros.
   Com o carregamento correto dos atributos, desapareceram 1.485 diferenças
   de prioridade e paleta e 14 de altura das faíscas. O endereço de origem
-  confirmou a ordem dos oito pares empatados. Restam a coordenada X, a
-  disposição na OAM final e a composição dos pixels.
+  confirmou a ordem dos oito pares empatados. O lote de 16h15 acrescenta a OAM
+  final e a composição dos pixels.
 * **P02/P04 · Frost Shield.** A [retomada da pausa](p02-x3-pause-effects.md)
   e as [marcas da câmera](p02-x3-camera-markers.md) preservam os efeitos
   e as paletas. A [ordem de envio](p02-x3-sprite-submission.md) coincide
@@ -86,6 +86,88 @@ abaixo não habilitam nenhuma gravação em `verified-movies.json`.
 A validação audiovisual final ainda requer a mesma origem, os quadros
 consecutivos RGB24 e os blocos PCM16 sincronizados. O comparador é opcional.
 Não há áudio real emparelhado neste lote.
+
+## Lote de 16h15 UTC
+
+* **B403.** As [oito salas de revanche](b403-all-rooms.md) aceitaram Start
+  nas 32 tentativas de abrir o menu durante a entrada ou a apresentação.
+  As duas capturas concordaram em 5.472 registros. O teste varia o destino
+  do mesmo teletransportador. O motor passou a executar a primeira visita
+  do chefe antes de atender Start, preservando o quadro de entrada de
+  Gator, Stag e Ostrich. Para Snail, a prova da espera pela carga gráfica
+  usa um relógio controlado. Os 936 testes de regressão passaram.
+* **B405/B406.** A [pesquisa](b406-rematch-continuation.md) acompanhou as
+  máscaras de tanques, quatro telas de senha e o retorno à seleção.
+  O [teste de campanha](b406-return-engine.md) expôs nove falhas de
+  inventário nos oito mapas e uma falha adicional após gravar e carregar.
+  A coleta atualiza as posições da campanha e a senha usa as mesmas
+  posições. A migração conserva os dados disponíveis de partidas antigas.
+  A arte da tela de senha ainda exige comparação separada.
+* **P04 · Sea Canthller.** A [CPU](p04-sea-linked-managed.md) e o
+  [controle do motor](p04-sea-live-engine.md) confirmaram a velocidade
+  retida pelos projéteis já reservados que aguardam a primeira atualização.
+  Antes do ajuste, quatro testes falharam nos pares 703/704 e 802/803.
+  Nos 588 quadros observados de t218 a t805 conferiram 449 visitas e
+  477 registros dos projéteis, incluindo nove pendentes, 464 em voo e
+  quatro em retirada. O ensaio usa a câmera e os movimentos medidos.
+* **P01 · Begin with Neons.** As duas capturas de 918 quadros, em
+  velocidade normal e com pausa entre avanços, coincidem em RGB24 e nos
+  cinco domínios de memória. Para os dois modos de alocação, o XSharp
+  conferiu os 499.392 bytes da OAM, inclusive as entradas ocultas. A
+  [composição de software](../x2-moth-interrupt-boundary.md) reproduziu os
+  918 quadros de 256 × 224 desde o estado embutido. O motor gera a VRAM
+  e a CGRAM a partir do pacote da fase, da ROM e das atualizações da
+  simulação. As capturas posteriores servem para conferir a saída.
+  A comparação dos dez estados iniciais distinguiu a OAM visível da
+  próxima transferência do CX4 em dois deles. Faltam a saída gráfica
+  do jogo em execução e o áudio sincronizado.
+  O ensaio de interrupções reproduziu os 70 horários de referência.
+  O CSV da janela de 474 a 493 contém 2.631 registros. O teste opcional
+  aceitou todas as coordenadas do feixe, mas falhou ao exigir o total
+  histórico de 2.833. A diferença de cobertura segue em investigação.
+  Os [ensaios de Burner](../x2-moth-interrupt-boundary.md) cobrem 797
+  entradas, 609 chamadas e 3.535 registros na CPU. No motor controlado,
+  a fronteira verificada é t400 e a diferença seguinte está em t401.
+* **X2 · Partida com a arma CSG.** Nova execução do BK2 desde a ligação
+  do console, sem estado inicial, com som silenciado e velocidade
+  normal. Os 7.600 comandos produziram os 7.601 estados de RAM esperados,
+  incluindo 43 quadros de atraso. As 121 verificações de partida passaram.
+* **B195.** Os [mísseis](b195-kaiser-engine-missiles.md) de Kaiser
+  passaram pela comparação de 105 quadros com 29.950 posições opacas.
+  O [dano](b195-kaiser-engine-damage.md) usa as 38 colunas do receptor.
+  A [mira e o contato](b195-kaiser-engine-aim.md) usam a posição anterior
+  à correção de parede, que deslocava X em um pixel.
+
+  A comparação da [derrota](b195-kaiser-engine-death.md) inclui três
+  trajetórias e 513 visitas. A velocidade fica retida por 45 visitas
+  depois do impacto letal do primeiro trajeto. O
+  [recuo](b195-kaiser-engine-recoil.md) considera a posição inteira
+  anterior à correção da parede.
+  Nas [27 solturas](b195-kaiser-engine-wall.md), a CPU e o motor
+  conferiram 980 retornos de colisão. A soltura em t183 também alcança
+  o míssil em t184. Para [X durante o impacto](b195-kaiser-engine-player.md),
+  conferimos a composição local de 31.840 pontos em 38 telas. A pose 34
+  continua visível no impacto letal e a pose 51 começa na visita seguinte.
+  Os dados gráficos opcionais são gerados localmente. Sem eles ainda
+  há diferenças de um pixel no rosto e de 19 no clarão.
+* **P02 · Frost Shield.** Entraram no cálculo as chamadas dos
+  [marcadores de câmera](p02-x3-marker-clock.md), as
+  [preparações de ataque](p02-x3-frost-windup.md) e as
+  [atualizações de Crablaster](p02-x3-crablaster-clock.md). Até t733,
+  442 das 721 passagens controladas coincidem no ciclo. Restam 963.894
+  ciclos sem explicação. A primeira diferença da simulação independente
+  continua em t734.
+* **P04 · Tornado Fang.** [O ponto de saída e a colisão da broca](p04-x3-tornado-fang.md)
+  agora usam a pose solicitada e a posição antes do empurrão da parede.
+  Na reprodução independente com a fase empacotada, os 32 campos de
+  jogador, câmera e RNG conferem nos 2.036 estados. A [pesquisa](../native-code/x3/x3-pool-f7a8-0e.md) distingue
+  o número da linha gravado em `+$03` do deslocamento de cinco bytes por
+  linha calculado em `$0000`. O [comparador](p04-x3-tornado-motion.md)
+  deixou de apontar 814 diferenças falsas. Dos 1.152 registros, 1.143
+  conferem e nove continuam indisponíveis. A inversão de ordem em t1508
+  permanece visível.
+  Na [recuperação aérea](p04-x3-frost-fall.md), 94 observações de Frost
+  Shield distinguem a recuperação comum de um tiro ainda em curso.
 
 ## Evidência a coletar no Windows
 
