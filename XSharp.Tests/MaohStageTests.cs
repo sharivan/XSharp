@@ -157,6 +157,22 @@ public sealed class MaohStageTests
             }
             else stage.Tick(input);
             Assert.True(player.Alive && !player.Dying);
+            if (t is 1267 or 1268)
+            {
+                // The initial overlap still exposes the incoming velocity.
+                Assert.Equal(t == 1267 ? (-376, -1299) : (138, -512),
+                    ((player.Velocity.X * 256).Floor(), (player.Velocity.Y * 256).Floor()));
+                Assert.Equal(t == 1268, player.TakingDamage);
+            }
+            if (t is 1266 or 1267 or 1358 or 1359)
+            {
+                Assert.Equal(t == 1266 ? 16 : t == 1359 ? 14 : 15, player.Health.Floor());
+                if (t == 1358)
+                {
+                    Assert.Equal(0, player.RemainingInvincibilityFrames);
+                    Assert.True(player.IsDamageImmune);
+                }
+            }
             if (hp > boss.Health.Floor())
             {
                 hits++;

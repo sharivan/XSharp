@@ -67,10 +67,11 @@ public partial class Player
         // X3 $04:8696 also installs the full 60 on the exit dispatch.
         if (startedRecoilProtection && Engine.UpdatePlayerPhysicsBeforeActors)
             return;
-        // X2 $08:95F7 clears +$30 on the last protected player visit.
-        // A continuous overlap can hit again on the following actor pass.
+        // X2 $08:95F7 and X3 $04:81FC clear +$30 on the final visit.
+        // X3 $04:CB43 still sees the protected copy at $0A62 for this
+        // actor pass. Continuous overlap can hurt again one visit later.
         if (Engine.UpdatePlayerPhysicsBeforeActors && (Physics is StrictMegaManXPhysicsProfile ||
-            Physics is MegaManX2PhysicsProfile && UsesX23RecoilClock))
+            Physics is (MegaManX2PhysicsProfile or MegaManX3PhysicsProfile) && UsesX23RecoilClock))
             protectedDuringActorPass = RemainingInvincibilityFrames == 1;
         base.AdvanceInvincibility();
     }

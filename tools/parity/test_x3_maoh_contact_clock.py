@@ -14,14 +14,36 @@ class MaohClock(unittest.TestCase):
         cart, cls.rows, *_ = room.approach(image, room.resources_for(image))
         cls.samples = {}
         cls.seed = cart.word(0x09D6)
+        cls.protection = {}
+        cls.bounds = [(cart.word(0x1E66), cart.word(0x1E6E))]
         previous = 0
-        for t in range(1035, 1356):
+        for t in range(1035, 1360):
             held = fight.controls(t, cart.word(0x09DD))
             fight.visit(cart, t, held, previous)
             cls.rows.append(room.snapshot(cart, t))
+            if t == 1035:
+                cls.bounds.append((cart.word(0x1E66), cart.word(0x1E6E)))
+            if t in (1266, 1267, 1298, 1357, 1358, 1359):
+                cls.protection[t] = (cart.byte(0x09FF) & 127, cart.byte(0x0A62), cart.word(0x09DA),
+                                     cart.byte(0x0A08), cart.byte(0x0A43))
             if t in (1163, 1180, 1276, 1355):
                 cls.samples[t] = (cart.word(0x09D6), tuple((s.owner, s.queue) for s in room.group(cart)))
             previous = held
+
+    def test_first_attack_changes_the_left_boundary(self):
+        # $02:E8C7 publishes the low byte of $1E6E after choosing an attack.
+        self.assertEqual([(6656, 6656), (6784, 6784)], self.bounds)
+        self.assertEqual((6910, (6784, 256)), (self.rows[1066].pilot[0], self.rows[1066].camera))
+
+    def test_first_fist_cannot_damage_x_on_the_last_protected_visit(self):
+        self.assertEqual({
+            1266: (16, 0, 0x0006, 0, 0),
+            1267: (15, 1, 0x0206, 1, 0),
+            1298: (15, 8, 0x0000, 8, 60),
+            1357: (15, 8, 0x0208, 8, 1),
+            1358: (15, 8, 0x0208, 0, 0),
+            1359: (14, 1, 0x0208, 1, 0),
+        }, self.protection)
 
     def test_first_offset_occurs_after_the_request(self):
         for trigger, duration in ((810, 128), (1180, 30), (1276, 30)):
