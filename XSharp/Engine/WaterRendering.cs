@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using XSharp.Engine.Content;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 using XSharp.Graphics.Snes;
@@ -164,7 +165,10 @@ public abstract partial class BaseEngine
         // X1 stage 02 and the fortress use their own foreground/subscreen
         // blend controllers. Their collision cells do not install this BG3.
         if (Editing || snesPass == null || CurrentGame == OriginalGame.X1 && CurrentStage != 1 ||
-            CurrentGame == OriginalGame.X2 && Player is { X2WaterFirstFixedVisit: true } ||
+            // X2 $00:9868 allocates READY with TM=$13. The next visit
+            // dispatches $02:E394 and marks BG3 visible, still at brightness 1.
+            CurrentGame == OriginalGame.X2 && (Player is { X2WaterFirstFixedVisit: true } ||
+                ReadyHUD is { Alive: true, X2Opening.Remaining: StageReadySequence.Allocated }) ||
             CurrentWaterWindow is not { } window)
             return;
 

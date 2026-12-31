@@ -1,3 +1,4 @@
+using Moq;
 using XSharp.Engine;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.IO;
@@ -46,6 +47,41 @@ public partial class CommonEnemyIntegrationTests
 [Collection("Engine singleton")]
 public sealed class X2CrabWaterEntryTests
 {
+    [Theory]
+    [InlineData(true, 1)]
+    [InlineData(false, 4)]
+    public void FirstReadyDisplayPrecedesTheCrabWaterLayer(bool limited, int scale)
+    {
+        using var stage = new PackagedStage(limited, keepFrames: true, nativeCameraBounds: true);
+        stage.LoadX2(3, 1);
+        var game = stage.Game;
+        game.StageSize = (256 * scale, 224 * scale);
+        game.DrawScale = scale;
+        using var capture = new SnesPassCapture(game, 256 * scale, 224 * scale, logicalTarget: true);
+        var calls = Mock.Get(game).Invocations;
+        for (int t = 0; t <= 109; t++)
+        {
+            if (t < 107)
+            {
+                stage.Tick();
+                continue;
+            }
+            // Both first displays have the same $B4 and body color. Only
+            // the second has run the $02:E394 marker to enable BG3.
+            calls.Clear();
+            stage.TickAndRender(Keys.NONE);
+            Assert.Equal(t < 109 ? 1 : 2, game.GameplayBrightness);
+            Assert.Equal(Color.FromRgba(0xFF301000u), game.ForegroundPalette.GetColor(13));
+            Assert.Equal(626, game.CurrentWaterSurface);
+            var bands = calls.Where(c => c.Method.Name == "DrawWaterRegion" && c.Arguments[2] != null);
+            if (t == 107)
+                Assert.Empty(bands);
+            else
+                Assert.Equal(new System.Drawing.Rectangle(0, 0, 256 * scale, 224 * scale),
+                    Assert.Single(bands).Arguments[1]);
+        }
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
