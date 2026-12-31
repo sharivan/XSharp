@@ -1,7 +1,8 @@
 """Measure X3 USA Doppler I in a private BSNESv115+ process.
 
 Select stage 10, checkpoint 2 at $00:9ABC before the stage loader runs.
-From there both officers, the player and the projectiles run unmodified.
+The throw trial also supplies a full health bar before control returns.
+No hand or boss coordinates, input states or RNG values are injected in combat.
 Capture each trial in normal and paused modes, then compare their folders.
 Only diagnostic counters and hashes belong in research receipts.
 """
@@ -18,7 +19,9 @@ from linux_probe_series import check_inputs
 from linux_x2_water import private
 
 MODES = ("normal", "paused")
-TRIALS = {"fusion": (1200, 3400), "damage": (2670, 3030)}
+TRIALS = {"fusion": (1200, 3400), "damage": (2670, 3030),
+          "grab": (2670, 3290), "throw": (2670, 3290), "miss": (2670, 3060), "high": (2670, 3060)}
+HAND_TRIALS = ("grab", "throw", "miss", "high")
 SITES = (0x009ABC, 0x0083D5, 0x0084BC, 0x0084E1, 0x01802B, 0x04D1CA, 0x04D1EF, 0x078AA3, 0x078BCF, 0x078BF1,
          0x078C32, 0x058E14, 0x058F89, 0x058F92, 0x058FB9, 0x32F41C, 0x32F5BA, 0x08B170, 0x089A28,
          0x089B39, 0x089B58, 0x089B6B, 0x089B79, 0x089B94)
@@ -92,11 +95,11 @@ local function trial()
  for _,s in ipairs({@SITES@})do watch(s)end
  if not STEP then client.unpause() end
  for n=1,@LAST@ do
-  local inRoom = w(0x1E5D)==5632
+  @HEALTH@local inRoom = w(0x1E5D)==5632
   local fight = inRoom and b(0x1F54)==2
   local turn=@TURN@
-  joypad.set({Start=n==636 or n==720,Right=n>=1230 and not inRoom,Left=false,
-    B=inRoom and not fight and n%6<2@JUMP@, Y=fight and @FIRE@, A=false,Up=false,Down=false},1)
+  joypad.set({Start=n==636 or n==720,Right=n>=@RIGHT@ and not inRoom@RUN@,Left=@LEFT@,
+    B=inRoom and not fight and (n-@SHIFT@)%6<2@JUMP@, Y=fight and @FIRE@, A=false,Up=false,Down=false},1)
   if STEP then client.unpause() end
   emu.frameadvance()
   if STEP then client.pause() end
@@ -135,15 +138,34 @@ client.exit()
 
 def script(folder, mode, trial):
     first, last = TRIALS[trial]
+    hands = trial in HAND_TRIALS
     damage = trial == "damage"
+    extra_jump = " or fight and turn<14" if damage else ""
+    if hands:
+        start = 2766 if trial == "miss" else 2770
+        extra_jump = f" or fight and n>={start} and n<{start+25}"
+    if trial == "high":
+        extra_jump = " or fight and ((n>=2746 and n<2766) or (n>=2775 and n<2795) or (n>=2800 and n<2820))"
+    left = "fight and n>=2736 and n<2807" if trial == "high" else "false"
+    run = " or n>=2800 and n<2823" if trial == "miss" else ""
+    preparation = ""
+    if trial == "throw":
+        preparation = """if n==2669 then
+   assert(b(0x1FD2)==16 and b(0x9FF)==16 and b(0x1F54)~=2)
+   memory.write_u8(0x1FD2,32,"WRAM")
+   memory.write_u8(0x9FF,32,"WRAM")
+  end
+  """
     root = private(folder)
     require(mode in MODES and not any(c in str(root) for c in ("]]", "\r", "\n")), "Bad mode or path")
     return (LUA.replace("@STEP@", str(mode == "paused").lower()).replace("@OUT@", root.as_posix())
             .replace("@ROM@", audit.REVISIONS["X3"].upper()).replace("@FIRST@", str(first))
             .replace("@LAST@", str(last)).replace("@HEADER@", HEADER)
             .replace("@TURN@", "(n-2712)%72" if damage else "n%24")
-            .replace("@JUMP@", " or fight and turn<14" if damage else "")
-            .replace("@FIRE@", "(turn==8 or turn==16 or turn==25)" if damage else "turn<3")
+            .replace("@LEFT@", left).replace("@RUN@", run)
+            .replace("@RIGHT@", "1238" if hands else "1230").replace("@SHIFT@", "8" if hands else "0")
+            .replace("@JUMP@", extra_jump).replace("@HEALTH@", preparation)
+            .replace("@FIRE@", "(turn==8 or turn==16 or turn==25)" if damage else "false" if hands else "turn<3")
             .replace("@SITES@", ",".join(f"0x{pc:06X}" for pc in SITES)))
 
 
@@ -293,6 +315,138 @@ def check_waves(root, first):
     return [t for t, _ in impacts]
 
 
+def check_hands(root, first, trial):
+    """Check enemy visits, stored speeds, the player pass and both return paths."""
+    raw = (root/"low.bin").read_bytes()
+    hook, fist, player = 0xD58, 0xD98, 0x9D8
+
+    def record(n, d):
+        k = (n-first)*9248 + d
+        return raw[k:k+64]
+
+    def word(row, p):
+        return int.from_bytes(row[p:p+2], "little")
+
+    def point(n, d):
+        row = record(n, d)
+        return ((word(row, 5)-5632)*256 + row[4], (word(row, 8)-1792)*256 + row[7])
+
+    def speed(n, d):
+        row = record(n, d)
+        # Native positive Y velocity is upward.
+        return (int.from_bytes(row[26:28], "little", signed=True),
+                -int.from_bytes(row[28:30], "little", signed=True))
+
+    def hp(n):
+        return record(n, player)[0x27] & 127
+
+    with (root/"calls.csv").open() as f:
+        calls = [(int(q['n']), int(q['pc']), int(q['d'])) for q in csv.DictReader(f)]
+
+    def visits(address, d):
+        return [n for n, pc, slot in calls if pc == address and slot == d]
+
+    def extend(d, n, x, y, duration):
+        for age in range(duration+1):
+            row = record(n+age, d)
+            require(point(n+age, d) == (x*256-age*64, y*256), f"Windup {n+age}")
+            require(word(row, 32) == 0xEA21 and row[56] == duration-age, f"Hand contact {n+age}")
+            if age < duration:
+                require(speed(n+age, d)[0] == -64 and row[3] == 0, f"Windup speed {n+age}")
+
+    def recall(d, start, dock):
+        """The horizontal integrator preserves Y and the helper adjusts one pixel."""
+        require(visits(0x08B170, d) == list(range(start, dock+1)), "Retraction visits")
+        for n in range(start, dock+1):
+            x, y = point(n-1, d)
+            boss_x, boss_y = point(n, 0xDD8)
+            dy = boss_y//256 - y//256
+            y += 256 if dy >= 4 else -256 if dy <= -4 else 0
+            require(point(n, d) == (x+512, y) and speed(n, d) == (512, speed(n-1, d)[1]),
+                    f"Diagonal {d:04X} at {n}")
+            docked = abs((x+512)//256 - boss_x//256) < 8
+            require(docked == (n == dock) and record(n, d)[1] == (4 if docked else 2), f"Dock at {n}")
+
+    def check_throw():
+        carrier = 0xE18
+        require(record(3149, carrier)[10:12] == bytes((0x43, 6)), "No carrier")
+        require(record(3150, player)[2] == 0x16 and record(3151, player)[2] == 8, "Release action")
+        require(record(3154, carrier)[43] == 2 and record(3154, 0x1E89)[0] == 47, "Wall impact")
+        for n in range(3149, 3203):
+            require(point(n, hook) == point(3148, hook) and point(n, fist) == point(3148, fist),
+                    f"Hand moved with X at {n}")
+            require(point(n, carrier) == (max(20, 36-4*(n-3149))*256, 143*256), f"Carrier at {n}")
+            if n > 3149:
+                x, y = point(n, player)
+                require((x//256, y//256) == (max(22, 36-4*(n-3150)), 143), f"Throw at {n}")
+            if n >= 3154:
+                require(record(n, carrier)[56] == 3202-n, f"Wall hold {n}")
+        require(record(3202, carrier)[1] == 4 and record(3202, 0xA7B)[0] == 0x88, "Wall release")
+        recall(hook, 3203, 3258)
+        recall(fist, 3203, 3259)
+        return dict(punch=3149, wall=3154, release=3202, retract=3203, dock=[3258, 3259])
+
+    def check_return():
+        # Left wall jumps take X above the hook. A delayed run escapes below it.
+        wall, x, y = (2817, 22*256+202, 71*256+250) if trial == "high" else (2814, 22*256+86, 155*256+224)
+        launch = wall+7
+        fast = launch+64
+        contact = fast+23
+        dock = contact+64
+        extend(fist, launch, 128, 143, 64)
+        require(point(wall-1, hook) == (x+256, y), "Palm before the wall")
+        for n in range(wall, contact+1):
+            require(point(n, hook) == (x, y) and record(n, hook)[3] == 14 and
+                    speed(n, hook) == (512, 0), f"Wall wait {n}")
+        for n in range(fast, contact):
+            require(point(n, fist) == ((112-4*(n-fast))*256, 143*256) and
+                    speed(n, fist) == (-1024, 0), f"Free punch {n}")
+        require(point(contact, fist) == (22*256, 143*256) and speed(contact, fist) == (512, 0),
+                "Fist wall contact")
+        require(all(hp(n) == 16 for n in range(2743, dock+1)), "Unexpected damage")
+        recall(hook, contact+1, dock)
+        recall(fist, contact+1, dock)
+        return dict(wall=[wall, contact], retract=contact+1, dock=[dock, dock])
+
+    extend(hook, 2743, 140, 141, 40)
+    require(visits(0x32F41C, hook)[0] == 2744, "Open hand dispatch")
+    if trial in ("miss", "high"):
+        return check_return()
+
+    initial = 32 if trial == "throw" else 16
+    require((hp(2807), hp(2808), hp(2878), hp(2879), hp(3148), hp(3149)) ==
+            (initial, initial-6, initial-6, initial-12, initial-12, max(0, initial-18)), "Hand damage")
+    require(point(2807, hook) == point(2808, hook) == (37*256+202, 137*256+178), "Probe before motion")
+    require(point(2808, player) == (27*256+224, 155*256+30), "Early player transfer")
+    for n in range(2809, 3150):
+        previous = point(n-1, hook)
+        x, y = point(n, player)
+        require((x//256, y//256) == (previous[0]//256, max(34, previous[1]//256)), f"Grip {n}")
+        action = 0x16 if n < 2880 else 0x0E if n < 2910 else 8
+        require(record(n, player)[2] == action, f"Captured action {n}")
+    for n in range(2808, 3149):
+        row = record(n, hook)
+        if n < 2848:
+            state, vy, y = 4, 32, 137*256+178+(n-2808)*32
+        elif n < 2975:
+            state, vy, y = 6, -1024, max(20, 142-4*(n-2848))*256+178
+        elif n < 3035:
+            state, vy, y = 8, 32, 20*256+178+(n-2975)*32
+        else:
+            state, vy, y = (10 if n < 3058 else 12), 1024, min(120, 28+4*(n-3035))*256+50
+        require((row[3], speed(n, hook), point(n, hook)) ==
+                (state, (0, vy), (37*256+202, y)), f"Lift or hold {n}")
+    extend(fist, 3065, 128, 143, 64)
+    require(visits(0x32F5BA, fist)[0] == 3066, "Second hand dispatch")
+    for n in range(3129, 3149):
+        require(point(n, fist) == ((112-4*(n-3129))*256, 143*256) and
+                speed(n, fist) == (-1024, 0), f"Punch {n}")
+    if trial == "throw":
+        return check_throw()
+    require(record(3149, 0xA7B)[0] == 0x8C, "Lethal punch")
+    return dict(grab=2808, ceiling=2879, lower=3058, punch=3149)
+
+
 def check_damage(root, first):
     from PIL import Image
     low = (root/"low.bin").read_bytes()
@@ -365,9 +519,12 @@ def main():
         if args.trial == "fusion":
             report["timing"] = check_fusion(root, first)
             report["wallImpacts"] = check_waves(root, first)
+        elif args.trial in HAND_TRIALS:
+            report["hands"] = check_hands(root, first, args.trial)
         else:
             report["damage"] = check_damage(root, first)
-        report["audio"] = check_audio(other)
+        if args.trial not in HAND_TRIALS:
+            report["audio"] = check_audio(other)
         report["core"] = "BSNESv115+"
     else:
         require(all((args.emulator, args.rom, args.cx4)), "Provide --emulator, --rom and --cx4")

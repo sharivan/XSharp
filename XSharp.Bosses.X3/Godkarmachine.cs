@@ -123,6 +123,7 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
         GetType().FullName, channelIndex: sound == 0x15 ? 0 : null);
 
     internal bool Holding => Engine.Player?.CaptureOwner == this;
+    internal bool Throwing => fist?.Target is { Alive: true, MarkedToRemove: false, Throwing: true };
     internal bool Returning => fist?.Target is not { Spawning: true } and not { Alive: true, Returning: false };
 
     protected override void OnThink()

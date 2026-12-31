@@ -4,6 +4,7 @@ using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.HUD;
 using XSharp.Engine.Entities.Objects;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
@@ -145,6 +146,93 @@ public sealed class X3FusionStageTests
     }
 
     [Theory]
+    [InlineData(32)]
+    [InlineData(16)]
+    public void HookLiftsXIntoTheCeilingBeforeTheSecondHandArrives(int health)
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        var boss = EnterBattle(stage);
+        var game = stage.Game;
+        var x = game.Player;
+        game.PlayerGodMode = false;
+        game.HealthCapacity = x.Health = health;
+        x.Origin = boss.Room + (27, 175);
+        game.RNG.UpdateSeed(1);
+        for (int t = 0; t < 135 && !x.IsCaptured; t++) stage.Tick();
+        Assert.Same(boss, x.CaptureOwner);
+        var hook = Assert.Single(game.Entities.OfType<GodkarmachinePart>().Where(p => p.Alive));
+        Assert.Equal(health - 6, x.Health.Floor());
+        Assert.Equal(new Vector(0, FixedSingle.FromSubpixels(32)), hook.Velocity);
+        var contact = hook.Origin;
+        var previous = contact;
+        for (int t = 1; t <= 40; t++)
+        {
+            stage.Tick();
+            Assert.Equal(previous.RoundToFloor(), x.Origin.RoundToFloor());
+            Assert.Equal(contact + new Vector(0, FixedSingle.FromSubpixels(32 * t)), hook.Origin);
+            previous = hook.Origin;
+        }
+        Assert.Equal(new Vector(0, -4), hook.Velocity);
+        for (int t = 0; t < 48 && x.Health.Floor() == health - 6; t++) stage.Tick();
+        Assert.Equal(health - 12, x.Health.Floor());
+        Assert.Equal(20, (hook.Origin - boss.Room).Y.Floor());
+        Assert.Equal(34, (x.Origin - boss.Room).Y.Floor());
+        var ceiling = hook.Origin;
+        for (int t = 0; t < 96; t++)
+        {
+            stage.Tick();
+            Assert.Equal(ceiling, hook.Origin);
+            Assert.Same(boss, x.CaptureOwner);
+        }
+        Assert.Equal(new Vector(0, FixedSingle.FromSubpixels(32)), hook.Velocity);
+        for (int t = 0; t < 60; t++) stage.Tick();
+        Assert.Equal(ceiling + new Vector(0, FixedSingle.FromSubpixels(1920)), hook.Origin);
+        Assert.Equal(new Vector(0, 4), hook.Velocity);
+        for (int t = 0; t < 24; t++) stage.Tick();
+        Assert.True(hook.Ready);
+        Assert.InRange((hook.Origin - boss.Room).Y.Floor(), 120, 123);
+        for (int t = 0; t < 110 && x.Health.Floor() == health - 12; t++) stage.Tick();
+        Assert.Equal(System.Math.Max(0, health - 18), x.Health.Floor());
+        if (health <= 18)
+        {
+            Assert.False(x.IsCaptured);
+            return;
+        }
+
+        var fist = Assert.Single(game.Entities.OfType<GodkarmachinePart>().Where(p => p.Alive && p != hook));
+        var strike = fist.Origin;
+        var grip = hook.Origin;
+        Assert.True(strike.X.Floor() < grip.X.Floor());
+        Assert.Equal(new Vector(2, 0), fist.Velocity);
+        var carry = strike.RoundToFloor();
+        int moves = (carry.X.Floor() - boss.Room.X.Floor() - 20) / 4 + 1;
+        for (int t = 1; t <= moves + 48; t++)
+        {
+            stage.Tick();
+            Assert.True(fist.Visible && hook.Visible);
+            Assert.Equal(strike, fist.Origin);
+            Assert.Equal(grip, hook.Origin);
+            var px = System.Math.Max(carry.X.Floor() - 4 * (t - 1), boss.Room.X.Floor() + 22);
+            Assert.Equal(new Vector(px, carry.Y), x.Origin.RoundToFloor());
+            if (t == moves) Assert.True(game.X3HorizontalImpactActive);
+            Assert.Equal(t < moves + 48, x.IsCaptured);
+            if (x.IsCaptured)
+            {
+                int pose = t == 1 ? 0x33 : t <= 4 ? 0x19 : t <= 8 ? 0x1A : 0x1B;
+                Assert.Equal(pose, Assert.IsType<Player.X1AirPose>(x.X2CapturePresentation).Image);
+            }
+        }
+        stage.Tick();
+        Assert.Equal(grip + (2, 1), hook.Origin);
+        Assert.Equal(strike + (2, -1), fist.Origin);
+        Assert.True(fist.Returning && hook.Returning);
+        for (int t = 0; t < 80 && boss.Control.Phase == FusionPhase.Returning; t++) stage.Tick();
+        Assert.Equal(FusionPhase.Idle, boss.Control.Phase);
+        Assert.False(x.IsCaptured);
+        Assert.True(x.Landed);
+    }
+
+    [Theory]
     [InlineData(74)]
     [InlineData(175)]
     public void BothHandsCorrectHeightOnReturnAndDockWithinEightPixels(int playerY)
@@ -168,9 +256,9 @@ public sealed class X3FusionStageTests
         int corrections = 0;
         for (int t = 0; t < 80 && Hands().Length != 0; t++)
         {
-            var previous = Hands().Select(h => (Hand: h, h.Origin)).ToArray();
+            var previous = Hands().Select(h => (Hand: h, h.Origin, YSpeed: h.Velocity.Y)).ToArray();
             stage.Tick();
-            foreach (var (hand, origin) in previous)
+            foreach (var (hand, origin, ySpeed) in previous)
             {
                 int dy = boss.Origin.Y.Floor() - origin.Y.Floor();
                 int correction = System.Math.Abs(dy) >= 4 ? System.Math.Sign(dy) : 0;
@@ -181,7 +269,7 @@ public sealed class X3FusionStageTests
                 {
                     Assert.True(hand.Alive);
                     Assert.Equal(expected, hand.Origin);
-                    Assert.Equal(new Vector(2, 0), hand.Velocity);
+                    Assert.Equal(new Vector(2, ySpeed), hand.Velocity);
                     if (hand == palm && correction != 0) corrections++;
                 }
             }

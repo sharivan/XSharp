@@ -1,9 +1,10 @@
 # Doppler I officers and Godkarmachine
 
-The two trials use the supplied X3 USA revision, BizHawk 2.11 and BSNESv115+.
+All six trials use the supplied X3 USA revision, BizHawk 2.11 and BSNESv115+.
 The loader receives stage 10, checkpoint 2 and both surviving officers at
-`$00:9ABC` before the stage loads. Only controller input changes afterwards.
-Neither trial is a whole-scene XSharp movie.
+`$00:9ABC` before the stage loads. The throw trial also sets
+X's health before the battle begins. These checks cover specific actors
+and effects. Full-scene movie parity remains unverified.
 
 ## Original measurements
 
@@ -54,6 +55,51 @@ and show pose 152, with the vertical flip bit set only on the first child.
 The next dispatch at `$08:9B94` moves them four pixels each. They reach
 Y 183 and 24 on their 11th and 29th movement visits respectively.
 
+## Open palm, punch and release
+
+The hand trials start with both officers at Doppler I checkpoint 2. A
+different door input and dialogue cadence lead to the hand attack under
+`$05:900E` on 2729. The boss and the two hands run from their normal entries.
+The **grab** trial keeps the 16 HP granted by the level test. **Throw**
+starts with the same inputs and sets maximum and current HP to 32 at
+2669, before control returns at 2720. This changes whether X survives
+the punch. Both traces use the same contact positions and attack visits.
+
+| Completed update | Observation |
+| --- | --- |
+| 2743–2783 | The open hand starts at (140, 141) and moves left by 64/256 for 40 visits. It then tracks X. |
+| 2808 | `$32:F451` checks the 6 × 4 half-extents at the old position (37 + 202/256, 137 + 178/256). X loses 6 HP. The player retains his previous coordinates for this update. |
+| 2809–2848 | The hook copies its previous integer position to X. It drops 32/256 per visit for 40 visits, then stores an upward speed of four. |
+| 2879 | The ceiling stops the hook at Y 20 + 178/256. X cannot rise past Y 34. The hit costs 6 HP, starts the vertical shake and leaves the hook in place for 96 visits. |
+| 2975–3058 | After 60 more visits at 32/256 downward, it drops four pixels at a time until the low Y byte reaches 120. |
+| 3065–3149 | The fist starts at (128, 143), takes 64 visits to reach (112, 143), then moves left in steps of four. The strike occurs on the visit **after** passing the palm's X. It defeats X at 4 HP or leaves him at 14 HP in the prepared trial. |
+| 3150–3202 | A hidden carrier launched at the fist's position moves X left. The two visible hands stay at (37, 120) and (36, 143). The carrier reaches X 20 while the player stops at X 22. Horizontal shake and a 48-visit hold precede release. |
+| 3203–3259 | Both hands start back together. The open hand moves down one pixel for 15 visits, from 120 to 135. The fist rises twice, from 143 to 141. Each advances two pixels horizontally per visit, even inside the vertical dead band. The palm docks at X 149 on 3258 and the fist at X 150 on 3259. |
+
+At `$08:B170`, the low Y bytes of each hand and its parent are compared
+after X motion. A Y separation of at least four changes only the integer
+byte by one. A horizontal separation below eight ends the return regardless
+of the remaining height difference. Neither test zeros a subpixel fraction.
+
+The **miss** trial changes the jump and holds Right during the descent.
+X keeps 16 HP. On 2814 the palm hits the left wall at
+(22 + 86/256, 155 + 224/256). Its horizontal speed is already +2 but
+the palm waits there. The fist launches on 2821 and hits X coordinate
+22 on 2908. Both hands move on 2909. The palm rises 14 pixels to Y 141
+while the fist rises two. They dock together on 2972.
+
+In **high**, X holds Left and jumps off the wall. The palm stops at
+(22 + 202/256, 71 + 250/256) on 2817. The fist arrives on 2911.
+The return starts on 2912. The palm ends at (150 + 202/256,
+135 + 250/256) on 2975 after 64 horizontal steps and 64 downward
+corrections. The fist ends at (150, 141) on that same update.
+
+The four hand traces cover the two directions of the vertical correction
+and distinguish the held fist from the independent throw worker. The
+packaged tests also start X high and low with contact disabled, exercise
+the two health outcomes and check a full round trip through player
+capture, the transition into falling and return to control.
+
 ## Music
 
 At `$05:8F89` the requested command is `$22`. The upload routine
@@ -96,7 +142,7 @@ See [updating existing captures](../../AudioExtractor/README.md#regenerable-loca
 ## Reproduce
 
 Run `tools/parity/linux_x3_godkarmachine.py` on Linux. For each of
-`fusion` and `damage`, run `normal` and `paused` with a separate
+`fusion`, `damage`, `grab`, `throw`, `miss` and `high`, run `normal` and `paused` with a separate
 new output folder outside Git, `--emulator` pointing to EmuHawk.exe,
 `--rom` to the supplied USA image and `--cx4` to its firmware.
 Use `compare` with the normal folder and `--paused` with the paused
@@ -105,8 +151,9 @@ folder. Keep all images and binary dumps private.
 The optional test in `tools/parity/test_linux_x3_godkarmachine.py`
 checks the recorded image and domain hashes. Set `XSHARP_TEST_X3_FUSION`
 to a private folder containing `fusion/normal`, `fusion/paused`,
-`damage/normal` and `damage/paused`. With the packaged XSharp resources,
-`GodkarmachineTests` and `X3FusionStageTests` check controller timing,
+`damage/normal` and `damage/paused`. Set `XSHARP_TEST_X3_HANDS` to the folder
+containing corresponding pairs for `grab`, `throw`, `miss` and `high`. With the packaged
+XSharp resources, `GodkarmachineTests` and `X3FusionStageTests` check controller timing,
 relative placement, palette increments, scene visibility, subsequent
 damage, hand returns and wall impacts. The measurements cover register
 values and selected scene behavior. They do not establish identical final

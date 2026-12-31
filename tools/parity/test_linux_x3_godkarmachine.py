@@ -15,6 +15,14 @@ EXPECTED = {
                "49260a7e33a576a7218cb7d3576acec9409e0f0370864cac3b2a4a84df3b38c4"),
     "damage": ("44f5253e98c7bf30cb7b6d35524a3fabf0df8a50cb98a2a730fdf096b0a1ad5c",
                "a870f20c157e9bd3360eabb3d37fd8f12e5c9e45b3c0084a750aa7963e0027e4"),
+    "grab": ("2e222c6ac970d228b1c27e9f8e159afcc7c1c79d70830d9ad99c87929821ad29",
+              "ecdbca35a94610177de2a4df6142d9c42868f2a03a69822a95a68e76301e5042"),
+    "throw": ("c5509c28097e6e28e33b015f226c8eab74dcd0b0802023210092e09e0ae3597a",
+               "8819776c82fb62f13753faca80c42620ab57cd860730b852c7b1a2ca89062e8d"),
+    "miss": ("e3981d9e5141c1077a83808082a2f927234349d05e5099c7df917fec9a661bc7",
+              "58b9d6a4573282ae03fa32b1e5ee04de229b04fde8f59aba6a23f64769875b32"),
+    "high": ("0b4dee5f88cfab0bc9ed7cf8cb92e9bb53c62d54f4142f133f09773571f48101",
+              "b2a2713cf7c939a7527533c6049a04ec1685df9f5a57c58987dea9531d42c094"),
 }
 
 
@@ -33,16 +41,40 @@ class FusionCapture(unittest.TestCase):
                 self.assertIn("client.SetSoundOn(false)", normal)
                 self.assertNotIn("@SITES@", normal)
                 self.assertNotIn("@FIRE@", normal)
+                self.assertNotIn("@HEALTH@", normal)
+                self.assertNotIn("@RUN@", normal)
+                self.assertNotIn("@LEFT@", normal)
+                self.assertEqual("memory.write_u8(0x9FF,32" in normal, trial == "throw")
+                self.assertEqual("Y=fight and false" in normal, trial in live.HAND_TRIALS)
 
     @unittest.skipUnless(os.getenv("XSHARP_TEST_X3_FUSION"), "Requires private BSNESv115+ captures")
     def test_capture_pairs(self):
-        folder = live.private(Path(os.environ["XSHARP_TEST_X3_FUSION"]))
-        for trial, bounds in live.TRIALS.items():
+        self.check_pairs("XSHARP_TEST_X3_FUSION", ("fusion", "damage"))
+
+    @unittest.skipUnless(os.getenv("XSHARP_TEST_X3_HANDS"), "Requires private BSNESv115+ captures")
+    def test_hand_pairs(self):
+        self.check_pairs("XSHARP_TEST_X3_HANDS", live.HAND_TRIALS)
+
+    def check_pairs(self, variable, trials):
+        folder = live.private(Path(os.environ[variable]))
+        for trial in trials:
+            bounds = live.TRIALS[trial]
             with self.subTest(trial=trial):
                 normal, paused = [folder / trial / mode for mode in live.MODES]
                 result = live.compare(normal, paused, *bounds)
-                self.assertEqual(result["count"], 2201 if trial == "fusion" else 361)
+                self.assertEqual(result["count"], bounds[1]-bounds[0]+1)
                 self.assertEqual(EXPECTED[trial], (result["rgba"], result["hashes"]["samples.csv"]))
+                if trial in live.HAND_TRIALS:
+                    evidence = live.check_hands(normal, bounds[0], trial)
+                    if trial == "miss":
+                        self.assertEqual([2972, 2972], evidence["dock"])
+                    elif trial == "high":
+                        self.assertEqual([2975, 2975], evidence["dock"])
+                    elif trial == "throw":
+                        self.assertEqual([3258, 3259], evidence["dock"])
+                    else:
+                        self.assertEqual(3149, evidence["punch"])
+                    continue
                 self.assertEqual(8, len(live.check_audio(paused)["activeCursorUpdates"]))
                 if trial == "fusion":
                     self.assertEqual(335, live.check_fusion(normal, bounds[0])["reveal"])

@@ -30,6 +30,14 @@ public partial class Player
             pendingCaptiveAction = hurt ? CaptiveAction.Hurt : CaptiveAction.Held;
     }
 
+    // $32:F577 requests $08 as the hidden carrier takes over. The
+    // carrier still owns integer position until it releases X at the wall.
+    public void RequestX3CapturedFall(Entity owner)
+    {
+        if (owner != null && owner == CaptureOwner)
+            pendingCaptiveAction = CaptiveAction.Fall;
+    }
+
     internal X1AirPose? X2CapturePresentation => captiveAction switch
     {
         // $08:A726 loads script $6D. $2F:A528 loops just the second record.
@@ -37,7 +45,8 @@ public partial class Player
             (byte)(8 - ((captiveAge - 1) & 7)), "TakingDamage", captiveAge <= 8 ? 0 : 4),
         CaptiveAction.Hurt => RecoilCell(captiveAge),
         CaptiveAction.Fall when captiveAge <= 4 => new X1AirPose(0x19, (byte)(5 - captiveAge), "GoingUp", 0),
-        CaptiveAction.Fall => new X1AirPose(0x1A, (byte)(9 - captiveAge), "Falling", 0),
+        CaptiveAction.Fall when captiveAge <= 8 => new X1AirPose(0x1A, (byte)(9 - captiveAge), "Falling", 0),
+        CaptiveAction.Fall => new X1AirPose(0x1B, (byte)(13 - captiveAge), "Falling", 4),
         _ => null
     };
 
@@ -48,6 +57,13 @@ public partial class Player
             captiveAction = pendingCaptiveAction;
             pendingCaptiveAction = CaptiveAction.None;
             captiveAge = 0;
+            if (captiveAction == CaptiveAction.Fall)
+            {
+                // An explicit $08 starts from rest and runs gravity and
+                // the first pose tick immediately. Recoil expiry starts later.
+                captureControllerSpeed = (0, 0);
+                captiveAge = 1;
+            }
         }
         if (captiveAction == CaptiveAction.None)
             return;
@@ -60,7 +76,14 @@ public partial class Player
             captiveAction = CaptiveAction.Fall;
             captiveAge = 0;
         }
-        if (captiveAction != CaptiveAction.Fall || captiveAge < 8)
+        if (captiveAction == CaptiveAction.Fall && Engine.CurrentGame == Content.OriginalGame.X3)
+        {
+            // The carrier can pin the integer position past both lead-in
+            // frames. The player keeps running the four-tick $1B loop.
+            if (captiveAge == 12) captiveAge = 8;
+            captiveAge++;
+        }
+        else if (captiveAction != CaptiveAction.Fall || captiveAge < 8)
             captiveAge++;
 
         if (captiveAction is CaptiveAction.Hurt or CaptiveAction.Fall)
