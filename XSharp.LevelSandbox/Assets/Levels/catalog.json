@@ -174,7 +174,7 @@
       "asset": "X1/11.xlevel",
       "sha256": "1E699680C1EB54AEF8F57F3560A094B15C77A45D26A906006DF760722BA19B88",
       "sourceSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
-      "checkpoints": 7,
+      "checkpoints": 6,
       "resourceStates": 24,
       "distinctGraphics": 2,
       "nativeEvents": 89,

@@ -3,11 +3,24 @@ import os
 from pathlib import Path
 import sys
 import unittest
+from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import annotated_routines as asm
 import native_checkpoints as cp
 from audit_research_symbols import evidence_ranges, verify as verify_range
+
+
+class PackagedCheckpointTests(unittest.TestCase):
+    def test_catalog_counts_match_the_stored_points_before_menu_filters(self):
+        root = asm.ROOT / "XSharp.LevelSandbox/Assets/Levels"
+        entries = json.loads((root / "catalog.json").read_text(encoding="utf-8"))["levels"]
+        self.assertTrue(entries)
+        for entry in entries:
+            with self.subTest(stage=entry["id"]), ZipFile(root / entry["asset"]) as package:
+                points = json.loads(package.read("checkpoints/checkpoints.json"))
+                self.assertEqual(entry["checkpoints"], len(points))
+                self.assertEqual([p["id"] for p in points], list(range(len(points))))
 
 
 class SyntheticCheckpointTests(unittest.TestCase):
@@ -82,6 +95,11 @@ class LocalCheckpointTests(unittest.TestCase):
             rows, programs = cp.resolve(self.images[game], cp.LAYOUTS[game])
             values[game] = {(r["stage"], r["index"]): r for r in rows}
             self.assertEqual((len(rows), len(programs)), {"X1": (44, 4), "X2": (63, 3), "X3": (53, 1)}[game])
+        # X1 Sigma III: the word following point 5 is Sigma IV's first
+        # pointer, not a seventh destination for the D-Rex stage.
+        x1 = values["X1"]
+        self.assertEqual([i for stage, i in x1 if stage == 11], list(range(6)))
+        self.assertEqual((x1[11, 5]["address"], x1[12, 0]["address"]), (0x86ACB4, 0x86ACD1))
         self.assertEqual(values["X1"][5, 1]["address"], 0x86A9DF)
         self.assertEqual(values["X1"][5, 2]["installedControl"], 12)
         self.assertEqual(values["X2"][0, 1]["background"], [-352, 256])
