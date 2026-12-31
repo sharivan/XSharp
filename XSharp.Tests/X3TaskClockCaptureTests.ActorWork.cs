@@ -70,7 +70,7 @@ public sealed partial class X3TaskClockCaptureTests
         CommanderInput? Commanders = null, ServiceInput? Services = null,
         PrepassInput? Prepass = null, ShoulderInput? Shoulders = null, TailInput? Tail = null,
         ActionInput? Action = null, ArcInput? Arcs = null, DustInput? Dust = null, SparkInput? Sparks = null,
-        RecoveryInput? Recovery = null, MarkerInput? Markers = null, IdleInput? Idle = null);
+        RecoveryInput? Recovery = null, MarkerInput? Markers = null, IdleInput? Idle = null, TapInput? Taps = null);
 
     private sealed record CameraInput(ushort X, ushort Y, ushort PreviousX, ushort PreviousY,
         byte Health, byte[] Planes, int Other, ushort NextX, byte[] Expected, SweepInput? Sweep = null);
@@ -335,7 +335,9 @@ public sealed partial class X3TaskClockCaptureTests
         int beforeSparks = pass.Dust?.Other ?? beforeDust;
         int beforeMarkers = pass.Sparks?.Other ?? beforeSparks;
         int beforeIdle = pass.Markers?.Other ?? beforeMarkers;
-        int afterIdle = RecoveryWork(pass, pass.Idle?.Other ?? beforeIdle, camera != null);
+        int beforeRecovery = pass.Idle?.Other ?? beforeIdle;
+        int afterRecovery = TapWork(pass, pass.Recovery?.Other ?? beforeRecovery);
+        int afterIdle = RecoveryWork(pass, beforeRecovery, camera != null, afterRecovery);
         int afterMarkers = IdleWork(pass, beforeIdle, image, afterIdle);
         int afterSparks = MarkerWork(pass, beforeMarkers, image, camera, afterMarkers);
         int afterDust = SparkWork(pass, beforeSparks, afterSparks);

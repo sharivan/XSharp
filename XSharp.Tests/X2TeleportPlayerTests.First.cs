@@ -13,7 +13,8 @@ public sealed partial class X2TeleportPlayerTests
     private static void CheckReleasedShot(X2NormalGameplayClock run, X2CameraBoundsControl bounds,
         byte[] image, DemoMovie inputs, int cursor, ReadOnlySpan<byte> ram, Entrants entrants, ulong occupied,
         Func<ushort, ushort, byte> terrain, byte[] items, Action<X2NormalGameplayClock> recordCamera,
-        X2PaletteUploadTask palette, Action<int, X2NormalDisplayResult> recordTiming)
+        X2PaletteUploadTask palette, Action<int, X2NormalDisplayResult> recordTiming,
+        X2AirborneSearchTests.Presentation projection)
     {
         int AdvancePalette() => palette.Visit(run.Loader.Queue, image.AsSpan(5 * 32768, 32768),
             image.AsSpan(6 * 32768, 32768), 1, (ushort)(run.Player.Motion.XRaw >> 8),
@@ -88,7 +89,7 @@ public sealed partial class X2TeleportPlayerTests
             sprites0[front0] = disk;
             count0++;
         }
-        using var lists = new X2AirborneSearchTests.SpriteLists();
+        using var lists = new X2AirborneSearchTests.SpriteLists(projection);
         byte[] counts0 = [0, (byte)front0, (byte)(count0 - front0), (byte)entrants.Behind.Count, 0, 0];
         var behind0 = entrants.Behind.ToArray();
         lists.Append(run, sprites0.AsSpan(0, count0), behind0, counts0);
@@ -213,6 +214,6 @@ public sealed partial class X2TeleportPlayerTests
         Assert.Equal((0x812E, 4), ((int)palette.Instruction, (int)palette.Remaining));
         X2AirborneSearchTests.VerifyWindow(run, task, bounds, image, entrants.Transfer(run.Seed),
             occupied, triggers, items, palette, entryPalette: true, stored: true, inputs, tracer.Value, cursor, ram[0x1FB3],
-            new(ram[0x9FF], ram[0x1FD1], ram[0x1FD3], ram[0x1F1D] != 0));
+            new(ram[0x9FF], ram[0x1FD1], ram[0x1FD3], ram[0x1F1D] != 0), projection);
     }
 }

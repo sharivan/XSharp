@@ -166,6 +166,6 @@ public readonly partial record struct X2ReploidWork(int HandlerMasterCycles, X2P
         bool outsideY = unchecked((ushort)(y - cameraY + 16)) >= 256;
         clocks += 32 + (outsideX ? 294 : outsideY ? 458 : 842); // JML $00:D859
         return outsideX || outsideY ? null :
-            new(0x0D, (byte)(pose.FrameFlags & 127), (byte)(right ? 64 : 0), y);
+            new(0x0D, (byte)(pose.FrameFlags & 127), (byte)(right ? 64 : 0), y) { X = x };
     }
 }

@@ -11,6 +11,10 @@ public readonly record struct X2Cx4SpriteRecord(byte Group, byte Frame, byte Fla
     /// <summary>The source slot address, or zero for an isolated timing estimate.
     /// Two entries can have identical art and Y but different horizontal positions.</summary>
     public ushort OwnerAddress { get; init; }
+    /// <summary>The world X word from +$05, absent for a timing-only estimate.</summary>
+    public ushort? X { get; init; }
+    /// <summary>Tile number adjustment from +$18, independent of the OBJ name table.</summary>
+    public byte TilePage { get; init; }
 
     internal X2Cx4SpriteRecord InEnemySlot(int slot) =>
         (uint)slot < 15 ? this with { OwnerAddress = (ushort)(0x0D18 + slot * 64) }

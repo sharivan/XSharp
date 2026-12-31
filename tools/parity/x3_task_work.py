@@ -18,6 +18,7 @@ from test_x3_task_resume import asm
 from x3_dash_dust_work import DashDustTrace, MovementSparkTrace
 from x3_earth_arc_work import EarthArcTrace
 from x3_player_action import PlayerActionTrace
+from x3_player_taps import project as project_taps
 from x3_marker_work import CameraMarkerTrace
 from x3_recovery_sweep import recovery
 
@@ -1569,6 +1570,9 @@ class CameraTrace(PlayerTrace):
             dispatch = recovery(self, clocks, residual)
             if dispatch:
                 result["Recovery"] = dispatch
+                residual = dispatch["Other"]
+        if taps := project_taps(self, result, clocks, residual):
+            result["Taps"] = taps
         return result
 
     def player_post(self, result, clocks, other):

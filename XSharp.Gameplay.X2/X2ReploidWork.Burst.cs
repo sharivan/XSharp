@@ -73,6 +73,6 @@ public readonly partial record struct X2ReploidWork
         var record = Submit(x, y, false, cameraX, cameraY, pose, ref clocks);
         if (!record.HasValue)
             throw new NotSupportedException("The explosion needs the off-screen release path.");
-        return new(clocks, pose, new X2Cx4SpriteRecord(8, (byte)(pose.FrameFlags & 127), flags, y));
+        return new(clocks, pose, new X2Cx4SpriteRecord(8, (byte)(pose.FrameFlags & 127), flags, y) { X = x });
     }
 }

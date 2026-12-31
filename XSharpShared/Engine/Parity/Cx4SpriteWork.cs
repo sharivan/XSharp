@@ -36,12 +36,8 @@ internal readonly record struct Cx4SpriteWork(int DeviceCycles, int Examined, in
             bool flipX = (record.Flags & 0x40) != 0;
             bool flipY = (record.Flags & 0x80) != 0;
             int origin = unchecked((short) record.Y - (short) cameraY);
-            int directory = Pointer(image, 0x0D8000 + 3 * record.Group);
-            int address = Pointer(image, directory + 3 * (record.Frame & 127));
-            int count = Source(image, address, 1)[0];
-            if (count == 0)
-                throw new InvalidDataException("A zero count would underflow the command-zero loop.");
-            var data = Source(image, address, 1 + 4 * count);
+            var data = ComponentData(image, record.Group, record.Frame);
+            int count = data[0];
             cycles += 56 + romWait; // $20..57 once per active record
             for (int component = 0; component < count; component++)
             {
@@ -76,6 +72,17 @@ internal readonly record struct Cx4SpriteWork(int DeviceCycles, int Examined, in
         // $DA..EC. The final trip skips the JMP. Include HALT itself.
         cycles += 5 + 1 + 3 + 11 * unused - 2 + 1;
         return new(cycles, examined, used - reserved, unused);
+    }
+
+    // $20..57 selects the same component stream for timing and OAM output.
+    internal static ReadOnlySpan<byte> ComponentData(ReadOnlySpan<byte> image, byte group, byte frame)
+    {
+        int directory = Pointer(image, 0x0D8000 + 3 * group);
+        int address = Pointer(image, directory + 3 * (frame & 127));
+        int count = Source(image, address, 1)[0];
+        if (count == 0)
+            throw new InvalidDataException("A zero count would underflow the command-zero loop.");
+        return Source(image, address, 1 + 4 * count);
     }
 
     private static int Pointer(ReadOnlySpan<byte> image, int address)

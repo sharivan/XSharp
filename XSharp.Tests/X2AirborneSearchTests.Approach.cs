@@ -508,7 +508,7 @@ public sealed partial class X2AirborneSearchTests
         X2CameraBoundsControl bounds, byte[] image, Approach encounter, ulong occupied,
         X2GraphicsTrigger[] triggers, byte[] items, X2PaletteUploadTask? palette, bool entryPalette,
         bool stored, DemoMovie? inputs, X2TracerPlacement tracer, int cursor = 0, byte lives = 0,
-        X2HeartInventory inventory = default)
+        X2HeartInventory inventory = default, Presentation? projection = null)
     {
         var clock = game.Clock;
         var loader = game.Loader;
@@ -528,7 +528,7 @@ public sealed partial class X2AirborneSearchTests
         Assert.Equal(6 * rows.Length, pieces.Length);
 
         X2ActorGraphics hangingPage = default;
-        using var lists = new SpriteLists();
+        using var lists = new SpriteLists(projection);
         using var arrivals = new BinaryWriter(new MemoryStream());
         using var clocks = new BinaryWriter(new MemoryStream());
         using var state = new BinaryWriter(new MemoryStream());
@@ -562,6 +562,7 @@ public sealed partial class X2AirborneSearchTests
             if (game.BeginDisplay(Pad(), audio) == null)
             {
                 Assert.Equal(prior, (game.Player, game.Seed, game.LogicCounter, clock.MasterCycles));
+                projection?.Hold();
                 waits.Add(display);
                 observed.Add(Snapshot(game.Player, false));
                 continue;
@@ -899,7 +900,7 @@ public sealed partial class X2AirborneSearchTests
             var behind = after.ToArray();
             if (inputs is not null)
             {
-                lists.Append(game, front, behind, counts);
+                lists.Append(game, front, behind, counts, life);
                 if (index == rows.Length - 1)
                     lists.Check(14, 156, "DFF8337C1ADA2AEEF1AE21B125A38CDBAC4BE6C4DDAFC128B093741C424BDF60");
             }

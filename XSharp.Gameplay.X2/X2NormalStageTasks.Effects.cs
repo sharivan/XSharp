@@ -190,7 +190,7 @@ public sealed partial class X2NormalStageTasks
             task.Initial = false;
             if (!task.Visible || full) continue;
             var record = new X2Cx4SpriteRecord(task.Animation.Sheet, (byte) (task.Animation.Frame & 127),
-                task.Flags11, (ushort) (task.YRaw >> 8)).InSmallSlot(slot);
+                task.Flags11, (ushort) (task.YRaw >> 8)) { X = task.X }.InSmallSlot(slot);
             if (firstList)
                 priority[count++] = record;
             else

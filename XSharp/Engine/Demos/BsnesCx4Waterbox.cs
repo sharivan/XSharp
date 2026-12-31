@@ -8,7 +8,8 @@ namespace XSharp.Engine.Demos;
 internal readonly record struct X3SchedulerWait(int Clocks, ushort A, ushort X, ushort Y);
 
 /// <summary>BizHawk 2.11 BSNESv115+ NTSC CX4, US X2 and X3. Only the
-/// timing, scheduler wait, X3 pause records, event links and pending port handshake are decoded here. All are optional
+/// timing, scheduler wait, pending port handshake, X2 object table,
+/// X3 pause records and event links are decoded here. All are optional
 /// for input playback. The receiver memory and transferred data stay opaque.</summary>
 internal static class BsnesCx4Waterbox
 {
@@ -51,6 +52,21 @@ internal static class BsnesCx4Waterbox
         // validated by BizHawkStart. Do not reinterpret another scanline.
         var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(master);
         return clock.Scanline == 225 && clock.HorizontalMasterCycles == 0 ? master : null;
+    }
+
+    // In this layout the saved display's full 544-byte OAM, including stale
+    // fields, starts at page $52C + $C80. Never search for a loose match.
+    internal static long? MasterCycles(ReadOnlySpan<byte> state, OriginalGame game,
+        out ReadOnlyMemory<byte> initialX2Oam)
+    {
+        initialX2Oam = default;
+        var master = MasterCycles(state, game);
+        if (master.HasValue && game == OriginalGame.X2)
+        {
+            var page = Page(state, 0x52C);
+            if (!page.IsEmpty) initialX2Oam = page.Slice(0xC80, 544).ToArray();
+        }
+        return master;
     }
 
     private static ReadOnlySpan<byte> Page(ReadOnlySpan<byte> state, int index)

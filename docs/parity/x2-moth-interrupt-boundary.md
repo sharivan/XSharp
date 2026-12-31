@@ -1903,9 +1903,8 @@ entries are $1838 then $1878. On 521 the $EC list starts with
 $1158 and ends with $0BE8 despite their matching fields. A sort by
 address or by OBJ priority would discard the source order.
 The fixed entries on this route are legs, arms and X, in that order.
-All five managed comparisons pass. The test checks command inputs
-and leaves OAM component order, horizontal positions, tile content
-and final layer composition for a separate rendering comparison.
+All five managed comparisons pass. The display check below follows
+these command inputs through projection and final composition.
 
 ### Burner recovery and shoulder selection
 
@@ -1953,9 +1952,77 @@ Burner capture produced by `x2_stage_task_clock.py --lists`.
 XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2TeleportPlayerTests|FullyQualifiedName~X2AirborneSearchTests'
 ```
 
+### Neons display from the saved state through the final input
+
+[Two independent BizHawk 2.11 runs](../../tools/parity/linux_x2_neons_display.py)
+used the original US image, BSNESv115+, the verified movie and its
+embedded state. Normal playback and a paused launch with frame advance
+agree on 918 native 256 × 224 displays, including display zero. The
+observer compares every domain snapshot, CPU callback, recorded
+display port write and native screen. It also compares the full queue
+and display buffers between runs. The low WRAM and queue streams
+match the earlier task observation.
+
+The command observer counted 892 posts, 727 player passes, 892 CX4
+commands, 4,727 actor records and 24,984 accepted components. The
+fixed group and player go between the third and fourth writable queues.
+The measured register order confirms the ordinary Mode 1 path with
+BG3 priority, no HDMA, color math or window mask. The busiest visible
+line needs at most 24 objects and 28 eight-pixel columns. A separate
+control rejects lines that could lose objects or tiles at the hardware
+limits.
+
+* The saved OAM in this Waterbox build occupies 544 bytes at page
+  $52C + $C80. The [reader](../../XSharp/Engine/Demos/BsnesCx4Waterbox.cs)
+  requires the verified X2 block, clock and dirty map. Two entrances
+  with the same initial table and an independent Slope Jumps start
+  with a different table match their frame-zero domain digests.
+* The first post on display 24 reuses the saved table. Later posts
+  display the preceding command. The pass started at 483 submits at
+  484, when no upload takes place. The command at 490 waits through
+  491. The comparison follows 891 uploads. The last command at 917
+  has no following display in the movie.
+* The [managed projection](../../XSharp.Gameplay.X2/X2SpriteProjection.cs)
+  retains the world X word and tile bias. It rebuilds the first HUD
+  meter and packs all accepted components in order. A vertically
+  rejected component can update the next X byte. The high table keeps
+  untouched groups, and hiding the unused tail writes only Y.
+* The [display path](../../XSharp.Gameplay.X2/X2Mode1Display.cs)
+  resolves the first opaque object at each point before checking its
+  priority against BG1, BG2 and BG3. A later object cannot show through
+  a foreground tile that hides the first one. Five-bit brightness
+  precedes channel expansion. The [connected check](../../XSharp.Tests/X2AirborneSearchTests.Presentation.cs)
+  uses the computed table, camera, background scroll and brightness.
+  With observed VRAM and CGRAM it matches all 52,641,792 RGB24 pixels
+  by exact per-display digest.
+
+| SHA-256 input in display order | Digest |
+| --- | --- |
+| 499,392 OAM bytes | `6016a37a6296494b9dc3ac9b18264b35820c4a7add3c30d85398b92790a3ef2f` |
+| Four little-endian scroll words followed by brightness | `35b24719e094b02103c9d161ecb1eb5c3913f0d619fed5b145a74167addf6d4f` |
+| 918 concatenated binary SHA-256 values of unscaled RGB24 | `cb6cc685b8c1a540836297f38c40ba288265e55718a321a183bdca4e2488eed2` |
+
+Reproduce in an unused private directory outside Git. Use `--index`
+without `--capture` to verify an existing pair and save its missing
+RGB24 index. The optional managed pixel check needs that index and
+the private video memories. The OAM and view checks require only the
+image and movies.
+
+```sh
+export XSHARP_MUTE_AUDIO=1 XSHARP_TEST_AUDIO_DEVICE=0
+export XSHARP_TEST_X2_NEONS_VIDEO="$PRIVATE/neons-display"
+python -B tools/parity/linux_x2_neons_display.py "$XSHARP_TEST_X2_NEONS_VIDEO" --capture \
+  --emulator "$EMUHAWK" --movies "$XSHARP_TEST_MOVIES" \
+  --rom "$XSHARP_TEST_ROM_X2" --cx4 "$XSHARP_TEST_CX4"
+(cd tools/parity && python -B -m unittest test_linux_x2_neons_display test_native_obj_order)
+dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2TeleportPlayerTests|FullyQualifiedName~X2SpriteProjectionTests|FullyQualifiedName~X2AirborneSearchTests'
+```
+
 ## Limits and reproduction
 
-Check final sprite composition and background layers for Neons.
+Derive the changing VRAM and CGRAM from the initial state in Neons.
+The controlled display check uses observed video memories and does
+not establish autonomous scene playback or audio parity.
 Continue Burner from the first Crystal Hunter shot. Extend the
 timing and submission checks to Gator, Sponge and Stag.
 Full scene verification and the unpaced host integration remain open.

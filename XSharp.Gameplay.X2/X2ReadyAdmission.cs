@@ -33,6 +33,13 @@ internal sealed class X2ReadyAdmission
     internal long ClearPost { get; private set; }
     internal long RetryCycles { get; private set; }
 
+    internal X2Cx4SpriteRecord? ReadySprite(ushort cameraX) => Ready.Enabled
+        ? new(0x19, (byte)(Ready.Image | 0x80), 0x32, unchecked((ushort)(cameraY + 112)))
+        {
+            OwnerAddress = 0x1CF8,
+            X = unchecked((ushort)(cameraX + 128))
+        } : null;
+
     internal X2ReadyAdmission(X2PortAdmission incoming, ushort cameraY, byte life, byte capacity)
     {
         if (!incoming.Admitted)
@@ -97,8 +104,8 @@ internal sealed class X2ReadyAdmission
         life = System.Math.Min(life, capacity);
         Lists = Clock.MasterCycles;
         Span<X2Cx4SpriteRecord> records = stackalloc X2Cx4SpriteRecord[1];
-        if (Ready.Enabled)
-            records[0] = new(0x19, (byte) (Ready.Image | 0x80), 0x32, (ushort) (cameraY + 112));
+        if (ReadySprite(0) is { } ready)
+            records[0] = ready;
         else
             records = records[..0];
         timing.CompleteCheckpoint(X2SpriteCommandWorkPlanner.ListsToCommandMasterCycles(false, records.Length));

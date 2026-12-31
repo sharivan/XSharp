@@ -76,7 +76,9 @@ internal readonly record struct X2SpriteArmor(X2ArmorSlotWork Arms, X2ArmorSlotW
         return new(true, initialize, source[14] == 0 ? null :
             new X2Cx4SpriteRecord(sheet, source[23], source[17], BinaryPrimitives.ReadUInt16LittleEndian(source[8..]))
             {
-                OwnerAddress = (ushort)(0xAE8 + ordinal * 32)
+                OwnerAddress = (ushort)(0xAE8 + ordinal * 32),
+                X = BinaryPrimitives.ReadUInt16LittleEndian(source[5..]),
+                TilePage = initialize ? (byte)0 : slot[24]
             });
     }
 }

@@ -1,5 +1,7 @@
 """Observe disjoint X3 player intervals around existing palette, motion and tick charges."""
 
+import x3_player_taps as taps
+
 
 class PlayerActionTrace:
     """The phase selector at $04:8054, action selector at $8241 and common return."""
@@ -8,17 +10,21 @@ class PlayerActionTrace:
 
     def __init__(self):
         self.boundaries = []
-        self.prepare = self.walk = self.dash = self.idle = None
+        self.prepare = self.walk = self.dash = self.idle = self.taps = None
+
+    @staticmethod
+    def alternate_setup(p, d):
+        # Keep alternate charge, weapon, armor, request and script routes
+        # measured. These predicates describe the short helper exits.
+        return (p.byte(0x1F36) or p.byte(0x1FCC) & 63 or p.byte(0x1FB2) & 128 or
+                not p.byte(0x1FD1) & 2 or p.byte(0x1FD7) & 16 or
+                p.byte(0x1FD2) >> 2 >= p.byte(d+0x27) or p.byte(d+2) == 0x2C or
+                p.byte(d+0x33) == 0x12 or
+                any(p.byte(d+j) for j in (0x56, 0x6B, 0x73, 0x7C, 0x7D, 0xA3, 0xB6)))
 
     @staticmethod
     def preparation(p, d):
-        # Keep alternate charge, weapon, armor, request and script routes
-        # measured. These predicates describe the short helper exits.
-        if (p.byte(0x1F36) or p.byte(0x1FCC) & 63 or p.byte(0x1FB2) & 128 or
-                not p.byte(0x1FD1) & 2 or p.byte(0x1FD7) & 16 or
-                p.byte(0x1FD2) >> 2 >= p.byte(d+0x27) or p.byte(d+2) == 0x2C or
-                p.byte(d+0x33) == 0x12 or p.byte(d+0x3B) & 0x4B or
-                any(p.byte(d+j) for j in (0x54, 0x56, 0x6B, 0x6E, 0x73, 0x7C, 0x7D, 0xA3, 0xB6))):
+        if p.byte(d+0x3B) & 0x4B or p.byte(d+0x54) or p.byte(d+0x6E):
             return None
         level, held = p.byte(d+0x58), bool(p.byte(d+0x37) & 64)
         if not (held and (level in (4, 6) or level == 8 and p.byte(d+0x33)) or not held and level == 0):
@@ -129,10 +135,15 @@ class PlayerActionTrace:
         if pc == self.SITES[0]:
             if p.byte(d+1) != 2:
                 return
-            self.prepare = self.preparation(p, d)
+            if not self.alternate_setup(p, d):
+                self.prepare = self.preparation(p, d)
+                if self.prepare is None:
+                    self.taps = taps.enter(p, d)
         elif pc == self.SITES[1]:
             if self.prepare is not None:
                 self.prepare.update(TimerAfter=p.byte(d+0x57), LevelAfter=p.byte(d+0x58))
+            if self.taps is not None:
+                taps.finish(p, d, self.taps)
             self.walk = self.walking(p, d)
             self.idle = self.idle_entry(trace)
         elif pc == self.SITES[2]:

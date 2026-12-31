@@ -65,7 +65,8 @@ internal sealed class X2DiskBoyAscent
         visible = work.Sprite.HasValue;
         if (work.Sprite is { } sprite)
         {
-            Assert.Equal(new X2Cx4SpriteRecord(0x7D, body.Animation.Frame, 0, (ushort)(y >> 8)), sprite);
+            Assert.Equal(new X2Cx4SpriteRecord(0x7D, body.Animation.Frame, 0, (ushort)(y >> 8))
+                { X = (ushort)body.Origin.X.Floor() }, sprite);
             before = [.. before, sprite];
             counts[2]++;
         }
@@ -117,7 +118,7 @@ public sealed class X2DiskBoyHopTests
         Assert.Equal((cost, 798), (item.BodyMasterCycles, item.ShieldMasterCycles));
         Assert.Equal(posted, item.Sprite.HasValue);
         if (posted)
-            Assert.Equal(new X2Cx4SpriteRecord(0x7D, 4, (byte)(right ? 64 : 0), 847), item.Sprite);
+            Assert.Equal(new X2Cx4SpriteRecord(0x7D, 4, (byte)(right ? 64 : 0), 847) { X = 720 }, item.Sprite);
     }
 
     [Theory]

@@ -25,7 +25,7 @@ public sealed class X2ChargeParticleTask
     public Vector Origin { get; private set; }
     public int HandlerMasterCycles { get; private set; }
     public X2Cx4SpriteRecord Sprite =>
-        new(Group, Image, Flags11, (ushort)Origin.Y.Floor()) { OwnerAddress = Address };
+        new(Group, Image, Flags11, (ushort)Origin.Y.Floor()) { OwnerAddress = Address, X = (ushort)Origin.X.Floor() };
 
     public X2ChargeParticleTask(ReadOnlySpan<byte> memory) => slots.ImportInitialState(memory);
 

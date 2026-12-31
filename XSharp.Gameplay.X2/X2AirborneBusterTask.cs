@@ -11,13 +11,14 @@ public readonly record struct X2ArmFlightActor(ushort Address, byte Variant, ush
 {
     public int Priority => Submitted ? (Selector >> 1) + 1 : -1;
     public byte Group { get; init; } = 0x54;
+    internal byte TilePage { get; init; }
     /// <summary>This visit freed the slot before the enemy scan.</summary>
     public bool Released { get; init; }
     public bool InhibitContact { get; init; }
     /// <summary>Live integer receiver test for the primary shot, before the enemy pass.</summary>
     public XSharp.Math.Fixed.Geometry.Box? PrimaryHitbox { get; init; }
     public X2Cx4SpriteRecord Sprite =>
-        new(Group, Image, Flags, (ushort)(YRaw >> 8)) { OwnerAddress = Address };
+        new(Group, Image, Flags, (ushort)(YRaw >> 8)) { OwnerAddress = Address, X = (ushort)(XRaw >> 8), TilePage = TilePage };
 }
 
 /// <summary>One admitted visit. Slot order is retained within each priority queue.</summary>
@@ -218,6 +219,7 @@ public sealed partial class X2AirborneBusterTask
                 state.RenderClass, state.AnimationRemaining,
                 (byte)(state.AnimationFrame | (state.Variant == 2 ? 128 : 0)), flags, handlers[i], part.Visible)
             {
+                TilePage = (byte)(i == 0 ? 8 : 12),
                 Released = !part.Alive,
                 InhibitContact = state.DamageFlags != 0
             };
@@ -335,6 +337,6 @@ public sealed partial class X2AirborneBusterTask
             (point.X << 8) | slot.FractionX, (point.Y << 8) | slot.FractionY, 0, 0,
             point.RenderClass, 16, (byte)(effect.Ordinal == 0 ? 0x81 : 0x80), flags,
             X2MainActorWorkPlanner.LongHandler(1740 + (launch ? 1386 : 0) -
-                (visible ? 0 : DrawingReduction(point.X, cameraX))), visible);
+                (visible ? 0 : DrawingReduction(point.X, cameraX))), visible) { TilePage = 12 };
     }
 }
