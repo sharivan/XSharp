@@ -306,6 +306,81 @@ de Zero e do menu (B445–B450), a sala de Mac (B361) e o encontro
 com Maoh (B362, B451–B452). Três verificações de Parasitic Bomb
 também falhavam na base `0e87e5948` e seguem em investigação.
 
+## Lote de 19h15 UTC
+
+* **B362, B451 e B452.** [A última porta](b451-maoh-approach.md)
+  transfere o controle para a caminhada de X. A câmera chega à sala
+  e o fundo sobe com [Maoh](b452-maoh-giant.md). Há um olho
+  vulnerável, dois braços articulados, ataques, dano, quebra do piso,
+  explosões e saída do parceiro com a janela de diálogo superior.
+  O ensaio de aproximação começou no checkpoint e conferiu 1.032
+  visitas com os dois modos de alocação. Na luta, as visitas 1035–2987
+  coincidiram com o controle de CPU nos campos medidos de X, das nove
+  partes, da câmera, do fundo, da vida, da semente e do temporizador.
+  O teste verifica os 16 acertos no olho e os oito danos recebidos.
+  X termina com oito pontos de vida. A integração mais recente passou
+  em 130 testes e em 33 controles de CPU. O término do ensaio cobre
+  a entrega ao estado de vitória.
+* **B361.** A [sala do resgate](b361-mac-engine.md) conserva o banco
+  intermediário de gráficos depois de o pedido de transferência
+  terminar. Nos dois planos, o teste verifica os mapas da sala antes
+  e depois da porta. Só no primeiro plano, 30.752 índices mudam.
+  O teste cobre pacotes anteriores sem o banco e a reconstrução após
+  perder o dispositivo gráfico. Passaram 177 verificações na integração.
+* **B445, B446 e B448.** [Zero e a lâmina](b445-zero-cells.md) têm
+  orientação consistente na entrada, no controle pelo jogador, no
+  resgate e no corredor final. A análise cobre 126 imagens de corpo,
+  14 da lâmina e 280 projeções nas duas direções. A lâmina usa a
+  paleta verde e tem precedência própria sobre o corpo. Nos
+  [136 seletores de animação](b446-zero-actions.md) conferimos 320
+  visitas por seletor. O dano interrompe o tiro também nos perfis
+  importados. Os três testes que expuseram a inversão no resgate e
+  no corredor passaram na rodada ampliada de 278 testes.
+* **B447 e B167.** Os [tiros do Zero](b447-zero-buster.md) usam as
+  imagens dele. A verificação compara 240 posições da boca do canhão,
+  20 trajetórias e 536 visitas do disparo. Os três testes de Parasitic
+  Bomb que falhavam na base foram corrigidos na [admissão do Earth
+  Commander](b167-x3-bomb-admission.md). A rodada local passou em 166 verificações.
+* **B450.** O [menu e as trocas de arma](b450-zero-equipment.md)
+  respeitam o personagem ativo. Zero mantém o buster e o sabre.
+  O inventário de X permanece disponível no retorno do piloto.
+  A integração passou em 420 testes e cinco controles de CPU.
+* **B429.** A [campanha guarda as apresentações de Sigma e
+  Kaiser](b429-sigma-retry-messages.md) separadamente até o Game Over.
+  Gastar a última vida de reserva ainda dá direito a uma tentativa sem
+  repetir o texto. Só uma morte sem reservas limpa o histórico. A fala
+  da saída continua ativa. Uma reprodução importada do BizHawk
+  mantém os pedidos de diálogo incondicionais observados no original.
+  A integração passou nos 20 testes de campanha e de entrada de chefes.
+* **B449.** [Escada, parede e transições do Zero](b449-zero-movement.md)
+  têm 29 percursos com 2.906 visitas no teste de fase. O teste compara
+  posição, imagem e orientação da chamada de desenho em cada percurso.
+  Repetimos a coleta de 1.469 visitas da cápsula de Moth em X2 e
+  obtivemos novamente a assinatura da referência de salto na parede.
+  A rodada com a entrega de controle por Mac e as mudanças de Zero
+  passou em 91 testes.
+* **B442–B444.** A [captura de X](b442-b444-mac-handoff.md) inclui
+  o efeito paralisante e o transportador. A barra desaparece quando
+  o dispositivo se prende e retorna com a imagem do Zero. A saída de
+  Mac pede a redução do volume da fase. O pedido do tema de Zero
+  (`$31`) ocorre ao liberar o controle. Conferimos 2.651 quadros em
+  duas execuções no emulador. Na fase empacotada, tanto com X de
+  X3 quanto com um visitante de X1, a queda chegou ao piso na 42ª
+  atualização e o controle foi liberado na 82ª. A verificação de áudio
+  cobre a sequência de comandos e a curva de volume com saída muda.
+* **P01.** Nos percursos [Neons e Burner](../x2-moth-interrupt-boundary.md)
+  o teste compara a apresentação por software, as filas de vídeo
+  e os registros dos atores até o fim dos trechos de 918 e 798
+  quadros. Os testes locais passaram em 445 casos e 19 controles de
+  CPU ou captura. O início de Slope Jumps cobre a retomada do leitor
+  de estado salvo, a seleção de armas e a subida até a visita 38.
+
+Continuam em análise a composição da armadura nas cenas do voo,
+da captura e do resgate (B440–B441) e a subida da lava
+com X parado (B433).
+As comparações por trecho não certificam a paridade integral das
+39 gravações ou a saída de som nos dispositivos do usuário.
+
 ## Evidência a coletar no Windows
 
 B227 e B379 aguardam as medições Direct3D 9 no equipamento afetado.
