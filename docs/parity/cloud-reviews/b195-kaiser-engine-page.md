@@ -27,7 +27,8 @@ also checks the full physical OAM, the display registers and the
 captured RGB at each selected position. Six positions on the early
 pair have a winner outside the selected objects. Those six stay in the
 physical count. The stage comparison projects only the five object
-groups and the two high planes.
+groups and the two high planes. The [charge control](b195-kaiser-engine-particles.md)
+checks the six positions separately with the gauge, player and effect.
 
 ## Packaged stage
 

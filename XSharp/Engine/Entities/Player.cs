@@ -2158,10 +2158,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         x2WetAtEntry = Engine.CurrentGame == Content.OriginalGame.X2 && CheckCollisionWithWorld && WorldCollider.Underwater;
         // A side stop retains the walking row and clears +$4F. $04:82D0
         // sets up idle before $82F8 can test support on the next visit.
+        bool x3IdleFromWalk = x1RequestImage is >= 3 and <= 0x16 &&
+            WalkingResumeUpdatesRemaining == 0 && UsesX3GroundPresentation;
         bool initializeX3Idle = !Engine.Paused && Standing && x3WalkIdlePending &&
             (x1RequestImage == RecoilInitialImage && UsesX3RecoilClock ||
              x1RequestImage == 0 && x2MovementRequestTicks == 255 && UsesX3LandingPresentation ||
-             x1RequestImage is >= 3 and <= 0x16 && WalkingResumeUpdatesRemaining == 0 && UsesX3GroundPresentation);
+             x3IdleFromWalk);
         bool holdWaitRequest = x1DefeatWaitRequested && X1ForcedWait && Standing;
         if (!Engine.Paused)
         {
@@ -2383,7 +2385,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         UpdateOriginalTopLadderDescent();
         if (initializeX3Idle && Standing)
         {
-            InitializeX3IdleAfterRequest();
+            InitializeX3IdleAfterRequest(x3IdleFromWalk);
             return;
         }
         if (TakingDamage && AdvanceX23RecoilTransition())

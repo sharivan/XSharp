@@ -56,6 +56,17 @@ public sealed partial class DopplerSigmaLayerTests
         }
     }
 
+    private static PaletteAnimation RestoreLiftLights(BaseEngine game)
+    {
+        // The abbreviated Cap fight also shortens the foreground cycle.
+        // Import the recorded $1838 cursor once, alongside the slot history.
+        var lights = Assert.Single(game.Entities.OfType<PaletteAnimation>(),
+            p => p.Alive && p.Program == "animations/palette-4B.json");
+        Assert.True(lights.MatchesClock(1, 3, 0x3A, 3));
+        lights.RestoreClock(1, 3, pending: false);
+        return lights;
+    }
+
     [FinalRoom]
     [InlineData(false, 1)]
     [InlineData(true, 1)]
@@ -69,12 +80,7 @@ public sealed partial class DopplerSigmaLayerTests
         RestoreLiftSlots(game);
         game.DrawScale = scale;
         game.StageSize = (256 * scale, 224 * scale);
-        // The abbreviated Cap fight also shortens the foreground cycle.
-        // Import the recorded $1838 cursor once, alongside the slot history.
-        var lights = Assert.Single(game.Entities.OfType<PaletteAnimation>(),
-            p => p.Alive && p.Program == "animations/palette-4B.json");
-        Assert.True(lights.MatchesClock(1, 3, 0x3A, 3));
-        lights.RestoreClock(1, 3, pending: false);
+        var lights = RestoreLiftLights(game);
         var expected = Read<LiftReference>("trails");
         for (int t = 1; t < 182; t++) stage.Tick(WallRoute(t, 20));
         var shot = Assert.Single(game.Entities.OfType<DopplerSigmaShot>(), s => s.Alive && s.Kind == 6);
