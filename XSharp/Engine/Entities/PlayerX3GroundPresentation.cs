@@ -6,6 +6,31 @@ public partial class Player
         Physics is MegaManX3PhysicsProfile && Engine.PlayerProfile.SourceGame == Content.OriginalGame.X3 &&
         Engine.PlayerProfile.UsesLegacyVisualProjection;
 
+    // $04:A1EF binds the ordinary walk script on the turn. The scene
+    // owner replaces the input dispatcher and must drive this clock too.
+    internal void AdvanceX3ApproachPose(PlayerControlFrame frame)
+    {
+        if (!UsesX3GroundPresentation) return;
+        if (frame.Pose == PlayerState.WALK)
+        {
+            if (WalkingOnly && frame.AnimationStart < 0)
+            {
+                AdvanceOriginalGunClock();
+                return;
+            }
+            SetState(PlayerState.WALK, 0);
+            initializeWalkingAfterTransition = false;
+            x1WalkGunFrame = 0;
+            x1WalkGunRemaining = X1WalkingDurations[0];
+        }
+        else if (frame.Pose == PlayerState.STAND && WalkingOnly)
+            SetState(PlayerState.STAND, 0);
+        else
+            return;
+        x1RequestImage = null;
+        x2MovementRequestTicks = null;
+    }
+
     // Keep the saved field name. Both recoil and checkpoint arrival
     // leave +$50 at zero. The first $04:8376 -> $A617 visit can
     // therefore reload even the neutral row without consuming a tick.

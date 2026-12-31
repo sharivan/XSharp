@@ -557,25 +557,8 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement,
     [XSharp.Serialization.NamedSnapshotOnly] private NativeMusicFadeControl doorFade;
     [XSharp.Serialization.NamedSnapshotOnly] private string fadingTrack;
 
-    float IStageMusicEffect.StageMusicGain => doorFade != null &&
-        Engine.GetSoundChannelByIndex(3)?.Stream.Source?.RelativePath == fadingTrack ? doorFade.Gain : 1;
-
-    void IStageMusicEffect.AdvanceAudioFrame()
-    {
-        if (doorFade == null) return;
-        var channel = Engine.GetSoundChannelByIndex(3);
-        if (channel?.Stream.Source?.RelativePath != fadingTrack)
-        {
-            doorFade = null;
-            return;
-        }
-        doorFade.Advance();
-        if (doorFade.EffectiveLevel == 0 && channel?.Stream.Source != null)
-        {
-            channel.Stop();
-            doorFade = null;
-        }
-    }
+    float IStageMusicEffect.StageMusicGain => X3DoorMusicFade.Gain(Engine, doorFade, fadingTrack);
+    void IStageMusicEffect.AdvanceAudioFrame() => X3DoorMusicFade.Advance(Engine, ref doorFade, fadingTrack);
 
     internal void OnStartOpening()
     {
@@ -583,9 +566,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement,
         // only the old track. $F1 clears effects before the door cue.
         if (Engine.CurrentGame == OriginalGame.X3 && StartBossBattle)
         {
-            fadingTrack = Engine.GetSoundChannelByIndex(3)?.Stream.Source?.RelativePath;
-            doorFade = new();
-            doorFade.Submit(0xF6, 1, delay: 2);
+            doorFade = X3DoorMusicFade.Begin(Engine, out fadingTrack);
             Engine.StopNativeEffectVoices();
         }
         x1StageDoor?.Target?.EnterPanelState(BossDoorState.OPENING, entryVelocity.X.RawValue >> 8);

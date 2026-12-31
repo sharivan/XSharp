@@ -30,6 +30,9 @@ public sealed partial class DopplerSigma
             player.Invincible = true;
             if (player.TryLockSceneInput(this)) wait = new();
         }
+        // $05:956B and $05:9B97 post F6/01 on the lethal visit.
+        // The common F6/03 later keeps that fade's original rate.
+        BeginDefeatMusicFade(1);
         flash = 0;
         HitResponse = HitResponse.IGNORE;
         Velocity = Vector.NULL_VECTOR;
@@ -42,9 +45,13 @@ public sealed partial class DopplerSigma
     {
         // Neither actor emits the ordinary stage victory. The shared
         // explosion worker has already hidden the outgoing record.
+        StopDefeatMusic();
         Visible = false;
         if (Kaiser)
         {
+            // $05:9E32 restores the final-stage theme on visit 673.
+            // The second 30-visit hold precedes dialogue $1F alone.
+            if (Consts.ENABLE_OST) Engine.ResumeStageMusic(SoundGame, 0x1B);
             finish = End.Delay;
             exitTimer = X3Defeat.ExitDelay;
         }

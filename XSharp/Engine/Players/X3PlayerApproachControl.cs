@@ -70,6 +70,7 @@ public sealed class X3PlayerApproachControl
         if (step == Step.Initial) player.EndFiringPose();
         var result = Tick(player.Origin.X.Floor(), player.HasFloorContact, player.Velocity, player.Direction);
         player.Direction = result.Direction;
+        player.AdvanceX3ApproachPose(result.Frame);
         return result.Frame;
     }
 
