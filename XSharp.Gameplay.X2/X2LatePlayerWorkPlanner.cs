@@ -128,8 +128,24 @@ public static class X2LatePlayerWorkPlanner
         return new(clocks, x, y, contacts);
     }
 
+    // $06:C491 has center (1,-3), half extents (9,19) and an
+    // eight-pixel inset. The mirrored center leaves eight pixels
+    // to the leading edge for both pursuit directions.
+    internal static X2LatePlayerWork Garakuta(ushort previousX, ushort previousY, ushort x, ushort y,
+        short velocity, bool right, Func<ushort, ushort, byte> readTile)
+    {
+        byte contacts = 0;
+        int facing = right ? 30 : 6;
+        int clocks = 372 + 46 + 108;
+        clocks += Horizontal(previousX, ref x, y, facing, readTile, ref contacts, 8, -3, 11, player: false);
+        clocks += Vertical(previousY, x, ref y, velocity, 0, facing, readTile, ref contacts,
+            objectRadius: 9, objectBottom: 16, objectCenterX: right ? -1 : 1);
+        return new(clocks, x, y, contacts);
+    }
+
     private static int Vertical(ushort previousY, ushort x, ref ushort y, short velocityY, byte floorState,
-        int facing, Func<ushort, ushort, byte> readTile, ref byte contacts, int objectRadius = 0, int objectBottom = 0)
+        int facing, Func<ushort, ushort, byte> readTile, ref byte contacts, int objectRadius = 0, int objectBottom = 0,
+        int objectCenterX = 0)
     {
         bool actor = objectRadius != 0;
         // $CD8D compares integer positions. Equal pixels use the sign
@@ -157,7 +173,7 @@ public static class X2LatePlayerWorkPlanner
         ushort sampleY = unchecked((ushort) (y + dy));
         for (int probe = 0; probe < 3; probe++)
         {
-            int dx = probe == 0 ? 0 : probe == 1 ? -radius : radius;
+            int dx = objectCenterX + (probe == 0 ? 0 : probe == 1 ? -radius : radius);
             // The left floor probe also clears bit 7 of $08 at $CE17.
             clocks += facing + (probe == 0 ? 76 : (floor && probe == 1 ? 186 : 122) + 128);
             clocks += Lookup(dx, dy);

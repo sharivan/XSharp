@@ -152,7 +152,7 @@ class SavedPlayer(unittest.TestCase):
         path = Path(os.environ["XSHARP_TEST_MOVIES"]) / movie["movie"]
         saved = slope.rx.read_verified_state(path, movie["movie_sha256"])
         start = slope.restore(image, saved)
-        inputs = slope.pads(path, movie["inputs"])[:315]
+        inputs = slope.pads(path, movie["inputs"])[:388]
         # Same 76-byte projection as X2MothSlopeStartTests.Snapshot.
         player = (
             0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0F, 0x11, 0x13, 0x14, 0x15,
@@ -165,8 +165,10 @@ class SavedPlayer(unittest.TestCase):
                  0x1E9D, 0x1E9E, 0x1EA0, 0x1EA1, 0x1F38)
         sites = (0x7E2000, 0xCE75, 0xCEA8, 0xCF49, 0xD25A, 0xD2AA, 0x812B)
         from test_x2_disk_boy_throw import DISK, FLIGHT
+        from test_x2_garakuta_work import GARAKUTA
 
         controls, clocks, chain, flight = sha256(), sha256(), sha256(), sha256()
+        robot = sha256()
         active_disk = False
         for t, row in enumerate(slope.game.advance(*start, inputs), 1):
             self.assertEqual(t, row.phase.display)
@@ -175,6 +177,9 @@ class SavedPlayer(unittest.TestCase):
             clocks.update(pack("<7Q", *(when for _, when in stamps)))
             controls.update(bytes(row.low[0x9D8+i] for i in player))
             controls.update(bytes(row.low[i] for i in world))
+            for slot in range(0xD18, 0x10D8, 64):
+                if row.low[slot+10] == 0x16 and row.low[slot+1] == 2:
+                    robot.update(bytes(row.low[slot+i] for i in GARAKUTA))
             if active_disk:
                 flight.update(bytes(row.low[DISK+i] for i in FLIGHT))
             active_disk = row.low[DISK] and row.low[DISK+10] == 0x20
@@ -190,9 +195,13 @@ class SavedPlayer(unittest.TestCase):
             if t == 109:
                 self.assertEqual(controls.hexdigest(), "de7c8ffd63bafdd3b12e966cd4acb9b3a5cb3a8cdec639820e42d69b7bc597f7")
                 self.assertEqual(clocks.hexdigest(), "685965474757a8a42862d1bc3df9deda58283b8ad9adb6259488ecec26ac35e2")
-        self.assertEqual(t, 315)
-        self.assertEqual(controls.hexdigest(), "edc2cc26c81f53c108dd320730fd12410e991ec732b85516276ddaf28affef5c")
-        self.assertEqual(clocks.hexdigest(), "fb816c249c831ddc4a3aab14170da7e7f982652b91e6772dc19613b9fd8e34ab")
+            if t == 315:
+                self.assertEqual(controls.hexdigest(), "edc2cc26c81f53c108dd320730fd12410e991ec732b85516276ddaf28affef5c")
+                self.assertEqual(clocks.hexdigest(), "fb816c249c831ddc4a3aab14170da7e7f982652b91e6772dc19613b9fd8e34ab")
+        self.assertEqual(t, 388)
+        self.assertEqual(controls.hexdigest(), "3bba82ad6a07366298924022a53fca6438df3334d43c13c06f445499d0e7e976")
+        self.assertEqual(clocks.hexdigest(), "8db7494d128f9a86f0bb47416274aca3f8b1ad798484334847194209ad7a3f5f")
+        self.assertEqual(robot.hexdigest(), "de447eccacae2006db1a862287c2723d564610b1f9c16f08fcb9d617f7748f43")
         self.assertEqual(flight.hexdigest(), "2a2999060457888364432de14ad236782ac5e72b37d63e7d80c229e759a9c630")
 
 

@@ -92,6 +92,53 @@ public sealed partial class X2TeleportPlayerTests
         public readonly List<X2Cx4SpriteRecord> Chips = [];
         public X2Cx4SpriteRecord? FlashSprite { get; private set; }
         private DiskBoyMotion? disk;
+        private GarakutaRobotMotion? robot;
+        private int robotSlot;
+        private X2ActorGraphics robotPage;
+        private X2GarakutaWork robotWork;
+        public BinaryWriter? GarakutaLog { private get; init; }
+
+        // $DD57 changes the integer coordinates. Even a dormant
+        // header can supply the low bytes for the next placement.
+        public void RetainFractions(ReadOnlySpan<byte> ram)
+        {
+            for (int i = 0; i < 15; i++)
+            {
+                ushort a = (ushort)(0xD18 + 64 * i);
+                retiredBodies[i] = new(a, ram[a + 4], ram[a + 7]);
+            }
+        }
+
+        private void VisitGarakuta(X2NormalGameplayClock run, ReadOnlySpan<byte> bank, ReadOnlySpan<X2ArmFlightActor> weapons)
+        {
+            var body = robot!;
+            int playerX = run.Player.Motion.XRaw >> 8;
+            int priorX = body.Origin.X.RawValue >> 8, priorY = body.Origin.Y.RawValue >> 8;
+            short vy = (short)-(body.Velocity.Y.RawValue >> 8);
+            byte gravity = body.Gravity;
+            bool first = body.Mode == 0;
+            body.Advance(playerX, run.LogicCounter, Material, _ => throw new InvalidOperationException(),
+                () => throw new InvalidOperationException(), () => throw new InvalidOperationException());
+            if (first)
+                robotWork = X2GarakutaWork.Initialize((ushort)(priorX >> 8), (ushort)playerX, bank);
+            else
+            {
+                robotWork = X2GarakutaWork.Approach(priorX, priorY, vy, gravity,
+                    body.Facing == XSharp.Engine.Direction.RIGHT, run.CameraX, run.CameraY,
+                    robotWork.Sprite.HasValue, run.LogicCounter, robotWork.Animation, bank, run.Player, weapons,
+                    terrain, out var result);
+                Assert.Equal(body.Origin.X.Floor(), result.X);
+                Assert.Equal(body.Origin.Y.Floor(), result.Y);
+                Assert.Equal(body.Contact, result.Contacts2B);
+            }
+            if (GarakutaLog != null)
+                X2GarakutaWorkTests.Record(GarakutaLog, body, robotWork, robotPage.Flags11);
+            EnemyWork.Add(robotWork.HandlerMasterCycles);
+            Assert.Equal(Pose(body.Animation), robotWork.Animation);
+            if (robotWork.Sprite is { } sprite)
+                Behind.Add(robotPage.Pose(sprite).InEnemySlot(robotSlot));
+        }
+
         private DiskBoyProjectileMotion? projectile;
         private X2DiskBoyProjectileWork diskFlight;
         private bool launched;
@@ -193,7 +240,17 @@ public sealed partial class X2TeleportPlayerTests
             foreach (var placement in queued)
             {
                 var origin = new Vector(placement.X, placement.Y);
-                if (placement.Id == 0x11)
+                if (retiredBodies.TryGetValue(placement.Slot, out var retained))
+                    origin = retained.ApplyFractions(origin);
+                if (placement.Id == 0x16)
+                {
+                    Assert.Null(robot);
+                    robotSlot = placement.Slot;
+                    robotPage = X2ActorGraphics.Resolve(game, run.Loader, pages.Stage,
+                        pages.Set, pages.LastResource, 0x16, 0x1F);
+                    robot = new(origin);
+                }
+                else if (placement.Id == 0x11)
                 {
                     reploidPage = pages.Reploid(game, run.Loader);
                     bodies.Add(placement.Slot, new(origin));
@@ -223,6 +280,8 @@ public sealed partial class X2TeleportPlayerTests
             {
                 if (retirement is { } leaving && (i == diskSlot || i == shieldSlot))
                     EnemyWork.Add(i == diskSlot ? leaving.BodyMasterCycles : leaving.ShieldMasterCycles);
+                else if (robot != null && i == robotSlot)
+                    VisitGarakuta(run, game.AsSpan(0x2F * 32768, 32768), weapons);
                 else if (bodies.TryGetValue(i, out var body))
                     VisitBody(run, i, body, shot, box, game,
                         crystal?.Weapon is { } current ? [current] : weapons);
