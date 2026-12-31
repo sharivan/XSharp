@@ -109,7 +109,14 @@ public sealed class X3MacRoomTests
         for (int i = 0; i < 800 && scene.BlocksRoomDoor; i++)
         {
             stage.Tick(scene.Fixed?.Phase == X3MacRescueControl.Stage.Message ? Keys.SHOT : Keys.NONE);
-            if (scene.Fixed?.Zero == true) swapped = true;
+            if (scene.Fixed is { Zero: true, Submitted: true })
+            {
+                var partner = Assert.Single(engine.Entities.OfType<X3RescuePilot>(),
+                    s => s.Visible && s.SpriteSheetName == Player.X3ZeroBodySheet);
+                Assert.Equal(Direction.RIGHT, partner.DefaultDirection);
+                Assert.Equal(Direction.RIGHT, partner.Direction);
+                swapped = true;
+            }
             if (engine.Entities.OfType<X3CapsuleDialogueHUD>().Any(h => h.Alive && h.InitialMessageId == 0x3B))
                 spoke = true;
         }

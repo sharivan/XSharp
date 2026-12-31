@@ -40,9 +40,9 @@ internal sealed class DopplerCorridorArt
         doctor = engine.PrecacheObjectBank("Objects/X3/DopplerRescue.bin", [Doctor], 76, 9,
             Rescue + 143, 0, 128, 1, 128);
         zero = engine.PrecacheObjectBank("Objects/X3/ZeroBody.bin", [Player.X3ZeroBodySheet], 0, 112 + 14,
-            SlashProgram - ZeroProgram, 64, 96, 1, 128);
+            SlashProgram - ZeroProgram, 64, 96, 1, 128, null, mirrorHorizontally: true);
         engine.PrecacheObjectBank("Objects/X3/ZeroBlade.bin", [Player.X3ZeroBladeSheet], 0, 14,
-            0, 96, 96, 1, 128);
+            0, 96, 96, 1, 128, null, mirrorHorizontally: true);
     }
 
     internal int Read(int address, bool single)
@@ -176,6 +176,8 @@ public sealed class DopplerCorridorPart : Sprite
         if (slots != null && !slots.TryReserveUntilDeath(part, out _))
             throw new InvalidOperationException("The final orbit slot changed during allocation.");
         part.role = role;
+        // The body and blade share the playable pilot's right-facing banks.
+        part.DefaultDirection = role is Role.Zero or Role.Blade ? Direction.RIGHT : Direction.LEFT;
         if (role == Role.Blade)
         {
             part.saber = new();

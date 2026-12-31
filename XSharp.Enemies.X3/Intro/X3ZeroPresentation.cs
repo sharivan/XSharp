@@ -21,10 +21,12 @@ internal sealed class X3ZeroPresentation : Entity, IPlayerPoseEffect
     internal static void Prepare()
     {
         var assembly = typeof(X3ZeroPresentation).Assembly;
+        // Groups $4A, $4B and $50 face left at +$11 bit 6 clear.
+        // The active player and his weapon use right-facing source frames.
         var data = Engine.PrecacheObjectBank("Objects/X3/ZeroBody.bin", [Player.X3ZeroBodySheet], 0, 112 + 14,
-            0x3FD0E8 - X3ZeroPoseControl.Scripts, 64, 96, 1, 128, assembly);
+            0x3FD0E8 - X3ZeroPoseControl.Scripts, 64, 96, 1, 128, assembly, mirrorHorizontally: true);
         Engine.PrecacheObjectBank("Objects/X3/ZeroBlade.bin", [Player.X3ZeroBladeSheet], 0, 14,
-            0, 96, 96, 1, 128, assembly);
+            0, 96, 96, 1, 128, assembly, mirrorHorizontally: true);
         // Older packs can still enter and leave the scene. The existing
         // buster art remains available when this optional bank is absent.
         Engine.PrecacheObjectBank("Objects/X3/ZeroBuster.bin", [XSharp.Engine.Entities.Weapons.NativeX3Buster.ZeroSheet],

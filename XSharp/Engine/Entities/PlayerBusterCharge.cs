@@ -206,8 +206,8 @@ public partial class Player
 
     private bool HoldX3FiringTimer()
     {
-        if (Physics is not MegaManX3PhysicsProfile || Engine.PlayerProfile.SourceGame != OriginalGame.X3 ||
-            NativeChargeGame != OriginalGame.X3)
+        if (Physics is not MegaManX3PhysicsProfile || NativeChargeGame != OriginalGame.X3 ||
+            !PlayingX3Zero && Engine.PlayerProfile.SourceGame != OriginalGame.X3)
             return false;
 
         // These action requests bypass the +$50 decrements at $04:A61B

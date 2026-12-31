@@ -270,11 +270,15 @@ public sealed class DopplerCorridorStageTests
                 poses++;
                 var friend = Assert.Single(game.Entities.OfType<DopplerCorridorPart>(), e => e.OriginalObjectPalette == 6);
                 Assert.Equal(alternate ? "X3.DopplerRescue" : Player.X3ZeroBodySheet, friend.SpriteSheetName);
+                Assert.Equal(alternate ? Direction.LEFT : Direction.RIGHT, friend.DefaultDirection);
+                Assert.Equal(Direction.RIGHT, friend.Direction);
                 CheckPose(friend, c.Partner, c.PartnerImage, alternate ? (byte)4 : (byte)0, 6);
                 foreach (var blade in game.Entities.OfType<DopplerCorridorPart>()
                     .Where(e => e.Visible && e.SpriteSheetName == Player.X3ZeroBladeSheet))
                 {
                     Assert.False(alternate);
+                    Assert.Equal(Direction.RIGHT, blade.DefaultDirection);
+                    Assert.Equal(friend.Direction, blade.Direction);
                     CheckPose(blade, c.Partner, blade.CurrentAnimation.CurrentFrame, 0, 7);
                     sword.Add(blade.CurrentAnimation.CurrentFrame);
                 }

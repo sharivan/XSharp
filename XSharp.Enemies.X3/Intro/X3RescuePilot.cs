@@ -51,7 +51,7 @@ internal sealed class X3RescuePilot : Sprite
     {
         base.OnSpawn();
         Direction = role == Role.Partner ? Direction.RIGHT : Direction.LEFT;
-        DefaultDirection = role == Role.Captive ? Direction.RIGHT : Direction.LEFT;
+        DefaultDirection = role is Role.Captive or Role.Partner ? Direction.RIGHT : Direction.LEFT;
         Animating = Visible = KillOnOffscreen = false;
         CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         CanGoOutOfMapBounds = true;
