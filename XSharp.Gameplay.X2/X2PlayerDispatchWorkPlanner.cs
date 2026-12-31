@@ -41,9 +41,11 @@ public readonly record struct X2PlayerDispatchState(X2PlayerDispatchMotion Motio
     // Bit zero belongs to the charge particle and may stay set after a
     // failed allocation. Ordinary single shots do not have these flags.
     internal bool ResumingArmCharge =>
-        (SupportsArmMotion || Mode == 4 && Substate is 0 or 2 || Mode == 0x14 && Substate == 1) &&
-        Arm is { Weapon33: 0, Active7E: 0 or 0x40, Stock8E: 0, Stock8F: 0, Charged7D: 0, TriggerA5: 0x0A or 0x0B } &&
-        Shot is { Timer50: 255, Active35: 0, ChargeMode58: 2 or 4 or 6 };
+        (SupportsArmMotion || Mode is 0 or 4 && Substate is 0 or 2 || Mode == 10 && Substate == 2 ||
+            Mode == 0x14 && Substate == 1 || Mode == 0x20 && Substate is 0 or 1) &&
+        Arm is { Weapon33: 0, Active7E: 0 or 0x40, Charged7D: 0, TriggerA5: 0x0A or 0x0B } &&
+        Shot is { Timer50: 255, Active35: 0 } &&
+        (Shot.ChargeMode58, Arm.Stock8E, Arm.Stock8F) is (2 or 4 or 6, 0, 0) or (8, 1, 1) or (10, 2, 2);
 
     internal SnesBusterChargeControl.State ArmCharge =>
         new(Shot.Charge57, Shot.ChargeMode58, Arm.PaletteTimer5B, Arm.PaletteCountdown5A,
@@ -117,18 +119,34 @@ public static partial class X2PlayerDispatchWorkPlanner
             return MeasureAirborneArm(player, input, readTile);
         if (player.ResumingArmCharge)
             return ResumeArmCharge(player, input, readTile);
+        return Move(player, input, readTile, inactiveShot: false);
+    }
+
+    private static X2PlayerDispatchWork Move(X2PlayerDispatchState player, X2PlayerDispatchInput input,
+        Func<ushort, ushort, byte> readTile, bool inactiveShot)
+    {
         int direction = input.Held & (Left | Right);
         bool standing = player.Mode == 0 && player.Substate is 0 or 2;
+        bool idleDash = standing && player.Substate == 2 && player.Timers is { WalkGrace: 0, Tap: 0 } &&
+            (input.Pressed == Dash || input.Pressed == (Dash | direction));
         bool strideDash = player.Mode == 2 && player.Substate is 0 or 2 && input.Pressed == Dash;
         // $BB8D changes walking to a dash before $9CBD tests
         // the jump edge. Both presses can arrive on the same pass.
         bool immediateLaunch = player.Mode == 4 && player.Substate == 2 && input.Pressed == (Dash | JumpButton);
-        bool fresh = strideDash || immediateLaunch || player.Mode == 4 && player.Substate == 2 && input.Pressed == Dash;
+        bool walkDash = player.Mode == 4 && player.Substate == 2 &&
+            (input.Pressed == Dash || input.Pressed == (Dash | direction) && player.Timers.Tap == 0);
+        bool fresh = idleDash || strideDash || immediateLaunch || walkDash;
         bool strideJump = player.Mode == 4 && player.Substate == 2 && input.Pressed == JumpButton;
         bool dash = fresh || (player.Mode == 0x14 && player.Substate == 1);
         bool airRecovery = player.Mode == 0x56 && player.Substate is 0 or 1;
         bool recovering = player.Mode == 0x20 && player.Substate is 0 or 1;
-        bool ground = standing || (!dash && player.Mode is 2 or 4 && player.Substate is 0 or 2);
+        bool ground = !dash && (standing || player.Mode is 2 or 4 && player.Substate is 0 or 2);
+        // A walk stopped with a known negative +$50 can enter the idle
+        // countdown without reconstructing a missing buster posture.
+        bool walking = inactiveShot && ground && player is { Mode: 4, Substate: 2 } && input.Pressed == 0;
+        bool right = (player.Flags11 & 0x40) != 0;
+        bool settling = inactiveShot && player is { Mode: 10, Substate: 2, Contacts2B: 4, Descriptor20: 0xA153 } &&
+            player.Timers.StepTime is >= 1 and <= 3 && (direction == 0 || direction == (right ? Right : Left));
         bool falling = player.Mode == 8 && player.Substate is 0 or 2;
         // $98DC probes headroom and the tile even when +$2B still
         // describes the wall. A cleared side is not a prerequisite.
@@ -143,7 +161,6 @@ public static partial class X2PlayerDispatchWorkPlanner
         bool sliding = player.Mode == 0x12 && player.Substate is 0 or 2;
         bool kicking = player.Mode == 0x10 && player.Substate is 0 or 2 or 4;
         bool launch = immediateLaunch || (dash && !fresh && input.Pressed == JumpButton);
-        bool right = (player.Flags11 & 0x40) != 0;
         // The +35/+7D counts can still describe the first arm projectile
         // after +7E releases the player's action. The +50 dash shot uses a separate timer.
         bool manual = falling && player.Substate == 2 && input.Pressed == Dash && player.AirDashEquipped &&
@@ -192,7 +209,7 @@ public static partial class X2PlayerDispatchWorkPlanner
             (player.Mode == 4 && ground && (input.Pressed & JumpButton) == 0))
             buttons |= JumpButton;
         if ((input.Held & ~buttons) != 0 || direction == (Right | Left) ||
-            (!ground && !dash && !airDash && !airRecovery && !recovering && !falling && !jumping && !sliding && !kicking && !ladder) ||
+            (!ground && !settling && !dash && !airDash && !airRecovery && !recovering && !falling && !jumping && !sliding && !kicking && !ladder) ||
             (input.Pressed & ~input.Held) != 0)
             throw new NotSupportedException("Expected normal ground controls, a manual dash, jump or free fall.");
         if (player.Ladder.Skip64 != (climbing && player.Substate == 1 ? 1 : 0))
@@ -204,9 +221,11 @@ public static partial class X2PlayerDispatchWorkPlanner
             throw new NotSupportedException("Unsupported X2 ladder input, contact or mount target.");
         // $4F is reused by the wall kick. Neither the held-direction
         // landing at $99C2 nor $9803..9826 reads or resets that byte.
-        if (ground && ((input.Held & Dash) != 0 || (!standing && direction == 0) ||
+        // After $9DCA selects walking the button can still be held.
+        bool coast = inactiveShot && player.Mode == 4 && buttonDash && input.Pressed == 0;
+        if (ground && (((input.Held & Dash) != 0 && !coast) || (!standing && !walking && direction == 0) ||
             (input.Pressed != 0 && !strideJump && (!standing || player.Timers.Tap != 0)) ||
-            (standing && player.Timers.WalkGrace != 0) || player.Descriptor20 != 0xA153))
+            (standing && direction != 0 && player.Timers.WalkGrace != 0) || player.Descriptor20 != 0xA153))
             throw new NotSupportedException("An X2 ground turn, stop or double tap requires a different path.");
         // $BAE7 records the first horizontal tap even when $9847, rather
         // than a ground routine, receives control after the kick.
@@ -220,17 +239,22 @@ public static partial class X2PlayerDispatchWorkPlanner
         if (recovering && (player.Contacts2B != 4 || player.Descriptor20 != (player.Substate == 0 ? 0xB045 : 0xA153) ||
             (input.Pressed != 0 && (input.Pressed != direction || player.Timers.Tap != 0))))
             throw new NotSupportedException("Unexpected X2 dash recovery contact, box or input.");
-        if (!ground && !recovering && !launch && !startAirDash && !airKick && !airTap && !seek && !ladder && !lateDash && !fire &&
+        bool landingPress = inactiveShot && (settling || falling && player.Contacts2B == 4) &&
+            input.Pressed == direction && player.Timers.Tap == 0;
+        if (!ground && !idleDash && !walkDash && !recovering && !landingPress && !launch && !startAirDash && !airKick && !airTap && !seek && !ladder && !lateDash && !fire &&
             !(sliding && input.Pressed == JumpButton) &&
             input.Pressed != (fresh ? Dash : 0))
             throw new NotSupportedException("Unexpected new button while dashing or airborne.");
-        bool releaseDash = dash && (input.Held & Dash) == 0;
-        if (releaseDash && (launch || player.Descriptor20 != 0xB045))
+        // $C2FC tests the opposite direction before reading the dash
+        // button. Even a fresh manual dash can enter recovery in place.
+        bool reverseDash = (idleDash || walkDash) && direction == (right ? Left : Right);
+        bool releaseDash = reverseDash || dash && (input.Held & Dash) == 0;
+        if (releaseDash && !reverseDash && (launch || player.Descriptor20 != 0xB045))
             throw new NotSupportedException("Unsupported X2 jump or descriptor during dash release.");
         bool walkEntry = player.Mode == 4 && player.Substate == 0;
         int leadingSide = walkEntry ? direction >> 8 : right ? 1 : 2;
-        if ((ground || dash) && ((!walkEntry && direction != 0 && direction != (right ? Right : Left)) ||
-            (player.Contacts2B & 4) == 0 || (player.Contacts2B & leadingSide) != 0))
+        if ((ground || dash) && ((!walkEntry && !reverseDash && direction != 0 && direction != (right ? Right : Left)) ||
+            ((player.Contacts2B & 4) == 0 && !(walking && player.Contacts2B == 0)) || (player.Contacts2B & leadingSide) != 0))
             throw new NotSupportedException("Turn, collision or support loss requires another path.");
         if (falling && player.Substate == 0 && (player.Contacts2B != 0 ||
             (player.Descriptor20 != 0xA153 && !((stored || second) && player.Descriptor20 == 0xB045))))
@@ -240,7 +264,7 @@ public static partial class X2PlayerDispatchWorkPlanner
         // Reject a retained contact with an air tile.
         bool landing = falling && player.Contacts2B == 4 &&
             (player.Slope2E & 63) is >= 1 and <= 12 or 0x13 or >= 0x33 and <= 0x36 or >= 0x3B and <= 0x3D &&
-            direction == (right ? Right : Left) && player.Descriptor20 == 0xA153;
+            (direction == (right ? Right : Left) || inactiveShot && direction == 0) && player.Descriptor20 == 0xA153;
         bool fallSlide = falling && player.Substate == 2 && player.Contacts2B == (right ? 1 : 2) &&
             direction == (right ? Right : Left) && player.SideTile2D != 0x36 && player.Descriptor20 == 0xA153;
         if (falling && !landing && !fallSlide && (player.Contacts2B & (4 | (direction >> 8))) != 0)
@@ -325,17 +349,11 @@ public static partial class X2PlayerDispatchWorkPlanner
         }
         if (shooting)
             clocks += JumpShot(ref player, animation, fire, out pose);
-        if (landing)
+        if (landing || settling)
         {
-            // $98E2..$BA31 starts the landing routine. $9982 sets a
-            // four-count delay and landing animation. $99C2 immediately
-            // switches to walking after the first decrement.
-            clocks += 576 + 76 + 2218 + 574;
-            animation.Set(0x50);
-            timers = timers with { StepTime = 3 };
-            player = player with { Mode = 4, Substate = 0, DashBoost55 = 0 };
+            clocks += Land(ref player, ref motion, ref timers, direction, right, animation, readTile, out animationEntry);
         }
-        if (airDash)
+        else if (airDash)
         {
             if (startAirDash && falling)
             {
@@ -368,9 +386,9 @@ public static partial class X2PlayerDispatchWorkPlanner
             clocks += LaunchFromWalk(ref player, ref motion, right, readTile);
             clocks += Jump(ref player, ref motion, direction, true, animation);
         }
-        else if (ground || landing)
+        else if (ground)
         {
-            clocks += Ground(ref player, ref motion, ref timers, direction, right, animation, readTile, out animationEntry);
+            clocks += Ground(ref player, ref motion, ref timers, direction, right, animation, readTile, out animationEntry, inactiveShot);
         }
         else if (recovering)
         {
@@ -390,6 +408,9 @@ public static partial class X2PlayerDispatchWorkPlanner
                     player = player with { Wall = player.Wall with { Probe81 = probe } };
                 }
                 clocks += StartDash(motion, player.Descriptor20, right, readTile) + HelmetSelection(player);
+                // $BB4B reaches the leading-edge check without the two
+                // extra CMP/BEQ pairs for a dash out of standing.
+                if (idleDash) clocks -= 64;
                 motion = motion with { VelocityX = (short) (right ? 0x375 : -0x375), VelocityY = 0,
                     GravityY = 0, AirSpeed = 0x375 };
                 timers = timers with { DashTime = 32, DustCount = 0 };
@@ -409,6 +430,7 @@ public static partial class X2PlayerDispatchWorkPlanner
                 // $9CEA tests the manual dash button before moving.
                 // $9CF4 instead expires after $C610 and the decrement.
                 clocks += (releaseDash ? 966 : 830 + 254) + (right ? 0 : 20);
+                if (reverseDash) clocks -= 24; // $C30D returns with A = 0.
                 if (!releaseDash)
                 {
                     clocks += 478 + (motion.VelocityX < 0 ? 6 : 0);
@@ -607,11 +629,47 @@ public static partial class X2PlayerDispatchWorkPlanner
         return clocks + (time == 0 ? 338 : 314);
     }
 
+    // $98E2..$BA31 clears the boost before $9982 starts a four-count
+    // delay. $99AA decrements it even on entry. Direction can cut the
+    // pose short until the last tick, which always returns to idle.
+    private static int Land(ref X2PlayerDispatchState player, ref X2PlayerDispatchMotion motion,
+        ref X2PlayerDispatchTimers timers, int direction, bool right, X2PlayerAnimationClock animation,
+        Func<ushort, ushort, byte> readTile, out int animationEntry)
+    {
+        int clocks = 190;
+        if (player.Mode == 8)
+        {
+            clocks += 108 + 354 + 2332;
+            animation.Set(0x50);
+            motion = motion with { AirSpeed = 0x178 };
+            timers = timers with { StepTime = 4 };
+            player = player with { Mode = 10, Substate = 2, DashBoost55 = 0 };
+        }
+        timers = timers with { StepTime = (byte)(timers.StepTime - 1) };
+        if (timers.StepTime == 0)
+        {
+            timers = timers with { WalkGrace = 0 };
+            player = player with { Mode = 0, Substate = 0 };
+            animationEntry = 0;
+            return clocks + 114 + 184;
+        }
+        clocks += 66 + 68;
+        if (direction == 0)
+        {
+            animationEntry = 212;
+            return clocks + 68 + 40;
+        }
+        // $99C2 walks immediately, overwriting the landing animation.
+        player = player with { Mode = 4, Substate = 0 };
+        return clocks + 62 + 46 + 218 +
+            Ground(ref player, ref motion, ref timers, direction, right, animation, readTile, out animationEntry);
+    }
+
     // $969A, $974A and $97B1. The first directional press selects a
     // different routine for the next pass and still advances the idle script.
     private static int Ground(ref X2PlayerDispatchState player, ref X2PlayerDispatchMotion motion,
         ref X2PlayerDispatchTimers timers, int direction, bool right, X2PlayerAnimationClock animation,
-        Func<ushort, ushort, byte> readTile, out int animationEntry)
+        Func<ushort, ushort, byte> readTile, out int animationEntry, bool inactiveShot = false)
     {
         animationEntry = 180; // $B957..B967, then $C65F.
         int readDirection = direction == Right ? 188 : direction == Left ? 134 : 148; // $B96A.
@@ -621,19 +679,45 @@ public static partial class X2PlayerDispatchWorkPlanner
             if (player.Substate == 0)
             {
                 // $969A initializes velocity and script before $B96A.
-                // $C664 reinstalls the standing image on the transition
-                // visit, so the initial countdown survives untouched.
+                // With +$50 negative $B957 advances the standing image
+                // immediately. Expiring at zero reinstalls it instead.
                 motion = motion with { VelocityX = 0, VelocityY = 0, GravityY = 0, AirSpeed = 0x178 };
                 animation.Set(0x49);
-                animationEntry = 0;
                 player = player with { Substate = 2 };
-                idle += 4474;
+                if (inactiveShot)
+                    idle += 2942 + HelmetSelection(player) + (right ? 0 : 32);
+                else
+                {
+                    animationEntry = 0;
+                    idle += 4474;
+                }
+            }
+            if (timers.WalkGrace != 0)
+            {
+                // $96FF runs before sampling the direction.
+                timers = timers with { WalkGrace = (byte)(timers.WalkGrace - 1) };
+                idle += 38;
             }
             if (direction == 0)
                 return idle;
             int probe = CheckLeadingEdge(motion, right, readTile);
             player = player with { Mode = 2, Substate = 0 };
             return idle - 22 + 310 + probe;
+        }
+
+        // $97FA tests support before $9803 samples the D-pad. Neither
+        // transition moves the player or advances the walking script.
+        if (player.Mode == 4 && (player.Contacts2B == 0 || direction == 0))
+        {
+            animationEntry = 0;
+            if (player.Contacts2B == 0)
+            {
+                player = player with { Mode = 8, Substate = 0 };
+                return 190 + 166 + 86 + 274;
+            }
+            player = player with { Mode = 0, Substate = 0, DashBoost55 = 0 };
+            timers = timers with { WalkGrace = 10 };
+            return 190 + 234 + 46 + readDirection + 86 + 184;
         }
 
         int clocks = readDirection;

@@ -19,23 +19,29 @@ public static partial class X2PlayerDispatchWorkPlanner
             (before.Phase == 2 && (before.Counter >= 20 || before.PaletteLevel != 0 ||
                 before.PaletteTimer != 0 || (player.Arm.TriggerA5 & 1) != 0)) ||
             (before.Phase == 4 && (before.Counter is < 20 or >= 80 || before.PaletteLevel != 4)) ||
-            (before.Phase == 6 && (before.Counter is < 80 or >= 139 || before.PaletteLevel != 2)) ||
+            (before.Phase == 6 && (before.Counter is < 80 or >= 140 || before.PaletteLevel != 2)) ||
+            (before.Phase == 8 && (before.Counter is < 140 or >= 200 || before.PaletteLevel != 1)) ||
+            (before.Phase == 10 && (before.Counter != 200 || before.PaletteLevel != 1)) ||
             (before.Phase != 2 && (before.PaletteTimer == 0 || (player.Arm.TriggerA5 & 1) == 0)))
-            throw new NotSupportedException("Expected a held X2 charge before storing the next arm shot.");
+            throw new NotSupportedException("Expected a held X2 arm charge with a consistent counter and palette.");
 
-        var movement = MeasureNormal(player with { Shot = default, Arm = default },
-            input with { Held = (ushort)(input.Held & ~FireButton) }, readTile);
+        var movement = Move(player with { Shot = default },
+            input with { Held = (ushort)(input.Held & ~FireButton) }, readTile, inactiveShot: true);
         var charge = new X2BusterChargeControl();
         charge.Restore(before);
         // $BECC is the ordinary 740-clock path. Replace only $BBD1.
         int work = AdvanceCharge(charge, true, out bool request);
         var after = charge.Snapshot;
         X2ArmDisplayWork display = before.PaletteTimer == 1 ? new(charge.AppliedPaletteIndex, false) : default;
-        var arm = player.Arm with
+        var arm = movement.Player.Arm with
         {
             TriggerA5 = (byte)(player.Arm.TriggerA5 | (request ? 1 : 0)),
             PaletteTimer5B = after.PaletteLevel, PaletteCountdown5A = after.PaletteTimer,
-            PaletteSelector82 = after.PaletteIndex
+            PaletteSelector82 = after.PaletteIndex, Stock8E = after.FirstStored, Stock8F = after.SecondStored,
+            Direction69 = movement.Player is { Mode: 4, Substate: 2 }
+                ? (byte)(movement.Player.Flags11 & 64) : movement.Player.Arm.Direction69,
+            Active7E = player.Mode is 0 or 2 or 4 && (input.Pressed & Dash) != 0
+                ? (byte)0x40 : movement.Player.Arm.Active7E
         };
         var shot = player.Shot with { Charge57 = after.Counter, ChargeMode58 = after.Phase };
         return movement with

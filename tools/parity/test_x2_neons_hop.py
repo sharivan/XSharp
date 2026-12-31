@@ -380,25 +380,23 @@ class ReploidHop(unittest.TestCase):
                     self.assertEqual(cost, expected + (5502 if timer == 1 else 0))
                     self.assertEqual(cost - ordinary, 304)
 
-    def check_heart_window(self, rows):
+    def check_neons_window(self, observations):
         # Do not synthesize an arrival for the skipped camera call. The
         # original final seven-site digest for 686 is also checked below.
         clocks, states = sha256(), sha256()
         visits = 0
-        for row in rows:
-            t = row.phase.display
+        for t, low, schedule in observations:
             if t < release.ex.FIRST:
                 continue
             held = 686 <= t < 775
             points = [pc for pc in release.ex.POINTS if pc != 0xCF26 or not held]
-            observed = [(pc, stamp) for pc, stamp, *_ in row.schedule if pc in release.ex.POINTS]
+            observed = [(pc, stamp) for pc, stamp, *_ in schedule if pc in release.ex.POINTS]
             self.assertEqual([pc for pc, _ in observed], points, t)
             visits += len(observed)
             clocks.update(pack(f"<{len(points)}Q", *(stamp for _, stamp in observed)))
-            states.update(release.ex.state(row.low))
+            states.update(release.ex.state(low))
             if t < 686:
                 continue
-            low = row.low
             self.assertEqual(low[0x1F25:0x1F2C], bytes([int(held)]) * 7)
             self.assertEqual(low[0x1F4F], 6 if t < 776 else 0)
             self.assertEqual(low[0x1FD3], 0xB7)
@@ -407,35 +405,131 @@ class ReploidHop(unittest.TestCase):
             if t < 776:
                 self.assertEqual(int.from_bytes(low[0x9DF:0x9E2], "little"), 151372)
                 self.assertEqual(low[0x9D8 + 0x57], 133)
-        self.assertEqual(visits, 2191)
-        self.assertEqual(clocks.hexdigest(), "20a23ebe99799ccf3dc89901d07d99d5253730b16c99c121e7cfad9d44e69ca4")
-        self.assertEqual(states.hexdigest(), "642f5a6732a97d18a8f48e46eec079a123c5a93473325ba7d8ae3e2cc005c934")
+            if t == 776:
+                self.assertEqual(visits, 2191)
+                self.assertEqual(clocks.hexdigest(), "20a23ebe99799ccf3dc89901d07d99d5253730b16c99c121e7cfad9d44e69ca4")
+                self.assertEqual(states.hexdigest(), "642f5a6732a97d18a8f48e46eec079a123c5a93473325ba7d8ae3e2cc005c934")
+            if t >= 777:
+                p = 0x09D8
+                stock = int(t >= 782) + int(t >= 842)
+                self.assertEqual(low[p + 0x8E:p + 0x90], bytes([stock, stock]))
+                self.assertEqual((low[p + 0x57], low[p + 0x58]), (min(200, t - 642), 6 + 2 * stock))
+                self.assertEqual(low[0x1838 + 12:0x1838 + 14], pack("<H", 0xFA25))
+        self.assertEqual(visits, 3319)
+        self.assertEqual(clocks.hexdigest(), "998046edf129a7ca8a4c484c084263a4cc98b57dd122dc0ab3d454398e52ec5c")
+        self.assertEqual(states.hexdigest(), "3ccdb77b9b681861f720a1cc51c600a1377d584e69aadd9b385885bbe001dcdf")
+
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_TASKS"), "Needs the private Neons task observations")
+    def test_neons_live_window(self):
+        import x2_stage_task_clock as observer
+        folder = Path(os.environ["XSHARP_TEST_X2_TASKS"], MOVIE.stem)
+        memory = (folder / "scene-memory.bin").read_bytes()
+        self.assertEqual(len(memory), 918 * 8192)
+        events = {t: [] for t in range(release.ex.FIRST, 918)}
+        timing = [(t, pc, stamp) for t, pc, stamp, *_ in observer.read_events(folder / "tasks.csv", 917)]
+        # An interrupted task can finish during the next display, so
+        # check admission counts and the ordered stream across both.
+        for first, last, sites, calls, digest in (
+            (189, 475, (0xCF49, 0xD25A, 0x812B), 287, "2bba1eaa77e6cf3bd752fc5654b9babc195f14f38d3eb2a05e89e99e90076ca0"),
+            (476, 491, (0xCE75, 0xCF49, 0xDC50, 0xD25A, 0x812B), 14, "a012fd99f164fab091cc90d5ee01ef493366766a311396bb1ce05bf3201c98bd")
+        ):
+            visits = [(pc, stamp) for t, pc, stamp in timing if first <= t <= last and pc in sites]
+            self.assertEqual([pc for pc, _ in visits], list(sites) * calls)
+            self.assertEqual(sha256(b"".join(pack("<Q", t) for _, t in visits)).hexdigest(), digest)
+        self.assertEqual({484, 491}, set(range(189, 918)) - {t for t, pc, _ in timing if pc == 0xCEA4})
+        for t, pc, stamp in timing:
+            if t in events and pc in release.ex.POINTS:
+                events[t].append((pc, stamp))
+        self.check_neons_window((t, memory[t * 8192:(t + 1) * 8192], visits) for t, visits in events.items())
+
+    def check_landing_controls(self, rows):
+        # Independent $CE75..CEA8 calls on the same scene. Reverse the
+        # facing before each call and vary the pad edge or prior contact.
+        p = 0x09D8
+        samples = {r.phase.display: r.low for r in rows if r.phase.display in (776, 777, 778, 779, 810, 872)}
+        scene = item.foreground(self.image, 1)
+        item.preload(scene)
+
+        def visit(t, facing, held, patches=()):
+            q = item.ex.fork(scene)
+            q._ram.update(enumerate(samples[t - 1], 0x7E0000))
+            q.s, q.db, q.d = 0x136, 6, 0
+            q._status(0x36)
+            for offset, value in ((0x11, facing | 34), (0x69, facing), *patches):
+                q.put(p + offset, value)
+            old = q.word(p + 0x36)
+            for offset, value in ((0x36, held), (0x38, old), (0x3A, held & ~old)):
+                q.put(p + offset, value, 2)
+            q.trace = item.dash.Trace(q)
+            q.run(0xCE75, stop=(0xCEA4,))
+            q.run(0xCEA4, stop=(0xCEA8,), limit=4000)
+            return q
+
+        for facing, forward in ((64, 0x100), (0, 0x200)):
+            for i, (idle, walking) in enumerate(zip((23944, 11550, 21722, 11162), (27736, 19440, 24940, 11364))):
+                q = visit(777 + i, facing, 0x4000)
+                self.assertEqual(q.trace.elapsed, idle + (0 if facing else 20))
+                self.assertEqual((q.word(p + 2), q.byte(p + 78)), (0x20A if i < 3 else 0, 3 - i))
+                q = visit(777 + i, facing, 0x4000 | forward)
+                self.assertEqual(q.trace.elapsed, walking + (0 if facing else 46 if i < 3 else 20))
+                self.assertEqual((q.word(p + 2), q.byte(p + 78)), (0x204 if i < 3 else 0, 3 - i))
+
+            times = (38300, 38502, 37454) if facing else (38466, 37614, 38668)
+            for dpad, expected in zip((0, 0x100, 0x200), times):
+                q = visit(811, facing, 0x4080 | dpad)
+                opposite = dpad != 0 and dpad != forward
+                self.assertEqual(q.trace.elapsed, expected)
+                self.assertEqual((q.word(p + 2), q.byte(p + 0x52)), (0x20, 32) if opposite else (0x114, 31))
+                self.assertEqual(0x08C30D in q.trace, opposite)
+                # $BB49 reaches $D60C two CMP / BEQ pairs sooner from rest.
+                walk = visit(811, facing, 0x4080 | dpad, ((2, 4),))
+                self.assertEqual(walk.trace.start[0x08D60C] - q.trace.start[0x08D60C], 64)
+                self.assertEqual(walk.trace.elapsed, expected + 64)
+
+            for floor in (False, True):
+                for direction in (0, forward):
+                    patches = ((0x2B, 4 if floor else 0), (0x2E, 59 if floor else 0),
+                               (0x1A, 120 if facing else 136), (0x1B, 1 if facing else 254),
+                               (0x37, 0x40 | (direction >> 8)))
+                    q = visit(873, facing, 0x4000 | direction, patches)
+                    if not floor:
+                        self.assertEqual((q.word(p + 2), q.byte(p + 0x2F)), (8, 8))
+                        self.assertEqual(q.trace.elapsed, 16570 if facing else 16580)
+                    elif not direction:
+                        self.assertEqual((q.word(p + 2), q.byte(p + 79)), (0, 10))
+                        self.assertEqual(q.trace.elapsed, 16940 if facing else 16950)
+                    else:
+                        self.assertEqual(q.word(p + 2), 0x204)
+                        self.assertEqual(q.trace.elapsed, 22366 if facing else 22370)
 
     @unittest.skipUnless(MOVIE.is_file() and importlib.util.find_spec("compression"), "Needs the private BK2 and Python 3.14")
     def test_neons_prefix_is_inside_the_verified_release_stream(self):
         route = release.route
         self.assertEqual(route.full.live.digest(MOVIE).upper(), route.full.live.reference("MN")["movie_sha256"].upper())
         cpu, phase, pc, offset, pads = route.start(self.image, MOVIE, "MN")
-        cpu.last = 776
+        cpu.last = route.FIRST + len(pads) - 1
+        self.assertEqual(cpu.last, 917)
         cpu.visits = {}
         cpu.floor_states = {}
         cpu.player_calls = []
         cpu.trace = WallTrace(cpu, None)
-        rows = list(route.game.advance(cpu, phase, pc, offset, pads[:cpu.last-route.FIRST+1]))
+        rows = list(route.game.advance(cpu, phase, pc, offset, pads))
         through_miss = [row for row in rows if row.phase.display <= 685]
         self.assertEqual(release.digest_rows(through_miss), release.read()["dispatch"])
         self.assertEqual(item.dispatch(rows[:len(through_miss) + 1]), item.read()["dispatch"])
-        self.check_heart_window(rows)
+        self.check_neons_window((r.phase.display, r.low, r.schedule) for r in rows)
         self.check_heart_dispatches(rows)
+        self.check_landing_controls(rows)
         self.assertEqual(cpu.floor_states, {t: 0 if 536 <= t < 558 or 583 <= t < 607 or 617 <= t < 644
-                                            or 660 <= t < 678 else 8
+                                            or 660 <= t < 678 or 777 <= t < 820 or 844 <= t else 8
                                             for t in range(530, cpu.last + 1) if not 686 <= t < 775})
         self.assertEqual(cpu.player_calls, [(537, 0x089BB5, 0x12), (540, 0x089AA3, 8),
                                             (562, 0x089AA3, 8), (573, 0x08BC4E, 2),
                                             (584, 0x089BB5, 0x12), (590, 0x089AA3, 8),
                                             (613, 0x01DA7D, 0x1A), (617, 0x08998F, 9), (621, 0x089C81, 10),
                                             (645, 0x08983B, 8), (661, 0x089BB5, 0x12), (664, 0x089AA3, 8),
-                                            (686, 0x01E4B8, 0x19), (770, 0x01E4F4, 0x15), (774, 0x01E4F4, 0x15)])
+                                            (686, 0x01E4B8, 0x19), (770, 0x01E4F4, 0x15), (774, 0x01E4F4, 0x15),
+                                            (777, 0x08998F, 9), (811, 0x089C81, 10), (844, 0x08998F, 9)])
         digests = release.ex.digests(through_miss)
         for display, expected in disk.read()["dispatch"].items():
             self.assertEqual(digests[display], expected)
