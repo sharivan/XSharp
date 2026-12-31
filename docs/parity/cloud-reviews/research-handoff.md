@@ -146,6 +146,10 @@ estados iniciais delimitados.
   até a compressão. A [prensa](b308-factory-press.md) restaura Y
   antes do desenho. Conferir o deslocamento de 48 pixels separado
   do ajuste de seis pixels quando há um objeto elegível sob a prensa.
+- **B309.** Para os [inimigos ao lado da escada](b309-factory-colors.md),
+  conferir a paleta OBJ 5 e os dois destinos de transferência.
+  A leitura linear perde 290 dos 302 pontos opacos do quadro 2.
+  Os seis disparos observados saem do vizinho $4C.
 - **B306 e B310–317.** Em [Armored Armadillo](b306-armadillo-guard.md),
   separar o disparo detectado na guarda daquele que efetivamente
   toca o chefe. Os [seis subtipos de estilhaço](../native-code/x1/x1-pool-f3cf-22.md)
@@ -331,6 +335,11 @@ estados iniciais delimitados.
   passagem 557. Preservar essa ordem ao integrar os dois seguidores.
   A [partida a frio](p04-power-on.md) inclui as 7.601 observações das
   duas execuções nativas. Ainda falta a comparação contínua da engine.
+- **P01, Neons.** A [entrada de dash em 509](p01-neons-air-dash.md)
+  chega com as três partes do segundo tiro ativas. O planejador
+  interrompe o cálculo antes de ler o terreno. A ROM executa 17
+  movimentos até 525. Atualizar a câmera depois das armas para
+  preservar a saída da primeira parte em 521. O ensaio termina em 529.
 - **P01, Moth.** Reproduzir os [23 primeiros pedidos](p01-moth-boot.md),
   o [fim de READY](p01-moth-ready.md) e a [troca de arma em 189](p01-moth-switch.md).
   A [previsão até 495](p01-moth-gameplay.md) encontra as duas atualizações
@@ -404,6 +413,12 @@ estados iniciais delimitados.
 
 ### Mega Man X3
 
+- **B99.** Na [recuperação de vida durante a subida](b99-x3-rising-refill.md),
+  manter B restaura a imagem 23 por três visitas. Soltar B na retomada
+  grava as ações 6 e 8 na mesma passagem. A imagem final é 25.
+  Na [comparação com o executável](b99-x3-rising-comparison.md)
+  de ce0f310a6, a velocidade coincide. Com B mantido, a imagem
+  24 conserva um ou dois ciclos, dependendo do tamanho do item.
 - **B194–195.** Separar a [subida de Doppler](b194-doppler-ascent.md)
   da [página de BG2 do Kaiser](b195-kaiser-layers.md) e da
   [sobreposição das partes](b195-kaiser-occlusion.md). O controle

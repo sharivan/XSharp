@@ -6137,3 +6137,30 @@ earlier build used for a compiled control.
   display after defeat is a separate measurement.
 
 These controls do not qualify a movie for complete scene parity.
+
+### December 31 · Pipe crawlers, Neons and upward recovery
+
+Read through ENG-20261229-16 at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35` after refreshing both
+repositories. No later question was present. The post-defeat display
+check for R48 is in progress.
+
+* **[B309, X1](b309-factory-colors.md).** For $4F, resolve palette
+  offset $0026 as OBJ 5. Apply both transfers to $7200 and $7300
+  before assembling frame 2. A linear read leaves only 12 of 302
+  opaque samples in place. The neighboring $4C owns the six shots.
+  For [B306](b306-armadillo-clock.md), the six source files checked
+  against the earlier compiled control match at `8a7af9301`.
+* **[P01, X2](p01-neons-air-dash.md).** Pressing Dash on 509 with
+  the second arm shot still live reaches the shooting guard before
+  terrain in `8a7af9301`. X2 moves on all 17 visits through 525.
+  Advance the camera after the weapon scan and drain the queues
+  between visits. A saturated $EC skips 172 clocks on 520 and 521.
+  The first part retires on 521. This check ends on 529.
+* **[B99, X3](b99-x3-rising-refill.md).** With B held or pressed
+  again on resumption, restart the rising image at 23 with three
+  ticks. With B up, the same visit also enters fall. In the
+  [compiled control](b99-x3-rising-comparison.md) at `ce0f310a6`,
+  HP and motion agree on 328 samples. Image or ticks differ on 18
+  of 317 pose comparisons. Preserve vertical speed when checking
+  the restart against a newer build.

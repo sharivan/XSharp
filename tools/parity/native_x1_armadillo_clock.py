@@ -14,6 +14,7 @@ from managed_field_symbols import source_bytes, documents, SYMBOL_CHECK
 from test_x1_armadillo import room, state, BOSS as B, motion, movement
 
 PAGE = asm.ROOT / "docs/parity/cloud-reviews/b306-armadillo-clock.md"
+BUILD = "ce0f310a6cdcdf87e155493f6df2f85840e8997f"
 REVISION = "8a7af9301c118ab7fd0a0ed2444e5d8aa37d093b"
 REFERENCE = (visits.ENTITY, visits.CONTROLLER, "XSharp.Bosses.X1/ArmadilloAtlas.cs",
              "XSharp.Bosses.X1/Controllers/ArmadilloArt.g.cs",
@@ -230,6 +231,9 @@ def native(image):
 
 
 def managed(runs, build):
+    for path in REFERENCE:
+        guard.require(source_bytes(path, revision=BUILD) == source_bytes(path, revision=REVISION),
+                      "Source changed since the control build " + path)
     text = source_bytes(visits.ENTITY, revision=REVISION).decode("utf-8-sig").replace("\r\n", "\n")
     guard.require(text.count(ANIMATION.strip()) == 1 and text.count("if (Control.State == Phase.Delay) return;") == 1,
                   "Review the pinned animation block")
@@ -458,9 +462,10 @@ fire, radial fire, guard ticks, facing and horizontal movement request.
 The two consecutive gameplay countdowns also agree in all 24 returns.
 
 The test uses the compiled Step, Classify, atlas and animation reader.
-It verifies six source documents against portable symbols at
-`{REVISION}` and checks the isolated host animation block against that
-revision. It supplies positions, terrain flags, decision draws, the
+The tested assemblies were built from `{BUILD}`. The six relevant
+source documents are byte-identical at `{REVISION}`. The control
+checks both revisions, the portable symbols and the isolated host
+animation block. It supplies positions, terrain flags, decision draws, the
 already selected native threat and the fresh overlap column. The host
 has eight available shot slots. Live weapon enumeration, the complete
 OnThink method, projectile placement, graphics and full scene playback

@@ -19,7 +19,7 @@ class Limits(unittest.TestCase):
         self.assertEqual(sum(1 for k in keys if k.hit is not None and k.request), 24)
         self.assertEqual(sum(192 if k.fork else 580 for k in keys), 11536)
         page = clock.PAGE.read_text(encoding="utf-8")
-        for item in (clock.REVISION, NATIVE, MANAGED):
+        for item in (clock.BUILD, clock.REVISION, NATIVE, MANAGED):
             self.assertIn(item, page)
 
     def test_differences_apply_to_one_field_and_only_after_the_counter(self):
