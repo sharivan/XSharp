@@ -1370,10 +1370,39 @@ test to the release of that image is a separate step.
 XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2AirborneSearchTests|FullyQualifiedName~X2DiskBoyHopTests|FullyQualifiedName~X2TeleportPlayerTests'
 ```
 
+## Falling while the second arm shot is still active
+
+The last arm image at `$A3DA` sets a negative flag on display 498.
+The test originally failed on the next dispatch, before the first
+ordinary fall step. At `$08:B010` the player has already handled
+steering and jump release. `$B016` sets bit 2 at +$87. The exit
+clears bit 0 of +$7E, then `$BA25` selects state 08/00. Neither
+coordinate advances on this call. The arm image, charge mode and
+counts for the moving shot parts survive the handoff.
+
+On display 500, `$98BA` consumes bit 2 and keeps both velocities
+before integration. The player reaches 08/02 and loads `$A530`
+with three transfers. Ordinary falling resumes with no new shot
+request. The native and managed controls cover both headings,
+six controller and speed combinations, and one or three live parts
+over three consecutive calls. Reloading the player while the shot
+is in flight also preserves the counters.
+
+The controller run now reaches display 508 (admission 318). The
+492–508 check compares 136 absolute execution times and 850 state
+bytes. The small actor mask changes from FF to CF on 493, to 8F on
+500 and to 8B on 508. The dash input on 509 and the remainder of
+the recording are outside this check.
+
+```sh
+(cd tools/parity && python -B -m unittest test_x2_airborne_buster_work test_x2_stage_task_clock)
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2AirborneBusterWorkTests|FullyQualifiedName~X2TeleportPlayerTests'
+```
+
 ## Limits and reproduction
 
 Complete the missing enemy and display intervals between arrival and
-the connected interrupt window. Extend the checks past 498 and compare
+the connected interrupt window. Extend the checks past 508 and compare
 all invisible owners, layers, draw order and animations. Repeat with the
 Burner entrance, Gator, Sponge and Stag.
 Full scene verification and the unpaced host integration remain open.

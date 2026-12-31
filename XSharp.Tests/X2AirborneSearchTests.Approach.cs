@@ -370,7 +370,7 @@ public sealed partial class X2AirborneSearchTests
         int admitted = 0;
         if (inputs != null) Assert.Equal(475, cursor);
         ushort Pad() => inputs == null ? (ushort)0xC100 : X2NormalPlayerAdmission.Pad(inputs[cursor++]);
-        int continuation = inputs is null ? 0 : 7;
+        int continuation = inputs is null ? 0 : 17;
         for (int display = 1; display <= 16 + continuation; display++)
         {
             // The cartridge reference is only an assertion. Drive each
@@ -586,12 +586,12 @@ public sealed partial class X2AirborneSearchTests
         {
             // Independent BSNES observations. Compare each of the eight
             // dispatch boundaries and 50 selected state bytes per update.
-            Assert.Equal(498, cursor);
+            Assert.Equal(508, cursor);
             clocks.BaseStream.Position = 0;
             state.BaseStream.Position = 0;
-            Assert.Equal("7C03F5D48F530E27E442FE9C90BC064D5F40E79079AD648401AE760416819DE4",
+            Assert.Equal("19BA5AAC8736335C835733E4F404ACECD3D932C09C1EC69D826B675762E497C5",
                 Convert.ToHexString(SHA256.HashData(clocks.BaseStream)));
-            Assert.Equal("467AC75417DC5B69B18D5C7CD36A9216C10A251A90B1C148CC6DC535444C508F",
+            Assert.Equal("895DB6CDB741031AFA4225D2E663B3C5A2D76813ACB288B7A5F7FF8CBA6A9919",
                 Convert.ToHexString(SHA256.HashData(state.BaseStream)));
         }
         var reference = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor", "neons.csv"))

@@ -123,17 +123,19 @@ public sealed partial class X2NormalGameplayClock
         {
             Contact2C = p[0x2C], HelmetEquipped = (memory[0x1FD0] & 1) != 0
         };
-        if (player.Mode is 0x1E or 0x4E or 0x50 || p[0xA3] == 0x9E ||
-            player.Mode is 8 or 0x54 && p[0x8E] == 0 && p[0x8F] == 2 && p[0x58] == 0)
-            player = player with
+        var armed = player with
+        {
+            Shot = new(p[0x50], p[0x57], p[0x58], p[0x35]),
+            Arm = new(p[0x7E], p[0x8F], p[0xA5], p[0x69], p[0x33], p[0x5B])
             {
-                Shot = new(p[0x50], p[0x57], p[0x58], p[0x35]),
-                Arm = new(p[0x7E], p[0x8F], p[0xA5], p[0x69], p[0x33], p[0x5B])
-                {
-                    Charged7D = p[0x7D], PaletteCountdown5A = p[0x5A], PaletteSelector82 = p[0x82],
-                    Stock8E = p[0x8E]
-                }
-            };
+                Charged7D = p[0x7D], PaletteCountdown5A = p[0x5A], PaletteSelector82 = p[0x82],
+                Stock8E = p[0x8E]
+            }
+        };
+        if (player.Mode is 0x1E or 0x4E or 0x50 || p[0xA3] == 0x9E ||
+            player.Mode is 8 or 0x54 && (armed.SecondArmInFlight ||
+                p[0x8E] == 0 && p[0x8F] == 2 && p[0x58] == 0))
+            player = armed;
         var armor = X2SpriteArmor.Read(memory, beforeCopy: true);
         return new(clock, loader, tiles, bindings, Word(p, 0x36), Word(memory, X2SceneMemory.SeedAddress),
             memory[0x9CC], player, Word(memory, 0x1E5D), Word(memory, 0x1E60), Word(memory, 0x1E9D), Word(memory, 0x1EA0))

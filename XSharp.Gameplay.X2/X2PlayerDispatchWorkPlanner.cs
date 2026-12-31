@@ -25,6 +25,12 @@ public readonly record struct X2PlayerDispatchState(X2PlayerDispatchMotion Motio
     [field: XSharp.Serialization.NamedSnapshotOnly] public bool HelmetEquipped { get; init; }
     [field: XSharp.Serialization.NamedSnapshotOnly] public byte Contact2C { get; init; }
     [field: XSharp.Serialization.NamedSnapshotOnly] public byte DamageGate8A { get; init; }
+
+    // The airborne second shot releases +$7E before the last charged parts
+    // leave the weapon pool. Stock and charge mode distinguish it from shot one.
+    internal bool SecondArmInFlight =>
+        Arm is { Weapon33: 0, Active7E: 0, Stock8E: 0, Stock8F: 0, PaletteTimer5B: 0, Charged7D: >= 1 and <= 3 } &&
+        Shot is { Timer50: 255, ChargeMode58: 2 } && Shot.Active35 == Arm.Charged7D;
 }
 
 /// <summary>
@@ -111,6 +117,9 @@ public static partial class X2PlayerDispatchWorkPlanner
             player.Arm is { Weapon33: 0, Active7E: 0, Stock8E: 0, Stock8F: 2, PaletteTimer5B: 1, Charged7D: <= 1 } &&
             player.Shot is { ChargeMode58: 0, Timer50: 255 } && player.Shot.Active35 == player.Arm.Charged7D &&
             (input.Held & ~(Left | Right | JumpButton)) == 0;
+        bool second = falling && player.SecondArmInFlight && player.Contacts2B == 0 &&
+            input.Pressed == 0 && (input.Held & FireButton) != 0 &&
+            (input.Held & ~(Left | Right | FireButton | JumpButton)) == 0;
         bool dashTap = (jumping || falling) && player.Substate == 2 && direction != 0 && input.Pressed == direction &&
             player.Timers.Tap == 2 && player.Timers.TapTime != 0 &&
             player.Timers.TapDirection == (direction >> 8) && player.AirDashEquipped && player.Motion.AirSpeed != 0x375;
@@ -124,7 +133,7 @@ public static partial class X2PlayerDispatchWorkPlanner
                 player.Timers.DashTime is 0 or > 15 || player.Motion.VelocityX != (right ? 0x375 : -0x375)))))
             throw new NotSupportedException("Expected an unobstructed X2 air dash with the original heading.");
         bool fire = input.Pressed == FireButton && input.CanStartDashShot && player.Shot == default;
-        bool shooting = fire || (!stored && player.Shot != default);
+        bool shooting = fire || (!stored && !second && player.Shot != default);
         if (shooting && (!jumping || player.Substate != 2 || player.Motion.VelocityY < 0 ||
             player.DashBoost55 == 0 || !right || player.Contacts2B != 0 || direction != Right ||
             (fire && player.Timers.Sequence == 6) || (player.FallFlags87 & 0x40) != 0 ||
@@ -133,7 +142,7 @@ public static partial class X2PlayerDispatchWorkPlanner
                 { Timer50: > 0 and <= 15, Charge57: < 19, ChargeMode58: 2, Active35: 1 }))))
             throw new NotSupportedException("Expected a single X2 dash shot during a rising jump.");
         int buttons = Dash | Left | Right;
-        if (shooting) buttons |= FireButton;
+        if (shooting || second) buttons |= FireButton;
         if (seek || ladder) buttons |= Up | Down;
         // $97DB tests a new press. A held jump can survive a walking landing.
         if (airDash || strideJump || launch || jumping || falling || sliding || kicking || ladder ||
@@ -181,7 +190,7 @@ public static partial class X2PlayerDispatchWorkPlanner
             (player.Contacts2B & 4) == 0 || (player.Contacts2B & leadingSide) != 0))
             throw new NotSupportedException("Turn, collision or support loss requires another path.");
         if (falling && player.Substate == 0 && (player.Contacts2B != 0 ||
-            (player.Descriptor20 != 0xA153 && !(stored && player.Descriptor20 == 0xB045))))
+            (player.Descriptor20 != 0xA153 && !((stored || second) && player.Descriptor20 == 0xB045))))
             throw new NotSupportedException("Unexpected contact at the start of an X2 fall.");
         // $98DC tests the floor bit. $BA31 clears +55 unconditionally.
         // $D242 establishes this floor bit only on a supported tile.
@@ -259,11 +268,11 @@ public static partial class X2PlayerDispatchWorkPlanner
         int animationEntry = 212;
         byte? pose = null;
         X2ArmDisplayWork display = default;
-        if (stored)
+        if (stored || second)
         {
             var arm = player.Arm;
             // $08:BBD9 and the +$7D test take the short branches while
-            // the first shot lives. The pending second shot still blinks.
+            // charged parts are live. Only the stored shot still blinks.
             // Compared with the standard arm, $BBD1 adds 108 clocks
             // and $BE73 saves 40 with the arm upgrade present.
             clocks += 68 + ArmDisplay(ref arm, input.LogicCounter, out display);

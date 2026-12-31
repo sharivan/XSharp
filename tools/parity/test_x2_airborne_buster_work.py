@@ -207,3 +207,42 @@ class AirborneBusterWork(unittest.TestCase):
                                   (dict(vy=-1360), 21182),
                                   (dict(active=1), 21144)):
             self.assertEqual(dispatch(player(self.image, **options)), expected, options)
+
+    def test_terminal_second_pose_precedes_the_fall_while_charged_parts_stay_active(self):
+        # $08:B010..B01B leaves the last arm image in place. $98BA
+        # consumes the saved fall bit at the next player dispatch.
+        for buttons, vy, exit_cost, fall_cost, next_cost in (
+                (0xC100, 19, 11232, 18574, 12936), (0xC200, 19, 11210, 18570, 12932),
+                (0xC000, 19, 11040, 18388, 12750), (0x4100, 19, 11286, 18574, 12936),
+                (0x4200, -64, 11148, 18570, 12932), (0x4000, 0, 11094, 18388, 12750)):
+            for face in (0x40, 0):
+                for parts in (1, 3):
+                    x, y = 185556, 199173
+                    dx = 376 if buttons & 256 else -376 if buttons & 512 else 0
+                    speed = vy if vy < 0 or buttons & 0x8000 else 0
+                    p = player(self.image, script=0xA3DA, ticks=255, charge=9, buttons=buttons, occupied=7,
+                               vx=376 if face else -376, vy=vy, facing=face, x=x, y=y, active=parts)
+                    for off, value in ((0x7D, parts), (0x8F, 0), (0xA5, 10), (0x50, 255), (0x80, 7), (0xA4, 98)):
+                        p.put(PLAYER + off, value)
+                    p.put(PLAYER + 0x20, 0xB045, 2)
+                    p.put(PLAYER + 0x31, 0x9609, 2)
+                    extra = 10 if not face and not dx else 0
+                    expected = (exit_cost + (0 if face else 10), fall_cost + extra, next_cost + extra)
+                    for age, work in enumerate(expected):
+                        p.trace.clear()
+                        self.assertEqual(work, dispatch(p), (buttons, face, parts, age))
+                        if age == 0:
+                            self.assertLess(p.trace.index(0x08B016), p.trace.index(0x08B0A9))
+                            self.assertIn(0x08BA25, p.trace)
+                            self.assertNotIn(0x08C673, p.trace)
+                        else:
+                            x += dx
+                            speed -= 64
+                            y -= speed
+                        self.assertEqual((x, y), tuple(p.word(PLAYER + i + 1)*256 + p.byte(PLAYER + i)
+                                                        for i in (4, 7)))
+                        self.assertEqual((dx & 65535, speed & 65535), (p.word(PLAYER + 26), p.word(PLAYER + 28)))
+                        self.assertEqual((8, 4, 0xA3DA) if age == 0 else (0x208, 0, 0xA530),
+                                         (p.word(PLAYER + 2), p.byte(PLAYER + 0x87), p.word(PLAYER + 20)))
+                        self.assertEqual((parts, parts, 0, 9, 2, 6 - age),
+                                         tuple(p.byte(PLAYER + i) for i in (0x35, 0x7D, 0x7E, 0x57, 0x58, 0x80)))

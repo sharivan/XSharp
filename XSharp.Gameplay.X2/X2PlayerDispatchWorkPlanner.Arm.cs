@@ -263,7 +263,7 @@ public static partial class X2PlayerDispatchWorkPlanner
             shot.ChargeMode58 != 2 || shot.Charge57 >= 19 ||
             input.Pressed != 0 || (input.Held & FireButton) == 0 || direction == (Left | Right) ||
             (input.Held & ~(Left | Right | FireButton | JumpButton)) != 0 ||
-            player.Animation.ScriptAddress is < 0xA3C8 or > 0xA3D7 ||
+            player.Animation.ScriptAddress is < 0xA3C8 or > 0xA3DA ||
             motion.GravityY != 64 || motion.SurfaceDrift != 0)
             throw new NotSupportedException("Expected the dry airborne second arm shot before the first charge threshold.");
         if ((uint)motion.XRaw > 0xFFFFFF || (uint)motion.YRaw > 0xFFFFFF || motion.AirSpeed < 0 ||
@@ -332,7 +332,25 @@ public static partial class X2PlayerDispatchWorkPlanner
         }
         else clocks += 150;
 
-        // $B010..C2D3 includes the command clock and a signed terminal
+        // $B010..B01B. The last script flag hands off to $BA25.
+        // Steering and jump release have already run. Keep the arm image
+        // and position until $98BA consumes bit 2 on the following call.
+        if ((player.Animation.Flags & 128) != 0)
+        {
+            clocks += 552 + 996 + 148 + 500 + 116;
+            clocks += LoadFrame(animation, player.CachedFrame, out var finalTransfers);
+            player = player with
+            {
+                Mode = 8, Substate = 0, FallFlags87 = (byte)(player.FallFlags87 | 4),
+                Motion = motion with { VelocityX = vx, VelocityY = vy },
+                Timers = timers, Shot = shot, Arm = arm with { Active7E = (byte)(arm.Active7E & ~1) },
+                Flags11 = (byte)((player.Flags11 & ~0x40) | facing),
+                Animation = animation.State, CachedFrame = (byte)(animation.State.FrameFlags & 127)
+            };
+            return new(clocks, player, input.SmallSlots, null, null, finalTransfers) { ArmDisplay = display };
+        }
+
+        // $B01E..C2D3 includes the command clock and a signed terminal
         // clamp before gravity. The last 354 clocks integrate surface drift.
         clocks += 52 + Animate(animation, player.CachedFrame, 212, out var transfers);
         if (unchecked((short)(motion.TerminalY - vy)) >= 0)
