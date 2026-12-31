@@ -89,10 +89,10 @@ public abstract partial class BaseEngine
     // Shared RGB layers also fill gaps in the native firing sheets. Index each
     // layer by its equipment family, including when the player uses a mixed set.
     private SpriteSheet.Frame AddArmorAtlasLayer(SpriteSheet armor, OriginalGame game, Box crop,
-        Box hitbox, Dictionary<int, byte> x2Colors)
+        Box hitbox, Dictionary<int, byte> x2Colors, int? shiftLeftFromY = null)
     {
         var frame = game == OriginalGame.X2 && x2Colors != null
-            ? AddX2AtlasFrame(armor, armor.CurrentTexture, crop, hitbox, x2Colors)
+            ? AddX2AtlasFrame(armor, armor.CurrentTexture, crop, hitbox, x2Colors, shiftLeftFromY)
             : armor.AddFrame(crop, hitbox);
         frame.SourceBox = crop;
         return frame;
@@ -117,8 +117,22 @@ public abstract partial class BaseEngine
                 }, out var source))
                     continue;
                 foreach (var part in PlayerArmorSlots)
-                    if (ArmorSpriteAtlas.TrySource(source, part, game, out var crop, source))
-                        layers.Add((part, game), AddArmorAtlasLayer(armor, game, crop, Consts.HITBOX, x2Colors));
+                {
+                    if (!ArmorSpriteAtlas.TrySource(source, part, game, out var crop, source))
+                        continue;
+
+                    // The authored X2 panel follows the unhelmeted sheet $00.
+                    // Relative to that pivot the lower pieces of $18 and the
+                    // leg overlay $5F start one pixel farther left in these poses.
+                    int? lowerY = (game, pose.Upward, pose.Image, part) switch
+                    {
+                        (OriginalGame.X2, false, 95, ArmorParts.Helmet) => 4,
+                        (OriginalGame.X2, false, 95, ArmorParts.Legs) => 2,
+                        (OriginalGame.X2, false, 96, ArmorParts.Helmet) => 22,
+                        _ => null
+                    };
+                    layers.Add((part, game), AddArmorAtlasLayer(armor, game, crop, Consts.HITBOX, x2Colors, lowerY));
+                }
             }
             nativePlayerArmorFrames[pose] = layers;
         }

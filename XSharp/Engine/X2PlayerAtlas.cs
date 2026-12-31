@@ -30,7 +30,7 @@ public abstract partial class BaseEngine
     }
 
     private SpriteSheet.Frame AddX2AtlasFrame(SpriteSheet sheet, ITexture source, Box crop, Box hitbox,
-        Dictionary<int, byte> colors)
+        Dictionary<int, byte> colors, int? shiftLeftFromY = null)
     {
         int left = crop.Left.Floor(), top = crop.Top.Floor();
         int width = crop.Width.Floor(), height = crop.Height.Floor();
@@ -39,6 +39,7 @@ public abstract partial class BaseEngine
         var texture = CreateEmptyTexture(width, height, Format.L8);
         try
         {
+            int firstShiftedRow = shiftLeftFromY.HasValue ? shiftLeftFromY.Value + crop.Origin.Y.Floor() - top : height;
             var input = source.LockRectangle();
             try
             {
@@ -48,9 +49,12 @@ public abstract partial class BaseEngine
                     for (int y = 0; y < height; ++y)
                     {
                         var row = input.DataPointer + (top + y) * input.Pitch + left * 4;
-                        for (int x = 0; x < width; ++x)
+                        int shift = y >= firstShiftedRow ? 1 : 0;
+                        for (int x = 0; x < width - shift; ++x)
                             Marshal.WriteByte(output.DataPointer, y * output.Pitch + x,
-                                colors.GetValueOrDefault(Marshal.ReadInt32(row, 4 * x)));
+                                colors.GetValueOrDefault(Marshal.ReadInt32(row, 4 * (x + shift))));
+                        if (shift != 0)
+                            Marshal.WriteByte(output.DataPointer, y * output.Pitch + width - 1, 0);
                     }
                 }
                 finally { texture.UnlockRectangle(); }

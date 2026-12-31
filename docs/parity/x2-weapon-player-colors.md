@@ -72,6 +72,51 @@ already indexed layers keep their original loader and pivots.
 both scripts and the actual padded textures against the source pixels
 and palette program `$100` at `$05:B100`. It also checks the native arm
 and all four native parts of image 94 against their indexed artwork.
-The image and palette checks use the packaged assets. They do not certify
-the geometry of those twelve fallback crops against a full-armor PPU
-capture or compare the final DX9 image.
+
+### Full armor during the two shots
+
+[The private X2 capture](../../tools/parity/linux_x2_air_shot.py) uses
+the first input of Basic Movements to enter stage 02. It stops the
+movie, equips all four parts and uses controller input for the rest of
+the run. BSNESv115+ at 100% and a separately paused run agree on all
+823 presentations, the five memory domains, player updates and raw
+OAM, CGRAM and VRAM for the first request of each of the 17 poses.
+Both runs reported the same Waterbox warning on loading the starting
+state and two X11 BadMatch messages. Those warnings did not change the
+comparison. This is a separate experiment following entry.
+
+The palette is OBJ row 1. The full 16-word row agrees with X2 USA
+`$05:B100` or `$05:C2A0`. The following table associates each first
+CPU request with the row seen one presentation later. The indices
+use the same brown and white slots through both shots.
+
+| Poses | First requests, in pose order | Requests showing the highlight |
+| --- | --- | --- |
+| 91–94 | 421, 422, 427, 429 | 429 |
+| 95–98 | 444, 446, 451, 453 | 444 |
+| 90, on landing | 459 | None |
+| 82–85 | 723, 724, 729, 731 | 731 |
+| 86–89 | 747, 748, 750, 755 | 747, 750, 755 |
+
+The prepared lower body had a second problem. On image 95, the
+16×16 piece at Y +4 and the boot below it are one pixel farther left
+in helmet sheet `$18` than in sheet `$00` (`$0D:FE7A` and
+`$0D:BE6F`). The same offset appears on the boot at Y +22 of image 96.
+The image 95 leg overlay `$5F` also needs that shift, starting at
+Y +2. The corrections apply while indexing the existing RGB cells.
+The lower portion of these two bases and all four leg layers now match
+the captured pivot-relative index maps. These checks do not assert
+exact geometry for every upper-body piece or a final DX9 frame.
+
+The packaged test runs the same two firing sequences in X2 stage 02
+and with the X2 profile in Neon Tiger's stage. It checks all 15 visible
+colors on the 17 requests. For updates 420–460 and 721–777 it compares
+98 samples of relative X and Y (signed little-endian 32-bit values in
+1/256 pixels), the arm image or zero, counter, phase and both stored
+shot bytes against the native recording.
+
+Run `linux_x2_air_shot.py` with `normal` and `paused` in two fresh
+private directories. Supply `--movie`, `--rom`, `--cx4` and `--emulator`.
+Run `compare` on the normal directory with `--paused` set to the second.
+Set `XSHARP_TEST_X2_AIR_SHOT` to the parent of `normal` and `paused`
+for [the optional comparison](../../tools/parity/test_linux_x2_air_shot.py).
