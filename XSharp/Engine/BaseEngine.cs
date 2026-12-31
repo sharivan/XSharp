@@ -2233,7 +2233,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     private Entity[] CameraParticipants() => aliveEntities.Where(e =>
         (e is ICameraUpdateObserver or ChangeDynamicPropertyTrigger or CameraLockTrigger { X1RegionIndex: not null }
-            or CameraLockTrigger { UsesNativeEventSlot: true } or XSharp.Engine.Entities.Logical.X1ForegroundEdit) &&
+            or CameraLockTrigger { UsesNativeEventSlot: true } or XSharp.Engine.Entities.Logical.X1ForegroundEdit ||
+            e is BackgroundScrollTrigger && UsesX3CameraMarker(e)) &&
         CanUpdateGameplayEntity(e)).ToArray();
 
     private void RetireX1Splitters(Entity[] participants)
@@ -2288,7 +2289,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             // a slot that the entering band immediately claims again.
             foreach (var entity in participants)
                 if ((entity is ChangeDynamicPropertyTrigger { UsesX2EventSlot: true } line && line.TryRetireForCamera() ||
-                     entity is CameraLockTrigger { UsesNativeEventSlot: true } region && region.TryRetireForCamera()) &&
+                     entity is CameraLockTrigger { UsesNativeEventSlot: true } region && region.TryRetireForCamera() ||
+                     TryRetireX3CameraMarker(entity)) &&
                     removedEntities.Remove(entity))
                     RemoveEntity(entity);
         }

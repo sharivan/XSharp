@@ -52,8 +52,8 @@ public class ChangeDynamicPropertyTrigger : SplitterTrigger
             ObserveSide(player);
 
         // All three games dispatch the side test before testing the camera margin.
-        // X1 and native X2 lines use the new scroll in NotifyCameraUpdated.
-        if (Engine.CurrentGame != Content.OriginalGame.X1 && !UsesX2EventSlot)
+        // X1 and native X2/X3 lines use the new scroll in NotifyCameraUpdated.
+        if (Engine.CurrentGame != Content.OriginalGame.X1 && !UsesX2EventSlot && !Engine.UsesX3CameraMarker(this))
             TryRetireForCamera();
     }
 
