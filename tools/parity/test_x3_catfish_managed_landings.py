@@ -253,7 +253,9 @@ class ManagedLandings(unittest.TestCase):
             return
         start, release, expiry, _ = DASH[first]
         self.assertEqual(timer_diff, list(range(start, release if variant == "restore" else expiry)))
-        wrong = [(t, 36, 27) for t in range(release, first)]
+        # The recovery flag forces image 27 even when Frost is selected.
+        # Keep the independent firing-clock and post-landing diagnostics.
+        wrong = []
         if variant == "full":
             if first == 4130:
                 for t in range(4134, 4151):
