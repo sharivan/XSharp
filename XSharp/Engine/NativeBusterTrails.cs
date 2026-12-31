@@ -15,12 +15,12 @@ public abstract partial class BaseEngine
         if (Entities.Count >= Consts.MAX_ENTITIES || UseOriginalObjectSlots &&
             Entities.OfType<X3BusterTrailEffect>().Count(effect => !effect.MarkedToRemove && (effect.Alive || effect.Spawning)) >= 16)
             return null;
-        X3BusterTrailEffect trail = Entities.Create<X3BusterTrailEffect>(new
-        {
-            Ordinal = ordinal,
-            Compound = compound,
-            Origin = origin.RoundToFloor()
-        });
+        // Both $01:910E and $01:C6D8 search the forty mixed effects after
+        // testing the separate $0A82 limit. Copy only the gun's whole pixels.
+        var trail = CreateSmallPoolEffect<X3BusterTrailEffect>(origin.RoundToFloor(), source);
+        if (trail == null) return null;
+        trail.Ordinal = ordinal;
+        trail.Compound = compound;
         // The shot can leave the factory before this queued spawn runs. Keep
         // only a live reference, never a raw source replayed by PostSpawn.
         trail.Emitter = source;

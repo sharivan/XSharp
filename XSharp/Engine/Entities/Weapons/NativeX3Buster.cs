@@ -64,6 +64,12 @@ public sealed class NativeX3Buster : X3BusterWeapon
     }
     public override BusterProfile Profile => OverrideProfile ?? base.Profile;
     public BusterProfile OverrideProfile { get; set; }
+    // A charged shot is submitted before the small effects on list zero.
+    protected override byte? OriginalObjectQueue => WeaponId == 3 && Engine.CurrentGame == OriginalGame.X3
+        ? (byte)0 : base.OriginalObjectQueue;
+    protected override int? ObjectSubmissionIndex => WeaponId == 3 && ShotSlots is { } slots &&
+        slots.Pool.TryGetOwnedSlot(Index, out var slot) ? X3SubmissionOrder(slot.Address) : base.ObjectSubmissionIndex;
+
     public override bool IsDashBuster => WeaponId == 6;
     protected override PlayerWeaponKind Kind => WeaponId switch
     {

@@ -33,6 +33,9 @@ public sealed class X3BusterTrailEffect : SpriteEffect
     {
         get; set;
     }
+    // $01:87C7 places both variants behind the shot and in front of X.
+    protected override byte? OriginalObjectQueue => Engine.CurrentGame == Content.OriginalGame.X3 ? (byte)2 : base.OriginalObjectQueue;
+    protected override int? ObjectSubmissionIndex => X3SubmissionOrder(CameraEventSlotAddress);
     public override bool InitializeInCurrentUpdate => true;
     public override int ControllerPriority => 1000;
     protected override void OnCreate()
