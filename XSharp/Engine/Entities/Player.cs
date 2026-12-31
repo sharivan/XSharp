@@ -1798,6 +1798,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         EndX2Victory();
         EndX3Victory();
         defeatControllerSpeed = null;
+        x3DefeatRiseFacing = null;
         hadoukenAction = null;
         saberAction=null;saberMotionPrepared=false;
         shoryukenAction=null;shoryukenCommand=null;shoryukenMotionPrepared=false;
@@ -5213,6 +5214,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             return true;
         }
         Vector incoming = Velocity;
+        // The actor pass can kill X after he already submitted his rising shot.
+        Direction riseFacing = Health > 0 && Health <= damage && CurrentAnimationName == "ShootGoingUp"
+            ? Direction : Direction.NONE;
         DoHurtAnimationCore(direction, attacker?.KnockPlayerOnHurt ?? true, hyperCue);
         if (Physics is StrictMegaManXPhysicsProfile && TakingDamage &&
             Health > damage && Engine.UpdatePlayerPhysicsBeforeActors)
@@ -5230,7 +5234,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 attacker is Enemies.Enemy { OwnsPlayerCollisionPass: true } &&
                 attacker is not INativeRecoilContact { RecoilGame: not Content.OriginalGame.X3 } &&
                 MountedVehicle == null && !IsCaptured && ForcedState == PlayerState.NONE)
+            {
                 defeatControllerSpeed = incoming;
+                x3DefeatRiseFacing = riseFacing;
+            }
 
             Velocity = Vector.NULL_VECTOR;
         }

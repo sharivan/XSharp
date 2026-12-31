@@ -45,6 +45,7 @@ public abstract partial class BaseEngine
             BuildX2AirShotGraphics(armor, stream);
         }
         PrecacheHorizontalDashGraphics(armor);
+        PrecacheX3ContactGraphics(armor);
         triadCastFrames.Clear();
         if (AssetExistsForPrecache(TriadCastResource))
         {

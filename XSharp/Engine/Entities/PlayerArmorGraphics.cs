@@ -209,9 +209,27 @@ public partial class Player
         return false;
     }
 
+    [XSharp.Serialization.NamedSnapshotOnly] private Direction? x3DefeatRiseFacing;
+
+    private bool UsesX3ContactArt => Physics is MegaManX3PhysicsProfile && !PlayingX3Zero &&
+        Engine.CurrentGame == OriginalGame.X3 && Engine.PlayerProfile.SourceGame == OriginalGame.X3 &&
+        Engine.PlayerProfile.UsesLegacyVisualProjection;
+
+    private bool RenderX3DefeatPose(Animation animation, IRenderTarget target, Direction facing)
+    {
+        if (animation.CurrentFrame == 0)
+            return facing != Direction.NONE && RenderX1Cell(animation, target, "ShootGoingUp", 0, facing);
+        // The shared defeat cut sits two pixels below image 51.
+        return Engine.RenderX3ContactPose(animation, target, dying: true) ||
+            RenderX1Cell(animation, target, "Dying", 0, presentationOrigin: animation.DrawOrigin - (0, 2));
+    }
+
     protected override void RenderAnimation(IRenderTarget target, Animation animation)
     {
         if (Camouflaged && StingCloak.Hidden) return;
+        if (animation == CurrentAnimation && Dying && x3DefeatRiseFacing is { } facing && UsesX3ContactArt &&
+            RenderX3DefeatPose(animation, target, facing))
+            return;
         if (animation == CurrentAnimation && Standing && InputLocked && !Shooting &&
             Engine.Boss is IX3PlayerWaitPose { PlayerWaitImage: byte idle })
         {
@@ -318,6 +336,9 @@ public partial class Player
     private bool RenderX1Cell(Animation animation, IRenderTarget target, string sequence, int index,
         Direction? presentationDirection = null, Vector? presentationOrigin = null)
     {
+        if (sequence == "ShootGoingUp" && index == 0 && !presentationOrigin.HasValue && UsesX3ContactArt &&
+            Engine.RenderX3ContactPose(animation, target, dying: false, presentationDirection))
+            return true;
         if (animation.SpriteSheet.GetFrameSequence(sequence) is not { } row || index >= row.Count)
             return false;
         var frame = row[index];

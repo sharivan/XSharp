@@ -5,6 +5,7 @@
     <ParameterGroup>
       <Source ParameterType="System.String" Required="true" />
       <Destination ParameterType="System.String" Required="true" />
+      <ContactDestination ParameterType="System.String" Required="true" />
       <ProjectileDestination ParameterType="System.String" Required="true" />
     </ParameterGroup>
     <Task>
@@ -15,33 +16,39 @@
         int header = rom.Length % 32768;
         Func<int,int> offset = a => header + ((a >> 16) & 127) * 32768 + (a & 32767);
         Func<int,int> pointer = a => BitConverter.ToInt32(rom, offset(a)) & 0xFFFFFF;
-        using (var data = new MemoryStream())
+        Action<int,int[],int[],string,string> writePoses = (selector, images, sheets, destination, expected) =>
         {
-            int table = 0x050000 + BitConverter.ToUInt16(rom, offset(0x06B26C));
-            foreach (int image in new[] { 29, 30, 31, 32, 33, 34, 39, 41, 35, 36, 37, 38, 40, 44, 45, 46, 47 })
+            using (var data = new MemoryStream())
             {
-                int record = table + BitConverter.ToInt16(rom, offset(table + image * 2));
-                for (int row = 0; row < 3; row++, record += 6)
+                int table = 0x050000 + BitConverter.ToUInt16(rom, offset(selector));
+                foreach (int image in images)
                 {
-                    int at = offset(record);
-                    data.Write(rom, at, 6);
-                    data.Write(rom, offset(pointer(record + 1)), rom[at] * 16);
-                    if ((rom[at + 5] & 128) != 0) break;
+                    int record = table + BitConverter.ToInt16(rom, offset(table + image * 2));
+                    for (int row = 0; row < 3; row++, record += 6)
+                    {
+                        int at = offset(record);
+                        data.Write(rom, at, 6);
+                        data.Write(rom, offset(pointer(record + 1)), rom[at] * 16);
+                        if ((rom[at + 5] & 128) != 0) break;
+                    }
+                    foreach (int sheet in sheets)
+                    {
+                        int at = offset(pointer(pointer(0x0D8000 + sheet * 3) + image * 3));
+                        data.Write(rom, at, 1 + rom[at] * 4);
+                    }
                 }
-                foreach (int sheet in new[] { 0x33, 0x34, 0x35, 0x37, 0x36 })
-                {
-                    int at = offset(pointer(pointer(0x0D8000 + sheet * 3) + image * 3));
-                    data.Write(rom, at, 1 + rom[at] * 4);
-                }
+                var payload = data.ToArray();
+                using (var sha = SHA256.Create())
+                    if (BitConverter.ToString(sha.ComputeHash(payload)).Replace("-", "") != expected)
+                        throw new InvalidDataException("Unexpected X3 player transfers or assemblies.");
+                Directory.CreateDirectory(Path.GetDirectoryName(destination));
+                File.WriteAllBytes(destination, payload);
             }
-            var payload = data.ToArray();
-            using (var sha = SHA256.Create())
-                if (BitConverter.ToString(sha.ComputeHash(payload)).Replace("-", "") !=
-                    "C1753B4EED0110544E0451986374A2F6E8AB2754C829041D6D7D0DD03497FB7E")
-                    throw new InvalidDataException("Unexpected X3 cast transfers or assemblies.");
-            Directory.CreateDirectory(Path.GetDirectoryName(Destination));
-            File.WriteAllBytes(Destination, payload);
-        }
+        };
+        writePoses(0x06B26C, new[] { 29, 30, 31, 32, 33, 34, 39, 41, 35, 36, 37, 38, 40, 44, 45, 46, 47 },
+                   new[] { 0x33, 0x34, 0x35, 0x37, 0x36 }, Destination, "C1753B4EED0110544E0451986374A2F6E8AB2754C829041D6D7D0DD03497FB7E");
+        writePoses(0x06B268, new[] { 34, 51 }, new[] { 0, 0x18, 0x5D, 0x5F, 0x5E },
+                   ContactDestination, "327446A2A548E3008A4B5A7D068E1B18EEF926418D37FED8DD4D2830617C8C7C");
         // $04:DCD4 loads the selection program. The ordinary and charged
         // actors then replace OBJ tiles starting at $30 with different data.
         using (var data = new MemoryStream())
@@ -79,12 +86,14 @@
   <Target Name="IncludeTriadCastResources" BeforeTargets="PrepareForBuild" DependsOnTargets="ReadTriadCastData">
     <ItemGroup>
       <EmbeddedResource Include="$(IntermediateOutputPath)TriadCast.bin" LogicalName="Players/X3/TriadCast.bin" />
+      <EmbeddedResource Include="$(IntermediateOutputPath)Contact.bin" LogicalName="Players/X3/Contact.bin" />
       <EmbeddedResource Include="$(IntermediateOutputPath)TriadThunder.bin" LogicalName="Weapons/X3/TriadThunder.bin" />
-      <FileWrites Include="$(IntermediateOutputPath)TriadCast.bin;$(IntermediateOutputPath)TriadThunder.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)TriadCast.bin;$(IntermediateOutputPath)Contact.bin;$(IntermediateOutputPath)TriadThunder.bin" />
     </ItemGroup>
   </Target>
-  <Target Name="ReadTriadCastData" Inputs="$(TriadSource);$(MSBuildThisFileFullPath)" Outputs="$(IntermediateOutputPath)TriadCast.bin;$(IntermediateOutputPath)TriadThunder.bin">
+  <Target Name="ReadTriadCastData" Inputs="$(TriadSource);$(MSBuildThisFileFullPath)" Outputs="$(IntermediateOutputPath)TriadCast.bin;$(IntermediateOutputPath)Contact.bin;$(IntermediateOutputPath)TriadThunder.bin">
     <ReadTriadCastResources Source="$(TriadSource)" Destination="$(IntermediateOutputPath)TriadCast.bin"
+                            ContactDestination="$(IntermediateOutputPath)Contact.bin"
                             ProjectileDestination="$(IntermediateOutputPath)TriadThunder.bin" />
   </Target>
 </Project>

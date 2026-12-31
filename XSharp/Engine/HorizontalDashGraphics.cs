@@ -118,11 +118,15 @@ public abstract partial class BaseEngine
         stream.ReadExactly(objects);
         byte[] indices = new byte[64 * 64];
         SnesTileRenderer.DrawSpriteAssembly(indices, 64, originX, originY, source, objects, mirror: true);
-        // X3's native palette reverses the two white slots in Player.PALETTE.
-        if (x3)
-            for (int i = 0; i < indices.Length; i++)
-                indices[i] = indices[i] switch { 1 => 13, 13 => 1, _ => indices[i] };
+        if (x3) SwapX3WhiteSlots(indices);
         return indices;
+    }
+
+    // X3's native palette reverses the two white slots in Player.PALETTE.
+    private static void SwapX3WhiteSlots(Span<byte> indices)
+    {
+        for (int i = 0; i < indices.Length; i++)
+            indices[i] = indices[i] switch { 1 => 13, 13 => 1, _ => indices[i] };
     }
 
     internal void RenderHorizontalDash(Animation animation, IRenderTarget target, OriginalGame profile, byte image, SpriteSheet.Frame fallback)
