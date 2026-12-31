@@ -265,6 +265,13 @@ public sealed class CampaignContext : SessionContext
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public X2HunterRooms X2HunterRooms { get; set; }
 
+    /// <summary>X2's native heart placements ($1FD3).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public byte X2HeartTankMask { get; set; }
+    /// <summary>X2's native reserve placements ($1FD0 bits 4..7), independent of meter order.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public byte X2SubTankMask { get; set; }
+
     /// <summary>X2's recovered Zero parts ($1FD6/$1FD7/$1FD8 bit 7). This does not enable Zero as a playable character.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public X2ZeroParts ZeroParts
@@ -275,6 +282,8 @@ public sealed class CampaignContext : SessionContext
     public override void Validate()
     {
         base.Validate();
+        if ((X2SubTankMask & 15) != 0)
+            throw new InvalidDataException("Invalid X2 reserve placement mask.");
         if (!X2HunterRooms.Valid)
             throw new InvalidDataException("Invalid X2 Hunter room assignment.");
         if (DefeatedMavericks == null || DefeatedMavericks.Any(entry => !Enum.IsDefined(entry.Key) || entry.Value == null ||
@@ -576,6 +585,7 @@ public sealed class LevelTestGameManager : GameManager
 public class CampaignGameManager : GameManager
 {
     private CampaignContext context = new();
+    private X2TankPlacements x2Tanks;
     public override CampaignContext Context => context;
     /// <summary>Registered authored stage-selection destination. Without one, Escape is unavailable.</summary>
     public string StageSelectionLevelId
@@ -613,8 +623,15 @@ public class CampaignGameManager : GameManager
     }
     protected override void RestoreContext(SessionContext restored)
     {
-        var campaign = (CampaignContext) restored;
-        context = campaign;
+        context = (CampaignContext) restored;
+        x2Tanks?.Restore(context);
+    }
+    public override bool TryCollect(PersistentItemKind kind, string itemId)
+    {
+        if (!base.TryCollect(kind, itemId))
+            return false;
+        x2Tanks?.Collected(context, kind, itemId);
+        return true;
     }
     public override void CompleteStage(string levelId)
     {
@@ -626,6 +643,9 @@ public class CampaignGameManager : GameManager
         // Resolve configuration during loading, never for the first time on an Escape press.
         if (StageSelectionLevelId != null)
             _ = ResolveLevel(StageSelectionLevelId);
+        x2Tanks = engine.CurrentLevelPackage is { Game: OriginalGame.X2, NativeControllersEnabled: true } package
+            ? new X2TankPlacements(package, level.Id) : null;
+        x2Tanks?.Restore(context);
         base.OnLevelLoaded(engine, level);
     }
 

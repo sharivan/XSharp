@@ -1,12 +1,10 @@
 using System.Buffers.Binary;
-using System.Text.Json;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Games;
 using XSharp.Engine.IO;
 using XSharp.Engine.Levels;
 using XSharp.Engine.Players;
-using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Gameplay.X2;
 
@@ -21,7 +19,7 @@ public sealed class X2SelectedStage
     private readonly X2StageProgress source;
     private readonly byte[] progress;
     private readonly ushort[] weapons = new ushort[11];
-    private readonly string[] collectedPlacements;
+    private readonly X2TankPlacements tankPlacements;
 
     public X2StageHandoff Handoff { get; }
     public LevelDefinition Level { get; }
@@ -51,7 +49,7 @@ public sealed class X2SelectedStage
         using var stream = level.OpenPackage();
         var package = LevelPackage.Read(stream);
         ValidateLevel(package);
-        collectedPlacements = CollectedPlacements(package);
+        tankPlacements = new X2TankPlacements(package, Level.Id);
     }
 
     /// <summary>Supply this manager to the host when initializing a new X2 session.</summary>
@@ -75,6 +73,8 @@ public sealed class X2SelectedStage
         {
             Lives = source.Lives,
             NativeStageVariant = source.Route.Variant,
+            X2HeartTankMask = progress[0x1FD3 - Origin],
+            X2SubTankMask = (byte) (progress[0x1FD0 - Origin] & 0xF0),
             X2HunterRooms = new((byte) (Handoff.Hunters.First & 0x7F),
                 (byte) (Handoff.Hunters.Second & 0x7F), (byte) (Handoff.Hunters.Third & 0x7F)),
             Shoryuken = (progress[0x1FB1 - Origin] & 0x80) != 0
@@ -91,7 +91,7 @@ public sealed class X2SelectedStage
     private void AddTanks(CampaignContext context)
     {
         for (int i = 0; i < 8; i++)
-            if ((progress[0x1FD3 - Origin] & (1 << i)) != 0)
+            if ((context.X2HeartTankMask & (1 << i)) != 0)
                 context.HeartTanks.Add($"@x2/heart/{i}");
         if (source.MaxHealth is < 16 or > 32)
             throw new InvalidDataException("Invalid X2 maximum health.");
@@ -115,7 +115,7 @@ public sealed class X2SelectedStage
         }
         context.CollectedItems.UnionWith(context.HeartTanks);
         context.CollectedItems.UnionWith(context.SubTanks);
-        context.CollectedItems.UnionWith(collectedPlacements);
+        tankPlacements.Restore(context);
     }
 
     private void AddEquipment(CampaignContext context)
@@ -153,34 +153,5 @@ public sealed class X2SelectedStage
                     cleared.Add(stage);
             context.DefeatedMavericks[OriginalGame.X2] = cleared;
         }
-    }
-
-    private string[] CollectedPlacements(LevelPackage package)
-    {
-        if (!package.NativeControllersEnabled || !package.Entries.TryGetValue("events/native.json", out var events) ||
-            events.ValueKind != JsonValueKind.Array)
-            return [];
-
-        // Match Item.SessionItemId before proximity admission. Only a
-        // unique native subtype at a placement identifies a collected item.
-        static int? Number(JsonElement entry, string field) => entry.TryGetProperty(field, out var value) &&
-            value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int number) ? number : null;
-        Dictionary<string, int> placements = new(StringComparer.Ordinal);
-        foreach (var record in events.EnumerateArray())
-        {
-            if (record.ValueKind != JsonValueKind.Object || Number(record, "type") != 0)
-                continue;
-            int? id = Number(record, "id");
-            if (id is not (5 or 11) || Number(record, "subtype") is not int mask || mask is < 1 or > 255 ||
-                Number(record, "x") is not int x || Number(record, "y") is not int y ||
-                x is < 0 or > short.MaxValue || y is < 0 or > short.MaxValue)
-                continue;
-            var kind = id == 11 ? PersistentItemKind.HeartTank : PersistentItemKind.SubTank;
-            var origin = new Vector(x, y);
-            string key = $"{Level.Id}/{kind}/{origin.X.RawValue}/{origin.Y.RawValue}";
-            int flags = id == 11 ? progress[0x1FD3 - Origin] : progress[0x1FD0 - Origin] & 0xF0;
-            placements[key] = (flags & mask) == 0 || placements.TryGetValue(key, out int old) && old != mask ? -1 : mask;
-        }
-        return [.. placements.Where(pair => pair.Value > 0).Select(pair => pair.Key)];
     }
 }

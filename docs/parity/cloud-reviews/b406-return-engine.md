@@ -38,6 +38,30 @@ The packaged test checks the two stationary beam visits, descent at
 eight pixels per visit, standing at (128, 415), the first two Right
 inputs and camera (1, 280). The final-stage command is 2B.
 
+## Collecting tanks between selection and return
+
+Before the correction, collecting any of the eight packaged hearts
+left the return display unchanged. The selected-inventory control also
+kept its first grid after adding two reserves and a heart. A separate
+restore across two selections exposed stale reserve bits from the old
+handoff.
+
+The campaign now stores the two [live placement masks](b406-rematch-continuation.md#live-tank-collection-before-the-return).
+It maps unique native X2 events by level, kind and original spawn
+position. Meter energy and order remain independent of those flags.
+Restoring a saved inventory takes precedence over the original selection.
+On old saves, loading a known placement can recover its bit. The
+original handoff supplies missing selected reserve flags only if it is
+available and the save contains the corresponding initial meters.
+Without those sources, order alone cannot reconstruct a placement.
+
+`X2RematchTankTests` uses all eight packaged levels and checks the four
+grids in the live CPU control, duplicate keys, aliases after a map
+change, retained energy, ambiguous events and invalid masks. In both
+slot modes `X2SubTankClaimsThePlacementOnlyWhenTheNextVisitGrantsAMeter`
+checks the contact and following update with zero, three and four
+previously acquired reserves. A full inventory leaves the bit clear.
+
 ## Limits
 
 The text and geometry are an engine presentation. The measurements

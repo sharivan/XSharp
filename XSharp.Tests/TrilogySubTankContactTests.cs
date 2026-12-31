@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Moq;
 using XSharp.Engine;
 using XSharp.Engine.Content;
@@ -15,7 +16,8 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
-    private (SubTankItem Tank, Player Player) PlaceSubTank(OriginalGame game, int y, bool limited, int priorContact = 0)
+    private (SubTankItem Tank, Player Player) PlaceSubTank(OriginalGame game, int y, bool limited, int priorContact = 0,
+        LevelDefinition? native = null)
     {
         PrepareEventSpawning();
         Floor();
@@ -30,8 +32,16 @@ public partial class CommonEnemyIntegrationTests
         var level = new Mock<IRomLevelRuntime>();
         level.SetupGet(r => r.Type).Returns((byte)game);
         Set("mmx", level.Object);
-        var campaign = new CampaignGameManager("sub", [new LevelDefinition("stage", () => new MemoryStream())], "stage");
+        var stage = native ?? new LevelDefinition("stage", () => new MemoryStream());
+        var campaign = new CampaignGameManager("sub", [stage], stage.Id);
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine, campaign);
+        if (native != null)
+        {
+            using var input = native.OpenPackage();
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentLevelDefinition))!.SetValue(engine, native);
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentLevelPackage))!.SetValue(engine, LevelPackage.Read(input));
+            campaign.OnLevelLoaded(engine, native);
+        }
         engine.HealthCapacity = 16;
         var player = Target();
         player.Health = 11;
@@ -50,6 +60,37 @@ public partial class CommonEnemyIntegrationTests
         Assert.Single(engine.Entities.OfType<CameraEventSpawner>()).OnCameraUpdated();
         engine.CompleteGameplaySpawns();
         return (tank, player);
+    }
+
+    [Theory]
+    [InlineData(true, 0)]
+    [InlineData(false, 0)]
+    [InlineData(true, 3)]
+    [InlineData(false, 3)]
+    [InlineData(true, 4)]
+    [InlineData(false, 4)]
+    public void X2SubTankClaimsThePlacementOnlyWhenTheNextVisitGrantsAMeter(bool limited, int owned)
+    {
+        var stage = X2SelectedStageTests.Level(events: new JsonArray(new JsonObject
+        {
+            ["type"] = 0, ["id"] = 5, ["subtype"] = 0x10, ["x"] = 146, ["y"] = 178
+        }));
+        var (tank, player) = PlaceSubTank(OriginalGame.X2, 178, limited, native: stage);
+        var manager = Assert.IsType<CampaignGameManager>(engine.GameManager);
+        for (int slot = 0; slot < owned; slot++)
+            Assert.True(manager.TryCollect(PersistentItemKind.SubTank, $"initial-{slot}"));
+        for (int i = 0; i < 16; i++) TickRecoveryActor(tank);
+        Assert.NotEqual(tank.ProximitySpawnOrigin, tank.Origin);
+        player.Origin = tank.Origin;
+        TickRecoveryActor(tank);
+        Assert.False(tank.Collected);
+        Assert.Equal(0, manager.Context.X2SubTankMask);
+        player.Origin = (30, 160);
+        TickRecoveryActor(tank);
+        Assert.Equal(owned < 4, tank.Collected);
+        Assert.Equal(owned < 4 ? 0x10 : 0, manager.Context.X2SubTankMask);
+        Assert.Equal(owned < 4, manager.WasCollected(tank.PlacementCollectionId));
+        Assert.Equal(owned < 4 ? owned + 1 : 4, manager.Context.SubTankOrder.Count);
     }
 
     [Theory]

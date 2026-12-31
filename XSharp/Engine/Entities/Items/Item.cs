@@ -285,11 +285,9 @@ public abstract partial class Item : Sprite
 
     private string sessionItemId;
     private Games.PersistentItemKind? PersistentKind => this is HeartTank ? Games.PersistentItemKind.HeartTank : this is SubTankItem ? Games.PersistentItemKind.SubTank : null;
-    internal string PlacementCollectionId => SessionItemId(ProximitySpawnOrigin);
-    private string SessionItemId(Vector origin)
-    {
-        return $"{Engine.CurrentLevelDefinition?.Id}/{PersistentKind}/{origin.X.RawValue}/{origin.Y.RawValue}";
-    }
+    internal string PlacementCollectionId => SessionItemId(Engine.CurrentLevelDefinition?.Id, PersistentKind, ProximitySpawnOrigin);
+    internal static string SessionItemId(string levelId, Games.PersistentItemKind? kind, Vector origin) =>
+        $"{levelId}/{kind}/{origin.X.RawValue}/{origin.Y.RawValue}";
 
     public override bool CanSpawnFromProximity()
     {

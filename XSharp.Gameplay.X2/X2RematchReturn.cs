@@ -91,12 +91,8 @@ public sealed class X2RematchReturn
             if (manager.OwnsArmorUpgrade(OriginalGame.X2, slot))
                 equipment |= (int) slot;
         int gear = (equipment & 9) | ((equipment & 2) << 1) | ((equipment & 4) >> 1);
-        int hearts = 0;
-        if (manager is X2StageCampaign { Selection: { } selected })
-        {
-            gear |= selected.Progress[0x1FD0 - X2StageProgress.Address] & 0xF0;
-            hearts = selected.Progress[0x1FD3 - X2StageProgress.Address];
-        }
+        gear |= context.X2SubTankMask;
+        int hearts = context.X2HeartTankMask;
         for (int i = 0; i < 8; i++)
             if (context.HeartTanks.Contains($"@x2/heart/{i}"))
                 hearts |= 1 << i;

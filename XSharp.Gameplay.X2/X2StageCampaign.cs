@@ -104,6 +104,11 @@ public sealed class X2StageCampaign : CampaignGameManager
 
     protected override void RestoreContext(SessionContext restored)
     {
+        // Only an old snapshot with the selected meters and no placement
+        // mask needs the original handoff. A new snapshot owns its flags.
+        if (restored is CampaignContext { X2SubTankMask: 0 } campaign && Selection is { } selected &&
+            campaign.SubTanks.Contains("@x2/reserve/0"))
+            campaign.X2SubTankMask = (byte) (selected.Progress[0x1FD0 - X2StageProgress.Address] & 0xF0);
         base.RestoreContext(restored);
         if (firstSpawnLives.HasValue)
             firstSpawnLives = restored.Lives;
