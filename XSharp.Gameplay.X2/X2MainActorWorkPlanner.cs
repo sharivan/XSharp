@@ -40,15 +40,21 @@ public static class X2MainActorWorkPlanner
     // $CFB0 and $CFDE select the scan for the next slot after the
     // item handler. Entry and exit can therefore use different loops.
     internal static int HeartPass(X2PlacedHeartWork heart, ReadOnlySpan<int> weapons,
-        ReadOnlySpan<int> effects)
+        ReadOnlySpan<int> effects, bool? heldWeaponVisible = null)
     {
         if (!heart.HeldOnEntry && (!heart.PausesActors || heart.Acquisition != 6))
             throw new ArgumentException("Only a heart grant starts this pause.", nameof(heart));
+        if (heldWeaponVisible.HasValue && !heart.HeldOnEntry)
+            throw new ArgumentException("The ordinary weapon scan requires its handler work.", nameof(heldWeaponVisible));
         int clocks = BetweenPlayerCalls(weapons, effects, pool1518: [heart.HandlerMasterCycles]);
         if (heart.HeldOnEntry)
         {
             if (!weapons.IsEmpty)
-                throw new NotSupportedException("The held X2 weapon pool must be empty.");
+                throw new NotSupportedException("A held X2 weapon cannot execute its handler.");
+            // $CF60 tests +$0E on a positive header. A visible object
+            // still calls $D859 with its old position and pose.
+            if (heldWeaponVisible is bool visible)
+                clocks += 68 + (visible ? 898 : 0);
             // Four alternate JSRs, active negative effects and $CFFB
             // instead of $CFF1 for the item. No integer origin copies.
             clocks += 4 * 16 + 38 * effects.Length - 136;

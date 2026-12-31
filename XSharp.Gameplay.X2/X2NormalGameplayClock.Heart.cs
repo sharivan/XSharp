@@ -18,13 +18,17 @@ public sealed partial class X2NormalGameplayClock
         Start(X2NormalGameplayPhase.Terrain);
         if (heart.HeldOnEntry != heldSubstateA6.HasValue || heart.ReleasePlacement)
             throw new NotSupportedException("Expected a resident X2 heart with consistent item and player gates.");
-        Charge(X2MainActorWorkPlanner.HeartPass(heart, weapons, effects));
+        // A carried burner has already been scanned on entry to the
+        // lock. On the final grant visit the weapon is still held.
+        bool carry = heart.HeldOnEntry && lockedFall.Previous6A == 0x5E;
+        Charge(X2MainActorWorkPlanner.HeartPass(heart, weapons, effects, carry ? true : null));
         if (!heart.HeldOnEntry)
         {
             // $08:DC64 saves the previous action and substate before
             // posting $98. X already moved in this display.
-            if (Player is not { Mode: 8, Substate: 2 })
-                throw new NotSupportedException("Expected a falling player at X2 heart contact.");
+            if (Player is not { Mode: 8, Substate: 2 } and not { Mode: 0x5E, Substate: 1,
+                Arm: { Weapon33: 0x10, Charged7D: 1 }, Shot.Active35: 1 })
+                throw new NotSupportedException("Expected a fall or carried Speed Burner at X2 heart contact.");
             heldSubstateA6 = Player.Substate;
             lockedFall = lockedFall with { Previous6A = Player.Mode, Lock6E = 1, ActionA3 = 0x98 };
             Player = Player with { Arm = Player.Arm with { TriggerA5 = (byte)(Player.Arm.TriggerA5 & 127) } };

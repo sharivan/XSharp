@@ -40,6 +40,8 @@ internal sealed class X2CrystalHunterTask
     internal byte Total => (byte)(control.Alive ? 1 : 0);
     internal bool Captured => control.Alive && !pendingCapture.HasValue && TargetSlot.HasValue;
     internal ushort WeaponMask => Total;
+    internal SnesObjectSlot ReleasedSlot => !control.Alive ? slot :
+        throw new InvalidOperationException("The crystal still holds its weapon slot.");
     internal X2CrystalHunterControl.State State => control.Snapshot;
     internal X2CrystalEmission Emission { get; private set; }
     internal byte? Cue { get; private set; }

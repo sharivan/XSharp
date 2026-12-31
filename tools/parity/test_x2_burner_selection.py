@@ -39,7 +39,7 @@ class Capture(Workers):
             self.visits.append(game.ready.state(cpu, pc, self.elapsed))
         if pc == 0xD36D:
             cpu.sprites.append(submissions(cpu.byte, cpu.word))
-        if pc in (0x8549, 0x851E) and 368 <= cpu.display <= 606 and self[-1] >> 16 in (1, 5, 8):
+        if pc in (0x8549, 0x851E) and 368 <= cpu.display <= 717 and self[-1] >> 16 in (1, 2, 5, 8):
             cpu.commands.append((cpu.display, self[-1], cpu.a & 255))
         super().append(pc)
 
@@ -241,6 +241,10 @@ class BurnerSelection(unittest.TestCase):
             (31, 180, "bb9a4dbac11a878e2724238a4c739c432a977d0daa7e03235ea54b58638a518e"),
             (21, 152, "a0832f0d0b2a1cd537c029fc03b042be1d328b389f166f4142a0d82d4402953a"),
             (26, 171, "59459ad0f335c7e46ea9230ae80f255f772665462d3ac4d334a0c3eb13522dff"),
+            (4, 20, "86817adedaf3c47cdc4014e280a22d5f96d744ab11e0bfbd80d660573ec2e5d5"),
+            (88, 352, "7f929ce8093f919fd5f44673104461c20aa719d66d2a1ece2f348a3ccb93b4b1"),
+            (17, 68, "8a63d308282bb7346fa7b87a4daf60fd178edf6069ccd18676f0b74a80fae2ae"),
+            (2, 6, "d9e5808dfdec6fc28d5185c77a4f2b48c6845d2bb4451d4d2b27b7a55370bd09"),
         ):
             section = [record for _, record in sprites[index:index+length]]
             self.assertEqual(sum(sum(row[:7]) for row in section), count)
@@ -270,6 +274,14 @@ class BurnerSelection(unittest.TestCase):
              "11fa15e93cd7614908b9ee9d505f1c471afc6ea10833e90e68b3a12b1f545517"),
             (606, "e4ffd6f7bdec97d00ecd7f423ec126ccd988e83ae044ccdeb7b62f6e1bdd0ab4",
              "b9471b5e14e57a454435be278f9c5df9ccc7df3f9e17ce6eef849846640abc12"),
+            (610, "2f2de908d77c074b218e128e61978403964a007c5b4d8d4681280eac8511e29f",
+             "bf4ba10d5a0b23002e0fe8c682f6955fad8ab166494496abfa8766d8abf2d349"),
+            (698, "3037f91dc290e6e5cc2d2c234c08f8fbcde72e6f67fa0c0dfcac6c0174c4c03e",
+             "3e5f3bdd27b676847974f9344399432712690accb66f75149b808ea2f1f63760"),
+            (715, "00bd52134fae8766b52bd8287ce2adb54f0b9865c800cabce8975a115109e417",
+             "d3752ca35c134fc307561b2bba2ff647a0317c6a1ee62e77a887195ef9662504"),
+            (717, "163c0a077470994956b78c874a5574aa9cd25b4d4eec9ff199629a3a575113dd",
+             "4738427a18dc83a7d9934e9bca48a6bbc2ce018b8b2210120b583f4fc44a934d"),
         )
         interval = visits = 0
         for n, (t, low, schedule) in enumerate(frames, FIRST):
@@ -285,18 +297,31 @@ class BurnerSelection(unittest.TestCase):
                 linked.update(b"".join(pack("<Q", tick) for _, tick in points))
                 selected.update(row)
             if 401 <= t <= intervals[-1][0]:
-                self.assertEqual(tuple(pc for pc, _ in points), ex.POINTS)
+                expected = tuple(pc for pc in ex.POINTS if not (low[0x1F28] and pc == 0xCF26))
+                self.assertEqual(tuple(pc for pc, _ in points), expected)
                 timing.update(b"".join(pack("<Q", tick) for _, tick in points))
-                weapons.update(row + low[0x1FBA:0x1FBC] + bytes([low[ex.P+0xAA], low[0x1F45]]))
                 shot = low[crystal.W:crystal.W+64]
-                if shot[0]:
-                    weapons.update(shot[4:10] + shot[26:30] + shot[19:22] + bytes([shot[23], shot[48]]))
+                weapons.update(row)
+                if t < 607:
+                    weapons.update(low[0x1FBA:0x1FBC] + bytes([low[ex.P+0xAA], low[0x1F45]]))
+                    if shot[0]:
+                        weapons.update(shot[4:10] + shot[26:30] + shot[19:22] + bytes([shot[23], shot[48]]))
+                else:
+                    timers = (0x2B, 0x2E, 0x8A, 0x7F, 0x80, 0x54, 0x51, 0x53, 0x4E, 0x4F, 0x75)
+                    weapons.update(bytes(low[ex.P+k] for k in timers))
+                    weapons.update(bytes([low[0x1F4F], low[0x1FC9], low[0x1F28], shot[0]]))
+                    if shot[0]:
+                        weapons.update(shot[4:10] + bytes([shot[17], shot[19], shot[23] & 127, shot[24],
+                                                           bool(shot[48]), bool(shot[14] & 128)]))
+                    weapons.update(low[0x153F:0x1541])
                 if t >= 439:
-                    weapons.update(bytes([low[ex.P+44], shot[44], low[ex.P+0x5A], low[ex.P+0x5B], low[ex.P+0x82]]))
+                    weapons.update(bytes([low[ex.P+44]]) + (shot[44:45] if t < 607 else b""))
+                    weapons.update(bytes([low[ex.P+0x5A], low[ex.P+0x5B], low[ex.P+0x82]]))
                 if t >= 453:
                     enemies = sum(bool(low[0xD18+64*i]) << i for i in range(15))
                     delay = low[0x1889] if low[0x1879] else 0
-                    weapons.update(pack("<BBBBH", low[0x1F53], low[ex.P+30], shot[19], delay, enemies))
+                    weapons.update(bytes([low[0x1F53], low[ex.P+30]]) + (shot[19:20] if t < 607 else b""))
+                    weapons.update(pack("<BH", delay, enemies))
                     weapons.update(low[0x1518:0x1526] + low[0x1529:0x1531] + low[0x1532:0x1536])
                     for i, d in enumerate(range(0x1818, 0x1D18, 32)):
                         if low[d] and low[d+10] == 0x1A:
@@ -336,10 +361,77 @@ class BurnerSelection(unittest.TestCase):
             (510, 0x01C02D, 9), (523, 0x089BB5, 0x12),
             (530, 0x089AA3, 8), (540, 0x08BD4A, 3), (553, 0x01DA7D, 0x1A),
             (558, 0x08998F, 9), (562, 0x089C81, 10), (575, 0x08983B, 8),
-            (601, 0x089BB5, 0x12), (602, 0x089AA3, 8)
+            (601, 0x089BB5, 0x12), (602, 0x089AA3, 8),
+            (607, 0x08BD4A, 3), (608, 0x08AD0D, 0x3A), (610, 0x01E4B8, 0x19),
+            (694, 0x01E4F4, 0x15), (698, 0x01E4F4, 0x15)
         ])
         self.check_weapon(rows)
         self.check_support(rows)
+        self.check_burner(rows)
+
+    def check_burner(self, rows):
+        # Re-enter $CE75 with the original memory and no inherited CPU
+        # registers. Vary the heading, contact bits and button edges.
+        template = recovery.dash.initialize(recovery.asm.load_game("X2"), rows[400-FIRST].low)
+
+        def visit(t, right, contacts, keys, fresh=False, actor=0):
+            q = ex.fork(template)
+            q._ram.update(enumerate(rows[t-1-FIRST].low, 0x7E0000))
+            q.s, q.a, q.x, q.y = 0x136, 0, 0, 0
+            q._status(0x36)
+            q.put(ex.P+17, 98 if right else 34)
+            q.put(ex.P+0x69, 64 if right else 0)
+            speed = 376 if t == 608 else 1141
+            q.put(ex.P+26, speed if right else -speed & 65535, 2)
+            q.put(ex.P+43, contacts)
+            q.put(ex.P+44, actor)
+            if t == 608:
+                for k in (0x7F, 0x80, 0x54, 0x51):
+                    q.put(ex.P+k, 0)
+            if fresh:
+                q.put(ex.P+0x36, 0, 2)
+            recovery.dash.dispatch(q, keys)
+            return q
+
+        for right, costs in ((True, (17826, 17854, 17742, 17826)), (False, (17884, 17912, 17908, 17766))):
+            for contact, cost in zip((0, 4, 1, 2), costs):
+                for floor, actor in ((contact, 0), (0, contact)):
+                    q = visit(608, right, floor, 512 if right else 256, True, actor)
+                    self.assertEqual(q.trace.elapsed, cost)
+                    self.assertEqual(q.word(ex.P+2), 0x20 if contact == 4 else 0x56)
+                    self.assertEqual(q.word(ex.P+26), 1141 if right else 0xFB8B)
+                    self.assertEqual(q.word(ex.P+28), 0xFF13)
+                    self.assertEqual(q.word(ex.P+20), 0xA614)
+                    self.assertEqual([q.byte(ex.P+k) for k in (19, 23, 0x52, 0x75, 0x8A)], [2, 0x36, 24, 0, 128])
+
+        for right, costs in ((True, (10446, 10338, 10446, 10474, 10366, 10474)),
+                             (False, (10486, 10486, 10368, 10514, 10514, 10396))):
+            for contacts, base in zip((0, 1, 2, 4, 5, 6), costs):
+                for dash in (0, 128):
+                    for fresh in (False, True):
+                        q = visit(716, right, contacts, (0x4200 if right else 0x4100) | dash, fresh)
+                        self.assertEqual(q.trace.elapsed, base + (710 if dash else 0) + 46*fresh)
+                        self.assertEqual(q.word(ex.P+2), 0x20 if contacts & 4 else 0x56)
+                        self.assertEqual(q.word(ex.P+26), 1141 if right else 0xFB8B)
+                        self.assertEqual(q.word(ex.P+28), 0xFF13)
+                        self.assertEqual(q.byte(ex.P+0x52), 5)
+                        self.assertEqual(q.word(ex.P+20), 0xA61D)
+                        self.assertEqual(q.byte(ex.P+0x8A), 128)
+
+        for right, costs in ((True, (16932, 17018, 16932, 16458, 16218, 16304)),
+                             (False, (17070, 16984, 16984, 16478, 16324, 16238))):
+            for keys, cost in zip((0xC280, 0xC180, 0xC000, 0x4000, 0x4200, 0x4100), costs):
+                q = visit(717, right, 4, keys)
+                jump, walk = keys & 0x8000, keys in (0x4100, 0x4200)
+                self.assertEqual(q.trace.elapsed, cost)
+                self.assertEqual(q.word(ex.P+2), 6 if jump else 4 if walk else 0x120)
+                self.assertEqual(q.word(ex.P+26), 0 if jump else 1141 if right else 0xFB8B)
+                self.assertEqual(q.word(ex.P+28), 0x553 if jump else 0xFF13)
+                self.assertEqual(q.word(ex.P+0x5C), 0x375 if jump else 0x178)
+                self.assertEqual(q.word(ex.P+0x20), 0xA153)
+                self.assertEqual(q.word(ex.P+20), 0xA622)
+                self.assertEqual(q.byte(ex.P+0x55), 0 if walk else 16)
+                self.assertEqual(q.byte(ex.P+0x8A), 0)
 
     def check_held(self, template):
         import test_x2_bank08_charge_switch as charge

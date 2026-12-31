@@ -2085,10 +2085,44 @@ independent of the incoming velocity. The previous dispatch kept
 The connected run through 606 matches 624 additional timestamps,
 9,556 selected bytes and 503 ordered submissions against the original
 CPU and the isolated BizHawk observation. That brings the ordered
-lists to 418 visits and 2,789 submissions since 189. The next
-transition is the [charged release](cloud-reviews/p01-burner-aura.md)
-during a wall kick on 607. Final OAM, RGB and PCM remain open for
-Burner.
+lists to 418 visits and 2,789 submissions since 189.
+
+### The carried Speed Burner across a Heart Tank
+
+The [original CPU study](cloud-reviews/p01-burner-aura.md) separated
+the weapon, camera and terrain calls. The connected test first failed
+on 607 because release required a free jump in $06/02. X was already
+in $10/04, still rising after the kick. The change reuses the first
+free weapon slot, including its fractions, and advances the kick
+before the carrier copies integer X and Y. On 608 the aura keeps
+Y599 even though the short dash box moves the player to Y591 in
+the later floor pass.
+
+The heart disables terrain and tracking on 610–698. The weapon runs
+before the pickup, so its held submissions instead span 611–699. The
+held scan still reads visibility and queues the previous image.
+The timer at +$52 stays at 21 while the direction timer expires. On
+699 the grant reopens terrain and camera. On 700 the player restores
+the saved substate at $08:962B, skipping the dash initializer and
+decrementing +$52 to 20. Reinitializing would have left 23 there.
+
+On 704–715, the camera moves the player's integer X back to 1016.
+The fractional byte and the aura already copied at X1019–1021
+survive the clamp. The opposite direction on 716 ends the dash with
+five ticks left. The next jump at $08:9DC1 runs before the walk
+branch. The retiring weapon clears +$35 and +$7D on this same call.
+The [boundary tests](../../XSharp.Tests/X2AirborneSearchTests.Burner.cs)
+also cover both headings, contacts on each side, interruption during
+initialization, fresh fire and dash edges, idle recovery, held
+visibility and the camera edges in both directions.
+
+The same connected run through 717 matches 799 more arrival times,
+15,528 selected bytes and 446 ordered submissions. The comparison
+omits $CF26 only while the original $1F28 gate is set and requires
+the same ordering of all remaining sites. This brings the ordered
+lists to 529 visits and 3,235 submissions since 189. The first
+unsupported call on 718 holds fire after the carrier has retired.
+Final OAM, RGB and PCM remain open for Burner.
 
 Use Python 3.14, the private X2 ROM and BK2 and the parent of the
 Burner capture produced by `x2_stage_task_clock.py --lists`.
@@ -2253,7 +2287,7 @@ python -B tools/parity/linux_x2_initial_video.py "$XSHARP_TEST_X2_INITIAL_VIDEO"
 The Neons display check combines the connected gameplay controls
 with the CPU-side Mode 1 renderer in the test harness. It does not
 exercise the live host's stage player, GPU presentation or PCM stream.
-Continue Burner at the charged release during a wall kick. Extend the
+Continue Burner at the held charge after the heart grant. Extend the
 timing and submission checks to Gator, Sponge and Stag.
 Full scene verification and the unpaced host integration remain open.
 

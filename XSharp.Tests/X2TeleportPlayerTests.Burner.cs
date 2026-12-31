@@ -26,11 +26,13 @@ public sealed partial class X2TeleportPlayerTests
         var commands = new Queue<byte>();
         if (audio.Pending) commands.Enqueue(audio.Command);
         bool firing = false;
+        var specialCharge = new XSharp.Engine.Players.X2BusterChargeControl();
+        X2AirborneBurnerTask? aura = null;
         X2ImpactSparkTask? impact = null;
         X2TracerPlacement? tracer = null;
         X2GraphicsTrigger[] triggers = [];
-        byte floor = 8;
-        while (cursor < 606)
+        byte floor = 8, acquisition = 0;
+        while (cursor < 717)
         {
             audio = commands.TryPeek(out var command) ? new(true, true, command) : default;
             var admission = run.BeginDisplay(X2NormalPlayerAdmission.Pad(inputs[cursor++]), audio);
@@ -40,10 +42,20 @@ public sealed partial class X2TeleportPlayerTests
             long stageEntry = run.Clock.MasterCycles;
             firing |= (run.Pressed & 0x4000) != 0;
             bool crystalPass = firing && prior.Arm.Weapon33 == 2 && (run.Pressed & 0x30) == 0;
-            var move = crystalPass
-                ? run.DispatchCrystalHunter(crystal, occupied, terrain, equipment, image, particle)
-                : run.DispatchSelectedWeapon(occupied, terrain, (equipment & 2) != 0, image.AsSpan(6 * 32768, 32768),
-                    crystal.WeaponMask);
+            bool release = prior.Arm.Weapon33 == 16 && prior.Shot.ChargeMode58 >= 8 && (run.Held & 0x4000) == 0;
+            if (release)
+            {
+                specialCharge.Restore(prior.ArmCharge);
+                aura = new(aura?.ReleasedSlot ?? crystal.ReleasedSlot);
+            }
+            bool burner = release || aura is { Active: true };
+            bool arms = (equipment & 2) != 0;
+            var move = burner
+                ? run.DispatchAirborneBurner(aura!, occupied, terrain, specialCharge, arms, image.AsSpan(5 * 32768, 32768))
+                : crystalPass
+                    ? run.DispatchCrystalHunter(crystal, occupied, terrain, equipment, image, particle)
+                    : run.DispatchSelectedWeapon(occupied, terrain, arms, image.AsSpan(6 * 32768, 32768),
+                        crystal.WeaponMask);
             long early = run.Clock.MasterCycles;
             X2NormalStageTasks.AllocateEffects(prior, move, entrants.Effects, entrants.FractionsY);
             if (move.SelectionSound is byte sound) commands.Enqueue(sound);
@@ -60,14 +72,23 @@ public sealed partial class X2TeleportPlayerTests
             if (move.Player.Mode == 6 && prior.Mode is not (6 or 0x10) || move.Player.Mode == 8 && prior.Mode != 8)
                 floor = 8;
             if (crystal.Cue is byte cue) commands.Enqueue(cue);
+            if (aura?.Audio is { Pending: true } posted) commands.Enqueue(posted.Command);
             X2Cx4SpriteRecord? itemSprite = null;
+            X2PlacedHeartWork? grant = null;
             int itemWork = 0;
             if (items[0] != 0 && items[10] == 0x0B)
             {
                 var graphics = X2PlacedHeartWork.Graphics(run.Loader, image.AsSpan(6 * 32768, 32768));
                 var heart = X2PlacedHeartWork.Visit(items.AsSpan(0, 48), image.AsSpan(0x2F * 32768, 32768),
                     run.CameraX, run.CameraY, run.Player, inventory, terrain, graphics);
-                Assert.False(heart.PausesActors);
+                Assert.False(heart.ReleasePlacement);
+                acquisition = heart.Acquisition ?? acquisition;
+                if (heart.PausesActors || heart.HeldOnEntry)
+                {
+                    inventory = inventory with { Owned = heart.Owned };
+                    grant = heart;
+                }
+                if (heart.SoundRequest is byte heartCue) commands.Enqueue(heartCue);
                 itemSprite = heart.Sprite;
                 itemWork = heart.HandlerMasterCycles;
             }
@@ -81,14 +102,27 @@ public sealed partial class X2TeleportPlayerTests
                 itemWork = life.HandlerMasterCycles;
             }
             entrants.Small = move.SmallSlots;
-            entrants.Visit(run, floor, image, weapons: crystal.Weapon is { } active ? [active] : [],
-                crystal: firing ? crystal : null);
+            var shot = aura?.Carrier ?? crystal.Weapon;
+            entrants.Visit(run, floor, image, weapons: shot is { } active ? [active] : [],
+                crystal: crystalPass ? crystal : null);
             if (entrants.EnemyCue is byte other) commands.Enqueue(other);
-            run.ResolveChargingPlayer(floor, 0, terrain, particle, run.Player.ArmCharge, inventory.Health, (equipment & 2) != 0,
-                pool10D8: crystal.HandlerMasterCycles > 0 ? [crystal.HandlerMasterCycles] : [],
-                pool0D18: [.. entrants.EnemyWork], pool1518: itemWork != 0 ? [itemWork] : []);
+            int weaponWork = burner ? aura!.HandlerMasterCycles : crystal.HandlerMasterCycles;
+            ReadOnlySpan<int> weapons = weaponWork == 0 ? [] : [weaponWork];
+            bool held = grant is { PausesActors: true };
+            if (grant is { } heartGrant)
+            {
+                Assert.Empty(entrants.EnemyWork);
+                Assert.False(particle.Submitted);
+                var late = run.ResolveHeartGrant(heartGrant, inventory, weapons, [], floor, terrain);
+                Assert.Equal(!held, late.HasValue);
+                if (heartGrant.Award is { } award)
+                    inventory = award with { Health = (byte)(award.Health & 127) };
+            }
+            else
+                run.ResolveChargingPlayer(floor, 0, terrain, particle, run.Player.ArmCharge, inventory.Health,
+                    arms, [.. entrants.EnemyWork], weapons, itemWork != 0 ? [itemWork] : []);
             long resolved = run.Clock.MasterCycles;
-            run.TrackCamera(bounds);
+            if (!held) run.TrackCamera(bounds);
             long tracked = run.Clock.MasterCycles;
             occupied = entrants.Small;
             int count = 0;
@@ -106,6 +140,7 @@ public sealed partial class X2TeleportPlayerTests
             }
             int first = count;
             if (crystal.Sprite is { } projectile) sprites[count++] = projectile;
+            if (aura?.Sprite is { } carrier) sprites[count++] = carrier;
             if (itemSprite is { } item) sprites[count++] = item with { OwnerAddress = 0x1518 };
             if (entrants.ShieldSprite is { } shield) sprites[count++] = shield;
             int visited = X2NormalStageTasks.VisitEffects(run, entrants.Effects, entrants.FractionsY, ref occupied,
@@ -118,7 +153,7 @@ public sealed partial class X2TeleportPlayerTests
             if (particle.Submitted) sprites[count++] = particle.Sprite;
             if (entrants.DiskSprite is { } disk) sprites[count++] = disk;
             count += sparks;
-            if (tracer is { } marker)
+            if (!held && tracer is { } marker)
             {
                 handlers[visited++] = X2SmallObjectWorkPlanner.ItemTracerMarker(marker.X, marker.Y, run.CameraX,
                     run.CameraY, true, out bool retired);
@@ -126,8 +161,11 @@ public sealed partial class X2TeleportPlayerTests
             }
             int update = palette.Visit(run.Loader.Queue, image.AsSpan(5 * 32768, 32768),
                 image.AsSpan(6 * 32768, 32768), 1, (ushort)(run.Player.Motion.XRaw >> 8),
-                (ushort)(run.Player.Motion.YRaw >> 8), 26).IntrinsicMasterCycles;
-            visited += entrants.VisitField(run, image, ref occupied, handlers.AsSpan(visited));
+                (ushort)(run.Player.Motion.YRaw >> 8), inventory.Health).IntrinsicMasterCycles;
+            if (!held)
+                visited += entrants.VisitField(run, image, ref occupied, handlers.AsSpan(visited));
+            int hidden = held ? System.Numerics.BitOperations.PopCount(entrants.Field?.Fragments ?? 0) +
+                (tracer.HasValue ? 1 : 0) : 0;
             var supports = entrants.VisitSupports(run, image.AsSpan(0x2F * 32768, 32768));
             var links = new List<ushort> { paletteLink };
             if (tracer is { } live) links.Add(live.PlacementAddress);
@@ -136,10 +174,11 @@ public sealed partial class X2TeleportPlayerTests
                 entrants.Occupied, true, occupied, [.. links]) { CollectMagneticFields = true };
             byte[] counts = [(byte)first, (byte)(front - first), (byte)(count - front), (byte)entrants.Behind.Count, 0, 0];
             var behind = entrants.Behind.ToArray();
-            proof.Append(run, sprites.AsSpan(0, count), behind, counts);
+            proof.Append(run, sprites.AsSpan(0, count), behind, counts, inventory.Health);
             audio = commands.TryPeek(out command) ? new(true, true, command) : default;
             var end = run.CompleteDisplay(image, 1, [update, .. supports, .. handlers.AsSpan(0, visited)],
-                triggers, 26, 26, true, sprites.AsSpan(0, count), behind, previousResident: true, commandResident: true,
+                triggers, inventory.Health, inventory.Capacity, true, sprites.AsSpan(0, count), behind,
+                previousResident: true, commandResident: true, heldHiddenSmall: hidden, acquisition: acquisition,
                 placements: placements, enemyLinks: entrants.Links, itemSlots: items, priorityCounts: counts, audio: audio);
             if (end.NmiEntry.HasValue && audio.Pending) commands.Dequeue();
             Assert.False(end.Discarded);
@@ -172,7 +211,7 @@ public sealed partial class X2TeleportPlayerTests
 
             timing.Write(stageEntry);
             timing.Write(early);
-            timing.Write(resolved);
+            if (!held) timing.Write(resolved);
             timing.Write(tracked);
             timing.Write(end.ArmorEntry);
             timing.Write(end.EventScanEntry);
@@ -180,7 +219,40 @@ public sealed partial class X2TeleportPlayerTests
             timing.Write(end.SlotAcknowledgement);
             X2AirborneSearchTests.WriteState(state, run, occupied);
             state.Write(run.Player.Arm.Weapon33);
-            if (firing)
+            if (aura != null)
+            {
+                var player = run.Player;
+                state.Write(player.Contacts2B);
+                state.Write(player.Slope2E);
+                state.Write(player.DamageGate8A);
+                state.Write(player.Timers.Sequence);
+                state.Write(player.Timers.SequenceTime);
+                state.Write(player.Timers.Tap);
+                state.Write(player.Timers.TapTime);
+                state.Write(player.Timers.TapDirection);
+                state.Write(player.Timers.StepTime);
+                state.Write(player.Timers.WalkGrace);
+                state.Write(player.Timers.DustCount);
+                state.Write(acquisition);
+                state.Write(run.SelectedEnergy!.Value);
+                state.Write(held);
+                state.Write(aura.Active);
+                if (aura.Carrier is { } part)
+                {
+                    state.Write((byte)part.XRaw);
+                    state.Write((ushort)(part.XRaw >> 8));
+                    state.Write((byte)part.YRaw);
+                    state.Write((ushort)(part.YRaw >> 8));
+                    state.Write(part.Flags);
+                    state.Write(part.Remaining);
+                    state.Write(part.Image);
+                    state.Write(part.TilePage);
+                    state.Write(part.InhibitContact);
+                    state.Write(part.Submitted);
+                }
+                state.Write(items, 39, 2);
+            }
+            else if (firing)
             {
                 state.Write((ushort)(crystal.Emission.Energy & 0x7FFF));
                 state.Write(crystal.Total);
@@ -203,7 +275,7 @@ public sealed partial class X2TeleportPlayerTests
             if (cursor >= 439)
             {
                 state.Write(run.Player.Contact2C);
-                state.Write(crystal.ActorContact);
+                if (aura == null) state.Write(crystal.ActorContact);
                 state.Write(run.Player.Arm.PaletteCountdown5A);
                 state.Write(run.Player.Arm.PaletteTimer5B);
                 state.Write(run.Player.Arm.PaletteSelector82);
@@ -213,7 +285,7 @@ public sealed partial class X2TeleportPlayerTests
                 var fieldTask = Assert.IsType<X2SteadyMagneticField>(entrants.Field);
                 state.Write((byte)fieldTask.Applied);
                 state.Write(run.Player.Motion.GravityY);
-                state.Write(crystal.State.Remaining);
+                if (aura == null) state.Write(crystal.State.Remaining);
                 // The dash spark can reuse the retired field slot. Its
                 // +$11 now holds sprite attributes instead of a delay.
                 state.Write(entrants.Effects[fieldTask.Owner.Slot]?.Flags11 ??
@@ -290,10 +362,26 @@ public sealed partial class X2TeleportPlayerTests
                 Check(21, 152, "271C8B44165469C48DB519F64D21C69F0337A0679E785441262454967AA6AAA7",
                     "11FA15E93CD7614908B9EE9D505F1C471AFC6EA10833E90E68B3A12B1F545517",
                     "A0832F0D0B2A1CD537C029FC03B042BE1D328B389F166F4142A0D82D4402953A");
+            if (cursor == 606)
+                Check(26, 171, "E4FFD6F7BDEC97D00ECD7F423EC126CCD988E83AE044CCDEB7B62F6E1BDD0AB4",
+                    "B9471B5E14E57A454435BE278F9C5DF9CCC7DF3F9E17CE6EEF849846640ABC12",
+                    "59459AD0F335C7E46EA9230AE80F255F772665462D3AC4D334A0C3EB13522DFF");
+            if (cursor == 610)
+                Check(4, 20, "2F2DE908D77C074B218E128E61978403964A007C5B4D8D4681280EAC8511E29F",
+                    "BF4BA10D5A0B23002E0FE8C682F6955FAD8AB166494496ABFA8766D8ABF2D349",
+                    "86817ADEDAF3C47CDC4014E280A22D5F96D744AB11E0BFBD80D660573EC2E5D5");
+            if (cursor == 698)
+                Check(88, 352, "3037F91DC290E6E5CC2D2C234C08F8FBCDE72E6F67FA0C0DFCAC6C0174C4C03E",
+                    "3E5F3BDD27B676847974F9344399432712690ACCB66F75149B808EA2F1F63760",
+                    "7F929CE8093F919FD5F44673104461C20AA719D66D2A1ECE2F348A3CCB93B4B1");
+            if (cursor == 715)
+                Check(17, 68, "00BD52134FAE8766B52BD8287CE2ADB54F0B9865C800CABCE8975A115109E417",
+                    "D3752CA35C134FC307561B2BBA2FF647A0317C6A1EE62E77A887195EF9662504",
+                    "8A63D308282BB7346FA7B87A4DAF60FD178EDF6069CCD18676F0B74A80FAE2AE");
         }
-        Check(26, 171, "E4FFD6F7BDEC97D00ECD7F423EC126CCD988E83AE044CCDEB7B62F6E1BDD0AB4",
-            "B9471B5E14E57A454435BE278F9C5DF9CCC7DF3F9E17CE6EEF849846640ABC12",
-            "59459AD0F335C7E46EA9230AE80F255F772665462D3AC4D334A0C3EB13522DFF");
+        Check(2, 6, "163C0A077470994956B78C874A5574AA9CD25B4D4EEC9FF199629A3A575113DD",
+            "4738427A18DC83A7D9934E9BCA48A6BBC2CE018B8B2210120B583F4FC44A934D",
+            "D9E5808DFDEC6FC28D5185C77A4F2B48C6845D2BB4451D4D2B27B7A55370BD09");
 
         void Check(int visits, int total, string schedule, string states, string lists)
         {
