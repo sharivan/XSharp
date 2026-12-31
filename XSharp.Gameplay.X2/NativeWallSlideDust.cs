@@ -35,6 +35,21 @@ public class NativeWallSlideDust : SpriteEffect
         get; set;
     }
     public ushort NativeSlotAddress => slot.Address;
+
+    // $00:D88C selects the list from +$12 before $00:D42A visits each
+    // owner. Within a list, small slots follow the player weapon pass.
+    // The $10 presets can select different lists on the same sheet.
+    protected override byte? OriginalObjectQueue => slot.Address == 0 ? base.OriginalObjectQueue : this switch
+    {
+        NativeImpactSpark => 0xFF,
+        NativeDashDust => 0,
+        NativeDashSpark or NativeWallKickDust => 2,
+        _ when rising => 0,
+        _ => base.OriginalObjectQueue
+    };
+
+    protected override int? ObjectSubmissionIndex => slot.Address == 0 ? base.ObjectSubmissionIndex : slot.Address;
+
     public X2WallDustOriginalState OriginalState => new(animation.Remaining, animation.Flags, animation.Frame, animation.Address);
     internal void AssignSlot(SnesObjectSlot value, bool rising = false)
     {

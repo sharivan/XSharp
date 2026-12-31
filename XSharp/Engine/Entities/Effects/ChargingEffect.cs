@@ -115,6 +115,10 @@ public partial class ChargingEffect : SpriteEffect
     public override int ControllerPriority => HasX2ParticleSlot || HasX3ParticleSlot
         ? 1000 + (CameraEventSlotAddress - 0x0B48) / 32 : base.ControllerPriority;
 
+    protected override byte? OriginalObjectQueue => HasX2ParticleSlot || HasX3ParticleSlot ? (byte)2 : base.OriginalObjectQueue;
+    protected override int? ObjectSubmissionIndex => HasX2ParticleSlot ? x2ParticleSlot.Address :
+        HasX3ParticleSlot ? X3SubmissionOrder(x3ParticleSlot.Address) : base.ObjectSubmissionIndex;
+
     public byte NativeParticleImage => NativeChargeParticles.Image(FrameCounter + initialParticlePhase);
     internal int NativeParticleStage
     {
