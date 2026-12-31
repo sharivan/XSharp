@@ -51,6 +51,33 @@ X reaches the room from checkpoint 5 through the normal door.
   test checks both the requests and channel 3 playback revisions with
   muted output. A missing native cue uses the existing fortress track.
 
+## Hit and charge colors
+
+The [original room passes](cloud-reviews/b347-drex-planes.md) distinguish
+three OBJ rows loaded together and three transfers to BG2 row 5. The
+projectile and the head share a sheet but have different color indices.
+The package now retains the indexed poses instead of baking in row 4.
+
+* A nonlethal shot on visit 246 selects OBJ 0 immediately. The first jaw
+  write comes on 247, from $85:B7E0. Even remaining counts restore the
+  default head (4) and jaw ($85:F0A0). The 60th visit rejects a second
+  hit before expiring. The next hit is possible on 307.
+* The cannon starts a separate 120-visit transfer sequence. Odd logic
+  clocks select OBJ 6 and $85:F0C0 until the final normal write. The
+  two projectile slots retain OBJ 5 ($85:CAE0) and priority 2, with the
+  same horizontal flip throughout the volley. They do not flash with
+  the head.
+* On the last sampled visit (1022), the center of image 21 lies at
+  (0,121) on the screen. The visible half has 402 opaque pixels, 298
+  of them different from a row-4 rendering. Centering only that actor
+  on a copy before packing OAM gives 794 and 590 for the whole crop.
+  Without the flip, the wrong half contributes 392 and 292.
+
+`X1DRexStageTests` checks both slots, the indexed frames and the actual
+palette writes in the stage package. `test_x1_drex_planes.py` checks the
+same boundary on the original actor and OAM passes. The clipped counts
+are independent of the final GPU presentation.
+
 ## Coverage
 
 `test_x1_drex_motion.py` runs the X1 USA room routines. The paired

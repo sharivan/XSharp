@@ -2,6 +2,9 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Bosses.X1;
 
+// OBJ palette numbers. The BG2 jaw receives a separate row transfer.
+internal enum DRexColor : byte { Hit = 0, Normal = 4, Charge = 6 }
+
 internal enum HeadAction { Align, Drop, Rise, Choose, Traverse, Dive, Meet, Slam, Defeat }
 
 /// <summary>The flying head owns health and the two escalating attack choices.</summary>
@@ -24,7 +27,8 @@ internal sealed class DRexHeadControl : DRexMotion
     internal bool ShowGauge { get; private set; }
     internal bool Shake { get; private set; }
     internal bool Shoot { get; private set; }
-    internal bool Flash { get; private set; }
+    internal DRexColor Color { get; private set; } = DRexColor.Normal;
+    internal DRexColor? JawWrite { get; private set; }
     internal bool EndLevel { get; private set; }
     internal bool Freeze => Action == HeadAction.Defeat && Phase == DRexPhase.Active && Step != 0;
     internal DRexAnimation Animation;
@@ -68,6 +72,7 @@ internal sealed class DRexHeadControl : DRexMotion
     internal void Advance(DRexLower platform, int playerX, bool aligned, bool odd, Func<int> draw)
     {
         Shake = Shoot = ShowGauge = false;
+        JawWrite = null;
         if (Phase == DRexPhase.Gone) return;
         if (Phase == DRexPhase.Ending)
         {
@@ -162,7 +167,9 @@ internal sealed class DRexHeadControl : DRexMotion
             }
             Hurt = 60;
             Animation.Start(9);
-            Flash = true;
+            // $88:B774 clears the head palette bits immediately. The
+            // first hit transfer for the jaw follows on the next visit.
+            Color = DRexColor.Hit;
         }
         else if (Hurt > 0)
         {
@@ -171,7 +178,8 @@ internal sealed class DRexHeadControl : DRexMotion
                 Hurt = 0;
                 Animation.Start(0);
             }
-            Flash = (Hurt & 1) != 0;
+            Color = (Hurt & 1) != 0 ? DRexColor.Hit : DRexColor.Normal;
+            if (!playerDefeated) JawWrite = Color;
         }
     }
 
@@ -372,13 +380,15 @@ internal sealed class DRexHeadControl : DRexMotion
                 break;
             case 8:
                 Animation.Advance();
-                Flash = odd;
+                // $88:BD97 uses $0B9C for charge, not the hit countdown.
                 if (--Ticks == 0)
                 {
                     Step = 10;
                     Ticks = Health < 16 ? 20 : 94;
-                    Flash = false;
+                    Color = DRexColor.Normal;
                 }
+                else Color = odd ? DRexColor.Charge : DRexColor.Normal;
+                JawWrite = Color;
                 break;
             case 10:
                 Animation.Advance();
@@ -422,7 +432,7 @@ internal sealed class DRexHeadControl : DRexMotion
             case 0:
                 EndStep = 2;
                 Ticks = 255;
-                Flash = false;
+                Color = DRexColor.Normal;
                 Animation.Start(10);
                 break;
             case 2:

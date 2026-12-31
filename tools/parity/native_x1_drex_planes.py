@@ -206,7 +206,17 @@ def describe(image):
             ending, unchanged = _defeat(deepcopy(p), graphics)
         if t in SAMPLES:
             samples[t] = _display(p, graphics, t)
-    return dict(lower=_lower(image), samples=samples, hits=hits, repeat=repeat, sources=sources,
+    # The last secondary image is cut off by the left edge. Repeat just
+    # the OAM pass on a copy at screen center to compare the whole crop.
+    centered = deepcopy(p)
+    select(centered, 0)
+    for offset, coord in ((5, 4352 + 128), (8, 512 + 112)):
+        centered.put(SECONDARY + offset, coord)
+        centered.put(SECONDARY + offset + 1, coord >> 8)
+    parts = oam.pack(centered).parts(SECONDARY)
+    crop = (p.word(SECONDARY + 5) - 4352, p.word(SECONDARY + 8) - 512,
+            len(parts), *_shot(graphics, centered, parts))
+    return dict(lower=_lower(image), samples=samples, hits=hits, repeat=repeat, sources=sources, crop=crop,
                 selectors=selectors, row_changes=row_changes, ending=ending, unchanged=unchanged)
 
 

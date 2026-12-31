@@ -9,16 +9,21 @@ public abstract partial class BaseEngine
     /// Tiles and part records use the shared object compositor.</summary>
     internal static NativeObjectArt.Group ReadX1OceanGroup(Stream stream) => ReadObjectGroup(stream);
 
-    internal static NativeObjectArt.Group ReadObjectGroup(Stream stream, int maxHeight = 64, int maxWidth = 96)
+    internal static NativeObjectArt.Group ReadObjectGroup(Stream stream, int maxHeight = 64, int maxWidth = 96) =>
+        ReadObjectGroup(stream, maxHeight, maxWidth, indexed: false);
+
+    private static NativeObjectArt.Group ReadObjectGroup(Stream stream, int maxHeight, int maxWidth, bool indexed)
     {
         using var reader = new BinaryReader(stream, System.Text.Encoding.UTF8, true);
         int count = reader.ReadUInt16(), size = reader.ReadUInt16();
         if (count is < 1 or > 256 || size == 0 || size % 32 != 0)
             throw new InvalidDataException("Invalid object group header.");
-        var group = NativeObjectArt.ReadGroup(reader, "Original", count, reader.ReadBytes(size), maxHeight: maxHeight, maxWidth: maxWidth);
+        var tiles = reader.ReadBytes(size);
+        var colors = NativeObjectArt.ReadColors(reader);
+        var group = NativeObjectArt.ReadGroup(reader, "Original", count, tiles, colors, maxHeight, maxWidth);
         if (stream.ReadByte() != -1)
             throw new InvalidDataException("Unexpected data after object poses.");
-        return group;
+        return indexed ? group with { Palette = colors } : group;
     }
 
     public void PrecacheX1OceanGroup(Assembly assembly, string key, int group) =>
@@ -29,6 +34,10 @@ public abstract partial class BaseEngine
 
     public void PrecacheObjectGroup(Assembly assembly, string key, string path, int maxHeight = 64, int maxWidth = 96) =>
         PrecacheGroup(assembly, key, path, stream => ReadObjectGroup(stream, maxHeight, maxWidth));
+
+    /// <summary>Keep the transfer's base row for indexed crops that switch palettes in play.</summary>
+    public void PrecacheIndexedObjectGroup(Assembly assembly, string key, string path, int maxHeight = 64, int maxWidth = 96) =>
+        PrecacheGroup(assembly, key, path, stream => ReadObjectGroup(stream, maxHeight, maxWidth, indexed: true));
 
     public void PrecacheTransferredObjectGroup(Assembly assembly, string key, string path, int count, int alternatePaletteAt) =>
         PrecacheGroup(assembly, key, path, stream => NativeObjectArt.ReadTransfers(stream, count, 256, alternatePaletteAt));

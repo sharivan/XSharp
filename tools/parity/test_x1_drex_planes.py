@@ -61,6 +61,7 @@ class DRexPlanes(unittest.TestCase):
         self.assertEqual(self.room[989]["shots"], [(0x1468, 12, 19, 12, 828, 660)])
         self.assertEqual(self.room[1000]["shots"], [(0x1468, 12, 20, 12, 810, 594)])
         self.assertEqual(self.room[1022]["shots"], [(0x1468, 14, 21, 10, 402, 298)])
+        self.assertEqual(self.report["crop"], (0, 121, 12, 794, 590))
 
     def test_lethal_control_changes_pose_before_the_later_color_math_pass(self):
         self.assertEqual(self.report["unchanged"], 255)

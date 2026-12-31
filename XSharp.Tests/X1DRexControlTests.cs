@@ -97,6 +97,15 @@ public sealed class X1DRexControlTests
             {
                 head.Advance(lower, playerX, true, (t & 1) != 0, Draw);
                 head.ResolveDamage(defeat && t == 246 ? 32 : 0);
+                if (!defeat && t is >= 832 and <= 953)
+                {
+                    // $88:BD97 runs after the joint attack has created the first
+                    // shot. Its odd passes use OBJ 6, never the white hit row.
+                    bool pulse = t is >= 833 and <= 952;
+                    var row = pulse && (t & 1) != 0 ? DRexColor.Charge : DRexColor.Normal;
+                    Assert.Equal(row, head.Color);
+                    Assert.Equal(pulse ? row : (DRexColor?)null, head.JawWrite);
+                }
                 if (head.Shoot) Emit(head, false);
             }
             if (lower.Phase != DRexPhase.Gone) yield return Record(t, Lower, lower);

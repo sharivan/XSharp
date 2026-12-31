@@ -43,14 +43,18 @@ public sealed class DRexShot : Enemy, IMovieActorState
         shot.Velocity = shot.blast.Speed;
         shot.Visible = false;
         shot.Spawn();
+        // $EB on both slots. The raw group faces right.
+        shot.Direction = Direction.LEFT;
         return true;
     }
 
     protected override void OnCreate()
     {
         base.OnCreate();
-        SpawnFacedToPlayer = MirrorAnimationFromDirection = false;
-        SpriteSheetName = PaletteName = DRexRoom.Sheet;
+        SpawnFacedToPlayer = false;
+        DefaultDirection = Direction.RIGHT;
+        SpriteSheetName = DRexRoom.Sheet;
+        PaletteName = DRexRoom.Blast;
         SetAnimationNames("Original");
     }
 

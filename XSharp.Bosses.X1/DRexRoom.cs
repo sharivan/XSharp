@@ -20,6 +20,8 @@ namespace XSharp.Bosses.X1;
 public sealed class DRexRoom : DRex, IBackgroundScrollSource, ICameraShakeSource, IPlayerSolidContactSource, IMovieActorState
 {
     internal const string Sheet = "DRex";
+    internal const string Blast = "DRexBlast", Charge = "DRexCharge";
+    private const string Jaw = "DRexJaw", JawHit = "DRexJawHit", JawCharge = "DRexJawCharge";
     private EntityReference<DRexHead> head;
     private DRexBlast?[] projectiles = new DRexBlast?[8];
     private X1HorizontalShakeControl horizontal = new(), vertical = new();
@@ -54,7 +56,13 @@ public sealed class DRexRoom : DRex, IBackgroundScrollSource, ICameraShakeSource
     [Precache]
     internal static void Precache()
     {
-        Engine.PrecacheObjectGroup(typeof(DRexRoom).Assembly, Sheet, "X1Fortress.A0.bin", maxWidth: 128);
+        var assembly = typeof(DRexRoom).Assembly;
+        Engine.PrecacheIndexedObjectGroup(assembly, Sheet, "X1Fortress.A0.bin", maxWidth: 128);
+        Engine.PrecacheObjectPalette(Blast, "X1Fortress.A0.Blast.bin", assembly);
+        Engine.PrecacheObjectPalette(Charge, "X1Fortress.A0.Charge.bin", assembly);
+        Engine.PrecacheObjectPalette(Jaw, "X1Fortress.A0.Jaw.bin", assembly);
+        Engine.PrecacheObjectPalette(JawHit, "X1Fortress.A0.JawHit.bin", assembly);
+        Engine.PrecacheObjectPalette(JawCharge, "X1Fortress.A0.JawCharge.bin", assembly);
         Engine.PrecacheEntityAssets<DRexHead>();
         Engine.PrecacheEntityAssets<DRexShot>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X1);
@@ -226,6 +234,18 @@ public sealed class DRexRoom : DRex, IBackgroundScrollSource, ICameraShakeSource
     internal void UpdateHead(int previousEndStep)
     {
         if (Head?.Control is not { } upper) return;
+        if (upper.JawWrite is { } row && !Engine.Player.Dying)
+        {
+            var source = Engine.GetPaletteByName(row switch
+            {
+                DRexColor.Hit => JawHit,
+                DRexColor.Charge => JawCharge,
+                _ => Jaw
+            });
+            System.Span<Color> colors = stackalloc Color[16];
+            source.CopyColors(colors);
+            Engine.BackgroundPalette.SetColors(5 * 16, colors);
+        }
         if (upper.ShowGauge) linkedGauge = true;
         if (linkedGauge) InitializeHealth(upper.Health);
         if (upper.Phase != DRexPhase.Ending || finished) return;

@@ -1,14 +1,23 @@
 <Project>
   <!-- The actor task and the authorized source are shared by the X1 encounter targets. -->
+  <ItemGroup>
+    <X1FortressPalette Include="Blast" Selector="474" Row="1" Digest="98098CD76053F3B2E713DEA55BB006D95E1F0929883ED231E817C61C1DA35382" />
+    <X1FortressPalette Include="Charge" Selector="474" Row="2" Digest="F5019F40CCA0F1254E7524BCA2B61A973471B968037DDF41C65BEA2B766B2996" />
+    <X1FortressPalette Include="Jaw" Selector="412" Row="0" Digest="1DE3CE55B8FE2C1ED2BAA35C0AEA58F48C5059DBCB5B4522DE192BC549332F5C" />
+    <X1FortressPalette Include="JawHit" Selector="164" Row="0" Digest="E2E3AD93522D4E864717E80D652C473404E84589FFBB4D92BA20F79B06C72BF8" />
+    <X1FortressPalette Include="JawCharge" Selector="414" Row="0" Digest="E5788C4E3C5E4A83D643258BAC93D1FF6D4BC9111FF83D391A01B6F832DE457F" />
+  </ItemGroup>
   <Target Name="ExtractX1FortressActors"
           Inputs="$(X1EncounterSource);$(MSBuildThisFileFullPath);$(MSBuildThisFileDirectory)X1ActorResources.targets"
-          Outputs="$(IntermediateOutputPath)X1Fortress.9F.bin;$(IntermediateOutputPath)X1Fortress.A0.bin">
+          Outputs="$(IntermediateOutputPath)X1Fortress.9F.bin;$(IntermediateOutputPath)X1Fortress.A0.bin;@(X1FortressPalette->'$(IntermediateOutputPath)X1Fortress.A0.%(Identity).bin')">
     <ReadX1ActorSprites Source="$(X1EncounterSource)" Group="159" Graphics="151" Palette="472" Count="22"
                         Digest="EC116372A4E43329EC0FC4AFCC02899661E4A20F2E1F3D9A98841FDF60334624"
                         Destination="$(IntermediateOutputPath)X1Fortress.9F.bin" />
     <ReadX1ActorSprites Source="$(X1EncounterSource)" Group="160" Graphics="152" Palette="474" Count="25"
                         Digest="7B3E98437CD62E3C0969E8A9D714EB091C59400C7F692555FCD83BF2ABFC7E6A"
                         Destination="$(IntermediateOutputPath)X1Fortress.A0.bin" />
+    <ReadX1PaletteRow Source="$(X1EncounterSource)" Selector="%(X1FortressPalette.Selector)" Row="%(X1FortressPalette.Row)"
+                      Digest="%(X1FortressPalette.Digest)" Destination="$(IntermediateOutputPath)X1Fortress.A0.%(X1FortressPalette.Identity).bin" />
   </Target>
   <Target Name="IncludeX1FortressActors" BeforeTargets="PrepareForBuild" DependsOnTargets="ExtractX1FortressActors">
     <ItemGroup>
@@ -16,6 +25,9 @@
       <FileWrites Include="$(IntermediateOutputPath)X1Fortress.9F.bin" />
       <EmbeddedResource Include="$(IntermediateOutputPath)X1Fortress.A0.bin" LogicalName="X1Fortress.A0.bin" />
       <FileWrites Include="$(IntermediateOutputPath)X1Fortress.A0.bin" />
+      <EmbeddedResource Include="$(IntermediateOutputPath)X1Fortress.A0.%(X1FortressPalette.Identity).bin"
+                        LogicalName="X1Fortress.A0.%(X1FortressPalette.Identity).bin" />
+      <FileWrites Include="@(X1FortressPalette->'$(IntermediateOutputPath)X1Fortress.A0.%(Identity).bin')" />
     </ItemGroup>
   </Target>
 </Project>

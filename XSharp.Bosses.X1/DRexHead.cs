@@ -24,7 +24,8 @@ public sealed class DRexHead : Enemy, IMovieActorState
     public override bool InitializeInCurrentUpdate => immediate;
     public override int ControllerPriority => owner?.Target is { } room && Slot < room.Slot ? -1 : 0;
     protected override byte? OriginalObjectQueue => 2;
-    public override byte? OriginalObjectPalette => Control is { Flash: true } ? (byte)0 : (byte)5;
+    public override byte? OriginalObjectPalette => (byte)(Control?.Color ?? DRexColor.Normal);
+    protected override bool UsesSingleHitFlash => false;
     public override byte? OriginalObjectPriority => 3;
 
     // $86:F013, row six. During the reaction the receiver uses row five.
@@ -104,7 +105,7 @@ public sealed class DRexHead : Enemy, IMovieActorState
         var player = Engine.Player;
         var motion = Control;
         int previous = motion.EndStep;
-        motion.Advance(room.Platform, player.Origin.X.Floor(), room.Aligned, (Engine.FrameCounter & 1) != 0,
+        motion.Advance(room.Platform, player.Origin.X.Floor(), room.Aligned, (player.X1LogicCounter & 1) != 0,
             () => Engine.RNG.NextValue());
         Origin = motion.Position;
         Velocity = motion.Speed;
@@ -129,7 +130,12 @@ public sealed class DRexHead : Enemy, IMovieActorState
         }
         Visible = motion.Animation.Remaining > 0 && motion.EndStep < 8 && InX1Viewport();
         if (!Visible) return;
-        PaletteName = motion.Flash ? "flashingPalette" : DRexRoom.Sheet;
+        PaletteName = motion.Color switch
+        {
+            DRexColor.Hit => "flashingPalette",
+            DRexColor.Charge => DRexRoom.Charge,
+            _ => DRexRoom.Sheet
+        };
         SetCurrentAnimationByName("Original", motion.Animation.Image);
         Animating = false;
     }

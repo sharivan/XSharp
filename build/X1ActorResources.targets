@@ -97,4 +97,35 @@
       ]]></Code>
     </Task>
   </UsingTask>
+  <!-- Additional rows share their selector and are loaded independently of the indexed sheet. -->
+  <UsingTask TaskName="ReadX1PaletteRow" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source ParameterType="System.String" Required="true" />
+      <Destination ParameterType="System.String" Required="true" />
+      <Selector ParameterType="System.Int32" Required="true" />
+      <Row ParameterType="System.Int32" Required="true" />
+      <Digest ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Security.Cryptography" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var rom = File.ReadAllBytes(Source);
+        int header = rom.Length % 0x8000;
+        Func<int, int> offset = a => header + ((a >> 16) & 127) * 0x8000 + (a & 0x7FFF);
+        int descriptor = offset(0x860000 | BitConverter.ToUInt16(rom, offset(0x868133 + Selector)));
+        if (Row < 0 || Row >= rom[descriptor] / 16)
+            throw new InvalidDataException("X1 palette row outside the selected transfer.");
+        int address = offset(0x850000 | BitConverter.ToUInt16(rom, descriptor + 1));
+        var colors = new byte[32];
+        Array.Copy(rom, address + 32 * Row, colors, 0, colors.Length);
+        using (var hash = SHA256.Create())
+            if (BitConverter.ToString(hash.ComputeHash(colors)).Replace("-", "") != Digest)
+                throw new InvalidDataException("Unexpected X1 palette row for " + Destination);
+        Directory.CreateDirectory(Path.GetDirectoryName(Destination));
+        File.WriteAllBytes(Destination, colors);
+      ]]></Code>
+    </Task>
+  </UsingTask>
 </Project>
