@@ -215,6 +215,15 @@ public partial class Player
         if (animation == CurrentAnimation && Standing && InputLocked && !Shooting &&
             Engine.Boss is IX3PlayerWaitPose { PlayerWaitImage: byte idle })
         {
+            // The bare head keeps the ordinary open-eye pose under
+            // a small mouth tile. Helmet variants have their own face cuts.
+            if (idle == 99 && Engine.PlayerArmorEquipment.Helmet is null &&
+                animation.SpriteSheet.GetFrameSequence("X3Talking") is { Count: > 1 } talk &&
+                RenderX1Cell(animation, target, "Stand", 0))
+            {
+                animation.Render(target, talk[1]);
+                return;
+            }
             var (sequence, index) = idle switch
             {
                 99 => ("X3Talking", 0),

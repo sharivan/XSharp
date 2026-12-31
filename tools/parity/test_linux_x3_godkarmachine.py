@@ -122,6 +122,7 @@ class FusionCapture(unittest.TestCase):
                     room="BE402C4E8655BF3E7482E24CB9DEE8C31F23E02A35F0BDC3894F114B2D5F76D3",
                     door="3A03C7CFC9A0C9582A19C4081574D6A4A0578A0DDB32565B8F085680C4CD8F90", panel_pixels=85920,
                     window="F971E25BBBF249C98B85B486F8253B1991B0B222274D836B7038E350D92ACE3A", glyph_pixels=248370,
+                    wait_pixels="CA4019720B172B87DC0BE7AD6762B64C1A6485E15A77EDF0D98B2B708E4C8DF7",
                     pixels=3032694, pages=299), entry_digests(run, first))
 
     @unittest.skipUnless(os.getenv("XSHARP_TEST_X3_FUSION"), "Requires private BSNESv115+ captures")

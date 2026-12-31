@@ -13,6 +13,7 @@ from x3_doppler_windows import object_plane, objects, panel_image, window_image
 
 def entry_digests(root, first):
     from PIL import Image, ImageChops, ImageDraw
+    from linux_x3_tunnel import object_bounds
 
     low = (root / "low.bin").read_bytes()
     with (root / "samples.csv").open() as source:
@@ -33,6 +34,27 @@ def entry_digests(root, first):
 
     def page(t):
         return pages[samples[t - first]["VRAM"]][0xE000:]
+
+    def wait_plane(t):
+        data = row(t)
+        oam = data[8704:]
+        layout = []
+        for slot in range(128):
+            number, attr = oam[slot * 4 + 2:slot * 4 + 4]
+            if (attr & 15) != 2:
+                continue
+            x, y, side = object_bounds(oam, slot)
+            if -side < x < 256 and -side < y < 224:
+                layout.append((x, y, side, number, attr))
+        tiles = pages[samples[t - first]["VRAM"]][0xC000:0xE000]
+        pixels = object_plane(tiles, tuple(layout))
+        require(len(pixels) == 525, f"Wait sprite coverage on {t}: {len(pixels)}")
+        cgram = unpack_from("<128H", data, 8448)
+        bgra = bytearray(256 * 224 * 4)
+        for i, value in pixels.items():
+            v = cgram[value]
+            pack_into("<I", bgra, 4 * i, 0xFF000000 | (v & 31) << 19 | (v >> 5 & 31) << 11 | (v >> 10 & 31) << 3)
+        return bgra
 
     def officer_sample(t):
         pixels, cgram = objects(row(t), page(t))
@@ -77,6 +99,7 @@ def entry_digests(root, first):
     panel_pixels = glyph_pixels = 0
     player = sha256()
     wait = bytearray()
+    wait_pixels = sha256()
     parts = sha256()
     raw, room = sha256(), sha256()
     count = scanline_pixels = 0
@@ -99,6 +122,7 @@ def entry_digests(root, first):
             speaking = previous[0x60] and not previous[0x1F51] and previous[0x1F50] == 2
             require(w[0xA85] == (0x87 if speaking else 0x50), f"Wait selector on {n}")
             wait.append(w[0x9EF] & 127)
+            wait_pixels.update(wait_plane(n + 1))
         if n < 1554 and w[0x1579] in (4, 8):
             x, y = word(0x157D) - word(0x1E5D) - 8, word(0x1580) - word(0x1E60) - 24
             image, pixels = panel_image(row(n + 1), page(n + 1), x, y)
@@ -133,6 +157,7 @@ def entry_digests(root, first):
     object_plane.cache_clear()
     return dict(player=player.hexdigest().upper(), officers=parts.hexdigest().upper(),
                 wait=sha256(wait).hexdigest().upper(), talk=wait.count(99),
+                wait_pixels=wait_pixels.hexdigest().upper(),
                 door=door.hexdigest().upper(), panel_pixels=panel_pixels,
                 window=window.hexdigest().upper(), glyph_pixels=glyph_pixels,
                 raw=raw.hexdigest().upper(), scanline_pixels=scanline_pixels,

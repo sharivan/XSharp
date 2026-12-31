@@ -78,9 +78,16 @@ can increase this to 20 lines.
   is zero and `$1F50` is two, selector `$87` replaces idle `$50`. This
   includes Bit's first page and the joint page. Image `$63` therefore
   occurs on 80 visits despite X having no line in this encounter.
-  The independent digest covers the four base images submitted for X,
-  without and with X2 armor. It checks pose selection and armor layer
-  availability. It does not assert the player artwork pixel by pixel.
+  Both X3 and the visiting X2 profile with all four upgrades are
+  checked for pose order. A separate unarmored digest compares the
+  submitted X3 sprite plane with the first OBJ page and palette row 1
+  in the following display. All 1,124 images contain 525 opaque pixels
+  each (590,100 total). On image `$63`, the original keeps the standing
+  base intact and adds OBJ tile `$20` with four opaque samples. The
+  authored composite changed one more pixel at the edge of the face.
+  XSharp now draws the existing mouth crop over the idle pose. Helmets
+  retain their own face cuts. The visiting profile checks the layer
+  selection. The unarmored reference does not cover its artwork.
 * The 52 opening and 82 closing visits check the submitted 16 by 48
   door panel against 85,920 nontransparent OBJ samples. The first
   closing visit at 1472 positions the actor. Only the following 15

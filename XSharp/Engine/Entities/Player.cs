@@ -411,6 +411,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
         sequence.Hitbox = HITBOX;
         sequence.AddFrame(8, 3, 330, 29, 30, 34);
+        // OBJ $20 covers only the mouth on the unhelmeted idle face.
+        sequence.AddFrame(8 - 19, 3 - 12, 330 + 19, 29 + 12, 2, 2);
     }
     #endregion
 

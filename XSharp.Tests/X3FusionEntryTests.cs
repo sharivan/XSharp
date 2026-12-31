@@ -71,6 +71,7 @@ public sealed class X3FusionEntryTests
         var screen = new int[256 * 224];
         var rgb = new byte[3 * screen.Length];
         var covered = 0;
+        using var waitPlane = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         var waitImages = new List<byte>();
         var playerFrames = new Dictionary<ITexture, byte>();
         void IncludeWait(string name, int index, byte image)
@@ -95,6 +96,8 @@ public sealed class X3FusionEntryTests
                 226 => 0, 261 => 1, 295 => 2, _ => throw new InvalidOperationException("Unexpected idle pose")
             });
         IncludeWait("X3Talking", 0, 99);
+        if (!visiting)
+            IncludeWait("X3Talking", 1, 99);
 
         void Track(Sprite actor)
         {
@@ -151,9 +154,17 @@ public sealed class X3FusionEntryTests
                     calls.Clear();
                     player.Render(game);
                 }
-                var playerCall = Assert.Single(calls.Where(c => c.Method.Name == nameof(BaseEngine.RenderSprite) &&
-                    playerFrames.ContainsKey((ITexture)c.Arguments[0])));
-                waitImages.Add(playerFrames[(ITexture)playerCall.Arguments[0]]);
+                var draws = calls.Where(c => c.Method.Name == nameof(BaseEngine.RenderSprite) &&
+                    playerFrames.ContainsKey((ITexture)c.Arguments[0])).ToArray();
+                Assert.NotEmpty(draws);
+                var image = playerFrames[(ITexture)draws[^1].Arguments[0]];
+                Assert.Equal(!visiting && image == 99 ? 2 : 1, draws.Length);
+                waitImages.Add(image);
+                if (!visiting)
+                {
+                    var pixels = X2IndexedActorPlane.Compose(game.ObserveForegroundScroll(), draws, null);
+                    waitPlane.AppendData(MemoryMarshal.AsBytes(pixels.AsSpan()));
+                }
             }
             if (n < 1574) continue;
             if (n == 1606) Assert.Equal(FusionPhase.Dialogue, state.Phase);
@@ -245,6 +256,9 @@ public sealed class X3FusionEntryTests
         Assert.Equal(80, waitImages.Count(i => i == 99));
         Assert.Equal("E57651A0F859689F10DBCE9BA0C957C084FB265175EB95F2DB53E20208268AC0",
             Convert.ToHexString(SHA256.HashData(CollectionsMarshal.AsSpan(waitImages))));
+        if (!visiting)
+            Assert.Equal("CA4019720B172B87DC0BE7AD6762B64C1A6485E15A77EDF0D98B2B708E4C8DF7",
+                Convert.ToHexString(waitPlane.GetHashAndReset()));
         Assert.Equal(3032694, covered);
         Assert.Equal("CC8264B50B2209A7DBBC45EB17024C23E9FCA3EBBE3C7CA89FC1C97049584F6B", Convert.ToHexString(officers.GetHashAndReset()));
         // Compare the actual 497 images, including both sides of each register write.
