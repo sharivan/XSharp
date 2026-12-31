@@ -92,18 +92,17 @@ public sealed class BitControl
                 if (end) { Timer = 30; Select(BitPhase.Wait, 0); }
                 break;
             case BitPhase.Wait:
-                if (--Timer == 0)
-                {
-                    Phase = repeatVisit ? BitPhase.Fill : BitPhase.Introduction;
-                    Timer = 120;
-                }
+                if (Timer > 0) { Timer--; break; }
+                Phase = repeatVisit ? BitPhase.Fill : BitPhase.Introduction;
+                if (repeatVisit) Timer = 120;
                 break;
             case BitPhase.Introduction:
                 if (!speaking) { Phase = BitPhase.Fill; Timer = 2; }
                 break;
             case BitPhase.Fill:
-                if (Timer > 0) Timer--;
-                else if (hp == 32) { Right = target.X > X; BeginThrow(); }
+                if (--Timer != 0) break;
+                if (hp < 32) Timer = 2;
+                else { Right = target.X > X; BeginThrow(); }
                 break;
             case BitPhase.Throw:
                 if (!fired && (animation.Flags & 64) != 0)

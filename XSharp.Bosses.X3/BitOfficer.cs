@@ -56,6 +56,7 @@ public sealed class BitOfficer : PoliceOfficer
     protected override void UpdateEncounter(Player player)
     {
         var previous = Control.Phase;
+        bool fillDue = previous == BitPhase.Fill && Control.Timer == 1;
         var attack = Control.Advance(player.Origin - Room, (int)Health, static () => (byte)Engine.RNG.NextValue(),
             Read, Speaking, RetreatInput);
         if (Control.Phase == BitPhase.Defeated && Control.Timer == 29)
@@ -65,15 +66,14 @@ public sealed class BitOfficer : PoliceOfficer
             ClearDialogue();
             switch (Control.Phase)
             {
-                case BitPhase.Introduction: Speak(introduction); break;
+                case BitPhase.Introduction: Introduce(introduction); break;
                 case BitPhase.Farewell: Speak(Control.Destroyed ? destruction : retreat); break;
                 case BitPhase.Retreat: RecordResult(false); break;
                 case BitPhase.Explosion: RecordResult(true); return;
                 case BitPhase.Exit: ReleaseRoom(); return;
             }
         }
-        if (Control.Phase == BitPhase.Fill && Control.Timer == 0 && !HealthFilling && Health == 0)
-            StartHealthFilling();
+        UpdateFill(fillDue, Control.Phase == BitPhase.Fill);
         Visible = Control.Phase != BitPhase.Load;
         if (!Visible) return;
         ShowPose(Control.X, Control.Y, Control.Right, Control.Pose);

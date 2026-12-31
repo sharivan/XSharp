@@ -32,6 +32,15 @@ public enum X2ZeroParts
     None = 0, Head = 1, Body = 2, Legs = 4, All = Head | Body | Legs
 }
 
+// $1FB2 is shared with the pilot, saber and command gates. Only the
+// three introduction latches belong to this history.
+[Flags]
+public enum X3BossIntroduction : byte
+{
+    None = 0, Bit = 0x04, Byte = 0x08, VileFortress = 0x10,
+    All = Bit | Byte | VileFortress
+}
+
 /// <summary>Common session state. It does not imply a campaign or stage progression.</summary>
 public class SessionContext : IJsonOnDeserializing, IJsonOnDeserialized
 {
@@ -86,6 +95,8 @@ public class SessionContext : IJsonOnDeserializing, IJsonOnDeserialized
     /// <summary>X3 $1FB2 bit 6. The saber bit alone does not set this flag.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool X3ZeroUnavailable { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public X3BossIntroduction X3BossIntroductions { get; set; }
     /// <summary>X1 secret-capsule initialization attempts, including rejected visits, saturated
     /// independently of ownership. Retained across death/checkpoint reloads.</summary>
     public int HadoukenCapsuleVisits { get; set; }
@@ -174,6 +185,8 @@ public class SessionContext : IJsonOnDeserializing, IJsonOnDeserialized
         catch (ArgumentException error) { throw new InvalidDataException("Invalid armor equipment.", error); }
         BitEncounter?.Validate();
         ByteEncounter?.Validate();
+        if ((X3BossIntroductions & ~X3BossIntroduction.All) != 0)
+            throw new InvalidDataException("Invalid X3 introduction history.");
         if (VileOrigin is { IsValid: false })
             throw new InvalidDataException("Invalid Vile fortress return route.");
         if (DopplerPad > 8 || DopplerPad != 0 && (DopplerCompletionMask & (1 << (DopplerPad - 1))) != 0)

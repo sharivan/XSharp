@@ -61,6 +61,7 @@ public sealed class ByteOfficer : PoliceOfficer
     protected override void UpdateEncounter(Player player)
     {
         var previous = Control.Phase;
+        bool fillDue = previous == BytePhase.Fill && Control.Timer == 1;
         var attack = Control.Advance(player.Origin - Room, (int)Health, contact, Speaking, Read, RetreatInput);
         if (Control.Phase == BytePhase.Defeated && Control.Timer == 30)
             FacePlayerAfterLanding(player, Control.Right);
@@ -69,15 +70,14 @@ public sealed class ByteOfficer : PoliceOfficer
             ClearDialogue();
             switch (Control.Phase)
             {
-                case BytePhase.Introduction: Speak(introduction); break;
+                case BytePhase.Introduction: Introduce(introduction); break;
                 case BytePhase.Farewell: Speak(Control.Destroyed ? destruction : retreat); break;
                 case BytePhase.Retreat: RecordResult(false); break;
                 case BytePhase.Explosion: RecordResult(true); return;
                 case BytePhase.Exit: ReleaseRoom(); return;
             }
         }
-        if (Control.Phase == BytePhase.Fill && Control.Timer == 0 && !HealthFilling && Health == 0)
-            StartHealthFilling();
+        UpdateFill(fillDue, Control.Phase == BytePhase.Fill);
         Visible = Control.Phase != BytePhase.Load;
         if (!Visible) return;
         ShowPose(Control.X, Control.Y, Control.Right, Control.Pose);

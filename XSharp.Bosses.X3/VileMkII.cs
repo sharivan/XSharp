@@ -8,6 +8,7 @@ using XSharp.Engine.Entities.Enemies.Bosses;
 using XSharp.Engine.Entities.HUD;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
 using XSharp.Graphics;
@@ -141,12 +142,19 @@ public sealed class VileMkII : Boss, IStagePaletteFlash
         if (previous == VilePhase.Wreck)
             EmitX3DestructionBurst(-16, -16, 0x24, 7);
         int fill = Control.Fill;
+        var session = Engine.GameManager?.Context;
         var step = Control.Advance(player.Origin - Room, static () => (byte)Engine.RNG.NextValue(), Read,
             speaking: dialogue?.Target is { Spawning: true } or { Alive: true, MarkedToRemove: false },
             snared: player.CaptureOwner == this, canGrab: player.CaptureOwner == this || player.CanBeCapturedBy(this),
-            taskClock: player.X3TaskCounter, logicClock: player.X3LogicCounter);
+            taskClock: player.X3TaskCounter, logicClock: player.X3LogicCounter,
+            fortressIntroductionSeen: (session?.X3BossIntroductions & X3BossIntroduction.VileFortress) ==
+                X3BossIntroduction.VileFortress);
         if (previous != Control.Phase)
         {
+            // $07:9563 sets the latch before allocating $1A. The other
+            // armor in stage 14 and the departure message have no such gate.
+            if (Control.Fortress && Control.Phase == VilePhase.Dialogue && session != null)
+                session.X3BossIntroductions |= X3BossIntroduction.VileFortress;
             if ((Control.Phase == VilePhase.Dialogue || Control.Phase == VilePhase.Departure && Control.Destroyed)
                 && Engine.Entities.TryCreate<X3CapsuleDialogueHUD>(out dialogue))
             {

@@ -76,8 +76,8 @@ public sealed partial class LadderGapPhysicsTests
             Tick();
         }
         Assert.Equal(BitPhase.Fill, control.Phase);
+        Assert.Equal(retry ? 120 : 2, control.Timer);
         while (control.Timer > 0) Tick();
-        Tick();
         Assert.Equal(BitPhase.Throw, control.Phase);
         int rings = 0, dashes = 0;
         for (int i = 1; i <= 1500; i++)

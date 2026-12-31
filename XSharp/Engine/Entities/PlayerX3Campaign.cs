@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using XSharp.Engine.Content;
+using XSharp.Engine.Games;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities;
@@ -89,6 +90,7 @@ public partial class Player
     internal void RestoreX3Story(ReadOnlySpan<byte> ram, bool active)
     {
         if (ram.Length < 8192 || Engine.GameManager?.Context is not { } session) return;
+        session.X3BossIntroductions = (X3BossIntroduction)ram[0x1FB2] & X3BossIntroduction.All;
         session.X3ZeroUnavailable = (ram[0x1FB2] & 0x40) != 0;
         Engine.PlayerHasZSaber = (ram[0x1FB2] & 0x80) != 0;
         if (!active || ram[0x0A8E] != 2 || !X3DopplerCrew) return;
