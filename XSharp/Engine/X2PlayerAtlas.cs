@@ -30,7 +30,7 @@ public abstract partial class BaseEngine
     }
 
     private SpriteSheet.Frame AddX2AtlasFrame(SpriteSheet sheet, ITexture source, Box crop, Box hitbox,
-        Dictionary<int, byte> colors, int? shiftLeftFromY = null)
+        Dictionary<int, byte> colors, int? shiftLeftFromY = null, bool blueStride = false)
     {
         int left = crop.Left.Floor(), top = crop.Top.Floor();
         int width = crop.Width.Floor(), height = crop.Height.Floor();
@@ -51,8 +51,14 @@ public abstract partial class BaseEngine
                         var row = input.DataPointer + (top + y) * input.Pitch + left * 4;
                         int shift = y >= firstShiftedRow ? 1 : 0;
                         for (int x = 0; x < width - shift; ++x)
-                            Marshal.WriteByte(output.DataPointer, y * output.Pitch + x,
-                                colors.GetValueOrDefault(Marshal.ReadInt32(row, 4 * (x + shift))));
+                        {
+                            byte color = colors.GetValueOrDefault(Marshal.ReadInt32(row, 4 * (x + shift)));
+                            // X2 $0D:B2F2, tiles from $2D:9C60. The boot of
+                            // the unarmed stride uses 8. Its firing twin
+                            // ($14) and the upper armor keep index 6.
+                            if (blueStride && y >= height - 10 && color == 6) color = 8;
+                            Marshal.WriteByte(output.DataPointer, y * output.Pitch + x, color);
+                        }
                         if (shift != 0)
                             Marshal.WriteByte(output.DataPointer, y * output.Pitch + width - 1, 0);
                     }

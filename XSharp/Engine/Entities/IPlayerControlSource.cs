@@ -21,5 +21,7 @@ public interface IPlayerControlSource
 public readonly record struct PlayerControlFrame(Vector Velocity, Vector Motion,
     PlayerState Pose, bool ResetMovement = false, int AnimationStart = 0)
 {
+    /// <summary>The scene keeps the standing image fixed instead of running idle animation.</summary>
+    public bool HoldStandingCell { get; init; }
     internal bool ProbeFromSupport { get; init; }
 }

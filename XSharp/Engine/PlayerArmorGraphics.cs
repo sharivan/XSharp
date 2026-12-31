@@ -219,6 +219,8 @@ public abstract partial class BaseEngine
     internal void BuildPlayerArmorGraphics(SpriteSheet source, SpriteSheet armor)
     {
         var x2Colors = armor.CurrentTexture?.Format == XSharp.Graphics.Format.A8R8G8B8 ? PrepareX2AtlasColors() : null;
+        var walk = source.GetFrameSequence("Walking");
+        var blueStride = walk is { Count: 26 } ? walk[16] : null; // X2 image $0A
         var explosion = source.GetFrameSequence("DyingExplosion");
         var excluded = explosion == null ? new HashSet<SpriteSheet.Frame>() :
             new(Enumerable.Range(0, explosion.Count).Select(i => explosion[i]));
@@ -239,7 +241,8 @@ public abstract partial class BaseEngine
                 continue;
             playerArmorFrames[frame] = layers;
             if (x2Colors != null && source.CurrentTexture?.Format == XSharp.Graphics.Format.A8R8G8B8)
-                layers[(ArmorParts.None, OriginalGame.X2)] = AddX2AtlasFrame(armor, source.CurrentTexture, frame.SourceBox, frame.Hitbox, x2Colors);
+                layers[(ArmorParts.None, OriginalGame.X2)] = AddX2AtlasFrame(armor, source.CurrentTexture,
+                    frame.SourceBox, frame.Hitbox, x2Colors, blueStride: frame == blueStride);
         }
     }
 

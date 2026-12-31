@@ -60,6 +60,30 @@ public partial class Player
         Velocity = frame.Velocity;
         LastVelocity = previous;
         SetState(frame.Pose, frame.AnimationStart);
+        // The X2 alignment scene skips the ordinary player dispatcher.
+        // Enter the walking row without consuming time, then tick on motion.
+        if (Physics is MegaManX2PhysicsProfile && UsesOriginalWalkClock)
+        {
+            if (frame.Pose == PlayerState.WALK && WalkingOnly)
+            {
+                if (frame.AnimationStart == 0)
+                {
+                    initializeWalkingAfterTransition = false;
+                    x1WalkGunFrame = 0;
+                    x1WalkGunRemaining = X1WalkingDurations[0];
+                }
+                else AdvanceOriginalGunClock();
+            }
+            else if (frame.HoldStandingCell && Standing && CurrentAnimation != null)
+            {
+                // The scene binds idle immediately. A normal walk stop
+                // would keep the outgoing image for one more visit.
+                x2GroundRequest = null;
+                x1RequestImage = null;
+                x2MovementRequestTicks = null;
+                HoldX2StandingCell();
+            }
+        }
         if (source is Objects.X1CapsulePlayerScene { SelectedAction: { } action })
             SelectX1CapsuleAction(action);
         return true;

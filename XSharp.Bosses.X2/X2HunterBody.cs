@@ -105,9 +105,9 @@ public abstract class X2HunterBody : Boss
             case 6:
                 player.Direction = Direction.RIGHT;
                 walk = 8;
-                return new(player.Velocity, default, PlayerState.STAND);
+                return new(player.Velocity, default, PlayerState.STAND) { HoldStandingCell = true };
             default:
-                return new(player.Velocity, default, PlayerState.STAND, AnimationStart: -1);
+                return new(player.Velocity, default, PlayerState.STAND, AnimationStart: -1) { HoldStandingCell = true };
         }
     }
 
