@@ -94,31 +94,17 @@ class FullDrill(unittest.TestCase):
             raise ValueError("Unexpected trailing response")
 
     def test_player_and_weapon_changes_without_restarting(self):
-        counts, diff = Counter(), defaultdict(list)
+        counts = Counter()
         base = self.scene.sample(0)
         for t, (_, fields, shots, _, _) in self.main.items():
             row = self.scene.sample(t)
             self.assertEqual((word(row, 0x09DD) - word(row, 0x1E5D), word(row, 0x1E60)), (128, 1024), t)
             player, expected = observed(row, base)
-            self.assertEqual(fields[1:], [*player[1:], row[0x09FF], row[0x0A0B]], t)
+            self.assertEqual(fields, [*player, row[0x09FF], row[0x0A0B]], t)
             self.assertEqual(fields[-1], 16 if 134 <= t < 1949 else 0, t)
-            if fields[0] != player[0]:
-                diff["timer"].append((t, fields[0], player[0]))
-            for actual, wanted in zip(shots, expected, strict=True):
-                counts[wanted[0]] += 1
-                if wanted[0] == 14:
-                    self.assertEqual(actual, wanted, t)
-                else:
-                    for i, (x, y) in enumerate(zip(actual, wanted, strict=True)):
-                        if x != y:
-                            diff[i].append(t)
+            self.assertEqual(shots, expected, t)
+            counts.update(shot[0] for shot in expected)
         self.assertEqual(counts, {14: 1152, 23: 484})
-        self.assertEqual(dict(diff), {
-            "timer": [(784, 15, 16), (1820, 15, 16)],
-            2: [*range(788, 827), 854, 891, 1046, 1057, 1126, 1176, 1179, *range(1824, 1845)],
-            3: [854, 891, 1046, 1126, 1176, 1179, *range(1839, 1845)],
-            6: [1046, 1126], 11: list(range(1046, 1203)),
-        })
 
     def test_two_markers_one_return_and_seven_children(self):
         lives, children = defaultdict(list), Counter()

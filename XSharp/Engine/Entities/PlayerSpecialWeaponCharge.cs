@@ -22,7 +22,27 @@ public partial class Player
         (WallSliding && wallSlideFrameCounter > 5 ? Direction.Oposite() : Direction);
 
     internal byte X3BladeGunPose => X3HeldGunPose(drill: false);
-    internal byte X3DrillGunPose => X3HeldGunPose(drill: true);
+    internal byte X3DrillGunPose
+    {
+        get
+        {
+            // $01:BED4 reads the last requested image, even on the update
+            // that changes movement state. Only the drill remaps 45 and 46.
+            if (UsesX3GroundPresentation && Shooting &&
+                (MovementRequestPresentation?.Image ?? X3StandingShotPresentation?.Image ??
+                 WallSlidePresentation?.Image) is byte pose)
+                return pose is 45 or 46 ? (byte)(pose - 5) : pose;
+            return X3HeldGunPose(drill: true);
+        }
+    }
+
+    internal void RefreshX3DrillFiringTimer()
+    {
+        // The first successful sustain at $01:BEF5 follows the player's
+        // normal timer decrement, before the next player update sees us.
+        if (UsesX3GroundPresentation && Shooting && Engine.SelectedSpecialWeapon?.Id == BaseEngine.TornadoFangWeaponId)
+            shotFrameCounter = 0;
+    }
 
     private byte X3HeldGunPose(bool drill)
     {

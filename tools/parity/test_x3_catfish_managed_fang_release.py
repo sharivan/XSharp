@@ -1,11 +1,11 @@
 """P04. Follow two charged drills in the recorded X3 Catfish Tornado Fang route."""
-from collections import defaultdict
 import os
 from pathlib import Path
 import unittest
 
 import annotated_routines as asm
 from native_probe import Probe
+from native_x3_catfish_scheduler import TaskProbe
 from native_x3_frost_post import catfish
 from test_x3_catfish_managed_arm import BIN, ROOT, TORNADO, keys, load_scene, position, speed, stock, word
 
@@ -228,6 +228,12 @@ class DrillReturn(unittest.TestCase):
         scene = load_scene(ROOT, TORNADO)
         directory = Path(BIN).resolve(strict=True)
         data = [str(directory), *(record(p, scene, start, end) for start, end in WINDOWS)]
+        # Keep the recorded controls unchanged. Add two independent
+        # variants with Shot released just before the initial admission.
+        for start, _ in WINDOWS:
+            values = record(p, scene, start, start+1).split()
+            values[-2:] = ["0", "0"]
+            data.append(" ".join(values))
         response = iter(run_control(directory, PROGRAM, data))
         cls.cases = {}
         for start, end in WINDOWS:
@@ -238,31 +244,43 @@ class DrillReturn(unittest.TestCase):
                     raise ValueError(f"Unexpected response at {t}")
                 fields = list(map(int, columns))
                 cls.cases[t] = (state, fields[:26], fields[26:], native(scene.sample(t), baseline))
+        cls.release = {}
+        for start, _ in WINDOWS:
+            cpu = TaskProbe(image, scene.sample(start-1))
+            for t in (start, start+1):
+                index, _, *columns = next(response).split()
+                if int(index) != t or len(columns) != 34:
+                    raise ValueError(f"Unexpected early release response at {t}")
+                pc = cpu.admit(0, word(scene.sample(t), 0x02FD))
+                cpu.step(pc, None)
+                cls.release[t] = list(map(int, columns[:26])), native(cpu.low(), scene.sample(start-1))
         if next(response, None) is not None:
             raise ValueError("Unexpected trailing response")
 
-    def test_full_input_runs_and_first_differences(self):
-        diff = defaultdict(list)
-        for t, (_, actual, _, expected) in self.cases.items():
-            for k, value in enumerate(expected):
-                # The gun query has no consumer once the drill stops attaching.
-                if k == 0 and expected[15] != 2:
-                    continue
-                if actual[k] != value:
-                    diff[k].append(t)
-        x = [*range(788, 827), 854, 891, 1046, 1057, 1126, 1176, 1179, *range(1824, 1845)]
-        y = [854, 891, 1046, 1126, 1176, 1179, *range(1839, 1845)]
+    def test_immediate_release_owns_the_slot_until_the_next_visit(self):
+        for start, _ in WINDOWS:
+            for t in (start, start+1):
+                actual, expected = self.release[t]
+                self.assertEqual(actual[1:len(expected)], expected[1:], t)
+            shot = self.release[start][0]
+            self.assertEqual((shot[1], shot[15], shot[23]), (15, 10, 0), start)
+            self.assertEqual(self.release[start+1][0][15], 0, start+1)
+
+    def test_full_input_runs_and_contact_clock(self):
         self.assertEqual(len(self.cases), 533)
-        self.assertEqual(dict(diff), {0: x, 1: [784, 1820], 16: x, 17: y,
-                                      20: [1046, 1126], 25: list(range(1046, 1203))})
+        for t, (_, actual, _, expected) in self.cases.items():
+            # The gun has no consumer once the drill stops attaching.
+            start = 0 if expected[15] == 2 else 1
+            # Vacant slots have no native weapon fields.
+            self.assertEqual(actual[start:len(expected)], expected[start:], t)
         for t in (784, 1820):
-            _, actual, _, expected = self.cases[t]
-            self.assertEqual((actual[1], expected[1]), (15, 16))
-            _, actual, _, expected = self.cases[t + 4]
-            self.assertEqual((actual[0], expected[0], actual[16] - expected[16]), (49, 50, -256))
-        for t in (1046, 1126):
-            state, actual, _, expected = self.cases[t]
-            self.assertEqual((state, actual[0], expected[0], actual[20], expected[20]), ("FALL", 35, 41, 12, 15))
+            self.assertEqual(self.cases[t][1][1], 16, t)
+            self.assertEqual(self.cases[t + 4][1][0], 50, t + 4)
+        for t, count in ((869, 4), (1046, 148), (1126, 206)):
+            state, actual, _, _ = self.cases[t]
+            self.assertEqual((actual[0], actual[20], actual[25]), (41, 15, count), t)
+            if t != 869:
+                self.assertEqual(state, "FALL", t)
 
     def test_outgoing_pose_and_map_observer(self):
         attached = pending = 0
