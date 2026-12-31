@@ -6470,3 +6470,72 @@ repositories. No newer request was present.
   digit queue. The original 41 assignments remain separate.
   The recording checks in these reports still leave full-scene
   parity open.
+
+### December 31 · ENG-20261231-01 · First Frost allocation and previous owners
+
+Read ENG-20261231-01 at
+`ac09097fc2f1fa40721cc74ee6d85e4cc7146a4e` after updating both
+repositories. This is the native side of the comparison with
+`2be5ebaed041f79c030de4468007b8c237e3418b`. The first *managed*
+slot to disagree still needs the compiled projection.
+
+**P02 / P04, observation 3166.** The [type $16 owner](../native-code/x3/x3-shared-01bad9.md)
+at D=$10D8 goes from +$01=$06 to $0A. Its position is
+$078C.18, $0490.A0, where the suffix is a hexadecimal fraction.
+`01:BDB0/BDB4/BDB8/BDBC` (file $00BDB0 onward) each call
+[the same allocator](../native-code/x3/x3-frost-shield.md) at
+`02:D9A8`. The dry selector is $0E. `02:D9B5` calls `02:D859`
+and `02:D9D5` activates the first vacant word. At `02:DA05` and
+`02:DA0A` (file $015A05 and $015A0A), M16/X16, the two stores
+copy integer X and Y into +$05 and +$08. Neither store touches
++$04 or +$07. Each child runs its initial small visit on 3166.
+The velocity first moves it on 3167.
+
+| Slot | Last fraction writer, visit / ID | Last release before reuse | Before allocation | After allocation |
+| --- | --- | ---: | --- | --- |
+| $1938 | 3073 / $2B | 3074 | 086B.00, 0520.20 | 078C.00, 0490.20 |
+| $1958 | 2981 / $2B | 3041 | 0850.90, 0490.B0 | 078C.90, 0490.B0 |
+| $1978 | 2985 / $2B | 3041 | 0838.60, 048F.20 | 078C.60, 0490.20 |
+| $1998 | 3060 / $31 | 3061 | 083B.00, 048B.B0 | 078C.00, 0490.B0 |
+
+The last X and Y fraction writers are `02:D795` and `02:D7AB`.
+At 3073 the latter writes $2020 over $1880 at $193F. At 3074
+`02:D92A` clears $0141 at $1938. The free slot retains Y fraction
+$20 until 3166. The last occupant is not always the last fraction
+writer. Slots $1958 and $1978 pass through IDs $02 and $0B before
+their 3041 release.
+
+**Nearby control.** Change only $193F from $20 to zero in a private
+copy of the input to 3166. This changes only $193F across low WRAM
+on 3166 and 3167. At 3167 the resulting Y is $048C.B0 instead of
+$048C.D0. Clearing the fractions of $1958 instead changes its
+3167 Y from $048D.60 to $048C.B0. The two runs already differ
+before a visibility decision can account for the starting position.
+
+**3191 is a second birth.** All four previous pieces are still
+active. The second owner D=$1118 obtains $18D8, $1918, $19D8 and
+$19F8 in that order. $18F8 is occupied by ID $0B and $19B8 by
+$31. $18D8 was released at 3189. The first two pieces of the
+3166 group retire at 3229. These observations use matched CPU
+windows and full low-WRAM comparisons. A continuous replay
+from pause is being checked separately.
+
+### December 31 · Additional field results
+
+* **B353.** Compare [guard and body](b353-jedi-guard.md) on the
+  same visit. At u71 the upgraded muzzle can contact both. The
+  three waves alone reflect. The charged Electric Spark reaches
+  the body after 16 reflection responses from either direction.
+* **P01.** The [new $0D58 occupant](p01-neons-release.md) needs
+  Y848.5 on 527. Retaining $80 restores all 14 motion fields in
+  46 calls. Inspect the impact on 530, fall speeds on 556–557
+  and vertical exit on 573 separately. [Disk Boy](p01-neons-second-hop.md)
+  still moves on 605 at +287 relative Y. On 606 charge 788 and
+  676 before the 666 and 414 release calls on 607.
+* **B361.** The compiled [Mac transition](b361-mac-transfer.md)
+  signals the background on the correct visit, but the packaged
+  selection remains zero. Bank one is rejected for all 56 pairs.
+* **P02.** At 733 the [post-action work](p02-frost-tail.md) includes
+  2,074 before the pose request and 470 after it. The two pose
+  services account for 230 and 3,126 independently. The 5,482
+  native boundary inputs matched the two compiled helpers.

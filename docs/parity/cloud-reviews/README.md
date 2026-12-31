@@ -246,6 +246,9 @@ comparisons with the managed implementation.
 - **B353, X1.** Compare [the first volley](b353-jedi-volley.md)
   after guard selection at u70. Check the seed after the next
   decision at u130 and each fractional byte on slot reuse.
+- **B353, X1.** Compare [guard and body](b353-jedi-guard.md)
+  in one visit before combining the result. Isolate the muzzle
+  allocation and the Spark reaching the back of the body.
 - **B355–359, X3.** Check [the aircraft and dialogue](b355-aircraft.md).
   The saber changes color math during a pose. The window wait signal
   gates the animation of the mouth on a separate clock.
@@ -254,6 +257,8 @@ comparisons with the managed implementation.
 - **B360–361, X3.** At the [switch to Zero](b361-mac-room.md),
   check the upload of 203 foreground characters before testing
   the texture indices in Mac's room.
+- **B361, X3.** Follow [the one-visit signal](b361-mac-transfer.md)
+  from the final service grant through the packaged bank selection.
 - **B362, X3.** Check the [compiled background](b362-maoh-plane.md)
   under the door lock. Keep BG2 tracking live and count the actual
   loading services before allowing the descending fade.
@@ -275,6 +280,9 @@ comparisons with the managed implementation.
 - **P01, X2.** In the [dash exit](p01-neons-exit.md), check the
   two movement gates on 525 and 526. The new support takes $1858
   on 529 and the contact helper reaches an unhandled hit on 530.
+- **P01, X2.** Check [$0D58 on reuse](p01-neons-release.md) on
+  527 before importing the fall. For [Disk Boy's next hop](p01-neons-second-hop.md),
+  compare pre-motion Y on 605 and 606 and the two releases on 607.
 - **P01, X2.** For the [Neons wall kicks](p01-neons-wall.md), use
   539 and 589 as slide controls. On 561 X can kick during a fall
   with the previous side contact still set. Test the shot guard first.
@@ -327,6 +335,9 @@ comparisons with the managed implementation.
 - **P02, X3.** [Five intervals](p02-frost-residual.md) account for
   the other 8,054 clocks on 733. Compare the two grounded dashes
   on 789 and 828 to identify the extra 64 clocks in the dust check.
+- **P02, X3.** Separate [the player return](p02-frost-tail.md)
+  from the two pose helpers. Check all 11 empty lists and the
+  37 visits that bypass both displacement terms.
 - **P02, X3.** Keep [Fang ownership and energy](p02-frost-stock.md)
   separate on 996. Check both stock markers on 997 before the next
   blink. The two altered charge transfers have their own controls.

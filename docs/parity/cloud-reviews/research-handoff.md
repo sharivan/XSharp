@@ -205,6 +205,10 @@ estados iniciais delimitados.
   recuperação em u70 e o ataque em u130. Manter as frações dos slots
   $1428 e $1468 nas cinco emissões. Na implementação testada, o término
   do corte deixa Sigma parado durante as 240 chamadas seguintes.
+- **B353.** Na [defesa](b353-jedi-guard.md), testar escudo e corpo
+  nessa ordem. A peça $1D do disparo melhorado pode alcançar ambos
+  na mesma visita. O Electric Spark carregado pode atingir o corpo
+  pelo lado oposto depois de 16 respostas de reflexão.
 - **B321–323 e B343–350.** Em [Rangda](b343-rangda-orders.md), o nariz
   destruído com um olho vivo mantém as paredes fechadas. Conferir os
   planos de [Mandrill](b321-mandrill-planes.md), a água sobre a
@@ -390,6 +394,12 @@ estados iniciais delimitados.
   Em 526, entrar em 08/00 sem mover. O suporte reaproveita $1858
   em 529. Em 530 o contato invisível em (934,814) chega à exceção
   de impacto na revisão 78be450ea. A resposta automática segue aberta.
+- **P01, Neons.** Preservar o [meio pixel de Y](p01-neons-release.md)
+  de $0D58 na criação em 527. Conferir as duas últimas velocidades
+  de queda em 556 e 557 e a saída em 573. No [segundo salto do
+  Disk Boy](p01-neons-second-hop.md), medir Y antes de mover. Em 605
+  a distância inicial é 287. Em 606, corpo e escudo entram em
+  retirada. Os dois slots ficam livres em 607.
 - **P01, Neons.** A [entrada de dash em 509](p01-neons-air-dash.md)
   chega com as três partes do segundo tiro ativas. O planejador de
   `8a7af9301` para antes de ler o terreno. Com `0ce50211d`, a verificação
@@ -556,6 +566,11 @@ estados iniciais delimitados.
   a soltura em 208 ainda tira dois pontos do corpo. Em 209 a peça
   final reflete o disparo. Conferir o primeiro contato na engine
   antes de investigar a prioridade visual.
+- **B361.** Na [troca de fundo de Mac](b361-mac-transfer.md),
+  conferir o sinal de uma chamada logo após a concessão final.
+  O controle compilado emite o sinal em 4, 5, 9 ou 21 conforme
+  a espera. O seletor da cena permanece em zero e o pacote recusa
+  o banco 1 nas 56 combinações de objetos e paletas.
 - **B362.** No [plano de fundo de Maoh](b362-maoh-plane.md), a
   condição de posição só deve iniciar a transição em t488. Manter o
   acompanhamento de BG2 durante as transferências. Uma interrupção
@@ -584,6 +599,11 @@ estados iniciais delimitados.
   O contador +$35 bloqueia os toques em 1153, 1177 e 1198. Comparar
   os totais das 23 janelas. Em todas as 37 entradas com +$6E ativo
   também há projéteis. A rotina testa +$6E primeiro.
+- **P02, Frost Shield.** No [retorno do jogador](p02-frost-tail.md),
+  em 733, cobrar 2.074 antes da comparação e 470 após a transferência.
+  O seletor e a transferência já contabilizam 230 e 3.126. As duas
+  funções compiladas reproduziram 5.482 entradas reais. Em 1.295 delas
+  o bit 7 de +$17 estava ativo sem haver pedido de transferência.
 - **P02, Frost Shield.** Nos controles da versão `999a448e`,
   continuar a [atualização dos fragmentos durante a recuperação](../native-x3-frost-freeze/README.md)
   reduziu as diferenças de ocupação ou posição de 1.252 para 306.
