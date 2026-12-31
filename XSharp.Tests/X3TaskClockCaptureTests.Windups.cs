@@ -12,9 +12,9 @@ public sealed partial class X3TaskClockCaptureTests
 
     private sealed record WindupInput(WindupCall[] Calls, int Skipped, int Other);
 
-    private static int WindupWork(SweepInput pass, int before, byte[] image)
+    private static int WindupWork(SweepInput pass, int before, byte[] image, int clocks)
     {
-        if (pass.Windups is not { } input) return before;
+        if (pass.Windups is not { } input) return clocks;
         Assert.NotNull(pass.Terrain);
         Assert.NotNull(pass.Wrappers);
         Assert.NotNull(pass.Visibility);
@@ -23,7 +23,8 @@ public sealed partial class X3TaskClockCaptureTests
         Assert.InRange(input.Other, 0, before);
         int total = pass.Wrappers.Calls.Count(w => w.Pool == 0 && w.Entry == 0x01A672);
         Assert.Equal(total, input.Calls.Length + input.Skipped + (pass.Shields?.Calls.Length ?? 0));
-        int clocks = input.Other, previous = -1;
+        Assert.Equal(input.Other, clocks);
+        int previous = -1;
         foreach (var call in input.Calls)
         {
             byte[] shot = (byte[])call.Before.Clone();
