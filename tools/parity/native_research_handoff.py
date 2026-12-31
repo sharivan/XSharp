@@ -665,6 +665,11 @@ estados iniciais delimitados.
   conferir o contato lateral da queda em 561. Em 539 e 589, X já
   deslizava. O teste isolado de terreno acertou 74 de 74 chamadas.
   Verificar o estado do segundo disparo antes de ajustar o movimento.
+- **P01, Burner.** [Depois da largada](p01-burner-recovery.md),
+  conservar a velocidade $0475 em 368. A carga em repouso com os braços
+  equipados custa 968 ciclos em vez de 900. Conferir os 19 campos em
+  separado. Usar o seletor nas trocas 377, 379 e 395. O primeiro
+  disparo comum em 401 ainda esbarra na condição do segundo tiro.
 - **P01, Moth.** Reproduzir os [23 primeiros pedidos](p01-moth-boot.md),
   o [fim de READY](p01-moth-ready.md) e a [troca de arma em 189](p01-moth-switch.md).
   A [previsão até 495](p01-moth-gameplay.md) encontra as duas atualizações
@@ -754,6 +759,13 @@ estados iniciais delimitados.
   em 6035. A contagem de movimento deve partir da nova lista em 6399.
   O controle reduziu a vida de Cap após confirmar o acerto e terminou
   com a derrota de X. A derrota de Kaiser ainda requer outra execução.
+- **B195.** O [míssil redirecionado](b195-kaiser-redirect.md)
+  mira X no contato com o terreno em t134 e mata X em t149. A peça
+  2 reflete o tiro do jogador em t137. A última transferência do
+  míssil para a OAM ocorre em 6578. Nas [149 chamadas da engine](b195-kaiser-clock.md)
+  os offsets locais coincidem. Com essa câmera, comparar H do BG2
+  na transferência seguinte. A diferença é de 128 pixels módulo 256.
+  A prioridade da peça $44/02 é 2 na ROM e 3 no controlador.
 - **B195.** No [tiro após o salto na parede](b195-kaiser-wall.md),
   a soltura em 208 ainda tira dois pontos do corpo. Em 209 a peça
   final reflete o disparo. Conferir o primeiro contato na engine

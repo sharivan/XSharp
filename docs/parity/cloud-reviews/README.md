@@ -162,6 +162,10 @@ comparisons with the managed implementation.
   different displays. Check 6347 for distinct overlapping colors.
   For a shot after the wall kick, [check the first receiver](b195-kaiser-wall.md)
   on releases 187, 188, 208 and 209.
+  The [returning missile](b195-kaiser-redirect.md) aims on terrain
+  contact. It still appears on the display after the last command.
+  Compare [149 controller updates](b195-kaiser-clock.md) to the next
+  DMA for horizontal scroll and the priority of part `$44/02`.
 - **B202 and B205, X2.** [Rain over moving platforms](b205-storm-cost.md)
   separates the color work on maps from the cost of the actors. On
   Windows, time device readback and upload at the same camera position.
@@ -238,6 +242,9 @@ comparisons with the managed implementation.
 - **P01, X2.** For the [Neons wall kicks](p01-neons-wall.md), use
   539 and 589 as slide controls. On 561 X can kick during a fall
   with the previous side contact still set. Test the shot guard first.
+- **P01, X2.** The [Burner recovery](p01-burner-recovery.md) needs
+  68 additional clocks per idle charge check on 368–400. Verify the
+  three changes of weapon separately before following the shot on 401.
 - **P01, X2.** Start with the [receiver clock from the saved state](p01-moth-receiver.md)
   and [the two mode changes](p01-moth-modes.md). Compare
   [the interrupted transfer](p01-moth-transfer.md) against both,

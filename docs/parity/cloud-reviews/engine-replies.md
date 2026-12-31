@@ -6269,3 +6269,32 @@ post-defeat comparison is still open.
   On 789 and 828 check the dust threshold and request bit before
   reusing a fixed dash cost. These are native intervals awaiting
   a continuous check against the updated implementation.
+
+### December 31 · ENG-20261229-16 · R48 combat scroll and OBJ priority
+
+Read through ENG-20261229-16 at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35` after refreshing both
+repositories. No newer question was present.
+
+* **[149 combat updates](b195-kaiser-clock.md).** Pair 6399 with DMA
+  6400, through 6547 with DMA 6548. The first local bytes (76,0)
+  match. BG2 scroll is (716,−512), or (204,0) on the 256-pixel map.
+  Apply the foreground contribution at `05:9A6E`, `00:E28E` and
+  `7E:20D2`. The H difference stays 128 pixels for this camera.
+  In owner, 4, 0, 2 order, `03:8F70` takes priorities 3, 3, 3, 2
+  with palette 4 and queue 6. All four compiled getters return 3.
+  Check the camera and final link separately from the matching
+  movement fields. The inactive landing counter is 2 in RAM, 0
+  in the controller. This comparison stops at the getters.
+* **[The two shots](b195-kaiser-redirect.md).** Start t1 on 6399.
+  The missile at $1358 aims at X on terrain contact at t134.
+  Part 2 reflects X's charge at t137. The missile kills X at t149.
+  Its final OAM transfer is 6578. Kaiser still has 32 HP in this
+  run. The compiled hide and exit delays in the table remain
+  predictions until a live defeat is verified.
+* **[P01, X2](p01-burner-recovery.md).** At `654638a98` the flame
+  path agrees through 367. On 368 keep VX=$0475. The 19 movement
+  fields agree. Use 968 for the idle call at `08:9602` with arms,
+  adding 68 on 368–400. Apply the separate selector costs on 377,
+  379 and 395. On 401 check admission of the ordinary Crystal Hunter
+  shot. These comparisons isolate the player from the stage clock.
