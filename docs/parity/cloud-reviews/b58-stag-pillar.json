@@ -1,0 +1,317 @@
+{
+  "bgColors": [
+    19,
+    35
+  ],
+  "black": 0,
+  "calls": {
+    "accepted": 321,
+    "rejected": 333
+  },
+  "displays": 333,
+  "drawn": 321,
+  "edges": [
+    [
+      842,
+      307,
+      303,
+      0
+    ],
+    [
+      1021,
+      301,
+      305,
+      1
+    ],
+    [
+      1105,
+      307,
+      303,
+      0
+    ],
+    [
+      1143,
+      300,
+      304,
+      1
+    ],
+    [
+      2400,
+      307,
+      301,
+      0
+    ],
+    [
+      2504,
+      302,
+      305,
+      1
+    ]
+  ],
+  "markers": [
+    {
+      "bgColors": 32,
+      "black": 0,
+      "cells": 4,
+      "covered": 0,
+      "different": 659,
+      "display": 844,
+      "opaque": 659,
+      "overlap": 0,
+      "point": [
+        23,
+        219,
+        35,
+        196,
+        11799,
+        6372
+      ],
+      "slot": 35,
+      "x": 23,
+      "y": 299
+    },
+    {
+      "bgColors": 32,
+      "black": 0,
+      "cells": 2,
+      "covered": 0,
+      "different": 236,
+      "display": 1022,
+      "opaque": 236,
+      "overlap": 0,
+      "point": [
+        0,
+        209,
+        26,
+        199,
+        6379,
+        131
+      ],
+      "slot": 26,
+      "x": 0,
+      "y": 305
+    },
+    {
+      "bgColors": 32,
+      "black": 0,
+      "cells": 4,
+      "covered": 0,
+      "different": 268,
+      "display": 1107,
+      "opaque": 268,
+      "overlap": 0,
+      "point": [
+        0,
+        219,
+        30,
+        198,
+        7503,
+        2211
+      ],
+      "slot": 30,
+      "x": -3,
+      "y": 299
+    },
+    {
+      "bgColors": 32,
+      "black": 0,
+      "cells": 2,
+      "covered": 0,
+      "different": 236,
+      "display": 1144,
+      "opaque": 236,
+      "overlap": 0,
+      "point": [
+        0,
+        208,
+        32,
+        199,
+        6379,
+        131
+      ],
+      "slot": 32,
+      "x": -1,
+      "y": 304
+    },
+    {
+      "bgColors": 28,
+      "black": 0,
+      "cells": 4,
+      "covered": 0,
+      "different": 163,
+      "display": 2402,
+      "opaque": 163,
+      "overlap": 0,
+      "point": [
+        0,
+        215,
+        26,
+        197,
+        10675,
+        5351
+      ],
+      "slot": 26,
+      "x": -9,
+      "y": 295
+    },
+    {
+      "bgColors": 32,
+      "black": 0,
+      "cells": 2,
+      "covered": 0,
+      "different": 221,
+      "display": 2505,
+      "opaque": 221,
+      "overlap": 0,
+      "point": [
+        0,
+        209,
+        26,
+        199,
+        6379,
+        131
+      ],
+      "slot": 26,
+      "x": -1,
+      "y": 305
+    }
+  ],
+  "shape": "B34313A1552C618BDBBA0EE89CD264C1A7A70D0CE34304A3F213BA6C4AC48737",
+  "spans": [
+    {
+      "bounds": {
+        "bgColors": [
+          19,
+          32
+        ],
+        "cells": [
+          2,
+          14
+        ],
+        "opaque": [
+          236,
+          3073
+        ],
+        "slot": [
+          23,
+          43
+        ],
+        "x": [
+          -9,
+          33
+        ],
+        "y": [
+          220,
+          305
+        ]
+      },
+      "first": 844,
+      "last": 1022,
+      "totals": {
+        "cells": 1810,
+        "covered": 0,
+        "different": 352107,
+        "masked": 0,
+        "opaque": 352107,
+        "other": 0,
+        "overlap": 0,
+        "same": 0
+      }
+    },
+    {
+      "bounds": {
+        "bgColors": [
+          19,
+          32
+        ],
+        "cells": [
+          2,
+          6
+        ],
+        "opaque": [
+          236,
+          723
+        ],
+        "slot": [
+          28,
+          34
+        ],
+        "x": [
+          -9,
+          0
+        ],
+        "y": [
+          273,
+          304
+        ]
+      },
+      "first": 1107,
+      "last": 1144,
+      "totals": {
+        "cells": 212,
+        "covered": 0,
+        "different": 15604,
+        "masked": 0,
+        "opaque": 15604,
+        "other": 0,
+        "overlap": 0,
+        "same": 0
+      }
+    },
+    {
+      "bounds": {
+        "bgColors": [
+          19,
+          32
+        ],
+        "cells": [
+          2,
+          6
+        ],
+        "opaque": [
+          163,
+          1052
+        ],
+        "slot": [
+          21,
+          32
+        ],
+        "x": [
+          -9,
+          7
+        ],
+        "y": [
+          273,
+          305
+        ]
+      },
+      "first": 2402,
+      "last": 2505,
+      "totals": {
+        "cells": 606,
+        "covered": 0,
+        "different": 72024,
+        "masked": 0,
+        "opaque": 72024,
+        "other": 0,
+        "overlap": 0,
+        "same": 0
+      }
+    }
+  ],
+  "trace": "F35BBC8562C295ED4C4276A1957EEAC81F5E7A76DF9C65F3BA6EE55080E9B688",
+  "warnings": {
+    "background": {
+      "waterboxHashMismatch": 1,
+      "x11BadMatch": 2
+    },
+    "normal": {
+      "waterboxHashMismatch": 1,
+      "x11BadMatch": 2
+    },
+    "objects": {
+      "waterboxHashMismatch": 1,
+      "x11BadMatch": 2
+    }
+  }
+}

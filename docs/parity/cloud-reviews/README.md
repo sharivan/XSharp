@@ -46,6 +46,11 @@ comparisons with the managed implementation.
   and the [six lethal hits](p04-stag-actors.md) on Stag Final Climb.
   At 499 the near pipe is still harmless. At 1329 and 2055 the
   fixed Morgun rectangle misses hits that the selected body accepts.
+  Compare [the six weapon hits](b61-morgun-display.md) with the prior
+  OBJ commands and the collision rectangles on the actual update.
+- **B58, X2.** At [the leftmost visible edge of the pillar](b58-stag-pillar.md)
+  check the pre-scroll camera for admission. The origin can be outside
+  the screen when the image still contributes 163 pixels.
 - **B64, X2.** Compare [the two block families](b64-centipede-palettes.md)
   before applying the alarm. The breakable Installer uses OBJ 5 and
   the solid one uses OBJ 4. The paired Bleckers share the same colors.
@@ -136,12 +141,24 @@ comparisons with the managed implementation.
   and [the compiled dispatcher](b195-doppler-objects.md).
   For the second form, compare [the Kaiser map and scroll](b195-kaiser-layers.md)
   before [the overlap with the last linked part](b195-kaiser-occlusion.md).
+- **B306, X1.** In [Armadillo's guard](b306-armadillo-guard.md), follow
+  the arm muzzle and three waves separately. The second and third
+  contacts push the boss without delaying the radial volley.
+- **B310 and B312, X1.** Compare [the airport rails and passengers](b310-airport-returns.md).
+  Only the later lifts search for a Flamer. Check for surviving flame
+  links on the item pass before counting the free enemy slots.
+- **B314–317, X1.** Check [both ways onto the aircraft](b314-airport-scene.md).
+  The lift stops drawing at Y287. The player pose changes before
+  sustained support. Both routes clear the cannons and pending shots.
 - **B321–323, X1.** Compare [Spark Mandrill in both rooms](b321-mandrill-planes.md).
   Check OBJ row 6 for sparks and image 5 for the defeat hold.
 - **B346–350, X1.** Compare the [D-Rex jaw and head separately](b347-drex-planes.md).
   BG2 is enabled one visit before its new anchor. The first head
   flash precedes the first BG row change. The energy ball selects
   another OBJ row from the same three-row upload.
+- **B355–359, X3.** Check [the aircraft and dialogue](b355-aircraft.md).
+  The saber changes color math during a pose. The window wait signal
+  gates the animation of the mouth on a separate clock.
 - **P01, X2.** Start with the [receiver clock from the saved state](p01-moth-receiver.md)
   and [the two mode changes](p01-moth-modes.md). Compare
   [the interrupted transfer](p01-moth-transfer.md) against both,

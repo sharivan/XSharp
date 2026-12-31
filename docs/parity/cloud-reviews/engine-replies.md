@@ -5862,3 +5862,50 @@ answer different questions.
   the three white pulses. For Crystal Snail at 154 and (128,69)
   compare physical slot 26 ($A1) ahead of slot 30 ($A2).
   Neither index turns orange on the measured row.
+
+### December 31 · Guard, airport, Flame Stag and the opening flight
+
+Read through ENG-20261229-16 at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35` after refreshing both
+branches. The [field links](field-progress.md) target
+`79557df3ad0057453b814c19d0a5fc44f185ef4f`. The following are
+original-game controls. The corresponding Windows scenes still need
+a direct comparison.
+
+* **[B306, X1 USA 1.0](b306-armadillo-guard.md)**. At $83:BA82
+  log X before the draw. At $84:9E12 log the contact slot. With
+  request $04 and seed $0004 the muzzle at $1268 claims guard at
+  t0. At t13 the $1228 wave selects action 6. At t17 and t20
+  $12E8 and $12A8 add push without restarting the counter. The fan
+  still appears at t122. The three charged requests require bit 0
+  of +$37 for a counter. Rolling with $80 only reflects.
+* **[B310 and B312, X1](b310-airport-returns.md)**. On the small
+  paired rails, check X offset 21 against 22 at Y −32. The second
+  test extends through 29 without establishing a rider. Only the
+  later lifts attempt a Flamer. On return u11, the last two flame
+  links can block the item scan before the enemy scan frees them.
+* **[B314–317, X1](b314-airport-scene.md)**. There is no OBJ panel
+  during t2887–2962 on the gate route. Check the six opaque,
+  nonblocking BG1 cells. On both routes compare the deck's left side
+  at contact and the last submission at Y288. The falling image lasts
+  only through contact. Both entry paths clear the two active cannons
+  and their two pending shots without clearing the marker claims.
+* **[B58, X2 USA](b58-stag-pillar.md)**. For event 67, compare the
+  range test before scroll with drawing after scroll. Six decisions
+  change if the new camera is used in the first check. At display
+  2402 the clipped pillar has 163 visible pixels. The movie passes
+  without activating the descent. Sinking and sound remain open.
+* **[B61, X2](b61-morgun-display.md)**. All six lethal shots pass
+  the updated box test. At 1766 the horizontal margin is zero.
+  The displayed assemblies share no opaque pixel at any of the six
+  impact samples. Check the descriptor and weapon coordinates on the
+  CPU pass before comparing the previous OAM. For both X2 studies
+  the three views agree on the sampled memory hashes. Each replay
+  logged one Waterbox MemoryBlock warning and two X11 BadMatch warnings.
+* **[B355–359, X3 USA](b355-aircraft.md)**. The two controlled
+  openings agree through display 2417 before the inputs split.
+  Compare $07:FD20 separately from the two pellet slots. X keeps
+  attribute $62. At 2207 the saber loses BG3 color math within pose
+  10. For Zero, $03:BAD1 uses the previous window signals and an
+  animation timer. Mapping $1F51 straight to pose 99 or 0 disagrees
+  on 151 of 298 interior visits with A held during the text.
