@@ -203,7 +203,9 @@ Não há áudio real emparelhado neste lote.
   Neons e 20 em Burner. Continua ausente o CSV histórico de 2.833 linhas.
   A [execução conectada de Burner](../x2-moth-interrupt-boundary.md) chegou
   a 606, com 418 visitas e 2.789 submissões desde 189, incluindo a troca
-  para Crystal Hunter e o salto sobre o inimigo congelado.
+  para Crystal Hunter e o salto sobre o inimigo congelado. A continuação
+  607–717 verificou outros 799 tempos, 15.528 bytes e 446 submissões.
+  Passaram os recortes de 314 e 34 testes. Falta o trecho a partir de 718.
 * **P02 · Frost Shield.** A [parte de destruição](p02-x3-fragment-launch.md)
   reduziu de 963.894 para 870.718 os ciclos de atores ainda sem explicação
   na medição de 721 atualizações. Ampliamos os testes de [reservas](p02-x3-live-pools.md),
@@ -222,8 +224,11 @@ Não há áudio real emparelhado neste lote.
   chegou ao combate com e sem carga. A janela exata da queda ainda está
   em investigação.
 * **B417 · Crystal Hunter.** Novo relato de um inimigo de esteiras que
-  resiste ao congelamento. Confirmar o evento pelo mapa e separar a
-  resposta do corpo da resposta dos projéteis.
+  resiste ao congelamento. Tiranos é o evento 21 do estágio 11. Na CPU,
+  um acerto com vida restante inicia a captura e a bala não testa armas.
+  Falta corrigir e validar o pacote.
+* **B418 · Agile Flyer.** Novo relato da fileira de espinhos sobre o chefe.
+  Conferir os planos e a ordem do corpo, das plataformas e do clarão.
 
 Na árvore integrada passaram três seleções Release de 696, 54 e 34
 testes. Os conjuntos têm objetivos diferentes e podem se sobrepor.
