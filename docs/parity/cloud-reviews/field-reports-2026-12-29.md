@@ -2024,7 +2024,7 @@ Received at 20:36 on 30 December UTC. The screenshot shows X standing with linge
 
 > Após derrotar Hotareca com um Shoryuken, durante sua explosão, X ficou incorretamente com essa animação.
 
-Examine the lethal technique, update holds, partial sprite effects, release and player animation at ground contact in the Beetle encounter.
+Examine the lethal technique, update holds, partial sprite effects, release and player animation at ground contact in the Toxic Seahorse encounter (stage 04, event 96).
 
 ## R223. Toxic Seahorse splash, B370
 
