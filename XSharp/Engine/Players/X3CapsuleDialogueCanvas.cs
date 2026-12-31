@@ -69,10 +69,16 @@ public sealed class X3CapsuleDialogueCanvas
     /// include both horizontal edges; the HDMA middle span has2*half-height rows.
     /// The host positions this native surface in its chosen viewport layout.</summary>
     public void RenderWindow(Span<uint> pixels, X3CapsuleDialogueWindowControl.Geometry? window)
+        => RenderWindow(pixels, window, ScrollOffset + 1);
+
+    // X2 shares the glyph decoder and window mask. Its calibrated text
+    // coordinates do not include the extra scanline used by the X3 HUD.
+    internal void RenderX2Window(Span<uint> pixels, X3CapsuleDialogueWindowControl.Geometry? window)
+        => RenderWindow(pixels, window, ScrollOffset);
+
+    private void RenderWindow(Span<uint> pixels, X3CapsuleDialogueWindowControl.Geometry? window, int scrollY)
     {
-        // BG3 starts on scanline 1. The HDMA bounds already count
-        // visible lines, so only the tile fetch gets the extra row.
-        RenderTiles(pixels, ScrollOffset + 1);
+        RenderTiles(pixels, scrollY);
         for (int y = 0; y < Height; y++)
             for (int x = 0; x < Width; x++)
             {

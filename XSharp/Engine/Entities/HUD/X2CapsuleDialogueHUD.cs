@@ -121,7 +121,9 @@ public sealed class X2CapsuleDialogueHUD : HUD, IX2CapsuleDialogueSignals
     public override void Render(IRenderTarget target)
     {
         if (!Alive || MarkedToRemove || !Visible || canvas == null) return;
-        pixels ??= new uint[256 * 224]; row ??= new int[256]; canvas.RenderWindow(pixels, mask);
+        pixels ??= new uint[256 * 224];
+        row ??= new int[256];
+        canvas.RenderX2Window(pixels, mask);
         var texture = SpriteSheet.GetFrame(0).Texture; var locked = texture.LockRectangle();
         try
         {

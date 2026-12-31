@@ -108,6 +108,34 @@ public sealed class X3CapsuleDialogueCanvasTests
         Assert.Throws<ArgumentException>(() => canvas.Render(new uint[10]));
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(8)]
+    public void X2AndX3FetchDifferentRowsAtTheSameWindowEdges(ushort scroll)
+    {
+        var font = new byte[Canvas.TileCount * 16];
+        font[16] = 0x80;
+        font[30] = 0x01;
+        var canvas = new Canvas(font, Asset("ArmorCapsuleTextPaletteX3.bin"));
+        // Two points at opposite corners of a tile. Both displays use
+        // the same 8-line mask. Only X3 fetches one row farther down.
+        canvas.Apply([new(Text.CommandKind.Scroll, 0, scroll),
+            new(Text.CommandKind.WriteTile, (ushort)(0x800 + (4 + scroll / 8) * 32 + 8), 1)]);
+        var pixels = new uint[Canvas.Width * Canvas.Height];
+        var mask = new X3CapsuleDialogueWindowControl.Geometry(68, 36, 4, 4);
+        canvas.RenderWindow(pixels, mask);
+        uint ink = pixels[38 * Canvas.Width + 71];
+        Assert.NotEqual(0xFF000000u, ink);
+        Assert.NotEqual(0u, ink);
+        Assert.Equal(0xFF000000u, pixels[32 * Canvas.Width + 64]);
+        Assert.Equal(0u, pixels[31 * Canvas.Width + 64]);
+        canvas.RenderX2Window(pixels, mask);
+        Assert.Equal(ink, pixels[32 * Canvas.Width + 64]);
+        Assert.Equal(ink, pixels[39 * Canvas.Width + 71]);
+        Assert.Equal(0u, pixels[40 * Canvas.Width + 71]);
+        Assert.Equal(scroll, canvas.ScrollOffset);
+    }
+
     [Fact]
     public void WindowCompositionUsesInclusiveHorizontalAndCountedVerticalEdges()
     {
