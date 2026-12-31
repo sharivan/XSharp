@@ -39,7 +39,7 @@ class Capture(Workers):
             self.visits.append(game.ready.state(cpu, pc, self.elapsed))
         if pc == 0xD36D:
             cpu.sprites.append(submissions(cpu.byte, cpu.word))
-        if pc in (0x8549, 0x851E) and 368 <= cpu.display <= 452 and self[-1] >> 16 in (1, 5, 8):
+        if pc in (0x8549, 0x851E) and 368 <= cpu.display <= 528 and self[-1] >> 16 in (1, 5, 8):
             cpu.commands.append((cpu.display, self[-1], cpu.a & 255))
         super().append(pc)
 
@@ -105,6 +105,120 @@ class BurnerSelection(unittest.TestCase):
                                 digest.update(pack("<i?", cpu.trace.elapsed, hit))
         self.assertEqual(digest.hexdigest(), "270c267c4a1e02c4a9726b9c657f98a025e02417f77dea3506724f81dd5bdfa3")
 
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X2"), "Requires the approved X2 USA image")
+    def test_magnetic_field_and_child_dispatches(self):
+        from native_probe import Probe
+        from test_x2_airborne_buster_work import PlayerTrace
+        from test_x2_airborne_search import clocks
+
+        image = recovery.asm.load_game("X2")
+        owner, start, palette, graphics = 0x1878, 0x1818, 0x1898, 0xDD8
+
+        def visit(cpu, slot=owner, entry=0xF75E):
+            cpu.d = slot
+            cpu._status(0x36)
+            cpu.trace = PlayerTrace(cpu)
+            cpu.run(entry, limit=6000)
+            return sum(clocks(cpu))
+
+        def enter(small=4, enemies=3):
+            cpu = Probe(image, d=owner, db=6)
+            for i in range(4):
+                cpu.put(start+32*i, 1)
+                cpu.put(start+32*i+10, 0x1B if i == 3 else 0x3B)
+            cpu.put(owner+12, 0xFA3E, 2)
+            cpu.put(0x7EFA3E, 1)
+            cpu.put(0x9D6, 0x6515, 2)
+            cpu.put(ex.P+5, 781, 2)
+            cpu.put(ex.P+8, 928, 2)
+            cpu.put(ex.P+30, 64)
+            self.assertEqual(visit(cpu), 8864)
+            for i in range(4, small):
+                cpu.put(start+32*i, 1)
+                cpu.put(start+32*i+10, 0x3B)
+            for i in range(enemies):
+                cpu.put(0xD18+64*i, 1)
+                cpu.put(0xD18+64*i+10, 0x11)
+            work = visit(cpu)
+            self.assertEqual(work, 8672 if small == 40 else 3012+174*small+(2052 if enemies == 15 else 174*enemies))
+            self.assertEqual(cpu.word(owner+28), start+32*small if small < 40 else 0)
+            self.assertEqual(cpu.word(owner+20), 0xD18+64*enemies if small < 40 and enemies < 15 else 0)
+            self.assertEqual((cpu.word(0x9D6), cpu.byte(0x1F53)), (0x6515, 0))
+            return cpu
+
+        for small in (4, 5, 7, 8, 12, 39, 40):
+            for enemies in (0, 3, 14, 15):
+                enter(small, enemies)
+
+        # Each visit below starts at $F75E. Keep the RNG seed fixed so the
+        # number of retries at the lower and upper edges stays observable.
+        for x, y, emit, hold, gravity, seed in (
+            (735, 792, 2402, 0, 64, 0x6515), (736, 792, 17216, 1916, 64, 0xA0EB),
+            (927, 956, 17216, 1916, 64, 0xA0EB), (928, 928, 17304, 2004, 32, 0xA0EB),
+            (950, 800, 14280, 2004, 32, 0xA97A), (1727, 959, 14280, 2004, 32, 0xA97A),
+            (1728, 959, 14248, 1972, 64, 0xA97A), (1919, 844, 21610, 1972, 64, 0xC51F),
+            (1920, 840, 2488, 0, 64, 0x6515), (749, 791, 2590, 0, 64, 0x6515),
+            (749, 960, 2652, 0, 64, 0x6515)
+        ):
+            cpu = enter()
+            cpu.put(ex.P+5, x, 2)
+            cpu.put(ex.P+8, y, 2)
+            self.assertEqual(visit(cpu), emit)
+            self.assertEqual((cpu.byte(ex.P+30), cpu.word(0x9D6)), (gravity, seed))
+            if hold:
+                self.assertEqual((cpu.byte(0x1F53), cpu.byte(owner+17)), (1, 5))
+                self.assertEqual(visit(cpu), hold)
+                self.assertEqual((cpu.byte(owner+17), cpu.word(0x9D6)), (4, seed))
+            else:
+                self.assertEqual([cpu.word(d) for d in (owner, palette, graphics)], [0, 0, 0])
+                self.assertEqual((cpu.byte(0x7EFA3E), cpu.byte(0xA1)), (0, 1))
+
+        for hole, work in ((1, 16392), (5, 17216)):
+            cpu = enter()
+            self.assertEqual(visit(cpu, palette, 0xF7D6), 8542)
+            d = start + 32*hole
+            cpu.put(d, 0, 2)
+            cpu.put(d+7, 64)
+            self.assertEqual(visit(cpu), work)
+            self.assertEqual(cpu.word(0x9D6), 0xA0EB)
+            cpu.put(0x7F823A, 0x50)
+            cpu.put(0x7F833A, 0x28)
+            self.assertEqual(visit(cpu, d, 0xF759), 2734)
+            self.assertEqual((cpu.word(d+5), cpu.word(d+8), cpu.word(d+28), cpu.word(d+30)), (995, 960, 0, 269))
+            self.assertEqual((cpu.byte(d+7), cpu.word(0x9D6)), (64, 0xE2CD))
+            cpu.put(ex.P+8, 791, 2)
+            self.assertEqual(visit(cpu), 2590)
+            cpu.put(0x1E5D, 800, 2)
+            cpu.put(0x1E60, 800, 2)
+            self.assertEqual(visit(cpu, d, 0xF759), 2494)
+            self.assertEqual((cpu.byte(d+7), cpu.word(d+28)), (56, 8))
+            self.assertEqual((cpu.byte(d+17), cpu.byte(d+24)), (0x28, 0x50))
+
+        for active in (1, 2, 3, 4, 14, 15):
+            cpu = enter()
+            for i in range(15):
+                if i != 3:
+                    cpu.put(0xD18+64*i, int(i < (active if active >= 4 else active-1)), 2)
+            self.assertEqual(visit(cpu, graphics, 0xFC70), 4726+210*(active-1))
+        cpu.put(0x1E5D, 8190, 2)
+        for work, source in ((2696, 0xF300), (3270, 0xF500), (942, 0),
+                             (3378, 0xF300), (942, 0), (3270, 0xF500), (942, 0)):
+            cpu.put(0xA4, 0)
+            self.assertEqual(visit(cpu, graphics, 0xFC70), work)
+            self.assertEqual(cpu.byte(0xA4), 8 if source else 0)
+            if source:
+                self.assertEqual((cpu.byte(0x500), cpu.word(0x501), cpu.word(0x503), cpu.word(0x505),
+                                  cpu.byte(0x507)), (128, 0x2800, 512, source, 43))
+        cpu.put(0x1E5D, 8191, 2)
+        self.assertEqual(visit(cpu, graphics, 0xFC70), 544)
+        self.assertEqual(cpu.word(graphics), 0x401)
+        cpu.put(0x1E5D, 8190, 2)
+        self.assertEqual(visit(cpu, graphics, 0xFC70), 518)
+        self.assertEqual((cpu.word(graphics), cpu.word(owner+20)), (0, graphics))
+        cpu.put(ex.P+8, 791, 2)
+        self.assertEqual(visit(cpu), 2590)
+        self.assertEqual(cpu.word(owner+20), 0)
+
     def check_route(self, sprites, frames):
         # Compare the full independent observations, including the unimplemented suffix.
         self.assertEqual(len(sprites), 609)
@@ -120,6 +234,9 @@ class BurnerSelection(unittest.TestCase):
             (19, 152, "2fd45da5c054ac1232288afe04cca61e1773a0b8f06caaa2ac08e788c2a53302"),
             (7, 59, "ab625cc8100d1dcb16f3e4f75eda534bb22f8db6e47719b9671442b7de45a7e0"),
             (7, 63, "277185c68b17547685470aeafe7222daa67a6b260eb9eb2d30435e1df9d33624"),
+            (30, 266, "edf7fa66252a97ccba41fca5f49dd8ad972273cc1784c6a56697fb109772c6ba"),
+            (24, 214, "d07e67810102e304ee7b7de3614c1d7c38cd6f897831ab082969652e257ca89d"),
+            (22, 154, "4c37be768ebbe1a3b8415565fa35b34f0f624a8419a96e2a5ee14c8134b62119"),
         ):
             section = [record for _, record in sprites[index:index+length]]
             self.assertEqual(sum(sum(row[:7]) for row in section), count)
@@ -137,6 +254,12 @@ class BurnerSelection(unittest.TestCase):
              "81f661f15c025e6d1d0dc1a851053ef5e59f9690745f3912e435324df4e1f348"),
             (452, "c4602460208f920fe68c56e0319cb91e5be76985bc1e281265452feec2bf6777",
              "4b0058a1d6b70d03cca2d618a42540ed9e2dfa724cdeb4f71fc22c199d71a6a6"),
+            (482, "b6d38c23c15cd8629f8fa1fa8e01a74cb00412a056eab9401d182580748e1f70",
+             "1062af6ff83694252610ab2aa1dc186a586c757db28291c8344b2e794eb116c5"),
+            (506, "3f42cc9a5e5155b4e95a3d4fa03c8f60029bbdb7d9799d57895aeec3e6a8ea81",
+             "7000a27108307630a20f7f63a9f0a083b3b0caef9da726881a51b6e078f7df9d"),
+            (528, "86f9edff8679524660c912c4bd26a381a4838a6b6248a202a1d144477b08ffb3",
+             "047b0003073935bc210ba14c8790f6327e7dcc784a1aee996b1fcd9a14a2800e"),
         )
         interval = visits = 0
         for n, (t, low, schedule) in enumerate(frames, FIRST):
@@ -160,6 +283,14 @@ class BurnerSelection(unittest.TestCase):
                     weapons.update(shot[4:10] + shot[26:30] + shot[19:22] + bytes([shot[23], shot[48]]))
                 if t >= 439:
                     weapons.update(bytes([low[ex.P+44], shot[44], low[ex.P+0x5A], low[ex.P+0x5B], low[ex.P+0x82]]))
+                if t >= 453:
+                    enemies = sum(bool(low[0xD18+64*i]) << i for i in range(15))
+                    delay = low[0x1889] if low[0x1879] else 0
+                    weapons.update(pack("<BBBBH", low[0x1F53], low[ex.P+30], shot[19], delay, enemies))
+                    weapons.update(low[0x1518:0x1526] + low[0x1529:0x1531] + low[0x1532:0x1536])
+                    for i, d in enumerate(range(0x1818, 0x1D18, 32)):
+                        if low[d] and low[d+10] == 0x1A:
+                            weapons.update(bytes([i]) + low[d+5:d+10] + low[d+28:d+32])
                 end, costs, actors = intervals[interval]
                 if t == end:
                     self.assertEqual(timing.hexdigest(), costs, t)
@@ -186,7 +317,10 @@ class BurnerSelection(unittest.TestCase):
             (401, 0x08C518, 0x42), (402, 0x058EEB, 0x3E), (410, 0x08998F, 9),
             (417, 0x089C81, 10), (419, 0x08C518, 0x42), (419, 0x08DB0D, 0x20),
             (421, 0x08983B, 8), (438, 0x018E77, 0x43), (439, 0x08BC4E, 2),
-            (440, 0x08998F, 9), (443, 0x089C81, 10), (446, 0x08983B, 8)
+            (440, 0x08998F, 9), (443, 0x089C81, 10), (446, 0x08983B, 8),
+            (471, 0x089BB5, 0x12), (475, 0x089AA3, 8), (489, 0x01C003, 8),
+            (495, 0x089AA3, 8), (497, 0x01C003, 8), (502, 0x01C02D, 9),
+            (510, 0x01C02D, 9), (523, 0x089BB5, 0x12)
         ])
         self.check_weapon(rows)
 
@@ -222,6 +356,22 @@ class BurnerSelection(unittest.TestCase):
             cpu.run(0xCF39, stop=(0xCF3C,), limit=800)
             self.assertEqual(cpu.trace.elapsed - 7910 - 278, expected)
             self.assertEqual(cpu.byte(0x1838), int(t != 410))
+
+        # $8EFC still handles the player and advances the animation on the
+        # cleanup visit. $8DE3 clears both owners and the enemy's link.
+        for t, plain, reload, contact in ((439, 13658, 14232, 196), (443, 13604, 14178, 196),
+                                          (444, 9924, 10498, 0), (506, 9924, 10606, 0)):
+            for timer in (1, 2):
+                cpu = player(t)
+                cpu.put(crystal.W+14, 0)
+                cpu.put(crystal.W+19, timer)
+                cpu.put(0x7EFA1B, 1)
+                cpu.run(0xCEA8, stop=(0xCEBD,), limit=6000)
+                self.assertEqual(cpu.trace.elapsed - 2862, reload if timer == 1 else plain)
+                self.assertEqual(cpu.byte(crystal.W+19), 3 if timer == 1 else 1)
+                self.assertEqual(cpu.byte(ex.P+44), contact)
+                for address in (crystal.W, crystal.W+44, ex.P+170, 0x1F45, 0xD18, 0x7EFA1B):
+                    self.assertEqual(cpu.byte(address), 0)
 
         # $08:CD5E runs even when this capture has zero vertical speed.
         formation = player(421)

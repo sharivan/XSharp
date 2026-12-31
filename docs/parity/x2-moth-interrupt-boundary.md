@@ -2012,7 +2012,49 @@ For 420–452 the connected control agrees with the CPU and BizHawk on
 264 timestamps, 2,512 selected bytes and 274 more ordered submissions.
 From 439 the bytes include actor contact, both palette timers and
 the selector. This brings the 189–452 lists to 264 visits and 1,652
-entries. The first remaining admission is the magnetic field on 453.
+entries.
+
+### The magnetic field, wall kicks and the end of the capture
+
+The prior connected run stopped on admission of small actor $1B
+at 453. The [steady field](../../XSharp.Gameplay.X2/X2SteadyMagneticField.cs)
+initializes on 454 and requests small palette $33 and stage graphics
+$02/07 on 455. The latter runs in the enemy pool. It queues 512 bytes
+at VRAM word $2800 from $2B:F300 or $2B:F500 and contributes no OBJ.
+The isolated [CPU controls](../../tools/parity/test_x2_burner_selection.py)
+vary both allocation masks, test the two horizontal margins and both
+vertical edges, and follow $01:AD3C through release one visit after a
+camera miss. The field still holds its pointer until its own exit.
+
+X is inside the lifetime margin at X781 on 456. He is outside the
+interval starting at 928 where gravity would fall from 64 to 32.
+Four rejected columns precede the first fragment at 995. The second
+fragment appears at 991 on 461. Each keeps the slot's previous Y
+fraction and samples its own target speed. When X reaches Y789 on
+482 the field releases its children. Both loose fragments continue
+accelerating independently. The [slot tests](../../XSharp.Tests/X2AirborneSearchTests.Field.cs)
+cover allocation before and after the owner, including the difference
+in the first eligible visit. Alternating fields and heavy projectiles
+are outside this connected interval.
+
+The slide on 470 clears floor state. The next visit posts $12 and
+the wall kick posts $08 on 475. The settled crystal leaves the visible
+area on 505. [Its last visit](../../XSharp.Gameplay.X2/X2CrystalHunterTask.cs)
+on 506 still runs the support check and advances the animation to
+39 before releasing both slots and the enemy placement. The previous
+control retired it with 40 ticks remaining. Eight isolated releases
+vary player overlap and animation reload, including the backward loop
+at $BA9D. Flight still retires before movement on a visibility miss.
+
+The connected XSharp check matches the original CPU and the isolated
+BizHawk capture on 608 more timestamps, 9,501 selected bytes and 634
+ordered entries for 453–528. The new selection adds the enemy mask,
+gravity, polarity, emission delay, retained crystal countdown, item
+record fields and each fragment's slot, position, speed and target.
+From 189 through 528 the ordered lists cover 340 visits and 2,286
+entries. The next unsupported transition is the simultaneous wall
+kick and switch to the buster on 529. This comparison stops at the
+logical lists. It leaves final OAM, RGB and PCM open for Burner.
 
 Use Python 3.14, the private X2 ROM and BK2 and the parent of the
 Burner capture produced by `x2_stage_task_clock.py --lists`.

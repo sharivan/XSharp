@@ -34,6 +34,28 @@ public sealed partial class X2TeleportPlayerTests
         public List<X2Cx4SpriteRecord> Behind { get; } = [];
         public ulong Small;
 
+        public X2SteadyMagneticField? Field;
+        public int VisitField(X2NormalGameplayClock run, byte[] image, ref ulong occupied, Span<int> handlers)
+        {
+            if (Field == null) return 0;
+            ushort x = (ushort)(run.Player.Motion.XRaw >> 8), y = (ushort)(run.Player.Motion.YRaw >> 8);
+            X2ActorGraphics Page() => X2ActorGraphics.ResolveResource(image, run.Loader, pages.Stage,
+                pages.Set, pages.LastResource, 0x3A, 0x3B);
+            int count = Field.VisitChildren(true, ref occupied, FractionsY, run.CameraX, run.CameraY,
+                x, y, 26, run.Loader.Queue, image, Page, run.NextRandom, handlers, Behind);
+            if (!Field.Owner.Retired)
+            {
+                int? prior = Field.GraphicsSlot;
+                handlers[count++] = Field.VisitOwner(ref occupied, Occupied, x, y,
+                    image.AsSpan(6 * 32768, 32768), run.Loader.Queue, run.NextRandom, out byte? gravity);
+                if (prior.HasValue && Field.Owner.Retired) Occupied &= (ushort)~(1 << prior.Value);
+                if (Field.GraphicsActive && Field.GraphicsSlot is int slot) Occupied |= (ushort)(1 << slot);
+                if (gravity.HasValue) run.SetFieldGravity(gravity.Value);
+            }
+            return count + Field.VisitChildren(false, ref occupied, FractionsY, run.CameraX, run.CameraY,
+                x, y, 26, run.Loader.Queue, image, Page, run.NextRandom, handlers[count..], Behind);
+        }
+
         public int[] VisitSupports(X2NormalGameplayClock run, ReadOnlySpan<byte> bank)
         {
             var costs = new List<int>();
@@ -100,6 +122,17 @@ public sealed partial class X2TeleportPlayerTests
             bool diskDrawn = DiskSprite.HasValue;
             DiskSprite = ShieldSprite = null;
             int x = run.Player.Motion.XRaw >> 8;
+            if (crystal?.ReleasedBodySlot is int released)
+            {
+                Assert.Equal(diskSlot, released);
+                Assert.NotNull(disk);
+                Assert.Null(shield);
+                Assert.True(links.Remove(released));
+                retiredBodies[released] = new((ushort)(0x0D18 + 64 * released),
+                    (byte)(disk.Origin.X.RawValue >> 8), (byte)(disk.Origin.Y.RawValue >> 8));
+                Occupied &= (ushort)~(1 << released);
+                disk = null;
+            }
             foreach (int slot in retiring)
             {
                 if (releasingBody == slot)
@@ -149,6 +182,11 @@ public sealed partial class X2TeleportPlayerTests
                 if (bodies.TryGetValue(i, out var body))
                     VisitBody(run, i, body, shot, box, game,
                         crystal?.Weapon is { } current ? [current] : weapons);
+                else if (Field?.GraphicsSlot == i && Field.GraphicsActive)
+                {
+                    EnemyWork.Add(Field.VisitGraphics(Occupied, run.CameraX, game, run.Loader.Queue));
+                    if (!Field.GraphicsActive) Occupied &= (ushort)~(1 << i);
+                }
                 else if (disk != null && i == diskSlot)
                 {
                     if (crystal is { Captured: true } && crystal.TargetSlot == i)
@@ -305,10 +343,18 @@ public sealed partial class X2TeleportPlayerTests
             byte state = body.State, step = body.Step;
             bool initial = queued.Any(placement => placement.Slot == slot);
             var previous = Pose(body.Animation);
+            ushort priorX = (ushort)body.Origin.X.Floor();
             int priorY = body.Origin.Y.RawValue >> 8;
+            var field = new X2ReploidField(0, (byte)(Field?.Applied ?? 0));
+            field.Sample(priorX, out byte gravity);
+            byte hop = body.Hop, wait = body.Wait;
+            bool right = body.Facing == XSharp.Engine.Direction.RIGHT;
+            short priorXSpeed = (short)(body.Velocity.X.RawValue >> 8);
+            int priorXRaw = body.Origin.X.RawValue >> 8;
             short priorVelocity = (short)-(body.Velocity.Y.RawValue >> 8);
+            byte cue = 0;
             if (!initial)
-                body.Advance(playerX, Material, checkHangingShots: position =>
+                cue = body.Advance(playerX, Material, gravity, checkHangingShots: position =>
                 {
                     if (box is not Box weapon) return;
                     var zone = HangedReploid.SelectHitZone(weapon, position, body.State, body.Step);
@@ -330,20 +376,20 @@ public sealed partial class X2TeleportPlayerTests
             else if (state == 0)
             {
                 cost = X2ReploidWork.RequestSupport(x, y, run.CameraX, run.CameraY,
-                    previous, bank, ref Small, out info.Support);
+                    previous, bank, ref Small, out info.Support, field);
                 Assert.NotNull(info.Support);
             }
             else if (state == 2)
             {
                 var support = info.Support!.Value;
                 cost = X2ReploidWork.Hanging(x, y, run.CameraX, run.CameraY, info.Visible, previous,
-                    bank, run.Player, ref support, ref info.Alerted, weapons);
+                    bank, run.Player, ref support, ref info.Alerted, weapons, field, priorX);
                 info.Support = support;
             }
             else if (state == 4 && step == 0)
             {
                 cost = X2ReploidWork.Unlink(x, y, run.CameraX, run.CameraY, info.Visible, previous,
-                    bank, run.Player, info.Support!.Value, ref Small, weapons);
+                    bank, run.Player, info.Support!.Value, ref Small, weapons, field);
                 info.Support = null;
             }
             else if (state == 4 && step == 2)
@@ -355,14 +401,27 @@ public sealed partial class X2TeleportPlayerTests
                 Assert.Equal(expectedVelocity, -(body.Velocity.Y.RawValue >> 8));
                 Assert.Equal(landed, body.Step == 4);
             }
-            else if (state == 4 && step == 4)
+            else if (state == 4 && step == 10)
             {
-                cost = X2ReploidWork.Landing(x, y, false, info.Visible,
-                    run.CameraX, run.CameraY, previous, bank, run.Player, weapons);
+                cost = X2ReploidWork.Jump(priorXRaw, priorY, priorXSpeed, priorVelocity, right, info.Visible,
+                    run.CameraX, run.CameraY, previous, bank, run.Player, terrain, out var next, weapons, field);
+                Assert.Equal((body.Origin.X.RawValue >> 8, body.Origin.Y.RawValue >> 8), (next.XRaw, next.YRaw));
+                Assert.Equal(body.Step == 12, next.Landed);
+            }
+            else if (state == 4 && step is 4 or 6 or 8 or 12)
+            {
+                cost = X2ReploidWork.PrepareHop(step, x, y, right, info.Visible, run.CameraX, run.CameraY,
+                    previous, bank, run.Player, weapons, out byte after, out bool facing, field, hop, wait);
+                Assert.Equal((body.Step, body.Facing == XSharp.Engine.Direction.RIGHT), (after, facing));
             }
             else
                 throw new InvalidOperationException("Unreviewed Reploid action in the entrance.");
 
+            if (cue != 0)
+            {
+                Assert.Null(EnemyCue);
+                EnemyCue = cue;
+            }
             Assert.Equal(Pose(body.Animation), cost.Animation);
             EnemyWork.Add(cost.HandlerMasterCycles);
             info.Visible = cost.Sprite.HasValue;

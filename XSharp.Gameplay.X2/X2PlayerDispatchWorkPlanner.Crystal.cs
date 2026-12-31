@@ -47,7 +47,7 @@ public static partial class X2PlayerDispatchWorkPlanner
         var shot = player.Shot;
         if (player.Arm is not { Weapon33: 2, Stock8E: 0, Stock8F: 0, Charged7D: 0, TriggerA5: <= 1 } ||
             (equipment & 2) == 0 || (input.Pressed & ~input.Held) != 0 || input.WeaponSlots is not ushort slots ||
-            (input.Pressed & 0x30) != 0 || player.Mode is not (0x54 or 0x56 or 8 or 6 or 4 or 0x14) ||
+            (input.Pressed & 0x30) != 0 || player.Mode is not (0x54 or 0x56 or 8 or 6 or 4 or 0x14 or 0x10 or 0x12) ||
             shot.ChargeMode58 is not (0 or 2 or 4 or 6) || shot.ChargeMode58 >= 4 && (!held || press) ||
             shot.ChargeMode58 == 6 && shot.Charge57 >= 139 ||
             press && (player.Mode is not (0x14 or 0x54) || player.Substate != 1))
@@ -139,6 +139,8 @@ public sealed partial class X2NormalGameplayClock
         // $B8C6 sets bit 15 until the HUD consumes the change.
         weaponStock[selectedWeapon - 1] = (byte)emission.Energy;
         selectedEnergy = weaponStock[selectedWeapon] = (byte)((emission.Energy >> 8) & 127);
+        if (work.WallDust is X2WallSlideParticle dust)
+            Seed = dust.Seed;
         if (work.ArmDisplay.CopiedSelector is byte palette)
             Loader.Queue.RequestChargePalette(palette);
         Loader.Queue.Append(work.Transfers);

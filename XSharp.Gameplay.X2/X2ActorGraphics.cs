@@ -17,7 +17,13 @@ internal readonly record struct X2ActorGraphics(byte Group, byte TilePage, byte 
         int entry = 6 * 0x8000 + 0x234D + (id - 1) * 2;
         if (image[entry] != group)
             throw new InvalidDataException("Unexpected X2 actor sheet.");
-        byte resource = image[entry + 1];
+        return ResolveResource(image, loader, stage, initialCompletedSet, initialLastResource, image[entry + 1], group);
+    }
+
+    // Small handlers such as $04:D889 address the loaded resource directly.
+    internal static X2ActorGraphics ResolveResource(ReadOnlySpan<byte> image, X2ObjectGraphicsLoader loader,
+        byte stage, byte? initialCompletedSet, byte initialLastResource, byte resource, byte group)
+    {
         if (loader.Attributes(resource) != 0)
             return new(group, loader.TilePage(resource), loader.Attributes(resource));
         if (initialCompletedSet is byte loadSet)
