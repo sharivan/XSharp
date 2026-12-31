@@ -2,6 +2,7 @@ using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
+using XSharp.Gameplay.X2;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -13,6 +14,7 @@ public sealed class AgileFlyerShot : Sprite, INativeProjectileContact
 {
     private EntityReference<AgileFlyer>? owner;
     private bool mirrored, runOnAllocation, release, grounded;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool submitted;
     private int target, counter;
     public AgileFlyer? Owner => owner?.Target;
     public int Variant { get; private set; }
@@ -71,7 +73,7 @@ public sealed class AgileFlyerShot : Sprite, INativeProjectileContact
         CanGoOutOfMapBounds = true;
         Visible = Animating = false;
         Age = 0;
-        release = grounded = false;
+        release = grounded = submitted = false;
     }
 
     protected override void DoPhysics() { }
@@ -170,7 +172,12 @@ public sealed class AgileFlyerShot : Sprite, INativeProjectileContact
                 break;
         }
         if (CurrentAnimation != null) SetCurrentAnimationByName("Original", Pose);
-        Visible = CurrentAnimation != null;
+        // $00:D859 runs after movement and contact. The following visit
+        // tests +$0E even when a host has no sprite sheet or render pass.
+        var camera = Engine.Camera.LeftTop;
+        submitted = unchecked((ushort)(Origin.X.Floor() - camera.X.Floor() + 32)) < 320 &&
+            unchecked((ushort)(Origin.Y.Floor() - camera.Y.Floor() + 16)) < 256;
+        Visible = submitted && CurrentAnimation != null;
         Animating = false;
     }
 
@@ -197,8 +204,15 @@ public sealed class AgileFlyerShot : Sprite, INativeProjectileContact
                 Velocity = (FixedSingle.FromSubpixels(mirrored ? -896 : 896), 0);
             }
         }
-        if (Engine.Player is { Alive: true, Dying: false, NoClip: false } player &&
-            IntersectsHitboxes(player.MountedVehicle ?? player))
-            Hurt(player.MountedVehicle ?? player, 2);
+        // $29:CDEE -> $08:D758 reads the previous submission, then
+        // $08:D865 accepts equality at the outer edge of both shapes.
+        if (!submitted || Engine.Player is not { Alive: true, Dying: false, NoClip: false } player) return;
+        var target = player.MountedVehicle ?? player;
+        for (int i = 0; i < target.HitboxPartCount; i++)
+            if (X2BusterControl.Intersects(Hitbox, target.GetHitboxPart(i)))
+            {
+                Hurt(target, 2);
+                break;
+            }
     }
 }
