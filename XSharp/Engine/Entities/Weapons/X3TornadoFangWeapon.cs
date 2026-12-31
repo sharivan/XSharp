@@ -79,8 +79,19 @@ public sealed class X3TornadoFangWeapon : X3SpecialWeapon, INativeWeaponAttack, 
                     slots.Pool.ReadRetainedWord(Index, 0x14), slots.Pool.ReadRetainedByte(Index, 0x13));
             else
                 charge.Begin(gun, Direction == Direction.RIGHT, image);
-            // The first recorded held frame already has age 1.
-            charge.Step(gun,Direction==Direction.RIGHT,image,true,PlayerOwner.WallSliding);
+            // $01:BE69 reserves the slot before $01:AF78 samples Shot
+            // on the late pass. An immediate release never reaches age one.
+            bool right = Direction == Direction.RIGHT;
+            bool held = Engine.PlayerProfile.SourceGame != OriginalGame.X3 || !PlayerOwner.Shooting || PlayerOwner.PressingShot;
+            charge.Step(gun, right, image, held, held && ProbeDrillWall(gun, right, image));
+            if (charge.Attached)
+                PlayerOwner.RefreshX3DrillFiringTimer();
+            else
+            {
+                Origin = gun;
+                Visible = false;
+                Damage = 0;
+            }
             PlayCue(0x44);
         }
         else
@@ -97,6 +108,21 @@ public sealed class X3TornadoFangWeapon : X3SpecialWeapon, INativeWeaponAttack, 
     {
         base.OnPostSpawn();
         if (!Charged || charge.Alive) Sync();
+    }
+
+    internal bool ProbeDrillWall(Vector gun, bool right, byte image)
+    {
+        if (image != 14) return false;
+        if (Engine.PlayerProfile.SourceGame != OriginalGame.X3) return PlayerOwner.WallSliding;
+
+        // $01:BFC4 samples a point above the socket. The outgoing wall
+        // image can outlive the sliding state on a transition to fall.
+        var point = gun.RoundToFloor() + new Vector(right ? -8 : 8, -16) + Consts.WORLD_OFFSET;
+        var layout = Engine.World.ForegroundLayout;
+        if (point.X < 0 || point.Y < 0 || point.X >= layout.Width || point.Y >= layout.Height) return false;
+        int material = (int)(layout.GetMapFrom(point)?.CollisionData ?? CollisionData.NONE) & 255;
+        // CMP #$33 followed by BPL tests bit 7 of the difference.
+        return material is >= 0x33 and <= 0xB2;
     }
 
     private bool TryAttachment(out Vector gun, out byte image)
@@ -117,7 +143,7 @@ public sealed class X3TornadoFangWeapon : X3SpecialWeapon, INativeWeaponAttack, 
         // Both $01:AB43 and $01:BEEE request routine 0A. The actor owns
         // its slot until $01:AC79 or $01:BF52 on the next dispatch.
         if (PlayerOwner == null || !PlayerOwner.Alive || PlayerOwner.Dying ||
-            (Charged ? !charge.Alive : !normal.Alive))
+            (Charged ? !charge.Alive && initializedFrame != Engine.FrameCounter : !normal.Alive))
         {
             Kill();
             return;
@@ -142,7 +168,8 @@ public sealed class X3TornadoFangWeapon : X3SpecialWeapon, INativeWeaponAttack, 
                 byte image = charge.Image;
                 if (held && !TryAttachment(out gun, out image))
                     image = 0;
-                charge.Step(gun, Direction == Direction.RIGHT, image, held, PlayerOwner.WallSliding);
+                bool right = Direction == Direction.RIGHT;
+                charge.Step(gun, right, image, held, held && charge.Attached && ProbeDrillWall(gun, right, image));
                 if (charge.DebrisRequested)
                     EmitDebris(charge.Origin + (Direction == Direction.RIGHT ? -4 : 4, -4));
                 if(charge.EnergyDebit!=0)Engine.DebitTornadoFang();
