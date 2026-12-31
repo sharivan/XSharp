@@ -426,6 +426,7 @@ public sealed partial class X3TaskClockCaptureTests
         using var queue = new FrostCommandQueue(game, initial);
         var events = new FrostEventSlots(movie.BizHawk.InitialX3EventLinks.Span);
         var actors = new FrostActorWalk(game, image);
+        var terrain = new FrostTerrainContacts(game, image);
         var clock = X3PauseReturnTests.AfterPause(image);
         var anchors = Read("Frost Shield", "visits.jsonl").Where(r => r.Sample <= 733).ToDictionary(r => r.Sample);
         ushort Joy(int n) => (ushort)X2OpeningCapture.Joy(movie[n]);
@@ -439,12 +440,19 @@ public sealed partial class X3TaskClockCaptureTests
             queue.Project(row, ram);
             var camera = display.Project(game, row, ram, Joy(sample - 1), Joy(sample - 2));
             camera = actors.Project(camera, row.Restricted);
+            var restricted = row.Restricted;
+            if (camera?.Sweep is { } sweep) camera = camera with { Sweep = terrain.Project(sweep) };
+            else if (restricted != null) restricted = terrain.Project(restricted);
             display.ProjectPalettes(game, ram, row);
             display.ProjectUploads(game, image, ram, row);
             Assert.Equal(row.First, Joy(sample));
             Assert.Equal(row.Second, Joy(sample + 1));
             byte[] links = events.Project(game, row, ram);
-            var input = row with { Memory = ram, Links = links, CameraVisit = camera, First = Joy(sample), Second = Joy(sample + 1) };
+            var input = row with
+            {
+                Memory = ram, Links = links, CameraVisit = camera, Restricted = restricted,
+                First = Joy(sample), Second = Joy(sample + 1)
+            };
             long start = clock.MasterCycles;
             var result = Run(input, clock, image);
             video = result.Task.NormalHandler.VideoCounter;
@@ -468,6 +476,7 @@ public sealed partial class X3TaskClockCaptureTests
         Assert.Equal((181, 26, 12), (display.FullPalettes, display.PartialPalettes, display.SimultaneousPalettes));
         Assert.Equal(62727, events.Checks);
         Assert.Equal((711, 7757), (actors.Sweeps, actors.Calls));
+        Assert.Equal((1410, 4765, 2673), (terrain.Contacts, terrain.Indexed, terrain.Direct));
         Assert.Equal((36, 36), (queue.Requests, queue.Accepted));
         Assert.Empty(anchors);
         Assert.Equal((733, 712, 9), (sample, display.Movements, display.Held));
