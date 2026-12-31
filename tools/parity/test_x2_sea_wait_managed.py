@@ -10,7 +10,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from managed_clock_control import run_control
 from annotated_routines import ROOT
-from managed_field_symbols import SYMBOL_CHECK, documents, source_bytes
+from managed_field_symbols import SYMBOL_CHECK, current_documents, documents, source_bytes
 
 B2 = "b278f85d130287be3f85d863e2b8356148211937"
 SOURCES = (
@@ -113,8 +113,8 @@ def cases(folder):
     return memory, keys, selected
 
 
-def compare(build, frames, keys, selected):
-    inputs = list(documents(build, SOURCES, revision=B2))
+def compare(build, frames, keys, selected, *, current=False):
+    inputs = list(current_documents(build, SOURCES) if current else documents(build, SOURCES, revision=B2))
     name = "XSharp.LevelSandbox/Assets/Levels/X2/03.xlevel"
     if (ROOT/name).read_bytes() != source_bytes(name, revision=B2):
         raise ValueError("Recheck the X2 stage 03 package")
@@ -191,6 +191,15 @@ class SeaManagedWait(unittest.TestCase):
     def test_recorded_dispatch_and_every_display(self):
         data = cases(Path(os.environ["XSHARP_TEST_SEA_TIMING"]))
         outputs = compare(Path(os.environ["XSHARP_TEST_B2_BUILD"]), *data)
+        verify(self, iter(outputs), *data)
+
+
+@unittest.skipUnless(os.getenv("XSHARP_TEST_SEA_ENGINE") and os.getenv("XSHARP_TEST_SEA_TIMING"),
+                     "Set XSHARP_TEST_SEA_ENGINE and XSHARP_TEST_SEA_TIMING")
+class SeaCurrentWait(unittest.TestCase):
+    def test_live_wait_controller_and_unscheduled_control(self):
+        data = cases(Path(os.environ["XSHARP_TEST_SEA_TIMING"]))
+        outputs = compare(Path(os.environ["XSHARP_TEST_SEA_ENGINE"]), *data, current=True)
         verify(self, iter(outputs), *data)
 
 

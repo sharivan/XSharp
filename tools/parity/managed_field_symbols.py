@@ -26,6 +26,14 @@ def documents(build, paths, *, revision=None):
         yield path + " " + sha256(source_bytes(path, revision=revision)).hexdigest()
 
 
+def current_documents(build, paths):
+    """Check a fresh local build against its current source tree, including uncommitted changes."""
+    yield str(build)
+    yield str(len(paths))
+    for path in paths:
+        yield path + " " + sha256((ROOT / path).read_bytes()).hexdigest()
+
+
 SYMBOL_CHECK = r"""
 using System.Reflection;
 using System.Reflection.Metadata;

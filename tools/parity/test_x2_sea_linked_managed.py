@@ -11,7 +11,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from managed_clock_control import run_control
-from managed_field_symbols import SYMBOL_CHECK, documents, source_bytes
+from managed_field_symbols import SYMBOL_CHECK, current_documents, documents, source_bytes
 from annotated_routines import ROOT
 from test_x2_sea_wait_managed import B2
 import linux_x2_sea_bubble as live
@@ -58,7 +58,8 @@ _ = hidden;
 var data=File.ReadAllBytes(Console.ReadLine());
 if(Convert.ToHexString(SHA256.HashData(data))!=Console.ReadLine())throw new InvalidDataException("Stage archive");
 var type=tests.GetType("XSharp.Tests.CommonEnemyIntegrationTests",true);
-foreach (int mode in new[]{0,1})
+bool current=bool.Parse(Console.ReadLine());
+foreach (int mode in current ? new[]{0} : new[]{0,1})
 {
     using var suite=(IDisposable)Activator.CreateInstance(type);
     var engine=(BaseEngine)type.GetField("engine",instance).GetValue(suite);
@@ -139,7 +140,8 @@ foreach (int mode in new[]{0,1})
             Entity[] selected=Shots().Where(p=>mode==0||!fresh.Contains(p)).Cast<Entity>()
                 .Append(launcher).Append(turret).OrderBy(e=>e.ControllerPriority).ToArray();
             foreach(var actor in selected)actor.PreThink();
-            dispatch.Invoke(engine,[selected,false,false]);
+            // The current dispatcher also accepts the late player-chain flag.
+            dispatch.Invoke(engine,current ? [selected,false,false,false] : [selected,false,false]);
             foreach(var actor in selected)actor.PostThink();
             if(n==431)route.Attack=64;
             if(n==711)route.Attack=0;
@@ -168,11 +170,12 @@ def state(w, s):
     return *position(w, s), w[s+15], w[s+19], w[s+39]
 
 
-def records(build, memory, turns):
-    yield from documents(build, SOURCES, revision=B2)
+def records(build, memory, turns, *, current=False):
+    yield from (current_documents(build, SOURCES) if current else documents(build, SOURCES, revision=B2))
     yield str(ROOT/STAGE)
     yield sha256(source_bytes(STAGE, revision=B2)).hexdigest().upper()
-    for _ in range(2):
+    yield str(current)
+    for _ in range(1 if current else 2):
         for n, w in memory.items():
             vx, vy = motion(w, 0xD18)
             row = [n, w[0x9CC], int(n in turns), *position(w, 0xD18), vx, -vy,
@@ -273,6 +276,34 @@ class SeaLinked(unittest.TestCase):
         memory, turns = samples(Path(os.environ["XSHARP_TEST_SEA_TIMING"]), Path(os.environ["XSHARP_TEST_SEA_BUBBLE"]))
         lines = run_control(build, PROGRAM, records(build, memory, turns), x2_enemies=True)
         check(self, memory, turns, lines)
+
+
+@unittest.skipUnless(all(os.getenv(v) for v in ("XSHARP_TEST_SEA_TIMING", "XSHARP_TEST_SEA_BUBBLE",
+                                                "XSHARP_TEST_SEA_ENGINE")), "Set both Sea folders and XSHARP_TEST_SEA_ENGINE")
+class SeaCurrentLinked(unittest.TestCase):
+    def test_all_parts_and_missile_records_including_pending_speeds(self):
+        build = Path(os.environ["XSHARP_TEST_SEA_ENGINE"])
+        memory, turns = samples(Path(os.environ["XSHARP_TEST_SEA_TIMING"]), Path(os.environ["XSHARP_TEST_SEA_BUBBLE"]))
+        self.assertEqual((len(memory), len(turns)), (588, 449))
+        lines = iter(run_control(build, PROGRAM, records(build, memory, turns, current=True), x2_enemies=True))
+        states = Counter()
+        for n, w in memory.items():
+            tag, mode, number, *fields = next(lines).split()
+            self.assertEqual((tag, mode, int(number)), ("P", "0", n))
+            self.assertEqual(list(map(int, fields)),
+                             [w[0xD53], w[0xD9B], w[0x1F59], *state(w, 0xD98), *state(w, 0xE98)], n)
+            for slot in range(0x1318, 0x1518, 64):
+                if not w[slot]:
+                    continue
+                tag, mode, number, *fields, age = next(lines).split()
+                self.assertEqual((tag, mode, int(number)), ("S", "0", n))
+                self.assertEqual(list(map(int, fields)),
+                                 [slot, w[slot+10], w[slot+11], w[slot+1], *position(w, slot), *motion(w, slot)],
+                                 (n, hex(slot)))
+                self.assertEqual(int(age) == 0, w[slot+1] == 0, (n, hex(slot)))
+                states[w[slot+1]] += 1
+        self.assertIsNone(next(lines, None))
+        self.assertEqual(states, {0: 9, 2: 464, 4: 4})
 
 
 if __name__ == "__main__":

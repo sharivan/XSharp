@@ -64,6 +64,10 @@ public partial class CommonEnemyIntegrationTests
         var shots = engine.Entities.OfType<SeaCanthllerProjectile>().OrderBy(shot => shot.ControllerPriority).ToArray();
         Assert.Equal(volley ? 3 : 1, shots.Length);
         Assert.All(shots, shot => Assert.True(shot.Spawning));
+        // The launcher changed the integer position. The slot still has
+        // both speeds from its previous occupant until the next dispatch.
+        Assert.Equal(retained, shots[0].Velocity);
+        Assert.All(shots.Skip(1), shot => Assert.Equal(Vector.NULL_VECTOR, shot.Velocity));
         var expected = new Vector(120, 96) + fraction;
         Assert.Equal(volley ? expected + (-10, -15) : expected, shots[0].Origin);
 
@@ -125,6 +129,7 @@ public partial class CommonEnemyIntegrationTests
             Assert.True(dispatcher.SpawnSeaCanthllerProjectile(owner, false, 0, origin, velocity));
             var cancelled = engine.Entities.OfType<SeaCanthllerProjectile>().Single(s => s.Spawning);
             Assert.Equal(reusedSlot.ApplyFractions(origin), cancelled.Origin);
+            Assert.Equal(Speed(-111, 452), cancelled.Velocity);
             cancelled.Kill();
             Assert.True(slots.TryAllocate(9002, out var again));
             Assert.Equal(reusedSlot, again);

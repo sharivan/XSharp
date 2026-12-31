@@ -500,12 +500,15 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
         shot.Encounter = Engine.Entities.GetReferenceTo(encounter);
         shot.Volley = volley;
         shot.Subtype = subtype;
-        // $03:DE08 leaves the speed words in place. $01:D0C4 instead
-        // finishes bubble setup with a copy of the linked part's velocity.
-        shot.LaunchVelocity = volley && projectileSlots.UsesNativeSlots
-            ? new Vector(FixedSingle.FromSubpixels(unchecked((short) projectileSlots.ReadRetainedWord(shot.Index, 0x1A))),
-                FixedSingle.FromSubpixels(-unchecked((short) projectileSlots.ReadRetainedWord(shot.Index, 0x1C))))
-            : velocity;
+        // $03:9384 and $03:93F8 do not write either speed on allocation.
+        // Both records still expose the old words during the pending visit.
+        if (projectileSlots.UsesNativeSlots)
+            shot.Velocity = new Vector(
+                FixedSingle.FromSubpixels(unchecked((short) projectileSlots.ReadRetainedWord(shot.Index, 0x1A))),
+                FixedSingle.FromSubpixels(-unchecked((short) projectileSlots.ReadRetainedWord(shot.Index, 0x1C))));
+        // $03:DE08 keeps those words. Only the bubble copies the linked
+        // body's velocity on setup at $01:D0C4.
+        shot.LaunchVelocity = volley && projectileSlots.UsesNativeSlots ? shot.Velocity : velocity;
         shot.AssignNativeSlot(slot);
         shot.Spawn();
         return true;

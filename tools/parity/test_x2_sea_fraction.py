@@ -9,7 +9,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from managed_clock_control import run_control
-from managed_field_symbols import SYMBOL_CHECK, documents
+from managed_field_symbols import SYMBOL_CHECK, current_documents, documents
 import test_x2_sea_course as course
 from test_x2_sea_wait_managed import B2
 
@@ -102,7 +102,15 @@ class SeaFraction(unittest.TestCase):
     @unittest.skipUnless(os.getenv("XSHARP_TEST_B2_BUILD"), "Set XSHARP_TEST_B2_BUILD")
     def test_full_and_vacant_imports_through_the_compiled_route(self):
         build = Path(os.environ["XSHARP_TEST_B2_BUILD"])
-        rows = iter(run_control(build, PROGRAM, documents(build, SOURCES, revision=B2), x2_enemies=True))
+        self.check_routes(build, documents(build, SOURCES, revision=B2))
+
+    @unittest.skipUnless(os.getenv("XSHARP_TEST_SEA_ENGINE"), "Set XSHARP_TEST_SEA_ENGINE")
+    def test_full_and_vacant_imports_through_the_current_route(self):
+        build = Path(os.environ["XSHARP_TEST_SEA_ENGINE"])
+        self.check_routes(build, current_documents(build, SOURCES))
+
+    def check_routes(self, build, inputs):
+        rows = iter(run_control(build, PROGRAM, inputs, x2_enemies=True))
         for partial in (True, False):
             for f in range(256):
                 n = request(f)
