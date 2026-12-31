@@ -12,27 +12,8 @@ public readonly record struct X2ScriverGraphics(byte TilePage, byte Flags11)
     public static X2ScriverGraphics Resolve(ReadOnlySpan<byte> image, X2ObjectGraphicsLoader loader,
         byte stage, byte? initialCompletedSet, byte initialLastResource)
     {
-        if (image.Length < 0x2B * 0x8000 || image.Length % 0x8000 != 0)
-            throw new ArgumentException("Supply the headerless X2 image including bank 2A.", nameof(image));
-        const int entry = 6 * 0x8000 + 0x235D;
-        if (image[entry] != 5)
-            throw new InvalidDataException("Unexpected X2 Scriver sheet.");
-        byte resource = image[entry + 1];
-        if (loader.Attributes(resource) != 0)
-            return new(loader.TilePage(resource), loader.Attributes(resource));
-        if (initialCompletedSet is byte loadSet)
-        {
-            var list = X2ObjectGraphicsMetadata.ReadLoadSet(image.Slice(0x2A * 0x8000, 0x8000), stage, loadSet);
-            if (list.Length != 0 && list[^1].Resource == initialLastResource)
-                for (int i = list.Length - 1; i >= 0; i--)
-                {
-                    var entryLoad = list[i];
-                    if (entryLoad.Resource != resource) continue;
-                    return new((byte) (entryLoad.DestinationWord >> 4),
-                        (byte) (0x20 | (entryLoad.DestinationWord >> 12) | (entryLoad.PalettePage >> 3)));
-                }
-        }
-        throw new NotSupportedException("X2 Scriver startup requires resident object graphics metadata.");
+        var page = X2ActorGraphics.Resolve(image, loader, stage, initialCompletedSet, initialLastResource, 9, 5);
+        return new(page.TilePage, page.Flags11);
     }
 }
 
@@ -203,7 +184,7 @@ public sealed class X2ScriverTask
         Visible = unchecked((ushort) (Y - cameraY + 16)) < 256;
         clocks += Visible ? 842 : 458;
         X2Cx4SpriteRecord? sprite = Visible
-            ? new X2Cx4SpriteRecord(5, (byte) (Animation.FrameFlags & 127), (byte) (Flags11 & 0xC0), Y)
+            ? new X2Cx4SpriteRecord(5, (byte) (Animation.FrameFlags & 127), Flags11, Y)
             : null;
         return new(X2MainActorWorkPlanner.LongHandler(clocks), sprite);
     }

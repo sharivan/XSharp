@@ -1735,10 +1735,10 @@ floor bit delays support by four visits with fraction $DC and by
 five with fraction zero. The raw final Y varies from 153,418 to
 153,530.
 
-At 624 a spark and dust coexist for the first time in this window.
-The stage check now submits the dust after the item in $E9 and
-the spark after the charge particle in $EA. Both submissions use
-the small pool order. Omitting command 8 from $08:983B on the jump
+At 624 dust follows the item in $E9. The spark initializes on
+that call and first enters $EA after the charge particle at 625.
+Both submissions follow the small pool order.
+Omitting command 8 from $08:983B on the jump
 at 645 made the next entry 386 clocks early with identical selected
 state. The [CPU check](../../tools/parity/test_x2_neons_hop.py)
 observes that call, the slide and the wall kick without playback.
@@ -1855,11 +1855,63 @@ and the Neons case of `X2ReadyAdmissionTests`. The connected
 entry runs in `X2TeleportPlayerTests` with the ROM and BK2 alone
 when the packaged stage is installed.
 
+### Neons sprite order and the dash spark
+
+The first attribute difference was dust in slot $1838 on display 262.
+The managed estimate retained the flip ($40) and dropped the OBJ
+priority and palette ($64 on the CPU). Correct timing alone left
+1,485 of 4,597 submissions with the wrong $11 byte. The breakdown
+was 397 effects, 189 pickups, 297 Disk Boy and shield entries, and
+602 Reploid, support and fragment entries.
+
+The [owner lookup](../../XSharp.Gameplay.X2/X2ActorGraphics.cs)
+uses the resource pair at $06:A34D and the resident page tables
+read by $00:DA22. The first completed load set gives Disk Boy
+sheet $7D, tile base $70 and attributes $2F. The Reploid has
+sheet $0D, base zero and attributes $2B. Children use their
+owner's page. Independent CPU calls and a changed palette
+control check this distinction. Dust, sparks and pickups already
+held the full $11 byte before their list submissions.
+
+For 14 submissions on displays 625–638, the spark in $1878 also
+kept Y=670 instead of 668. $08:C232 reserves a slot. $01:EB25
+copies both integer coordinates after the late terrain pass and
+preserves the slot fractions. The normal ground and air variants
+hold that origin even if X moves or turns. Subtype zero alone
+follows X again at $01:EB40 in the CPU control.
+
+[CPU execution and a separate BizHawk observation](../../tools/parity/test_x2_neons_hop.py)
+agree at all 727 visits to $D36D during gameplay, including the
+submission delayed from display 483 to 484. Each sample starts with
+seven byte counts for $E8, $E9, $EA, the fixed entries, $EB, $EC
+and $ED. Each entry carries a 16-bit owner address, sheet, image,
+$11 and a 16-bit Y in little-endian order. The native comparison
+keeps the raw image byte. The [connected test](../../XSharp.Tests/X2AirborneSearchTests.Lists.cs)
+uses the seven-bit image index read by the CX4 work model.
+
+| Display range | Calls | Ordered entries |
+| --- | ---: | ---: |
+| 189–257 | 69 | 255 |
+| 258–427 | 170 | 1,257 |
+| 428–475 | 48 | 449 |
+| 476–491 | 14 | 156 |
+| 492–917 | 426 | 2,480 |
+
+The slot address distinguishes eight pairs with identical sheet,
+image index, attributes and Y in one list. On 266 the two dust
+entries are $1838 then $1878. On 521 the $EC list starts with
+$1158 and ends with $0BE8 despite their matching fields. A sort by
+address or by OBJ priority would discard the source order.
+The fixed entries on this route are legs, arms and X, in that order.
+All five managed comparisons pass. The test checks command inputs
+and leaves OAM component order, horizontal positions, tile content
+and final layer composition for a separate rendering comparison.
+
 ## Limits and reproduction
 
-Compare sprite attributes, layer priority, within-list draw order,
-actor visibility and animations throughout the route. Repeat with the
-Burner entrance, Gator, Sponge and Stag.
+Check final sprite composition and background layers for Neons.
+Repeat the timing and submission checks for the Burner entrance,
+Gator, Sponge and Stag.
 Full scene verification and the unpaced host integration remain open.
 
 Use a new private directory outside Git for the optional Linux measurement.

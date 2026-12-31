@@ -6,7 +6,20 @@ namespace XSharp.Gameplay.X2;
 /// Timing inputs for the normal $D42A record. Group, Frame, Flags and Y
 /// come from actor offsets $16, $17, $11 and $08 respectively.
 /// </summary>
-public readonly record struct X2Cx4SpriteRecord(byte Group, byte Frame, byte Flags, ushort Y);
+public readonly record struct X2Cx4SpriteRecord(byte Group, byte Frame, byte Flags, ushort Y)
+{
+    /// <summary>The source slot address, or zero for an isolated timing estimate.
+    /// Two entries can have identical art and Y but different horizontal positions.</summary>
+    public ushort OwnerAddress { get; init; }
+
+    internal X2Cx4SpriteRecord InEnemySlot(int slot) =>
+        (uint)slot < 15 ? this with { OwnerAddress = (ushort)(0x0D18 + slot * 64) }
+            : throw new ArgumentOutOfRangeException(nameof(slot));
+
+    internal X2Cx4SpriteRecord InSmallSlot(int slot) =>
+        (uint)slot < 40 ? this with { OwnerAddress = (ushort)(0x1818 + slot * 32) }
+            : throw new ArgumentOutOfRangeException(nameof(slot));
+}
 
 /// <summary>
 /// HG51B page zero work for X2 USA. Counts instructions, taken branches,

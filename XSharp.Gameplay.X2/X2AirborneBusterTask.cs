@@ -16,7 +16,8 @@ public readonly record struct X2ArmFlightActor(ushort Address, byte Variant, ush
     public bool InhibitContact { get; init; }
     /// <summary>Live integer receiver test for the primary shot, before the enemy pass.</summary>
     public XSharp.Math.Fixed.Geometry.Box? PrimaryHitbox { get; init; }
-    public X2Cx4SpriteRecord Sprite => new(Group, Image, Flags, (ushort)(YRaw >> 8));
+    public X2Cx4SpriteRecord Sprite =>
+        new(Group, Image, Flags, (ushort)(YRaw >> 8)) { OwnerAddress = Address };
 }
 
 /// <summary>One admitted visit. Slot order is retained within each priority queue.</summary>
