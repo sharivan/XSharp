@@ -165,6 +165,43 @@ public sealed class X2FinalRouteTests
     public void BothRoutesResolveTheTwoLowerEncounters(bool recovered, bool escape)
     {
         using var stage = new PackagedStage(true, keepFrames: recovered, nativeCameraBounds: true);
+        var (commands, requests) = RunZero(stage, recovered, 0, recovered ? 3 : 7);
+        var player = stage.Game.Player;
+        player.GodMode = false;
+        for (int i = 0; i < 54; i++) stage.Tick(Keys.RIGHT);
+        var virus = ReachLowerRoom(stage, recovered, commands);
+        RunVirus(stage, virus, recovered, commands, escape);
+        Assert.DoesNotContain(requests, r => r.Command == 0x63 && r.Source == typeof(X2NeoSigma).FullName);
+        if (recovered)
+            Assert.Equal(new byte[] { 0x75, 0x75, 0x76 }, requests.Where(r => r.Source == typeof(X2FinalShot).FullName).Select(r => r.Command));
+        else
+        {
+            var theme = Assert.Single(requests, r => r.Command == 0x5B);
+            Assert.Equal(3, theme.ChannelIndex);
+            Assert.True(theme.Loop);
+        }
+        Assert.All(requests.Where(r => r.Command >= 0x70 && r.Action is "Zero" or "Sigma"),
+            r => Assert.Equal("Overlay-63", r.Context));
+    }
+
+    [Theory]
+    // Delay the walk without overriding the running clock. The first two
+    // cases enter at the $09CC residues of the two B409 CPU runs. The
+    // others exercise the creation and last eligible visits of $3F/06.
+    [InlineData(true, 8, 11)]
+    [InlineData(false, 5, 12)]
+    [InlineData(true, 13, 0)]
+    [InlineData(true, 3, 6)]
+    [InlineData(true, 2, 5)]
+    public void FloorBurstsFollowTheClockAtTheSwordStrike(bool recovered, int wait, int hitPhase)
+    {
+        using var stage = new PackagedStage(true, keepFrames: recovered, nativeCameraBounds: true);
+        RunZero(stage, recovered, wait, hitPhase);
+    }
+
+    private static (List<byte>, List<NativeSoundRequest>) RunZero(
+        PackagedStage stage, bool recovered, int wait, int hitPhase)
+    {
         var game = stage.Game;
         var commands = new List<byte>();
         game.NativeMusicRequested += (g, command) => { if (g == OriginalGame.X2) commands.Add(command); };
@@ -183,13 +220,16 @@ public sealed class X2FinalRouteTests
         var player = game.Player;
         player.Origin = (3410, 440);
         game.Camera.LeftTop = (3282, 272);
-        for (int i = 0; i < 450; i++) stage.Tick();
+        for (int i = 0; i < 450 + wait; i++) stage.Tick();
         Assert.Equal(Phase.Waiting, actor.Control.State);
         Assert.False(player.InputLocked);
 
         var seen = new Dictionary<Phase, int>();
         var messages = new List<byte>();
         var volley = new List<int>();
+        var bursts = new HashSet<X2EnemyExplosion>();
+        var lower = new List<int>();
+        var upper = new List<int>();
         for (int t = 0; t < 5000 && actor.Control.State != Phase.Done; t++)
         {
             foreach (var hud in game.Entities.OfType<X2CapsuleDialogueHUD>())
@@ -211,6 +251,31 @@ public sealed class X2FinalRouteTests
                 OnlyTrack(game, "Common/5B");
             if (actor.Control.State is Phase.Strike or Phase.Debris or Phase.Farewell)
                 OnlyTrack(game, "Music/19");
+            if (actor.Control.State is Phase.Debris or Phase.Farewell)
+            {
+                if (!seen.TryGetValue(Phase.Debris, out int floorHit))
+                {
+                    floorHit = t;
+                    Assert.Equal(hitPhase, (int)ILogicClockSource.GetTick(actor) & 15);
+                }
+                foreach (var item in game.Entities.OfType<X2EnemyExplosion>())
+                {
+                    if (!bursts.Add(item)) continue;
+                    int x = item.PixelOrigin.X.Floor(), y = item.PixelOrigin.Y.Floor();
+                    if (y >= 479)
+                    {
+                        Assert.Contains(x, new[] { 3690, 3722 });
+                        Assert.Contains(y - (recovered ? 480 : 479), new[] { 0, 4, 16, 20 });
+                        lower.Add(t - floorHit);
+                    }
+                    else
+                    {
+                        Assert.Contains(x, new[] { 3688, 3704, 3720, 3736 });
+                        Assert.Contains(y, new[] { 437, 453 });
+                        upper.Add(t - floorHit);
+                    }
+                }
+            }
             if (!seen.TryAdd(actor.Control.State, t)) continue;
             switch (actor.Control.State)
             {
@@ -263,6 +328,22 @@ public sealed class X2FinalRouteTests
             Assert.Equal(921, seen[Phase.Fight] - fromProjection);
             Assert.Equal(428, seen[Phase.Cross] - seen[Phase.Apology]);
         }
+        // $29:C37B includes the transition to Farewell. $3F/06 ends
+        // earlier. With H & 15 == 3 its fourth boundary is H+61.
+        Assert.Equal(61, seen[Phase.Farewell] - seen[Phase.Debris]);
+        Assert.Equal(Enumerable.Range(1, 61).Where(k => ((hitPhase + k) & 7) == 0), lower);
+        Assert.Equal(Enumerable.Range(0, 59).Where(k => ((hitPhase + k) & 15) == 0), upper);
+        if (hitPhase is 11 or 12 or 7)
+        {
+            Assert.Equal(8, lower.Count);
+            Assert.Equal(4, upper.Count);
+        }
+        if (hitPhase == 3)
+        {
+            Assert.Equal(8, lower.Count);
+            Assert.Equal([13, 29, 45], upper);
+            Assert.Equal(61, lower[^1]);
+        }
         var hit = requests.Where(r => r.Source == typeof(X2FinalZero).FullName && r.Command is 0x20 or 0x21);
         Assert.Equal(Enumerable.Repeat((byte)0x20, recovered ? 0 : 31), hit.Select(r => r.Command));
         Assert.Equal(!recovered, seen.ContainsKey(Phase.Fight));
@@ -271,21 +352,7 @@ public sealed class X2FinalRouteTests
         Assert.Equal(new byte[] { 0x2B, 0x21, 0x19 }, commands);
         Assert.False(player.InputLocked);
         Assert.Null(game.Boss);
-        player.GodMode = false;
-        for (int i = 0; i < 54; i++) stage.Tick(Keys.RIGHT);
-        var virus = ReachLowerRoom(stage, recovered, commands);
-        RunVirus(stage, virus, recovered, commands, escape);
-        Assert.DoesNotContain(requests, r => r.Command == 0x63 && r.Source == typeof(X2NeoSigma).FullName);
-        if (recovered)
-            Assert.Equal(new byte[] { 0x75, 0x75, 0x76 }, requests.Where(r => r.Source == typeof(X2FinalShot).FullName).Select(r => r.Command));
-        else
-        {
-            var theme = Assert.Single(requests, r => r.Command == 0x5B);
-            Assert.Equal(3, theme.ChannelIndex);
-            Assert.True(theme.Loop);
-        }
-        Assert.All(requests.Where(r => r.Command >= 0x70 && r.Action is "Zero" or "Sigma"),
-            r => Assert.Equal("Overlay-63", r.Context));
+        return (commands, requests);
     }
 
     private static X2SigmaVirus ReachLowerRoom(PackagedStage stage, bool recovered, List<byte> commands)

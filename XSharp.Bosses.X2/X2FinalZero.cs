@@ -146,9 +146,11 @@ public sealed class X2FinalZero : X2HunterBody, IPlayerControlSource, IMovieActo
         {
             if (previous == Phase.Fight) X2FinalTerrain.Apply(8);
             X2FinalTerrain.Apply(9);
-            X2FinalEffect.Rubble();
+            X2FinalEffect.Rubble(input.Clock);
         }
         if (result.OpenFloor) X2FinalTerrain.Apply(11);
+        if (previous == Phase.Debris)
+            X2FinalEffect.FloorBurst(Position(Control.X256, Control.Y256), input.Clock);
         if (result.Tremor) shake.Begin(60, result.OpenFloor ? (byte)6 : (byte)4, 1);
 
         if (previous == Phase.Gauge) DisplayHealth();

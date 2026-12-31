@@ -24,10 +24,10 @@ public sealed class X2FinalEffect : Sprite, IMovieActorState
     [Precache]
     internal static void Precache() { }
 
-    private static void Launch(Kind kind, Vector origin, int selector = 0, X2FinalZero? parent = null)
+    private static bool Launch(Kind kind, Vector origin, int selector = 0, X2FinalZero? parent = null)
     {
         var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40);
-        if (!pool.Pool.HasFree || !Engine.Entities.TryCreate<X2FinalEffect>(out var created)) return;
+        if (!pool.Pool.HasFree || !Engine.Entities.TryCreate<X2FinalEffect>(out var created)) return false;
         var effect = created.Target;
         if (!pool.TryReserveUntilDeath(effect, out var slot))
             throw new InvalidOperationException("The checked X2 scene slot became unavailable.");
@@ -37,6 +37,7 @@ public sealed class X2FinalEffect : Sprite, IMovieActorState
         effect.owner = parent == null ? null : Engine.Entities.GetReferenceTo(parent);
         effect.Origin = slot.ApplyFractions(origin.RoundToFloor());
         effect.Spawn();
+        return true;
     }
 
     internal static void Gates()
@@ -52,7 +53,30 @@ public sealed class X2FinalEffect : Sprite, IMovieActorState
     }
 
     internal static void Incoming(int script) => Launch(Kind.Incoming, (3520, 442), script);
-    internal static void Rubble() => Launch(Kind.Rubble, (3688, 437));
+
+    internal static void Rubble(int tick)
+    {
+        // The small pool runs later on the sword strike itself. Late spawn
+        // initialization alone would defer the first controller visit to H+1.
+        Vector origin = (3688, 437);
+        if (Launch(Kind.Rubble, origin))
+            RegionBurst(origin, tick, 15, 0x30, 0x10);
+    }
+
+    // $29:C37B calls $08:E10B from Zero's body in addition to the
+    // stationary $3F emitter. The sound gate consumes its own draw
+    // before the independent X and Y draws, even if the pool is full.
+    internal static void FloorBurst(Vector origin, int tick) =>
+        RegionBurst(origin + (-64, 38), tick, 7, 0x20, 0x14);
+
+    private static void RegionBurst(Vector origin, int tick, int mask, int maskX, int maskY)
+    {
+        if ((tick & 15) == 0)
+            Cue((Engine.RNG.NextValue() & 1) == 0 ? (byte)0x23 : (byte)0x26);
+        if ((tick & mask) != 0) return;
+        var shift = new Vector(Engine.RNG.NextValue() & maskX, Engine.RNG.NextValue() & maskY);
+        Engine.SpawnSilentX2Explosion(origin.RoundToFloor() + shift);
+    }
 
     internal static void Explode(Vector origin)
     {
@@ -83,7 +107,7 @@ public sealed class X2FinalEffect : Sprite, IMovieActorState
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        age = 0;
+        age = kind == Kind.Rubble ? 1 : 0;
         KillOnOffscreen = Animating = Visible = false;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
         CanGoOutOfMapBounds = true;
@@ -125,12 +149,7 @@ public sealed class X2FinalEffect : Sprite, IMovieActorState
             case Kind.Rubble:
                 // $02:EA5E -> $08:E10B. Sound and position use separate draws.
                 if (age >= 60) Kill();
-                else if ((ILogicClockSource.GetTick(this) & 15) == 0)
-                {
-                    Cue((Engine.RNG.NextValue() & 1) == 0 ? (byte)0x23 : (byte)0x26);
-                    var shift = new Vector(Engine.RNG.NextValue() & 48, Engine.RNG.NextValue() & 16);
-                    Engine.SpawnSilentX2Explosion(PixelOrigin + shift);
-                }
+                else RegionBurst(PixelOrigin, unchecked((int)ILogicClockSource.GetTick(this)), 15, 0x30, 0x10);
                 return;
             case Kind.Fragment:
                 // $01:F0DF uses the same gravity and slot phase as the tank debris.
