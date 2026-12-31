@@ -1907,11 +1907,57 @@ All five managed comparisons pass. The test checks command inputs
 and leaves OAM component order, horizontal positions, tile content
 and final layer composition for a separate rendering comparison.
 
+### Burner recovery and shoulder selection
+
+The original [recovery study](cloud-reviews/p01-burner-recovery.md)
+isolated the end of the aura. Replaying the connected entrance before
+this change lost 68 master clocks at $CEA8 on display 368 and rejected
+the left shoulder on 377. Clearing all arm state at retirement had
+discarded the selected weapon, the manual dash marker and the old
+charge count. The retiring slot clears +$35 and +$7D. $08:BBD1
+continues to read the upgrade flag. The idle cost is 968 with the
+upgrade, 900 for an ordinary buster without it, and 758 for an
+unupgraded special weapon. The tests vary both flags across all eleven
+weapon offsets and retain the separate fire gate for $04, $06 and $0C.
+
+The selector at $08:BECC uses the owned weapons and current choice
+before movement. $08:BD4A submits command 3 for the changes to $0C
+on 377 and $02 on 395. Omitting it lost 426 clocks at the next
+admission. The two-shoulder return to zero on 379 skips that call.
+The manual air dash issues command 10 at $08:9D12 on 394. The jump
+edge on 398 survives in the mapped pad while $08:9D51 tests fire.
+These are command timings. Output remained muted.
+
+The [connected entrance](../../XSharp.Tests/X2TeleportPlayerTests.Burner.cs)
+uses the same initial state, stage package, inventory and controller
+stream as the earlier release test. Displays 368–400 add 264 exact
+arrival times at $CE75, $CEA8, $CF26, $CF2F, $CF49, $DC50, $D25A
+and $812B. The 1,815 selected bytes include the 54-byte Neons
+selection plus the weapon at +$33. Ordered submissions
+at $D36D now cover 212 player visits and 1,228 entries, with the
+same owner, image, attribute, Y and list checks as Neons.
+
+[Original CPU and isolated BizHawk BSNES observations](../../tools/parity/test_x2_burner_selection.py)
+agree through 797 on 4,783 timestamps, 33,495 selected bytes and 3,535
+entries over 609 visits. The independent check also keeps the raw
+image byte, X and tile page. It does not extend the managed result.
+On 401, Fire during the air dash requests an ordinary Crystal Hunter
+projectile. The stored second-arm path rejects this input. See the
+[projectile study](cloud-reviews/p01-burner-crystal.md).
+
+Use Python 3.14, the private X2 ROM and BK2 and the parent of the
+Burner capture produced by `x2_stage_task_clock.py --lists`.
+
+```sh
+(cd tools/parity && XSHARP_TEST_X2_TASKS="$PRIVATE/burner" python -B -m unittest test_x2_burner_selection test_x2_burner_recovery)
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2TeleportPlayerTests|FullyQualifiedName~X2AirborneSearchTests'
+```
+
 ## Limits and reproduction
 
 Check final sprite composition and background layers for Neons.
-Repeat the timing and submission checks for the Burner entrance,
-Gator, Sponge and Stag.
+Continue Burner from the first Crystal Hunter shot. Extend the
+timing and submission checks to Gator, Sponge and Stag.
 Full scene verification and the unpaced host integration remain open.
 
 Use a new private directory outside Git for the optional Linux measurement.

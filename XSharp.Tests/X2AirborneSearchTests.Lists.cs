@@ -112,4 +112,40 @@ public sealed partial class X2AirborneSearchTests
 
         public void Dispose() => stream.Dispose();
     }
+
+    internal static void WriteState(BinaryWriter writer, X2NormalGameplayClock game, ulong slots)
+    {
+        var p = game.Player;
+        writer.Write(p.Mode);
+        writer.Write(p.Substate);
+        writer.Write(p.Motion.XRaw);
+        writer.Write(p.Motion.YRaw);
+        writer.Write(p.Motion.VelocityX);
+        writer.Write(p.Motion.VelocityY);
+        writer.Write(p.Motion.AirSpeed);
+        writer.Write(p.Descriptor20);
+        writer.Write(p.Flags11);
+        writer.Write(p.Animation.ScriptAddress);
+        writer.Write(p.Animation.Remaining);
+        writer.Write(p.Animation.Flags);
+        writer.Write(p.Animation.FrameFlags);
+        writer.Write(p.CachedFrame);
+        writer.Write(p.Shot.Timer50);
+        writer.Write(p.Shot.Charge57);
+        writer.Write(p.Shot.ChargeMode58);
+        writer.Write(p.Shot.Active35);
+        writer.Write(p.Arm.Stock8F);
+        writer.Write(p.Arm.TriggerA5);
+        writer.Write(p.Arm.Charged7D);
+        writer.Write(p.Arm.Active7E);
+        writer.Write(p.Timers.DashTime);
+        writer.Write(p.DashBoost55);
+        writer.Write(game.CameraX);
+        writer.Write(game.CameraY);
+        writer.Write(game.BackgroundX);
+        writer.Write(game.BackgroundY);
+        writer.Write(game.Seed);
+        writer.Write(game.LogicCounter);
+        writer.Write(slots);
+    }
 }

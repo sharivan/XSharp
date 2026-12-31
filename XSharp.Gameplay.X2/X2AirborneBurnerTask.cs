@@ -42,7 +42,11 @@ internal sealed class X2AirborneBurnerTask
             retiring = false;
             Carrier = null;
             HandlerMasterCycles = 502 + 42;
-            return player with { Arm = default, Shot = default };
+            return player with
+            {
+                Arm = player.Arm with { Charged7D = 0 },
+                Shot = player.Shot with { Active35 = 0 }
+            };
         }
 
         bool first = !aura.Alive;
