@@ -55,13 +55,26 @@ public sealed class X3PlayerWaitControl
     }
     public void Cancel() => state = new(Phase.Done, -1, -1, 0);
 
-    public PlayerControlFrame AdvancePlayer(Player player)
+    public PlayerControlFrame AdvancePlayer(Player player) => AdvancePlayer(player, false);
+
+    // $18 left the floor flag clear. On the first $1E visit the newly
+    // patched floor is resolved *after* selecting the fall cell. Even a
+    // foot one pixel inside the panel may not select idle until next time.
+    public PlayerControlFrame AdvanceHatch(Player player, int floorY)
+    {
+        if (state.Phase != Phase.Pending) return AdvancePlayer(player);
+        int overlap = player.CollisionBox.Bottom.Floor() - floorY + 1;
+        if (overlap is >= 1 and <= 16) player.Origin -= (0, overlap);
+        return AdvancePlayer(player, true) with { AnimationStart = 4 };
+    }
+
+    private PlayerControlFrame AdvancePlayer(Player player, bool enteringHatchWait)
     {
         static short Q8(FixedSingle value) => unchecked((short)(value.RawValue >> (FixedSingle.FIXED_BITS_COUNT - 8)));
         static Vector VectorQ8(short x, short y) => new(FixedSingle.FromSubpixels(x), FixedSingle.FromSubpixels(y));
         var physics = player.Physics;
         var terminal = player.Underwater ? physics.WaterMaximumFallSpeed : physics.MaximumFallSpeed;
-        var step = Advance(new(player.HasFloorContact, Q8(player.Velocity.X), Q8(player.Velocity.Y), Q8(terminal)));
+        var step = Advance(new(!enteringHatchWait && player.HasFloorContact, Q8(player.Velocity.X), Q8(player.Velocity.Y), Q8(terminal)));
         // $04:938F / $939F enter the fall or idle script with the arm lowered.
         if (step.Released)
             player.RestartIdleAfterX3Wait();

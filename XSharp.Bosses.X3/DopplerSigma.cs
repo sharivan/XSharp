@@ -17,7 +17,7 @@ namespace XSharp.Bosses.X3;
 /// <summary>The event link and the enemy slot belong to the full encounter.
 /// Only $05:9487 publishes the boss. The first form's lethal response
 /// changes the same record at $05:97F1 without rescanning a column.</summary>
-public sealed partial class DopplerSigma : CapSigma, IPlayerControlSource, IMovieActorState, IStagePaletteFlash, IX3PlayerWaitPose
+public sealed partial class DopplerSigma : CapSigma, IPlayerControlSource, IMovieActorState, IStagePaletteFlash, IX3PlayerWaitPose, IStageMusicEffect
 {
     internal const string CapSheet = "X3.DopplerSigma";
     internal const string ShieldSheet = "X3.DopplerShield";
@@ -33,6 +33,7 @@ public sealed partial class DopplerSigma : CapSigma, IPlayerControlSource, IMovi
     private EntityReference<X3CapsuleDialogueHUD> dialogue;
     private X3PlayerApproachControl approach;
     private X3PlayerWaitControl wait;
+    [XSharp.Serialization.NamedSnapshotOnly] private X3DoorMusicFade openingFade;
 
     // Kaiser keeps $04:936E in control on landing, even at critical health.
     public byte? PlayerWaitImage => Kaiser && Closing && wait?.Waiting == true ? wait.Image : null;
@@ -97,6 +98,7 @@ public sealed partial class DopplerSigma : CapSigma, IPlayerControlSource, IMovi
         Engine.PrecacheEntityAssets<DopplerSigmaShot>();
         Engine.PrecacheEntityAssets<DopplerSigmaWindow>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X3);
+        Engine.PrecacheNativeMusic(OriginalGame.X3, 0x2D, 0x2E, 0x1B);
     }
 
     internal static int Read(int address, bool single)
@@ -128,6 +130,7 @@ public sealed partial class DopplerSigma : CapSigma, IPlayerControlSource, IMovi
         Battle = new();
         revealX = 128;
         approach = new();
+        openingFade = null;
         dialogue = null;
         wait = null;
         transfer = flash = grants = 0;
@@ -144,6 +147,14 @@ public sealed partial class DopplerSigma : CapSigma, IPlayerControlSource, IMovi
     protected override void DoPhysics() { }
     protected override void OnPlayBossBattleOST() { }
 
+    float IStageMusicEffect.StageMusicGain => openingFade?.Gain(Engine) ?? StageMusicGain;
+
+    void IStageMusicEffect.AdvanceAudioFrame()
+    {
+        openingFade?.Advance(Engine);
+        AdvanceAudioFrame();
+    }
+
     protected override Box GetHitbox() => Kaiser
         ? new((-12, -32), (-8, -16), (8, 16))
         : new((0, 0), (-24, -32), (24, 32));
@@ -159,6 +170,8 @@ public sealed partial class DopplerSigma : CapSigma, IPlayerControlSource, IMovi
     protected override void OnThink()
     {
         bool exploding = Exploding;
+        if (exploding && Kaiser && ExplodingFrameCounter == 0)
+            Engine.StopNativeEffectVoices(); // $05:9DC2, first death visit.
         base.OnThink();
         if (exploding || !Ready || Engine.Player is not { Alive: true, Dying: false } player) return;
         if (finish != End.None) AdvanceExit(player);
@@ -188,11 +201,20 @@ public sealed partial class DopplerSigma : CapSigma, IPlayerControlSource, IMovi
         hud.Spawn();
     }
 
+    internal void BeginHatchWalk(Player player)
+    {
+        if (Kaiser || Opening.Combat || Opening.Step != 0 || player.InputLocked ||
+            player.MountedVehicle != null || !player.Landed) return;
+        savedProtection = player.Invincible;
+        player.Invincible = true;
+        approach.Begin(Engine, this, Destination);
+    }
+
     private void Introduce(Player player)
     {
         bool loading = transfer > 0;
         if (loading) transfer--;
-        bool floor = player.Landed && !player.InputLocked;
+        bool floor = player.Landed && (!player.InputLocked || approach.Controls(player));
         var request = Opening.Advance(Engine.Camera.LeftTop, player.PixelOrigin.X.Floor(), floor, loading, Window, Read);
         // $00:E118 limits each reveal scroll to 16 pixels. The combat
         // controller continues to own the unmodified low offset bytes.
@@ -202,7 +224,14 @@ public sealed partial class DopplerSigma : CapSigma, IPlayerControlSource, IMovi
         if (Health != Opening.Health) InitializeHealth(Opening.Health);
         switch (request)
         {
+            case Request.Prepare:
+                // $05:93E0 repeats F6/01. Keep the old accumulator when
+                // taking the fade from the hatch on the patch visit.
+                openingFade = Engine.Entities.OfType<DopplerHatch>()
+                    .FirstOrDefault(h => h.Alive)?.TakeDoorFade() ?? new(Engine);
+                break;
             case Request.Approach:
+                if (approach.Controls(player)) break;
                 savedProtection = player.Invincible;
                 player.Invincible = true;
                 approach.Begin(Engine, this, Destination);
@@ -235,6 +264,9 @@ public sealed partial class DopplerSigma : CapSigma, IPlayerControlSource, IMovi
                 Invincible = false;
                 Flash = default;
                 OnStartBattle();
+                openingFade = null;
+                // $05:9513 and $05:9B48 follow the final HP equality poll.
+                if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, Kaiser ? (byte)0x2E : (byte)0x2D);
                 player.Invincible = savedProtection;
                 break;
             case Request.LoadParts:

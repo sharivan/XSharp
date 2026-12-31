@@ -22,7 +22,7 @@ public sealed class DopplerHatchStageTests
         Assert.Throws<InvalidOperationException>(() => content.TryCreateEntity("logic_x3_hatch", stage.Game, default, out _));
     }
 
-    internal static void Approach(PackagedStage stage)
+    internal static void Approach(PackagedStage stage, int x = 1911, int y = 2781, Keys held = Keys.NONE)
     {
         var engine = stage.Game;
         var camera = engine.Camera;
@@ -45,9 +45,9 @@ public sealed class DopplerHatchStageTests
         controller.CompleteDoorScroll(true);
         controller.CompleteDoorScroll(false);
         Assert.True(controller.TrySetSceneBounds(new Box(1792, 2688, 256, 1120), out _));
-        player.Origin = (1911, 2781);
+        player.Origin = (x, y);
         player.Velocity = (0, -2.5);
-        for (int i = 0; i < 6 && !panel.Control.Held; i++) stage.Tick(Keys.JUMP);
+        for (int i = 0; i < 6 && !panel.Control.Held; i++) stage.Tick(Keys.JUMP | held);
         Assert.True(panel.Control.Held,
             $"Contact at {player.Origin}, {camera.LeftTop}, panel {panel.Control.Phase}, input {player.InputLocked}");
         Assert.True(engine.FreezingSprites);

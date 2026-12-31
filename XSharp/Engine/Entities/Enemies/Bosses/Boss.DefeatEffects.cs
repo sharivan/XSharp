@@ -76,7 +76,8 @@ public abstract partial class Boss
             return SoundGame == OriginalGame.X2 ?
                 names.Contains("Native/X2/Music/1A") || names.Contains("Native/X2/Music/1B") ||
                 names.Contains("Native/X2/Music/2D") || names.Contains("Native/X2/Music/2E") :
-                SoundGame == OriginalGame.X3 && (names.Contains("Native/X3/Music/1A") || names.Contains("Native/X3/Music/22"));
+                SoundGame == OriginalGame.X3 && (names.Contains("Native/X3/Music/1A") || names.Contains("Native/X3/Music/22") ||
+                    names.Contains("Native/X3/Music/2D") || names.Contains("Native/X3/Music/2E"));
         }
     }
 

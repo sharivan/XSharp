@@ -12,7 +12,7 @@ namespace XSharp.Bosses.X3;
 
 /// <summary>X3 type 0 / $06, upward panel. Camera admission remains
 /// live while the scene is held, including the two enemy placements.</summary>
-public sealed class DopplerHatch : Sprite, IX3StageObject, IPlayerControlSource, IMovieActorState
+public sealed class DopplerHatch : Sprite, IX3StageObject, IPlayerControlSource, IMovieActorState, IStageMusicEffect
 {
     private const string Sheet = "X3.DopplerHatch";
     private static byte[] script;
@@ -21,6 +21,18 @@ public sealed class DopplerHatch : Sprite, IX3StageObject, IPlayerControlSource,
     private FixedSingle retained;
     private bool frozen, protect;
     private PlayerState pose;
+    [XSharp.Serialization.NamedSnapshotOnly] private X3DoorMusicFade doorFade;
+
+    float IStageMusicEffect.StageMusicGain => doorFade?.Gain(Engine) ?? 1;
+    void IStageMusicEffect.AdvanceAudioFrame() => doorFade?.Advance(Engine);
+
+    internal X3DoorMusicFade? TakeDoorFade()
+    {
+        var fade = doorFade;
+        doorFade = null;
+        return fade;
+    }
+
     public DopplerHatchControl Control { get; private set; } = new();
     public override int ControllerPriority => -1;
     public override byte? OriginalObjectPriority => 2;
@@ -70,6 +82,7 @@ public sealed class DopplerHatch : Sprite, IX3StageObject, IPlayerControlSource,
         base.OnSpawn();
         Control = new();
         wait = new();
+        doorFade = null;
         pilot = null;
         frozen = false;
         Visible = Animating = KillOnOffscreen = CheckTouchingEntities = false;
@@ -82,10 +95,12 @@ public sealed class DopplerHatch : Sprite, IX3StageObject, IPlayerControlSource,
 
     public PlayerControlFrame AdvancePlayerControl(Player player)
     {
-        if (Control.Phase == Stage.Support) return wait.AdvancePlayer(player);
+        if (Control.Phase == Stage.Support) return wait.AdvanceHatch(player, PixelOrigin.Y.Floor() - 8);
         Vector lift = (0, DopplerHatchControl.Step);
-        return new(lift, Vector.NULL_VECTOR,
-            pose, Control.Phase == Stage.Start, -1);
+        // Action $18 holds the incoming image throughout the lift. The
+        // hatch controls Y in its item pass, independent of that cell.
+        player.CurrentAnimation?.Stop();
+        return new(lift, Vector.NULL_VECTOR, pose, AnimationStart: -1);
     }
 
     private bool Accept(Player player)
@@ -97,7 +112,7 @@ public sealed class DopplerHatch : Sprite, IX3StageObject, IPlayerControlSource,
 
         pilot = Engine.Entities.GetReferenceTo(player);
         retained = player.Velocity.Y;
-        pose = player.Jumping ? PlayerState.JUMP : player.Falling ? PlayerState.FALL : PlayerState.STAND;
+        pose = player.State;
         protect = player.Invincible;
         player.Invincible = true;
         Engine.FreezeSprites(player, this);
@@ -169,6 +184,10 @@ public sealed class DopplerHatch : Sprite, IX3StageObject, IPlayerControlSource,
         switch (signal)
         {
             case Signal.Lock:
+                // $01:DD73 and $DD79 precede the opening cue. F1 clears
+                // active effect voices, leaving the stage fade running.
+                doorFade = new(Engine);
+                Engine.StopNativeEffectVoices();
                 Engine.PlayNativeSound(OriginalGame.X3, 0x36, "Hatch entry", nameof(DopplerHatch));
                 break;
             case Signal.RequestCamera:
@@ -188,6 +207,9 @@ public sealed class DopplerHatch : Sprite, IX3StageObject, IPlayerControlSource,
                 break;
             case Signal.Release:
                 Release();
+                // The next player visit already belongs to action $66.
+                // Do not admit a jump in between the two scene owners.
+                Engine.Entities.OfType<DopplerSigma>().FirstOrDefault(s => s.Alive)?.BeginHatchWalk(player);
                 Unplace();
                 Kill();
                 return;
