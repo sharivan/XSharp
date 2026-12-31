@@ -18,9 +18,11 @@ The Windows task owns [engine feedback](engine-feedback.md). Cloud records
 the last revision read and answers in [engine replies](engine-replies.md).
 
 The [430-case field report](field-progress.md) compares the December 27
-register at `ce0f310a6` with the earlier [field report index](field-evidence.md).
-Use the earlier index for evidence and a specific next check for each of the
-49 pending or unlabelled cases at `b278f85d`. Keep the case IDs across checkouts.
+register at `8a7af9301` with the earlier [field report index](field-evidence.md).
+The latest update distinguishes 15 revised results even though no ID or
+leading label moved. Use the earlier index for evidence and a specific
+next check for each of the 49 pending or unlabelled cases at `b278f85d`.
+Keep the case IDs across checkouts.
 The notes below distinguish native playback, bounded CPU experiments and
 comparisons with the managed implementation.
 
@@ -150,6 +152,11 @@ comparisons with the managed implementation.
   and [the compiled dispatcher](b195-doppler-objects.md).
   For the second form, compare [the Kaiser map and scroll](b195-kaiser-layers.md)
   before [the overlap with the last linked part](b195-kaiser-occlusion.md).
+  For a shot after the wall kick, [check the first receiver](b195-kaiser-wall.md)
+  on releases 187, 188, 208 and 209.
+- **B202 and B205, X2.** [Rain over moving platforms](b205-storm-cost.md)
+  separates the color work on maps from the cost of the actors. On
+  Windows, time device readback and upload at the same camera position.
 - **B206, X2.** At the [two pipe openings](b206-sponge-pipe.md),
   compare the half-pixel wind step with each foot test. The final
   horizontal positions agree even where floor contact differs.
@@ -161,6 +168,11 @@ comparisons with the managed implementation.
 - **B306, X1.** In [Armadillo's guard](b306-armadillo-guard.md), follow
   the arm muzzle and three waves separately. The second and third
   contacts push the boss without delaying the radial volley.
+  After the fan, [compare both idle requests](b306-armadillo-clock.md)
+  before changing the wait duration.
+- **B307 and B308, X1.** Follow [both factory outputs](b307-factory-chute.md)
+  into the belt and [the press through the object queue](b308-factory-press.md).
+  The render offset and conditional impact adjustment occur at different times.
 - **B310 and B312, X1.** Compare [the airport rails and passengers](b310-airport-returns.md).
   Only the later lifts search for a Flamer. Check for surviving flame
   links on the item pass before counting the free enemy slots.

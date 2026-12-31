@@ -1,0 +1,252 @@
+{
+  "build": "ce0f310a6cdcdf87e155493f6df2f85840e8997f",
+  "calls": {
+    "bg0": 6,
+    "bg1": 6,
+    "fg0": 6,
+    "fg1": 6
+  },
+  "counts": [
+    0,
+    40960,
+    4944,
+    16384,
+    40960
+  ],
+  "nativeDigest": "04915cb9bb0c1425bfac9f2f3fcf41966b95400af7e13d6207e71cff24fa9424",
+  "outputs": {
+    "flashBackdrop": "E303BBDA58F077B193715D6FD29772FF905D01559EF30CAF3A3611029C1E4AFC",
+    "flashMaps": "A6545C9751BD47D2EFC45D22E9C416CCA5CEF4F04A0B6710B4E3AE642CDF13C8",
+    "flashUpper": "2204F379F0881A1C541737460C29977E7C0133AA5154EC3C3263D5361C7C5A09",
+    "rainMaps": "CC25FD45E24ECC5615D13B4DB2A43CE00340EDFB0D0B74ACE6FD64532C2AF053",
+    "rainUpper": "958E418DE7140830F0C1F205CF33CC730BE85CBA2A93078CCAE682FDC0557F89"
+  },
+  "package": "843cdae02d1f3ea4d1a2e187ed566a4bd336ef58517d1203f1bd548eea0fe6c9",
+  "pose": {
+    "bx": 0,
+    "by": 1280,
+    "heights": [
+      895,
+      1407,
+      1151,
+      895,
+      639,
+      383
+    ],
+    "left": 2304,
+    "r": 5,
+    "slots": [
+      3352,
+      3416,
+      3480,
+      3544,
+      3608,
+      3672
+    ],
+    "top": 783,
+    "visible": 0,
+    "x": 2432,
+    "y": 865
+  },
+  "revision": "8a7af9301c118ab7fd0a0ed2444e5d8aa37d093b",
+  "rom": "637079014421563283cded6aeaa0604597b2e33c",
+  "states": [
+    {
+      "Candidate": 8,
+      "Region": 9,
+      "active": false,
+      "frame": null,
+      "t": 105
+    },
+    {
+      "Candidate": 8,
+      "Region": 9,
+      "active": true,
+      "frame": {
+        "Leaving": false,
+        "Page": 0,
+        "Palette": 0,
+        "X": 1,
+        "Y": 175
+      },
+      "t": 106
+    },
+    {
+      "Candidate": 8,
+      "Region": 9,
+      "active": true,
+      "frame": {
+        "Leaving": false,
+        "Page": 1,
+        "Palette": 1,
+        "X": 3,
+        "Y": 173
+      },
+      "t": 108
+    },
+    {
+      "Candidate": 0,
+      "Region": 12,
+      "active": true,
+      "frame": {
+        "Leaving": false,
+        "Page": 4,
+        "Palette": 6,
+        "X": 142,
+        "Y": 162
+      },
+      "t": 119
+    },
+    {
+      "Candidate": 0,
+      "Region": 12,
+      "active": true,
+      "frame": {
+        "Leaving": false,
+        "Page": 4,
+        "Palette": 15,
+        "X": 159,
+        "Y": 145
+      },
+      "t": 136
+    },
+    {
+      "Candidate": 0,
+      "Region": 12,
+      "active": true,
+      "frame": {
+        "Leaving": true,
+        "Page": 1,
+        "Palette": 15,
+        "X": 179,
+        "Y": 125
+      },
+      "t": 156
+    },
+    {
+      "Candidate": 0,
+      "Region": 12,
+      "active": true,
+      "frame": {
+        "Leaving": true,
+        "Page": 4,
+        "Palette": 1,
+        "X": 209,
+        "Y": 95
+      },
+      "t": 186
+    },
+    {
+      "Candidate": 0,
+      "Region": 12,
+      "active": false,
+      "frame": null,
+      "t": 187
+    },
+    {
+      "Candidate": 0,
+      "Region": 12,
+      "active": false,
+      "frame": null,
+      "t": 188
+    }
+  ],
+  "timing": {
+    "clock": [
+      211,
+      0
+    ],
+    "dryBackground": [
+      1641,
+      0
+    ],
+    "drySelect": [
+      1798,
+      128
+    ],
+    "dryTerrain": [
+      829,
+      0
+    ],
+    "flashBackdrop1": [
+      967865,
+      0
+    ],
+    "flashBackdrop2": [
+      4249564,
+      0
+    ],
+    "flashBackdrop4": [
+      11640448,
+      0
+    ],
+    "flashMaps1": [
+      1051108,
+      0
+    ],
+    "flashMaps2": [
+      3681995,
+      0
+    ],
+    "flashMaps4": [
+      13752472,
+      0
+    ],
+    "flashUpper1": [
+      433257,
+      0
+    ],
+    "flashUpper2": [
+      1748096,
+      0
+    ],
+    "flashUpper4": [
+      6303995,
+      0
+    ],
+    "platforms": [
+      11275,
+      800
+    ],
+    "rainBuild": [
+      8409,
+      0
+    ],
+    "rainMaps1": [
+      1258692,
+      0
+    ],
+    "rainMaps2": [
+      4100546,
+      0
+    ],
+    "rainMaps4": [
+      15043950,
+      0
+    ],
+    "rainUpper1": [
+      474711,
+      0
+    ],
+    "rainUpper2": [
+      1729192,
+      0
+    ],
+    "rainUpper4": [
+      6912817,
+      0
+    ],
+    "wetBackground": [
+      1649,
+      0
+    ],
+    "wetSelect": [
+      10454,
+      96
+    ],
+    "wetTerrain": [
+      1203,
+      0
+    ]
+  }
+}

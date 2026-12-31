@@ -1,4 +1,4 @@
-"""Guard the fields in the two pinned registers independently of the current checkout."""
+"""Guard the fields in the pinned registers independently of the current checkout."""
 from collections import Counter
 from copy import deepcopy
 from hashlib import sha256
@@ -34,7 +34,7 @@ class FieldProgress(unittest.TestCase):
             if row["status"] in ("Testing", "Partial"):
                 self.assertIn(f"[{row['id']}]({progress.URL}#L{row['line']})", page)
         self.assertEqual(sha256(progress.DEST.read_text(encoding="utf-8").encode()).hexdigest(),
-                         "61b3f1aae4612cfe96ffc73acbe2dbd530a7e387b37197b5cfd195bfa467fb25")
+                         "be12d0be0693888a41d6ab2fae185f800f4b7046810095deae762245ae4173f5")
 
     def test_inline_dispositions_remain_findable_after_a_link_moves(self):
         statuses = {r["id"]: r["status"] for r in self.data["rows"]}
@@ -61,6 +61,24 @@ class FieldProgress(unittest.TestCase):
                     b.replace("[Field report]", "[Ref]", 1)):
             with self.assertRaises(ValueError):
                 progress.check_revision(a, bad)
+
+    def test_changed_results_with_unchanged_labels(self):
+        before, after = [], []
+        for key in progress.CASES:
+            row = f"| {key} | Actor | Testing. Base. |"
+            before.append(row)
+            after.append(row.replace("Base.", "Updated.") if key in progress.LATEST else row)
+        a, b = "\n".join(before), "\n".join(after)
+        progress.check_latest(a, b)
+        for bad in (b.replace("Updated.", "Base.", 1), b.replace("Base.", "Updated.", 1),
+                    b.replace("Testing.", "Partial.", 1), b.replace("Actor", "Other", 1), "\n" + b):
+            with self.assertRaises(ValueError):
+                progress.check_latest(a, bad)
+        section = progress.render(self.data).split("## Edits since ")[1].split("## Earlier edits")[0]
+        self.assertIn(progress.INTERMEDIATE, section)
+        self.assertEqual(len(progress.LATEST), 15)
+        for key in progress.LATEST:
+            self.assertIn(f"[{key}](", section)
 
     def test_reject_incomplete_reordered_and_ambiguous_inputs(self):
         for key, value in (("revision", "origin/master"), ("blob", "0" * 40), ("path", "other.md")):

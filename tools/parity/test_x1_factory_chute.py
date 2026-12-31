@@ -1,0 +1,72 @@
+"""B307. Paired factory rows, changing collision descriptors and real player actions."""
+import os
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import native_x1_factory_chute as chute
+
+
+@unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X1"), "Set XSHARP_TEST_ROM_X1 to the approved image")
+class FactoryChute(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.scene = chute.Factory(chute.asm.load_game("X1"))
+        cls.result = chute.describe(cls.scene)
+        cls.runs, cls.support, cls.ride, cls.kicks = cls.result
+
+    def test_original_source_coordinates_and_spawn_order(self):
+        rows = self.scene.rows
+        self.assertEqual([(rows[i].address, rows[i].x, rows[i].y) for i in (55, 57, 60)],
+                         [(0x85906E, 4464, 265), (0x85907E, 4720, 265), (0x859096, 5072, 265)])
+        self.assertEqual([(r["index"], r["variant"]) for r in self.runs],
+                         [(55, 0), (55, 1), (57, 0), (57, 1), (60, 0), (60, 1)])
+
+    def test_terrain_changes_first_landing_and_shooter_correction(self):
+        self.assertEqual([r["phases"][1] for r in self.runs], [
+            (34, 8, 4465, 416, 56), (33, 8, 4465, 409, 56),
+            (29, 8, 4721, 384, 56), (28, 8, 4721, 377, 56),
+            (29, 8, 5071, 384, 55), (28, 8, 5071, 377, 55)])
+        for r in self.runs:
+            phase = r["phases"]
+            self.assertEqual(phase[2][0] - phase[1][0], 8)
+            self.assertEqual(phase[-4][0] - phase[2][0], 0 if r["variant"] else 53)
+
+    def test_shots_precede_conversion_which_precedes_impact(self):
+        self.assertEqual([r["shots"] for r in self.runs], [
+            [(119, 4475, 412, -1024), (222, 4527, 412, -1024)], [],
+            [(114, 4731, 380, -1024)], [], [(114, 5060, 380, 1024)], []])
+        self.assertEqual([(r["press"][0][0], r["conversion"], r["impact"]) for r in self.runs],
+                         [(193, 232, 235), (185, 223, 227), (160, 195, 198),
+                          (152, 185, 190), (150, 185, 188), (143, 176, 181)])
+
+    def test_drop_then_camera_retirement(self):
+        self.assertEqual([(r["phases"][-3][0], r["phases"][-2][0], r["phases"][-1][0])
+                          for r in self.runs], [(423, 438, 484), (421, 436, 484),
+                                                (418, 440, 485), (416, 438, 485),
+                                                (354, 376, 421), (353, 375, 422)])
+        for r in self.runs:
+            self.assertEqual(r["phases"][-2][4], 0x33)
+            self.assertGreaterEqual(r["phases"][-1][3], 544)
+
+    def test_two_compressed_top_surfaces_match_in_world_space(self):
+        self.assertEqual(self.support, [(0xCE2A, -29, -23, 22, 380), (0xCE20, -7, -1, 27, 409),
+                                        (0xCE34, 0, 6, 26, 409)])
+
+    def test_real_rider_transfer_preserves_relative_position(self):
+        self.assertEqual([r["action"] for r in self.ride], [0x208]*2 + [0x20A]*3 + [0] + [0x200]*9)
+        for r in self.ride[1:]:
+            self.assertEqual(r["pos"], (4465 + (r["t"] - 43 + 1)//2, 380))
+            self.assertEqual((r["pos"][0] - r["child"][0], r["flags"]), (-1, 4))
+
+    def test_real_wall_actions_both_sides(self):
+        for i, rows in enumerate(self.kicks):
+            self.assertEqual([r["action"] for r in rows[:4]], [0x208, 0x12, 0x212, 0x10])
+            self.assertEqual([r["prior"] for r in rows[:4]], [0] + [1 + i]*3)
+            self.assertEqual([r["t"] for r in rows if r["kick"]], [45])
+            self.assertEqual(rows[-1]["pos"], ((4440, 386), (4495, 386))[i])
+            self.assertEqual(rows[-1]["rate"], ((-376, 376)[i], 1171))
+
+    def test_report_is_current(self):
+        self.assertEqual(chute.DEST.read_text(encoding="utf-8"), chute.render(self.scene, self.result))
