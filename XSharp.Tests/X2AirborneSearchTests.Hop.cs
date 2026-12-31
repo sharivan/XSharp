@@ -10,6 +10,31 @@ namespace XSharp.Tests;
 
 public sealed partial class X2AirborneSearchTests
 {
+    [Theory]
+    [InlineData(400, 574, 640)]
+    [InlineData(400, 580, 640)]
+    [InlineData(401, 580, 0)]
+    [InlineData(784, 931, 0)]
+    [InlineData(785, 931, 640)]
+    [InlineData(686, 579, 788)]
+    [InlineData(686, 580, 0)]
+    [InlineData(686, 931, 0)]
+    [InlineData(686, 932, 788)]
+    public void DiskBoyTestsThePreviousOriginBeforeReleasingTheShield(ushort cx, ushort cy, int expected)
+    {
+        var visit = X2DiskBoyHopWork.BeginRetirement(720, 867, cx, cy);
+        if (expected == 0)
+            Assert.Null(visit);
+        else
+            Assert.Equal(new X2DiskBoyHopWork(expected, 676, null), visit);
+    }
+
+    [Theory]
+    [InlineData(true, 666)]
+    [InlineData(false, 518)]
+    public void DiskBoyAloneClearsThePlacementLink(bool linked, int expected) =>
+        Assert.Equal(new X2DiskBoyHopWork(expected, 414, null), X2DiskBoyHopWork.Retire(linked));
+
     private static HangedReploidMotion ReadyToHop(int playerX)
     {
         var body = new HangedReploidMotion(new(644, FixedSingle.FromSubpixels(237440)));

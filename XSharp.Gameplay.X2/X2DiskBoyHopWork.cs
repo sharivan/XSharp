@@ -113,10 +113,30 @@ public readonly record struct X2DiskBoyHopWork(int BodyMasterCycles, int ShieldM
         return 76 + 474 + 258 + (velocityY < 0 ? 1064 : 1024);
     }
 
+    // $05:8C79 checks the old integer origin before motion. $8EBA
+    // observes mode 04 via $8FD8 even if the shield was hidden.
+    internal static X2DiskBoyHopWork? BeginRetirement(ushort x, ushort y, ushort cameraX, ushort cameraY)
+    {
+        bool outsideX = unchecked((ushort)(x - cameraX + 64)) >= 384;
+        if (!outsideX && unchecked((ushort)(y - cameraY + 64)) < 352)
+            return null;
+        int body = 76 + (outsideX ? 326 : 474) + 22 + 112;
+        int shield = 76 + 384 + 22 + 90;
+        return new(X2MainActorWorkPlanner.LongHandler(body), X2MainActorWorkPlanner.LongHandler(shield), null);
+    }
+
+    // $05:8E53 releases the placement through $00:DB4B. The shield
+    // enters $00:DB5C directly from $05:8FB6 and only clears its slot.
+    internal static X2DiskBoyHopWork Retire(bool linked)
+    {
+        const int clear = 76 + 32 + 202;
+        return new(X2MainActorWorkPlanner.LongHandler(clear + 82 + (linked ? 170 : 22)),
+            X2MainActorWorkPlanner.LongHandler(clear), null);
+    }
+
     private static void RequireActive(ushort x, ushort y, ushort cameraX, ushort cameraY)
     {
-        if (unchecked((ushort)(x - cameraX + 64)) >= 384 ||
-            unchecked((ushort)(y - cameraY + 64)) >= 352)
+        if (BeginRetirement(x, y, cameraX, cameraY).HasValue)
             throw new NotSupportedException("Disk Boy left the active window.");
     }
 }
