@@ -15,6 +15,7 @@ from linux_x3_task_clock import RAM, collect, private, review_samples
 from test_x2_airborne_buster_work import PlayerTrace, cost
 from test_x3_sprite_list_work import SpriteTask
 from test_x3_task_resume import asm
+from x3_earth_arc_work import EarthArcTrace
 from x3_player_action import PlayerActionTrace
 
 
@@ -1277,6 +1278,7 @@ class CameraTrace(PlayerTrace):
         self.shoulders = PlayerShoulderTrace()
         self.tail = PlayerTailTrace()
         self.action = PlayerActionTrace()
+        self.arcs = EarthArcTrace()
         self.wrappers = WrapperTrace()
         self.collisions = CollisionTrace()
         self.terrain = []
@@ -1293,6 +1295,8 @@ class CameraTrace(PlayerTrace):
             self.tail.observe(self, address)
         if address in PlayerActionTrace.SITES:
             self.action.observe(self, address)
+        if address in (EarthArcTrace.ENTRY, EarthArcTrace.RTL):
+            self.arcs.observe(p, len(self), address)
         if address in (0xDA3B, 0xDD27, 0xDA13):
             self.sweep_services.observe(self, address)
         if address == EarthCommanderTrace.ENTRY or self.commander.active:
@@ -1530,6 +1534,10 @@ class CameraTrace(PlayerTrace):
         action = self.action.project(self, windows, clocks, residual)
         if action:
             result["Action"] = action
+            residual = action["Other"]
+        arcs = self.arcs.project(self, windows, result, clocks, residual)
+        if arcs:
+            result["Arcs"] = arcs
         return result
 
     def player_post(self, result, clocks, other):

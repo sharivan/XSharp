@@ -11,11 +11,11 @@ public sealed partial class X3TaskClockCaptureTests
     private sealed record ActionInput(int Other, byte BeforeAC, byte AfterAC,
         PrepareInput? Prepare = null, WalkInput? Walk = null);
 
-    private static int ActionWork(ActionInput? input, int before)
+    private static int ActionWork(ActionInput? input, int before, int? nested = null)
     {
-        if (input == null) return before;
+        if (input == null) return nested ?? before;
         Assert.InRange(input.Other, 0, before);
-        int total = input.Other + X3PlayerActionClock.Cleanup(input.BeforeAC, out byte after);
+        int total = (nested ?? input.Other) + X3PlayerActionClock.Cleanup(input.BeforeAC, out byte after);
         Assert.Equal(input.AfterAC, after);
         if (input.Prepare is { } p)
         {
