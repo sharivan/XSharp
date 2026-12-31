@@ -17,11 +17,13 @@ public sealed partial class X3TaskClockCaptureTests
         private int cameraTop = game.Camera.Top.Floor();
         private readonly byte[] lists = new byte[8192];
         public int Checks { get; private set; }
+        public int Flicker { get; private set; }
 
         private SweepInput ProjectWindows(SweepInput sweep, Dictionary<ushort, Slot> before,
             Dictionary<ushort, Slot> after)
         {
             var checks = new List<WindowCall>();
+            var flicker = new List<FlickerCall>();
             lists.AsSpan(0xE8, 6).Clear();
             var (left, top) = (cameraLeft, cameraTop);
             cameraLeft = game.Camera.Left.Floor();
@@ -62,8 +64,9 @@ public sealed partial class X3TaskClockCaptureTests
                     Assert.Equal(has, Check(X3WindowKind.Lifetime, old.Motion));
                     if (!has) return;
                     byte alternate = (byte)((page - 0x1818) & 32);
-                    if (new X3EffectDisplayGate(page, alternate, (byte)now.Age).Submitted)
-                        Draw(now.Motion);
+                    var gate = new X3EffectDisplayGate(page, alternate, (byte)now.Age);
+                    flicker.Add(new(gate, gate.Submitted));
+                    if (gate.Submitted) Draw(now.Motion);
                     return;
                 }
                 if (!has) return;
@@ -120,7 +123,14 @@ public sealed partial class X3TaskClockCaptureTests
             Assert.NotNull(sweep.Visibility);
             Assert.Equal(sweep.Visibility.Checks, checks);
             Checks += checks.Count;
-            return sweep with { Visibility = sweep.Visibility with { Checks = checks.ToArray() } };
+            Assert.NotNull(sweep.Display);
+            Assert.Equal(sweep.Display.Flicker, flicker);
+            Flicker += flicker.Count;
+            return sweep with
+            {
+                Visibility = sweep.Visibility with { Checks = checks.ToArray() },
+                Display = sweep.Display with { Flicker = flicker.ToArray() }
+            };
         }
     }
 }

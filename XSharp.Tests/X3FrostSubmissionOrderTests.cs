@@ -9,6 +9,7 @@ using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Parity;
+using XSharp.Engine.Players;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -237,7 +238,7 @@ public sealed class X3FrostSubmissionOrderTests
 
 public sealed partial class X3TaskClockCaptureTests
 {
-    private sealed class FrostDisplayState(byte[] initial)
+    private sealed partial class FrostDisplayState(byte[] initial, SnesBusterChargeControl.State initialCharge)
     {
         private readonly byte[] energies = initial[0x1FBA..0x1FCC];
         private byte[] planes = initial[0x1E58..0x1ED8];
@@ -261,8 +262,6 @@ public sealed partial class X3TaskClockCaptureTests
         public int PayloadBytes { get; private set; }
 
         private int stagePalette = initial[0x1F1A];
-        private int chargeLevel = initial[0xA33];
-        private int chargeIndex = initial[0xA5A];
         private readonly Dictionary<ushort, int> paletteFrames = new();
         public int FullPalettes { get; private set; }
         public int PartialPalettes { get; private set; }
@@ -285,9 +284,9 @@ public sealed partial class X3TaskClockCaptureTests
                 paletteFrames[slot] = cycle.AnimationFrame;
             }
             var charge = game.Player.NativeBusterChargeState;
-            bool blink = chargeLevel != 0 && charge.PaletteLevel != 0 && chargeIndex != charge.PaletteIndex;
-            chargeLevel = charge.PaletteLevel;
-            chargeIndex = charge.PaletteIndex;
+            bool blink = previousCharge.PaletteLevel != 0 && charge.PaletteLevel != 0 &&
+                previousCharge.PaletteIndex != charge.PaletteIndex;
+            previousCharge = charge;
             int part = selection != game.X3ChargeSelection ? 3 : blink ? 1 : 0;
             Assert.True((row.Memory[0x1F1A], row.Memory[0xA1], row.Memory[0xA2]) == (stagePalette, full, part),
                 $"Task {row.Sample}. Expected palette {row.Memory[0x1F1A]} / {row.Memory[0xA1]},{row.Memory[0xA2]}, observed {stagePalette} / {full},{part}.");
@@ -436,10 +435,10 @@ public sealed partial class X3TaskClockCaptureTests
         Func<int, byte[], byte[], int[]> projectActors)
     {
         byte[] initial = movie.BizHawk!.LowRam.ToArray();
-        var display = new FrostDisplayState(initial);
+        var display = new FrostDisplayState(initial, game.Player.NativeBusterChargeState);
         using var queue = new FrostCommandQueue(game, initial);
         var events = new FrostEventSlots(movie.BizHawk.InitialX3EventLinks.Span);
-        var actors = new FrostActorWalk(game, image);
+        var actors = new FrostActorWalk(game, image, initial);
         var terrain = new FrostTerrainContacts(game, image);
         var clock = X3PauseReturnTests.AfterPause(image);
         var anchors = Read("Frost Shield", "visits.jsonl").Where(r => r.Sample <= 733).ToDictionary(r => r.Sample);
@@ -452,8 +451,10 @@ public sealed partial class X3TaskClockCaptureTests
             byte[] ram = NormalTask(initial, row, video);
             int[] slots = projectActors(sample, row.Memory, ram);
             queue.Project(row, ram);
+            var charge = display.ChargeVisit(game);
             var camera = display.Project(game, row, ram, Joy(sample - 1), Joy(sample - 2));
-            var sweep = actors.Project(camera, row.Restricted, terrain);
+            var sweep = actors.Project(camera, row.Restricted, terrain, Joy(sample - 1));
+            sweep = display.ProjectPlayer(sweep, game, image, charge);
             if (camera != null) camera = camera with { Sweep = sweep };
             var restricted = row.Restricted == null ? null : sweep;
             display.ProjectPalettes(game, ram, row);
@@ -490,6 +491,8 @@ public sealed partial class X3TaskClockCaptureTests
         Assert.Equal(62727, events.Checks);
         Assert.Equal((711, 7757), (actors.Sweeps, actors.Calls));
         Assert.Equal((3122, 5518), (actors.Moves, actors.Checks));
+        Assert.Equal((721, 721, 209, 649), (display.ChargeVisits, display.PoseGates, actors.Steering, actors.Flicker));
+        Assert.Equal((4510, 678), (actors.Ticks, actors.PlayerTicks));
         Assert.Equal((1206, 361, 392), (actors.Pairs, actors.Scans, actors.WeaponChecks));
         Assert.Equal((1410, 4765, 2673), (terrain.Contacts, terrain.Indexed, terrain.Direct));
         Assert.Equal((36, 36), (queue.Requests, queue.Accepted));

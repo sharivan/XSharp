@@ -13,7 +13,7 @@ public sealed partial class X3TaskClockCaptureTests
 {
     // The Catfish prefix has a single ordinary dispatch. Project each
     // $00:D957 mask at its own visit, before the camera's new placements.
-    private sealed partial class FrostActorWalk(BaseEngine game, byte[] image)
+    private sealed partial class FrostActorWalk(BaseEngine game, byte[] image, byte[] initial)
     {
         private static readonly (ushort Start, int Stride, int Count)[] Pools =
             [(0x10D8, 64, 9), (0x0B48, 32, 12), (0x1318, 64, 8), (0x1518, 48, 16),
@@ -60,14 +60,15 @@ public sealed partial class X3TaskClockCaptureTests
             return slots;
         }
 
-        public SweepInput Project(CameraInput? camera, SweepInput? restricted, FrostTerrainContacts terrain)
+        public SweepInput Project(CameraInput? camera, SweepInput? restricted, FrostTerrainContacts terrain, ushort pad)
         {
             var sweep = camera?.Sweep ?? restricted;
             Assert.NotNull(sweep);
             var before = previous;
             var after = Snapshot(game);
             previous = after;
-            sweep = ProjectMotion(terrain.Project(sweep), before, after);
+            sweep = ProjectTicks(sweep, before, after);
+            sweep = ProjectMotion(terrain.Project(sweep), before, after, (byte)(pad >> 8));
             sweep = ProjectWindows(sweep, before, after);
             sweep = ProjectCollisions(sweep, before, after);
             bool recovery = held || game.Freezing;
