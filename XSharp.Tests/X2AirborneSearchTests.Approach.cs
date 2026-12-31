@@ -62,6 +62,9 @@ public sealed partial class X2AirborneSearchTests
         private readonly DiskBoyMotion boy = new((720, 896), 576);
         private readonly DiskBoyShieldMotion shield;
         private bool shieldReceiver;
+        private bool boyReceiver = true;
+        private bool retiring;
+        internal bool SurvivorRetired { get; private set; }
         private readonly X2BusterControl buster = new();
         private readonly X2DebrisMotion[] fragments = new X2DebrisMotion[6];
         private bool visible = true;
@@ -104,9 +107,9 @@ public sealed partial class X2AirborneSearchTests
 
         private void DiskBoy(int playerX) => Assert.Equal(0, AdvanceDiskBoy(playerX));
 
-        private byte AdvanceDiskBoy(int playerX)
+        private byte AdvanceDiskBoy(int playerX, Func<ushort>? draw = null, byte floorState = 8)
         {
-            byte sound = boy.Advance(playerX, 0, 8, Draw, Material);
+            byte sound = boy.Advance(playerX, 0, floorState, draw ?? Draw, Material);
             Assert.Equal(0, shield.Advance(new(boy.Origin, boy.Facing, boy.Animation.Flags,
                 boy.ShieldCondition, boy.ShieldVisible, true)));
             return sound;
@@ -192,7 +195,8 @@ public sealed partial class X2AirborneSearchTests
         }
 
         internal int[] Enemies(X2ArmFlightWork flight, ushort cx, ushort cy, ReadOnlySpan<byte> bank,
-            List<X2Cx4SpriteRecord> before, List<X2Cx4SpriteRecord> after, byte[] queues, int[]? row, out byte sound)
+            List<X2Cx4SpriteRecord> before, List<X2Cx4SpriteRecord> after, byte[] queues, int[]? row,
+            Func<ushort> draw, byte floorState, out byte sound)
         {
             int playerX = flight.Player.Motion.XRaw >> 8;
             byte previousStep = boy.Step;
@@ -202,20 +206,30 @@ public sealed partial class X2AirborneSearchTests
             var prior = new X2PlayerAnimationState(old.Remaining, old.Flags,
                 (byte)(old.Frame | 128), (ushort)old.ScriptAddress);
             int yBefore = boy.Origin.Y.RawValue >> 8;
-            sound = AdvanceDiskBoy(playerX);
+            bool guarding = boy.State == 2;
+            sound = AdvanceDiskBoy(playerX, draw, floorState);
             Assert.Equal(boy.State == 2, shield.Visible);
             ushort x = (ushort)boy.Origin.X.Floor();
             int y = boy.Origin.Y.RawValue >> 8;
             short vy = (short)-(boy.Velocity.Y.RawValue >> 8);
             X2DiskBoyHopWork owner;
-            if (boy.Step == 6 || previousStep == 6 || boy.State == 2)
+            if (guarding && boy.State == 6)
+            {
+                Assert.Equal(0, sound);
+                Assert.Equal(1287, vy);
+                Assert.Equal(yBefore, y);
+                var jump = X2DiskBoyGuardWork.StartHop(x, (ushort)(y >> 8), false, boyReceiver, cx, cy,
+                    timer, boy.ProximityBand, bank, flight.Player, flight.Weapons);
+                owner = new(jump.HandlerMasterCycles, X2DiskBoyHopWork.HiddenShieldMasterCycles, jump.Sprite);
+            }
+            else if (boy.Step == 6 || previousStep == 6 || boy.State == 2)
             {
                 X2DiskBoyGuardWork recovery;
                 if (previousStep == 2 && boy.State == 2)
                 {
                     Assert.Equal(0, sound);
                     Assert.Equal(timer - 1, boy.Timer);
-                    recovery = X2DiskBoyGuardWork.Guard(x, (ushort)(y >> 8), false, true, cx, cy,
+                    recovery = X2DiskBoyGuardWork.Guard(x, (ushort)(y >> 8), false, boyReceiver, cx, cy,
                         timer, prior, bank, flight.Player, flight.Weapons);
                 }
                 else if (previousStep == 4)
@@ -259,11 +273,23 @@ public sealed partial class X2AirborneSearchTests
             {
                 Assert.Equal(0, sound);
                 Assert.Equal(6, boy.State);
-                owner = X2DiskBoyHopWork.Measure(x, y, vy, false, true, 0, cx, cy,
+                owner = X2DiskBoyHopWork.Measure(x, y, vy, false, boyReceiver, 0, cx, cy,
                     flight.Player, flight.Weapons, Tile);
             }
-            before.Add(owner.Sprite!.Value);
-            queues[2]++;
+            boyReceiver = owner.Sprite.HasValue;
+            if (owner.Sprite is { } diskSprite)
+            {
+                before.Add(diskSprite);
+                queues[2]++;
+            }
+            if (retiring)
+            {
+                retiring = false;
+                SurvivorRetired = true;
+                return [owner.BodyMasterCycles, X2ReploidWork.Retire(linked: true), owner.ShieldMasterCycles];
+            }
+            if (SurvivorRetired)
+                return [owner.BodyMasterCycles, owner.ShieldMasterCycles];
             var script = Surviving.Animation;
             Assert.Equal(4, Surviving.State);
             var pose = new X2PlayerAnimationState(script.Remaining, script.Flags,
@@ -305,6 +331,7 @@ public sealed partial class X2AirborneSearchTests
                 }
                 else Assert.Equal(speed, Surviving.Velocity);
             }
+            retiring = waiting.Retiring;
             visible = waiting.Sprite.HasValue;
             if (waiting.Sprite is { } sprite)
             {
@@ -479,13 +506,14 @@ public sealed partial class X2AirborneSearchTests
         X2MagneticFieldTask? field = null;
         ushort enemySlots = 0b1101; // Disk Boy, the surviving Reploid and the shield.
         X2PendingEnemy? pending = null;
+        X2ChargeParticleTask? chargeParticle = null;
         X2ReploidWork? hanging = null;
         HangedReploidMotion? hangingMotion = null;
         bool alerted = false;
         X2ReploidSupport? support = null;
         ulong supportSlots = 0;
         byte floorState = 8;
-        int continuation = inputs is null ? 0 : 71;
+        int continuation = inputs is null ? 0 : 83;
         for (int display = 1; display <= 16 + continuation; display++)
         {
             // The cartridge reference is only an assertion. Drive each
@@ -547,15 +575,44 @@ public sealed partial class X2AirborneSearchTests
                     before.Insert(0, sprite);
                 }
             }
-            if (cursor >= 532)
+            if (move.ChargeParticleRequested)
+            {
+                Assert.Null(chargeParticle);
+                chargeParticle = task.BeginChargeParticle(move);
+                Assert.Equal(0x0B48, chargeParticle.Address);
+                Assert.False(audio.Pending);
+                audio = new(true, true, 2);
+            }
+            if (chargeParticle is not null)
+            {
+                var player = work.Player;
+                Assert.Equal(player.Arm.TriggerA5, chargeParticle.Visit(player.Arm.TriggerA5, player.ArmCharge,
+                    life, true, (ushort)(player.Motion.XRaw >> 8), (ushort)(player.Motion.YRaw >> 8),
+                    player.Flags11, game.CameraX, game.CameraY));
+                Assert.True(work.EffectHandlers.IsEmpty);
+                if (chargeParticle.Submitted)
+                {
+                    counts[2]++;
+                    before.Add(chargeParticle.Sprite);
+                }
+            }
+            if (cursor is >= 532 and <= 562)
                 CheckWeaponScan(cursor, task, work);
             if (cursor >= 536)
                 CheckWallVisit(cursor, move);
             var enemies = encounter.Enemies(work, game.CameraX, game.CameraY, bank,
-                before, after, counts, row, out byte sound);
+                before, after, counts, row, game.NextRandom, floorState, out byte sound);
+            if (encounter.SurvivorRetired)
+                enemySlots &= 0xFFFB;
             if (pending is { } body)
             {
-                if (hanging is null)
+                if (hanging is { Retiring: true })
+                {
+                    hanging = new X2ReploidWork(X2ReploidWork.Retire(linked: true), hanging.Value.Animation, null);
+                    enemySlots &= (ushort)~(1 << body.Slot);
+                    pending = null;
+                }
+                else if (hanging is null)
                 {
                     var reused = encounter.RetiredBodies[body.Slot];
                     Assert.Equal(new SnesObjectSlot(0x0D58, 0, 128), reused);
@@ -620,7 +677,9 @@ public sealed partial class X2AirborneSearchTests
                 floorState = 0;
             else if (work.Player.Mode == 8 && prior.Player.Mode != 8)
                 floorState = 8;
-            game.ResolvePlayer(floorState, 0, Tile, work.WeaponHandlers, work.EffectHandlers, pool1518: handlers, pool0D18: enemies);
+            game.ResolvePlayer(floorState, 0, Tile, work.WeaponHandlers,
+                chargeParticle is null ? work.EffectHandlers : [chargeParticle.HandlerMasterCycles],
+                pool1518: handlers, pool0D18: enemies);
             long resolved = clock.MasterCycles;
             game.TrackCamera(bounds);
             long tracked = clock.MasterCycles;
@@ -762,7 +821,7 @@ public sealed partial class X2AirborneSearchTests
                 clocks.Write(result.HudEntry);
                 clocks.Write(result.SlotAcknowledgement);
                 WriteState(state, game, occupied | sparkSlots | fieldSlots | supportSlots);
-                if (cursor is 529 or 530 or 531 or 535 or 544 or 549 or 554 or 555 or 556 or 557)
+                if (cursor is 529 or 530 or 531 or 535 or 544 or 549 or 554 or 555 or 556 or 557 or 562 or 573)
                     CheckNeonsPrefix(cursor, clocks, state);
                 continue;
             }
@@ -851,7 +910,7 @@ public sealed partial class X2AirborneSearchTests
         {
             // Independent BSNES observations. Compare each of the eight
             // dispatch boundaries and 54 selected state bytes per update.
-            Assert.Equal(562, cursor);
+            Assert.Equal(574, cursor);
             CheckNeonsPrefix(cursor, clocks, state);
             Assert.Null(support);
         }

@@ -11,9 +11,9 @@ public sealed partial class X3TaskClockCaptureTests
     private sealed record DustCall(ushort Page, byte[] Before, byte[] After, int? Ticks, int? Move, int? Window);
     private sealed record DustInput(DustCall[] Calls, int Skipped, int Other);
 
-    private static int DustWork(SweepInput pass, int before)
+    private static int DustWork(SweepInput pass, int before, int? nested = null)
     {
-        if (pass.Dust is not { } input) return before;
+        if (pass.Dust is not { } input) return nested ?? before;
         Assert.NotEmpty(input.Calls);
         Assert.InRange(input.Other, 0, before);
         Assert.True(input.Skipped >= 0);
@@ -25,7 +25,7 @@ public sealed partial class X3TaskClockCaptureTests
         static X3ActorMotion Motion(byte[] data) => new(
             data[4] | Word(data, 5) << 8, data[7] | Word(data, 8) << 8, (short)Word(data, 26), (short)Word(data, 28));
 
-        int total = input.Other;
+        int total = nested ?? input.Other;
         foreach (var call in input.Calls)
         {
             byte[] row = call.Before, after = call.After;

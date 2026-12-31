@@ -69,7 +69,8 @@ public sealed partial class X3TaskClockCaptureTests
         PlayerPostInput? PlayerPost = null, RotorInput? Rotor = null, HealthItemInput? HealthItems = null,
         CommanderInput? Commanders = null, ServiceInput? Services = null,
         PrepassInput? Prepass = null, ShoulderInput? Shoulders = null, TailInput? Tail = null,
-        ActionInput? Action = null, ArcInput? Arcs = null, DustInput? Dust = null);
+        ActionInput? Action = null, ArcInput? Arcs = null, DustInput? Dust = null, SparkInput? Sparks = null,
+        RecoveryInput? Recovery = null);
 
     private sealed record CameraInput(ushort X, ushort Y, ushort PreviousX, ushort PreviousY,
         byte Health, byte[] Planes, int Other, ushort NextX, byte[] Expected, SweepInput? Sweep = null);
@@ -330,7 +331,11 @@ public sealed partial class X3TaskClockCaptureTests
         int beforeTail = pass.Shoulders?.Other ?? beforeShoulders;
         int beforeAction = pass.Tail?.Other ?? beforeTail;
         int beforeArcs = pass.Action?.Other ?? beforeAction;
-        int afterArcs = DustWork(pass, pass.Arcs?.Other ?? beforeArcs);
+        int beforeDust = pass.Arcs?.Other ?? beforeArcs;
+        int beforeSparks = pass.Dust?.Other ?? beforeDust;
+        int afterSparks = RecoveryWork(pass, pass.Sparks?.Other ?? beforeSparks, camera != null);
+        int afterDust = SparkWork(pass, beforeSparks, afterSparks);
+        int afterArcs = DustWork(pass, beforeDust, afterDust);
         int afterAction = ArcWork(pass, beforeArcs, afterArcs);
         int afterTail = ActionWork(pass.Action, beforeAction, afterAction);
         int afterShoulders = TailWork(pass.Tail, beforeTail, afterTail);
@@ -361,7 +366,7 @@ public sealed partial class X3TaskClockCaptureTests
         Assert.Equal(pass.Measured, actors);
         if (pass.Visits.Length == 0)
         {
-            // A restricted or stopped sweep keeps dispatch measured.
+            // Recovery is already included above. Older partial exports keep dispatch measured.
             Assert.Null(pass.Wrappers);
             Assert.Null(pass.Repeated);
             return actors;

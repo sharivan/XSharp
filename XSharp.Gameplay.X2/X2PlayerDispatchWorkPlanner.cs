@@ -1,3 +1,4 @@
+using XSharp.Engine.Players;
 using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
 
 namespace XSharp.Gameplay.X2;
@@ -34,14 +35,27 @@ public readonly record struct X2PlayerDispatchState(X2PlayerDispatchMotion Motio
 
     // $08:98DC can switch to a slide or kick without cancelling +$7D.
     // The scheduler sees the new mode before visiting the remaining parts.
-    internal bool MovingWithSecondArm => SecondArmInFlight && (Mode switch
+    internal bool MovingWithSecondArm => SecondArmInFlight && SupportsArmMotion;
+
+    // +$A5 retains the two arm flags after both counters reach zero.
+    // Bit zero belongs to the charge particle and may stay set after a
+    // failed allocation. Ordinary single shots do not have these flags.
+    internal bool ResumingArmCharge => SupportsArmMotion &&
+        Arm is { Weapon33: 0, Active7E: 0 or 0x40, Stock8E: 0, Stock8F: 0, Charged7D: 0, TriggerA5: 0x0A or 0x0B } &&
+        Shot is { Timer50: 255, Active35: 0, ChargeMode58: 2 or 4 or 6 };
+
+    internal SnesBusterChargeControl.State ArmCharge =>
+        new(Shot.Charge57, Shot.ChargeMode58, Arm.PaletteTimer5B, Arm.PaletteCountdown5A,
+            Arm.PaletteSelector82, Arm.Stock8E, Arm.Stock8F);
+
+    private bool SupportsArmMotion => Mode switch
     {
         6 or 8 or 0x12 => Substate is 0 or 2,
         0x10 => Substate is 0 or 2 or 4,
         0x54 => Substate == 1,
         0x56 => Substate is 0 or 1,
         _ => false
-    });
+    };
 }
 
 /// <summary>
@@ -62,6 +76,7 @@ public readonly record struct X2PlayerDispatchWork(int IntrinsicMasterCycles, X2
 {
     public X2ArmDisplayWork ArmDisplay { get; init; }
     internal bool RefreshArmor { get; init; }
+    internal bool ChargeParticleRequested { get; init; }
 }
 
 /// <summary>
@@ -98,6 +113,8 @@ public static partial class X2PlayerDispatchWorkPlanner
             return BeginSecondArm(player, input, readTile);
         if (player.Mode == 0x50)
             return MeasureAirborneArm(player, input, readTile);
+        if (player.ResumingArmCharge)
+            return ResumeArmCharge(player, input, readTile);
         int direction = input.Held & (Left | Right);
         bool standing = player.Mode == 0 && player.Substate is 0 or 2;
         bool strideDash = player.Mode == 2 && player.Substate is 0 or 2 && input.Pressed == Dash;
@@ -111,8 +128,9 @@ public static partial class X2PlayerDispatchWorkPlanner
         bool recovering = player.Mode == 0x20 && player.Substate is 0 or 1;
         bool ground = standing || (!dash && player.Mode is 2 or 4 && player.Substate is 0 or 2);
         bool falling = player.Mode == 8 && player.Substate is 0 or 2;
-        bool airKick = falling && player.Substate == 2 &&
-            (player.Contacts2B == 0 || player.MovingWithSecondArm && player.Contacts2B is 1 or 2) &&
+        // $98DC probes headroom and the tile even when +$2B still
+        // describes the wall. A cleared side is not a prerequisite.
+        bool airKick = falling && player.Substate == 2 && player.Contacts2B is 0 or 1 or 2 &&
             player.Descriptor20 == 0xA153 && (input.Pressed == JumpButton || input.Pressed == (JumpButton | Dash));
         bool mounting = player.Mode == 0x24 && player.Substate is 0 or 1;
         bool climbing = player.Mode == 0x2A && player.Substate is 0 or 1;

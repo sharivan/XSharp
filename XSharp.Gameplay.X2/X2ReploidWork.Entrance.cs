@@ -115,6 +115,8 @@ public readonly partial record struct X2ReploidWork
         return Released(1356 + field.Sample(x, out _), x, y, false, visible, cameraX, cameraY, pose, bank2F, player, weapons);
     }
 
+    internal bool Retiring { get; init; }
+
     // $C270/C294 and $00:DB4B. A placement link adds the DB switch
     // and clearing the spawn flag in bank $7E.
     internal static int Retire(bool linked) => X2MainActorWorkPlanner.LongHandler(
@@ -170,12 +172,13 @@ public readonly partial record struct X2ReploidWork
     {
         clocks += 62;
         pose = X2ActorAnimationWork.Advance(pose, bank2F, ref clocks);
-        if (released && unchecked((ushort)(x - cameraX + 64)) >= 384)
+        bool outsideX = unchecked((ushort)(x - cameraX + 64)) >= 384;
+        if (released && (outsideX || unchecked((ushort)(y - cameraY + 64)) >= 352))
         {
-            // $D822 leaves by $D831. $BE3B finds an empty link
-            // and schedules removal without issuing another sprite.
-            clocks += 326 + 22 + 340;
-            return new(X2MainActorWorkPlanner.LongHandler(clocks), pose, null);
+            // $D822 can skip the Y comparison at $D82E. Both exits
+            // schedule $C294 for the next call without drawing.
+            clocks += (outsideX ? 326 : 474) + 22 + 340;
+            return new(X2MainActorWorkPlanner.LongHandler(clocks), pose, null) { Retiring = true };
         }
         CheckLifetime(x, y, cameraX, cameraY);
         clocks += 474 + 16;
