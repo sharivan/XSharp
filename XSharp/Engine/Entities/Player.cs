@@ -2730,6 +2730,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                     if (Physics is StrictMegaManXPhysicsProfile && X1HurtPulse.Triggered(TakingDamageFrameCounter) &&
                         RecoilWallSide == Direction.NONE)
                         X1HurtPulse.Emit();
+                    else if (UsesX3MovementFlashes && X3RecoilPresentation is { Index: 4 })
+                        X3RecoilSpark.Emit(this);
                 }
                 else
                 {
