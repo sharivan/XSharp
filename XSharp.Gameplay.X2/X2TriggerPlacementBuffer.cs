@@ -274,6 +274,7 @@ public sealed class X2MagneticFieldTask(byte slot, byte subtype, ushort x, ushor
             playerY < BinaryPrimitives.ReadUInt16LittleEndian(table[5..]) ? 2238 :
             playerY >= BinaryPrimitives.ReadUInt16LittleEndian(table[7..]) ? 2300 :
             throw new NotSupportedException("An in-range X2 field requires the gravity and emission tasks.");
+        queue.Video?.StageColors(0xD01A, 0xBA, 3);
         queue.RequestPalette();
         Routine = Mode = 0;
         Retired = true;

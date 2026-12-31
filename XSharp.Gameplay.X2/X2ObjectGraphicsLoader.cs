@@ -107,7 +107,7 @@ public sealed class X2ObjectGraphicsLoader : XSharp.Engine.IX2ObjectGraphicsTask
     {
         if (DisplaySignalPending)
             throw new InvalidOperationException("The normal X2 NMI requires a clear display signal.");
-        var result = Queue.ServiceNormalNmi(clock, tileSizes, audio);
+        var result = Queue.ServiceNormalNmi(clock, tileSizes, audio, this);
         decoder.PostDisplaySignal();
         return result;
     }
@@ -252,6 +252,7 @@ public sealed class X2ObjectGraphicsLoader : XSharp.Engine.IX2ObjectGraphicsTask
             work += PaletteRowsMasterCycles(bank06, load.PaletteOffset);
         tilePages[Resource] = task.TilePage;
         attributes[Resource] = (byte) (0x20 | task.PaletteBank | (load.PalettePage >> 3));
+        Queue.Video?.StageProgram(load.PaletteOffset, load.PalettePage);
         Queue.RequestPalette();
         Phase = X2ObjectGraphicsPhase.NextResource;
         upload = null;
