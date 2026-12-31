@@ -20,7 +20,7 @@ using Zero = XSharp.Bosses.X2.X2FinalZeroControl.Phase;
 namespace XSharp.Tests;
 
 [Collection("Engine singleton")]
-public sealed class X2SigmaShaftTests
+public sealed partial class X2SigmaShaftTests
 {
     private const string Program = "animations/palette-3B.json";
 

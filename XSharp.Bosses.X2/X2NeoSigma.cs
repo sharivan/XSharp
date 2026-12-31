@@ -29,10 +29,23 @@ public sealed class X2NeoSigma : X2HunterBody, IPlayerControlSource, IPlayerPose
     public X2NeoSigmaControl Control { get; private set; } = new();
     protected override byte? OriginalObjectQueue => 2;
     public override byte? OriginalObjectPalette => 4; // $2A:B96D, group $94.
-    X2FlashWindow? IX2FlashSource.ActiveFlash =>
-        Control.State == Phase.Fight && Control.Charge > 0
-            ? new X2FlashWindow(0, 255, (byte)Control.Charge) { YellowObjectCharge = true }
-            : null;
+    X2FlashWindow? IX2FlashSource.ActiveFlash
+    {
+        get
+        {
+            if (Control.State is Phase.Project or Phase.Converge)
+            {
+                // $2A:E05D..E0D1 starts all three channels at 16. Each pair
+                // reaching the center restores four units, cycling B, G, R.
+                // The thirteenth pair clears the effect before the dialogue.
+                byte Level(int offset) => (byte)(16 - 4 * ((Control.Pair + offset) / 3));
+                return new X2FlashWindow(0, 255, 0) { ObjectSubtraction = (Level(0), Level(1), Level(2)) };
+            }
+            return Control.State == Phase.Fight && Control.Charge > 0
+                ? new X2FlashWindow(0, 255, (byte)Control.Charge) { YellowObjectCharge = true }
+                : null;
+        }
+    }
     protected override string Bank => X2HunterArt.Sigma;
     protected override int Receiver => Control.Receiver;
     protected override int BodyHealth => Control.Health;

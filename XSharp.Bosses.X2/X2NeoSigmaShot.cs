@@ -23,6 +23,7 @@ public sealed class X2NeoSigmaShot : Sprite, IMovieActorState
     public int Ordinal => ordinal;
     public override bool InitializeInCurrentUpdate => immediate;
     public override int ControllerPriority => -100 + (NativeSlot == 0 ? 0 : (NativeSlot - 0x1318) / 64);
+    public override byte? OriginalObjectPalette => mode == 12 ? (byte)4 : base.OriginalObjectPalette;
     protected override byte? OriginalObjectQueue => mode == 0 ? (byte)0 : (byte)6;
 
     [Precache]

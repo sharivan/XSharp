@@ -4,42 +4,17 @@ from functools import lru_cache
 from hashlib import sha256
 import json
 import os
-from struct import unpack
 import sys
 import unittest
 from unittest.mock import patch
 
 import annotated_routines as asm
 import native_x2_sigma_descent as drop
-import native_stage_jobs as jobs
-import native_tile_programs as tiles
 import native_layouts as layouts
-import native_resource_streams as streams
-from native_probe import Probe
+from linux_x2_sigma_shaft import characters
 from linux_movie_audit import require
 
 REFERENCE = asm.ROOT / "docs/parity/cloud-reviews/b275-sigma-shaft-alignment.json"
-
-
-def characters(image):
-    p = Probe(image, db=6)
-    p.put(0x4210, 128)
-    p.x = 0
-    p.run(0x87AF, limit=3000)
-    ports = [(a & 65535, v) for a, v in p.writes if 0x2115 <= a & 65535 <= 0x2119]
-    require(ports[:3] == [(0x2115, 128), (0x2116, 0), (0x2117, 16)] and
-            [r for r, _ in ports[3:]] == [0x2118, 0x2119] * 256, "Different initial patterns")
-    first = bytes(v for _, v in ports[3:])
-    report = jobs.catalogue("X2", image)
-    req = report["stages"][5]
-    _, queue = jobs.probe(image, report, int(req["selector"], 16), deferred=False)
-    require(len(queue) == 1 and unpack("<BHHHB", queue[0]) == (128, 0x1100, 28160, 0, 127),
-            "Changed X2 final stage DMA")
-    dynamic = tiles.catalogue("X2", image)
-    require(len(dynamic["stages"][5]["selectors"]) == 1 and not tiles.probe(image, dynamic, 5, 0)[1],
-            "Unexpected dynamic tile stream")
-    p, _ = streams.probe("X2", image, int(req["resource"], 16))
-    return first + bytes(p.byte(0x7F0000 + j) for j in range(28160))
 
 
 def projection(image):

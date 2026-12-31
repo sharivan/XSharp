@@ -4,6 +4,7 @@ namespace XSharp.Engine;
 public readonly record struct X2FlashWindow(byte Left, byte Right, byte Level)
 {
     public bool YellowObjectCharge { get; init; }
+    public (byte Red, byte Green, byte Blue)? ObjectSubtraction { get; init; }
 }
 
 public interface IX2FlashSource
@@ -15,6 +16,14 @@ public abstract partial class BaseEngine
 {
     private bool ConfigureX2Flash(X2FlashWindow flash)
     {
+        // During assembly $2131 selects subtraction on OBJ banks 4..7.
+        if (flash.ObjectSubtraction is { } shade)
+        {
+            snesColor.Configure(0x13, 0, 0, 0, 0, 0, 0, 0, 0x90,
+                shade.Red, shade.Green, shade.Blue, snesWindowOne, snesWindowTwo);
+            return true;
+        }
+
         // $2A:E318..E33E changes only the red and green fixed-color
         // channels. $2131 stays at $10. After the dialogue, $212C is
         // back to $13 (BG1, BG2 and OBJ).

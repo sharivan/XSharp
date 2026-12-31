@@ -161,20 +161,62 @@ public sealed class X2SpriteProjectionTests
         Assert.Equal(Blue, pixels[1]);
     }
 
+    [Theory]
+    [InlineData(3, 17, 17, 17)]
+    [InlineData(4, 12, 6, 0)]
+    [InlineData(7, 12, 6, 0)]
+    public void OnlyUpperObjBanksSubtractBeforeBrightnessEvenWhenBg3IsDisabled(int bank, int red, int green, int blue)
+    {
+        table[3] = (byte)(0x30 | bank << 1);
+        BinaryPrimitives.WriteUInt16LittleEndian(colors.AsSpan(2 * (129 + bank * 16)), 0x7FFF);
+        video[0x1000] = 1;
+        video[0x1001] = 32;
+        video[0x12] = 0x80;
+        var display = new X2Mode1Display();
+        void Draw(bool third, byte b) => display.Draw(pixels, video, colors, table, 0, 0, 0, 0, 8,
+            showBg3: third, objectSubtraction: (8, 20, b));
+        Draw(true, 31);
+        Assert.Equal(SnesTileRenderer.Color(17), pixels[0]);
+        Draw(false, 31);
+        Assert.Equal(SnesTileRenderer.Color((ushort)(red | green << 5 | blue << 10)), pixels[0]);
+        Assert.Throws<ArgumentOutOfRangeException>(() => Draw(false, 32));
+    }
+
     [Fact]
-    public void ScanlineAndTileBudgetsAreInclusiveAndCannotBeExceededSilently()
+    public void TheFirst32ObjectsAreEvaluatedButTheLastOfThemFetchesFirst()
     {
         var display = new X2Mode1Display();
         void Draw() => display.Draw(pixels, video, colors, table, 0, 0, 0, 0, 15);
-        for (int i = 0; i < 32; i++) table[4 * i + 1] = 0;
-        table[512] = 0x0A;
+        // 32 eligible objects. Slot 0 draws at X=0. All remaining slots
+        // except slot 1 have transparent patterns but still consume time.
+        for (int i = 0; i < 32; i++)
+        {
+            table[4 * i + 1] = 0;
+            if (i >= 2) table[4 * i + 2] = 8;
+        }
+        table[512] = 0x0A; // 34 columns
         Draw();
-        table[512] = 0x2A;
-        Assert.Throws<NotSupportedException>(Draw);
-        table[8] = 255; // The second tile of slot 2 is off-screen.
+        Assert.Equal(Green, pixels[0]);
+        Assert.Equal(Green, pixels[8]);
+        table[512] = 0x2A; // 35 columns. Only the left column of slot 0 fits.
         Draw();
+        Assert.Equal(Green, pixels[0]);
+        Assert.Equal(0xFF000000u, pixels[8]);
+        table[8] = 255; // The second column of slot 2 is off screen.
+        Draw();
+        Assert.Equal(Green, pixels[8]);
+        table[4 * 32] = 32;
         table[4 * 32 + 1] = 0;
-        Assert.Throws<NotSupportedException>(Draw);
+        Draw();
+        Assert.Equal(0xFF000000u, pixels[32]); // Slot 32 is outside the first 32.
+        table[8] = 128;
+        table[512] |= 0x10; // Move slot 2 entirely off the left edge.
+        Draw();
+        Assert.Equal(Green, pixels[32]);
+        table[8] = 0; // X = -256 counts despite producing no visible texels.
+        Draw();
+        Assert.Equal(0xFF000000u, pixels[32]);
+        Assert.Equal(0xFF000000u, pixels[8]);
     }
 
     [Fact]

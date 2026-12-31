@@ -131,22 +131,69 @@ public static class SnesTileRenderer
     /// The caller must verify that the scanline limits were respected.</summary>
     public static void Objects(Span<uint> pixels, int width, int height, ReadOnlySpan<byte> vram,
         ReadOnlySpan<uint> palette, ReadOnlySpan<byte> oam, int characterBase, int nameOffset,
-        Span<byte> ownerSlots, int smallSize = 8, int largeSize = 16, int yOffset = 0)
+        Span<byte> ownerSlots, int smallSize = 8, int largeSize = 16, int yOffset = 0) =>
+        Objects(pixels, width, height, vram, palette, oam, characterBase, nameOffset, ownerSlots,
+            false, smallSize, largeSize, yOffset);
+
+    /// <summary>Optionally enforce unrotated OBJ evaluation and tile fetch limits on each line.</summary>
+    public static void Objects(Span<uint> pixels, int width, int height, ReadOnlySpan<byte> vram,
+        ReadOnlySpan<uint> palette, ReadOnlySpan<byte> oam, int characterBase, int nameOffset,
+        Span<byte> ownerSlots, bool limitScanlines, int smallSize = 8, int largeSize = 16, int yOffset = 0)
     {
         if (ownerSlots.Length != pixels.Length || ownerSlots.Overlaps(vram) || ownerSlots.Overlaps(oam) ||
             ownerSlots.Overlaps(MemoryMarshal.AsBytes(pixels)) || ownerSlots.Overlaps(MemoryMarshal.AsBytes(palette)))
             throw new ArgumentException("Supply one separate byte per pixel.", nameof(ownerSlots));
         PaintObjects(pixels, width, height, vram, palette, oam, characterBase, nameOffset, smallSize,
-            largeSize, yOffset, null, ownerSlots);
+            largeSize, yOffset, null, ownerSlots, limitScanlines);
+    }
+
+    // Evaluate the first 32 horizontally eligible objects in OAM order.
+    // Painting goes backwards, so decrementing the total finds the same
+    // 32 without saving a list of indices per line. X = -256 is special:
+    // it occupies both a range slot and fetch time without drawing pixels.
+    private static void CountObjects(ReadOnlySpan<byte> oam, int smallSize, int largeSize,
+        int yOffset, Span<byte> counts)
+    {
+        counts.Clear();
+        for (int index = 0; index < 128; index++)
+        {
+            int high = oam[512 + index / 4] >> (index % 4 * 2);
+            int size = (high & 2) != 0 ? largeSize : smallSize;
+            int left = oam[index * 4] - ((high & 1) << 8);
+            if (left != -256 && left <= -size) continue;
+            for (int y = 0; y < size; y++)
+                counts[(oam[index * 4 + 1] + yOffset + y) & 255]++;
+        }
+    }
+
+    // Fetch up to 34 eight-pixel columns in reverse object order and
+    // left-to-right screen order within each object. Neither transparency
+    // nor a horizontal flip changes the number of fetches.
+    private static int FetchEnd(int left, int size, ref byte columns)
+    {
+        for (int x = 0; x < size; x += 8)
+        {
+            if (left != -256 && (left + x < -7 || left + x >= 256)) continue;
+            if (columns == 34) return x;
+            columns++;
+        }
+        return size;
     }
 
     private static void PaintObjects(Span<uint> pixels, int width, int height, ReadOnlySpan<byte> vram,
         ReadOnlySpan<uint> palette, ReadOnlySpan<byte> oam, int characterBase, int nameOffset,
-        int smallSize, int largeSize, int yOffset, int? priority, Span<byte> ownerSlots)
+        int smallSize, int largeSize, int yOffset, int? priority, Span<byte> ownerSlots, bool limitScanlines = false)
     {
         Validate(pixels.Length, width, height, vram.Length, palette.Length);
         if (oam.Length != 544 || !ValidSize(smallSize) || !ValidSize(largeSize) || priority is < 0 or > 3)
             throw new ArgumentException("Invalid SNES object presentation data.");
+        Span<byte> counts = stackalloc byte[256];
+        Span<byte> columns = stackalloc byte[256];
+        if (limitScanlines)
+        {
+            CountObjects(oam, smallSize, largeSize, yOffset, counts);
+            columns.Clear();
+        }
         ownerSlots.Fill(byte.MaxValue);
         for (int index = 127; index >= 0; index--)
         {
@@ -158,11 +205,16 @@ public static class SnesTileRenderer
                 sx -= 512;
             int sy = (oam[at + 1] + yOffset) & 255;
             int size = (high & 2) != 0 ? largeSize : smallSize;
+            if (limitScanlines && sx != -256 && sx <= -size) continue;
             for (int y = 0; y < size; y++)
-                for (int x = 0; x < size; x++)
+            {
+                int dy = (sy + y) & 255;
+                if (dy >= height || (limitScanlines && --counts[dy] >= 32)) continue;
+                int end = limitScanlines ? FetchEnd(sx, size, ref columns[dy]) : size;
+                for (int x = 0; x < end; x++)
                 {
-                    int dx = sx + x, dy = (sy + y) & 255;
-                    if (dx < 0 || dx >= width || dy >= height)
+                    int dx = sx + x;
+                    if (dx < 0 || dx >= width)
                         continue;
                     int px = (flags & 64) != 0 ? size - 1 - x : x, py = (flags & 128) != 0 ? size - 1 - y : y;
                     int tile = (oam[at + 2] & 240) + ((oam[at + 2] + px / 8) & 15) + py / 8 * 16;
@@ -173,6 +225,7 @@ public static class SnesTileRenderer
                     pixels[dest] = palette[128 + (flags >> 1 & 7) * 16 + color];
                     if (!ownerSlots.IsEmpty) ownerSlots[dest] = (byte)index;
                 }
+            }
         }
     }
 
