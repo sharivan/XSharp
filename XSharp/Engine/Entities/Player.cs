@@ -4907,6 +4907,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // Latch that corrected world contact without consuming it or clearing stored fall speed.
         if (UsesDeferredWorldFloorContact && Velocity.Y > 0 && Origin.Y < before.Y)
             WasLanded = true;
+        // $04:9216 reads the previous contact on the next beam visit.
+        // Re-enabling terrain can correct a one-pixel overlap and zero
+        // the descent without a vertical sweep (X3 Intro checkpoint 2).
+        if (spawning && state == PlayerState.SPAWN && Physics is MegaManX3PhysicsProfile &&
+            LatchTeleportContact && CheckCollisionWithWorld && !NoClip && Velocity.Y == 0 && base.Landed)
+            WasLanded = true;
         ResolveWorldCeilingPenetration(ApplyX2TerrainFields(before));
         if (recoilWall != Direction.NONE && TakingDamage)
         {
