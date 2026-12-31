@@ -18,6 +18,7 @@ from test_x3_task_resume import asm
 from x3_dash_dust_work import DashDustTrace, MovementSparkTrace
 from x3_earth_arc_work import EarthArcTrace
 from x3_player_action import PlayerActionTrace
+from x3_recovery_sweep import recovery
 
 
 def joy1(folder, ref):
@@ -1553,6 +1554,11 @@ class CameraTrace(PlayerTrace):
         sparks = self.sparks.project(self, windows, result, clocks, residual)
         if sparks:
             result["Sparks"] = sparks
+            residual = sparks["Other"]
+        if not masks:
+            dispatch = recovery(self, clocks, residual)
+            if dispatch:
+                result["Recovery"] = dispatch
         return result
 
     def player_post(self, result, clocks, other):

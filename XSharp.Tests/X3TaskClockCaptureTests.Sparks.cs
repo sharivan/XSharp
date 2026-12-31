@@ -11,9 +11,9 @@ public sealed partial class X3TaskClockCaptureTests
         int? Ticks, int? Window);
     private sealed record SparkInput(SparkCall[] Calls, int Skipped, int Other);
 
-    private static int SparkWork(SweepInput pass, int before)
+    private static int SparkWork(SweepInput pass, int before, int? nested = null)
     {
-        if (pass.Sparks is not { } input) return before;
+        if (pass.Sparks is not { } input) return nested ?? before;
         Assert.NotEmpty(input.Calls);
         Assert.InRange(input.Other, 0, before);
         Assert.True(input.Skipped >= 0);
@@ -22,7 +22,7 @@ public sealed partial class X3TaskClockCaptureTests
         else Assert.Empty(pass.Visits);
 
         static ushort Word(byte[] data, int offset) => BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(offset));
-        int total = input.Other;
+        int total = nested ?? input.Other;
         foreach (var call in input.Calls)
         {
             byte[] row = call.Before, after = call.After;
