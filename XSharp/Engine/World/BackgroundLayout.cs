@@ -71,9 +71,21 @@ public class BackgroundLayout : Layout
         Vector screenRB = camera.RightBottom;
         Vector backgroundPos = checkpoint.BackgroundPos;
 
-        Vector screenDelta = (checkpoint.Scroll & 0x2) != 0 ? Vector.NULL_VECTOR : (screenLT + checkpoint.CameraPos).Scale(0.5f) - backgroundPos;
+        Vector screenDelta;
+        if (scroll != null)
+            screenDelta = screenLT - scroll.BackgroundCameraPosition;
+        else if (checkpoint.Scroll == 0 && Engine.CurrentGame == Content.OriginalGame.X2 &&
+            Engine.CurrentLevelPackage?.NativeControllersEnabled != false &&
+            backgroundPos == checkpoint.CameraPos.Scale(0.5f).RoundToFloor() + checkpoint.ForceBackground)
+        {
+            // $00:E07B..E08E shifts the camera before adding the signed
+            // offsets. Rounding the destination instead advances BG2 one
+            // pixel early at odd camera positions without a live follower.
+            screenDelta = screenLT - screenLT.Scale(0.5f).RoundToFloor() - checkpoint.ForceBackground;
+        }
+        else
+            screenDelta = (checkpoint.Scroll & 0x2) != 0 ? Vector.NULL_VECTOR : (screenLT + checkpoint.CameraPos).Scale(0.5f) - backgroundPos;
 
-        if (scroll != null) screenDelta = screenLT - scroll.BackgroundCameraPosition;
         int? residentRow = scroll?.RepeatingSceneRow;
         bool repeat = residentRow.HasValue || (scroll?.RepeatHorizontally ?? (checkpoint.Scroll & 0x10) != 0);
         screenDelta += Engine.BackgroundShakeCorrection;
