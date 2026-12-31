@@ -445,13 +445,28 @@ $0A46 não impede a entrada. Separar as esperas de 30 e 49 quadros.
 Na [sala dos oito chefes](b405-sigma-hub.md), manter o relógio das
 explosões durante a fala e a saída. Na [partida](b406-sigma-departure.md),
 a etapa $0C dispensa a comemoração. O controle de saída termina
-na visita 65. Falta conferir a continuação automática da campanha.
+na visita 65. Ao [vencer o último chefe](b405-b406-last-rematch.md),
+manter o relógio e a semente aleatória. A [campanha compilada](b406-rematch-reload.md)
+solicita a fase 12, ponto 1, e apaga a máscara das oito revanches.
+Rever a escolha da próxima fase antes de testar a imagem carregada.
 
 Na primeira fala de Zero, manter a [ordem de projeção](b407-zero-sigma-order.md)
 em todos os 130 pontos da sobreposição. Durante o combate, comparar
 o [comando emitido](b408-zero-receiver.md) inclusive no caso sem mudança
 de HP. Na [abertura do piso](b409-zero-floor-bursts.md), separar as oito
 explosões inferiores das quatro superiores e preservar o tremor.
+
+Na [queda de Flame Stag](b402-stag-floor.md), separar a base da caixa
+do último pixel do corpo. A folga de seis linhas já aparece no original,
+nas duas salas. Na [camada de óleo de Gator](b404-gator-flash.md),
+comparar a paleta recebida pelo desenho com a que ilumina o cenário.
+A troca isolada do argumento resolve as 518 diferenças por fase.
+
+Na [descida até Sigma](b275-sigma-descent.md), conferir a paleta 6 a
+cada 13 visitas após a primeira escrita. O [ensaio compilado](b275-sigma-descent-host.md)
+repete as 442 posições verticais do jogador e da câmera. A cor diverge
+em 429 visitas. A mesma rota mede a ordem de Zero e Sigma e a ausência
+das oito explosões inferiores.
 
 São dez novos IDs além dos 430 históricos. As linhas e os rótulos do registro
 permanecem iguais desde a atualização de 15 resultados. Das 12 mudanças entre `79557df3a` e `ce0f310a6`, dez

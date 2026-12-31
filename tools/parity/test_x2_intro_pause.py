@@ -5,6 +5,7 @@ import unittest
 
 import linux_x2_intro_pause as live
 import native_x2_intro_pause as study
+import managed_x2_intro_pause as host
 
 
 class Visits(unittest.TestCase):
@@ -30,6 +31,22 @@ class Visits(unittest.TestCase):
             live.check([])
         with self.assertRaises(ValueError):
             live.render(Path("]]"))
+
+    def test_all_rooms_and_the_stag_wait(self):
+        self.assertEqual(len(host.SOURCES), 29)
+        self.assertEqual(host.expected(5, False)["after"], (True, True, False, True))
+        self.assertEqual(host.expected(5, True)["after"], (True, True, True, False))
+        self.assertEqual(host.expected(8, False)["restored"], (True, True, True, False))
+        with self.assertRaises(ValueError):
+            host.expected(1, True)
+        with self.assertRaises(ValueError):
+            host.compare([])
+        with self.assertRaises(ValueError):
+            host.compare(["8 False before False False False True"]*2)
+
+    @unittest.skipUnless(os.getenv("XSHARP_TEST_B403_BUILD"), "Pinned Release build")
+    def test_managed(self):
+        self.assertEqual(host.run(Path(os.environ["XSHARP_TEST_B403_BUILD"])), 80)
 
     def test_page(self):
         self.assertEqual(study.DEST.read_text(encoding="utf-8"), study.render())

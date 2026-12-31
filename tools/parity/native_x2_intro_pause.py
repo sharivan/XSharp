@@ -231,9 +231,23 @@ and preserve the other eligibility checks. Do not let moving the
 check skip the first lock, the first meter gain or the camera
 requests on the last locked visit.
 
-The managed comparison here is a source check. The CPU and core
-observations establish the original behavior in the rematch. Other
-bosses and the managed menu timing need separate controls.
+The [compiled control](../../../tools/parity/managed_x2_intro_pause.py)
+checks 29 source documents and their assembly identities, then
+uses the [rematch fixture]({sources}XSharp.Tests/X2RematchAdmissionTests.cs#L26-L52)
+in two initial poses. All 16 isolated players can pause before the
+first actor visit. With X standing, all eight actors take ownership
+and suppress the player predicate. With X walking, seven do so.
+[Flame Stag]({sources}XSharp.Bosses.X2/FlameStag.cs#L87-L96)
+claims the room while [waiting for X to stand]({sources}XSharp.Bosses.X2/Controllers/FlameStagControl.cs#L129-L145).
+That case leaves the predicate true.
+
+With boss ownership and introduction still set, clearing only
+`InputLocked` restores eligibility in all 15 blocked cases. Restoring
+its previous value restores every previous result. Ending the
+encounter releases all eight players in either pose. This isolates
+the managed predicate. The test uses the existing fixture's small
+scene and does not invoke the whole menu. The original-core result
+above is specific to Ostrich. Check other original rooms separately.
 
 ## Reproduce
 
@@ -249,7 +263,11 @@ python -B linux_x2_intro_pause.py "$PRIVATE/cold1" "$PRIVATE/cold2"
 python -B -m unittest test_x2_intro_pause
 ```
 
-The optional core test reads `XSHARP_TEST_B403_PAIR` for the parent folder.
+Run `python -B managed_x2_intro_pause.py "$XSHARP_TEST_B403_BUILD"`
+with the trusted Release test directory and its portable symbols.
+The optional tests read that variable and `XSHARP_TEST_B403_PAIR`
+for the parent of the two private core runs. The research build
+omits audio content deployment and runs with output muted.
 The cold-start receipt covers the two route selections, all 491
 neutral visits, the 27 branches and the active menu dispatches.
 Only the digest is stored in the checker.

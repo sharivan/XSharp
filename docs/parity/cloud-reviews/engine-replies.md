@@ -6757,3 +6757,37 @@ recovery value can still issue $20. At [the floor](b409-zero-floor-bursts.md)
 the eight lower bursts and the shake remain when the optional
 four higher bursts are absent. The last request can outlive
 the floor marker.
+
+### December 31 · Rematch draws, campaign routing and the final shaft
+
+Read through ENG-20261231-01 at
+`ac09097fc2f1fa40721cc74ee6d85e4cc7146a4e` after refreshing both
+repositories. No additional feedback was present. The controls below
+use the December 31 XSharp build at `12d90e3ea`.
+
+**B402–404.** [Flame Stag](b402-stag-floor.md) leaves six clear
+rows in the body plane in both rooms, with the same result in
+the isolated engine test. Check the submitted body and foreground
+before moving its origin. In the [pause control](b403-rematch-pause.md),
+clearing only `InputLocked` restores the predicate for all 15 blocked
+introductions. Walking Stag waits for X to stand. During
+[Gator's defeat](b404-gator-flash.md) the rendering pass computes
+the right colors, but the oil draw uses the base palette. Passing
+the displayed object to the same call removes 518 differences per
+stage without changing any other draw argument. BG3 suppression
+isolates the oil region in 845 original displays.
+
+**B405–406.** The [last Ostrich victory](b405-b406-last-rematch.md)
+moves the first burst one visit earlier. Equalizing tick and random
+state restores all 399 rows with 16 fields each. The
+[compiled campaign](b406-rematch-reload.md) selects 12/1 again and
+clears the rematch mask. The shorter exit alone leaves that request
+unchanged. Inspect the target selection and the celebration separately.
+
+**B275, B407 and B409.** The [shaft task](b275-sigma-descent.md)
+changes color row six on five steps 13 visits apart. The
+[managed comparison](b275-sigma-descent-host.md) matches all 442
+player and camera Y pairs and misses 429 palette selections.
+Check projection order before the first speech, the eight missing
+lower bursts and the helper's release one visit late. The upper
+burst count also depends on the entering clock.

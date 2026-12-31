@@ -24,6 +24,14 @@ At the last stage, keep [Zero's projection](b407-zero-sigma-order.md),
 [the receiver](b408-zero-receiver.md) and the [floor explosions](b409-zero-floor-bursts.md)
 as separate checks.
 
+At defeat check [Stag's six-row gap](b402-stag-floor.md) and the
+[palette passed to Gator's oil](b404-gator-flash.md). The
+[last Ostrich fight](b405-b406-last-rematch.md) changes the burst
+schedule. Follow the [compiled campaign](b406-rematch-reload.md)
+to the next load request. Compare the [shaft palette task](b275-sigma-descent.md)
+with the [compiled descent](b275-sigma-descent-host.md) separately
+from camera position.
+
 The [59 additional contact rectangles](../native-contact-followup/README.md)
 span all three games. For X2, keep the record type when resolving
 the [first fragment reads](../native-x2-fragment-reads/README.md).
