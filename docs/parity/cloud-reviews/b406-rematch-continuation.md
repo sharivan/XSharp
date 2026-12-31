@@ -120,5 +120,11 @@ not require a savestate.
   two waits each. Forced blank yields at `$863E`. The remaining
   waits come from `$F006` and `$EF6C` before returning to the caller.
 
+A separate control varies the post-password confirmation visit. At 88
+the cursor can confirm immediately. A press at 207 only stops map travel.
+A second press at 209 hands off the stage at 258. At the boundary, a
+single press at 217 still stops movement, while 218 selects stage 5
+and completes the handoff at 267.
+
 These are worker waits with presentation queues serviced by the harness.
 The counts do not measure PPU frames, transfer stalls, or audible output.

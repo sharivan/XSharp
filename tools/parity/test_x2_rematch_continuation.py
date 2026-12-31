@@ -49,7 +49,7 @@ def profile(image):
     return p
 
 
-def selector(p, first, *, confirm=True, count=180):
+def selector(p, first, *, confirm=True, count=180, edges=None):
     """Present a fresh Start edge to each live cursor. Service its own slot-three request."""
     p.put(0x66, hub.stack(p.image, 3), 2)
     worker = hub.Message(p, "start")
@@ -59,7 +59,7 @@ def selector(p, first, *, confirm=True, count=180):
         p.put(0x09CB, first + t + 1)
         p.put(0x09CC, first + t + 1)
         mode, phase = p.byte(0xD1), p.byte(0x1E59)
-        press = confirm and mode == 0 and phase == 10
+        press = confirm and mode == 0 and phase == 10 and (edges is None or t in edges)
         if press:
             presses.append(t)
         p.put(0xAD, 16 if press else 0)
@@ -152,6 +152,17 @@ class X2RematchContinuation(unittest.TestCase):
         idle = hub.copy_hub(q)
         self.assertEqual(selector(idle, clock, confirm=False, count=240), ([], [89, 90, *range(94, 224)], 239))
         self.assertEqual((idle.byte(0x1E59), campaign(idle)), (10, (0, 0, 12, 4, 1, 1, 255)))
+        # A fresh edge while the map is travelling stops the scroll.
+        # On the first visit or after latching it selects immediately.
+        for edges, last, delivered in (((207,), 270, False), ((207, 209), 258, True),
+                                       ((217,), 270, False), ((218,), 267, True)):
+            late = hub.copy_hub(q)
+            presses, _, end = selector(late, clock, edges=edges, count=271)
+            self.assertEqual((presses, end), (list(edges), last))
+            if delivered:
+                self.assertEqual(campaign(late), (4, 0, 5, 4, 0, 1, 255))
+            else:
+                self.assertEqual((late.byte(0x1E59), campaign(late)), (10, (0, 0, 12, 4, 1, 1, 255)))
         self.assertEqual(selector(q, clock), ([88], [89, 90], 137))
         self.assertEqual(campaign(q), (4, 0, 5, 4, 0, 1, 255))
         self.assertEqual(q.byte(0x1FB2), 0)
