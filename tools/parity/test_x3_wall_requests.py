@@ -1,4 +1,5 @@
 """P04. X3 wall kick requests, preparation and launch on stage 05 and stage 0A terrain."""
+from copy import deepcopy
 import os
 import unittest
 
@@ -53,9 +54,11 @@ class WallRequests(unittest.TestCase):
                 (5, 1625, 1124, 1497, 1024, 64, RIGHT),
                 (10, 2587, 684, 2560, 512, 0, LEFT)):
             base = self.base if stage == 5 else foreground(self.image, stage, stage)
-            for elapsed in (0, 4, 5, 6, 8):
+            for elapsed in (0, 4, 5, 6, 8, 10, 11, 12):
                 with self.subTest(stage=stage, elapsed=elapsed):
                     p = player(self.image, 0x0012, x=x, y=y, stage=stage, base=base)
+                    setup_jobs(p)
+                    p.put(0x4210, 0x82)
                     p.d = D
                     p.put(0x1E5D, left, 2)
                     p.put(0x1E60, top, 2)
@@ -69,6 +72,9 @@ class WallRequests(unittest.TestCase):
                     p.put(D + 26, 256 if wall else -256, 2)
                     for t in range(elapsed):
                         step(p, t, horizontal, 0)
+                    for weapon in (0, 16):
+                        with self.subTest(weapon=weapon):
+                            self.check_kick_shot(deepcopy(p), elapsed, horizontal, wall, weapon)
                     step(p, elapsed, horizontal | JUMP, JUMP)
                     self.assertIn(0x0489B2, p.trace)
                     self.assertIn(0x04A786, p.trace)
@@ -79,6 +85,32 @@ class WallRequests(unittest.TestCase):
                     self.assertIn(0x048858, p.trace)
                     self.assertEqual((p.word(D + 2), p.byte(D + 0x69), p.byte(D + 17) & 64),
                                      (0x0210, wall, wall))
+
+    def check_kick_shot(self, p, elapsed, horizontal, wall, weapon):
+        # $04:89B2 applies the cell flip before the kick takes over. The
+        # weapon uses the launch position before the later player correction.
+        p.put(D + 0x33, weapon)
+        p.put(D + 0x67, 3)
+        if weapon:
+            p.put(0x1FC9, 0x5C00, 2)
+        available(p)
+        p.put(D + 0x36, horizontal | JUMP | SHOT, 2)
+        p.put(D + 0x3A, JUMP | SHOT, 2)
+        p.put(0x09CB, elapsed)
+        x, y = p.word(D + 5), p.word(D + 8)
+        p.run(0x00D957, limit=26000)
+        self.assertLess(p.trace.index(0x0489B2), p.trace.index(0x04A786))
+        self.assertLess(p.trace.index(0x04A786), p.trace.index(0x018BA0))
+        facing = wall if elapsed < 5 else wall ^ 64
+        image, dx, dy = (44, 23, -7) if elapsed < 5 else (45, 20, -4) if elapsed < 11 else (46, 18, -2)
+        sign = 1 if facing else -1
+        self.assertEqual((p.word(D + 2), p.byte(D + 0x4F), p.byte(D + 0x69), p.byte(D + 23)),
+                         (0x10, wall, facing, image))
+        w = 0x10D8
+        self.assertEqual((p.word(w), p.byte(w + 10), p.byte(w + 17) & 64,
+                          p.word(w + 5), p.word(w + 8), p.word(w + 26)),
+                         (0x0241 if weapon else 0x0201, 14 if weapon else 0, facing,
+                          x + sign * dx, y + dy, sign * (512 if weapon else 1024) & 0xFFFF))
 
     def test_falling_shot_uses_the_previous_facing_until_wall_preparation(self):
         # $04:8523 accepts Jump before horizontal steering. $04:A786

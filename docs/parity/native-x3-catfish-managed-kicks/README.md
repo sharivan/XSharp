@@ -32,7 +32,7 @@ The physical wall, outgoing image and saved direction can differ.
   direction. $04:8858 restores it one visit later. The stage 05 and
   stage 0A probes in [the request test](../../../tools/parity/test_x3_wall_requests.py)
   enter slide at $12/00. They compare jump edges after zero, four,
-  five, six and eight visits on opposite walls. The first flipped
+  five, six, eight, ten, eleven and twelve visits on opposite walls. The first flipped
   image is the sixth slide visit.
 * At Heart Tank 264 the [second stock debit](../native-x3-catfish-managed-arm/README.md)
   leaves $40 in +$4F. The old arm image still faces left. The kick
@@ -42,6 +42,30 @@ The physical wall, outgoing image and saved direction can differ.
   including both ledge contacts at 271 and 272.
 
 The launch speed appears on visit six. Displacement begins on visit seven.
+
+## Firing on the jump edge
+
+The two wall probes also issue Jump and Shot on the same update. They
+run the original dispatch from $00:D957 and check that $04:89B2
+precedes $04:A786 and that the weapon reads the result at $01:8BA0.
+The kick request advances the slide cell once. A continuing slide
+still derives its direction from the stored wall, while the kick
+request already carries the outgoing facing.
+
+| Completed slide visits before Jump | Image | Direction | Horizontal distance | Vertical offset |
+| --- | ---: | --- | ---: | ---: |
+| 0, 4 | 44 | Toward the wall | 23 | −7 |
+| 5, 6, 8, 10 | 45 | Away | 20 | −4 |
+| 11, 12 | 46 | Away | 18 | −2 |
+
+The 32 trials cover both walls and the ordinary Buster and Tornado
+Fang. Coordinates are relative to the launch origin before the later
+position correction. Both projectiles retain the facing in +$11.
+The signed horizontal speeds have magnitudes $0400 and $0200.
+The [managed boundary cases](../../../XSharp.Tests/X3WeaponLaunchTests.cs)
+also check the incoming slot fractions. The held Frost Shield has its
+own [tracking test](../../../XSharp.Tests/FrostShieldIntegrationTests.cs).
+A launch out of free fall remains a separate case.
 
 ## How the local test is prepared
 
@@ -86,5 +110,5 @@ dependencies. The helper uses the installed .NET 9 SDK in a temporary
 directory. It does not edit the engine or write to the build.
 
 ```sh
-PYTHONPATH=tools/parity python3 -B -m unittest test_x3_catfish_managed_kicks
+PYTHONPATH=tools/parity python3 -B -m unittest test_x3_catfish_managed_kicks test_x3_wall_requests
 ```

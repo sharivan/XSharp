@@ -27,15 +27,15 @@ public partial class Player
                 return WallJumpAge > Physics.WallJumpDuration ? null : ((byte)(WallJumpAge < 5 ? 47 : 48), Direction);
             if (!WallSliding && !(wallKickFromSlide && WallJumpAge == 1))
                 return null;
-            // $04:89A7 uses the retained wall side, even if the previous
-            // facing was different when contact was made.
-            var wall = WallSliding ? WallSlideDirection : Direction;
-            return wallSlideFrameCounter switch
-            {
-                <= 5 => (44, wall),
-                <= 11 => (45, wall.Oposite()),
-                _ => (46, wall.Oposite())
-            };
+            // The request advances the outgoing slide cell once more.
+            // $04:89B2 has already flipped the facing on that path, before
+            // $01:8BA0 reads it. Only a continuing slide uses the stored wall.
+            int age = wallSlideFrameCounter + WallJumpAge;
+            byte image = (byte)(age < 6 ? 44 : age < 12 ? 45 : 46);
+            if (!WallSliding)
+                return (image, Direction);
+            var wall = WallSlideDirection;
+            return (image, age < 6 ? wall : wall.Oposite());
         }
     }
 

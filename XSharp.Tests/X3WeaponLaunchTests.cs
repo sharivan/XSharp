@@ -94,6 +94,24 @@ public sealed partial class LadderGapPhysicsTests
     [InlineData(BaseEngine.FrostShieldWeaponId, false, 6, 0, 45, 20, -4)]
     [InlineData(BaseEngine.TornadoFangWeaponId, true, 11, 0, 45, 20, -4)]
     [InlineData(BaseEngine.TornadoFangWeaponId, false, 12, 0, 46, 18, -2)]
+    // The kick still emits the outgoing slide image. Test both boundaries
+    // on either wall before preparation restores the stored side.
+    [InlineData("buster", true, 4, 1, 44, 23, -7)]
+    [InlineData(BaseEngine.TornadoFangWeaponId, true, 4, 1, 44, 23, -7)]
+    [InlineData("buster", false, 4, 1, 44, 23, -7)]
+    [InlineData(BaseEngine.TornadoFangWeaponId, false, 4, 1, 44, 23, -7)]
+    [InlineData("buster", true, 5, 1, 45, 20, -4)]
+    [InlineData(BaseEngine.TornadoFangWeaponId, true, 5, 1, 45, 20, -4)]
+    [InlineData("buster", false, 5, 1, 45, 20, -4)]
+    [InlineData(BaseEngine.TornadoFangWeaponId, false, 5, 1, 45, 20, -4)]
+    [InlineData("buster", true, 10, 1, 45, 20, -4)]
+    [InlineData(BaseEngine.TornadoFangWeaponId, true, 10, 1, 45, 20, -4)]
+    [InlineData("buster", false, 10, 1, 45, 20, -4)]
+    [InlineData(BaseEngine.TornadoFangWeaponId, false, 10, 1, 45, 20, -4)]
+    [InlineData("buster", true, 11, 1, 46, 18, -2)]
+    [InlineData(BaseEngine.TornadoFangWeaponId, true, 11, 1, 46, 18, -2)]
+    [InlineData("buster", false, 11, 1, 46, 18, -2)]
+    [InlineData(BaseEngine.TornadoFangWeaponId, false, 11, 1, 46, 18, -2)]
     [InlineData(BaseEngine.TornadoFangWeaponId, true, 12, 1, 46, 18, -2)]
     [InlineData("buster", false, 7, 2, 47, 20, -6)]
     [InlineData("buster", true, 7, 4, 47, 20, -6)]
@@ -104,6 +122,12 @@ public sealed partial class LadderGapPhysicsTests
         byte image, int dx, int dy)
     {
         var player = PrepareX3WeaponLaunch(id);
+        if (id == "buster")
+        {
+            var effects = engine.GetSpriteSheetByName("X Effects");
+            effects.AddFrameSquence("WallSlideEffect").AddFrame(new Box(0, 0, 8, 8), Box.EMPTY_BOX, 1, false);
+            effects.AddFrameSquence("WallKickEffect").AddFrame(new Box(0, 0, 8, 8), Box.EMPTY_BOX, 1, false);
+        }
         engine.Camera.LeftTop = (80, 128);
         for (int y = 128; y <= 320; y += 16)
             engine.World.ForegroundLayout.AddMap((left ? 192 : 240, y), CollisionData.SOLID);
