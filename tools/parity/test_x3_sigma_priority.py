@@ -33,7 +33,17 @@ class SigmaLayer(unittest.TestCase):
                 p = Probe(self.image, db=6)
                 p.put(0x1FAE, stage)
                 p.put(0x0A41, facing)
+                observed = []
+                data = p._data
+
+                def watch(name, mode, arg, pc):
+                    if pc == 0x04816B:
+                        observed.append((name, p._effective(mode, arg), p.x, p.m, p.ix, p.db, p.d))
+                    return data(name, mode, arg, pc)
+
+                p._data = watch
                 self.assertEqual(rebuild(p), (2, 32, 34 | facing))
+                self.assertEqual(observed, [("LDA", 0x06B3A2 + stage, stage, 8, 8, 6, 0x09D8)])
                 self.assertEqual((p.d, p.m, p.ix, p.db), (0x09D8, 8, 8, 6))
 
     def test_live_player_priority_survives_both_holds_after_contact(self):

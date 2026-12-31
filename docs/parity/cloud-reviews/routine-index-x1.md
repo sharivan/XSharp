@@ -1,6 +1,6 @@
 # X1 · Rotinas, testes e limites
 
-[Voltar ao balanço](research-handoff.md) · 550 fichas · 2.137 observações nas seções de questões abertas.
+[Voltar ao balanço](research-handoff.md) · 550 fichas · 2.139 observações nas seções de questões abertas.
 
 A primeira coluna liga o primeiro bloco listado ao assembly comentado.
 O arquivo usa a ROM sem cabeçalho de copiador. O endereço de execução
@@ -31,7 +31,7 @@ Consulte também [despacho](../native-dispatch/x1.md), [eventos](../native-place
 | --- | --- | --- | ---: | ---: | ---: | ---: |
 | [`80:801B`](../native-code/x1/x1-actor-08.md) | `00001B` | Launch Octopus homing missiles in the enemy pool | 0 | 302/479 | 23/41 | [6](../native-code/x1/x1-actor-08.md#open-questions) |
 | [`80:801B`](../native-code/x1/x1-actor-12.md) | `00001B` | Road Attacker shell, reciprocal slot links, suspension and rider contact | 0 | 342/487 | 25/54 | [4](../native-code/x1/x1-actor-12.md#open-questions) |
-| [`80:801B`](../native-code/x1/x1-actor-15.md) | `00001B` | Spiky shell, slope recovery and exposed-wheel countdown | 0 | 229/505 | 17/58 | [6](../native-code/x1/x1-actor-15.md#open-questions) |
+| [`80:801B`](../native-code/x1/x1-actor-15.md) | `00001B` | Spiky shell, slope recovery and exposed-wheel countdown | 49 | 229/505 | 17/58 | [7](../native-code/x1/x1-actor-15.md#open-questions) |
 | [`80:801B`](../native-code/x1/x1-actor-26.md) | `00001B` | Sigma summons enemy $26 before his first battle | 0 | 142/1.310 | 13/131 | [5](../native-code/x1/x1-actor-26.md#open-questions) |
 | [`80:801B`](../native-code/x1/x1-actor-2e.md) | `00001B` | Metall C-15 chase gate and aimed shot | 0 | 156/427 | 11/46 | [5](../native-code/x1/x1-actor-2e.md#open-questions) |
 | [`80:801B`](../native-code/x1/x1-actor-30.md) | `00001B` | Dig Labour pickaxe timing, owner feedback and exhausted shot slots | 4 | 482/678 | 27/60 | [5](../native-code/x1/x1-actor-30.md#open-questions) |
@@ -227,7 +227,7 @@ Consulte também [despacho](../native-dispatch/x1.md), [eventos](../native-place
 | [`80:D36B`](../native-code/x1/x1-shared-82edf9.md) | `00536B` | Stage portraits, equipment display and the sign that freezes a sequence | 2 | 41/41 | 3/3 | [4](../native-code/x1/x1-shared-82edf9.md#open-questions) |
 | [`80:D36F`](../native-code/x1/x1-shared-81f01a.md) | `00536F` | Small effect nine, signed drift and one extra rightward visit | 2 | 39/39 | 6/6 | [3](../native-code/x1/x1-shared-81f01a.md#open-questions) |
 | [`80:D3B1`](../native-code/x1/x1-event-03.md) | `0053B1` | Airport background crossings and two-page rise | 0 | 249/292 | 23/31 | [4](../native-code/x1/x1-event-03.md#open-questions) |
-| [`80:D3B1`](../native-code/x1/x1-event-04.md) | `0053B1` | Player crossing actions and platform group allocation | 0 | 318/411 | 41/47 | [4](../native-code/x1/x1-event-04.md#open-questions) |
+| [`80:D3B1`](../native-code/x1/x1-event-04.md) | `0053B1` | Player crossing actions and platform group allocation | 6 | 318/411 | 41/47 | [4](../native-code/x1/x1-event-04.md#open-questions) |
 | [`80:D3B1`](../native-code/x1/x1-event-06.md) | `0053B1` | Unplaced proximity spawner for Launch Octopus | 0 | 166/270 | 12/26 | [3](../native-code/x1/x1-event-06.md#open-questions) |
 | [`80:D3B1`](../native-code/x1/x1-event-20.md) | `0053B1` | Storm Eagle room crossing, camera lock and slot retries | 0 | 92/96 | 6/9 | [3](../native-code/x1/x1-event-20.md#open-questions) |
 | [`80:D3B1`](../native-code/x1/x1-event-21.md) | `0053B1` | Power plant lighting across two corridors | 2 | 439/551 | 37/65 | [5](../native-code/x1/x1-event-21.md#open-questions) |
@@ -369,7 +369,7 @@ Consulte também [despacho](../native-dispatch/x1.md), [eventos](../native-place
 | [`81:812E`](../native-code/x1/x1-shared-818167.md) | `00812E` | Player post-action sample, breath, image request and facing publication | 9 | 71/79 | 5/8 | [3](../native-code/x1/x1-shared-818167.md#open-questions) |
 | [`81:812E`](../native-code/x1/x1-shared-819fd7.md) | `00812E` | Fire Wave hold timer, synthetic Shot presses and an aliased decrement | 5 | 102/106 | 12/20 | [7](../native-code/x1/x1-shared-819fd7.md#open-questions) |
 | [`81:8130`](../native-code/x1/x1-airborne-movement.md) | `008130` | Air control, jump exits and the fall-speed limit | 10 | 291/312 | 25/35 | [4](../native-code/x1/x1-airborne-movement.md#open-questions) |
-| [`81:8130`](../native-code/x1/x1-dash-command.md) | `008130` | Horizontal dash input, movement and recovery | 11 | 246/283 | 16/50 | [2](../native-code/x1/x1-dash-command.md#open-questions) |
+| [`81:8130`](../native-code/x1/x1-dash-command.md) | `008130` | Horizontal dash input, movement and recovery | 29 | 246/283 | 16/50 | [3](../native-code/x1/x1-dash-command.md#open-questions) |
 | [`81:8130`](../native-code/x1/x1-player-states.md) | `008130` | Player phase dispatch, retained floor contact and landing priority | 43 | 235/247 | 28/36 | [3](../native-code/x1/x1-player-states.md#open-questions) |
 | [`81:813C`](../native-code/x1/x1-service-8499af.md) | `00813C` | Facing-dependent obstruction before walking and dashing | 0 | 114/121 | 11/16 | [4](../native-code/x1/x1-service-8499af.md#open-questions) |
 | [`81:813C`](../native-code/x1/x1-shared-8184c0.md) | `00813C` | Player actions under grounded goo and the later floor correction | 23 | 80/80 | 6/8 | [7](../native-code/x1/x1-shared-8184c0.md#open-questions) |
@@ -564,7 +564,7 @@ Consulte também [despacho](../native-dispatch/x1.md), [eventos](../native-place
 | [`87:C462`](../native-code/x1/x1-shared-87c62e.md) | `03C462` | Sky Claw mouth overlap and the first capture write | 24 | 80/80 | 9/15 | [4](../native-code/x1/x1-shared-87c62e.md#open-questions) |
 | [`87:C4D1`](../native-code/x1/x1-shared-87c6d0.md) | `03C4D1` | Sky Claw places the player opposite the live shot direction | 31 | 119/119 | 5/10 | [5](../native-code/x1/x1-shared-87c6d0.md#open-questions) |
 | [`87:C54D`](../native-code/x1/x1-shared-87c58e.md) | `03C54D` | Sky Claw timeout, blast admission and actual damage order | 27 | 100/100 | 10/15 | [6](../native-code/x1/x1-shared-87c58e.md#open-questions) |
-| [`87:C6B1`](../native-code/x1/x1-shared-87c6b1.md) | `03C6B1` | Sky Claw player placement, facing and final release | 0 | 290/330 | 21/36 | [4](../native-code/x1/x1-shared-87c6b1.md#open-questions) |
+| [`87:C6B1`](../native-code/x1/x1-shared-87c6b1.md) | `03C6B1` | Sky Claw player placement, facing and final release | 12 | 290/330 | 21/36 | [4](../native-code/x1/x1-shared-87c6b1.md#open-questions) |
 | [`87:C78B`](../native-code/x1/x1-shared-87c95c.md) | `03C78B` | Two bomb trigger paths with the same player | 18 | 61/61 | 4/7 | [5](../native-code/x1/x1-shared-87c95c.md#open-questions) |
 | [`87:CA7B`](../native-code/x1/x1-shared-87cf38.md) | `03CA7B` | Capsule emergence child, rising debris and the final material test | 1 | 198/232 | 16/23 | [3](../native-code/x1/x1-shared-87cf38.md#open-questions) |
 | [`87:CCB2`](../native-code/x1/x1-shared-84a01d.md) | `03CCB2` | Capsule exit request and the one-visit crystal marker | 1 | 89/89 | 8/9 | [3](../native-code/x1/x1-shared-84a01d.md#open-questions) |

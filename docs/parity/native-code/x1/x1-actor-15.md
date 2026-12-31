@@ -77,6 +77,14 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `82:9F22` | `87 83 82` | encoded | `82:8387` | `82:9F21` | Release before inspecting +$3E. |
 | `82:9F2E` | `7F A3 84` | encoded | `84:A37F` | `82:9F2D` | Ordinary row-one reward request. |
 
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:BB9A` | `033B9A` | `84:9AE7` | 4 | 1 | 1 | 4 | Four slope indices at file $033B9A. Under DBR $86 and M8/X8 the lookup exchanges 0 with 1 and 2 with 3. The paired stationary load at $84:9AFF selects the same bytes only if bit 6 of +$11 is set. Grade 4 bypasses both readers. The player tests hold facing +$69 independent of that bit. |
+
 ## Annotated 65C816 instructions
 
 M and X give the accumulator and index widths in bits before each instruction. Each block starts with the indicated widths.
@@ -1034,6 +1042,7 @@ Remap stationary slope grades.
 - `XSharp.LevelSandbox/Assets/Levels/X1/08.xlevel`
 - `XSharp.LevelSandbox/Assets/Levels/X1/09.xlevel`
 - `XSharp.LevelSandbox/Assets/Levels/X1/10.xlevel`
+- `tools/parity/test_x1_motion_rows.py`
 
 ## Open questions
 
@@ -1043,3 +1052,4 @@ Remap stationary slope grades.
 - For an exposed $01 update with contact but no floor, let u and v be incoming VX and upward VY in subpixels. Before collision and wrap, the two integrations give rightward-facing displacement (2u-5, -2v+192) or leftward-facing displacement (2u+5, -2v+576) in screen axes. Both use the same pre-update collision snapshot. Actual terrain can subsequently correct either position.
 - The retained speed recovery is asymmetric at equality. Reaching -384 on the left resets mode immediately, while reaching +384 on the right keeps recovery until a later undershoot. The word reset also clears +$3A. X1SpikyControl.Roll models the threshold asymmetry but does not explicitly clear its direction field there. New slope setup normally replaces the field.
 - The body calls the shared destruction service and requests drop row one only when permitted. No separate projectile or attached child is allocated by these instructions. The collision helpers, effect lifetime and drop success are outside this review.
+- The shared selector also feeds $81:9960. A separate player probe varies 17 terrain codes, three initial velocities and both pose and facing bits. Raw $82 still gives grade 4 while $83 and $FF take the first negative subtraction at $84:9AB6. The actor motion itself is outside that comparison.

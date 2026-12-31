@@ -21,8 +21,8 @@ oito foram reaproveitadas e uma foi ampliada em X2, em `08:A4D0`.
 As outras 32 ganharam análises próprias. Os 80 exemplos de chamadas,
 os 96 testes e as condições de entrada constam na [fila original](status.md).
 
-Os [testes posteriores](follow-ups.md) verificam **12.387 entradas**
-com 3.276 métodos. As contagens de entradas, fichas, testes e
+Os [testes posteriores](follow-ups.md) verificam **12.566 entradas**
+com 3.282 métodos. As contagens de entradas, fichas, testes e
 cenários têm unidades diferentes. Um teste pode alcançar várias rotinas.
 Uma única instrução também pode aparecer em mais de uma ficha.
 
@@ -30,9 +30,9 @@ Uma única instrução também pode aparecer em mais de uma ficha.
 
 | Jogo e índice | SHA-1 da ROM USA sem cabeçalho | Fichas iniciais → atuais | Fila inicial | Entradas posteriores |
 | --- | --- | ---: | ---: | ---: |
-| [X1](routine-index-x1.md) | `449a00631208fbcc8d58209e66d0d488674b7fb1` | 316 → 550 | 12/12 | 3.910 |
-| [X2](routine-index-x2.md) | `637079014421563283cded6aeaa0604597b2e33c` | 327 → 730 | 13/13 | 3.736 |
-| [X3](routine-index-x3.md) | `b226f7ec59283b05c1e276e2f433893f45027cac` | 318 → 593 | 16/16 | 4.741 |
+| [X1](routine-index-x1.md) | `449a00631208fbcc8d58209e66d0d488674b7fb1` | 316 → 550 | 12/12 | 3.995 |
+| [X2](routine-index-x2.md) | `637079014421563283cded6aeaa0604597b2e33c` | 327 → 730 | 13/13 | 3.790 |
+| [X3](routine-index-x3.md) | `b226f7ec59283b05c1e276e2f433893f45027cac` | 318 → 593 | 16/16 | 4.781 |
 
 ### Bytes
 
@@ -44,10 +44,10 @@ Uma repetição pode ser preenchimento. O padrão sozinho não o comprova.
 
 | Jogo | Bytes documentados / tamanho | Parcela | Adicionais | Sem evidência | Repetidos | Outros |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 1.488.211/1.572.864 | 94,618% | 1.147 | 83.506 | 70.473 | 13.033 |
-| X2 | 1.483.515/1.572.864 | 94,319% | 4.025 | 85.324 | 65.537 | 19.787 |
-| X3 | 1.942.241/2.097.152 | 92,613% | 993 | 153.918 | 122.987 | 30.931 |
-| Total | 4.913.967/5.242.880 | 93,726% | 6.165 | 322.748 | 258.997 | 63.751 |
+| X1 | 1.488.255/1.572.864 | 94,621% | 1.147 | 83.462 | 70.473 | 12.989 |
+| X2 | 1.483.547/1.572.864 | 94,321% | 4.025 | 85.292 | 65.537 | 19.755 |
+| X3 | 1.942.336/2.097.152 | 92,618% | 993 | 153.823 | 122.987 | 30.836 |
+| Total | 4.914.138/5.242.880 | 93,730% | 6.165 | 322.577 | 258.997 | 63.580 |
 
 Os [mapas de bancos](banks.md) e [intervalos sem explicação](gaps.md)
 mostram a distribuição. O campo `gapSurvey` de [frontier.json](frontier.json)
@@ -201,6 +201,10 @@ estados iniciais delimitados.
   medir o alcance após o movimento. Com X 24 pixels à frente e 29
   abaixo de Sigma, o dash impede o disparo. O código compilado
   inicia o golpe nessa posição. Testar o filho $2C à parte em u35.
+- **B353.** Na [defesa e rajada](b353-jedi-volley.md), decidir a
+  recuperação em u70 e o ataque em u130. Manter as frações dos slots
+  $1428 e $1468 nas cinco emissões. Na implementação testada, o término
+  do corte deixa Sigma parado durante as 240 chamadas seguintes.
 - **B321–323 e B343–350.** Em [Rangda](b343-rangda-orders.md), o nariz
   destruído com um olho vivo mantém as paredes fechadas. Conferir os
   planos de [Mandrill](b321-mandrill-planes.md), a água sobre a
@@ -381,6 +385,11 @@ estados iniciais delimitados.
   passagem 557. Preservar essa ordem ao integrar os dois seguidores.
   A [partida a frio](p04-power-on.md) inclui as 7.601 observações das
   duas execuções nativas. Ainda falta a comparação contínua da engine.
+- **P01, Neons.** Na [saída do dash](p01-neons-exit.md), mover
+  antes da troca para 56/00 em 525, sem avançar a animação.
+  Em 526, entrar em 08/00 sem mover. O suporte reaproveita $1858
+  em 529. Em 530 o contato invisível em (934,814) chega à exceção
+  de impacto na revisão 78be450ea. A resposta automática segue aberta.
 - **P01, Neons.** A [entrada de dash em 509](p01-neons-air-dash.md)
   chega com as três partes do segundo tiro ativas. O planejador de
   `8a7af9301` para antes de ler o terreno. Com `0ce50211d`, a verificação
@@ -547,6 +556,10 @@ estados iniciais delimitados.
   a soltura em 208 ainda tira dois pontos do corpo. Em 209 a peça
   final reflete o disparo. Conferir o primeiro contato na engine
   antes de investigar a prioridade visual.
+- **B362.** No [plano de fundo de Maoh](b362-maoh-plane.md), a
+  condição de posição só deve iniciar a transição em t488. Manter o
+  acompanhamento de BG2 durante as transferências. Uma interrupção
+  do leitor adia a descida de t653 para t654 sem alterar t620.
 - **B355–362.** Na [abertura](b355-aircraft.md), distinguir os rastros
   dos impactos dos tiros. Na troca para Zero, exportar o banco 1 com
   os índices da [sala de Mac](b361-mac-room.md). A [entrada de Maoh](b362-maoh-room.md)

@@ -6435,3 +6435,38 @@ repositories. No later question was present.
   including holds. The scroll and priority controls overlap other
   changes. These are projections against the early-defeat capture.
   No Windows renderer output is included.
+
+### December 31 · Recovery choices, hidden impact and the door loader
+
+Read through ENG-20261229-16 at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35` after updating both
+repositories. No newer request was present.
+
+* **B353.** After the slash, [Jedi Sigma](b353-jedi-volley.md)
+  selects guard at u70 and shooting at u130. The seed changes
+  from $02ED to $08F5 on that second decision. The compiled
+  control remains idle for 240 updates following the cut. Keep
+  the fractional coordinates of $1428 and $1468. The five marker
+  opportunities are u162, 174, 186, 198 and 210. The final child
+  outlives its parent's change of action at u231.
+* **P01.** The [next six Neons admissions](p01-neons-exit.md)
+  have individual task clocks. The 525 exit costs 10,964 for
+  the player. A normal dash tick would add 280. On 526 the
+  direction cancels recovery without motion. $1858 retires on
+  525 and becomes a support on 529. The owner's X928 adds the
+  same 166 clocks as in Burner. At `78be450ea` the hidden
+  contact on 530 reaches the unhandled impact at (934,814).
+* **B362.** For [Maoh's background](b362-maoh-plane.md), the
+  threshold becomes eligible at t488. Delaying the first action
+  until the door release at t487 still switches BG2 one visit
+  early. Keep tracking BG2 during the six services. One extra
+  loader yield moves the descending fade from t653 to t654.
+  The tested event-based schedule matches both control paths.
+* **Audit.** The [updated coverage](../../reverse-engineering-coverage.md)
+  includes 179 additional tested entries. The 446 modules verify
+  12,566 follow-up entries in 3,282 tests. Eight existing routine
+  notes now account for 44 more documented bytes in X1, 32 in X2
+  and 95 in X3. The extra X3 receipts include the pointer-driven
+  digit queue. The original 41 assignments remain separate.
+  The recording checks in these reports still leave full-scene
+  parity open.

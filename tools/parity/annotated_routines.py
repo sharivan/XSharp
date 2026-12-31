@@ -320,6 +320,9 @@ def table_footprint(image, row, instructions):
     For a group, use the same index register and width for every operand.
     The review and its tests establish which indices reach the listed sites.
     """
+    if "throughPointers" in row:
+        from native_indirect_reads import indirect_footprint
+        return indirect_footprint(image, row, instructions)
     if "advanceThrough" in row and "uses" not in row:
         raise ValueError("An advancing record needs grouped readers")
     if "uses" not in row:
@@ -572,6 +575,10 @@ def render_note(note, image, revision, review=None):
             widths = " + ".join(str(width) for _, width in readers)
             base = (f"Operand `{label(address(row['at']))}`, first byte index {row['firstIndex']}. "
                     if row.get("firstIndex") else "")
+            if "throughPointers" in row:
+                selector = row["throughPointers"]
+                base = (f"Directory `{label(address(selector['table']))}`, "
+                        f"entry `{label(address(selector['entry']))}`. Readers in byte order. ")
             if "advanceThrough" in row:
                 base += f"Y advances through `{label(address(row['advanceThrough']))}`. "
             if "dbr" in row:
@@ -700,6 +707,13 @@ def compile_notes(paths, images, *, reviews=None):
         "address of the last INY. The checker walks the decoded body from the first LDA, checks "
         "accumulator widths and requires one increment per consumed byte, including the last field. "
         "This form requires a straight path with no call, jump or index wrap. "
+        "For a bank-local pointer directory, list the distinct `uses` in order of first read. "
+        "Provide `throughPointers` with six-digit `entry`, `table`, `load` and `store` addresses and "
+        "an integer initial `dp`. The bounded CPU probe starts in M8/X8 with A equal to each "
+        "selector and DBR from `at`. It requires an indexed 16-bit pointer load, immediate storage "
+        "to a zero-page pointer and consecutive `(dp),Y` reads of one whole stride per selector. "
+        "Each executed instruction and width must be in the note. The output lists repeated "
+        "readers for their actual fields. The directory itself needs separate pointer evidence. "
         "Document the data bank and index bounds separately. The operand checks alone cannot prove "
         "all iterations run.", "",
         "Run `python -B tools/parity/annotated_routines.py` from XSharp with the three "

@@ -59,6 +59,14 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | `2A:D6C4` | `A2 D8` | `2A` | `2A:D8A2` | `2A:D67B` | Offset $1C. The next handler submits a separate request. |
 | `2A:D891` | `1E 85 00` | encoded | `00:851E` | `2A:D890` | Submit command $7C after the position writes. |
 
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `06:DB27` | `035B27` | `2A:D94B` | 32 | 1 | 1 | 32 | Both fixed rows use the same 32 signed biases at file $035B27. The $089E gate freezes or advances $089D modulo 64. The two adjacent phases per table entry produce peaks +8 at 16 and 17 and -8 at 48 and 49. This A8/X8 absolute indexed read uses DBR $06. The paired reader and arithmetic tests are shared with x2-shared-2ada71. Count the interval once. |
+
 ## Annotated 65C816 instructions
 
 M and X give the accumulator and index widths in bits before each instruction. Each block starts with the indicated widths.

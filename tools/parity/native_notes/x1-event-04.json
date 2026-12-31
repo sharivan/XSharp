@@ -15,7 +15,8 @@
     "XSharp/Engine/Entities/Triggers/SceneTransferTrigger.cs",
     "XSharp/Engine/Entities/Triggers/ForegroundBlendTrigger.cs",
     "tools/levels/hooks/x1_crossings.py",
-    "tools/levels/hooks/X1/05/Crossings.lua"
+    "tools/levels/hooks/X1/05/Crossings.lua",
+    "tools/parity/test_x1_motion_rows.py"
   ],
   "blocks": [
     {
@@ -1360,5 +1361,14 @@
     "PlayerCrossingTrigger observes the player before proximity retirement and SplitterTrigger seeds its first observation. The native subtraction uses the word sign bit. Equivalence for very distant coordinates, wraparound or stale nonzero state at activation was not established.",
     "SceneTransferTrigger translates the player and independent live player weapons by the camera delta. Native code loops over two fixed slot ranges without checking occupancy and uses OR for the player and the second range. For an X displacement of $0100, OR with $0100 gives $0100 while addition gives $0200. Whether such offsets occur on an active transfer remains unverified.",
     "The crossing hook and stage scripts address groups by target name. The ROM uses first-free slots, stops immediately on exhaustion and suppresses creation if any matching ID exists. Partial group behavior, later item initialization and composition timing have no dynamic comparison here."
+  ],
+  "dataReads": [
+    {
+      "at": "86E45B",
+      "use": "81F96C",
+      "count": 12,
+      "stride": 1,
+      "meaning": "The 18 type-2 marker records use all parameters 0 through 11, without scaling X. The twelve overlapping word loads at file $03645B fetch 13 distinct bytes under DBR $86. The following TAX keeps the first byte only. Parameter zero selects integer Y at +$08, the rest select X at +$05. The last high byte belongs to the following data and does not imply a thirteenth axis selector."
+    }
   ]
 }

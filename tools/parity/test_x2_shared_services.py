@@ -242,6 +242,64 @@ class X2SharedServices(unittest.TestCase):
                             if not gate:
                                 self.assertTrue(p.p & V)
 
+    def test_d939_signed_triangle_reaches_both_records_with_carry_clear(self):
+        for phase in range(64):
+            index = phase >> 1
+            bias = (8 - abs(8 - index % 16)) * (1 if index < 16 else -1)
+            for channel in (0, 127, 128, 255):
+                p = self.probe(p=C | N | V, y=0xBC)
+                p.put(ACTOR + 0x3C, 0xA6)
+                p.put(ACTOR + 0x3D, channel)
+                p.put(ACTOR + 0x3E, 0x61)
+                p.put(0x0880, 0x7F12, 2)
+                p.put(0x0883, 0x56)
+                p.put(0x0897, 0x78)
+                p.put(0x1F73, 0xFFFF, 2)
+                p.put(0x0898, 0xA0)
+                p.put(0x089D, phase)
+                p.put(0x1F69, 0xFA)
+                seen = []
+                data = p._data
+
+                def watch(name, mode, arg, pc):
+                    if pc not in (0x2AD94B, 0x2AD97E):
+                        return data(name, mode, arg, pc)
+                    self.assertEqual((name, p.x, p.a & 255, p.p & C), ("ADC", index, channel, 0))
+                    seen.append((pc, p._effective(mode, arg), p.db, p.m, p.ix))
+                    result = data(name, mode, arg, pc)
+                    value = (channel + bias) & 255
+                    signed = (channel if channel < 128 else channel - 256) + bias
+                    flags = (value & N) | (0 if value else Z) | (V if not -128 <= signed <= 127 else 0)
+                    flags |= C if channel + (bias & 255) > 255 else 0
+                    self.assertEqual((p.a & 255, p.p & (N | Z | C | V)), (value, flags))
+                    return result
+
+                p._data = watch
+                p.run(0x2AD939)
+                with self.subTest(phase=phase, channel=channel):
+                    self.assertEqual(seen, [(pc, 0x06DB27 + index, 6, 8, 8) for pc in (0x2AD94B, 0x2AD97E)])
+                    biased = (channel + bias) & 255
+                    self.assertEqual(span(p, 0x1E28, 8), bytes([4, 0xA6, biased, 0x61, 0x12, 0x7F, 16, 0x56]))
+                    self.assertEqual(span(p, 0x1E30, 8), bytes([8, 0x46, biased, 0x61, 0x12, 0x7F, 16, 0x78]))
+                    self.assertEqual(p.word(0x1F73), 0)
+                    self.assertEqual(span(p, ACTOR + 0x3C, 3), bytes([0xA6, channel, 0x61]))
+                    self.assertEqual((p.byte(0x089D), p.byte(0x1F69), p.a & 255), (phase, 10, 10))
+                    self.assertEqual((p.x, p.y, p.d, p.db, p.m, p.ix, p.s), (index, 0xBC, ACTOR, 6, 8, 8, 0x1FF))
+                    self.assertEqual(p.p & (N | Z | C | V), C)
+
+    def test_db72_pause_and_wrap_before_publishing_the_same_phase_twice(self):
+        for phase in range(64):
+            for gate in (0, 1, 128):
+                p = self.probe()
+                p.put(0x089D, phase)
+                p.put(0x089E, gate)
+                p.run(0x2ADB72)
+                after = (phase + bool(gate)) & 63
+                self.assertEqual((p.byte(0x089D), p.byte(0x089E)), (after, gate))
+                p.run(0x2AD939)
+                self.assertEqual((p.x, p.byte(0x089D)), (after >> 1, after))
+                self.assertEqual(p.byte(0x1E2A), p.byte(0x1E32))
+
     def test_dd04_phase_bias_order_and_terminal_bypass(self):
         for entry, stop, expected in ((0x2AD1CA, 0x2AD1D6, 0x20), (0x2AD67E, 0x2AD68F, 0x21)):
             with self.subTest(entry=entry):

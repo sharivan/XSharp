@@ -500,6 +500,10 @@ estados iniciais delimitados.
   medir o alcance após o movimento. Com X 24 pixels à frente e 29
   abaixo de Sigma, o dash impede o disparo. O código compilado
   inicia o golpe nessa posição. Testar o filho $2C à parte em u35.
+- **B353.** Na [defesa e rajada](b353-jedi-volley.md), decidir a
+  recuperação em u70 e o ataque em u130. Manter as frações dos slots
+  $1428 e $1468 nas cinco emissões. Na implementação testada, o término
+  do corte deixa Sigma parado durante as 240 chamadas seguintes.
 - **B321–323 e B343–350.** Em [Rangda](b343-rangda-orders.md), o nariz
   destruído com um olho vivo mantém as paredes fechadas. Conferir os
   planos de [Mandrill](b321-mandrill-planes.md), a água sobre a
@@ -680,6 +684,11 @@ estados iniciais delimitados.
   passagem 557. Preservar essa ordem ao integrar os dois seguidores.
   A [partida a frio](p04-power-on.md) inclui as 7.601 observações das
   duas execuções nativas. Ainda falta a comparação contínua da engine.
+- **P01, Neons.** Na [saída do dash](p01-neons-exit.md), mover
+  antes da troca para 56/00 em 525, sem avançar a animação.
+  Em 526, entrar em 08/00 sem mover. O suporte reaproveita $1858
+  em 529. Em 530 o contato invisível em (934,814) chega à exceção
+  de impacto na revisão 78be450ea. A resposta automática segue aberta.
 - **P01, Neons.** A [entrada de dash em 509](p01-neons-air-dash.md)
   chega com as três partes do segundo tiro ativas. O planejador de
   `8a7af9301` para antes de ler o terreno. Com `0ce50211d`, a verificação
@@ -846,6 +855,10 @@ estados iniciais delimitados.
   a soltura em 208 ainda tira dois pontos do corpo. Em 209 a peça
   final reflete o disparo. Conferir o primeiro contato na engine
   antes de investigar a prioridade visual.
+- **B362.** No [plano de fundo de Maoh](b362-maoh-plane.md), a
+  condição de posição só deve iniciar a transição em t488. Manter o
+  acompanhamento de BG2 durante as transferências. Uma interrupção
+  do leitor adia a descida de t653 para t654 sem alterar t620.
 - **B355–362.** Na [abertura](b355-aircraft.md), distinguir os rastros
   dos impactos dos tiros. Na troca para Zero, exportar o banco 1 com
   os índices da [sala de Mac](b361-mac-room.md). A [entrada de Maoh](b362-maoh-room.md)

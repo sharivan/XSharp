@@ -6,9 +6,9 @@
       "romBytes": 1572864,
       "totals": {
         "instructions": 194685,
-        "otherDocumented": 1293526,
+        "otherDocumented": 1293570,
         "localOnly": 1147,
-        "unaccounted": 83506
+        "unaccounted": 83462
       },
       "banks": [
         {
@@ -139,9 +139,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 74,
-          "otherDocumented": 25109,
+          "otherDocumented": 25153,
           "localOnly": 293,
-          "unaccounted": 7292,
+          "unaccounted": 7248,
           "unaccountedFileRanges": [
             "03007B..030132",
             "03087C..0308AF",
@@ -192,12 +192,15 @@
             "0326AC..0326AD",
             "0326E0..0326E9",
             "0326F1..03276D",
-            "0339B6..0339C2",
+            "0339B6..0339B6",
+            "0339BC..0339BC",
+            "0339C2..0339C2",
             "0339C9..0339DA",
             "0339E0..0339E0",
-            "0339ED..033A0A",
-            "033A10..033A52",
-            "033A58..033A70",
+            "0339F2..033A0A",
+            "033A10..033A3A",
+            "033A40..033A52",
+            "033A58..033A64",
             "033A7D..033A82",
             "033A88..033A91",
             "033AC1..033AC1",
@@ -368,7 +371,7 @@
             "0360CD..036108",
             "036115..0361C0",
             "0362C3..036323",
-            "0363FA..036466",
+            "0363FA..03645A",
             "036481..0364E1",
             "036DE8..036E0F",
             "037037..03703D",
@@ -1396,7 +1399,7 @@
       "possibleSuccessors": [],
       "gapSurvey": {
         "uniformBytes": 70473,
-        "remainingBytes": 13033,
+        "remainingBytes": 12989,
         "uniformRuns": [
           {
             "fileOffset": "007BE3",
@@ -1936,12 +1939,6 @@
             "targets": []
           },
           {
-            "fileOffset": "0363FA",
-            "highMirror": "86:E3FA",
-            "size": 109,
-            "targets": []
-          },
-          {
             "fileOffset": "007296",
             "highMirror": "80:F296",
             "size": 105,
@@ -1950,6 +1947,12 @@
           {
             "fileOffset": "0362C3",
             "highMirror": "86:E2C3",
+            "size": 97,
+            "targets": []
+          },
+          {
+            "fileOffset": "0363FA",
+            "highMirror": "86:E3FA",
             "size": 97,
             "targets": []
           },
@@ -2308,12 +2311,6 @@
             "targets": []
           },
           {
-            "fileOffset": "033A31",
-            "highMirror": "86:BA31",
-            "size": 34,
-            "targets": []
-          },
-          {
             "fileOffset": "02CB60",
             "highMirror": "85:CB60",
             "size": 32,
@@ -2416,12 +2413,6 @@
             "targets": []
           },
           {
-            "fileOffset": "0339ED",
-            "highMirror": "86:B9ED",
-            "size": 30,
-            "targets": []
-          },
-          {
             "fileOffset": "035802",
             "highMirror": "86:D802",
             "size": 30,
@@ -2482,8 +2473,8 @@
             "targets": []
           },
           {
-            "fileOffset": "033A58",
-            "highMirror": "86:BA58",
+            "fileOffset": "0339F2",
+            "highMirror": "86:B9F2",
             "size": 25,
             "targets": []
           },
@@ -2652,6 +2643,12 @@
           {
             "fileOffset": "0161FF",
             "highMirror": "82:E1FF",
+            "size": 19,
+            "targets": []
+          },
+          {
+            "fileOffset": "033A40",
+            "highMirror": "86:BA40",
             "size": 19,
             "targets": []
           },
@@ -3046,8 +3043,8 @@
             "targets": []
           },
           {
-            "fileOffset": "0339B6",
-            "highMirror": "86:B9B6",
+            "fileOffset": "033A58",
+            "highMirror": "86:BA58",
             "size": 13,
             "targets": []
           },
@@ -3156,6 +3153,12 @@
           {
             "fileOffset": "0326E0",
             "highMirror": "86:A6E0",
+            "size": 10,
+            "targets": []
+          },
+          {
+            "fileOffset": "033A31",
+            "highMirror": "86:BA31",
             "size": 10,
             "targets": []
           },
@@ -5662,6 +5665,24 @@
             "targets": []
           },
           {
+            "fileOffset": "0339B6",
+            "highMirror": "86:B9B6",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "0339BC",
+            "highMirror": "86:B9BC",
+            "size": 1,
+            "targets": []
+          },
+          {
+            "fileOffset": "0339C2",
+            "highMirror": "86:B9C2",
+            "size": 1,
+            "targets": []
+          },
+          {
             "fileOffset": "0339E0",
             "highMirror": "86:B9E0",
             "size": 1,
@@ -6906,9 +6927,9 @@
       "romBytes": 1572864,
       "totals": {
         "instructions": 232445,
-        "otherDocumented": 1251070,
+        "otherDocumented": 1251102,
         "localOnly": 4025,
-        "unaccounted": 85324
+        "unaccounted": 85292
       },
       "banks": [
         {
@@ -7072,9 +7093,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 12,
-          "otherDocumented": 21074,
+          "otherDocumented": 21106,
           "localOnly": 1025,
-          "unaccounted": 10657,
+          "unaccounted": 10625,
           "unaccountedFileRanges": [
             "030087..030179",
             "030742..030744",
@@ -7279,7 +7300,6 @@
             "035B09..035B0A",
             "035B11..035B12",
             "035B19..035B1A",
-            "035B27..035B46",
             "035B53..035B5E",
             "035B63..035BA1",
             "035BAC..035BCC",
@@ -8200,7 +8220,7 @@
       ],
       "gapSurvey": {
         "uniformBytes": 65537,
-        "remainingBytes": 19787,
+        "remainingBytes": 19755,
         "uniformRuns": [
           {
             "fileOffset": "007E77",
@@ -9655,12 +9675,6 @@
           {
             "fileOffset": "02B6E0",
             "highMirror": "85:B6E0",
-            "size": 32,
-            "targets": []
-          },
-          {
-            "fileOffset": "035B27",
-            "highMirror": "86:DB27",
             "size": 32,
             "targets": []
           },
@@ -13249,9 +13263,9 @@
       "romBytes": 2097152,
       "totals": {
         "instructions": 233250,
-        "otherDocumented": 1708991,
+        "otherDocumented": 1709086,
         "localOnly": 993,
-        "unaccounted": 153918
+        "unaccounted": 153823
       },
       "banks": [
         {
@@ -13486,9 +13500,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 12,
-          "otherDocumented": 21170,
+          "otherDocumented": 21265,
           "localOnly": 424,
-          "unaccounted": 11162,
+          "unaccounted": 11067,
           "unaccountedFileRanges": [
             "030087..03017F",
             "030807..03083A",
@@ -13522,7 +13536,8 @@
             "0332A1..0332CB",
             "0332D1..033332",
             "033335..033335",
-            "0333A1..0333B3",
+            "0333A1..0333A1",
+            "0333B1..0333B3",
             "0333C6..033403",
             "03341C..03342B",
             "03346C..033470",
@@ -13574,7 +13589,7 @@
             "0346B1..0346C4",
             "0346CB..0346FB",
             "034726..03473B",
-            "034862..03492B",
+            "0348B2..03492B",
             "034C7C..034C7C",
             "034C81..034C81",
             "034C86..034C8B",
@@ -14965,7 +14980,7 @@
       ],
       "gapSurvey": {
         "uniformBytes": 122987,
-        "remainingBytes": 30931,
+        "remainingBytes": 30836,
         "uniformRuns": [
           {
             "fileOffset": "007D20",
@@ -16078,12 +16093,6 @@
             "targets": []
           },
           {
-            "fileOffset": "034862",
-            "highMirror": "86:C862",
-            "size": 202,
-            "targets": []
-          },
-          {
             "fileOffset": "007118",
             "highMirror": "80:F118",
             "size": 201,
@@ -16225,6 +16234,12 @@
             "fileOffset": "035B2B",
             "highMirror": "86:DB2B",
             "size": 124,
+            "targets": []
+          },
+          {
+            "fileOffset": "0348B2",
+            "highMirror": "86:C8B2",
+            "size": 122,
             "targets": []
           },
           {
@@ -17473,12 +17488,6 @@
             "fileOffset": "03590A",
             "highMirror": "86:D90A",
             "size": 20,
-            "targets": []
-          },
-          {
-            "fileOffset": "0333A1",
-            "highMirror": "86:B3A1",
-            "size": 19,
             "targets": []
           },
           {
@@ -19838,6 +19847,12 @@
             "targets": []
           },
           {
+            "fileOffset": "0333B1",
+            "highMirror": "86:B3B1",
+            "size": 3,
+            "targets": []
+          },
+          {
             "fileOffset": "033490",
             "highMirror": "86:B490",
             "size": 3,
@@ -20714,6 +20729,12 @@
             "targets": []
           },
           {
+            "fileOffset": "0333A1",
+            "highMirror": "86:B3A1",
+            "size": 1,
+            "targets": []
+          },
+          {
             "fileOffset": "033545",
             "highMirror": "86:B545",
             "size": 1,
@@ -21570,7 +21591,7 @@
       }
     }
   },
-  "probeTests": 3276,
+  "probeTests": 3282,
   "followUps": [
     {
       "game": "X2",
@@ -22252,6 +22273,1187 @@
       "missing": [],
       "exits": [
         "RTS 2A:E6C7"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D93B",
+      "source": "2A:D93B",
+      "fileOffset": "15593B",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ada71",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus three-channel return to phase zero",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 47,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D93E",
+      "source": "2A:D93E",
+      "fileOffset": "15593E",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ada71",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus three-channel return to phase zero",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 46,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D940",
+      "source": "2A:D940",
+      "fileOffset": "155940",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ada71",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus three-channel return to phase zero",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 45,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D943",
+      "source": "2A:D943",
+      "fileOffset": "155943",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ada71",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus three-channel return to phase zero",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 44,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D946",
+      "source": "2A:D946",
+      "fileOffset": "155946",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ada71",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus three-channel return to phase zero",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 43,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D947",
+      "source": "2A:D947",
+      "fileOffset": "155947",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ada71",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus three-channel return to phase zero",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 42,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D948",
+      "source": "2A:D948",
+      "fileOffset": "155948",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ada71",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus three-channel return to phase zero",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 41,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D949",
+      "source": "2A:D949",
+      "fileOffset": "155949",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ada71",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus three-channel return to phase zero",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 40,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D94B",
+      "source": "2A:D94B",
+      "fileOffset": "15594B",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ada71",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus three-channel return to phase zero",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 39,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D94E",
+      "source": "2A:D94E",
+      "fileOffset": "15594E",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ada71",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus three-channel return to phase zero",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 38,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D951",
+      "source": "2A:D951",
+      "fileOffset": "155951",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ada71",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus three-channel return to phase zero",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 37,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D953",
+      "source": "2A:D953",
+      "fileOffset": "155953",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ada71",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus three-channel return to phase zero",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 36,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D956",
+      "source": "2A:D956",
+      "fileOffset": "155956",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04cb8e",
+      "group": "X2 boss, menu and movement services",
+      "title": "Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 35,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D959",
+      "source": "2A:D959",
+      "fileOffset": "155959",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04cb8e",
+      "group": "X2 boss, menu and movement services",
+      "title": "Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 34,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D95C",
+      "source": "2A:D95C",
+      "fileOffset": "15595C",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04cb8e",
+      "group": "X2 boss, menu and movement services",
+      "title": "Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 33,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D95F",
+      "source": "2A:D95F",
+      "fileOffset": "15595F",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04cb8e",
+      "group": "X2 boss, menu and movement services",
+      "title": "Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 32,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D962",
+      "source": "2A:D962",
+      "fileOffset": "155962",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04cb8e",
+      "group": "X2 boss, menu and movement services",
+      "title": "Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 31,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D964",
+      "source": "2A:D964",
+      "fileOffset": "155964",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04cb8e",
+      "group": "X2 boss, menu and movement services",
+      "title": "Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 30,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D967",
+      "source": "2A:D967",
+      "fileOffset": "155967",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04cb8e",
+      "group": "X2 boss, menu and movement services",
+      "title": "Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D96A",
+      "source": "2A:D96A",
+      "fileOffset": "15596A",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04cb8e",
+      "group": "X2 boss, menu and movement services",
+      "title": "Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 28,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D96D",
+      "source": "2A:D96D",
+      "fileOffset": "15596D",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04cb8e",
+      "group": "X2 boss, menu and movement services",
+      "title": "Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 27,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D96F",
+      "source": "2A:D96F",
+      "fileOffset": "15596F",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04cb8e",
+      "group": "X2 boss, menu and movement services",
+      "title": "Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 26,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D972",
+      "source": "2A:D972",
+      "fileOffset": "155972",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ada71",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus three-channel return to phase zero",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 25,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D973",
+      "source": "2A:D973",
+      "fileOffset": "155973",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ada71",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus three-channel return to phase zero",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 24,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D975",
+      "source": "2A:D975",
+      "fileOffset": "155975",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ada71",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus three-channel return to phase zero",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 23,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D978",
+      "source": "2A:D978",
+      "fileOffset": "155978",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ada71",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus three-channel return to phase zero",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 22,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D97B",
+      "source": "2A:D97B",
+      "fileOffset": "15597B",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ada71",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus three-channel return to phase zero",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 21,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D97C",
+      "source": "2A:D97C",
+      "fileOffset": "15597C",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ada71",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus three-channel return to phase zero",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 20,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D97E",
+      "source": "2A:D97E",
+      "fileOffset": "15597E",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ada71",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus three-channel return to phase zero",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 19,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D981",
+      "source": "2A:D981",
+      "fileOffset": "155981",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ada71",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus three-channel return to phase zero",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 18,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D984",
+      "source": "2A:D984",
+      "fileOffset": "155984",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ada71",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus three-channel return to phase zero",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 17,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D986",
+      "source": "2A:D986",
+      "fileOffset": "155986",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ada71",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus three-channel return to phase zero",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 16,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D989",
+      "source": "2A:D989",
+      "fileOffset": "155989",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04cb8e",
+      "group": "X2 boss, menu and movement services",
+      "title": "Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 15,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D98C",
+      "source": "2A:D98C",
+      "fileOffset": "15598C",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04cb8e",
+      "group": "X2 boss, menu and movement services",
+      "title": "Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D98F",
+      "source": "2A:D98F",
+      "fileOffset": "15598F",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04cb8e",
+      "group": "X2 boss, menu and movement services",
+      "title": "Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 13,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D992",
+      "source": "2A:D992",
+      "fileOffset": "155992",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04cb8e",
+      "group": "X2 boss, menu and movement services",
+      "title": "Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D995",
+      "source": "2A:D995",
+      "fileOffset": "155995",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04cb8e",
+      "group": "X2 boss, menu and movement services",
+      "title": "Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D997",
+      "source": "2A:D997",
+      "fileOffset": "155997",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04cb8e",
+      "group": "X2 boss, menu and movement services",
+      "title": "Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D99A",
+      "source": "2A:D99A",
+      "fileOffset": "15599A",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04cb8e",
+      "group": "X2 boss, menu and movement services",
+      "title": "Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D99D",
+      "source": "2A:D99D",
+      "fileOffset": "15599D",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04cb8e",
+      "group": "X2 boss, menu and movement services",
+      "title": "Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D9A0",
+      "source": "2A:D9A0",
+      "fileOffset": "1559A0",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04cb8e",
+      "group": "X2 boss, menu and movement services",
+      "title": "Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D9A3",
+      "source": "2A:D9A3",
+      "fileOffset": "1559A3",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-04cb8e",
+      "group": "X2 boss, menu and movement services",
+      "title": "Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D9A6",
+      "source": "2A:D9A6",
+      "fileOffset": "1559A6",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2add04",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus BG3 mask, scroll window and hidden intervals",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D9A7",
+      "source": "2A:D9A7",
+      "fileOffset": "1559A7",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2add04",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus BG3 mask, scroll window and hidden intervals",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D9AA",
+      "source": "2A:D9AA",
+      "fileOffset": "1559AA",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2add04",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus BG3 mask, scroll window and hidden intervals",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D9AC",
+      "source": "2A:D9AC",
+      "fileOffset": "1559AC",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2add04",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus BG3 mask, scroll window and hidden intervals",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:D9AF",
+      "source": "2A:D9AF",
+      "fileOffset": "1559AF",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2add04",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus BG3 mask, scroll window and hidden intervals",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_d939_signed_triangle_reaches_both_records_with_carry_clear",
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTS 2A:D9AF"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:DB72",
+      "source": "2A:DB72",
+      "fileOffset": "155B72",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ada71",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus three-channel return to phase zero",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "RTS 2A:DB82"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:DB75",
+      "source": "2A:DB75",
+      "fileOffset": "155B75",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ada71",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus three-channel return to phase zero",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTS 2A:DB82"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:DB77",
+      "source": "2A:DB77",
+      "fileOffset": "155B77",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ada71",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus three-channel return to phase zero",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTS 2A:DB82"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:DB7A",
+      "source": "2A:DB7A",
+      "fileOffset": "155B7A",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ada71",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus three-channel return to phase zero",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTS 2A:DB82"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:DB7D",
+      "source": "2A:DB7D",
+      "fileOffset": "155B7D",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ada71",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus three-channel return to phase zero",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTS 2A:DB82"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:DB7F",
+      "source": "2A:DB7F",
+      "fileOffset": "155B7F",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ada71",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus three-channel return to phase zero",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 2A:DB82"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "2A:DB82",
+      "source": "2A:DB82",
+      "fileOffset": "155B82",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-2ada71",
+      "group": "X2 boss, menu and movement services",
+      "title": "Sigma Virus three-channel return to phase zero",
+      "tests": [
+        "test_x2_shared_services.X2SharedServices.test_db72_pause_and_wrap_before_publishing_the_same_phase_twice",
+        "test_x2_shared_services.X2SharedServices.test_dd04_phase_bias_order_and_terminal_bypass"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTS 2A:DB82"
       ],
       "calls": []
     },
@@ -36792,11 +37994,972 @@
       "title": "Vile fortress deadline, digit scheduling and shared palette target",
       "tests": [
         "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
         "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
         "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
         "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
       ],
       "localInstructions": 41,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C32E",
+      "source": "05:C32E",
+      "fileOffset": "02C32E",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 40,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C331",
+      "source": "05:C331",
+      "fileOffset": "02C331",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 39,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C332",
+      "source": "05:C332",
+      "fileOffset": "02C332",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 38,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C333",
+      "source": "05:C333",
+      "fileOffset": "02C333",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 37,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C336",
+      "source": "05:C336",
+      "fileOffset": "02C336",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 36,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C337",
+      "source": "05:C337",
+      "fileOffset": "02C337",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 35,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C339",
+      "source": "05:C339",
+      "fileOffset": "02C339",
+      "m": 16,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 34,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C33C",
+      "source": "05:C33C",
+      "fileOffset": "02C33C",
+      "m": 16,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 33,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C33F",
+      "source": "05:C33F",
+      "fileOffset": "02C33F",
+      "m": 16,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 32,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C341",
+      "source": "05:C341",
+      "fileOffset": "02C341",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 31,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C343",
+      "source": "05:C343",
+      "fileOffset": "02C343",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 30,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C345",
+      "source": "05:C345",
+      "fileOffset": "02C345",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C347",
+      "source": "05:C347",
+      "fileOffset": "02C347",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C349",
+      "source": "05:C349",
+      "fileOffset": "02C349",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C34B",
+      "source": "05:C34B",
+      "fileOffset": "02C34B",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C34E",
+      "source": "05:C34E",
+      "fileOffset": "02C34E",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C34F",
+      "source": "05:C34F",
+      "fileOffset": "02C34F",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C351",
+      "source": "05:C351",
+      "fileOffset": "02C351",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C354",
+      "source": "05:C354",
+      "fileOffset": "02C354",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C355",
+      "source": "05:C355",
+      "fileOffset": "02C355",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C357",
+      "source": "05:C357",
+      "fileOffset": "02C357",
+      "m": 16,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C359",
+      "source": "05:C359",
+      "fileOffset": "02C359",
+      "m": 16,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C35A",
+      "source": "05:C35A",
+      "fileOffset": "02C35A",
+      "m": 16,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C35D",
+      "source": "05:C35D",
+      "fileOffset": "02C35D",
+      "m": 16,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C360",
+      "source": "05:C360",
+      "fileOffset": "02C360",
+      "m": 16,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C362",
+      "source": "05:C362",
+      "fileOffset": "02C362",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C363",
+      "source": "05:C363",
+      "fileOffset": "02C363",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C364",
+      "source": "05:C364",
+      "fileOffset": "02C364",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C365",
+      "source": "05:C365",
+      "fileOffset": "02C365",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C366",
+      "source": "05:C366",
+      "fileOffset": "02C366",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C367",
+      "source": "05:C367",
+      "fileOffset": "02C367",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C369",
+      "source": "05:C369",
+      "fileOffset": "02C369",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C36C",
+      "source": "05:C36C",
+      "fileOffset": "02C36C",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C36D",
+      "source": "05:C36D",
+      "fileOffset": "02C36D",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C36E",
+      "source": "05:C36E",
+      "fileOffset": "02C36E",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C370",
+      "source": "05:C370",
+      "fileOffset": "02C370",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C372",
+      "source": "05:C372",
+      "fileOffset": "02C372",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 29,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C374",
+      "source": "05:C374",
+      "fileOffset": "02C374",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C376",
+      "source": "05:C376",
+      "fileOffset": "02C376",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 05:C377"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X3",
+      "entry": "05:C377",
+      "source": "05:C377",
+      "fileOffset": "02C377",
+      "m": 8,
+      "x": 8,
+      "review": "x3-shared-05c2a5",
+      "group": "X3 Vile countdown, debris fade and escape effects",
+      "title": "Vile fortress deadline, digit scheduling and shared palette target",
+      "tests": [
+        "test_x3_bank05.X3Bank05Tests.test_digit_queue_uses_byte_cursor_and_payload_wraps_after_header",
+        "test_x3_bank05.X3Bank05Tests.test_each_digit_reads_its_record_before_publishing_eight_queue_bytes",
+        "test_x3_bank05.X3Bank05Tests.test_timer_bursts_per_record_draw_two_rng_values_only_after_reservation",
+        "test_x3_bank05.X3Bank05Tests.test_timer_complete_deadline_commands_tint_and_digit_transfer_order",
+        "test_x3_bank05.X3Bank05Tests.test_timer_full_enemy_pool_leaves_units_and_timeout_independent"
+      ],
+      "localInstructions": 1,
       "missing": [],
       "exits": [
         "RTS 05:C377"
@@ -317166,6 +319329,1774 @@
       "missing": [],
       "exits": [
         "RTL 84:8F51"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:992A",
+      "source": "81:992A",
+      "fileOffset": "00992A",
+      "m": 8,
+      "x": 8,
+      "review": "x1-dash-command",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Horizontal dash input, movement and recovery",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_five_bytes_per_state_and_no_sixth_byte"
+      ],
+      "localInstructions": 24,
+      "missing": [],
+      "exits": [
+        "RTS 81:995F"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:992C",
+      "source": "81:992C",
+      "fileOffset": "00992C",
+      "m": 8,
+      "x": 8,
+      "review": "x1-dash-command",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Horizontal dash input, movement and recovery",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_five_bytes_per_state_and_no_sixth_byte"
+      ],
+      "localInstructions": 23,
+      "missing": [],
+      "exits": [
+        "RTS 81:995F"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:992F",
+      "source": "81:992F",
+      "fileOffset": "00992F",
+      "m": 8,
+      "x": 8,
+      "review": "x1-dash-command",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Horizontal dash input, movement and recovery",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_five_bytes_per_state_and_no_sixth_byte"
+      ],
+      "localInstructions": 22,
+      "missing": [],
+      "exits": [
+        "RTS 81:995F"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:9930",
+      "source": "81:9930",
+      "fileOffset": "009930",
+      "m": 8,
+      "x": 8,
+      "review": "x1-dash-command",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Horizontal dash input, movement and recovery",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_five_bytes_per_state_and_no_sixth_byte"
+      ],
+      "localInstructions": 21,
+      "missing": [],
+      "exits": [
+        "RTS 81:995F"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:9931",
+      "source": "81:9931",
+      "fileOffset": "009931",
+      "m": 8,
+      "x": 8,
+      "review": "x1-dash-command",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Horizontal dash input, movement and recovery",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_five_bytes_per_state_and_no_sixth_byte"
+      ],
+      "localInstructions": 20,
+      "missing": [],
+      "exits": [
+        "RTS 81:995F"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:9934",
+      "source": "81:9934",
+      "fileOffset": "009934",
+      "m": 8,
+      "x": 8,
+      "review": "x1-dash-command",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Horizontal dash input, movement and recovery",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_five_bytes_per_state_and_no_sixth_byte"
+      ],
+      "localInstructions": 19,
+      "missing": [],
+      "exits": [
+        "RTS 81:995F"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:9935",
+      "source": "81:9935",
+      "fileOffset": "009935",
+      "m": 8,
+      "x": 8,
+      "review": "x1-dash-command",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Horizontal dash input, movement and recovery",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_five_bytes_per_state_and_no_sixth_byte"
+      ],
+      "localInstructions": 18,
+      "missing": [],
+      "exits": [
+        "RTS 81:995F"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:9937",
+      "source": "81:9937",
+      "fileOffset": "009937",
+      "m": 16,
+      "x": 8,
+      "review": "x1-dash-command",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Horizontal dash input, movement and recovery",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_five_bytes_per_state_and_no_sixth_byte"
+      ],
+      "localInstructions": 17,
+      "missing": [],
+      "exits": [
+        "RTS 81:995F"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:993A",
+      "source": "81:993A",
+      "fileOffset": "00993A",
+      "m": 16,
+      "x": 8,
+      "review": "x1-dash-command",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Horizontal dash input, movement and recovery",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_five_bytes_per_state_and_no_sixth_byte"
+      ],
+      "localInstructions": 16,
+      "missing": [],
+      "exits": [
+        "RTS 81:995F"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:993C",
+      "source": "81:993C",
+      "fileOffset": "00993C",
+      "m": 16,
+      "x": 8,
+      "review": "x1-dash-command",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Horizontal dash input, movement and recovery",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_five_bytes_per_state_and_no_sixth_byte"
+      ],
+      "localInstructions": 15,
+      "missing": [],
+      "exits": [
+        "RTS 81:995F"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:993E",
+      "source": "81:993E",
+      "fileOffset": "00993E",
+      "m": 16,
+      "x": 8,
+      "review": "x1-dash-command",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Horizontal dash input, movement and recovery",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_five_bytes_per_state_and_no_sixth_byte"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "RTS 81:995F"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:9941",
+      "source": "81:9941",
+      "fileOffset": "009941",
+      "m": 16,
+      "x": 8,
+      "review": "x1-dash-command",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Horizontal dash input, movement and recovery",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_five_bytes_per_state_and_no_sixth_byte"
+      ],
+      "localInstructions": 13,
+      "missing": [],
+      "exits": [
+        "RTS 81:995F"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:9942",
+      "source": "81:9942",
+      "fileOffset": "009942",
+      "m": 16,
+      "x": 8,
+      "review": "x1-dash-command",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Horizontal dash input, movement and recovery",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_five_bytes_per_state_and_no_sixth_byte"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "RTS 81:995F"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:9944",
+      "source": "81:9944",
+      "fileOffset": "009944",
+      "m": 16,
+      "x": 8,
+      "review": "x1-dash-command",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Horizontal dash input, movement and recovery",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_five_bytes_per_state_and_no_sixth_byte"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTS 81:995F"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:9947",
+      "source": "81:9947",
+      "fileOffset": "009947",
+      "m": 16,
+      "x": 8,
+      "review": "x1-dash-command",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Horizontal dash input, movement and recovery",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_five_bytes_per_state_and_no_sixth_byte"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTS 81:995F"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:9949",
+      "source": "81:9949",
+      "fileOffset": "009949",
+      "m": 16,
+      "x": 8,
+      "review": "x1-dash-command",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Horizontal dash input, movement and recovery",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_five_bytes_per_state_and_no_sixth_byte"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "RTS 81:995F"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:994B",
+      "source": "81:994B",
+      "fileOffset": "00994B",
+      "m": 8,
+      "x": 8,
+      "review": "x1-dash-command",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Horizontal dash input, movement and recovery",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_five_bytes_per_state_and_no_sixth_byte"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "RTS 81:995F"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:994E",
+      "source": "81:994E",
+      "fileOffset": "00994E",
+      "m": 8,
+      "x": 8,
+      "review": "x1-dash-command",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Horizontal dash input, movement and recovery",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_five_bytes_per_state_and_no_sixth_byte"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "RTS 81:995F"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:9960",
+      "source": "81:9960",
+      "fileOffset": "009960",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-87c6b1",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Sky Claw player placement, facing and final release",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "RTS 81:9977"
+      ],
+      "calls": [
+        "JSL 84:9ACD"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "81:9964",
+      "source": "81:9964",
+      "fileOffset": "009964",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-87c6b1",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Sky Claw player placement, facing and final release",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTS 81:9977"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:9965",
+      "source": "81:9965",
+      "fileOffset": "009965",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-87c6b1",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Sky Claw player placement, facing and final release",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTS 81:9977"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:9966",
+      "source": "81:9966",
+      "fileOffset": "009966",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-87c6b1",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Sky Claw player placement, facing and final release",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "RTS 81:9977"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:9968",
+      "source": "81:9968",
+      "fileOffset": "009968",
+      "m": 16,
+      "x": 8,
+      "review": "x1-shared-87c6b1",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Sky Claw player placement, facing and final release",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "RTS 81:9977"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:996B",
+      "source": "81:996B",
+      "fileOffset": "00996B",
+      "m": 16,
+      "x": 8,
+      "review": "x1-shared-87c6b1",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Sky Claw player placement, facing and final release",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "RTS 81:9977"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:996D",
+      "source": "81:996D",
+      "fileOffset": "00996D",
+      "m": 16,
+      "x": 8,
+      "review": "x1-shared-87c6b1",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Sky Claw player placement, facing and final release",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTS 81:9977"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:996F",
+      "source": "81:996F",
+      "fileOffset": "00996F",
+      "m": 16,
+      "x": 8,
+      "review": "x1-shared-87c6b1",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Sky Claw player placement, facing and final release",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTS 81:9977"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:9972",
+      "source": "81:9972",
+      "fileOffset": "009972",
+      "m": 16,
+      "x": 8,
+      "review": "x1-shared-87c6b1",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Sky Claw player placement, facing and final release",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTS 81:9977"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:9973",
+      "source": "81:9973",
+      "fileOffset": "009973",
+      "m": 16,
+      "x": 8,
+      "review": "x1-shared-87c6b1",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Sky Claw player placement, facing and final release",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTS 81:9977"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:9975",
+      "source": "81:9975",
+      "fileOffset": "009975",
+      "m": 16,
+      "x": 8,
+      "review": "x1-shared-87c6b1",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Sky Claw player placement, facing and final release",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 81:9977"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:9977",
+      "source": "81:9977",
+      "fileOffset": "009977",
+      "m": 8,
+      "x": 8,
+      "review": "x1-shared-87c6b1",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Sky Claw player placement, facing and final release",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTS 81:9977"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:F96A",
+      "source": "81:F96A",
+      "fileOffset": "00F96A",
+      "m": 16,
+      "x": 8,
+      "review": "x1-event-04",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Player crossing actions and platform group allocation",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_unscaled_word_read_uses_one_axis_and_reads_the_neighbor"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTS 81:F975"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:F96C",
+      "source": "81:F96C",
+      "fileOffset": "00F96C",
+      "m": 16,
+      "x": 8,
+      "review": "x1-event-04",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Player crossing actions and platform group allocation",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_unscaled_word_read_uses_one_axis_and_reads_the_neighbor"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTS 81:F975"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:F96F",
+      "source": "81:F96F",
+      "fileOffset": "00F96F",
+      "m": 16,
+      "x": 8,
+      "review": "x1-event-04",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Player crossing actions and platform group allocation",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_unscaled_word_read_uses_one_axis_and_reads_the_neighbor"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTS 81:F975"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:F970",
+      "source": "81:F970",
+      "fileOffset": "00F970",
+      "m": 16,
+      "x": 8,
+      "review": "x1-event-04",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Player crossing actions and platform group allocation",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_unscaled_word_read_uses_one_axis_and_reads_the_neighbor"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTS 81:F975"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:F973",
+      "source": "81:F973",
+      "fileOffset": "00F973",
+      "m": 16,
+      "x": 8,
+      "review": "x1-event-04",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Player crossing actions and platform group allocation",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_unscaled_word_read_uses_one_axis_and_reads_the_neighbor"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 81:F975"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "81:F975",
+      "source": "81:F975",
+      "fileOffset": "00F975",
+      "m": 16,
+      "x": 8,
+      "review": "x1-event-04",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Player crossing actions and platform group allocation",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_unscaled_word_read_uses_one_axis_and_reads_the_neighbor"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTS 81:F975"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AAB",
+      "source": "84:9AAB",
+      "fileOffset": "021AAB",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 22,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AB3",
+        "RTL 84:9AB8",
+        "RTL 84:9ABE",
+        "RTL 84:9AC4",
+        "RTL 84:9ACA",
+        "RTL 84:9ACC"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AAD",
+      "source": "84:9AAD",
+      "fileOffset": "021AAD",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 21,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AB3",
+        "RTL 84:9AB8",
+        "RTL 84:9ABE",
+        "RTL 84:9AC4",
+        "RTL 84:9ACA",
+        "RTL 84:9ACC"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AAF",
+      "source": "84:9AAF",
+      "fileOffset": "021AAF",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 20,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AB3",
+        "RTL 84:9AB8",
+        "RTL 84:9ABE",
+        "RTL 84:9AC4",
+        "RTL 84:9ACA",
+        "RTL 84:9ACC"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AB1",
+      "source": "84:9AB1",
+      "fileOffset": "021AB1",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AB3"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AB3",
+      "source": "84:9AB3",
+      "fileOffset": "021AB3",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AB3"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AB4",
+      "source": "84:9AB4",
+      "fileOffset": "021AB4",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 17,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AB8",
+        "RTL 84:9ABE",
+        "RTL 84:9AC4",
+        "RTL 84:9ACA",
+        "RTL 84:9ACC"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AB6",
+      "source": "84:9AB6",
+      "fileOffset": "021AB6",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 16,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AB8",
+        "RTL 84:9ABE",
+        "RTL 84:9AC4",
+        "RTL 84:9ACA",
+        "RTL 84:9ACC"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AB8",
+      "source": "84:9AB8",
+      "fileOffset": "021AB8",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AB8"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AB9",
+      "source": "84:9AB9",
+      "fileOffset": "021AB9",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 14,
+      "missing": [],
+      "exits": [
+        "RTL 84:9ABE",
+        "RTL 84:9AC4",
+        "RTL 84:9ACA",
+        "RTL 84:9ACC"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9ABA",
+      "source": "84:9ABA",
+      "fileOffset": "021ABA",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 13,
+      "missing": [],
+      "exits": [
+        "RTL 84:9ABE",
+        "RTL 84:9AC4",
+        "RTL 84:9ACA",
+        "RTL 84:9ACC"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9ABC",
+      "source": "84:9ABC",
+      "fileOffset": "021ABC",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "RTL 84:9ABE",
+        "RTL 84:9AC4",
+        "RTL 84:9ACA",
+        "RTL 84:9ACC"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9ABE",
+      "source": "84:9ABE",
+      "fileOffset": "021ABE",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTL 84:9ABE"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9ABF",
+      "source": "84:9ABF",
+      "fileOffset": "021ABF",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AC4",
+        "RTL 84:9ACA",
+        "RTL 84:9ACC"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AC0",
+      "source": "84:9AC0",
+      "fileOffset": "021AC0",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AC4",
+        "RTL 84:9ACA",
+        "RTL 84:9ACC"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AC2",
+      "source": "84:9AC2",
+      "fileOffset": "021AC2",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AC4",
+        "RTL 84:9ACA",
+        "RTL 84:9ACC"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AC4",
+      "source": "84:9AC4",
+      "fileOffset": "021AC4",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AC4"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AC5",
+      "source": "84:9AC5",
+      "fileOffset": "021AC5",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "RTL 84:9ACA",
+        "RTL 84:9ACC"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AC6",
+      "source": "84:9AC6",
+      "fileOffset": "021AC6",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTL 84:9ACA",
+        "RTL 84:9ACC"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AC8",
+      "source": "84:9AC8",
+      "fileOffset": "021AC8",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTL 84:9ACA",
+        "RTL 84:9ACC"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9ACA",
+      "source": "84:9ACA",
+      "fileOffset": "021ACA",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTL 84:9ACA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9ACB",
+      "source": "84:9ACB",
+      "fileOffset": "021ACB",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTL 84:9ACC"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9ACC",
+      "source": "84:9ACC",
+      "fileOffset": "021ACC",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTL 84:9ACC"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9ACD",
+      "source": "84:9ACD",
+      "fileOffset": "021ACD",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 27,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AE1",
+        "RTL 84:9AEA",
+        "RTL 84:9AF9",
+        "RTL 84:9B02"
+      ],
+      "calls": [
+        "JSL 84:9AAB"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "84:9ACF",
+      "source": "84:9ACF",
+      "fileOffset": "021ACF",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 26,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AE1",
+        "RTL 84:9AEA",
+        "RTL 84:9AF9",
+        "RTL 84:9B02"
+      ],
+      "calls": [
+        "JSL 84:9AAB"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AD1",
+      "source": "84:9AD1",
+      "fileOffset": "021AD1",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 25,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AE1",
+        "RTL 84:9AEA",
+        "RTL 84:9AF9",
+        "RTL 84:9B02"
+      ],
+      "calls": [
+        "JSL 84:9AAB"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AD3",
+      "source": "84:9AD3",
+      "fileOffset": "021AD3",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AE1",
+        "RTL 84:9AEA"
+      ],
+      "calls": [
+        "JSL 84:9AAB"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AD7",
+      "source": "84:9AD7",
+      "fileOffset": "021AD7",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AE1",
+        "RTL 84:9AEA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AD9",
+      "source": "84:9AD9",
+      "fileOffset": "021AD9",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AE1",
+        "RTL 84:9AEA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9ADB",
+      "source": "84:9ADB",
+      "fileOffset": "021ADB",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AE1"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9ADD",
+      "source": "84:9ADD",
+      "fileOffset": "021ADD",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AE1"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9ADF",
+      "source": "84:9ADF",
+      "fileOffset": "021ADF",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AE1"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AE1",
+      "source": "84:9AE1",
+      "fileOffset": "021AE1",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AE1"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AE2",
+      "source": "84:9AE2",
+      "fileOffset": "021AE2",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AEA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AE4",
+      "source": "84:9AE4",
+      "fileOffset": "021AE4",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AEA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AE6",
+      "source": "84:9AE6",
+      "fileOffset": "021AE6",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AEA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AE7",
+      "source": "84:9AE7",
+      "fileOffset": "021AE7",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AEA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AEA",
+      "source": "84:9AEA",
+      "fileOffset": "021AEA",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AEA"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AEB",
+      "source": "84:9AEB",
+      "fileOffset": "021AEB",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 12,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AF9",
+        "RTL 84:9B02"
+      ],
+      "calls": [
+        "JSL 84:9AAB"
+      ]
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AEF",
+      "source": "84:9AEF",
+      "fileOffset": "021AEF",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 11,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AF9",
+        "RTL 84:9B02"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AF1",
+      "source": "84:9AF1",
+      "fileOffset": "021AF1",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AF9",
+        "RTL 84:9B02"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AF3",
+      "source": "84:9AF3",
+      "fileOffset": "021AF3",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AF9"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AF5",
+      "source": "84:9AF5",
+      "fileOffset": "021AF5",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AF9"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AF7",
+      "source": "84:9AF7",
+      "fileOffset": "021AF7",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AF9"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AF9",
+      "source": "84:9AF9",
+      "fileOffset": "021AF9",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTL 84:9AF9"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AFA",
+      "source": "84:9AFA",
+      "fileOffset": "021AFA",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTL 84:9B02"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AFC",
+      "source": "84:9AFC",
+      "fileOffset": "021AFC",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTL 84:9B02"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AFE",
+      "source": "84:9AFE",
+      "fileOffset": "021AFE",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTL 84:9B02"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9AFF",
+      "source": "84:9AFF",
+      "fileOffset": "021AFF",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTL 84:9B02"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X1",
+      "entry": "84:9B02",
+      "source": "84:9B02",
+      "fileOffset": "021B02",
+      "m": 8,
+      "x": 8,
+      "review": "x1-actor-15",
+      "group": "X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words",
+      "title": "Spiky shell, slope recovery and exposed-wheel countdown",
+      "tests": [
+        "test_x1_motion_rows.MotionRows.test_grade_uses_velocity_then_pose_but_velocity_sign_uses_facing"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTL 84:9B02"
       ],
       "calls": []
     }

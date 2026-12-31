@@ -9,7 +9,8 @@
     "docs/parity/native-code/x2/x2-item-tracer.md",
     "XSharp/Engine/Entities/Enemies/Bosses/Sigma/SigmaVirus.cs",
     "XSharp.Bosses.X2/Module.cs",
-    "EnemyExtractor/RomImage.cs"
+    "EnemyExtractor/RomImage.cs",
+    "tools/parity/test_x2_shared_services.py"
   ],
   "blocks": [
     {
@@ -1401,5 +1402,14 @@
     "The arithmetic was checked over all byte pairs using the decoded binary operations. Controller timings count eligible updates. There was no live register trace, replay or host parity test. Damage, mode changes and skipped updates can interrupt a sequence.",
     "The three bytes feed two output records and the command $2D input. Their physical orientation and any downstream normalization are unresolved. The control path establishes the raw values and timing without reconstructing media or computing the external chip results.",
     "Only dispatch entries on the reviewed paths are followed. The attack effects, projectile contacts, full defeat sequence and other actor users of this shared WRAM region are outside this note. The effects of the relocated command bridge are distinguished from its caller-side calculations."
+  ],
+  "dataReads": [
+    {
+      "at": "06DB27",
+      "use": "2AD97E",
+      "count": 32,
+      "stride": 1,
+      "meaning": "Signed phase bias at file $035B27. A8/X8 in DBR $06. After LSR, X = $089D >> 1. The magnitude is 8 minus the distance from (X & 15) to 8. Bit 4 negates it. With carry cleared separately, both ADC instructions add the same byte modulo 256 to +$3D. Only $1E2A and $1E32 receive the biased channel. The probe checks all 64 phases with four base values, both effective addresses and C, Z, N and V."
+    }
   ]
 }

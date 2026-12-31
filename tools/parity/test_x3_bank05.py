@@ -152,6 +152,37 @@ class X3Bank05Tests(unittest.TestCase):
             self.assertTrue(all(p.byte(0x600 + j) == p.byte(0x060000 + p.word(0x10) + 3 + j)
                                 for j in range(4)))
 
+    def test_each_digit_reads_its_record_before_publishing_eight_queue_bytes(self):
+        class Recorder(Probe):
+            def _data(self, name, mode, arg, pc):
+                if pc == 0x05C339 or mode == "iy":
+                    self.reads.append((pc, self._effective(mode, arg), self.m, self.ix, self.d, self.db))
+                return super()._data(name, mode, arg, pc)
+
+        for digit in range(10):
+            record = 0x06C862 + 8 * digit
+            fields = [(0x05C339, 0x06C84E + 2 * digit, 16),
+                      (0x05C345, record, 8), (0x05C357, record + 1, 16)]
+            fields.extend((0x05C367, record + offset, 8) for offset in range(3, 7))
+            fields.append((0x05C345, record + 7, 8))
+            for tens in (0, 1):
+                for cursor in (0, 0x24, 0xF8, 0xFC):
+                    with self.subTest(digit=digit, tens=tens, cursor=cursor):
+                        owner = 0x0D18 + tens * 0x40
+                        p = Recorder(self.image, d=owner, db=6, a=digit, p=C | V)
+                        p.reads = []
+                        p.put(0xA5, cursor)
+                        p.put(2, tens, 2)
+                        p.run(0x05C32D)
+                        self.assertEqual(p.reads, [(*field, 8, 0, 6) for field in fields])
+                        self.assertEqual((p.d, p.db, p.m, p.ix, p.s, p.y), (owner, 6, 8, 8, 0x1FF, 7))
+                        self.assertEqual((p.p & (C | N | Z | V), p.byte(record + 7)), (C, 0))
+                        end = (cursor + 8) & 255
+                        self.assertEqual((p.byte(0xA5), p.x, p.word(0x10)), (end, end, record & 65535))
+                        self.assertEqual((p.byte(0x600 + cursor), p.word(0x601 + cursor),
+                                          p.byte(0x603 + cursor)), (0x81, 0x0890 - tens, 4))
+                        self.assertTrue(all(p.byte(0x600 + ((cursor + 4 + j) & 255)) ==
+                                            p.byte(record + 3 + j) for j in range(4)))
 
     def test_vile_pilot_bullet_and_companion_have_independent_capacity(self):
         for full_shots in (False, True):

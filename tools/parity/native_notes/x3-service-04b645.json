@@ -11,7 +11,8 @@
     "docs/parity/native-code/x3/x3-buster-hit.md",
     "docs/parity/native-code/x3/x3-blizzard-buffalo.md",
     "docs/parity/native-code/x3/x3-vertical-dash.md",
-    "docs/parity/native-code/x3/x3-air-dash.md"
+    "docs/parity/native-code/x3/x3-air-dash.md",
+    "tools/parity/test_x3_sigma_priority.py"
   ],
   "blocks": [
     {
@@ -940,5 +941,14 @@
     "The two-level entrance offsets do not encode full pointers. No local selector bounds check was found. The stage-zero, entrance-zero example was read directly. Legal stage and entrance ranges and the meanings of all other entrance bytes remain unresolved. The exceptional $18 route bypasses common initialization.",
     "The player records contain zero at offset four. Neither the wall sample nor the separately reviewed actor overlap establishes its meaning. The descriptor change does not by itself prove that both characters can reach every dash type.",
     "XSharpShared/Engine/Consts.cs defines HITBOX and DASHING_HITBOX with the same centers and half-extents as the two X records. Player.GetHitbox chooses these by movement or armor pose, while GetCollisionBox uses the profile. The base profile returns CollisionBox for GroundDashCollisionBox. These facts do not establish identical switch timing, alternate-character coverage, terrain sweep or runtime overlap results. No emulator or engine runs were made."
+  ],
+  "dataReads": [
+    {
+      "at": "06B3A2",
+      "use": "04816B",
+      "count": 15,
+      "stride": 1,
+      "meaning": "Stage priority at file $0333A2. A8/X8, DBR $06 and D=$09D8. Stage numbers 0 through 14 directly index fifteen bytes, each $20. The sampled $04:815F path writes $20 at +$A2 before the appearance merge at $04:80B2 retains base $02 and facing $40 if set. This excludes the stage $0C entrance-seven bypass. No byte beyond index 14 is included."
+    }
   ]
 }

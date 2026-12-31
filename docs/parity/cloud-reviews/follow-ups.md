@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 3276 additional test methods exercise the 12387 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 3282 additional test methods exercise the 12566 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -54,6 +54,60 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X2 | [`2A:AF38`](../native-code/x2/x2-shared-2aaf38.md) | `2A:AF38` | `152F38` | 8/8 | 5 | — | Stage Select preview motion, cursor changes and three-part projection |
 | X2 | [`2A:DD04`](../native-code/x2/x2-shared-2add04.md) | `2A:DD04` | `155D04` | 8/8 | 2 | — | Sigma Virus BG3 mask, scroll window and hidden intervals |
 | X2 | [`2A:E6BA`](../native-code/x2/x2-shared-2ae6ba.md) | `2A:E6BA` | `1566BA` | 8/8 | 5 | — | Neo Sigma switches five contact and terrain descriptor pairs |
+| X2 | [`2A:D93B`](../native-code/x2/x2-shared-2ada71.md) | `2A:D93B` | `15593B` | 8/8 | 3 | — | Sigma Virus three-channel return to phase zero |
+| X2 | [`2A:D93E`](../native-code/x2/x2-shared-2ada71.md) | `2A:D93E` | `15593E` | 8/8 | 3 | — | Sigma Virus three-channel return to phase zero |
+| X2 | [`2A:D940`](../native-code/x2/x2-shared-2ada71.md) | `2A:D940` | `155940` | 8/8 | 3 | — | Sigma Virus three-channel return to phase zero |
+| X2 | [`2A:D943`](../native-code/x2/x2-shared-2ada71.md) | `2A:D943` | `155943` | 8/8 | 3 | — | Sigma Virus three-channel return to phase zero |
+| X2 | [`2A:D946`](../native-code/x2/x2-shared-2ada71.md) | `2A:D946` | `155946` | 8/8 | 3 | — | Sigma Virus three-channel return to phase zero |
+| X2 | [`2A:D947`](../native-code/x2/x2-shared-2ada71.md) | `2A:D947` | `155947` | 8/8 | 3 | — | Sigma Virus three-channel return to phase zero |
+| X2 | [`2A:D948`](../native-code/x2/x2-shared-2ada71.md) | `2A:D948` | `155948` | 8/8 | 3 | — | Sigma Virus three-channel return to phase zero |
+| X2 | [`2A:D949`](../native-code/x2/x2-shared-2ada71.md) | `2A:D949` | `155949` | 8/8 | 3 | — | Sigma Virus three-channel return to phase zero |
+| X2 | [`2A:D94B`](../native-code/x2/x2-shared-2ada71.md) | `2A:D94B` | `15594B` | 8/8 | 3 | — | Sigma Virus three-channel return to phase zero |
+| X2 | [`2A:D94E`](../native-code/x2/x2-shared-2ada71.md) | `2A:D94E` | `15594E` | 8/8 | 3 | — | Sigma Virus three-channel return to phase zero |
+| X2 | [`2A:D951`](../native-code/x2/x2-shared-2ada71.md) | `2A:D951` | `155951` | 8/8 | 3 | — | Sigma Virus three-channel return to phase zero |
+| X2 | [`2A:D953`](../native-code/x2/x2-shared-2ada71.md) | `2A:D953` | `155953` | 8/8 | 3 | — | Sigma Virus three-channel return to phase zero |
+| X2 | [`2A:D956`](../native-code/x2/x2-shared-04cb8e.md) | `2A:D956` | `155956` | 8/8 | 3 | — | Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000 |
+| X2 | [`2A:D959`](../native-code/x2/x2-shared-04cb8e.md) | `2A:D959` | `155959` | 8/8 | 3 | — | Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000 |
+| X2 | [`2A:D95C`](../native-code/x2/x2-shared-04cb8e.md) | `2A:D95C` | `15595C` | 8/8 | 3 | — | Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000 |
+| X2 | [`2A:D95F`](../native-code/x2/x2-shared-04cb8e.md) | `2A:D95F` | `15595F` | 8/8 | 3 | — | Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000 |
+| X2 | [`2A:D962`](../native-code/x2/x2-shared-04cb8e.md) | `2A:D962` | `155962` | 8/8 | 3 | — | Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000 |
+| X2 | [`2A:D964`](../native-code/x2/x2-shared-04cb8e.md) | `2A:D964` | `155964` | 8/8 | 3 | — | Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000 |
+| X2 | [`2A:D967`](../native-code/x2/x2-shared-04cb8e.md) | `2A:D967` | `155967` | 8/8 | 3 | — | Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000 |
+| X2 | [`2A:D96A`](../native-code/x2/x2-shared-04cb8e.md) | `2A:D96A` | `15596A` | 8/8 | 3 | — | Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000 |
+| X2 | [`2A:D96D`](../native-code/x2/x2-shared-04cb8e.md) | `2A:D96D` | `15596D` | 8/8 | 3 | — | Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000 |
+| X2 | [`2A:D96F`](../native-code/x2/x2-shared-04cb8e.md) | `2A:D96F` | `15596F` | 8/8 | 3 | — | Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000 |
+| X2 | [`2A:D972`](../native-code/x2/x2-shared-2ada71.md) | `2A:D972` | `155972` | 8/8 | 3 | — | Sigma Virus three-channel return to phase zero |
+| X2 | [`2A:D973`](../native-code/x2/x2-shared-2ada71.md) | `2A:D973` | `155973` | 8/8 | 3 | — | Sigma Virus three-channel return to phase zero |
+| X2 | [`2A:D975`](../native-code/x2/x2-shared-2ada71.md) | `2A:D975` | `155975` | 8/8 | 3 | — | Sigma Virus three-channel return to phase zero |
+| X2 | [`2A:D978`](../native-code/x2/x2-shared-2ada71.md) | `2A:D978` | `155978` | 8/8 | 3 | — | Sigma Virus three-channel return to phase zero |
+| X2 | [`2A:D97B`](../native-code/x2/x2-shared-2ada71.md) | `2A:D97B` | `15597B` | 8/8 | 3 | — | Sigma Virus three-channel return to phase zero |
+| X2 | [`2A:D97C`](../native-code/x2/x2-shared-2ada71.md) | `2A:D97C` | `15597C` | 8/8 | 3 | — | Sigma Virus three-channel return to phase zero |
+| X2 | [`2A:D97E`](../native-code/x2/x2-shared-2ada71.md) | `2A:D97E` | `15597E` | 8/8 | 3 | — | Sigma Virus three-channel return to phase zero |
+| X2 | [`2A:D981`](../native-code/x2/x2-shared-2ada71.md) | `2A:D981` | `155981` | 8/8 | 3 | — | Sigma Virus three-channel return to phase zero |
+| X2 | [`2A:D984`](../native-code/x2/x2-shared-2ada71.md) | `2A:D984` | `155984` | 8/8 | 3 | — | Sigma Virus three-channel return to phase zero |
+| X2 | [`2A:D986`](../native-code/x2/x2-shared-2ada71.md) | `2A:D986` | `155986` | 8/8 | 3 | — | Sigma Virus three-channel return to phase zero |
+| X2 | [`2A:D989`](../native-code/x2/x2-shared-04cb8e.md) | `2A:D989` | `155989` | 8/8 | 3 | — | Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000 |
+| X2 | [`2A:D98C`](../native-code/x2/x2-shared-04cb8e.md) | `2A:D98C` | `15598C` | 8/8 | 3 | — | Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000 |
+| X2 | [`2A:D98F`](../native-code/x2/x2-shared-04cb8e.md) | `2A:D98F` | `15598F` | 8/8 | 3 | — | Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000 |
+| X2 | [`2A:D992`](../native-code/x2/x2-shared-04cb8e.md) | `2A:D992` | `155992` | 8/8 | 3 | — | Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000 |
+| X2 | [`2A:D995`](../native-code/x2/x2-shared-04cb8e.md) | `2A:D995` | `155995` | 8/8 | 3 | — | Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000 |
+| X2 | [`2A:D997`](../native-code/x2/x2-shared-04cb8e.md) | `2A:D997` | `155997` | 8/8 | 3 | — | Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000 |
+| X2 | [`2A:D99A`](../native-code/x2/x2-shared-04cb8e.md) | `2A:D99A` | `15599A` | 8/8 | 3 | — | Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000 |
+| X2 | [`2A:D99D`](../native-code/x2/x2-shared-04cb8e.md) | `2A:D99D` | `15599D` | 8/8 | 3 | — | Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000 |
+| X2 | [`2A:D9A0`](../native-code/x2/x2-shared-04cb8e.md) | `2A:D9A0` | `1559A0` | 8/8 | 3 | — | Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000 |
+| X2 | [`2A:D9A3`](../native-code/x2/x2-shared-04cb8e.md) | `2A:D9A3` | `1559A3` | 8/8 | 3 | — | Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000 |
+| X2 | [`2A:D9A6`](../native-code/x2/x2-shared-2add04.md) | `2A:D9A6` | `1559A6` | 8/8 | 3 | — | Sigma Virus BG3 mask, scroll window and hidden intervals |
+| X2 | [`2A:D9A7`](../native-code/x2/x2-shared-2add04.md) | `2A:D9A7` | `1559A7` | 8/8 | 3 | — | Sigma Virus BG3 mask, scroll window and hidden intervals |
+| X2 | [`2A:D9AA`](../native-code/x2/x2-shared-2add04.md) | `2A:D9AA` | `1559AA` | 8/8 | 3 | — | Sigma Virus BG3 mask, scroll window and hidden intervals |
+| X2 | [`2A:D9AC`](../native-code/x2/x2-shared-2add04.md) | `2A:D9AC` | `1559AC` | 8/8 | 3 | — | Sigma Virus BG3 mask, scroll window and hidden intervals |
+| X2 | [`2A:D9AF`](../native-code/x2/x2-shared-2add04.md) | `2A:D9AF` | `1559AF` | 8/8 | 3 | — | Sigma Virus BG3 mask, scroll window and hidden intervals |
+| X2 | [`2A:DB72`](../native-code/x2/x2-shared-2ada71.md) | `2A:DB72` | `155B72` | 8/8 | 2 | — | Sigma Virus three-channel return to phase zero |
+| X2 | [`2A:DB75`](../native-code/x2/x2-shared-2ada71.md) | `2A:DB75` | `155B75` | 8/8 | 2 | — | Sigma Virus three-channel return to phase zero |
+| X2 | [`2A:DB77`](../native-code/x2/x2-shared-2ada71.md) | `2A:DB77` | `155B77` | 8/8 | 2 | — | Sigma Virus three-channel return to phase zero |
+| X2 | [`2A:DB7A`](../native-code/x2/x2-shared-2ada71.md) | `2A:DB7A` | `155B7A` | 8/8 | 2 | — | Sigma Virus three-channel return to phase zero |
+| X2 | [`2A:DB7D`](../native-code/x2/x2-shared-2ada71.md) | `2A:DB7D` | `155B7D` | 8/8 | 2 | — | Sigma Virus three-channel return to phase zero |
+| X2 | [`2A:DB7F`](../native-code/x2/x2-shared-2ada71.md) | `2A:DB7F` | `155B7F` | 8/8 | 2 | — | Sigma Virus three-channel return to phase zero |
+| X2 | [`2A:DB82`](../native-code/x2/x2-shared-2ada71.md) | `2A:DB82` | `155B82` | 8/8 | 2 | — | Sigma Virus three-channel return to phase zero |
 
 ## X3 carriers, effects and display services
 
@@ -861,7 +915,47 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X3 | [`05:C2B8`](../native-code/x3/x3-shared-05c2a5.md) | `05:C2B8` | `02C2B8` | 8/8 | 2 | — | Vile fortress deadline, digit scheduling and shared palette target |
 | X3 | [`05:C2E8`](../native-code/x3/x3-shared-05c2a5.md) | `05:C2E8` | `02C2E8` | 8/8 | 4 | — | Vile fortress deadline, digit scheduling and shared palette target |
 | X3 | [`05:C30D`](../native-code/x3/x3-shared-05c2a5.md) | `05:C30D` | `02C30D` | 8/8 | 3 | — | Vile fortress deadline, digit scheduling and shared palette target |
-| X3 | [`05:C32D`](../native-code/x3/x3-shared-05c2a5.md) | `05:C32D` | `02C32D` | 8/8 | 4 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C32D`](../native-code/x3/x3-shared-05c2a5.md) | `05:C32D` | `02C32D` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C32E`](../native-code/x3/x3-shared-05c2a5.md) | `05:C32E` | `02C32E` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C331`](../native-code/x3/x3-shared-05c2a5.md) | `05:C331` | `02C331` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C332`](../native-code/x3/x3-shared-05c2a5.md) | `05:C332` | `02C332` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C333`](../native-code/x3/x3-shared-05c2a5.md) | `05:C333` | `02C333` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C336`](../native-code/x3/x3-shared-05c2a5.md) | `05:C336` | `02C336` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C337`](../native-code/x3/x3-shared-05c2a5.md) | `05:C337` | `02C337` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C339`](../native-code/x3/x3-shared-05c2a5.md) | `05:C339` | `02C339` | 16/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C33C`](../native-code/x3/x3-shared-05c2a5.md) | `05:C33C` | `02C33C` | 16/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C33F`](../native-code/x3/x3-shared-05c2a5.md) | `05:C33F` | `02C33F` | 16/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C341`](../native-code/x3/x3-shared-05c2a5.md) | `05:C341` | `02C341` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C343`](../native-code/x3/x3-shared-05c2a5.md) | `05:C343` | `02C343` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C345`](../native-code/x3/x3-shared-05c2a5.md) | `05:C345` | `02C345` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C347`](../native-code/x3/x3-shared-05c2a5.md) | `05:C347` | `02C347` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C349`](../native-code/x3/x3-shared-05c2a5.md) | `05:C349` | `02C349` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C34B`](../native-code/x3/x3-shared-05c2a5.md) | `05:C34B` | `02C34B` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C34E`](../native-code/x3/x3-shared-05c2a5.md) | `05:C34E` | `02C34E` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C34F`](../native-code/x3/x3-shared-05c2a5.md) | `05:C34F` | `02C34F` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C351`](../native-code/x3/x3-shared-05c2a5.md) | `05:C351` | `02C351` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C354`](../native-code/x3/x3-shared-05c2a5.md) | `05:C354` | `02C354` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C355`](../native-code/x3/x3-shared-05c2a5.md) | `05:C355` | `02C355` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C357`](../native-code/x3/x3-shared-05c2a5.md) | `05:C357` | `02C357` | 16/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C359`](../native-code/x3/x3-shared-05c2a5.md) | `05:C359` | `02C359` | 16/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C35A`](../native-code/x3/x3-shared-05c2a5.md) | `05:C35A` | `02C35A` | 16/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C35D`](../native-code/x3/x3-shared-05c2a5.md) | `05:C35D` | `02C35D` | 16/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C360`](../native-code/x3/x3-shared-05c2a5.md) | `05:C360` | `02C360` | 16/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C362`](../native-code/x3/x3-shared-05c2a5.md) | `05:C362` | `02C362` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C363`](../native-code/x3/x3-shared-05c2a5.md) | `05:C363` | `02C363` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C364`](../native-code/x3/x3-shared-05c2a5.md) | `05:C364` | `02C364` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C365`](../native-code/x3/x3-shared-05c2a5.md) | `05:C365` | `02C365` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C366`](../native-code/x3/x3-shared-05c2a5.md) | `05:C366` | `02C366` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C367`](../native-code/x3/x3-shared-05c2a5.md) | `05:C367` | `02C367` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C369`](../native-code/x3/x3-shared-05c2a5.md) | `05:C369` | `02C369` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C36C`](../native-code/x3/x3-shared-05c2a5.md) | `05:C36C` | `02C36C` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C36D`](../native-code/x3/x3-shared-05c2a5.md) | `05:C36D` | `02C36D` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C36E`](../native-code/x3/x3-shared-05c2a5.md) | `05:C36E` | `02C36E` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C370`](../native-code/x3/x3-shared-05c2a5.md) | `05:C370` | `02C370` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C372`](../native-code/x3/x3-shared-05c2a5.md) | `05:C372` | `02C372` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C374`](../native-code/x3/x3-shared-05c2a5.md) | `05:C374` | `02C374` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C376`](../native-code/x3/x3-shared-05c2a5.md) | `05:C376` | `02C376` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
+| X3 | [`05:C377`](../native-code/x3/x3-shared-05c2a5.md) | `05:C377` | `02C377` | 8/8 | 5 | — | Vile fortress deadline, digit scheduling and shared palette target |
 
 ## X2 Sigma Virus damage and late boss velocities
 
@@ -14625,5 +14719,95 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X1 | [`84:8F1C`](../native-code/x1/x1-service-83b9c8.md) | `84:8F1C` | `020F1C` | 16/16 | 2 | — | Armored Armadillo animation requests and marker timing |
 | X1 | [`84:8F24`](../native-code/x1/x1-service-83b9c8.md) | `84:8F24` | `020F24` | 8/16 | 2 | — | Armored Armadillo animation requests and marker timing |
 | X1 | [`84:8F34`](../native-code/x1/x1-service-83b9c8.md) | `84:8F34` | `020F34` | 16/16 | 2 | — | Armored Armadillo animation requests and marker timing |
+
+## X1 motion selects five-byte state fields, oriented terrain grades and overlapping axis words
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X1 | [`81:992A`](../native-code/x1/x1-dash-command.md) | `81:992A` | `00992A` | 8/8 | 1 | — | Horizontal dash input, movement and recovery |
+| X1 | [`81:992C`](../native-code/x1/x1-dash-command.md) | `81:992C` | `00992C` | 8/8 | 1 | — | Horizontal dash input, movement and recovery |
+| X1 | [`81:992F`](../native-code/x1/x1-dash-command.md) | `81:992F` | `00992F` | 8/8 | 1 | — | Horizontal dash input, movement and recovery |
+| X1 | [`81:9930`](../native-code/x1/x1-dash-command.md) | `81:9930` | `009930` | 8/8 | 1 | — | Horizontal dash input, movement and recovery |
+| X1 | [`81:9931`](../native-code/x1/x1-dash-command.md) | `81:9931` | `009931` | 8/8 | 1 | — | Horizontal dash input, movement and recovery |
+| X1 | [`81:9934`](../native-code/x1/x1-dash-command.md) | `81:9934` | `009934` | 8/8 | 1 | — | Horizontal dash input, movement and recovery |
+| X1 | [`81:9935`](../native-code/x1/x1-dash-command.md) | `81:9935` | `009935` | 8/8 | 1 | — | Horizontal dash input, movement and recovery |
+| X1 | [`81:9937`](../native-code/x1/x1-dash-command.md) | `81:9937` | `009937` | 16/8 | 1 | — | Horizontal dash input, movement and recovery |
+| X1 | [`81:993A`](../native-code/x1/x1-dash-command.md) | `81:993A` | `00993A` | 16/8 | 1 | — | Horizontal dash input, movement and recovery |
+| X1 | [`81:993C`](../native-code/x1/x1-dash-command.md) | `81:993C` | `00993C` | 16/8 | 1 | — | Horizontal dash input, movement and recovery |
+| X1 | [`81:993E`](../native-code/x1/x1-dash-command.md) | `81:993E` | `00993E` | 16/8 | 1 | — | Horizontal dash input, movement and recovery |
+| X1 | [`81:9941`](../native-code/x1/x1-dash-command.md) | `81:9941` | `009941` | 16/8 | 1 | — | Horizontal dash input, movement and recovery |
+| X1 | [`81:9942`](../native-code/x1/x1-dash-command.md) | `81:9942` | `009942` | 16/8 | 1 | — | Horizontal dash input, movement and recovery |
+| X1 | [`81:9944`](../native-code/x1/x1-dash-command.md) | `81:9944` | `009944` | 16/8 | 1 | — | Horizontal dash input, movement and recovery |
+| X1 | [`81:9947`](../native-code/x1/x1-dash-command.md) | `81:9947` | `009947` | 16/8 | 1 | — | Horizontal dash input, movement and recovery |
+| X1 | [`81:9949`](../native-code/x1/x1-dash-command.md) | `81:9949` | `009949` | 16/8 | 1 | — | Horizontal dash input, movement and recovery |
+| X1 | [`81:994B`](../native-code/x1/x1-dash-command.md) | `81:994B` | `00994B` | 8/8 | 1 | — | Horizontal dash input, movement and recovery |
+| X1 | [`81:994E`](../native-code/x1/x1-dash-command.md) | `81:994E` | `00994E` | 8/8 | 1 | — | Horizontal dash input, movement and recovery |
+| X1 | [`81:9960`](../native-code/x1/x1-shared-87c6b1.md) | `81:9960` | `009960` | 8/8 | 1 | — | Sky Claw player placement, facing and final release |
+| X1 | [`81:9964`](../native-code/x1/x1-shared-87c6b1.md) | `81:9964` | `009964` | 8/8 | 1 | — | Sky Claw player placement, facing and final release |
+| X1 | [`81:9965`](../native-code/x1/x1-shared-87c6b1.md) | `81:9965` | `009965` | 8/8 | 1 | — | Sky Claw player placement, facing and final release |
+| X1 | [`81:9966`](../native-code/x1/x1-shared-87c6b1.md) | `81:9966` | `009966` | 8/8 | 1 | — | Sky Claw player placement, facing and final release |
+| X1 | [`81:9968`](../native-code/x1/x1-shared-87c6b1.md) | `81:9968` | `009968` | 16/8 | 1 | — | Sky Claw player placement, facing and final release |
+| X1 | [`81:996B`](../native-code/x1/x1-shared-87c6b1.md) | `81:996B` | `00996B` | 16/8 | 1 | — | Sky Claw player placement, facing and final release |
+| X1 | [`81:996D`](../native-code/x1/x1-shared-87c6b1.md) | `81:996D` | `00996D` | 16/8 | 1 | — | Sky Claw player placement, facing and final release |
+| X1 | [`81:996F`](../native-code/x1/x1-shared-87c6b1.md) | `81:996F` | `00996F` | 16/8 | 1 | — | Sky Claw player placement, facing and final release |
+| X1 | [`81:9972`](../native-code/x1/x1-shared-87c6b1.md) | `81:9972` | `009972` | 16/8 | 1 | — | Sky Claw player placement, facing and final release |
+| X1 | [`81:9973`](../native-code/x1/x1-shared-87c6b1.md) | `81:9973` | `009973` | 16/8 | 1 | — | Sky Claw player placement, facing and final release |
+| X1 | [`81:9975`](../native-code/x1/x1-shared-87c6b1.md) | `81:9975` | `009975` | 16/8 | 1 | — | Sky Claw player placement, facing and final release |
+| X1 | [`81:9977`](../native-code/x1/x1-shared-87c6b1.md) | `81:9977` | `009977` | 8/8 | 1 | — | Sky Claw player placement, facing and final release |
+| X1 | [`81:F96A`](../native-code/x1/x1-event-04.md) | `81:F96A` | `00F96A` | 16/8 | 1 | — | Player crossing actions and platform group allocation |
+| X1 | [`81:F96C`](../native-code/x1/x1-event-04.md) | `81:F96C` | `00F96C` | 16/8 | 1 | — | Player crossing actions and platform group allocation |
+| X1 | [`81:F96F`](../native-code/x1/x1-event-04.md) | `81:F96F` | `00F96F` | 16/8 | 1 | — | Player crossing actions and platform group allocation |
+| X1 | [`81:F970`](../native-code/x1/x1-event-04.md) | `81:F970` | `00F970` | 16/8 | 1 | — | Player crossing actions and platform group allocation |
+| X1 | [`81:F973`](../native-code/x1/x1-event-04.md) | `81:F973` | `00F973` | 16/8 | 1 | — | Player crossing actions and platform group allocation |
+| X1 | [`81:F975`](../native-code/x1/x1-event-04.md) | `81:F975` | `00F975` | 16/8 | 1 | — | Player crossing actions and platform group allocation |
+| X1 | [`84:9AAB`](../native-code/x1/x1-actor-15.md) | `84:9AAB` | `021AAB` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AAD`](../native-code/x1/x1-actor-15.md) | `84:9AAD` | `021AAD` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AAF`](../native-code/x1/x1-actor-15.md) | `84:9AAF` | `021AAF` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AB1`](../native-code/x1/x1-actor-15.md) | `84:9AB1` | `021AB1` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AB3`](../native-code/x1/x1-actor-15.md) | `84:9AB3` | `021AB3` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AB4`](../native-code/x1/x1-actor-15.md) | `84:9AB4` | `021AB4` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AB6`](../native-code/x1/x1-actor-15.md) | `84:9AB6` | `021AB6` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AB8`](../native-code/x1/x1-actor-15.md) | `84:9AB8` | `021AB8` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AB9`](../native-code/x1/x1-actor-15.md) | `84:9AB9` | `021AB9` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9ABA`](../native-code/x1/x1-actor-15.md) | `84:9ABA` | `021ABA` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9ABC`](../native-code/x1/x1-actor-15.md) | `84:9ABC` | `021ABC` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9ABE`](../native-code/x1/x1-actor-15.md) | `84:9ABE` | `021ABE` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9ABF`](../native-code/x1/x1-actor-15.md) | `84:9ABF` | `021ABF` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AC0`](../native-code/x1/x1-actor-15.md) | `84:9AC0` | `021AC0` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AC2`](../native-code/x1/x1-actor-15.md) | `84:9AC2` | `021AC2` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AC4`](../native-code/x1/x1-actor-15.md) | `84:9AC4` | `021AC4` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AC5`](../native-code/x1/x1-actor-15.md) | `84:9AC5` | `021AC5` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AC6`](../native-code/x1/x1-actor-15.md) | `84:9AC6` | `021AC6` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AC8`](../native-code/x1/x1-actor-15.md) | `84:9AC8` | `021AC8` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9ACA`](../native-code/x1/x1-actor-15.md) | `84:9ACA` | `021ACA` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9ACB`](../native-code/x1/x1-actor-15.md) | `84:9ACB` | `021ACB` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9ACC`](../native-code/x1/x1-actor-15.md) | `84:9ACC` | `021ACC` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9ACD`](../native-code/x1/x1-actor-15.md) | `84:9ACD` | `021ACD` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9ACF`](../native-code/x1/x1-actor-15.md) | `84:9ACF` | `021ACF` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AD1`](../native-code/x1/x1-actor-15.md) | `84:9AD1` | `021AD1` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AD3`](../native-code/x1/x1-actor-15.md) | `84:9AD3` | `021AD3` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AD7`](../native-code/x1/x1-actor-15.md) | `84:9AD7` | `021AD7` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AD9`](../native-code/x1/x1-actor-15.md) | `84:9AD9` | `021AD9` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9ADB`](../native-code/x1/x1-actor-15.md) | `84:9ADB` | `021ADB` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9ADD`](../native-code/x1/x1-actor-15.md) | `84:9ADD` | `021ADD` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9ADF`](../native-code/x1/x1-actor-15.md) | `84:9ADF` | `021ADF` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AE1`](../native-code/x1/x1-actor-15.md) | `84:9AE1` | `021AE1` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AE2`](../native-code/x1/x1-actor-15.md) | `84:9AE2` | `021AE2` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AE4`](../native-code/x1/x1-actor-15.md) | `84:9AE4` | `021AE4` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AE6`](../native-code/x1/x1-actor-15.md) | `84:9AE6` | `021AE6` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AE7`](../native-code/x1/x1-actor-15.md) | `84:9AE7` | `021AE7` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AEA`](../native-code/x1/x1-actor-15.md) | `84:9AEA` | `021AEA` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AEB`](../native-code/x1/x1-actor-15.md) | `84:9AEB` | `021AEB` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AEF`](../native-code/x1/x1-actor-15.md) | `84:9AEF` | `021AEF` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AF1`](../native-code/x1/x1-actor-15.md) | `84:9AF1` | `021AF1` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AF3`](../native-code/x1/x1-actor-15.md) | `84:9AF3` | `021AF3` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AF5`](../native-code/x1/x1-actor-15.md) | `84:9AF5` | `021AF5` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AF7`](../native-code/x1/x1-actor-15.md) | `84:9AF7` | `021AF7` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AF9`](../native-code/x1/x1-actor-15.md) | `84:9AF9` | `021AF9` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AFA`](../native-code/x1/x1-actor-15.md) | `84:9AFA` | `021AFA` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AFC`](../native-code/x1/x1-actor-15.md) | `84:9AFC` | `021AFC` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AFE`](../native-code/x1/x1-actor-15.md) | `84:9AFE` | `021AFE` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9AFF`](../native-code/x1/x1-actor-15.md) | `84:9AFF` | `021AFF` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
+| X1 | [`84:9B02`](../native-code/x1/x1-actor-15.md) | `84:9B02` | `021B02` | 8/8 | 1 | — | Spiky shell, slope recovery and exposed-wheel countdown |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

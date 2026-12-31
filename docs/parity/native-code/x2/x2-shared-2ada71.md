@@ -92,6 +92,14 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | `2A:DCEC` | `67 DB 00` | encoded | `00:DB67` | `2A:DCEB` | Release temporary DP record. |
 | `00:8017` | `41 CE 00` | encoded | `00:CE41` | `00:8016` | Install the WRAM bridge. |
 
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `06:DB27` | `035B27` | `2A:D97E` | 32 | 1 | 1 | 32 | Signed phase bias at file $035B27. A8/X8 in DBR $06. After LSR, X = $089D >> 1. The magnitude is 8 minus the distance from (X & 15) to 8. Bit 4 negates it. With carry cleared separately, both ADC instructions add the same byte modulo 256 to +$3D. Only $1E2A and $1E32 receive the biased channel. The probe checks all 64 phases with four base values, both effective addresses and C, Z, N and V. |
+
 ## Annotated 65C816 instructions
 
 M and X give the accumulator and index widths in bits before each instruction. Each block starts with the indicated widths.
@@ -1184,6 +1192,7 @@ Executed from `7E:26D5` after the boot copy. Relative targets in the listing use
 - `XSharp/Engine/Entities/Enemies/Bosses/Sigma/SigmaVirus.cs`
 - `XSharp.Bosses.X2/Module.cs`
 - `EnemyExtractor/RomImage.cs`
+- `tools/parity/test_x2_shared_services.py`
 
 ## Open questions
 

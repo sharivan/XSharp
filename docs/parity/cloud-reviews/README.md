@@ -243,6 +243,9 @@ comparisons with the managed implementation.
   from eleven controlled hits to the first player update. Compare
   the [slash trigger](b353-jedi-slash.md) against each target
   rectangle before testing the four child contacts.
+- **B353, X1.** Compare [the first volley](b353-jedi-volley.md)
+  after guard selection at u70. Check the seed after the next
+  decision at u130 and each fractional byte on slot reuse.
 - **B355–359, X3.** Check [the aircraft and dialogue](b355-aircraft.md).
   The saber changes color math during a pose. The window wait signal
   gates the animation of the mouth on a separate clock.
@@ -251,6 +254,9 @@ comparisons with the managed implementation.
 - **B360–361, X3.** At the [switch to Zero](b361-mac-room.md),
   check the upload of 203 foreground characters before testing
   the texture indices in Mac's room.
+- **B362, X3.** Check the [compiled background](b362-maoh-plane.md)
+  under the door lock. Keep BG2 tracking live and count the actual
+  loading services before allowing the descending fade.
 - **B362, X3.** The [Maoh entrance from checkpoint 2](b362-maoh-room.md)
   separates the door and the BG2 load. Watch both writes at visit
   487 before comparing the plane reset at 620 and fade at 653.
@@ -266,6 +272,9 @@ comparisons with the managed implementation.
   [invisible shot on 530](p01-neons-invisible-satellite.md) reaches
   a different support at $0D58. Keep both slots and separate the
   work calculation from the state transition.
+- **P01, X2.** In the [dash exit](p01-neons-exit.md), check the
+  two movement gates on 525 and 526. The new support takes $1858
+  on 529 and the contact helper reaches an unhandled hit on 530.
 - **P01, X2.** For the [Neons wall kicks](p01-neons-wall.md), use
   539 and 589 as slide controls. On 561 X can kick during a fall
   with the previous side contact still set. Test the shot guard first.
