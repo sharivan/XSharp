@@ -7,7 +7,6 @@ using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Enemies.Bosses;
 using XSharp.Engine.Entities.Enemies.Bosses.Sigma;
 using XSharp.Engine.Entities.HUD;
-using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed.Geometry;
@@ -254,7 +253,7 @@ public sealed partial class DopplerSigma : CapSigma, IPlayerControlSource, IMovi
                 break;
             case Request.Message:
                 dialogue = null;
-                if (Engine.GameManager is not CampaignGameManager campaign || !campaign.HasSeenX3SigmaOpening(Engine, Kaiser))
+                if (Engine.GameManager?.HasSeenX3SigmaOpening(Engine, Kaiser) != true)
                     Speak(Opening.Message);
                 break;
             case Request.Award:
@@ -264,8 +263,8 @@ public sealed partial class DopplerSigma : CapSigma, IPlayerControlSource, IMovi
             case Request.Release:
                 // The window has finished and control is being returned.
                 // A failed HUD reservation must leave this form eligible.
-                if (dialogue is not null && Engine.GameManager is CampaignGameManager manager)
-                    manager.CompleteX3SigmaOpening(Engine, Kaiser);
+                if (dialogue is not null)
+                    Engine.GameManager?.CompleteX3SigmaOpening(Engine, Kaiser);
                 dialogue = null;
                 approach.End(this);
                 Battle.Start(Opening.Origin, Kaiser, Read);

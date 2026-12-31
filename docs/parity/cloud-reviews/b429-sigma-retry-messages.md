@@ -39,10 +39,10 @@ introduced on this evidence.
 ## Campaign retry policy
 
 B429 asks for one opening per form until X runs out of lives. This is a
-campaign rule. The bounded X3 USA run above emits both messages again.
-The two campaign flags are independent of `$1FB2`. Neither partial BK2
-playback nor a level-test session uses them. An XSharp recording retains
-the behavior of its campaign. Each flag is set on release to combat after
+session rule. The bounded X3 USA run above emits both messages again.
+The two flags are independent of `$1FB2`. An imported BK2 bypasses both
+the check and the writes. XSharp recordings retain their session policy.
+Each flag is set on release to combat after
 a successful window reservation. A skipped window leaves the approach,
 shield, health fill, Kaiser reveal and exit conversation in place.
 
@@ -62,3 +62,20 @@ now expects `$32` only on the first visit and `$33` only on the first
 arrival at Kaiser. `X3SigmaHistoryTests` checks session restore, the
 difference between spending the last reserve and dying without one,
 the old default state and the private-start marker.
+
+## Level selector and checkpoint reloads
+
+The level sandbox selects `LevelTestGameManager` in `XSharpDemo/Program.cs`.
+The campaign check alone left both test configurations displaying `$32`
+on the second entry, after going through the actual death and stage reload.
+The selector keeps the two reserves unchanged. The three-attempt test now
+runs in both sessions and both allocation modes. It checks the window IDs
+and presence, the input lock at the hatch and the release after the fill.
+The rotation of first-form and Kaiser deaths is identical.
+
+Both managers opt in to the same session fields. The selector clears them
+when the stage changes or a victory is followed by another load, including
+a return to the same stage. A checkpoint retry keeps them. Old saves without
+either field start fresh. The sandbox test covers a saved victory awaiting
+reload, a stage change, a reload after save and an unvisited second form.
+Other managers keep their previous behavior.

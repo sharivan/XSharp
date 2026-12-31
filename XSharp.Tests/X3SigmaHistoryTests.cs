@@ -11,6 +11,35 @@ namespace XSharp.Tests;
 public sealed partial class LadderGapPhysicsTests
 {
     [Fact]
+    public void SandboxHistorySurvivesReloadAndExpiresWithACompletedRunOrAStageChange()
+    {
+        var room = new LevelDefinition("final", () => Stream.Null);
+        var manager = new LevelTestGameManager(room);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine, manager);
+        manager.OnLevelLoaded(engine, room);
+        var fresh = manager.CaptureState();
+        manager.CompleteX3SigmaOpening(engine, kaiser: false);
+        var retry = manager.CaptureState();
+        manager.RestoreState(fresh);
+        Assert.False(manager.HasSeenX3SigmaOpening(engine, kaiser: false));
+        manager.RestoreState(retry);
+        manager.OnLevelLoaded(engine, room);
+        Assert.True(manager.HasSeenX3SigmaOpening(engine, kaiser: false));
+        Assert.False(manager.HasSeenX3SigmaOpening(engine, kaiser: true));
+
+        manager.CompleteX3SigmaOpening(engine, kaiser: true);
+        manager.CompleteStage(room.Id);
+        manager.RestoreState(manager.CaptureState());
+        manager.OnLevelLoaded(engine, room);
+        Assert.False(manager.HasSeenX3SigmaOpening(engine, kaiser: false));
+        Assert.False(manager.HasSeenX3SigmaOpening(engine, kaiser: true));
+
+        manager.CompleteX3SigmaOpening(engine, kaiser: false);
+        manager.OnLevelLoaded(engine, new LevelDefinition("intro", () => Stream.Null));
+        Assert.False(manager.HasSeenX3SigmaOpening(engine, kaiser: false));
+    }
+
+    [Fact]
     public void SigmaHistorySurvivesTheLastReserveAndLeavesNativeDialogueUnchanged()
     {
         var room = new LevelDefinition("final", () => Stream.Null);

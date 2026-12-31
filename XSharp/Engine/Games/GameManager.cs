@@ -97,6 +97,13 @@ public class SessionContext : IJsonOnDeserializing, IJsonOnDeserialized
     public bool X3ZeroUnavailable { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public X3BossIntroduction X3BossIntroductions { get; set; }
+    // Ordinary retries retain completed openings independently.
+    // X3 does not assign either message a bit in the native $1FB2 history.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool X3SigmaIntroduced { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool X3KaiserIntroduced { get; set; }
+
     /// <summary>X1 secret-capsule initialization attempts, including rejected visits, saturated
     /// independently of ownership. Retained across death/checkpoint reloads.</summary>
     public int HadoukenCapsuleVisits { get; set; }
@@ -266,13 +273,6 @@ public sealed record NativeX1ReserveContext(ImmutableArray<string> SlotIds, X1Re
 /// <summary>Optional campaign data, owned by a game rather than the engine/player.</summary>
 public sealed class CampaignContext : SessionContext
 {
-    // The campaign remembers these two messages for one set of lives.
-    // X3 does not assign either message a bit in the native $1FB2 history.
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public bool X3SigmaIntroduced { get; set; }
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public bool X3KaiserIntroduced { get; set; }
-
     /// <summary>Source-game Maverick stages1..8, distinct from authored level
     /// names. Fortress stages and minibosses cannot satisfy this inventory gate.</summary>
     public Dictionary<OriginalGame, HashSet<int>> DefeatedMavericks { get; set; } = new();
@@ -389,6 +389,27 @@ public abstract class GameManager
     public virtual void OnPlayerDeath(BaseEngine engine, Entities.Player player)
     {
         player.Lives--;
+    }
+
+    // Session-only preference. The X3 USA program requests both windows
+    // unconditionally, so imported BK2 playback ignores this history.
+    protected virtual bool RememberSigmaOpenings => false;
+
+    public bool HasSeenX3SigmaOpening(BaseEngine engine, bool kaiser) =>
+        RememberSigmaOpenings && engine.Demo.ImportedStart == null &&
+        (kaiser ? Context.X3KaiserIntroduced : Context.X3SigmaIntroduced);
+
+    public void CompleteX3SigmaOpening(BaseEngine engine, bool kaiser)
+    {
+        if (!RememberSigmaOpenings || engine.Demo.ImportedStart != null) return;
+        if (kaiser) Context.X3KaiserIntroduced = true;
+        else Context.X3SigmaIntroduced = true;
+    }
+
+    protected void ResetSigmaOpenings(BaseEngine engine)
+    {
+        if (engine.Demo.ImportedStart == null)
+            Context.X3SigmaIntroduced = Context.X3KaiserIntroduced = false;
     }
 
     /// <summary>Authored games own stage exit eligibility. Test/demo sessions have no stage-selection destination.</summary>
@@ -547,6 +568,8 @@ public class DemoGameManager : GameManager
 
 public sealed class LevelTestGameManager : GameManager
 {
+    protected override bool RememberSigmaOpenings => true;
+
     private sealed class SandboxContext : SessionContext
     {
         // A save between the defeat signal and the exit teleport must carry
@@ -579,6 +602,9 @@ public sealed class LevelTestGameManager : GameManager
             Context.SelectedWeaponId = null;
         if (context.RefillAfterVictory || stageId != null && stageId != level.Id)
         {
+            // Level tests do not spend lives. A completed run or a stage
+            // selection starts a fresh encounter, a checkpoint reload does not.
+            ResetSigmaOpenings(engine);
             foreach (var weapon in engine.UnlockedSpecialWeapons)
                 if (weapon.ArmorAbility == null)
                     Context.WeaponEnergy[weapon.Id] = weapon.EnergyCapacity;
@@ -618,25 +644,15 @@ public class CampaignGameManager : GameManager
     {
         get; init;
     }
+    protected override bool RememberSigmaOpenings => true;
+
     public CampaignGameManager(string id, IEnumerable<LevelDefinition> levels, string initialLevel) : base(id, levels, initialLevel) { }
-
-    // A BizHawk import follows the ROM's unconditional window requests.
-    // Keep native XSharp recordings on the same path as their campaign.
-    public bool HasSeenX3SigmaOpening(BaseEngine engine, bool kaiser) =>
-        engine.Demo.ImportedStart == null && (kaiser ? context.X3KaiserIntroduced : context.X3SigmaIntroduced);
-
-    public void CompleteX3SigmaOpening(BaseEngine engine, bool kaiser)
-    {
-        if (engine.Demo.ImportedStart != null) return;
-        if (kaiser) context.X3KaiserIntroduced = true;
-        else context.X3SigmaIntroduced = true;
-    }
 
     public override void OnPlayerDeath(BaseEngine engine, Entities.Player player)
     {
         // Consuming the last reserve still grants another attempt.
-        if (player.Lives == Consts.MIN_LIVES && engine.Demo.ImportedStart == null)
-            context.X3SigmaIntroduced = context.X3KaiserIntroduced = false;
+        if (player.Lives == Consts.MIN_LIVES)
+            ResetSigmaOpenings(engine);
         base.OnPlayerDeath(engine, player);
     }
 

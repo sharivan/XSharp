@@ -85,9 +85,18 @@ public sealed class DopplerSigmaRetryTests
     [InlineData(true)]
     [InlineData(false)]
     public void CampaignRetriesSkipOnlyTheOpeningsThatHavePlayed(bool slots)
+        => PlayThreeAttempts(slots, levelTest: false);
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void LevelTestRetriesAlsoSkipTheCompletedOpeningsWithoutSpendingLives(bool slots)
+        => PlayThreeAttempts(slots, levelTest: true);
+
+    private static void PlayThreeAttempts(bool slots, bool levelTest)
     {
         using var stage = new PackagedStage(slots, keepFrames: true, nativeCameraBounds: true);
-        stage.LoadX3(13, 0);
+        stage.LoadX3(13, 0, levelTest);
         for (int i = 0; i < 435; i++) stage.Tick();
         for (int attempt = 0; attempt <= 2; attempt++)
         {
@@ -101,7 +110,7 @@ public sealed class DopplerSigmaRetryTests
                 Assert.True(body.Exploding);
                 EnterBattle(stage, kaiser: true, expectMessage: attempt == 1);
             }
-            if (attempt < 2) LoseLife(stage, 1 - attempt);
+            if (attempt < 2) LoseLife(stage, levelTest ? 2 : 1 - attempt);
         }
     }
 }
