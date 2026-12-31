@@ -1522,6 +1522,24 @@
                     data.Write(rom, at, 1 + 4 * rom[at]);
                 }
             }
+            else if (Game == "FlightTrail")
+            {
+                // Stage 00 loads resource $CB at OBJ $1F0. The five
+                // $A8 poses use offsets 4 through 13 in this block.
+                int source = 0x06F730 + 5 * 0xCB;
+                int table = pointer(0x0D8000 + 3 * 0xA8);
+                if (word(source + 5) != 14 * 32 || table != 0x0DB504)
+                    throw new InvalidDataException("Unexpected opening trail resource.");
+                data.Write(rom, offset(0x0CF0C8), 32);
+                var tiles = new byte[14 * 32];
+                decompress(offset(pointer(source + 2)), tiles);
+                data.Write(tiles, 0, tiles.Length);
+                for (int pose = 4; pose <= 8; pose++)
+                {
+                    int at = offset(pointer(table + 3 * pose));
+                    data.Write(rom, at, 1 + rom[at] * 4);
+                }
+            }
             else if (Game == "FlightX" || Game == "FlightZero" || Game == "FlightSaber")
             {
                 // $04:BCA2. The fixed actor switches between the two
@@ -2158,6 +2176,7 @@
                 : Game == "WeaponDispenser" ? "EE20E75D585AEFC9BBA6AEDF0479D6D478E69DC8433C063773CD58D868DC12BA"
                 : Game == "IntroPlanes" ? "2B6F33B52FD3A9F6E4E5FBD039BEBF1AAE98F51ADFC166DBC24359A1A85C1E9A"
                 : Game == "IntroCarrier" ? "741A2742E7A998984B1AF300831FBA73F43879C946AA45576A1CA2BE2A1ECEAB"
+                : Game == "FlightTrail" ? "F0FE38FEE566E2E6954F7725FEE8DB66240EEEBF9796931FBE7EEB2E29972F63"
                 : Game == "FlightX" ? "0A325DC6D01C206DCFF9454FE02202A1BC1147D34C59B9F329F6539F41655AB3"
                 : Game == "FlightZero" ? "E2D612E3D883321DAC1CA4A20266B8509EFC80177D6AF53DE261C67A876E9420"
                 : Game == "FlightSaber" ? "F54CC585C0FC2C94A20DFDD4B41A072347DF441EB6E1A09CC08B319E73CC7BF1"
@@ -2237,7 +2256,7 @@
     <StageEffectGame Update="SeaCanthllerLight" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="ChopRegisterGeometry" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="ChopRegisterGeometry" Package="X2" />
     <StageEffectGame Update="X2DefeatEffects" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
-    <StageEffectGame Update="FallingCeiling;MineImpactWall;BeetleBridge;DopplerWall;WeaponDispenser;IntroPlanes;IntroCarrier;FlightX;FlightZero;FlightSaber;Mac;CapturedX;ZeroBody;ZeroBlade" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
+    <StageEffectGame Update="FallingCeiling;MineImpactWall;BeetleBridge;DopplerWall;WeaponDispenser;IntroPlanes;IntroCarrier;FlightTrail;FlightX;FlightZero;FlightSaber;Mac;CapturedX;ZeroBody;ZeroBlade" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="X3DefeatEffects;ToxicPropellers;CrawfishDebris;BeetleSky;Genjibo;ShurikeinGeometry;HellCrusher;Rex;RexGate;RexPilot;RexPilotHit;RexPartner;Mosquitus;MosquitusRescue;MosquitusHazard;WormSeeker;WormSeekerMotion;CarryArmDeck;CarryArmHull;CarryArmCarrier" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="X2" Package="X2" />
     <StageEffectGame Update="X3;GravityWellPlatform;ShaftLift;VileLift;VileTransporter;VileCountdown;VileFloor" Package="X3" />

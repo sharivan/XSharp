@@ -84,7 +84,7 @@ def indices(tiles, parts):
 
 def frame_hash(poses):
     digest = sha256()
-    for pose in (0, 25, 27, 35, 36, 39, 40, 41, 46):
+    for pose in sorted(poses):
         parts, pixels, _ = poses[pose]
         left = min(x for x, *_ in parts)
         top = min(y for _, y, *_ in parts)
@@ -203,6 +203,86 @@ def check_partner(root, sample, image):
     return opened
 
 
+def effect_records(data):
+    rows = []
+    for i in range(0x1818, 0x1D18, 32):
+        b = data[i:i+32]
+        if not b[0]:
+            continue
+        kind = int.from_bytes(b[10:12], 'little')
+        if (kind, b[22]) not in ((16, 0xA8), (0x0502, 8)):
+            continue
+        x, y = (int.from_bytes(b[j:j+3], 'little') for j in (4, 7))
+        vx, vy = (int.from_bytes(b[j:j+2], 'little', signed=True) for j in (26, 28))
+        pose = b[23] & 127
+        if kind != 16:
+            # $01:F31C leaves old speeds in place. No integrator reads them.
+            vx = vy = 0
+        rows.append((kind, x, y, pose, vx, -vy, b[14], b[18], b[17] >> 1 & 7, b[17] >> 4 & 3))
+    return sorted(rows)
+
+
+def effect_fingerprint(samples):
+    """Match X3IntroStageTests. Keep all updates, including empty ones.
+    The effect list is independent of slot order. Retained velocity words
+    have no meaning for the stationary child.
+    """
+    actors = sha256()
+    seeds = sha256()
+    shown = [0, 0]
+    for t, data in samples:
+        rows = effect_records(data)
+        actors.update(pack("<i", len(rows)))
+        for row in rows:
+            actors.update(pack("<10i", *row))
+            if row[6]:
+                shown[row[0] != 16] += 1
+        # At 1138 the carrier hits the floor and issues a separate burst.
+        if t <= 1137:
+            seeds.update(pack("<i", word(data, 0x09D6)))
+    return dict(visible=shown, actors=actors.hexdigest(), seeds=seeds.hexdigest())
+
+
+def check_trails(root, sample, image):
+    """Recover the five diagonal poses from the uploaded $CB tiles.
+    Compare the actual sprite descriptors before any BG color operation.
+    """
+    from collections import Counter
+    from native_sprite_assemblies import TABLES, parts, pointer
+
+    palette = asm.read(image, 0x0CF0C8, 32)
+    tiles = (root / f"vram-{FIRST}.bin").read_bytes()[0x7E00:0x7FC0]
+    table = pointer(image, TABLES["X3"].root + 3*0xA8)
+    poses = {}
+    for pose in range(4, 9):
+        layout = list(parts("X3", image, pointer(image, table + 3*pose)))
+        poses[pose] = layout, indices(tiles, layout), tiles
+    submitted, dropped = 0, []
+    for n in range(FIRST + 1, 2250):
+        cpu, display = sample(n - 1), sample(n)
+        require(display[8192+32*13:8192+32*14] == palette, f"Trail palette at {n}")
+        if n % 8 == 0:
+            vram = (root / f"vram-{n}.bin").read_bytes()
+            require(vram[0x7E80:0x7FC0] == tiles[128:], f"Trail tiles at {n}")
+        visible = Counter((x, y, tile - 0x1F0, flags & 0xC0, size)
+                          for row, x, y, tile, flags, size in objects(display[8704:])
+                          if row == 5 and 0x1F4 <= tile < 0x1FE)
+        predicted = Counter()
+        for kind, x, y, pose, _, _, shown, *_ in effect_records(cpu):
+            if kind != 16 or not shown:
+                continue
+            dx = (x >> 8) - word(cpu, 0x1E5D)
+            dy = (y >> 8) - word(cpu, 0x1E60)
+            for u, v, tile, flags, size in poses[pose][0]:
+                if -size < dx+u < 256 and -size < dy+v < 224:
+                    predicted[dx+u, dy+v, tile, flags & 0xC0, size] += 1
+        require(not visible - predicted, f"Unexpected displayed trail at {n}")
+        submitted += sum(visible.values())
+        dropped.extend((n, *entry) for entry in (predicted - visible).elements())
+    return dict(tiles=frame_hash(poses), pieces=submitted, absent=dropped,
+                palette=sha256(palette).hexdigest())
+
+
 def check_room(root):
     data = (root / "low.bin").read_bytes()
     require(len(data) == (LAST-FIRST+1)*9248, "Incomplete flight capture")
@@ -216,8 +296,10 @@ def check_room(root):
         return data[(n-FIRST)*9248:(n-FIRST+1)*9248]
 
     image = asm.load_game("X3")
+    # $04:811F received the first gameplay visit at 1219.
+    effects = effect_fingerprint((n - 1219, sample(n)) for n in range(FIRST, 2380))
     return dict(flash=check_impacts(sample), opens=check_partner(root, sample, image),
-                **check_pilot(root, sample, image))
+                effects=effects, trails=check_trails(root, sample, image), **check_pilot(root, sample, image))
 
 
 if __name__ == "__main__":

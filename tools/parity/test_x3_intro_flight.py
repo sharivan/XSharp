@@ -66,7 +66,7 @@ class _WindowEntry:
         return pc in (0x009C57, 0x01E67F)
 
 
-def flight(image):
+def flight(image, *, task_origin=0, effects=None):
     """Start t0 at $00:9C40 after READY. Keep summaries instead of a CPU trace."""
     p = _start(image)
     t = -165
@@ -147,7 +147,7 @@ def flight(image):
         if "exit" in results:
             clear_outputs(p)
             p.put(0xA8, 0x100, 2)
-            p.put(0x09CB, t)
+            p.put(0x09CB, t + task_origin)
             p.run(0x009C40, stop=_WindowEntry(p, t, results["entry"]), limit=40000)
             if t == 1850 or 0x3DFF59 in p.trace or (0x061FB5, 1) in p.writes:
                 results["checkpoints"].append((t, p.word(X + 5), p.byte(0x1FB5), 0x3DFF59 in p.trace))
@@ -162,7 +162,9 @@ def flight(image):
         p.put(0xA8, 0, 2)
         camera = p.word(0x1E5D)
         aircraft = _xy(p, AIR)
-        scene(p, t)
+        scene(p, t + task_origin)
+        if effects is not None and 1 <= t <= 1160:
+            effects.append((t, bytes(p.byte(i) for i in range(0x1D18))))
         observe()
         here = {i.bus for i in p.executed.values()}
         for pc in sites:
@@ -202,7 +204,7 @@ def flight(image):
 
     def between():
         visit()
-        p.put(0x09CB, t - 1)
+        p.put(0x09CB, t + task_origin - 1)
 
     while True:
         visit()
@@ -221,7 +223,7 @@ def flight(image):
             start = t
             q = MaohText(p, 0 if slot == 0x30 else 4096, between)
             q.isolated = slot
-            p.put(0x09CB, t - 1)
+            p.put(0x09CB, t + task_origin - 1)
             q.run(0x0080FB, stop=Retired(q), limit=300000)
             if q.s != p.word(0x36 + slot):
                 raise ValueError("Task stack did not return to its own base")
@@ -329,6 +331,19 @@ class X3IntroFlightTests(unittest.TestCase):
                               16, 1, 1, 1, 1, 0, (0, 12, 0, 96, 4, 9, 0, 0x34, 0xFA)), row[2:-1])
         self.assertEqual((0, 255, 128, 4, 96, 4, 1, 96, 0, 0), a["entry"][-2][-1])
         self.assertEqual((255, 255, 128, 4, 96, 4, 1, 96, 0, 1), a["entry"][-1][-1])
+
+    def test_effects_across_the_two_camera_waits_and_through_carrier_impact(self):
+        from linux_x3_flight import effect_fingerprint
+        # The cold start reaches t0 with $09CB=$F6. $09CC is still 1.
+        # Keep this independent of the original visit-zero test.
+        rows = []
+        flight(self.image, task_origin=0xF6, effects=rows)
+        self.assertEqual(1160, len(rows))
+        self.assertEqual({
+            "visible": [2219, 1681],
+            "actors": "3c509de54666ca6e60c64f1aef1160c12ed8afecc353b7de1a3d92e0e1e99668",
+            "seeds": "60b0cfed11792395c1b50960a25fd632ffa14b054668ddcc9cf7abd3ac52289a",
+        }, effect_fingerprint(rows))
 
     def test_first_descending_integer_uses_the_sign_after_motion_for_both_actors(self):
         for actor, phase, begin, end, threshold in (

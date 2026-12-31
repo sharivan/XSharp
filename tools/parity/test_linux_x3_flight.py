@@ -55,6 +55,17 @@ class OpeningDisplay(unittest.TestCase):
             "calls.csv": "cad33500cafcbed25af6403c369cb621ce8a212180818be2b66bfd2c6aac955f",
         }, result["hashes"])
         self.assertEqual({
+            "effects": {
+                "visible": [1233, 1142],
+                "actors": "568006ecba8e3ef197cd7825c04cfe1945e0d88c3c57b6f3baaff3990d71b09c",
+                "seeds": "bb5f9e06a1cbc3a9305ae91d67d5527be46fbeadd207f388065168de46265d0e",
+            },
+            "trails": {
+                "tiles": "754d6ee690f1287e631544fe6e11524507d067c8204f90e8fb42d35fdcf8ba38",
+                "palette": "c74a31b8197155d75fbc15e855ddc2a7a78feb03a873d085fde504c3a82c97ce",
+                "pieces": 1534,
+                "absent": [(2215, 71, 116, 4, 0, 8), (2223, 135, 173, 4, 0, 8)],
+            },
             "flash": 91,
             "opens": [2515, 2531, 2547, 2563, 2579, 2667, 2683, 2699, 2715, 2731, 2747],
             "images": "2f1f588a35e3b82af7540e0f59ca6b3d601dc79abe0149358daa284101694c81",

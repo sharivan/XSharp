@@ -69,6 +69,39 @@ headerless USA image. For `compare`, pass the normal folder and
 the private parent of `normal` and `paused` to enable the recording
 test in `test_linux_x3_flight.py`. Keep images and dumps private.
 
+## Trails and falling aircraft
+
+The [two producers](cloud-reviews/b355-aircraft-trails.md) are independent
+of the pellet impact. The controller samples the initial camera for the
+diagonal launch, before the new camera position is applied. The task clock
+$09CB controls its admission. The command roll uses a separate draw even
+with all forty slots busy. Falling planes and the carrier use the new
+integer parent position and the gameplay clock $09CC. A full pool still
+consumes the two position draws. The optional sound draw precedes both.
+At the overlap, plane $0314 requests its burst before plane $0114.
+
+`test_x3_intro_flight` retains the earlier task phase and runs a second
+pass starting at $09CB = $F6 on visit zero, as in the cold start.
+`FlightEffectsUseIndependentClocksAndRetireAfterTheLastCameraMove` supplies
+this initial phase once, then lets both clocks advance. Both slot modes
+match the CPU producer for 1,160 consecutive updates. Each record covers
+the kind, 8.8 coordinates, pose, integrated velocities, visibility, queue,
+palette and priority. The check counts 2,219 diagonal and 1,681 stationary
+submissions and includes active records denied a submission. It ignores
+the unused retained speeds of a stationary burst. The seed is compared
+through 1,137. The carrier hits the ground on 1,138, triggering a separate
+set of draws outside the two producers.
+
+The paired capture in `test_linux_x3_flight` independently covers the last
+660 updates of that interval. The visible totals for this overlap are
+1,233 and 1,142. The five diagonal poses and their pivots are checked with
+the uploaded tiles and OBJ row 5. From video 1721 through 2249, 1,534
+on-screen parts match the next OAM sample. The two additional in-bounds
+parts expected from WRAM at 2215 and 2223 are absent from OAM. The test
+pins both exceptions. A submission alone does not imply a displayed
+pixel. Absolute slot reuse, the final hardware object budget, the crash
+debris and color math over BG3 are outside the managed comparison.
+
 ## Verification
 
 Run `python -m unittest test_x3_intro_flight test_x3_story_dialogue` in
@@ -93,8 +126,8 @@ The stage check covers both shot slots and the flash on every
 visit from 878 through 1015. It also checks the release position (2656.5,
 1199), camera (2560, 1024), checkpoint and input.
 
-Private builds derive the plane, carrier, rider and saber resources from the
-local reference through `StageEffectResources.targets`. The five generated
+Private builds derive the plane, carrier, rider, trail and saber resources from the
+local reference through `StageEffectResources.targets`. The six generated
 banks are build inputs only. These checks cover actor and camera logic and a
 subset of presentation state. They do not certify the final image, all layer
 orders, unobserved entities, uninterrupted CPU timing or any later encounter.

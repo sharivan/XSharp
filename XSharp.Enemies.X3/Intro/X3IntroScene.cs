@@ -35,6 +35,7 @@ public sealed class X3IntroScene : Entity, ICameraIntroArrival, IPlayerControlSo
         Engine.PrecacheObjectBank("Objects/X3/IntroCarrier.bin", [X3IntroActor.CarrierSheet, X3IntroActor.HitSheet],
             232, 24, 0, 0, 128, 2, 256, fallback);
         Engine.PrecacheObjectBank("Objects/X3/FlightSaber.bin", [X3IntroShot.SaberSheet], 0, 7, 0, 96, 96, 1, 128, fallback);
+        Engine.PrecacheObjectBank("Objects/X3/FlightTrail.bin", [X3IntroTrail.Sheet], 14, 5, 0, 0, 32, 1, 32, fallback);
         Programs.AddOrUpdate(Engine, message);
         if (message.Length != 0)
         {
@@ -134,8 +135,10 @@ public sealed class X3IntroScene : Entity, ICameraIntroArrival, IPlayerControlSo
         // waiting on that transfer before the window can save the palette.
         if (dialogue != null) dialogue.ResourceBusy = scene.Partner.BeginDialogue;
         scene.Partner.Speaking = signals.Visible && signals.Mouth == 0;
+        int left = scene.CameraX, top = scene.CameraY;
         var frame = scene.Advance(player.Origin, player.Landed, signals.Printing ||
             dialogue is { Spawning: true }, Engine.RNG, Floor);
+        X3IntroTrail.Emit(scene, before, player.X3TaskCounter, left, top);
         player.Visible = scene.Visible;
         if (before == X3IntroControl.Phase.Clear && scene.State == X3IntroControl.Phase.Reload)
             X3IntroReady.Request();
