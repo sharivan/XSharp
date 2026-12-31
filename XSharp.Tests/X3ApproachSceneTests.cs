@@ -26,18 +26,7 @@ public sealed class X3ApproachSceneTests
         var player = game.Player;
         Assert.True(player.Alive);
         for (int t = 0; t < 30; t++) stage.Tick();
-        var camera = Assert.Single(game.Entities.OfType<X3CameraBoundsController>());
-        camera.OnCameraConstraintsRequested(new Box(left, top, 256, 224));
-        player.Origin = (x, y);
-        var scanner = Assert.Single(game.Entities.OfType<CameraEventSpawner>());
-        var viewport = game.Camera;
-        for (int cx = left - scanDistance; cx <= left; cx++)
-        {
-            viewport.SetOrigin(viewport.Origin + new Vector(cx, top) - viewport.LeftTop, false);
-            scanner.OnCameraUpdated();
-        }
-        camera.CompleteDoorScroll(true);
-        camera.CompleteDoorScroll(false);
+        X3SceneEntrance.Position(game, left, top, x, y, scanDistance);
     }
 
     [Fact]

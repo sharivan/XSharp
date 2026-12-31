@@ -62,6 +62,16 @@ internal static class StageRenderProbe
     internal sealed class DxProbe : DX9Engine, IProbe
     {
         internal bool ForceReadback { get; set; }
+        internal int Presents { get; private set; }
+        internal long PresentTicks { get; private set; }
+
+        protected override void Present()
+        {
+            long start = System.Diagnostics.Stopwatch.GetTimestamp();
+            base.Present();
+            PresentTicks += System.Diagnostics.Stopwatch.GetTimestamp() - start;
+            Presents++;
+        }
         internal int FlashDraws { get; private set; }
         internal int PassReads { get; private set; }
         protected override bool SupportsSnesFixedWhite => !ForceReadback && base.SupportsSnesFixedWhite;
@@ -94,7 +104,7 @@ internal static class StageRenderProbe
     }
 
     internal static void CheckStage(string driver, string game, string stage, PlayerProfile profile,
-        Action<BaseEngine, IProbe> check)
+        Action<BaseEngine, IProbe> check, bool fullScene = false)
     {
         Exception? failure = null;
         var thread = new Thread(() =>
@@ -104,7 +114,11 @@ internal static class StageRenderProbe
             {
                 string root = Path.GetFullPath(Environment.GetEnvironmentVariable("XSHARP_TEST_GRAPHICS_HOST")!);
                 Environment.CurrentDirectory = root;
-                using var form = new Form { ClientSize = new System.Drawing.Size(768, 672), ShowInTaskbar = false };
+                using var form = new Form
+                {
+                    ClientSize = fullScene ? new System.Drawing.Size(1024, 896) : new System.Drawing.Size(768, 672),
+                    ShowInTaskbar = false
+                };
                 dynamic init = new ExpandoObject();
                 init.control = form;
                 init.rendererDriver = driver;
@@ -122,9 +136,12 @@ internal static class StageRenderProbe
                 {
                     var engine = BaseEngine.Engine;
                     for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
-                    engine.Player.GodMode = engine.Player.NoClip = true;
-                    engine.NoCameraConstraints = true;
-                    engine.Camera.FocusOn = null!;
+                    if (!fullScene)
+                    {
+                        engine.Player.GodMode = engine.Player.NoClip = true;
+                        engine.NoCameraConstraints = true;
+                        engine.Camera.FocusOn = null!;
+                    }
                     check(engine, (IProbe)engine);
                 }
                 finally { BaseEngine.DisposeEngine(); }
@@ -134,7 +151,7 @@ internal static class StageRenderProbe
         });
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
-        Assert.True(thread.Join(TimeSpan.FromSeconds(120)), "The stage composition host timed out.");
+        Assert.True(thread.Join(TimeSpan.FromSeconds(fullScene ? 300 : 120)), "The stage composition host timed out.");
         if (failure != null) ExceptionDispatchInfo.Capture(failure).Throw();
     }
 }
