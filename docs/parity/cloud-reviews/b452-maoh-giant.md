@@ -18,3 +18,11 @@ The pinned USA CPU route in [B362](b362-maoh-room.md) starts at checkpoint 2. It
 At 1034 the fight check sets the recorded seed `$5034` once. From there it supplies controller input only. The player wins with 16 damaging shots. During defeat, BG2 changes course at +433, the eye disappears at +552, the first and last detached parts retire at +624 and +754, and +894 transfers control to the stage. These tests stop at that handoff. The initial actor check did not exercise the later dialogue.
 
 This is a controlled combat test. Its first two impact seeds match the CPU. The initial run found a camera bound difference at 1066 and an earlier second hit on the player at 1358 instead of 1359. The camera and final protected visit are tracked separately. The continuous 2987 defeat in B362 remains the CPU reference.
+
+## Recoil and scroll follow-up
+
+`$02:E8C7` writes `$80` at `$1E6E` on the first attack visit. Both the target and current left limits change from 6656 at 1034 to 6784 at 1035. When X turns left at 1066, the CPU keeps the camera at 6784 and BG2 at 3648.
+
+The first fist hit at 1267 keeps X's current velocity of (−376, −1299) in 1/256-pixel screen units. The following player pass installs (138, −512). The contact now uses the native deferred recoil path.
+
+On 1298 the CPU stores a 60-visit protection timer. At 1358 `$04:81FC` clears the player's flag at `$0A08`. The actor still reads 8 at `$0A62` through `$04:CB43` and cannot reduce HP again until 1359. The initial host run left 14 HP at 1358. The corrected run retains 15. The protection tests cover the original clocks, imported loadouts, the standard X1 profile and a player pass after actor motion.

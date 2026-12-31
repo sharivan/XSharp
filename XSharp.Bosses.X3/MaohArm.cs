@@ -1,5 +1,6 @@
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Weapons;
@@ -12,7 +13,7 @@ namespace XSharp.Bosses.X3;
 
 /// <summary>$02:EBB8 and $02:ED2A. A single sweep from Maoh advances
 /// leaders before followers even in the dynamic object mode.</summary>
-public sealed class MaohArm : Enemy
+public sealed class MaohArm : Enemy, INativeRecoilContact
 {
     private EntityReference<Maoh> owner;
     private NativeSpriteAnimation animation = new();
@@ -20,6 +21,8 @@ public sealed class MaohArm : Enemy
     private int delay, fall;
     public int Part { get; private set; }
     public MaohArmControl Control { get; private set; } = new();
+    public OriginalGame RecoilGame => OriginalGame.X3;
+    public bool DefersPlayerRecoil => true;
     public override bool OwnsWeaponCollisionPass => true;
     public override bool OwnsPlayerCollisionPass => true;
     protected override byte? OriginalObjectQueue => 4;
