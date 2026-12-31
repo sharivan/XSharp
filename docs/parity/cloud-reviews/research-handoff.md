@@ -175,6 +175,12 @@ estados iniciais delimitados.
   os olhos. A engine aceita de 27 a 101. Somar duas visitas à abertura
   alinha o dano e o disparo, mas o sinal de repouso ainda chega em 132.
   Na ROM, ele chega em 134. Conferir o marcador de fechamento.
+- **B344.** Em [Octopus](b344-octopus-layers.md), a explosão ficou
+  à frente do chefe nas 310 atualizações com ambos presentes. Na
+  revanche, 16 das 24 ordens de inserção testadas podem inverter
+  o par. Capturar a ordem do caso relatado e conferir a fila `$04`
+  do corpo. No primeiro encontro, a fumaça deve copiar a prioridade
+  de X ao nascer, assim como a explosão.
 - **B321–323 e B343–350.** Em [Rangda](b343-rangda-orders.md), o nariz
   destruído com um olho vivo mantém as paredes fechadas. Conferir os
   planos de [Mandrill](b321-mandrill-planes.md), a água sobre a
@@ -381,6 +387,11 @@ estados iniciais delimitados.
   distinguir o escudo em 402 do corpo em 419. A chamada de posição
   custa 842 ciclos com índices de 16 bits. Em 506 o slot desativado
   guarda 39 na ROM e 40 na engine, sem efeito visual confirmado.
+- **P01, Burner.** Os [disparos em 401 e 419](p01-burner-player.md)
+  custam 5.920 ciclos cada. O segundo substitui a expiração do tiro
+  e uma transferência de imagem. A diferença no custo total do jogador
+  cai de 10.204 para 364. Em 440, manter o piso do inimigo cristalizado.
+  Em 445, verificar o novo toque de salto antes do piso.
 - **P01, Moth.** Reproduzir os [23 primeiros pedidos](p01-moth-boot.md),
   o [fim de READY](p01-moth-ready.md) e a [troca de arma em 189](p01-moth-switch.md).
   A [previsão até 495](p01-moth-gameplay.md) encontra as duas atualizações
@@ -470,6 +481,12 @@ estados iniciais delimitados.
   em 6035. A contagem de movimento deve partir da nova lista em 6399.
   O controle reduziu a vida de Cap após confirmar o acerto e terminou
   com a derrota de X. A derrota de Kaiser ainda requer outra execução.
+- **B52 e B195.** Na [derrota de Kaiser](b195-kaiser-tint.md), o
+  casco segue as cores de OBJ 4. A paleta de BG2 diverge em 268
+  atualizações com o casco visível, a partir de 248. A ocultação em
+  643 coincide. Conferir a restauração de OBJ 2 em 673 e das demais
+  cores em 674. A engine conserva a tonalidade anterior até 702 no
+  controle compilado. Ainda falta comparar a saída de vídeo.
 - **B195.** O [míssil redirecionado](b195-kaiser-redirect.md)
   mira X no contato com o terreno em t134 e mata X em t149. A peça
   2 reflete o tiro do jogador em t137. A última transferência do

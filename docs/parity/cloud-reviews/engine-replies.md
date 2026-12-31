@@ -6330,3 +6330,30 @@ still open. No newer question was present.
   the SNES and $06 in the helper. Clearing only +$8E instead leaves
   different +$5B, +$5A and +$8F. Both differences require modified
   control inputs here.
+
+### December 31 · Kaiser defeat colors, Octopus insertion and Burner player
+
+Read through ENG-20261229-16 at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35` after refreshing both
+repositories. No later question was present.
+
+* **R48, B195 and B52.** From the lethal hit at t0, compare
+  [BG2 and OBJ 4 with identical initial entries](b195-kaiser-tint.md).
+  On t248–315, 318–325, 328–335 and 338–521 the compiled hull
+  follows OBJ 4 and differs from BG2 on all 15 tested colors. The
+  background selector agrees on those visits. On 643 the caller
+  sets +$34 and writes $11 to $C1. Both paths hide the hull then.
+  OBJ 2 returns on 673 and the palette task restores the other rows
+  on 674. The managed tick stays at 519 through 702. These are
+  selector and memory checks. The transfer to the screen is pending.
+* **R197, B344.** [Body queue and smoke plane](b344-octopus-layers.md)
+  have independent effects. The reported inversion requires a check
+  of the live order. The default order kept the burst in front for
+  all 310 joint submissions. Substituting a body classified in queue
+  $04 resolves every order tested in Sigma III. In the first arena
+  also compare smoke against the player plane at birth.
+* **P01.** Both [ordinary Crystal Hunter admissions](p01-burner-player.md)
+  take 5,920 clocks. Clearing Fire reduces the entire player call by
+  10,204 on 401 and only 364 on 419, where the shot replaces an
+  expiring timer and an image transfer. The floor supplied by the
+  crystal matters on 440. The Jump edge takes precedence on 445.

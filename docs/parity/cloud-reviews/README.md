@@ -149,6 +149,9 @@ comparisons with the managed implementation.
   visit selects fall in the same pass.
   The [compiled comparison](b99-x3-rising-comparison.md)
   isolates image and tick count from motion across eleven runs.
+- **B52 and B195, X3.** In the [Kaiser defeat](b195-kaiser-tint.md)
+  compare the hull with the BG2 row from 248. Check the two palette
+  restorations separately after the hull disappears.
 - **B194 and B195, X3.** Compare [secondary scroll](b194-doppler-background.md)
   and [visible source rows](b194-doppler-opacity.md) separately.
   For the empty arena, follow [the moving scan through the hatch](b194-doppler-hatch.md),
@@ -212,6 +215,9 @@ comparisons with the managed implementation.
 - **B343, X1.** Compare [both green eyes](b343-rangda-window.md)
   on the first and last pellet contacts. The compiled damage window
   starts and ends two visits early. Check idle separately on 134.
+- **B344, X1.** [Octopus and the two effects](b344-octopus-layers.md)
+  distinguish the body queue from smoke priority at birth. Check the
+  actual insertion order before attributing an overlap to the queue.
 - **B344–345, X1.** In the [Sigma III rematches](b344-sigma3-defeat.md),
   distinguish the effect in the sub-screen from the water over it.
   Check the detached trunk on both sides of the defeat hold.
@@ -251,6 +257,9 @@ comparisons with the managed implementation.
 - **P01, X2.** The [ordinary Crystal Hunter shot](p01-burner-crystal.md)
   reaches different receivers on 402 and 419. Check the extra four
   stack bytes on the latter request and the inactive counter on 506.
+- **P01, X2.** The [Burner player call](p01-burner-player.md) replaces
+  an image transfer on 419. Test the crystal floor at 440 and the
+  earlier Jump branch at 445 separately.
 - **P01, X2.** Start with the [receiver clock from the saved state](p01-moth-receiver.md)
   and [the two mode changes](p01-moth-modes.md). Compare
   [the interrupted transfer](p01-moth-transfer.md) against both,
