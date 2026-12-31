@@ -418,6 +418,13 @@ internal static class LevelEntityLoader
                 if (type != 2)
                     continue;
                 int eventId = record.GetProperty("id").GetInt32();
+                if (eventId == 0x10 && package.Game == Content.OriginalGame.X3 && package.Stage == 0 &&
+                    record.GetProperty("subtype").GetByte() == 0)
+                {
+                    var marker = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    result.Add(engine => engine.Content.TryCreateEntity("logic_x3_maoh_stage", engine, marker, out _));
+                    continue;
+                }
                 if (eventId == 5 && package.Game == Content.OriginalGame.X3 && package.Stage == 3)
                 {
                     var marker = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());

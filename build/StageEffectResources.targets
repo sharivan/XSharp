@@ -1739,6 +1739,14 @@
                     data.Write(rom, offset(line), length);
                 }
             }
+            else if (Game == "MaohExit")
+            {
+                // $03:AFA8 requests the fixed companion's message.
+                int at = offset(0x390000 | word(0x39C1BC + 2 * 0x3C));
+                if (rom[at + 189] != 0x82)
+                    throw new InvalidDataException("Unterminated opening stage victory message.");
+                data.Write(rom, at, 190);
+            }
             else if (Game == "Mac")
             {
                 // X3 stage 00, object set 2. The projectile inherits the
@@ -2305,6 +2313,7 @@
                 : Game == "RexPilot" ? "F555E92C6356161D898498572E3006BF6C3B11EEAE8F07E5BF308D72A669A6B9"
                 : Game == "RexPilotHit" ? "6173D5014B07BA08102D6B5A77DEEBB18A6939EC002E38F6336F1C03A2E82D15"
                 : Game == "RexPartner" ? "17F734D026ABEF8589498CE117D3ACB833A39710EC571486F59F08BFFF301ADC"
+                : Game == "MaohExit" ? "1019F87331596864BBDD47249873CBB90A27238CD0786AABDC13406D43E8E98B"
                 : Game == "Mac" ? "55AEB673CBF6935554D162DE9A7B902713E1F5668641A880D5AFA12782403B87"
                 : Game == "CapturedX" ? "9EFE89B43AB03E4505EDD93A3E354629D4C4497CA269E46E389C98F0996AECDF"
                 : Game == "ZeroBody" ? "D740F39D2DCB9313DD5C4073E2B75CB28BE2D5D3518B4414EA145D8384D7C537"
@@ -2380,7 +2389,7 @@
     <StageEffectGame Update="ZeroBuster" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="FallingCeiling;MineImpactWall;BeetleBridge;DopplerWall;WeaponDispenser;IntroPlanes;IntroCarrier;FlightTrail;FlightX;FlightZero;FlightSaber;Mac;CapturedX;ZeroBody;ZeroBlade" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="X3DefeatEffects;ToxicPropellers;CrawfishDebris;BeetleSky;Genjibo;ShurikeinGeometry;HellCrusher;Rex;RexGate;RexPilot;RexPilotHit;RexPartner;Mosquitus;MosquitusRescue;MosquitusHazard;WormSeeker;WormSeekerMotion;CarryArmDeck;CarryArmHull;CarryArmCarrier" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
-    <StageEffectGame Update="MacCharacters" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
+    <StageEffectGame Update="MacCharacters;MaohExit" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="X2" Package="X2" />
     <StageEffectGame Update="X3;GravityWellPlatform;ShaftLift;VileLift;VileTransporter;VileCountdown;VileFloor" Package="X3" />
   </ItemGroup>

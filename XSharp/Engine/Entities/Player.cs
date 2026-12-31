@@ -5360,8 +5360,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     }
 
     internal Vector DoorMotion { get; set; }
-    // A boss may explicitly take over movement after the door closes.
-    private bool HoldDoorLanding => !CrossingBossDoor && !ScriptedWalking && doorFloorReached && InputLocked && Engine.BossIntroducing;
+    // Both a scripted walk and a live scene controller can take movement
+    // from the closed panel. A scene's input lock must not hold its own AI.
+    private bool HoldDoorLanding => !CrossingBossDoor && !ScriptedWalking && doorFloorReached &&
+        InputLocked && Engine.BossIntroducing && sceneInputOwner?.Target is not { Alive: true, MarkedToRemove: false };
     private bool resumeDoorIdle;
     [XSharp.Serialization.NamedSnapshotOnly] private bool waterIdlePending;
 

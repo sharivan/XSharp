@@ -49,6 +49,7 @@ public sealed class ParallaxPlane : LogicalEntity, IBackgroundScrollSource
     }
     internal Vector Scroll { get; private set; }
     internal bool Active => started && delay == 0;
+    public bool ReadyToRise => Enabled && Active && FadeRemaining == 0 && riseWait == 0 && !restored;
     public override bool UpdateAfterCamera => true;
     protected override bool AutomaticallyRetireOffscreen => false;
     [Precache] internal static void Precache() { }

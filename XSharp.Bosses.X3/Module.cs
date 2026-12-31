@@ -8,6 +8,14 @@ public sealed class X3BossesModule : IGameContentModule
     public string Id => "XSharp.Bosses.X3";
     public void Register(EnemyContentRegistry registry)
     {
+        registry.RegisterEntityFactory("logic_x3_maoh_stage", (engine, origin) =>
+        {
+            if (engine.CurrentGame != OriginalGame.X3 || engine.CurrentStage != 0)
+                throw new InvalidOperationException("Maoh's room requires the X3 opening stage.");
+            var marker = engine.Entities.Create<MaohStage>(new { Origin = origin, SpawnOnCameraColumn = true }).Target;
+            marker.Place(respawnable: false);
+            return marker;
+        });
         registry.RegisterEntityFactory("logic_x3_hatch", (engine, origin) =>
         {
             if (engine.CurrentGame != OriginalGame.X3 || engine.CurrentStage != 13)
