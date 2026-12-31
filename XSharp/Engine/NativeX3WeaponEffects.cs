@@ -29,6 +29,11 @@ public abstract partial class BaseEngine
             if (source != null) StoreX3TrailOwner(slots.Pool, effect, source);
             if (effect is X3DashDust or X3GroundDashSpark or X3RecoilSpark or X3SmallExplosionEffect)
                 effect.CameraEventSlotAddress = slot.Address;
+            if (effect is X3BusterTrailEffect)
+            {
+                effect.CameraEventSlotAddress = slot.Address;
+                slots.Pool.WriteRetainedByte(effect.Index, 0x12, 2);
+            }
             if (effect is X3FloorExplosion burst)
                 burst.InheritedQueue = slots.Pool.ReadRetainedByte(burst.Index, 0x12);
             point = slot.ApplyFractions(point);

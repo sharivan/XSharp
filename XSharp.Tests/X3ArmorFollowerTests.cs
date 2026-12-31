@@ -14,6 +14,24 @@ public sealed class X3ArmorFollowerTests
     private static ArmorLoadout Loadout(int mask) =>
         BizHawkStart.DecodeArmor(OriginalGame.X3, (byte)mask, 0);
 
+    [Theory]
+    [InlineData((byte)40)]
+    [InlineData((byte)41)]
+    public void TheLateDrillWriteKeepsThePrecedingTransferKeyForOneVisit(byte image)
+    {
+        var parts = new X3ArmorFollowers();
+        parts.Seed(Loadout(2));
+        parts.Advance((5, 6), true, true, 44, 1, false, false);
+        parts.Advance((5, 6), true, false, image, 6, false, false, drillRewrite: true);
+        Assert.Equal(new X3ArmorPose(5, 6, 1, 0x22, image, true, 0), parts.Arms.Pose);
+        parts.Advance((5, 6), true, false, image, 5, false, false);
+        Assert.False(parts.Arms.Pose.Pending);
+        // A repeated cell without a late rewrite retains its pending bit.
+        parts.Advance((5, 6), true, false, image, 6, false, false);
+        parts.Advance((5, 6), true, false, image, 5, false, false);
+        Assert.True(parts.Arms.Pose.Pending);
+    }
+
     [Fact]
     public void AllLowerMasksEnableOnlyTheOriginalFixedComponents()
     {

@@ -38,6 +38,22 @@ class DebrisProbe(TaskProbe):
 @unittest.skipUnless(ROOT and os.environ.get("XSHARP_TEST_ROM_X3"),
                      "Requires US X3 and the private Tornado Fang observations")
 class DrillSubmission(unittest.TestCase):
+    def test_attached_ring_waits_for_the_update_after_setup(self):
+        scene = load_scene(ROOT, TORNADO)
+        steps = replay_tasks(asm.load_game("X3"), scene, 1484, 1517, vectors(TORNADO), prepare=DebrisProbe)
+        submitted = 0
+        for n, p in steps:
+            slot = 0x1318
+            queue = p.lists.pop()[3]
+            requested = bool(p.byte(slot+14) & 128)
+            self.assertEqual(requested, slot in queue, n)
+            self.assertEqual(requested, 1486 <= n <= 1514 and n not in (1487, 1491, 1511), n)
+            self.assertEqual(0x04F094 in p.trace, n == 1485, n)
+            self.assertEqual(0x04F184 in p.trace, n in (1487, 1491, 1511, 1515), n)
+            self.assertEqual(0x04F196 in p.trace, n == 1516, n)
+            submitted += requested
+        self.assertEqual(submitted, 26)
+
     def test_creation_attributes_and_submission_slots(self):
         scene = load_scene(ROOT, TORNADO)
         counts = Counter()

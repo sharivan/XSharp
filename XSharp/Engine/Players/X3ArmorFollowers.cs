@@ -179,7 +179,7 @@ internal sealed class X3ArmorFollowers
     }
 
     internal void Advance(Vector origin, bool visible, bool right, byte? image, byte? ticks,
-        bool alternateSheet, bool rebind)
+        bool alternateSheet, bool rebind, bool drillRewrite = false)
     {
         bool changed = alternateSheet != alternate;
         if (changed) Select(alternateSheet);
@@ -187,7 +187,14 @@ internal sealed class X3ArmorFollowers
         // A new entry that reuses the same image leaves the request pending.
         pending = image == null ? null : changed ? false : previousImage == null ? null :
             image != previousImage ? false : rebind || ticks > previousTicks ? true : pending;
-        previousImage = image;
+        // $04:80AA caches 45 or 46 before the late drill pass writes
+        // $A8 or $A9 at $01:BEE6. The next transfer sees the old cache.
+        if (drillRewrite && image is 40 or 41)
+        {
+            previousImage = (byte)(image.Value + 5);
+            pending = true;
+        }
+        else previousImage = image;
         previousTicks = ticks;
         // $04:80B0 clears +19 before the fixed-slot pass.
         Visit(new(unchecked((short)(origin.X.RawValue >> 16)), unchecked((short)(origin.Y.RawValue >> 16)),

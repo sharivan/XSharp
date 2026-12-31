@@ -389,8 +389,8 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
         pool.ReserveX3Projectile(this);
         // Retain the original controller field for older snapshots.
         SlotAddress = CameraEventSlotAddress;
-        // $07:B930 reserves the spark without a draw request.
-        if (Side != 0 && SlotAddress != 0) Visible = false;
+        // Both allocations reserve a record without a draw request.
+        if (SlotAddress != 0) Visible = false;
     }
 
     public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(SlotAddress);
@@ -419,9 +419,9 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
         initializedFrame = Engine.FrameCounter;
         retiring = false;
         sparkSubmitted = false;
-        // Sprite.OnSpawn resets visibility. $04:F058..F093 only sets up
-        // the lateral spark, leaving +0E clear until the first move.
-        if (Side != 0 && SlotAddress != 0) Visible = false;
+        // Sprite.OnSpawn resets visibility. Both $04:F058 (spark) and
+        // $04:F094 (ring) leave +0E clear until the following dispatch.
+        if (SlotAddress != 0) Visible = false;
         lifetime = 144;
         Velocity = Side == 0 ? Vector.NULL_VECTOR :
             new Vector(FixedSingle.FromSubpixels(Side * 361), FixedSingle.FromSubpixels(UpsideDown ? 361 : -361));
