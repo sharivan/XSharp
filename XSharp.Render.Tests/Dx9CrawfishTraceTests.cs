@@ -45,10 +45,10 @@ public sealed class Dx9CrawfishTraceTests(ITestOutputHelper output)
             using (var writer = new StreamWriter(stream))
                 CrawfishExplosionTrace.Write(writer, frames);
             output.WriteLine(path);
-            output.WriteLine(mode + " baseline " + CrawfishExplosionTrace.Summary(frames[..CrawfishExplosionTrace.Baseline]));
-            output.WriteLine(mode + " sequence " + CrawfishExplosionTrace.Summary(frames[CrawfishExplosionTrace.Baseline..]));
+            output.WriteLine(mode + " baseline " + StagePassTrace.Summary(frames[..CrawfishExplosionTrace.Baseline]));
+            output.WriteLine(mode + " sequence " + StagePassTrace.Summary(frames[CrawfishExplosionTrace.Baseline..]));
             var flash = frames.Where(f => f.Level.HasValue).ToArray();
-            output.WriteLine(mode + " flash " + CrawfishExplosionTrace.Summary(flash));
+            output.WriteLine(mode + " flash " + StagePassTrace.Summary(flash));
             CrawfishExplosionTrace.CheckPasses(frames, readback);
         }, fullScene: true);
     }

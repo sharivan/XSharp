@@ -111,7 +111,7 @@ internal static class StageRenderProbe
     }
 
     internal static void CheckStage(string driver, string game, string stage, PlayerProfile profile,
-        Action<BaseEngine, IProbe> check, bool fullScene = false)
+        Action<BaseEngine, IProbe> check, bool fullScene = false, StageVariant variant = StageVariant.Automatic)
     {
         Exception? failure = null;
         var thread = new Thread(() =>
@@ -129,7 +129,7 @@ internal static class StageRenderProbe
                 dynamic init = new ExpandoObject();
                 init.control = form;
                 init.rendererDriver = driver;
-                var level = LevelDefinition.FromFile(Path.Combine(root, "Assets/Levels", game, stage + ".xlevel"));
+                var level = LevelDefinition.FromFile(Path.Combine(root, "Assets/Levels", game, stage + ".xlevel"), variant);
                 BaseEngine.Initialize(driver == "dx9" ? typeof(DxProbe) : typeof(SdlProbe), (object)init,
                     XSharp.LevelSandbox.SandboxContent.CreateModules(),
                     new LevelTestGameManager(level), engine =>

@@ -15,9 +15,9 @@ public sealed class CrawfishTraceTests
     {
         long second = System.Diagnostics.Stopwatch.Frequency;
         var frames = Enumerable.Range(1, 100).Reverse().Select(n =>
-            new CrawfishExplosionTrace.Frame(n, n, null, 0, n * second / 1000, default)).ToArray();
+            new StagePassTrace.Frame(n, n, null, 0, n * second / 1000, default)).ToArray();
         Assert.Equal("100 frames, median 50.000 ms, p95 95.000 ms, p99 99.000 ms, max 100.000 ms, 84 above 16.67 ms",
-            CrawfishExplosionTrace.Summary(frames));
+            StagePassTrace.Summary(frames));
     }
 
     [Theory]

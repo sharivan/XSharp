@@ -16,6 +16,8 @@
     <None Include="../XSharp/Assets/Sprites/Enemies/X1/TombotDust.png" Link="Fixtures/TombotDust.png" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp/Assets/Sprites/X/Effects.png" Link="Fixtures/CommonEffects.png" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp/Assets/Sprites/Enemies/Bosses/X3/Blizzard Buffalo.png" Link="Fixtures/Buffalo.png" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../XSharp.Tests/StagePassTrace.cs" Link="Scenes/StagePassTrace.cs" />
+    <Compile Include="../XSharp.Tests/CentipedeAlarmTrace.cs" Link="Scenes/CentipedeAlarmTrace.cs" />
     <Compile Include="../XSharp.Tests/CrawfishExplosionTrace.cs" Link="Scenes/CrawfishExplosionTrace.cs" />
     <Compile Include="../XSharpDemo/DesktopGraphicsSession.cs" Link="Host/DesktopGraphicsSession.cs" />
     <Compile Include="../XSharpDemo/DesktopGraphicsDevices.cs" Link="Host/DesktopGraphicsDevices.cs" />
