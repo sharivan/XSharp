@@ -52,6 +52,9 @@ public sealed class X3TornadoFangWeapon : X3SpecialWeapon, INativeWeaponAttack, 
     // keeps the latch until $01:BF5B frees the slot on the next visit.
     internal override bool DelaysWeaponPassUntilAfterItems => Charged;
     internal bool SustainingFiringPose => Charged && charge.Attached && initializedFrame != Engine.FrameCounter;
+    protected override byte? OriginalObjectQueue => Engine?.CurrentGame == OriginalGame.X3
+        ? (byte)(Charged ? 0 : 2) : base.OriginalObjectQueue;
+    protected override int? ObjectSubmissionIndex => X3SubmissionOrder(NativeSlot.Address, Charged);
     public bool HoldsFiringPose(Player player)=>Charged && player==PlayerOwner && charge.Attached &&
         Engine.SelectedSpecialWeapon?.Id==BaseEngine.TornadoFangWeaponId && !player.Dying && !player.TakingDamage &&
         !player.Teleporting && !player.CrossingBossDoor && !player.NoClip && !player.IsCaptured &&
@@ -202,7 +205,9 @@ public sealed class X3TornadoFangWeapon : X3SpecialWeapon, INativeWeaponAttack, 
         }
         effect.Origin = origin.RoundToFloor();
         effect.InitialDirection = Direction.Oposite();
-        effect.Layer = Layer;
+        // $01:C064 forces both priority bits. The ordinary path at
+        // $01:ABF8 only flips facing and retains the drill's plane.
+        effect.Layer = Charged && Engine.CurrentGame == OriginalGame.X3 ? 1 : Layer;
         effect.Spawn();
         PlayCue(0x45);
     }

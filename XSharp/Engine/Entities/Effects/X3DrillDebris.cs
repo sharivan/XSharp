@@ -1,3 +1,4 @@
+using XSharp.Engine.Content;
 using XSharp.Engine.Parity;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed.Geometry;
@@ -14,6 +15,9 @@ public sealed class X3DrillDebris : SpriteEffect
     public SnesObjectSlot NativeSlot { get; set; }
     public Direction InitialDirection { get; set; }
     public override bool InitializeInCurrentUpdate => true;
+    protected override byte? OriginalObjectQueue => Engine?.CurrentGame == OriginalGame.X3
+        ? (byte)0 : base.OriginalObjectQueue;
+    protected override int? ObjectSubmissionIndex => X3SubmissionOrder(NativeSlot.Address);
 
     protected override void OnCreate()
     {
@@ -37,6 +41,8 @@ public sealed class X3DrillDebris : SpriteEffect
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();
+        // The reservation has a script cell before its first submission.
+        if (NativeSlot.Address != 0 && Engine.CurrentGame == OriginalGame.X3) Visible = false;
         Sync();
     }
 
@@ -51,6 +57,7 @@ public sealed class X3DrillDebris : SpriteEffect
     {
         base.OnThink();
         if (initializedFrame == Engine.FrameCounter) return;
+        if (NativeSlot.Address != 0 && Engine.CurrentGame == OriginalGame.X3) Visible = true;
         script.Advance();
         if (script.Marker && script.Remaining == 1)
         {
