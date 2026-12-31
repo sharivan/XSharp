@@ -1,0 +1,44 @@
+[
+  {
+    "visit": 354,
+    "bg1": "4f81904a9b06c58572a0e5769b3b4ffb99e7bd4be88ee8c2b64a804f483d9dc6",
+    "bg2": "1afaec348376a3207041d605bd65967ec865e6b51f0ab7a020fbb459074f47ce",
+    "visible": 57344,
+    "shade": "29d9714848b6ec83f6cf9f1669bc5ae85d7882bd08a0b00c9f705046533d1c37"
+  },
+  {
+    "visit": 367,
+    "bg1": "4f81904a9b06c58572a0e5769b3b4ffb99e7bd4be88ee8c2b64a804f483d9dc6",
+    "bg2": "06accc0803b7998490276b8969e9f3d6732e597b1decf1a5ca299a4dc7da2e47",
+    "visible": 57344,
+    "shade": "3c3a8adb1858d9ce2d0dbfbac645bc0cba709cbe4f9d3d73b5329e23caa3f55c"
+  },
+  {
+    "visit": 380,
+    "bg1": "4f81904a9b06c58572a0e5769b3b4ffb99e7bd4be88ee8c2b64a804f483d9dc6",
+    "bg2": "01486dfd45c479cf57c2ff90830ed457e1497e2a281b024e716315d2d38781f2",
+    "visible": 57344,
+    "shade": "a1c7e4b3d76f8ddaeee2f960d539345ca16a93a9ebd5992189661a734ac328a2"
+  },
+  {
+    "visit": 393,
+    "bg1": "4f81904a9b06c58572a0e5769b3b4ffb99e7bd4be88ee8c2b64a804f483d9dc6",
+    "bg2": "56ac478b8f8cfe1e05a8bbe4aa07211d1aad50f0b841812e75f5434b4924e121",
+    "visible": 57344,
+    "shade": "455d03d4b1439ad0503c389c41fb6399fa548b11aa213549c87df0f1caeab082"
+  },
+  {
+    "visit": 406,
+    "bg1": "4f81904a9b06c58572a0e5769b3b4ffb99e7bd4be88ee8c2b64a804f483d9dc6",
+    "bg2": "8387d2fa040255b33abdd6a55c1be6e502a6b339a98195f8b1e139b4b018c182",
+    "visible": 57344,
+    "shade": "1b2b1d7d60fa71900125b7ac110e16a1b3db69b31613fa17a5b171bb2b00a39b"
+  },
+  {
+    "visit": 554,
+    "bg1": "4f81904a9b06c58572a0e5769b3b4ffb99e7bd4be88ee8c2b64a804f483d9dc6",
+    "bg2": "f1a8ea15d11667187fc78b99fc2dd0a53dbd28feca79c446d5673e99f25df2ce",
+    "visible": 32512,
+    "shade": "ca6f100470b9c7024bc27fa6ba2c5afb49e12d5788590598dc9a574e120e441e"
+  }
+]
