@@ -26,3 +26,26 @@ This is a controlled combat test. Its first two impact seeds match the CPU. The 
 The first fist hit at 1267 keeps X's current velocity of (−376, −1299) in 1/256-pixel screen units. The following player pass installs (138, −512). The contact now uses the native deferred recoil path.
 
 On 1298 the CPU stores a 60-visit protection timer. At 1358 `$04:81FC` clears the player's flag at `$0A08`. The actor still reads 8 at `$0A62` through `$04:CB43` and cannot reduce HP again until 1359. The initial host run left 14 HP at 1358. The corrected run retains 15. The protection tests cover the original clocks, imported loadouts, the standard X1 profile and a player pass after actor motion.
+
+## Landing and final blow
+
+In the B362 fight, X requests idle on visit 2338 with the landing image
+still visible. The next visit at `$04:82D0` installs image 0 with 80 ticks.
+Left reaches pre-walk on 2340. The idle image then has 79 ticks and
+`$0A28` remains `$FF`. On 2341 the first pixel of motion accompanies
+image 81. Before this change, X had already moved to 6928 + 140/256 on
+2340, one pixel too far. There were 68 horizontal discrepancies up to 2408.
+The directed player tests hold either direction with and without Jump.
+
+The controlled combat now reproduces these player contacts at 1267,
+1359, 1602, 1945, 2037, 2301, 2622 and 2861. X retains 8 HP at the final
+blow on 2987. The eye's recovery byte `$0D4F` is 60 after the previous
+nonlethal hit on 2843 and zero on 2986 and 2987. The old host reloaded
+60 even on the lethal hit.
+
+In the combined B451/B452 diagnostic, all 1,953 visits from 1035 to
+2987 matched the CPU for the X and Y coordinates of the player and nine
+boss slots in 1/256-pixel units, both health values, the eye's recovery
+timer, the random seed, the camera and BG2. This starts from the one
+seed assignment described above. An independent recording from the
+start of stage 00 remains outside this check.

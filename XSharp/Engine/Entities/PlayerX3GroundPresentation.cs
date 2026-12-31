@@ -39,7 +39,7 @@ public partial class Player
     // therefore reload even the neutral row without consuming a tick.
     [XSharp.Serialization.NamedSnapshotOnly] private bool x3NeutralRecoilExpiry;
 
-    private void InitializeX3IdleAfterRequest(bool fromWalk)
+    private void InitializeX3IdleAfterRequest(bool neutralTimerRunning)
     {
         // $04:82D0..82F7 restores motion and binds the row before
         // accepting steering. The teleport end callback already ran
@@ -53,9 +53,9 @@ public partial class Player
         UpdateWeaponInput();
         AdvanceX3StandingPresentation(wasShooting);
         UpdateBusterChargeEffects();
-        // At a normal side stop +$50 is already $FF. Reloading the
-        // neutral row again would add a visit before the first blink.
-        x3NeutralRecoilExpiry = !fromWalk && !Shooting;
+        // Side stops and ordinary landings retain +$50 = $FF. Reloading
+        // the neutral row would add a visit before the first blink.
+        x3NeutralRecoilExpiry = !neutralTimerRunning && !Shooting;
     }
 
     // $04:8435 requests fall before the walk tail at $8458. Both
