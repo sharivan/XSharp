@@ -47,6 +47,27 @@ stage and compares them before sending them to the clock.
   does not split them from the other work. Charging them again would
   change the predicted phase.
 
+## Charge, vehicle and player contact
+
+The charge companion enters $01:84C1 with the previous selector left
+in its vacant record. At 683 selector 16 changes to 14. The local sample
+copies the new counter 20. At 684 the counter reaches 21 and the sample
+remains 20. The next sample advances to 21. Animation, visibility and
+controller clocks each have their own interval.
+
+At 349 the empty vehicle visit runs before the pickup. The camera anchor
+and player contact finish are both skipped. At 358 the vehicle visit
+is still held when the anchor and contact finish resume. The terrain
+contact belongs to the same player in all 712 admitted cases.
+
+| Dispatcher | Visits on 13–733 | Master clocks | Clocks on 733 |
+| --- | ---: | ---: | ---: |
+| $01:84C1 charge companion | 51 | 63,618 | 1,216 |
+| $00:DA3B empty vehicle | 712 | 68,352 | 96 |
+| $00:DD27 scroll anchor | 712 | 105,376 | 148 |
+| $04:B58A player contact finish | 712 | 333,216 | 468 |
+| Total | 2,187 | 570,562 | 1,928 |
+
 ## Reproduction
 
 With the private US inputs and muted output, run

@@ -512,6 +512,9 @@ public sealed partial class X3TaskClockCaptureTests
         Assert.Equal((4510, 678), (actors.Ticks, actors.PlayerTicks));
         Assert.Equal((657, 8, 445840), (actors.FragmentTicks, actors.FragmentRetirements, actors.FragmentClocks));
         Assert.Equal((20, 10880), (actors.FixedRecoveryTicks, actors.FixedRecoveryClocks));
+        Assert.Equal((51, 63618), (actors.ParticleVisits, actors.ParticleClocks));
+        Assert.Equal((712, 712), (actors.VehicleVisits, actors.AnchorVisits));
+        Assert.Equal((712, 333216), (actors.PlayerPostVisits, actors.PlayerPostClocks));
         Assert.Equal((1422, 88, 788704), (actors.ArmorTicks, actors.ArmorRebinds, actors.ArmorClocks));
         Assert.Equal((2098110, 34, 2), (display.InputClocks, display.InputEdges, display.ActorRandomChanges));
         Assert.Equal((1206, 361, 392), (actors.Pairs, actors.Scans, actors.WeaponChecks));

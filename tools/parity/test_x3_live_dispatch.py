@@ -135,6 +135,44 @@ class LiveFrostDispatch(unittest.TestCase):
                 for _, call in calls:
                     self.assertEqual(word(self.initial, call["Entry"]["Page"] + 12), call["Before"]["Limit"])
 
+    def test_camera_and_vehicle_straddle_the_pickup(self):
+        for n, before, after, contact in (
+            (348, True, True, 2), (349, True, False, None),
+            (350, False, False, None), (357, False, False, None),
+            (358, False, True, 0), (359, True, True, 1), (733, True, True, 3),
+        ):
+            with self.subTest(sample=n):
+                trace, ticks = self.dispatch(n)
+                actors = trace.project_actors(ticks)
+                sweep = actors.get("Restricted") or actors["CameraVisit"]["Sweep"]
+                visits = trace.sweep_services.calls
+                costs = [(name, sum(ticks[a:a + len(path)])) for a, path, _, name, _ in visits]
+                self.assertEqual([("Vehicle", 96)] * before + [("Anchor", 148)] * after, costs)
+                self.assertEqual(contact, sweep.get("PlayerPost", {}).get("Contact"))
+                if contact is not None:
+                    self.assertEqual(0x09D8, sweep["Terrain"]["Contacts"][contact]["Page"])
+                    self.assertEqual(468, sweep["Environment"]["Other"] - sweep["PlayerPost"]["Other"])
+
+    def test_charge_companion_reads_the_retained_selection_once(self):
+        self.assertEqual(0, self.initial[0x0B48])
+        self.assertEqual(16, self.initial[0x0B67])
+        for n, counter, previous, value, clocks in (
+            (683, 20, 16, 20, 2818), (684, 21, 14, 20, 1216),
+            (685, 22, 14, 21, 1216), (733, 70, 14, 69, 1216),
+        ):
+            with self.subTest(sample=n):
+                trace, ticks = self.dispatch(n)
+                sweep = trace.project_actors(ticks)["CameraVisit"]["Sweep"]
+                call, = sweep["Particles"]["Calls"]
+                self.assertEqual(clocks, sweep["Armor"]["Other"] - sweep["Particles"]["Other"])
+                entry = call["Entry"]
+                self.assertEqual((0x0B48, counter, 4, 14, n == 683),
+                                 (entry["Page"], entry["Counter"], entry["Phase"], entry["Selection"],
+                                  entry["Initializing"]))
+                self.assertEqual(previous, b64decode(call["Before"])[31])
+                self.assertEqual(bytes([value, 14]), b64decode(call["After"])[30:32])
+                self.assertEqual(self.scene.sample(n)[0x0B48:0x0B68], b64decode(call["After"]))
+
 
 if __name__ == "__main__":
     unittest.main()
