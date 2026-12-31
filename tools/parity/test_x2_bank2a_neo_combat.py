@@ -9,6 +9,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from annotated_routines import load_game, read
 from native_probe import Probe
+from test_x2_bank08_jump_clearance import update as player_scan
 from test_x2_bank29_violen import SHOT, center_buster
 from test_x2_bank2a_neo import neo_room, neo_step
 from test_x2_boss_victory import STATUS, clear_queues
@@ -124,6 +125,111 @@ class X2Bank2ANeoCombat(unittest.TestCase):
                                      (27, 128, 4) if hp == 1 else (5, 129, 2))
                     self.assertEqual(p.byte(NEO + 55), 0 if hp == 1 else 59)
                     self.assertEqual(p.byte(0x1F1D), int(hp == 1))
+
+    def test_slash_carries_from_ground_through_wall_ceiling_and_recoil(self):
+        # Run the full movement pass. The shorter active_scan ends before
+        # $00:CF10 and would retain the player's old floor bit after capture.
+        initial = combat(self.image)
+        self.assertEqual(read(self.image, 0x06E231, 4), bytes([230, 8, 24, 24]))
+        self.assertEqual(read(self.image, 0x06A158, 5), bytes([0, 255, 6, 17, 8]))
+        for boss_x, sign, wall_x, side in ((3776, -1, 3606, 2), (3648, 1, 3817, 1)):
+            for facing, body in ((0, False), (64, False), (0, True)):
+                with self.subTest(boss_x=boss_x, facing=facing, body=body):
+                    self.check_slash(deepcopy(initial), boss_x, sign, wall_x, side, facing, body)
+
+    def test_slash_consumes_the_last_hp_on_either_impact(self):
+        for health, impact in ((2, 25), (4, 44)):
+            p = combat(self.image)
+            self.prepare_slash(p, 3776, 0, False)
+            p.put(0x09FF, health)
+            for t in range(impact):
+                player_scan(p, t, 0)
+            self.assertEqual(p.byte(0x09FF) & 127, 2)
+            player_scan(p, impact, 0)
+            self.assertIn(0x2AEEB1, p.trace)
+            self.assertEqual(p.byte(0x09FF) & 127, 0)
+
+    @staticmethod
+    def prepare_slash(p, boss_x, facing, body):
+        p.put(NEO + 5, boss_x, 2)
+        p.put(0x09DA, 0, 2)
+        p.put(NEO + 39, 15)
+        p.put(0x09D6, 0, 2)
+        p.put(0x09DD, 3712, 2)
+        p.put(0x09E0, 3503, 2)
+        p.put(0x09E9, facing)
+        p.put(0x0A41, facing)
+        p.put(0x1FD0, 4 if body else 0)
+        for a in (0x1E68, 0x1E6E, 0x1E70, 0x1E7A):
+            p.put(a, 3584, 2)
+        for a in (0x1E6C, 0x1E78, 0x1E7C, 0x1E7E):
+            p.put(a, 3328, 2)
+
+    def check_slash(self, p, boss_x, sign, wall_x, side, facing, body):
+        self.prepare_slash(p, boss_x, facing, body)
+        dx = -138 if facing else 138
+        damage = 1 if body else 2
+        release_x = (3712 - sign * 32) * 256 + (18 * dx & 255)
+        release_y = (3365 if body else 3364) * 256 + 192
+        recoil_y = release_y
+        fall, land = (66, 87) if body else (75, 91)
+        for t in range(land + 1):
+            x, y, vx, vy, action, state, contact, _, cell = player_scan(p, t, 0)
+            self.assertEqual(0x2AECAA in p.trace, t == 10)
+            self.assertEqual(0x2AEE84 in p.trace, 11 <= t <= 24 or 26 <= t <= 43)
+            self.assertEqual(0x2AEEB1 in p.trace, t in (25, 44))
+            self.assertEqual(p.byte(0x9FF) & 127, 16 - damage * ((t >= 25) + (t >= 44)))
+            if t in (10, 24, 25, 43, 44):
+                self.assertEqual((p.byte(0xA36), contact),
+                                 {10: (4, 0), 24: (0, side), 25: (side, 0), 43: (0, 8), 44: (8, 0)}[t])
+            if 11 <= t <= 23:
+                self.assertEqual((x, y), ((3712 + sign * 8 * (t - 10)) * 256, (3487 - 4 * (t - 10)) * 256))
+            if t in (24, 25):
+                self.assertEqual((x, y), (wall_x * 256, 3431 * 256))
+            if 26 <= t <= 43:
+                age = t - 26
+                self.assertEqual((x >> 8, y >> 8), (3712 + sign * 8 * (39 - t), max(3362, 3431 - 4 * (t - 25))))
+                self.assertEqual((x & 255, y & 255), (dx * age & 255, 32 * age * (age + 1) & 255))
+            if t in (44, 45):
+                self.assertEqual((x, y), (release_x, release_y))
+            if 45 <= t < fall:
+                # Native +$1C uses positive up. Head contacts correct integer Y
+                # without cancelling the next $08:9A70 gravity integration.
+                age = t - 45
+                speed = (256 if body else 512) - age * 64
+                if age:
+                    recoil_y -= speed
+                if recoil_y >> 8 < 3362:
+                    recoil_y = 3362 * 256 + (recoil_y & 255)
+                self.assertEqual((action, state, x, y, vx, vy),
+                                 (14, 2, release_x + dx * age, recoil_y, dx, speed), t)
+                self.assertEqual(contact, 8 if not body and t in (47, 48, 49, 50, 52) else 0, t)
+                if t in (45, fall - 1):
+                    self.assertEqual(cell & 127, 0x4D if body else 0x33)
+            if fall <= t <= land:
+                self.assertEqual((action, state), (10 if t == land else 8, 2))
+                self.assertEqual(x, release_x + dx * (fall - 46))
+                if t == fall:
+                    self.assertEqual(y, recoil_y)
+                if t >= land - 1:
+                    self.assertEqual((y >> 8, contact), (3503, 4))
+
+    def test_beam_lights_high_objects_before_its_first_marker(self):
+        # The loader row targets OBJ palettes 4 and 5. The last projection
+        # leaves object-only addition enabled with zero fixed color.
+        self.assertEqual(read(self.image, 0x2AB96D, 6), bytes.fromhex("9b 00 10 54 01 40"))
+        p = combat(self.image)
+        p.put(0xCA, 0x10)
+        p.put(NEO+39, 15)
+        p.put(0x09D6, 8, 2)
+        for t in range(78):
+            active_scan(p)
+            level = t if t <= 31 else max(0, 31 - 2*(t-31))
+            self.assertEqual(span(p, 0xC1, 2), bytes([0x13, 0]))
+            self.assertEqual(span(p, 0xC9, 5), bytes([0, 16, level, level, 0]))
+            self.assertEqual(p.byte(NEO+40), 0 if t < 47 else 27)
+            self.assertEqual(p.word(NEO+32), 0xDC2D if t < 74 else 0xDC4B)
+            self.assertEqual(p.word(0x1322), 0 if t < 76 else 0x0230)
 
     def test_both_walls_pause_before_reversal_then_land_and_redispatch(self):
         initial = combat(self.image)

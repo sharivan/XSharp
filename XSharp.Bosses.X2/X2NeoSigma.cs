@@ -14,7 +14,7 @@ namespace XSharp.Bosses.X2;
 
 /// <summary>$29:E71A, the event in the shaft. Loading the lower room may
 /// start in midair. Only $2A:DFC1 closes the ceiling, on ground contact.</summary>
-public sealed class X2NeoSigma : X2HunterBody, IPlayerControlSource, IMovieActorState
+public sealed class X2NeoSigma : X2HunterBody, IPlayerControlSource, IMovieActorState, IX2FlashSource
 {
     private const string SceneColors = "Objects/X2/X2FinalColors.bin";
     private static readonly ConditionalWeakTable<BaseEngine, Color[]> palettes = new();
@@ -22,6 +22,11 @@ public sealed class X2NeoSigma : X2HunterBody, IPlayerControlSource, IMovieActor
     private int walk, speed;
     public X2NeoSigmaControl Control { get; private set; } = new();
     protected override byte? OriginalObjectQueue => 2;
+    public override byte? OriginalObjectPalette => 4; // $2A:B96D, group $94.
+    X2FlashWindow? IX2FlashSource.ActiveFlash =>
+        Control.State == Phase.Fight && Control.Charge > 0
+            ? new X2FlashWindow(0, 255, (byte)Control.Charge) { YellowObjectCharge = true }
+            : null;
     protected override string Bank => X2HunterArt.Sigma;
     protected override int Receiver => Control.Receiver;
     protected override int BodyHealth => Control.Health;

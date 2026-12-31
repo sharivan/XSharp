@@ -68,7 +68,9 @@ public sealed class X2NeoSigmaWeapon : Sprite, INativeProjectileContact, IMovieA
         reach = 6;
     }
 
-    protected override Box GetHitbox() => Mode == 0 ? new((right ? 26 : -26) - 24, -16, 48, 48)
+    // $06:E231 is relative to the left-facing pose. Entity.Hitbox
+    // mirrors that offset when the claw points right.
+    protected override Box GetHitbox() => Mode == 0 ? new(-50, -16, 48, 48)
         : new(-6, -reach, 12, reach * 2);
 
     protected override void DoPhysics() { }
@@ -137,12 +139,13 @@ public sealed class X2NeoSigmaWeapon : Sprite, INativeProjectileContact, IMovieA
         {
             if (cursor.Marker) { done = true; return; }
             if (player.IsDamageImmune || !X2BusterControl.Intersects(Hitbox, player.Hitbox)) return;
-            bool grounded = player.Landed;
             if (!player.TryCapture(this)) return;
             player.RequestX2CapturePose(this);
             heldX = player.PixelOrigin.X.Floor();
             heldY = player.PixelOrigin.Y.Floor() - 16;
-            impact = grounded;
+            // The capture request clears the previous floor contact in
+            // $00:CF10. Only a later displacement can produce $0A36.
+            impact = false;
             step = 2;
             return;
         }
@@ -150,28 +153,38 @@ public sealed class X2NeoSigmaWeapon : Sprite, INativeProjectileContact, IMovieA
         if (player.CaptureOwner != this || player.Health <= 0) { done = true; return; }
         if (impact)
         {
-            if (player.DamageCapturedWithEnergy(this, 2, out var cue) && player.Health > 0)
+            // $2A:EEA7 consumes the preceding contact once. Both impacts
+            // post $8E, but only the first leaves the claw in control.
+            impact = false;
+            if (!player.DamageCapturedWithEnergy(this, 2, out var cue) || player.Health <= 0)
+            {
+                done = true;
+                return;
+            }
+            if (step == 2)
             {
                 player.RequestX2CapturePose(this, hurt: true);
                 Engine.PlayNativeSound(ProjectileGame, cue ?? 0x0D, "Sigma", GetType().FullName, "Common");
+                step = 3;
             }
-            if (step == 2) step = 3;
             else
             {
-                player.ReleaseCaptureIntoFall(this);
+                player.ReleaseX2CaptureIntoRecoil(this);
                 done = true;
             }
             return;
         }
 
-        // $2A:EE84 changes only the integer bytes. The second leg
-        // reverses horizontal travel and keeps climbing.
-        int dx = right == (step == 2) ? 8 : -8;
-        var hit = X2FlatTerrain.Resolve((heldX + dx) << 8, (heldY - 4) << 8,
-            heldX << 8, heldY << 8, 4 << 8, 0, 0, 8, 16, 0, X2FinalZero.Sample);
-        heldX = hit.X256 >> 8;
-        heldY = hit.Y256 >> 8;
-        player.SetCapturedPose(this, new Vector(heldX, heldY) + (player.Origin - player.Origin.RoundToFloor()), false, false);
+        // $2A:EE84 advances private integer coordinates. $00:CF10 then
+        // corrects X with the player descriptor at $06:A158. Keep the
+        // unclipped coordinates for the return leg and the player's fractions.
+        var previous = player.PixelOrigin;
+        heldX += right == (step == 2) ? 8 : -8;
+        heldY -= 4;
+        var hit = X2FlatTerrain.Resolve(heldX << 8, heldY << 8,
+            previous.X.Floor() << 8, previous.Y.Floor() << 8, 4 << 8, 0, -1, 6, 17, 8, X2FinalZero.Sample);
+        var corrected = new Vector(hit.X256 >> 8, hit.Y256 >> 8);
+        player.SetCapturedPose(this, corrected + (player.Origin - previous), false, false);
         impact = hit.Wall || hit.Ceiling;
     }
 

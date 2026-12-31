@@ -19,6 +19,22 @@ public partial class Player
         pendingCaptiveAction = hurt ? CaptiveAction.Hurt : CaptiveAction.Held;
     }
 
+    // $08:9A70 advances recoil under gravity even when $08:D0DE has
+    // just corrected integer Y at the ceiling. The rise action is the
+    // one that consumes the head bit and requests a fall.
+    private bool X2CeilingRecoil => TakingDamage && Physics is MegaManX2PhysicsProfile && UsesX23RecoilClock;
+
+    // The last $8E posted by a captor starts ordinary recoil on the
+    // next player visit. HP has already been debited by the impact.
+    public bool ReleaseX2CaptureIntoRecoil(Entity owner)
+    {
+        if (owner == null || owner != CaptureOwner || Dying || Health <= 0)
+            return false;
+        ReleaseCaptureCore(false);
+        pendingX3ProjectileRecoil = Direction;
+        return true;
+    }
+
     // X3 $04:D034 posts $96. On the next player visit $04:9353
     // selects $7B at $3F:CF1C, the same two held cells as X2.
     public void RequestX3CapturePose(Entity owner) => RequestX3CapturePose(owner, hurt: false);
