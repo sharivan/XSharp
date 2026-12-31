@@ -6,6 +6,24 @@ namespace XSharp.Tests;
 public sealed class SnesTileRendererTests
 {
     [Fact]
+    public void FullBrightnessReplicatesFiveBitChannelsOnceAndPreservesAlpha()
+    {
+        uint[] pixels = new uint[256], expected = new uint[256];
+        for (int i = 0; i < 256; i++)
+        {
+            int r = i, g = 255 - i, b = i ^ 0x4A;
+            uint alpha = (uint)i << 24;
+            pixels[i] = alpha | (uint)(r << 16 | g << 8 | b);
+            ushort color = (ushort)((r >> 3) | (g >> 3) << 5 | (b >> 3) << 10);
+            expected[i] = alpha | (SnesTileRenderer.Color(color) & 0xFFFFFF);
+        }
+        SnesMasterBrightness.Apply(pixels, 15);
+        Assert.Equal(expected, pixels);
+        SnesMasterBrightness.Apply(pixels, 15);
+        Assert.Equal(expected, pixels);
+    }
+
+    [Fact]
     public void AssemblyPreservesPriorityFlipsAndClipsAtTheIntegerPivot()
     {
         byte[] tiles = new byte[64];

@@ -376,13 +376,15 @@ public abstract partial class SdlEngine : BaseEngine
 
     protected override bool TryDrawTextureWithSnesBrightness(ITexture texture, int brightness)
     {
+        // Avoid a frame readback on software renderers during normal play.
+        if (brightness == 15 && !Device.SupportsColorLookup) return false;
         Device.DrawSnesBrightness((SdlTexture) texture,
         [
             TransformVertex(0, 0, 0, 0, Matrix.Identity), TransformVertex((float)StageSize.X, 0, 1, 0, Matrix.Identity),
             TransformVertex((float)StageSize.X, (float)StageSize.Y, 1, 1, Matrix.Identity),
             TransformVertex(0, 0, 0, 0, Matrix.Identity), TransformVertex((float)StageSize.X, (float)StageSize.Y, 1, 1, Matrix.Identity),
             TransformVertex(0, (float)StageSize.Y, 0, 1, Matrix.Identity)
-        ], brightness);
+        ], brightness, brightness == 15 && LinearStageFilter);
         return true;
     }
 

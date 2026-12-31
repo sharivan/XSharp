@@ -197,18 +197,18 @@ public sealed class SdlRenderDevice : IDisposable
         }
     }
 
-    internal void DrawSnesBrightness(SdlTexture texture, SDL_Vertex[] vertices, int brightness)
+    internal void DrawSnesBrightness(SdlTexture texture, SDL_Vertex[] vertices, int brightness, bool linear = false)
     {
         if (texture.Device != this)
             throw new ArgumentException("The texture belongs to another renderer.", nameof(texture));
         if ((uint) brightness > 15) throw new ArgumentOutOfRangeException(nameof(brightness));
         if (SupportsColorLookup)
         {
-            DrawColorLookup(texture, vertices, vertices.Length, null, null, brightness, false);
+            DrawColorLookup(texture, vertices, vertices.Length, null, null, brightness, linear);
             return;
         }
         var handle = texture.GetSnesBrightnessHandle(brightness);
-        Check(SDL_SetTextureScaleMode(handle, SDL_ScaleMode.SDL_ScaleModeNearest));
+        Check(SDL_SetTextureScaleMode(handle, linear ? SDL_ScaleMode.SDL_ScaleModeLinear : SDL_ScaleMode.SDL_ScaleModeNearest));
         Check(SDL_RenderGeometry(Renderer, handle, vertices, vertices.Length, null, 0));
     }
 

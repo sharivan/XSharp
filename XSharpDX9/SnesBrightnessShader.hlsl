@@ -6,7 +6,8 @@ float brightness;
 float4 main(float2 coord : TEXCOORD) : COLOR
 {
     float4 color = tex2D(image, coord);
-    if (brightness >= 15.0) return color;
+    // Intermediate surfaces use a plain copy. Only the final draw expands RGB.
+    if (brightness > 15.0) return color;
     float3 five = floor(floor(color.rgb * 255.0 + 0.5) / 8.0);
     // ps_2_0 can approximate /15 just below an integer. The bias is smaller
     // than the minimum legitimate fractional step (1/15), preserving integer division.

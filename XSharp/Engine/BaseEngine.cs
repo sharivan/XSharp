@@ -3612,6 +3612,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     }
 
     public abstract void DrawTexture(Box destBox, ITexture texture, Palette palette = null, bool linear = false);
+    protected bool LinearStageFilter => developerConsole?.Variables["r_filter_linear"].Bool ?? SAMPLER_STATE_LINEAR;
+
     /// <summary>Optional renderer postprocess for five-bit SNES master brightness.
     /// Return false to retain the host's alpha fade. Used by native pause transitions and scene lighting.</summary>
     protected virtual bool TryDrawTextureWithSnesBrightness(ITexture texture, int brightness)
@@ -3858,11 +3860,15 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             ?? Demo.PresentedX3PauseReturnBrightness;
         int brightness = NativePauseStageBrightness ?? (openingBrightness.HasValue
             ? System.Math.Min(SceneBrightness, openingBrightness.Value) : GameplayBrightness);
-        nativePauseStageBrightnessApplied = brightness < 15 &&
+        // X2's map and object palettes can use different eight-bit
+        // expansions. Replicate the final five-bit RGB after composition.
+        bool expand = !Editing && CurrentGame == XSharp.Engine.Content.OriginalGame.X2 &&
+            FadingControl?.RenderLevel == Vector4.Zero;
+        nativePauseStageBrightnessApplied = (brightness < 15 || expand) &&
             TryDrawTextureWithSnesBrightness(stageTexture, brightness);
         if (!nativePauseStageBrightnessApplied)
         {
-            DrawTexture(stageTexture, null, developerConsole?.Variables["r_filter_linear"].Bool ?? SAMPLER_STATE_LINEAR);
+            DrawTexture(stageTexture, null, LinearStageFilter);
             if (NativePauseStageBrightness == null && brightness < 15)
                 FillRectangle(RenderRectangle, new Color(0, 0, 0, 255 - brightness * 17));
         }

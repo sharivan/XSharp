@@ -70,7 +70,7 @@ public partial class DX9Engine : BaseEngine
     }
     protected override void DrawSnesComposedTexture(ITexture texture)
     {
-        snesBrightnessShader.Function.ConstantTable.SetValue(Device, snesBrightnessHandle, 15f);
+        snesBrightnessShader.Function.ConstantTable.SetValue(Device, snesBrightnessHandle, 16f); // Plain copy before final stage brightness.
         // D3D9 pixel centers lie on integer coordinates. Center this copy on
         // source texels rather than sampling their edges.
         DrawTextureCore((-0.5, -0.5, StageSize.X, StageSize.Y), texture, null, false, snesBrightnessShader);
@@ -874,7 +874,7 @@ public partial class DX9Engine : BaseEngine
         if ((uint) brightness > 15)
             throw new ArgumentOutOfRangeException(nameof(brightness));
         snesBrightnessShader.Function.ConstantTable.SetValue(Device, snesBrightnessHandle, (float) brightness);
-        DrawTextureCore((0, 0, StageSize.X, StageSize.Y), texture, null, false, snesBrightnessShader);
+        DrawTextureCore((0, 0, StageSize.X, StageSize.Y), texture, null, brightness == 15 && LinearStageFilter, snesBrightnessShader);
         return true;
     }
 

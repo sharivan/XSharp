@@ -10,7 +10,16 @@ public static class SnesMasterBrightness
         if ((uint) brightness > 15)
             throw new ArgumentOutOfRangeException(nameof(brightness));
         if (brightness == 15)
+        {
+            // The stage may mix native colors shifted left by three with
+            // already expanded channels. Replication is idempotent.
+            for (int index = 0; index < pixels.Length; index++)
+            {
+                uint value = pixels[index];
+                pixels[index] = (value & 0xFFF8F8F8u) | ((value >> 5) & 0x00070707u);
+            }
             return;
+        }
         uint Channel(uint value)
         {
             uint five = ((value >> 3 & 31) * (uint) brightness + 7) / 15;
