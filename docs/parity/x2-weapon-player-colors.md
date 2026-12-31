@@ -124,22 +124,46 @@ The test checks each visible palette lookup and the assembled indexed
 planes. The comparison is against the actor decoded from OAM and VRAM,
 before other objects such as the muzzle flash cover it.
 
-The two packaged stages gave the same result. Across 17 poses the
-original has 9,785 opaque samples. Fourteen complete 64 by 64 index maps
-match, including the landing and both ground shots. The remaining
-differences are in the authored helmet and chest pieces.
+In both stages all 17 complete 64 by 64 index maps match the recording,
+including the landing and both ground shots. There are 9,785 opaque
+samples in the assembled player. For the airborne follow-up the test
+also compares all 16 component maps individually, including parts
+hidden behind another layer. The motion, charge and palette checks are independent of these draw checks.
+
+### Airborne helmet and torso
+
+X2's second airborne shot uses sheet `$18` as the helmeted base and
+`$5E` as the torso. The ordinary RGB atlas places some upper body samples
+differently even after applying the lower-body shifts above. The two
+missing layers now use the same indexed OBJ decoder as the dash. The
+arm and leg layers already matched. At build time the X2 package reads
+the corresponding pairs of transfers from the table at `$05:9609`
+and both assembly lists selected through `$0D:8000`.
+
+| Image | Descriptor | First transfer | Second transfer | Helmet | Torso |
+| --- | --- | --- | --- | --- | --- |
+| 95 | `$05:9A9E` | `$2C:89E0`, 416 B | `$2C:8B80`, 416 B | `$0D:FE7A` | `$10:AF09` |
+| 96 | `$05:9AAA` | `$2C:8D20`, 448 B | `$2C:8EE0`, 416 B | `$0D:FE93` | `$10:AF0E` |
+| 97 | `$05:9AB6` | `$2C:9080`, 512 B | `$2C:9280`, 384 B | `$0D:FEB0` | `$10:AF13` |
+| 98 | `$05:9AC2` | `$2C:9400`, 448 B | `$2C:95C0`, 416 B | `$0D:FED9` | `$10:AF20` |
+
+The two rows start at VRAM words `$6000` and `$6100`. All eight
+transfers agree with the corresponding bytes in the following display.
+The second row starts at tile 16 even when the first row is short.
+The package retains this stride. Precache reads the prepared bank once
+and replaces only the X2 helmet and torso layers for those images.
+An X3 arm can still be equipped independently.
+
+Without the X2 player bank, the existing authored cells remain available.
+The fallback regression keeps the original colors and the prior geometry
+for the full set of 17 poses. Fourteen match the source exactly.
+The following differences apply only to that fallback.
 
 | Airborne image | Extra opaque samples | Different index at an opaque sample |
 | --- | ---: | ---: |
 | 95 | 3 | 0 |
 | 96 | 2 | 0 |
 | 98 | 0 | 12 |
-
-The independent recording test retains both the digest of all 17
-reference poses and the digest for the 14 matching ones. The latter is
-also required of the packaged render. The color checks still cover all 17
-poses. The upper-body differences above are not included in the geometry
-claim. No pixel replacements are applied to either input.
 
 Run `linux_x2_air_shot.py` with `normal` and `paused` in two fresh
 private directories. Supply `--movie`, `--rom`, `--cx4` and `--emulator`.

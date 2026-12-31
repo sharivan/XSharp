@@ -96,6 +96,7 @@ internal sealed class PackagedStage : IDisposable
 
     private readonly HashSet<OriginalGame> mountedGames = [];
     internal Func<string, bool>? IncludeStageObject { get; init; }
+    internal bool IncludePlayerBanks { get; init; }
 
     internal void MountData(OriginalGame game)
     {
@@ -129,7 +130,9 @@ internal sealed class PackagedStage : IDisposable
             if (stageObject && IncludeStageObject?.Invoke(resource) == false) continue;
             bool weaponBank = resource.StartsWith($"Weapons/{game}/", StringComparison.Ordinal)
                 && resource.EndsWith(".bin", StringComparison.Ordinal);
-            if ((!stageObject && !weaponBank) || names.Contains(resource)) continue;
+            bool playerBank = IncludePlayerBanks && resource.StartsWith($"Players/{game}/", StringComparison.Ordinal)
+                && resource.EndsWith(".bin", StringComparison.Ordinal);
+            if ((!stageObject && !weaponBank && !playerBank) || names.Contains(resource)) continue;
             names.Add(resource);
             data.Setup(a => a.GetManifestResourceStream(resource)).Returns(() => GetType().Assembly.GetManifestResourceStream(resource)!);
         }

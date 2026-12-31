@@ -267,6 +267,7 @@
     <StageEffectGame Include="CentipedeSpotlight;CentipedeFloor" />
   </ItemGroup>
   <Import Project="../build/HorizontalDashResources.targets" />
+  <Import Project="../build/X2AirShotResources.targets" />
   <ItemGroup>
     <StageEffectGame Include="X2DefeatEffects" />
   </ItemGroup>

@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
@@ -36,12 +38,37 @@ public abstract partial class BaseEngine
         armor.CurrentTexture = CreateImageTextureFromAsset("Sprites.X.X2GigaCrush.png");
         BuildGigaCrushPlayerGraphics(armor);
         armor.ReleaseCurrentTexture();
+        const string airShot = "Players/X2/AirShot.bin";
+        if (AssetExistsForPrecache(airShot))
+        {
+            using var stream = OpenAssetForPrecache(airShot);
+            BuildX2AirShotGraphics(armor, stream);
+        }
         PrecacheHorizontalDashGraphics(armor);
         triadCastFrames.Clear();
         if (AssetExistsForPrecache(TriadCastResource))
         {
             using var stream = OpenAssetForPrecache(TriadCastResource);
             BuildTriadCastGraphics(armor, stream);
+        }
+    }
+
+    private void BuildX2AirShotGraphics(SpriteSheet armor, Stream stream)
+    {
+        Span<byte> tiles = stackalloc byte[2 * 512];
+        Span<byte> entries = stackalloc byte[32 * 4];
+        for (byte image = 95; image <= 98; image++)
+        {
+            stream.ReadExactly(tiles);
+            var helmet = AddIndexedPlayerFrame(armor, ReadPlayerLayer(stream, tiles, entries, false, 32, 32), 32, 32);
+            var body = AddIndexedPlayerFrame(armor, ReadPlayerLayer(stream, tiles, entries, false, 32, 32), 32, 32);
+            // A mixed set can reach the same X2 pieces through an X3 pose.
+            foreach (var (pose, layers) in nativePlayerArmorFrames)
+            {
+                if (pose.Upward || pose.Image != image) continue;
+                layers[(ArmorParts.Helmet, OriginalGame.X2)] = helmet;
+                layers[(ArmorParts.Body, OriginalGame.X2)] = body;
+            }
         }
     }
 

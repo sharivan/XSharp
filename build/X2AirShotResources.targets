@@ -1,0 +1,65 @@
+<Project>
+  <UsingTask TaskName="ReadX2AirShotResources" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source ParameterType="System.String" Required="true" />
+      <Destination ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Security.Cryptography" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var rom = File.ReadAllBytes(Source);
+        int header = rom.Length % 32768;
+        Func<int, int> offset = a => header + ((a >> 16) & 127) * 32768 + (a & 32767);
+        Func<int, int> pointer = a => BitConverter.ToInt32(rom, offset(a)) & 0xFFFFFF;
+        using (var data = new MemoryStream())
+        {
+            const int table = 0x059609;
+            for (int image = 95; image <= 98; image++)
+            {
+                // The second row starts at tile $10, even when the first
+                // transfer ends short of the full 512 bytes.
+                int record = table + BitConverter.ToUInt16(rom, offset(table + image * 2));
+                var tiles = new byte[1024];
+                for (int row = 0; row < 2; row++, record += 6)
+                {
+                    int at = offset(record);
+                    int size = rom[at] * 16;
+                    int destination = BitConverter.ToUInt16(rom, at + 4);
+                    if (size == 0 || size > 512 || destination != (row == 0 ? 0x6000 : 0xE100))
+                        throw new InvalidDataException("Unexpected X2 double shot transfer.");
+                    Array.Copy(rom, offset(pointer(record + 1)), tiles, row * 512, size);
+                }
+                data.Write(tiles, 0, tiles.Length);
+                // The arms and boots are already complete in the shared package.
+                foreach (int sheet in new[] { 0x18, 0x5E })
+                {
+                    int at = offset(pointer(pointer(0x0D8000 + sheet * 3) + image * 3));
+                    data.Write(rom, at, 1 + rom[at] * 4);
+                }
+            }
+            var payload = data.ToArray();
+            using (var sha = SHA256.Create())
+                if (BitConverter.ToString(sha.ComputeHash(payload)).Replace("-", "") !=
+                    "DEEAD2295E448C0ADC97B1B1C849B294F0323E63DA5AC3C639409F80D79C75EC")
+                    throw new InvalidDataException("Unexpected X2 double shot tiles or assemblies.");
+            Directory.CreateDirectory(Path.GetDirectoryName(Destination));
+            File.WriteAllBytes(Destination, payload);
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <PropertyGroup>
+    <X2AirShotSource>$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx</X2AirShotSource>
+  </PropertyGroup>
+  <Target Name="IncludeX2AirShotResources" BeforeTargets="PrepareForBuild" DependsOnTargets="ReadX2AirShotData">
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)X2AirShot.bin" LogicalName="Players/X2/AirShot.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)X2AirShot.bin" />
+    </ItemGroup>
+  </Target>
+  <Target Name="ReadX2AirShotData" Inputs="$(X2AirShotSource);$(MSBuildThisFileFullPath)" Outputs="$(IntermediateOutputPath)X2AirShot.bin">
+    <ReadX2AirShotResources Source="$(X2AirShotSource)" Destination="$(IntermediateOutputPath)X2AirShot.bin" />
+  </Target>
+</Project>

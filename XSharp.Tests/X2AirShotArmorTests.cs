@@ -23,7 +23,7 @@ public sealed class X2AirShotArmorTests
         var equipment = ArmorLoadout.FromParts(ArmorParts.Helmet | ArmorParts.Arms | ArmorParts.Legs | ArmorParts.Body,
             OriginalGame.X2);
         game.EquipArmor(equipment);
-        CheckLowerAssembly(game, equipment);
+        CheckAirLayers(game, equipment, false);
         var palette = game.GetPaletteByName(game.NormalPlayerPalette);
         Assert.Equal(new Color(112, 32, 8, 255), palette.GetColor(1));
         Assert.Equal(new Color(240, 240, 240, 255), palette.GetColor(13));
@@ -124,11 +124,16 @@ public sealed class X2AirShotArmorTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void FullX2ArmorReplaysBothArmScriptsAndTheirPaletteWrites(bool tiger)
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    public void FullX2ArmorReplaysBothArmScriptsAndTheirPaletteWrites(bool tiger, bool playerBanks)
     {
-        using var stage = new PackagedStage(true, keepFrames: true) { ProfileOverride = PlayerProfile.X2 };
+        using var stage = new PackagedStage(true, keepFrames: true)
+        {
+            ProfileOverride = PlayerProfile.X2,
+            IncludePlayerBanks = playerBanks
+        };
         if (tiger) stage.LoadX3(8, 0);
         else stage.LoadX2(2, 0);
         var game = stage.Game;
@@ -137,6 +142,7 @@ public sealed class X2AirShotArmorTests
         game.DrawScale = 1;
         game.EquipArmor(ArmorLoadout.FromParts(ArmorParts.Helmet | ArmorParts.Arms | ArmorParts.Legs | ArmorParts.Body,
             OriginalGame.X2));
+        CheckAirLayers(game, game.PlayerArmorEquipment, playerBanks);
         var x = game.Player;
         // The packaged level includes the entry sequence. Start the input comparison at rest.
         for (int t = 0; t < 306; t++) stage.Tick();
@@ -212,29 +218,42 @@ public sealed class X2AirShotArmorTests
         }
 
         Assert.Equal(Enumerable.Range(82, 17).Select(i => (byte)i), poses.Keys);
+        // Both stages must submit all seventeen native images. Older
+        // packages without the X2 player bank retain their authored atlas.
         using var composite = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        foreach (var (image, plane) in poses)
-        {
-            // The authored helmet and torso still differ on 95, 96 and
-            // 98. Their colors are covered above and their legs below.
-            if (image is not (95 or 96 or 98))
-                composite.AppendData(plane);
-        }
-        Assert.Equal("4DA9A0D82EC1580E1C1F48D68CA6E10067F2BD44496D67331C13B87AE268DF29",
+        foreach (byte[] plane in poses.Values) composite.AppendData(plane);
+        Assert.Equal(playerBanks
+            ? "5366B7208D9AA75C57E9937A394E7145C981FDA48AD8401D0A7048472A329969"
+            : "86672568A4AE89F8FF1C9D6B46D66FB2423C4F33BD22C427FA79318A6EB0B572",
             Convert.ToHexString(composite.GetHashAndReset()));
     }
 
-    private static void CheckLowerAssembly(BaseEngine game, ArmorLoadout equipment)
+    private static void CheckAirLayers(BaseEngine game, ArmorLoadout equipment, bool playerBanks)
     {
-        // Native sheets $5F and $18 from the full-armor recording.
+        // Compare each layer separately, including samples hidden by other parts.
         using var data = new MemoryStream();
         for (byte image = 95; image <= 98; ++image)
         {
             Assert.True(game.TryGetNativePlayerArmorLayers(new(OriginalGame.X2, false, image), equipment, out var layers));
+            if (playerBanks)
+            {
+                Append(layers.Base, -32);
+                Append(layers.Arms, -32);
+                Append(layers.Legs, -32);
+                Append(layers.Body, -32);
+                Assert.True(game.TryGetNativePlayerArmorLayers(new(OriginalGame.X3, false, image),
+                    equipment.With(ArmorParts.Arms, new(OriginalGame.X3)), out var mixed));
+                Assert.Same(layers.Base.Texture, mixed.Base.Texture);
+                Assert.Same(layers.Body.Texture, mixed.Body.Texture);
+                Assert.NotSame(layers.Arms.Texture, mixed.Arms.Texture);
+                continue;
+            }
             Append(layers.Legs, -32);
             if (image is 95 or 96) Append(layers.Base, image == 95 ? 4 : 22);
         }
-        Assert.Equal("4A83FB68DD592A8CFC761274B2BB483D38123A6A309AEC3DAD11B740E67427D9",
+        Assert.Equal(playerBanks
+            ? "547A3C9288CFE0CBEF82C3C8464AC4940F0E5D9FC1CCF298C780ECC9EBD79BEC"
+            : "4A83FB68DD592A8CFC761274B2BB483D38123A6A309AEC3DAD11B740E67427D9",
             Convert.ToHexString(SHA256.HashData(data.ToArray())));
 
         void Append(SpriteSheet.Frame frame, int top)
