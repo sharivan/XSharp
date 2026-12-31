@@ -50,17 +50,21 @@ public sealed partial class X3TaskClockCaptureTests
                         Sprite sprite => X3FrostSubmissionOrderTests.Event(sprite),
                         _ => throw new InvalidDataException($"Unexpected actor in slot ${page:X4}.")
                     };
-                    slots.Add(page, Capture(family, entity));
+                    var slot = Capture(family, entity);
+                    if (start == 0x1818)
+                        slot = slot with { Limit = controller.Pool.ReadRetainedWord(owner, 0x0C) };
+                    slots.Add(page, slot);
                 }
             }
             var armor = game.Player.X3Followers;
             if (armor != null)
-                foreach (var part in new[] { armor.Arms, armor.Body, armor.Legs })
-                    if (part.Active) slots.Add(part.Address, new(0));
+                foreach (var part in armor.Active)
+                    slots.Add(part.Address, new(0, Equipment: Equipment(part)));
             return slots;
         }
 
-        public SweepInput Project(CameraInput? camera, SweepInput? restricted, FrostTerrainContacts terrain, ushort pad)
+        public SweepInput Project(CameraInput? camera, SweepInput? restricted, FrostTerrainContacts terrain, ushort pad,
+            byte[] observed)
         {
             var sweep = camera?.Sweep ?? restricted;
             Assert.NotNull(sweep);
@@ -69,7 +73,11 @@ public sealed partial class X3TaskClockCaptureTests
             previous = after;
             sweep = ProjectTicks(sweep, before, after);
             sweep = ProjectMotion(terrain.Project(sweep), before, after, (byte)(pad >> 8));
+            sweep = ProjectArmor(sweep, before, after, observed);
             sweep = ProjectWindows(sweep, before, after);
+            sweep = ProjectFragments(sweep, before, after);
+            sweep = ProjectParticles(sweep, after);
+            sweep = ProjectServices(sweep, camera, observed);
             sweep = ProjectCollisions(sweep, before, after);
             bool recovery = held || game.Freezing;
             held = game.Freezing;

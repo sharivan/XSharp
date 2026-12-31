@@ -215,7 +215,7 @@ public sealed class X3FrostSubmissionOrderTests
             int emitted = 0;
             X3TaskClockCaptureTests.CheckFrostVideoTasks(movie, image, game, (sample, observed, projection) =>
             {
-                for (int steps = sample == 13 ? 13 : 1; steps > 0; steps--) game.AdvanceMovieLogic();
+                game.AdvanceMovieLogic();
                 Assert.Equal(sample, game.Demo.Position);
                 ushort[] expected = Submissions(observed).ToArray();
                 var actors = FrontToBack(game, queues).ToArray();
@@ -438,11 +438,27 @@ public sealed partial class X3TaskClockCaptureTests
         var display = new FrostDisplayState(initial, game.Player.NativeBusterChargeState);
         using var queue = new FrostCommandQueue(game, initial);
         var events = new FrostEventSlots(movie.BizHawk.InitialX3EventLinks.Span);
+        // $00:CB35 restores both fixed-slot gates at the end of the
+        // saved wait. Snapshot these actors after the return, before
+        // the first active dispatch. Neither slot starts visible.
+        var armor = game.Player.X3Followers;
+        Assert.Equal((0, 0, 1, 1), ((int)initial[0xAF6], (int)initial[0xB36],
+            (int)initial[0x1EFB], (int)initial[0x1EFD]));
+        for (int n = 0; n <= 12; ++n)
+        {
+            if (n != 0) game.AdvanceMovieLogic();
+            Assert.Equal(n, game.Demo.Position);
+            byte gate = n < initial[0x31] ? (byte)0 : (byte)1;
+            Assert.Equal((gate, gate), (armor.Arms.Pose.DrawGate, armor.Legs.Pose.DrawGate));
+        }
         var actors = new FrostActorWalk(game, image, initial);
         var terrain = new FrostTerrainContacts(game, image);
         var clock = X3PauseReturnTests.AfterPause(image);
         var anchors = Read("Frost Shield", "visits.jsonl").Where(r => r.Sample <= 733).ToDictionary(r => r.Sample);
         ushort Joy(int n) => (ushort)X2OpeningCapture.Joy(movie[n]);
+        byte[] bindings = movie.BizHawk.InitialX3ControlBindings.ToArray();
+        Assert.Equal(6, bindings.Length);
+        display.FinishMenuInput(Joy, bindings);
         int sample = 13;
         byte video = unchecked((byte)(initial[0x9CF] + sample));
         foreach (var row in Read("Frost Shield", "continuous.jsonl"))
@@ -453,7 +469,8 @@ public sealed partial class X3TaskClockCaptureTests
             queue.Project(row, ram);
             var charge = display.ChargeVisit(game);
             var camera = display.Project(game, row, ram, Joy(sample - 1), Joy(sample - 2));
-            var sweep = actors.Project(camera, row.Restricted, terrain, Joy(sample - 1));
+            var sweep = actors.Project(camera, row.Restricted, terrain, Joy(sample - 1), row.Memory);
+            sweep = display.ProjectInput(sweep, game, Joy(sample - 1), bindings, row.Memory);
             sweep = display.ProjectPlayer(sweep, game, image, charge);
             if (camera != null) camera = camera with { Sweep = sweep };
             var restricted = row.Restricted == null ? null : sweep;
@@ -493,6 +510,13 @@ public sealed partial class X3TaskClockCaptureTests
         Assert.Equal((3122, 5518), (actors.Moves, actors.Checks));
         Assert.Equal((721, 721, 209, 649), (display.ChargeVisits, display.PoseGates, actors.Steering, actors.Flicker));
         Assert.Equal((4510, 678), (actors.Ticks, actors.PlayerTicks));
+        Assert.Equal((657, 8, 445840), (actors.FragmentTicks, actors.FragmentRetirements, actors.FragmentClocks));
+        Assert.Equal((20, 10880), (actors.FixedRecoveryTicks, actors.FixedRecoveryClocks));
+        Assert.Equal((51, 63618), (actors.ParticleVisits, actors.ParticleClocks));
+        Assert.Equal((712, 712), (actors.VehicleVisits, actors.AnchorVisits));
+        Assert.Equal((712, 333216), (actors.PlayerPostVisits, actors.PlayerPostClocks));
+        Assert.Equal((1422, 88, 788704), (actors.ArmorTicks, actors.ArmorRebinds, actors.ArmorClocks));
+        Assert.Equal((2098110, 34, 2), (display.InputClocks, display.InputEdges, display.ActorRandomChanges));
         Assert.Equal((1206, 361, 392), (actors.Pairs, actors.Scans, actors.WeaponChecks));
         Assert.Equal((1410, 4765, 2673), (terrain.Contacts, terrain.Indexed, terrain.Direct));
         Assert.Equal((36, 36), (queue.Requests, queue.Accepted));

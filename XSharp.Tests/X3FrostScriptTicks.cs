@@ -16,13 +16,15 @@ public sealed partial class X3TaskClockCaptureTests
     {
         private readonly Dictionary<ushort, X3AnimationTick> scripts = new();
         private PlayerState movement = game.Player.State;
+        private bool playerRebound;
         public int Ticks { get; private set; }
         public int PlayerTicks { get; private set; }
 
         // Preserve the script visible at the tick. The dispatcher's own
         // work includes any intermediate selections and their CPU cost.
-        private void Select(ushort page, byte group, byte selector)
+        private void Select(ushort page, byte group, byte selector, bool rebind = true)
         {
+            if (page == 0x09D8) playerRebound = rebind;
             int ignored = 0;
             scripts[page] = X3AnimationStart.Install(page, group, selector, image.AsSpan(0x3F * 0x8000, 0x8000), ref ignored);
         }
@@ -65,7 +67,9 @@ public sealed partial class X3TaskClockCaptureTests
             }
             if (current == 0 && previous > 2)
             {
-                Select(page, 0, 0x50);
+                // The standing gun expires through $04:A61F. The
+                // movement entry at $82F4 also resets the armor slots.
+                Select(page, 0, 0x50, rebind: previous != 50);
                 return false;
             }
             if (current == 49 && previous == 57)
@@ -88,7 +92,9 @@ public sealed partial class X3TaskClockCaptureTests
                 3 when previous is < 3 or > 12 => 0x5C,
                 _ => null
             };
-            if (selector is byte row) Select(page, 0, row);
+            // $04:A4C2 replaces the firing row directly, unlike a
+            // transition into stand with the gun already raised.
+            if (selector is byte row) Select(page, 0, row, rebind: current != 49);
             return true;
         }
 
@@ -113,6 +119,7 @@ public sealed partial class X3TaskClockCaptureTests
             var armor = game.Player.X3Followers;
             int saved = scripts[player].Pose & 127;
             byte cell = armor.TransferImage!.Value;
+            playerRebound = false;
             if (SelectPlayer(cell))
             {
                 Tick(player);
