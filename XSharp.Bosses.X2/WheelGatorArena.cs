@@ -178,17 +178,19 @@ public sealed class WheelGatorArena : Sprite, ISceneOverlayEntity, IPlayerSolidC
         if ((Alive || Spawning) && !MarkedToRemove) Kill();
     }
 
-    public void RenderSceneOverlay(IRenderTarget target)
+    public void RenderSceneOverlay(IRenderTarget target) => RenderSceneOverlay(target, Engine.ForegroundPalette);
+
+    public void RenderSceneOverlay(IRenderTarget target, Palette foreground)
     {
         if (!Alive || MarkedToRemove || waitingForCamera) return;
         Span<byte> samples = stackalloc byte[112];
         for (int i = 0; i < samples.Length; i++) samples[i] = Sample(Left + 16 + i * 2);
-        if (Engine.DrawGatorOil((Left, Top), samples)) return;
+        if (Engine.DrawGatorOil((Left, Top), samples, foreground)) return;
 
         // Hosts without the scenery plane still use the visible edge.
         int left = Left + 16, end = Left + 240, top = Top;
-        var dark = Engine.ForegroundPalette?.GetColor(2) ?? new Color(72, 8, 8, 255);
-        var light = Engine.ForegroundPalette?.GetColor(1) ?? new Color(88, 0, 0, 255);
+        var dark = foreground?.GetColor(2) ?? new Color(72, 8, 8, 255);
+        var light = foreground?.GetColor(1) ?? new Color(88, 0, 0, 255);
         while (left < end)
         {
             int surface = Terrain.Surface(Sample(left));

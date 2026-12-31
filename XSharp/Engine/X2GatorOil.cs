@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
 using Matrix = XSharp.Math.Geometry.Matrix;
 
@@ -25,10 +26,13 @@ public abstract partial class BaseEngine
     // the 160 characters transferred by $00:D2C6. Row 27 retains the
     // solid index 2 pattern from list $30. Only columns 2..29
     // have high priority. BG3 scroll Y=$FFFF cancels the PPU line offset.
-    public bool DrawGatorOil(Vector room, ReadOnlySpan<byte> samples)
+    public bool DrawGatorOil(Vector room, ReadOnlySpan<byte> samples) =>
+        DrawGatorOil(room, samples, ForegroundPalette);
+
+    public bool DrawGatorOil(Vector room, ReadOnlySpan<byte> samples, Palette foreground)
     {
         var key = (GatorOilPlane, false);
-        if (ForegroundPalette == null || gatorOilPattern == null ||
+        if (foreground == null || gatorOilPattern == null ||
             !sceneryPlanes.TryGetValue(key, out var plane)) return false;
         if (!drawBackground || !GameplayLayerVisible("background")) return true;
 
@@ -54,7 +58,7 @@ public abstract partial class BaseEngine
             }
         }
         UploadScenery(plane.Image, page);
-        RenderSprite(plane.Image, ForegroundPalette, FadingControl, room + (16, 176), Matrix.Scaling(AnimationDrawScale));
+        RenderSprite(plane.Image, foreground, FadingControl, room + (16, 176), Matrix.Scaling(AnimationDrawScale));
         return true;
     }
 }

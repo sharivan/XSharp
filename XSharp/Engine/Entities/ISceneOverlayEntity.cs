@@ -7,4 +7,8 @@ namespace XSharp.Engine.Entities;
 public interface ISceneOverlayEntity
 {
     void RenderSceneOverlay(IRenderTarget target);
+
+    // BG overlays can share this frame's map colors after the world pass
+    // has cleared its temporary lighting state.
+    void RenderSceneOverlay(IRenderTarget target, Palette foreground) => RenderSceneOverlay(target);
 }

@@ -3750,7 +3750,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         RefreshEntityCameraShake();
         renderingShakenWorld = !Editing;
         bool drawWater = false;
-        Palette waterPalette = null;
+        Palette foregroundForOverlays;
         try
         {
             if (!RenderGigaColorWorld(backdropColor))
@@ -3781,8 +3781,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 }
                 if (actors) DrawWorldActors(1);
                 drawWater = true;
-                waterPalette = RenderForegroundPalette ?? ForegroundPalette;
             }
+            foregroundForOverlays = RenderForegroundPalette ?? ForegroundPalette;
         }
         finally
         {
@@ -3796,7 +3796,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (!Editing)
             foreach (var entity in aliveEntities)
                 if (entity.Alive && !entity.MarkedToRemove && !IsInterfaceEntity(entity) && entity is ISceneOverlayEntity overlay)
-                    overlay.RenderSceneOverlay(this);
+                    overlay.RenderSceneOverlay(this, foregroundForOverlays);
 
         foreach (var layer in huds)
         {
@@ -3818,7 +3818,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
         // The original life meter and ready banner are objects under BG3.
         // Application UI such as the pause menu is not part of that pass.
-        if (drawWater) RenderWaterColors(waterPalette);
+        if (drawWater) RenderWaterColors(foregroundForOverlays);
         Stage.RenderAdditionalGameplayLayers(this);
         SetRenderTarget(0, backBuffer);
         int? openingBrightness = opening?.Brightness ?? second?.Brightness ?? third?.Brightness
