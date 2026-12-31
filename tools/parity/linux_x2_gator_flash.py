@@ -266,8 +266,8 @@ def check_files(root):
     return warnings
 
 
-def timings(values):
-    n = START
+def timings(values, *, start=START):
+    n = start
     for key, group in groupby(values):
         after = n + len(list(group))
         yield n, after - 1, key
@@ -278,15 +278,18 @@ def triples(memory, size, offset):
     return [unpack_from("<3H", memory, size*i+offset) for i in range(COUNT)]
 
 
-def check_values(low, raw):
+def check_values(low, raw, *, start=START):
     work = triples(low, 8192, 0x302)
     shown = triples(raw, 512, 2)
     require(set(low[0x1F72::8192]) == {0} and set(low[0xB4::8192]) == {15}, "Control or brightness")
     require(changes(work) == changes(shown) == changes(expected(12, n) for n in range(521)), "Color order")
-    require(tuple((n, m) for n, m, c in timings(shown) if c == (32767,)*3) == WHITE, "White durations")
+    first = start - START
+    require(tuple((n, m) for n, m, c in timings(shown, start=start) if c == (32767,)*3) ==
+            tuple((n+first, m+first) for n, m in WHITE), "White durations")
     require(sum(c != BASE[12] for c in shown) == 695, "Base durations")
-    waits = [(a, b) for (a, _, _), (b, _, _) in zip(timings(work), timings(shown))][1:]
-    require(len(waits) == 130 and waits[0] == (2657, 2659) and waits[-1] == (3352, 3354) and
+    waits = [(a, b) for (a, _, _), (b, _, _) in
+             zip(timings(work, start=start), timings(shown, start=start))][1:]
+    require(len(waits) == 130 and waits[0] == (2657+first, 2659+first) and waits[-1] == (3352+first, 3354+first) and
             Counter(b-a for a, b in waits) == {1: 5, 2: 112, 3: 13}, "Incorrect display timing")
     return work, shown, waits
 
@@ -336,10 +339,10 @@ def check_images(root, shown):
     return sum(totals.values()), active
 
 
-def check_publication(rows, work, shown):
+def check_publication(rows, work, shown, *, start=START):
     """Follow the pending-frame gate and the full transfer between adjacent displays."""
     groups = [(int(n), list(g)) for n, g in groupby(rows, lambda r: r["n"])]
-    require([n for n, _ in groups] == list(range(START-1, START+COUNT-1)), "Missing interrupt")
+    require([n for n, _ in groups] == list(range(start-1, start+COUNT-1)), "Missing interrupt")
     full = changes_seen = 0
     for index, (n, events) in enumerate(groups[1:]):
         points = {r["pc"]: r for r in events}

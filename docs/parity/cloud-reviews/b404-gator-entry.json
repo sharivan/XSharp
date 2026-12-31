@@ -1,0 +1,97 @@
+{
+  "bg3Pixels": 2162543,
+  "byIndex": {
+    "1": 93484,
+    "1,2,3": 272815,
+    "1,3": 2421,
+    "2": 1498391,
+    "2,3": 35382,
+    "3": 260050
+  },
+  "changes": 130,
+  "core": "BSNESv115+",
+  "displays": 845,
+  "files": {
+    "bus2/nmi.csv": "ad9e6fcd33f33179b99a6e7b4b66f81163d80dcf4af1d695fb97414247b290ca",
+    "g3/calls.csv": "9c357c02128d096160576ca5e36c6741502ef27eb51d496b1806c8121665a9cb",
+    "g3/marks.csv": "51e1bcd72814b03644b3d00688588276bc5518fdc239f55e88eb3fae3388df4c",
+    "normal/cgram.bin": "aa5f95cae4e29bc9994c1933054aa0a06cfabda4e1068b17a2f012a968e8032a",
+    "normal/frames.csv": "750a9e5a84d6a9e4e24ef876d05c24c42ebd4984325fafe0902e16d8b5dec116",
+    "normal/low.bin": "8748ef93913e25ee693b5e3acd17a119cc528c143055a13f4c63ba9f23c2a56d",
+    "normal/ticks.csv": "a9954c9c1eb20ad38e1aebb4c21544697c9f4e96b193779dcbc135cf5da28456"
+  },
+  "firstDisplay": 2546,
+  "firstTransfer": [
+    2627,
+    2629
+  ],
+  "lastTransfer": [
+    3322,
+    3324
+  ],
+  "patternBytes": 12288,
+  "patternDisplays": [
+    1310,
+    2600,
+    2761
+  ],
+  "patternSha256": "b26631183bf2bbafa43be66db6458919c059f6cde9a4c620a41c590a142eccd3",
+  "resource": 108,
+  "rgb24": "68e2d8c8cbc9b86b2cacfad69ca98b430aaf4a11ff1e596dadf005d31afb6ee1",
+  "rgb24Index": "6d6dda0fb9be40c8d04ac3c80dde10b4b47417b5a2335a1ad2fc266a42ef27b8",
+  "selector": 28,
+  "stage": 12,
+  "transfers": 169,
+  "warnings": {
+    "bus2": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "g3": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "no_oil": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "normal": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "paused": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    }
+  },
+  "white": [
+    [
+      2731,
+      2732
+    ],
+    [
+      2743,
+      2744
+    ],
+    [
+      2755,
+      2757
+    ],
+    [
+      2861,
+      2862
+    ],
+    [
+      2873,
+      2874
+    ],
+    [
+      2885,
+      2886
+    ],
+    [
+      2967,
+      3263
+    ]
+  ]
+}
