@@ -18,7 +18,7 @@ The Windows task owns [engine feedback](engine-feedback.md). Cloud records
 the last revision read and answers in [engine replies](engine-replies.md).
 
 The [430-case field report](field-progress.md) compares the December 27
-register at `79557df3a` with the earlier [field report index](field-evidence.md).
+register at `ce0f310a6` with the earlier [field report index](field-evidence.md).
 Use the earlier index for evidence and a specific next check for each of the
 49 pending or unlabelled cases at `b278f85d`. Keep the case IDs across checkouts.
 The notes below distinguish native playback, bounded CPU experiments and
@@ -32,6 +32,9 @@ comparisons with the managed implementation.
   vertical focus band before treating the death as a blocked jump.
   Compare the [five drawing queues and shaft joins](../native-x2-slidame-pieces/README.md)
   separately. Events 21 and 82 have different layouts.
+- **B39 and B45, X2.** The [Mecha Arm controller comparison](b39-mecha-phase.md)
+  aligns the claw with the prior link positions. In the ten controls
+  a one-update timing change matches all 1,890 measured ages.
 - **B51, X2.** Compare [the stage 09 laser and two hook forms](b51-strike-laser.md)
   at two launch distances. The same compiled receiver exposes
   three separate causes of the candidate mismatch. A diagnostic
@@ -51,6 +54,9 @@ comparisons with the managed implementation.
 - **B58, X2.** At [the leftmost visible edge of the pillar](b58-stag-pillar.md)
   check the pre-scroll camera for admission. The origin can be outside
   the screen when the image still contributes 163 pixels.
+- **B60, X2.** The [Beetron fragment test](b60-beetron-pieces.md)
+  distinguishes a canceled burst from seven off-screen pieces.
+  At a wall, compare the winning OBJ slots in addition to piece count.
 - **B64, X2.** Compare [the two block families](b64-centipede-palettes.md)
   before applying the alarm. The breakable Installer uses OBJ 5 and
   the solid one uses OBJ 4. The paired Bleckers share the same colors.
@@ -87,6 +93,9 @@ comparisons with the managed implementation.
   [first Basic Movements pause](p04-wire-basic.md) depends on two
   column changes. The [later builds](b66-b90-admission.md) still
   miss the four lookups, even with the automatic owner present.
+- **B97, X2.** In the [1,444 ordered pairs](b97-pararoid-competition.md),
+  the upper guard leaves two attack IDs eligible. Check the first
+  Giga Crush visit before comparing totals across the next 120.
 - **B158, X2.** Check the [emitter under the two beams](b158-emitter.md)
   on images 347–348 and 433–434. The first active line crosses
   the opaque mouth. Odd submissions retain the OBJ color and even
@@ -141,6 +150,14 @@ comparisons with the managed implementation.
   and [the compiled dispatcher](b195-doppler-objects.md).
   For the second form, compare [the Kaiser map and scroll](b195-kaiser-layers.md)
   before [the overlap with the last linked part](b195-kaiser-occlusion.md).
+- **B206, X2.** At the [two pipe openings](b206-sponge-pipe.md),
+  compare the half-pixel wind step with each foot test. The final
+  horizontal positions agree even where floor contact differs.
+- **B207, X2.** The [sun and fog comparison](b207-sponge-sun-fog.md)
+  checks both horizontal scroll channels and the row clock in fog.
+- **B209–210, X2.** The [Wire Sponge cable](b209-b210-sponge-cable.md)
+  stays continuous through 156 visible tips. Project the measured
+  host link positions on the same objects to isolate the first gap.
 - **B306, X1.** In [Armadillo's guard](b306-armadillo-guard.md), follow
   the arm muzzle and three waves separately. The second and third
   contacts push the boss without delaying the radial volley.
@@ -150,8 +167,18 @@ comparisons with the managed implementation.
 - **B314–317, X1.** Check [both ways onto the aircraft](b314-airport-scene.md).
   The lift stops drawing at Y287. The player pose changes before
   sustained support. Both routes clear the cannons and pending shots.
+- **B318 and B320, X1.** Compare the [protective bubble](b318-slimer-shell.md)
+  against the foreground and body, then follow the [214 effects in the two defeat runs](b320-slimer-collapse.md).
 - **B321–323, X1.** Compare [Spark Mandrill in both rooms](b321-mandrill-planes.md).
   Check OBJ row 6 for sparks and image 5 for the defeat hold.
+- **B343, X1.** The [six defeat orders](b343-rangda-orders.md)
+  separate a destroyed nose from one returning to its socket.
+  Check the remaining eye and both walls before restarting the cycle.
+  From [checkpoint 3](b343-rangda-gate.md), preserve the global
+  draw between choosing the round count and issuing the first command.
+- **B344–345, X1.** In the [Sigma III rematches](b344-sigma3-defeat.md),
+  distinguish the effect in the sub-screen from the water over it.
+  Check the detached trunk on both sides of the defeat hold.
 - **B346–350, X1.** Compare the [D-Rex jaw and head separately](b347-drex-planes.md).
   BG2 is enabled one visit before its new anchor. The first head
   flash precedes the first BG row change. The energy ball selects
@@ -159,6 +186,18 @@ comparisons with the managed implementation.
 - **B355–359, X3.** Check [the aircraft and dialogue](b355-aircraft.md).
   The saber changes color math during a pose. The window wait signal
   gates the animation of the mouth on a separate clock.
+  The [trails and explosions](b355-aircraft-trails.md) separate particle
+  admission, draw submission and pixel evidence for B355.
+- **B360–361, X3.** At the [switch to Zero](b361-mac-room.md),
+  check the upload of 203 foreground characters before testing
+  the texture indices in Mac's room.
+- **B362, X3.** The [Maoh entrance from checkpoint 2](b362-maoh-room.md)
+  separates the door and the BG2 load. Watch both writes at visit
+  487 before comparing the plane reset at 620 and fade at 653.
+  Follow [ten hand impacts and sixteen buster hits](b362-maoh-floor.md)
+  through the victory request at visit 4356.
+- **Blast Hornet, X3.** Check [the orbit and the tracker](x3-hornet-orbit.md)
+  with four bees out, then compare the distinct response to a full pool.
 - **P01, X2.** Start with the [receiver clock from the saved state](p01-moth-receiver.md)
   and [the two mode changes](p01-moth-modes.md). Compare
   [the interrupted transfer](p01-moth-transfer.md) against both,
@@ -210,6 +249,8 @@ comparisons with the managed implementation.
   the flag on 701, the pause on 702 and allocation on 703.
   Compare [the first movement after setup](p04-sea-linked-managed.md)
   for the turret and the bubble on 509 and 705.
+- **P04, X2.** The [Crystal Hunter recording](p04-crystal-display.md)
+  separates the pickup hold, distortion timer and menu cancellation.
 - **P04.** Use the [X2 power-on receipt](p04-power-on.md) for the recording
   without a starting state. On the [way to Moth's capsule](p04-moth-reaching.md),
   distinguish the repeated count at 105 from the interrupted actor

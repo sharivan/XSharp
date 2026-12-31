@@ -1,6 +1,6 @@
 # X1 · Rotinas, testes e limites
 
-[Voltar ao balanço](research-handoff.md) · 550 fichas · 2.133 observações nas seções de questões abertas.
+[Voltar ao balanço](research-handoff.md) · 550 fichas · 2.134 observações nas seções de questões abertas.
 
 A primeira coluna liga o primeiro bloco listado ao assembly comentado.
 O arquivo usa a ROM sem cabeçalho de copiador. O endereço de execução
@@ -213,7 +213,7 @@ Consulte também [despacho](../native-dispatch/x1.md), [eventos](../native-place
 | [`80:D35B`](../native-code/x1/x1-pool-f3cf-12.md) | `00535B` | Crusher terrain impact and the small debris pool | 0 | 144/240 | 14/24 | [3](../native-code/x1/x1-pool-f3cf-12.md#open-questions) |
 | [`80:D35B`](../native-code/x1/x1-pool-f3cf-16.md) | `00535B` | Stage $01 four-column contact and timed child requests | 0 | 319/319 | 26/31 | [4](../native-code/x1/x1-pool-f3cf-16.md#open-questions) |
 | [`80:D35B`](../native-code/x1/x1-pool-f3cf-1b.md) | `00535B` | Pool $F3CF ID $1B, parameter-selected travel and linked oscillation | 21 | 397/398 | 33/35 | [4](../native-code/x1/x1-pool-f3cf-1b.md#open-questions) |
-| [`80:D35B`](../native-code/x1/x1-pool-f3cf-22.md) | `00535B` | X1 small effect $22 animates in place and retires on the next negative control byte | 0 | 325/345 | 25/28 | [3](../native-code/x1/x1-pool-f3cf-22.md#open-questions) |
+| [`80:D35B`](../native-code/x1/x1-pool-f3cf-22.md) | `00535B` | X1 small effect $22 animates in place and retires on the next negative control byte | 0 | 325/345 | 25/28 | [4](../native-code/x1/x1-pool-f3cf-22.md#open-questions) |
 | [`80:D35B`](../native-code/x1/x1-pool-f3cf-26.md) | `00535B` | Paired small objects linked to actor $28 | 0 | 195/207 | 9/15 | [3](../native-code/x1/x1-pool-f3cf-26.md#open-questions) |
 | [`80:D35B`](../native-code/x1/x1-pool-f3cf-27.md) | `00535B` | Stage 01 alternating background scroll lists | 11 | 225/225 | 24/24 | [4](../native-code/x1/x1-pool-f3cf-27.md#open-questions) |
 | [`80:D35B`](../native-code/x1/x1-pool-f3cf-32.md) | `00535B` | Thunder Slimer linked effect and defeat signals | 0 | 201/291 | 10/23 | [3](../native-code/x1/x1-pool-f3cf-32.md#open-questions) |

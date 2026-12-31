@@ -1,6 +1,6 @@
 # X1 direct calls and jumps
 
-86,085 distinct instruction addresses covering 194,685 bytes, 11,338 pointer locations and 11,448 field descriptions. Descriptions can refer to the same field in different contexts.
+86,085 distinct instruction addresses covering 194,685 bytes, 11,338 pointer locations and 11,451 field descriptions. Descriptions can refer to the same field in different contexts.
 
 The first column gives the runtime destination. The middle column links to the review that contains the destination, when available. The final column links to the source instruction in one of its reviews. Addresses in RAM are mapped to their ROM sources only for the interrupt and cartridge service copies established at reset.
 

@@ -1,6 +1,6 @@
 # X2 — Alternating weather rows, attenuation, weapon input and HDMA publication
 
-Family one $19 in X2 stage $02 calls $07:FE93 (headerless file $03FE93) at $07:F930 for selector $02, the path that clears $1F53. D addresses a $20-byte record from $1818, DBR=$06, M16/X16 and binary arithmetic are required. The writer uses both camera words, a shared 32-position phase and an attenuation count. It fills 33 word positions per stream and clears the next word first. The 33rd position repeats the first sample. The paired descriptors at $08DF and $08E6 assign channels five and four to $210D and $210F. Selector $0A uses the already reviewed $07:FE46 instead and installs a single descriptor for $2111 at $08DF. The two callers share $07:FDDC for row headers. The write addresses differ from the published table addresses by exactly $50. The isolated checks execute both the copied descriptor programmer and the later publication path, up to the hardware boundary.
+Family one $19 in X2 stage $02 calls $07:FE93 (headerless file $03FE93) at $07:F930 for selector $02, the path that clears $1F53. D addresses a $20-byte record from $1818, DBR=$06, M16/X16 and binary arithmetic are required. The writer uses both horizontal camera words, a shared 32-position phase and an attenuation count. It fills 33 word positions per stream and clears the next word first. The 33rd position repeats the first sample. The paired descriptors at $08DF and $08E6 assign channel five to BG1HOFS ($210D) and channel four to BG2HOFS ($210F). Selector $0A uses the already reviewed $07:FE46 instead and installs a single descriptor for BG3HOFS ($2111) at $08DF. The two callers share $07:FDDC for row headers. The write addresses differ from the published table addresses by exactly $50. The isolated checks execute both the copied descriptor programmer and the later publication path, up to the hardware boundary.
 
 USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review index](../README.md).
 
@@ -15,11 +15,11 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | Weather slot at D | +$14 | 2 | Admitted updates until phase advance. Independent of the four-update transition cadence. | `07:F8BA`, `07:FEF7`, `07:FEFE`, `07:FC5F` |
 | Weather slot at D | +$1A | 2 | Position increment, $0020 for selector ten. | `07:F929`, `07:FC58` |
 | Weather slot at D | +$1E..1F | 2 | Transition count and hold. The first low nibble controls attenuation. The hold is not an additional shift count. | `07:FECF`, `07:FED1` |
-| Low WRAM | $0000..0005 | 6 | Word budget, shift count, original vertical sample. Both counters end at $FFFF. $FDDC then reuses $0000 for the page offset. | `07:FEAF`, `07:FECC`, `07:FED4`, `07:FEDA`, `07:FEF2` |
-| Low WRAM | $1E5D | 2 | Horizontal camera base. Selector ten halves it, selector two uses the full word. | `07:FEBF`, `07:FE68` |
-| Low WRAM | $1E9D | 2 | Vertical camera base, present in selector two. | `07:FEE3` |
-| WRAM bank $7F | $D044..D0CB | 136 | Horizontal pages zero and one, each with 33 words and a zero word. | `07:FEC2`, `07:FEA1` |
-| WRAM bank $7F | $D0CC..D153 | 136 | Second pair of pages, with the same shape. Selector ten leaves all 33 data words unchanged. | `07:FEE6`, `07:FEA8`, `07:FCCC` |
+| Low WRAM | $0000..0005 | 6 | Word budget, shift count, original BG2 horizontal sample. Both counters end at $FFFF. $FDDC then reuses $0000 for the page offset. | `07:FEAF`, `07:FECC`, `07:FED4`, `07:FEDA`, `07:FEF2` |
+| Low WRAM | $1E5D | 2 | BG1 X. Selector ten halves it for BG3. Selector two uses the full word. | `07:FEBF`, `07:FE68` |
+| Low WRAM | $1E9D | 2 | BG2 X for selector two. The second stream writes BG2HOFS at $210F. | `07:FEE3` |
+| WRAM bank $7F | $D044..D0CB | 136 | BG1 or BG3 horizontal pages zero and one, each with 33 words and a zero word. | `07:FEC2`, `07:FEA1` |
+| WRAM bank $7F | $D0CC..D153 | 136 | BG2 horizontal pages with the same shape. Selector ten leaves all 33 data words unchanged. | `07:FEE6`, `07:FEA8`, `07:FCCC` |
 | Low WRAM | $08DF..08EC | 14 | Seven-byte channel-five and channel-four descriptors. The two initial headers are active for selector two. Selector ten writes only the first. | `07:F8C6`, `07:F8D2`, `07:FC6B` |
 | Low WRAM | $0952..09A1 | 80 | Staged table data. $FDDC inserts seven $A0 rows and a two-byte terminator at each of offsets $14 and $34. | `07:F933`, `07:FCCF`, `08:831D` |
 | Low WRAM | $0902..0951 | 80 | Published block. Weather table pointers now resolve to $0916 and $0936. | `08:8320`, `08:8326` |
@@ -41,8 +41,8 @@ USA revision with SHA-1 `637079014421563283cded6aeaa0604597b2e33c`. [Review inde
 | `07:FCCD` | `46 FE` | `07` | `07:FE46` | `07:FCCC` | Single-stream builder. |
 | `07:FCD0` | `DC FD` | `07` | `07:FDDC` | `07:FCCF` | Same header builder in selector ten. |
 | `07:FE6E` | `69 E9` | `06` | `06:E969` | `07:FE6D` | Overlapping word with final byte mask. |
-| `07:FEB9` | `A9 E9` | `06` | `06:E9A9` | `07:FEB8` | Horizontal variation. |
-| `07:FEC7` | `89 E9` | `06` | `06:E989` | `07:FEC6` | Vertical variation. |
+| `07:FEB9` | `A9 E9` | `06` | `06:E9A9` | `07:FEB8` | BG1 horizontal variation. |
+| `07:FEC7` | `89 E9` | `06` | `06:E989` | `07:FEC6` | BG2 horizontal variation. |
 | `07:FEC3` | `44 D0 7F` | encoded | `7F:D044` | `07:FEC2` | First output base. |
 | `07:FEE7` | `CC D0 7F` | encoded | `7F:D0CC` | `07:FEE6` | Second output base. |
 
@@ -53,11 +53,11 @@ The source is a SNES address. The file offset is hexadecimal in the headerless i
 | Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
 | `06:C8CB` | `0348CB` | `04:9935` | 35 | 1 | 1 | 35 | Legal indices below $23. Negative codes decline the request. |
-| `06:E954` | `036954` | `07:FC6B` | 7 | 1 | 1 | 7 | Channel five. Indirect mode $42, register $2111, table $00:0916 and indirect bank $7F. |
-| `06:E95B` | `03695B` | `07:F8C6` | 7 | 1 | 1 | 7 | Channel five. Mode $42, register $210D, table $00:0916, indirect bank $7F. |
-| `06:E962` | `036962` | `07:F8D2` | 7 | 1 | 1 | 7 | Channel four. Mode $42, register $210F, table $00:0936, indirect bank $7F. |
-| `06:E969` | `036969` | `07:FE6D` | 32 | 1 | 2 | 33 | Low byte ranges from zero to twenty. The final high byte is the first vertical sample. |
-| `06:E989` | `036989` | `07:FEC6` | 32 | 1 | 2 | 33 | Low nibble ranges from zero to two. The final high byte is the first horizontal sample. |
+| `06:E954` | `036954` | `07:FC6B` | 7 | 1 | 1 | 7 | Channel five. Indirect mode $42, BG3HOFS at $2111, table $00:0916 and indirect bank $7F. |
+| `06:E95B` | `03695B` | `07:F8C6` | 7 | 1 | 1 | 7 | Channel five. Mode $42, BG1HOFS at $210D, table $00:0916, indirect bank $7F. |
+| `06:E962` | `036962` | `07:F8D2` | 7 | 1 | 1 | 7 | Channel four. Mode $42, BG2HOFS at $210F, table $00:0936, indirect bank $7F. |
+| `06:E969` | `036969` | `07:FE6D` | 32 | 1 | 2 | 33 | Low byte ranges from zero to twenty. The final high byte is the first BG2 horizontal variation. |
+| `06:E989` | `036989` | `07:FEC6` | 32 | 1 | 2 | 33 | Low nibble ranges from zero to two. The final high byte is the first BG1 horizontal variation. |
 | `06:E9A9` | `0369A9` | `07:FEB8` | 32 | 1 | 2 | 33 | Low nibble alternates in pairs of ones and zeros. The final high byte at $06:E9C9 is discarded. |
 
 ## Annotated 65C816 instructions
@@ -142,7 +142,7 @@ Common selector-two tail, also reached directly for the temporary player overrid
 
 ### 07:FE93
 
-Select the page, then emit the horizontal sample and attenuate the vertical one.
+Select the page, then emit BG1 horizontal scroll and attenuate the BG2 horizontal variation.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
@@ -163,7 +163,7 @@ Select the page, then emit the horizontal sample and attenuate the vertical one.
 07:FEB8  16  16   LDA $E9A9,Y       ; Read a word, including one neighboring byte.
 07:FEBB  16  16   AND #$000F        ; Only the low nibble contributes. The selected values are zero or one.
 07:FEBE  16  16   CLC
-07:FEBF  16  16   ADC $1E5D         ; Unsigned modulo-65536 addition to the horizontal base.
+07:FEBF  16  16   ADC $1E5D         ; Unsigned modulo-65536 addition to BG1 X.
 07:FEC2  16  16   STA $7FD044,X     ; Write a full 16-bit sum. There is no final byte mask.
 07:FEC6  16  16   LDA $E989,Y       ; The second table supplies values zero through two.
 07:FEC9  16  16   AND #$000F
@@ -184,9 +184,9 @@ Second word and the two independent clocks.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-07:FEE2  16  16   CLC               ; Discard shift carry before adding the vertical base.
+07:FEE2  16  16   CLC               ; Discard shift carry before adding BG2 X.
 07:FEE3  16  16   ADC $1E9D         ; The final iteration sets the returned C and V.
-07:FEE6  16  16   STA $7FD0CC,X     ; Store the full vertical sum. Offset from the horizontal sample is $88.
+07:FEE6  16  16   STA $7FD0CC,X     ; Store the full BG2 horizontal sum, $88 bytes after the BG1 sample.
 07:FEEA  16  16   TYA
 07:FEEB  16  16   INC A
 07:FEEC  16  16   AND #$001F        ; Modulo 32 after every emitted pair. After 33 pairs A and Y contain initial phase plus one, masked.
@@ -251,7 +251,7 @@ Indexed read inside selector ten. The actual word overlaps the next entry.
 
 ```asm
 ; Source    M   X   Instruction       Interpretation
-07:FE68  16  16   LDA $1E5D         ; Read the horizontal camera base.
+07:FE68  16  16   LDA $1E5D         ; Read BG1 X for the fog layer.
 07:FE6B  16  16   LSR A             ; Unsigned half.
 07:FE6C  16  16   CLC
 07:FE6D  16  16   ADC $E969,Y       ; The high byte of this table word cannot affect the eventual low byte.
@@ -288,6 +288,9 @@ Executed from `7E:2314` after the boot copy. Relative targets in the listing use
 - `docs/parity/native-code/x2/x2-interrupts.md`
 - `XSharp.Gameplay.X2/WeatherSelectionController.cs`
 - `XSharp.Gameplay.X2/X2WeatherSelection.cs`
+- `docs/parity/cloud-reviews/b207-sponge-sun-fog.md`
+- `tools/parity/native_x2_sponge_sun_fog.py`
+- `tools/parity/test_x2_sponge_sun_fog.py`
 - `tools/parity/test_x2_weather_rows.py`
 - `tools/parity/test_native_rechecks.py`
 
@@ -295,5 +298,5 @@ Executed from `7E:2314` after the boot copy. Relative targets in the listing use
 
 - For consecutive visits starting at $09CC modulo four equal to zero, setup counts as visit one. The transition count reaches zero on visit 45 and the lock clears on 46. The phase advances on visit three and every five thereafter. The override at $07:F927 can keep the phase running without advancing the transition.
 - Weapon codes 7 and 16 supply $0A even though the normal candidate range lacks it. The test starts with a successful weapon response and an empty successor list, checks insertion of $04 and $0A, then tests admission of the latter separately. It does not assume an immediate switch or establish a particular input frame.
-- X2WeatherSelection and WeatherSelectionController expose candidate and region. The managed controller explicitly leaves the queue and weather effects separate. Compare both arrays, the two alternating lists and transfer ordering before changing the engine. The probes test CPU requests, without claiming HDMA scanline timing or visible scroll.
+- B207 checks the two sun streams, BG3 fog and the publication boundary in b207-sponge-sun-fog.md. On ce0f310a6 the managed transition matches action, phase, hold, applied weather and refresh for 881 controlled visits, but reloads five for fog at visit 228 where $07:FE8B loads three. The private recording confirms the sun headers only. A matching fog capture and a full display comparison remain open.
 - The channel slot order is specific to this X2 setup. Do not apply these stage or camera offsets to X1 or X3 without independent call and table evidence.

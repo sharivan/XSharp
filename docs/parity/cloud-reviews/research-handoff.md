@@ -19,8 +19,8 @@ oito foram reaproveitadas e uma foi ampliada em X2, em `08:A4D0`.
 As outras 32 ganharam análises próprias. Os 80 exemplos de chamadas,
 os 96 testes e as condições de entrada constam na [fila original](status.md).
 
-Os [testes posteriores](follow-ups.md) verificam **12.304 entradas**
-com 3.266 métodos. As contagens de entradas, fichas, testes e
+Os [testes posteriores](follow-ups.md) verificam **12.334 entradas**
+com 3.270 métodos. As contagens de entradas, fichas, testes e
 cenários têm unidades diferentes. Um teste pode alcançar várias rotinas.
 Uma única instrução também pode aparecer em mais de uma ficha.
 
@@ -29,7 +29,7 @@ Uma única instrução também pode aparecer em mais de uma ficha.
 | Jogo e índice | SHA-1 da ROM USA sem cabeçalho | Fichas iniciais → atuais | Fila inicial | Entradas posteriores |
 | --- | --- | ---: | ---: | ---: |
 | [X1](routine-index-x1.md) | `449a00631208fbcc8d58209e66d0d488674b7fb1` | 316 → 550 | 12/12 | 3.898 |
-| [X2](routine-index-x2.md) | `637079014421563283cded6aeaa0604597b2e33c` | 327 → 730 | 13/13 | 3.686 |
+| [X2](routine-index-x2.md) | `637079014421563283cded6aeaa0604597b2e33c` | 327 → 730 | 13/13 | 3.716 |
 | [X3](routine-index-x3.md) | `b226f7ec59283b05c1e276e2f433893f45027cac` | 318 → 593 | 16/16 | 4.720 |
 
 ### Bytes
@@ -42,10 +42,10 @@ Uma repetição pode ser preenchimento. O padrão sozinho não o comprova.
 
 | Jogo | Bytes documentados / tamanho | Parcela | Adicionais | Sem evidência | Repetidos | Outros |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 1.488.085/1.572.864 | 94,610% | 1.147 | 83.632 | 70.473 | 13.159 |
-| X2 | 1.482.981/1.572.864 | 94,285% | 4.025 | 85.858 | 65.537 | 20.321 |
+| X1 | 1.488.192/1.572.864 | 94,617% | 1.147 | 83.525 | 70.473 | 13.052 |
+| X2 | 1.483.203/1.572.864 | 94,300% | 4.025 | 85.636 | 65.537 | 20.099 |
 | X3 | 1.941.510/2.097.152 | 92,578% | 993 | 154.649 | 122.987 | 31.662 |
-| Total | 4.912.576/5.242.880 | 93,700% | 6.165 | 324.139 | 258.997 | 65.142 |
+| Total | 4.912.905/5.242.880 | 93,706% | 6.165 | 323.810 | 258.997 | 64.813 |
 
 Os [mapas de bancos](banks.md) e [intervalos sem explicação](gaps.md)
 mostram a distribuição. O campo `gapSurvey` de [frontier.json](frontier.json)
@@ -63,7 +63,7 @@ Os números abaixo medem trechos anotados que os testes executaram.
 | Jogo | Inícios alcançados / anotados | Com larguras confirmadas | Desvios com ambos os resultados / total | Só um resultado | Nenhum resultado |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | X1 | 52.524/86.085 | 52.470 | 3.857/8.160 | 1.116 | 3.187 |
-| X2 | 67.383/102.184 | 67.270 | 4.912/8.977 | 1.125 | 2.940 |
+| X2 | 67.470/102.269 | 67.357 | 4.926/8.986 | 1.120 | 2.940 |
 | X3 | 58.615/103.511 | 58.460 | 4.108/9.504 | 1.323 | 4.073 |
 
 O [registro de execução](execution.md) exige os bytes e o tamanho corretos.
@@ -73,8 +73,8 @@ de todos os campos. Cada índice por jogo aponta para os limites de cada ficha.
 
 | Jogo | Destinos ligados / distintos no despacho | Registros de fase | Ponteiros descritos | Campos descritos | Cenas integrais certificadas |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| X1 | 301/301 | 1.147 | 11.338 | 11.448 | 0 |
-| X2 | 301/301 | 1.427 | 13.701 | 12.633 | 0 |
+| X1 | 301/301 | 1.147 | 11.338 | 11.451 | 0 |
+| X2 | 301/301 | 1.427 | 13.728 | 12.637 | 0 |
 | X3 | 281/281 | 1.637 | 13.981 | 11.520 | 0 |
 
 O [despacho](../native-dispatch/README.md) une os seletores indexados
@@ -96,7 +96,7 @@ emulador ou acertar uma trajetória parcial não equivale a essa homologação.
 | Jogo | Inícios sem execução | Larguras a rever | Destinos diretos sem ficha | Sucessores possíveis | Entradas posteriores com lacuna local | Fichas sem execução atribuída |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | X1 | 33.561 | 54 | 2 | 0 | 0 | 1 |
-| X2 | 34.801 | 113 | 1 | 2 | 1 | 2 |
+| X2 | 34.799 | 113 | 1 | 1 | 1 | 2 |
 | X3 | 44.896 | 155 | 0 | 6 | 0 | 3 |
 
 1. Consulte [X1](routine-index-x1.md), [X2](routine-index-x2.md) e
@@ -128,8 +128,24 @@ O [índice do relatório em `b278f85d`](field-evidence.md) registra
 os 199 casos e aponta a próxima verificação dos 49 que ainda exigem
 acompanhamento segundo a classificação do relatório. Confira se
 cada divergência ainda ocorre na versão em uso.
+O [registro de 430 casos](field-progress.md) liga os mesmos IDs à
+revisão `ce0f310a6` e discrimina os 12 textos alterados desde
+`79557df3a`. Em dez deles, o link do relato passou a preceder o
+resultado. Os rótulos não medem compreensão das rotinas nem paridade
+da cena. As verificações de CPU abaixo usam estados iniciais delimitados.
 
 ### Mega Man X
+
+- **B306 e B310–317.** Em [Armored Armadillo](b306-armadillo-guard.md),
+  separar o disparo detectado na guarda daquele que efetivamente
+  toca o chefe. Os [seis subtipos de estilhaço](../native-code/x1/x1-pool-f3cf-22.md)
+  escolhem três poses. No aeroporto, verificar [o retorno das plataformas](b310-airport-returns.md)
+  e a ordem dos eventos no [embarque](b314-airport-scene.md).
+- **B321–323 e B343–350.** Em [Rangda](b343-rangda-orders.md), o nariz
+  destruído com um olho vivo mantém as paredes fechadas. Conferir os
+  planos de [Mandrill](b321-mandrill-planes.md), a água sobre a
+  [explosão de Octopus](b344-sigma3-defeat.md) e a habilitação da
+  [mandíbula de D-Rex](b347-drex-planes.md) antes de comparar a imagem.
 
 - **B72, Kuwanger.** Verificar os [14 marcadores](../native-x1-kuwanger-locks/README.md)
   da fase 07 e o [controle de câmera](../native-x1-kuwanger-focus/README.md).
@@ -225,6 +241,22 @@ cada divergência ainda ocorre na versão em uso.
   As gravações de outra revisão não servem como referência desta ROM.
 
 ### Mega Man X2
+
+- **B39, B45 e B51.** Comparar [a garra e os cinco elos](b39-mecha-phase.md)
+  antes da passagem dos objetos pequenos. A configuração experimental
+  5–9 dos contadores coincide nos 1.890 instantes medidos. A fase
+  completa continua em aberto. Na [plataforma da Probe 8201-U](../native-code/x2/x2-shared-07dc95.md)
+  verificar os cinco tempos de espera e o percurso horizontal de 96 pixels.
+- **B52, B58, B60, B61 e B68.** Distinguir a mudança de paleta no
+  [segundo efeito](b52-x2-flashes.md) da prioridade do [piloto do Rabbit](b68-rabbit-cockpit.md).
+  Em Flame Stag, conferir a [câmera antes do deslocamento](b58-stag-pillar.md),
+  a [admissão dos fragmentos](b60-beetron-pieces.md) e os
+  [seis impactos de Morgun](b61-morgun-display.md).
+- **B97 e B209–210.** No [Pararoid](b97-pararoid-competition.md), duas
+  colunas continuam elegíveis após a defesa. Comparar a primeira
+  atualização do Giga Crush no controlador e na fase. No [cabo de
+  Wire Sponge](b209-b210-sponge-cable.md), distinguir a volta e a
+  extensão antes de ajustar o desenho.
 
 - **B160 e B107, início da partida.** No [primeiro trajeto](b160-x2-intro-first.md)
   comparar a câmera no momento da seleção e no envio. O primeiro
@@ -356,6 +388,15 @@ cada divergência ainda ocorre na versão em uso.
   os testes existentes antes de programar novas medições.
 
 ### Mega Man X3
+
+- **B194–195.** Separar a [subida de Doppler](b194-doppler-ascent.md)
+  da [página de BG2 do Kaiser](b195-kaiser-layers.md) e da
+  [sobreposição das partes](b195-kaiser-occlusion.md). O controle
+  em emulador para a primeira passagem não estabelece a segunda forma.
+- **B355–362.** Na [abertura](b355-aircraft.md), distinguir os rastros
+  dos impactos dos tiros. Na troca para Zero, exportar o banco 1 com
+  os índices da [sala de Mac](b361-mac-room.md). A [entrada de Maoh](b362-maoh-room.md)
+  separa a porta, o carregamento do fundo e o primeiro dano.
 
 - **P02, Frost Shield.** Nos controles da versão `999a448e`,
   continuar a [atualização dos fragmentos durante a recuperação](../native-x3-frost-freeze/README.md)

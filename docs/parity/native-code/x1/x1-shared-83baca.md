@@ -1,6 +1,6 @@
 # X1 — Armored Armadillo shock slide and five mirrored armor fragments
 
-X1 USA v1.0, $83:BACA at headerless file offset $01BACA. After a pretested shock hold the boss shares a second timer between gravity and sliding, then requests up to five small effects in descending table order. Facing bit six negates both the horizontal offset and the horizontal velocity. Pool exhaustion ends emission but cannot prevent armor loss. The effect initializer retains these velocities because all five subtypes have bit seven clear. This differs from the four random pieces of a rock burst at $83:BB38.
+X1 USA v1.0, $83:BACA at headerless file offset $01BACA. After a pretested shock hold the boss shares a second timer between gravity and sliding, then requests up to five small effects in descending table order. Facing bit six negates both the horizontal offset and the horizontal velocity. Pool exhaustion ends emission but cannot prevent armor loss. The effect initializer retains these velocities because all five subtypes have bit seven clear. This differs from the four random pieces of a rock burst at $83:BB38. A second caller at $83:BB38 supplies six rock subtypes. The same reader selects group $63 with script table $AF:CE13. The 24 bytes start at file $0360B5. Subtype $23 between these two series is outside both controls.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -66,6 +66,7 @@ The source is a SNES address. The file offset is hexadecimal in the headerless i
 | `86:C9C4` | `0349C4` | `83:BB12` | 5 | 2 | 2 | 10 | Signed 8.8 X speeds before mirroring, in subpixels. -848, -488, -252, 840, 291. |
 | `86:C9CE` | `0349CE` | `83:BB1E` | 5 | 2 | 2 | 10 | Upward 8.8 speeds in subpixels. 768, 800, 1074, 599, 1334. |
 | `86:E09D` | `03609D` | `83:F95A`, `83:F977`, `83:F9AE`, `83:F972` | 5 | 4 | 1 + 1 + 1 + 1 | 20 | Operand `86:E025`, first byte index 120. Subtypes $1E through $22. Resource, group, selector and list offset in the shared four-byte directory. |
+| `86:E0B5` | `0360B5` | `83:F95A`, `83:F977`, `83:F9AE`, `83:F972` | 6 | 4 | 1 + 1 + 1 + 1 | 24 | Operand `86:E025`, first byte index 144. Rock subtypes $24..$29. All four readers run with DBR $86, A8/Y16, Y = 144..164 by four. No speed redraw at initialization. Slot parity replaces the parameter, leaving the selected script pointer at +$14. |
 
 ## Annotated 65C816 instructions
 
@@ -284,7 +285,7 @@ Shared effect initializer. Only positive subtypes are emitted here.
 83:F955  16  16   SEP #$20
 83:F957   8  16   LDA #$00
 83:F959   8  16   XBA
-83:F95A   8  16   LDA $E025,Y       ; Resource index $5D.
+83:F95A   8  16   LDA $E025,Y       ; DBR $86. Shed armor selects resource $5D. Rock subtypes $24..$29 select $5E.
 83:F95D   8  16   TAX
 83:F95E   8  16   LDA $7F8200,X
 83:F962   8  16   STA $18
@@ -296,7 +297,7 @@ Shared effect initializer. Only positive subtypes are emitted here.
 83:F970   8  16   TSB $11
 83:F972   8  16   LDA $E028,Y       ; Queue offset zero.
 83:F975   8  16   STA $12
-83:F977   8  16   LDA $E026,Y       ; Group $62.
+83:F977   8  16   LDA $E026,Y       ; Group $62 for shed armor, $63 for the rocks.
 83:F97A   8  16   STA $16
 83:F97C   8  16   STZ $10
 83:F97E   8  16   REP #$20
@@ -320,7 +321,7 @@ Shared effect initializer. Only positive subtypes are emitted here.
 83:F9A8  16  16   SEP #$20
 83:F9AA   8  16   AND #$20
 83:F9AC   8  16   STA $0B           ; Reuse parameter for alternating visibility, according to slot parity.
-83:F9AE   8  16   LDA $E027,Y       ; Scripts in emission order $10, $11, $13, $14 and $12.
+83:F9AE   8  16   LDA $E027,Y       ; Shed armor in emission order $10, $11, $13, $14 and $12. The six rock subtypes give scripts 4, 5, 6, 4, 5, 6.
 83:F9B1   8  16   JML $848F07       ; Tail selection at M8/X16. No position step on initialization.
 ```
 
@@ -396,6 +397,7 @@ Skipped.
 - `XSharp.Tests/X1ArmoredArmadilloControlTests.cs`
 - `tools/parity/native_notes/x1-shared-83b3c7.json`
 - `tools/parity/test_x1_bank03.py`
+- `tools/parity/test_x1_armadillo.py`
 
 ## Open questions
 

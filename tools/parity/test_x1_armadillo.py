@@ -226,6 +226,63 @@ class ArmadilloVisits(unittest.TestCase):
             else:
                 self.assertEqual((state(p), p.byte(0x1E78), *motion(p, BOSS)[2:]), ("Ricochet", 1, 1083, 1083))
 
+    def test_rock_burst_uses_six_subtypes_for_three_poses(self):
+        readers = {0x83BB62: (0x86C9D8, 8), 0x83BB79: (0x86C9EB, 16), 0x83BB8E: (0x86CA0B, 16),
+                   0x83F95A: (0x86E025, 8), 0x83F977: (0x86E026, 8),
+                   0x83F9AE: (0x86E027, 8), 0x83F972: (0x86E028, 8)}
+        seen = {pc: set() for pc in readers}
+        for seed in (*range(16), 0x123):
+            p = deepcopy(self.before_roll_impact)
+            p.put(0x0BA6, seed, 2)
+            # Four earlier bursts remain in this actor-only fixture.
+            first_slot = next(slot for slot in range(EFFECT, 0x1D08, 32) if not p.word(slot))
+            self.assertEqual(first_slot, 0x1BA8)
+            data, inputs = p._data, []
+
+            def observe(name, mode, arg, pc):
+                if pc in readers:
+                    base, width = readers[pc]
+                    self.assertEqual((name, p.db, p.m, p.ix), ("LDA", 0x86, width, 16))
+                    self.assertEqual(p._effective(mode, arg), base + p.y)
+                    seen[pc].add(p.y)
+                    inputs.append((pc, p.y, p.p & 1))
+                return data(name, mode, arg, pc)
+
+            p._data = observe
+            visit(p, 360)
+            self.assertIn(0x83B4C4, p.trace)
+            self.assertEqual(len(inputs), 12)
+            self.assertEqual(p.trace.count(0x849086), 10)
+            self.assertEqual(p.word(first_slot + 128 + 10), 0x0022)
+            first = inputs[0][1] - 3
+            self.assertIn(first, range(16))
+            for i in range(4):
+                slot = first_slot + i * 32
+                (a, variant, _), (b, dx, carry), (c, dy, _) = inputs[3*i:3*i+3]
+                self.assertEqual((a, b, c), (0x83BB62, 0x83BB79, 0x83BB8E))
+                self.assertEqual((variant, carry), (first + 3 - i, (3 - i) & 1))
+                subtype = 0x24 + variant % 6
+                self.assertEqual((p.byte(slot+10), p.byte(slot+11)), (0x2B, subtype))
+                vx, vy = p.word(0x86C9EB + dx), p.word(0x86CA0B + dy)
+                speed = (-vx & 0xFFFF if carry else vx, vy)
+                self.assertEqual((p.word(slot+26), p.word(slot+28)), speed)
+                inputs_before = len(inputs)
+                select(p, slot)
+                p.run(0x80F522)
+                self.assertEqual([k for _, k, _ in inputs[inputs_before:]], [4 * subtype] * 4)
+                self.assertEqual((p.byte(slot+11), p.byte(slot+18), p.byte(slot+22)), (32*(i & 1), 0, 0x63))
+                self.assertEqual((p.word(slot+26), p.word(slot+28)), speed)
+                self.assertEqual(p.trace.count(0x849086), 0)
+                table = 0xAF0000 | p.word(0xAFA000 + 3*0x63)
+                self.assertEqual(table, 0xAFCE13)
+                relative = p.word(table + 2 * (4 + variant % 3))
+                self.assertEqual(p.word(slot + 20), (table + relative) & 0xFFFF)
+            del p._data
+        for pc in readers:
+            expected = (range(19) if pc == 0x83BB62 else range(0, 32, 2)
+                        if pc in (0x83BB79, 0x83BB8E) else range(144, 168, 4))
+            self.assertEqual(seen[pc], set(expected), f"{pc:06X}")
+
     def test_ricochet_axes_and_floor_draw_before_rock_effects(self):
         p = deepcopy(self.before_roll_impact)
         p.put(0x0BA6, 9, 2)

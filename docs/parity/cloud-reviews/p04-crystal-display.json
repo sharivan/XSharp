@@ -1,0 +1,46 @@
+{
+  "evidence": {
+    "count": 918,
+    "displays": [
+      5820,
+      5851,
+      5852,
+      5853,
+      5856,
+      5860,
+      5861,
+      5862,
+      5870,
+      6002,
+      6031,
+      6032,
+      6033,
+      6034,
+      6307,
+      6308,
+      6309,
+      6310,
+      6351,
+      6400,
+      6426,
+      6427,
+      6428,
+      6470
+    ],
+    "domainsAndPixels": "2ecb56161d9ff9dac9fec2163fa53ef651c947356510e8111dfdf563780a0163",
+    "sites": "e01094d825f16beeb72e9e918c4462c89ea66732ccad781b609fa8322ab99102",
+    "trace": "77633A9202E0DFFEDCCEA8B4FE24DC7358C144EF1454381F673C0D0CCEB3551F",
+    "wram": "7DF82696ECE73ACBBCCD2D1C84FFB1EA8140C3E80953A33FE907E4649117A9A2"
+  },
+  "schema": 1,
+  "warnings": {
+    "normal": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    },
+    "paused-a": {
+      "waterboxHashMismatch": 0,
+      "x11BadMatch": 2
+    }
+  }
+}

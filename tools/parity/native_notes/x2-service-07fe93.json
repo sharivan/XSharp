@@ -2,7 +2,7 @@
   "id": "x2-service-07fe93",
   "game": "X2",
   "title": "Alternating weather rows, attenuation, weapon input and HDMA publication",
-  "summary": "Family one $19 in X2 stage $02 calls $07:FE93 (headerless file $03FE93) at $07:F930 for selector $02, the path that clears $1F53. D addresses a $20-byte record from $1818, DBR=$06, M16/X16 and binary arithmetic are required. The writer uses both camera words, a shared 32-position phase and an attenuation count. It fills 33 word positions per stream and clears the next word first. The 33rd position repeats the first sample. The paired descriptors at $08DF and $08E6 assign channels five and four to $210D and $210F. Selector $0A uses the already reviewed $07:FE46 instead and installs a single descriptor for $2111 at $08DF. The two callers share $07:FDDC for row headers. The write addresses differ from the published table addresses by exactly $50. The isolated checks execute both the copied descriptor programmer and the later publication path, up to the hardware boundary.",
+  "summary": "Family one $19 in X2 stage $02 calls $07:FE93 (headerless file $03FE93) at $07:F930 for selector $02, the path that clears $1F53. D addresses a $20-byte record from $1818, DBR=$06, M16/X16 and binary arithmetic are required. The writer uses both horizontal camera words, a shared 32-position phase and an attenuation count. It fills 33 word positions per stream and clears the next word first. The 33rd position repeats the first sample. The paired descriptors at $08DF and $08E6 assign channel five to BG1HOFS ($210D) and channel four to BG2HOFS ($210F). Selector $0A uses the already reviewed $07:FE46 instead and installs a single descriptor for BG3HOFS ($2111) at $08DF. The two callers share $07:FDDC for row headers. The write addresses differ from the published table addresses by exactly $50. The isolated checks execute both the copied descriptor programmer and the later publication path, up to the hardware boundary.",
   "sources": [
     "docs/parity/native-code/x2/x2-pool-f653-19.md",
     "docs/parity/native-code/x2/x2-shared-07fda2.md",
@@ -11,6 +11,9 @@
     "docs/parity/native-code/x2/x2-interrupts.md",
     "XSharp.Gameplay.X2/WeatherSelectionController.cs",
     "XSharp.Gameplay.X2/X2WeatherSelection.cs",
+    "docs/parity/cloud-reviews/b207-sponge-sun-fog.md",
+    "tools/parity/native_x2_sponge_sun_fog.py",
+    "tools/parity/test_x2_sponge_sun_fog.py",
     "tools/parity/test_x2_weather_rows.py",
     "tools/parity/test_native_rechecks.py"
   ],
@@ -78,7 +81,7 @@
       "count": 30,
       "m": 16,
       "x": 16,
-      "role": "Select the page, then emit the horizontal sample and attenuate the vertical one.",
+      "role": "Select the page, then emit BG1 horizontal scroll and attenuate the BG2 horizontal variation.",
       "notes": {
         "07FE96": "A word load also fetches the region. Only bit zero of the first byte reaches carry.",
         "07FE99": "Clear selects displacements zero in both arrays.",
@@ -89,7 +92,7 @@
         "07FEB4": "Y is a byte offset, not a doubled word index.",
         "07FEB8": "Read a word, including one neighboring byte.",
         "07FEBB": "Only the low nibble contributes. The selected values are zero or one.",
-        "07FEBF": "Unsigned modulo-65536 addition to the horizontal base.",
+        "07FEBF": "Unsigned modulo-65536 addition to BG1 X.",
         "07FEC2": "Write a full 16-bit sum. There is no final byte mask.",
         "07FEC6": "The second table supplies values zero through two.",
         "07FECC": "Keep the unshifted sample for this row.",
@@ -107,9 +110,9 @@
       "x": 16,
       "role": "Second word and the two independent clocks.",
       "notes": {
-        "07FEE2": "Discard shift carry before adding the vertical base.",
+        "07FEE2": "Discard shift carry before adding BG2 X.",
         "07FEE3": "The final iteration sets the returned C and V.",
-        "07FEE6": "Store the full vertical sum. Offset from the horizontal sample is $88.",
+        "07FEE6": "Store the full BG2 horizontal sum, $88 bytes after the BG1 sample.",
         "07FEEC": "Modulo 32 after every emitted pair. After 33 pairs A and Y contain initial phase plus one, masked.",
         "07FEF0": "X advances by two. At exit X is $0042 or $0086.",
         "07FEF5": "A negative count ends the 33rd pair.",
@@ -154,7 +157,7 @@
       "x": 16,
       "role": "Indexed read inside selector ten. The actual word overlaps the next entry.",
       "notes": {
-        "07FE68": "Read the horizontal camera base.",
+        "07FE68": "Read BG1 X for the fog layer.",
         "07FE6B": "Unsigned half.",
         "07FE6D": "The high byte of this table word cannot affect the eventual low byte.",
         "07FE71": "The low operand byte is the high byte of the updated phase position.",
@@ -260,7 +263,7 @@
       "base": "Low WRAM",
       "offset": "$0000..0005",
       "size": 6,
-      "meaning": "Word budget, shift count, original vertical sample. Both counters end at $FFFF. $FDDC then reuses $0000 for the page offset.",
+      "meaning": "Word budget, shift count, original BG2 horizontal sample. Both counters end at $FFFF. $FDDC then reuses $0000 for the page offset.",
       "refs": [
         "07FEAF",
         "07FECC",
@@ -273,7 +276,7 @@
       "base": "Low WRAM",
       "offset": "$1E5D",
       "size": 2,
-      "meaning": "Horizontal camera base. Selector ten halves it, selector two uses the full word.",
+      "meaning": "BG1 X. Selector ten halves it for BG3. Selector two uses the full word.",
       "refs": [
         "07FEBF",
         "07FE68"
@@ -283,7 +286,7 @@
       "base": "Low WRAM",
       "offset": "$1E9D",
       "size": 2,
-      "meaning": "Vertical camera base, present in selector two.",
+      "meaning": "BG2 X for selector two. The second stream writes BG2HOFS at $210F.",
       "refs": [
         "07FEE3"
       ]
@@ -292,7 +295,7 @@
       "base": "WRAM bank $7F",
       "offset": "$D044..D0CB",
       "size": 136,
-      "meaning": "Horizontal pages zero and one, each with 33 words and a zero word.",
+      "meaning": "BG1 or BG3 horizontal pages zero and one, each with 33 words and a zero word.",
       "refs": [
         "07FEC2",
         "07FEA1"
@@ -302,7 +305,7 @@
       "base": "WRAM bank $7F",
       "offset": "$D0CC..D153",
       "size": 136,
-      "meaning": "Second pair of pages, with the same shape. Selector ten leaves all 33 data words unchanged.",
+      "meaning": "BG2 horizontal pages with the same shape. Selector ten leaves all 33 data words unchanged.",
       "refs": [
         "07FEE6",
         "07FEA8",
@@ -454,7 +457,7 @@
       "bank": "06",
       "target": "06E9A9",
       "use": "07FEB8",
-      "meaning": "Horizontal variation."
+      "meaning": "BG1 horizontal variation."
     },
     {
       "at": "07FEC7",
@@ -462,7 +465,7 @@
       "bank": "06",
       "target": "06E989",
       "use": "07FEC6",
-      "meaning": "Vertical variation."
+      "meaning": "BG2 horizontal variation."
     },
     {
       "at": "07FEC3",
@@ -492,35 +495,35 @@
       "use": "07FC6B",
       "count": 7,
       "stride": 1,
-      "meaning": "Channel five. Indirect mode $42, register $2111, table $00:0916 and indirect bank $7F."
+      "meaning": "Channel five. Indirect mode $42, BG3HOFS at $2111, table $00:0916 and indirect bank $7F."
     },
     {
       "at": "06E95B",
       "use": "07F8C6",
       "count": 7,
       "stride": 1,
-      "meaning": "Channel five. Mode $42, register $210D, table $00:0916, indirect bank $7F."
+      "meaning": "Channel five. Mode $42, BG1HOFS at $210D, table $00:0916, indirect bank $7F."
     },
     {
       "at": "06E962",
       "use": "07F8D2",
       "count": 7,
       "stride": 1,
-      "meaning": "Channel four. Mode $42, register $210F, table $00:0936, indirect bank $7F."
+      "meaning": "Channel four. Mode $42, BG2HOFS at $210F, table $00:0936, indirect bank $7F."
     },
     {
       "at": "06E969",
       "use": "07FE6D",
       "count": 32,
       "stride": 1,
-      "meaning": "Low byte ranges from zero to twenty. The final high byte is the first vertical sample."
+      "meaning": "Low byte ranges from zero to twenty. The final high byte is the first BG2 horizontal variation."
     },
     {
       "at": "06E989",
       "use": "07FEC6",
       "count": 32,
       "stride": 1,
-      "meaning": "Low nibble ranges from zero to two. The final high byte is the first horizontal sample."
+      "meaning": "Low nibble ranges from zero to two. The final high byte is the first BG1 horizontal variation."
     },
     {
       "at": "06E9A9",
@@ -533,7 +536,7 @@
   "gaps": [
     "For consecutive visits starting at $09CC modulo four equal to zero, setup counts as visit one. The transition count reaches zero on visit 45 and the lock clears on 46. The phase advances on visit three and every five thereafter. The override at $07:F927 can keep the phase running without advancing the transition.",
     "Weapon codes 7 and 16 supply $0A even though the normal candidate range lacks it. The test starts with a successful weapon response and an empty successor list, checks insertion of $04 and $0A, then tests admission of the latter separately. It does not assume an immediate switch or establish a particular input frame.",
-    "X2WeatherSelection and WeatherSelectionController expose candidate and region. The managed controller explicitly leaves the queue and weather effects separate. Compare both arrays, the two alternating lists and transfer ordering before changing the engine. The probes test CPU requests, without claiming HDMA scanline timing or visible scroll.",
+    "B207 checks the two sun streams, BG3 fog and the publication boundary in b207-sponge-sun-fog.md. On ce0f310a6 the managed transition matches action, phase, hold, applied weather and refresh for 881 controlled visits, but reloads five for fog at visit 228 where $07:FE8B loads three. The private recording confirms the sun headers only. A matching fog capture and a full display comparison remain open.",
     "The channel slot order is specific to this X2 setup. Do not apply these stage or camera offsets to X1 or X3 without independent call and table evidence."
   ]
 }

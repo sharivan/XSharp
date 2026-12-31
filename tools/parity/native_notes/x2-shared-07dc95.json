@@ -2,12 +2,14 @@
   "id": "x2-shared-07dc95",
   "game": "X2",
   "title": "Barite Laser carriers in the approach to the stage 09 wall",
-  "summary": "X2 USA, $07:DC95 at headerless file offset $03DC95. The three elevated type 3 ID $2C markers around wall 75 are moving objects. Markers 74 and 84 support the two inward-facing lasers. Marker 78 carries neither. Each rises by increasing subpixel steps. At clock eight all three request a linked small object. Its allocation leaves X16 through the carrier tail, while the ordinary path keeps X8.",
+  "summary": "X2 USA, $07:DC95 at headerless file offset $03DC95. The three elevated type 3 ID $2C markers around wall 75 are moving objects. Markers 74 and 84 support the two inward-facing lasers. Marker 78 carries neither. Each rises by increasing subpixel steps. At clock eight all three request a linked small object. Its allocation leaves X16 through the carrier tail, while the ordinary path keeps X8. A second experiment follows the same actor through all eight motion phases. Each of the five vertical travel settings uses a word counter. The horizontal trip lasts 384 eligible visits each way.",
   "sources": [
     "docs/parity/native-code/x2/x2-actor-barite-laser.md",
     "docs/parity/native-code/x2/x2-service-019bcf.md",
     "docs/parity/native-placements/x2.md",
-    "tools/parity/test_x2_strike_receivers.py"
+    "tools/parity/test_x2_strike_receivers.py",
+    "docs/parity/native-code/x2/x2-actor-51.md",
+    "tools/parity/test_x2_barite_carrier.py"
   ],
   "blocks": [
     {
@@ -17,9 +19,9 @@
       "x": 8,
       "role": "Active carrier after the main table. D selects a $40-byte enemy slot.",
       "notes": {
-        "07DC95": "The three parameters are $40, $80 and $00.",
-        "07DC99": "All lack bit five.",
-        "07DC9F": "None has low nibble four.",
+        "07DC95": "The three stage 09 markers examined here use parameters $40, $80 and $00.",
+        "07DC99": "Parameter $20 bypasses this window on both horizontal legs.",
+        "07DC9F": "Low nibble four also bypasses the window on the long vertical trip.",
         "07DCA1": "Evaluate the wide retention window.",
         "07DCA4": "Clear carry permits normal processing.",
         "07DCA6": "The controlled outside positions release the carrier."
@@ -51,7 +53,7 @@
         "07DCAE": "Resolve the player interaction.",
         "07DCB2": "Test contact against the current player.",
         "07DCB6": "The three markers use phase zero during the observed approach.",
-        "07DCB8": "Call the word at $DCC6. The returned index width depends on the clock."
+        "07DCB8": "Use +$02 directly as a byte displacement in the eight-word table. The returned index width depends on the allocation."
       }
     },
     {
@@ -87,8 +89,8 @@
       "notes": {
         "07DDFE": "Remove both mount bits.",
         "07DE00": "Double the remaining value.",
-        "07DE02": "Read $10 at $06:CD80.",
-        "07DE07": "Read zero at $06:CD81.",
+        "07DE02": "Load the low byte of the wait from bank $06 at $CD80 + 2 × parameter.",
+        "07DE07": "Read the next byte. Only the parameter-four placement sets it to one.",
         "07DE0A": "Complete the word at +$33."
       }
     },
@@ -164,9 +166,171 @@
       "count": 1,
       "m": 8,
       "x": 8,
-      "role": "No transport with the player at (1888,1318).",
+      "role": "Both paths rejoin here. The call preserves the entry status, including index width.",
       "notes": {
         "07DDFB": "Return to the carrier animation."
+      }
+    },
+    {
+      "at": "07DDF7",
+      "count": 1,
+      "m": 8,
+      "x": 8,
+      "role": "Player standing on the moving parent. File $03DDF7, D=$0D18 and DBR=$06 in the single-parent test.",
+      "notes": {
+        "07DDF7": "Carry set after LSR means +$2C bit zero was set. Apply integer position minus the pre-motion snapshot to X and Y. P is restored even after an allocation left X16."
+      }
+    },
+    {
+      "at": "07DCF5",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $02 counts down before moving.",
+      "notes": {
+        "07DCF5": "Decrement the wait word at +$33.",
+        "07DCF8": "A nonzero result permits another upward step.",
+        "07DCFC": "Set phase four without applying velocity or requesting the effect on this visit."
+      }
+    },
+    {
+      "at": "07DCFF",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $02 while time remains.",
+      "notes": {
+        "07DCFF": "Subtract the stored positive velocity from the fixed-point Y position.",
+        "07DD03": "Supply $16 to the shared request gate."
+      }
+    },
+    {
+      "at": "07DD08",
+      "count": 7,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $04 passes through zero and reverses.",
+      "notes": {
+        "07DD08": "Subtract acceleration from vertical speed before the displacement.",
+        "07DD0E": "Zero still selects phase four.",
+        "07DD12": "Switch only after the speed reaches minus four subpixels.",
+        "07DD14": "Use $15 for the request even on the transition."
+      }
+    },
+    {
+      "at": "07DD19",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $06 reaches the negative speed limit.",
+      "notes": {
+        "07DD19": "Keep accelerating downward.",
+        "07DD22": "Compare minus 256 with the word at +$1C.",
+        "07DD24": "The negative result keeps phase six in the measured range.",
+        "07DD26": "Equality clamps on this side, unlike the upward leg.",
+        "07DD2C": "Select phase eight.",
+        "07DD2E": "Reload the same wait and return through its RTS."
+      }
+    },
+    {
+      "at": "07DD31",
+      "count": 3,
+      "m": 16,
+      "x": 8,
+      "role": "Before the negative speed limit, A is sixteen bits at the branch destination.",
+      "notes": {
+        "07DD31": "Restore byte A before loading the request.",
+        "07DD35": "Leave through the same clock test as phase four."
+      }
+    },
+    {
+      "at": "07DD38",
+      "count": 5,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $08 uses the second copy of the wait.",
+      "notes": {
+        "07DD38": "Decrement before displacement.",
+        "07DD3B": "Only nonzero time reaches the motion service.",
+        "07DD3F": "Select phase $0A on the stationary visit."
+      }
+    },
+    {
+      "at": "07DD42",
+      "count": 3,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $08 moves down while time remains.",
+      "notes": {
+        "07DD42": "Subtract the negative velocity to add one pixel.",
+        "07DD48": "Visit the effect gate with $15."
+      }
+    },
+    {
+      "at": "07DD4B",
+      "count": 10,
+      "m": 8,
+      "x": 8,
+      "role": "Phase $0A returns to the initial height.",
+      "notes": {
+        "07DD4B": "Add four to upward speed and integrate.",
+        "07DD51": "Negative speed postpones the height correction.",
+        "07DD53": "Reset the phase byte on the first zero speed.",
+        "07DD55": "Read the integer height saved at initialization by $07:DC79 and $07:DC7D.",
+        "07DD5B": "Restore the high byte without clearing the fraction at +$07.",
+        "07DD5F": "Even the return visit tests the effect clock."
+      }
+    },
+    {
+      "at": "07DD62",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal leg to the right. The entry latch is local to this leg.",
+      "notes": {
+        "07DD62": "Read +$03.",
+        "07DD64": "Skip reinitialization when already in motion.",
+        "07DD66": "Mark the first visit.",
+        "07DD6A": "Set the initial count to 384.",
+        "07DD6F": "Use signed speed $0040, one quarter pixel per eligible visit.",
+        "07DD76": "Decrement even on the first visit.",
+        "07DD79": "Keep the current phase for nonzero time.",
+        "07DD7D": "Select $0E for the next visit.",
+        "07DD7F": "Rearm the entry latch.",
+        "07DD81": "Integrate the old speed even on the last visit.",
+        "07DD87": "Test the shared clock with parameter $15."
+      }
+    },
+    {
+      "at": "07DD8A",
+      "count": 17,
+      "m": 8,
+      "x": 8,
+      "role": "Horizontal leg to the left. The entry latch is local to this leg.",
+      "notes": {
+        "07DD8A": "Read +$03.",
+        "07DD8C": "Skip reinitialization when already in motion.",
+        "07DD8E": "Mark the first visit.",
+        "07DD92": "Set the initial count to 384.",
+        "07DD97": "Use signed speed $FFC0, one quarter pixel per eligible visit.",
+        "07DD9E": "Decrement even on the first visit.",
+        "07DDA1": "Keep the current phase for nonzero time.",
+        "07DDA5": "Select $0C for the next visit.",
+        "07DDA7": "Rearm the entry latch.",
+        "07DDA9": "Integrate the old speed even on the last visit.",
+        "07DDAF": "Test the shared clock with parameter $15."
+      }
+    },
+    {
+      "at": "07DE99",
+      "count": 4,
+      "m": 8,
+      "x": 8,
+      "role": "Common countdown. Called only with a positive duration in these cycles.",
+      "notes": {
+        "07DE99": "Widen A for the word operation.",
+        "07DE9B": "Decrement +$33 and +$34 together.",
+        "07DE9D": "Restore byte A and preserve Z for the caller."
       }
     }
   ],
@@ -203,10 +367,13 @@
       "base": "Receiver direct page",
       "offset": "+$33",
       "size": 2,
-      "meaning": "Two wait bytes selected after clamping the speed.",
+      "meaning": "Vertical wait from the selected word, or 384 on each horizontal leg.",
       "refs": [
         "07DE05",
-        "07DE0A"
+        "07DE0A",
+        "07DE9B",
+        "07DD6D",
+        "07DD95"
       ]
     },
     {
@@ -243,6 +410,56 @@
       "meaning": "The three parent addresses are $0D58, $0D98 and $0DD8.",
       "refs": [
         "07DDDF"
+      ]
+    },
+    {
+      "base": "Receiver direct page",
+      "offset": "+$02",
+      "size": 1,
+      "meaning": "Even byte displacement in the phase table at $07:DCC6.",
+      "refs": [
+        "07DCB6",
+        "07DCFC",
+        "07DD12",
+        "07DD2C",
+        "07DD3F",
+        "07DD53",
+        "07DD7D",
+        "07DDA5"
+      ]
+    },
+    {
+      "base": "Receiver direct page",
+      "offset": "+$03",
+      "size": 1,
+      "meaning": "Entry latch for each horizontal leg.",
+      "refs": [
+        "07DD62",
+        "07DD66",
+        "07DD7F",
+        "07DD8A",
+        "07DD8E",
+        "07DDA7"
+      ]
+    },
+    {
+      "base": "Receiver direct page",
+      "offset": "+$1A",
+      "size": 2,
+      "meaning": "Signed horizontal velocity in units of 1/256 pixel.",
+      "refs": [
+        "07DD72",
+        "07DD9A"
+      ]
+    },
+    {
+      "base": "Receiver direct page",
+      "offset": "+$35",
+      "size": 2,
+      "meaning": "Saved integer Y, independent of the live fractional byte.",
+      "refs": [
+        "07DD55",
+        "07DD59"
       ]
     }
   ],
@@ -342,24 +559,236 @@
       "target": "07DCD6",
       "use": "07DCB8",
       "meaning": "Phase zero of the active carrier."
+    },
+    {
+      "at": "07DCC8",
+      "width": 2,
+      "bank": "07",
+      "target": "07DCF5",
+      "use": "07DCB8",
+      "meaning": "Steady ascent."
+    },
+    {
+      "at": "07DCCA",
+      "width": 2,
+      "bank": "07",
+      "target": "07DD08",
+      "use": "07DCB8",
+      "meaning": "Upward braking."
+    },
+    {
+      "at": "07DCCC",
+      "width": 2,
+      "bank": "07",
+      "target": "07DD19",
+      "use": "07DCB8",
+      "meaning": "Downward acceleration."
+    },
+    {
+      "at": "07DCCE",
+      "width": 2,
+      "bank": "07",
+      "target": "07DD38",
+      "use": "07DCB8",
+      "meaning": "Steady descent."
+    },
+    {
+      "at": "07DCD0",
+      "width": 2,
+      "bank": "07",
+      "target": "07DD4B",
+      "use": "07DCB8",
+      "meaning": "Return to the original height."
+    },
+    {
+      "at": "07DCD2",
+      "width": 2,
+      "bank": "07",
+      "target": "07DD62",
+      "use": "07DCB8",
+      "meaning": "Rightward leg."
+    },
+    {
+      "at": "07DCD4",
+      "width": 2,
+      "bank": "07",
+      "target": "07DD8A",
+      "use": "07DCB8",
+      "meaning": "Leftward leg."
+    },
+    {
+      "at": "07DCF6",
+      "width": 2,
+      "bank": "07",
+      "target": "07DE99",
+      "use": "07DCF5",
+      "meaning": "Ascent time."
+    },
+    {
+      "at": "07DD06",
+      "width": 2,
+      "bank": "07",
+      "target": "07DDB2",
+      "use": "07DD05",
+      "meaning": "Ascent effect."
+    },
+    {
+      "at": "07DD17",
+      "width": 2,
+      "bank": "07",
+      "target": "07DDB2",
+      "use": "07DD16",
+      "meaning": "Deceleration effect."
+    },
+    {
+      "at": "07DD2F",
+      "width": 2,
+      "bank": "07",
+      "target": "07DDFC",
+      "use": "07DD2E",
+      "meaning": "Reload wait."
+    },
+    {
+      "at": "07DD36",
+      "width": 2,
+      "bank": "07",
+      "target": "07DDB2",
+      "use": "07DD35",
+      "meaning": "Falling effect."
+    },
+    {
+      "at": "07DD39",
+      "width": 2,
+      "bank": "07",
+      "target": "07DE99",
+      "use": "07DD38",
+      "meaning": "Descent time."
+    },
+    {
+      "at": "07DD49",
+      "width": 2,
+      "bank": "07",
+      "target": "07DDB2",
+      "use": "07DD48",
+      "meaning": "Descent effect."
+    },
+    {
+      "at": "07DD60",
+      "width": 2,
+      "bank": "07",
+      "target": "07DDB2",
+      "use": "07DD5F",
+      "meaning": "Return effect."
+    },
+    {
+      "at": "07DD77",
+      "width": 2,
+      "bank": "07",
+      "target": "07DE99",
+      "use": "07DD76",
+      "meaning": "Rightward time."
+    },
+    {
+      "at": "07DD88",
+      "width": 2,
+      "bank": "07",
+      "target": "07DDB2",
+      "use": "07DD87",
+      "meaning": "Rightward effect."
+    },
+    {
+      "at": "07DD9F",
+      "width": 2,
+      "bank": "07",
+      "target": "07DE99",
+      "use": "07DD9E",
+      "meaning": "Leftward time."
+    },
+    {
+      "at": "07DDB0",
+      "width": 2,
+      "bank": "07",
+      "target": "07DDB2",
+      "use": "07DDAF",
+      "meaning": "Leftward effect."
+    },
+    {
+      "at": "07DD00",
+      "width": 3,
+      "target": "00DA02",
+      "use": "07DCFF",
+      "meaning": "Constant upward speed."
+    },
+    {
+      "at": "07DD09",
+      "width": 3,
+      "target": "00D919",
+      "use": "07DD08",
+      "meaning": "Reverse vertical motion."
+    },
+    {
+      "at": "07DD1A",
+      "width": 3,
+      "target": "00D919",
+      "use": "07DD19",
+      "meaning": "Continue downward."
+    },
+    {
+      "at": "07DD43",
+      "width": 3,
+      "target": "00DA02",
+      "use": "07DD42",
+      "meaning": "Constant downward speed."
+    },
+    {
+      "at": "07DD4C",
+      "width": 3,
+      "target": "00D957",
+      "use": "07DD4B",
+      "meaning": "Brake before reset."
+    },
+    {
+      "at": "07DD82",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "07DD81",
+      "meaning": "Move right."
+    },
+    {
+      "at": "07DDAA",
+      "width": 3,
+      "target": "00D9E3",
+      "use": "07DDA9",
+      "meaning": "Move left."
+    },
+    {
+      "at": "07DDF8",
+      "width": 3,
+      "target": "08CD2E",
+      "use": "07DDF7",
+      "meaning": "Integer rider displacement."
     }
   ],
   "gaps": [
     "Companion to the B51 pull probe at $07:DF4F. Four actor records are admitted in order 75, 74, 84 and 78. The camera is at (1792,1120). Clocks zero through eleven use the same scan slice. On clock n after initialization, the carrier has risen by 2n(n+1)/256 pixels. Clock eight leaves Y fractions 112. At clock eleven the carrier at X=1912 reaches integer Y=1294 and fraction 248.",
     "The pending slots at $1818, $1838 and $1858 retain Y=1199, 1167 and 1295 until the excluded small pass. The test observes only creation. It makes no claim about rendering or the later object lifetime.",
     "A separate continuation dispatches marker 78 alone through clock 65. Clock 64 integrates exactly one pixel and leaves phase zero. Clock 65 integrates 260/256 before clamping velocity to 256, retaining Y fraction 124, selecting phase two and installing counter 16.",
-    "Independent forks set the camera on each boundary or one pixel beyond it. The outer cases reach $07:DCA6 and clear the carrier header. The three tested parameters leave the exceptional camera paths, phase-two movement and the player transport path open."
+    "Independent forks place the camera on each boundary or one pixel beyond it. The outer cases reach $07:DCA6 and clear the carrier header. The horizontal and long vertical cases take separate camera bypasses. The experiment keeps the actor centered for motion and leaves the offscreen lifetime open.",
+    "The rider control puts X 40 pixels above record 78. The carrier at D=$0D18 holds contact $81 even when the player fraction is $9E. $08:CD2E preserves the rider fractions. At 60 pixels of separation the first carrier step changes integer Y but skips transport. The player and effect pools do not get a separate turn after the controlled setup.",
+    "At stage/index 09/78, 02/24, 03/40, 02/26 and 0A/39 the first vertical cycles last 289, 321, 353, 385 and 1,217 carrier visits. The selected wait is N. With zero initial fraction, the first integer turning heights lie 64 + N pixels above the starting point. The return at 257 + 2N restores integer Y but retains 252/256. The next step leaves 248/256. At 0A/34 the first horizontal leg adds 96 pixels in 384 visits. The next leg returns in another 384.",
+    "Compare XSharp 79557df3a, BaseEngine.AddProbe8201U and Probe8201U.MoveHorizontally / MoveVertically. The factory sets MoveDistance to 80 for parameters 0, 1, 2, 3 and $20 and to 560 for parameter 4. The original distinguishes the first four waits, and uses 96 pixels horizontally. The host tests half the configured distance for vertical acceleration. Its configured distance alone does not predict a measured maximum. This is a source comparison and leaves the actual host trajectory unmeasured.",
+    "The carrier and selector are specific to X2. No X1 or X3 slot or timing equivalence was tested."
   ],
   "dataReads": [
     {
       "at": "06CD80",
-      "count": 1,
+      "count": 5,
       "stride": 2,
       "uses": [
         "07DE02",
         "07DE07"
       ],
-      "meaning": "Parameter zero supplies a 16-visit counter value from two byte reads."
+      "meaning": "Five little-endian wait words, 16, 32, 48, 64 and 480. Each vertical plateau uses one less motion visit than its count."
     }
   ]
 }

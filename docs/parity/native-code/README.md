@@ -16,7 +16,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 
 ## X1
 
-[Call index](x1-calls.md). 86,085 distinct instruction addresses covering 194,685 bytes, 11,338 pointer locations and 11,448 field descriptions. Descriptions can refer to the same field in different contexts.
+[Call index](x1-calls.md). 86,085 distinct instruction addresses covering 194,685 bytes, 11,338 pointer locations and 11,451 field descriptions. Descriptions can refer to the same field in different contexts.
 
 | Review | Instructions | Fields | Pointers |
 | --- | ---: | ---: | ---: |
@@ -564,7 +564,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [X1 class $11 floor sinking and fractional carry](x1/x1-shared-84992c.md) | 17 | 4 | 2 |
 | [X1 positional requests, signed offsets and the interrupt queue](x1/x1-shared-8088a2.md) | 1223 | 30 | 153 |
 | [X1 semi-charged Buster, muzzle attachment, flight and retirement](x1/x1-pool-f6a5-01.md) | 643 | 37 | 41 |
-| [X1 small effect $22 animates in place and retires on the next negative control byte](x1/x1-pool-f3cf-22.md) | 345 | 22 | 18 |
+| [X1 small effect $22 animates in place and retires on the next negative control byte](x1/x1-pool-f3cf-22.md) | 345 | 25 | 18 |
 | [X1 stage-select window HDMA by progress mask](x1/x1-shared-80c18d.md) | 786 | 23 | 41 |
 | [X1 type 1 ID $18 water-surface follower and periodic child](x1/x1-pool-f3cf-18.md) | 183 | 25 | 16 |
 | [X1 type 1 ID $24 nine-member fragment burst](x1/x1-pool-f3cf-24.md) | 228 | 28 | 21 |
@@ -573,7 +573,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 
 ## X2
 
-[Call index](x2-calls.md). 102,184 distinct instruction addresses covering 232,245 bytes, 13,701 pointer locations and 12,633 field descriptions. Descriptions can refer to the same field in different contexts.
+[Call index](x2-calls.md). 102,269 distinct instruction addresses covering 232,445 bytes, 13,728 pointer locations and 12,637 field descriptions. Descriptions can refer to the same field in different contexts.
 
 | Review | Instructions | Fields | Pointers |
 | --- | ---: | ---: | ---: |
@@ -619,7 +619,7 @@ Run `python -B tools/parity/annotated_routines.py` from XSharp with the three `X
 | [B91. Sole Solar stem and charge through one full height cycle](x2/x2-shared-03eb98.md) | 379 | 11 | 12 |
 | [B92. Sole Solar landing, carriage, side slide and underside guard](x2/x2-shared-07b3ae.md) | 396 | 9 | 18 |
 | [Bar Waying linkage, contact and destruction](x2/x2-actor-bar-waying.md) | 701 | 32 | 46 |
-| [Barite Laser carriers in the approach to the stage 09 wall](x2/x2-shared-07dc95.md) | 86 | 8 | 13 |
+| [Barite Laser carriers in the approach to the stage 09 wall](x2/x2-shared-07dc95.md) | 171 | 12 | 40 |
 | [Barite Laser mounts, firing delays and beam release](x2/x2-actor-barite-laser.md) | 636 | 49 | 77 |
 | [Barrier Attacker patrol, field lock and death requests](x2/x2-actor-barrier-attacker.md) | 804 | 43 | 45 |
 | [Batton Bone wake range, pursuit and ceiling return](x2/x2-actor-50.md) | 494 | 37 | 61 |

@@ -2,7 +2,7 @@
   "id": "x1-shared-83baca",
   "game": "X1",
   "title": "Armored Armadillo shock slide and five mirrored armor fragments",
-  "summary": "X1 USA v1.0, $83:BACA at headerless file offset $01BACA. After a pretested shock hold the boss shares a second timer between gravity and sliding, then requests up to five small effects in descending table order. Facing bit six negates both the horizontal offset and the horizontal velocity. Pool exhaustion ends emission but cannot prevent armor loss. The effect initializer retains these velocities because all five subtypes have bit seven clear. This differs from the four random pieces of a rock burst at $83:BB38.",
+  "summary": "X1 USA v1.0, $83:BACA at headerless file offset $01BACA. After a pretested shock hold the boss shares a second timer between gravity and sliding, then requests up to five small effects in descending table order. Facing bit six negates both the horizontal offset and the horizontal velocity. Pool exhaustion ends emission but cannot prevent armor loss. The effect initializer retains these velocities because all five subtypes have bit seven clear. This differs from the four random pieces of a rock burst at $83:BB38. A second caller at $83:BB38 supplies six rock subtypes. The same reader selects group $63 with script table $AF:CE13. The 24 bytes start at file $0360B5. Subtype $23 between these two series is outside both controls.",
   "sources": [
     "docs/parity/native-code/x1/x1-armored-armadillo.md",
     "docs/parity/native-code/x1/x1-service-83b9c8.md",
@@ -13,7 +13,8 @@
     "XSharp.Bosses.X1/ArmadilloShot.cs",
     "XSharp.Tests/X1ArmoredArmadilloControlTests.cs",
     "tools/parity/native_notes/x1-shared-83b3c7.json",
-    "tools/parity/test_x1_bank03.py"
+    "tools/parity/test_x1_bank03.py",
+    "tools/parity/test_x1_armadillo.py"
   ],
   "blocks": [
     {
@@ -160,16 +161,16 @@
       "notes": {
         "83F94F": "Low seven parameter bits.",
         "83F954": "Four bytes per record.",
-        "83F95A": "Resource index $5D.",
+        "83F95A": "DBR $86. Shed armor selects resource $5D. Rock subtypes $24..$29 select $5E.",
         "83F966": "Keep inherited bits four through six.",
         "83F972": "Queue offset zero.",
-        "83F977": "Group $62.",
+        "83F977": "Group $62 for shed armor, $63 for the rocks.",
         "83F980": "Word BIT uses the parameter's top bit for N.",
         "83F982": "Skip all random draws and velocity replacements.",
         "83F989": "Other subtypes only. Horizontal draw.",
         "83F996": "Other subtypes only. Vertical draw.",
         "83F9AC": "Reuse parameter for alternating visibility, according to slot parity.",
-        "83F9AE": "Scripts in emission order $10, $11, $13, $14 and $12.",
+        "83F9AE": "Shed armor in emission order $10, $11, $13, $14 and $12. The six rock subtypes give scripts 4, 5, 6, 4, 5, 6.",
         "83F9B1": "Tail selection at M8/X16. No position step on initialization."
       }
     },
@@ -615,6 +616,19 @@
       "count": 5,
       "stride": 4,
       "meaning": "Subtypes $1E through $22. Resource, group, selector and list offset in the shared four-byte directory."
+    },
+    {
+      "at": "86E025",
+      "firstIndex": 144,
+      "uses": [
+        "83F95A",
+        "83F977",
+        "83F9AE",
+        "83F972"
+      ],
+      "count": 6,
+      "stride": 4,
+      "meaning": "Rock subtypes $24..$29. All four readers run with DBR $86, A8/Y16, Y = 144..164 by four. No speed redraw at initialization. Slot parity replaces the parameter, leaving the selected script pointer at +$14."
     }
   ]
 }
