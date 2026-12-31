@@ -69,14 +69,20 @@ public static partial class X2SpriteCommandClock
         ReadQueues(memory, 0, records[..before]);
         armor.CopyTo(records[before..]);
         if (visible)
-            records[before + armor.RecordCount] = Record(memory[X2SceneMemory.PlayerAddress..]);
+            records[before + armor.RecordCount] = Record(memory, X2SceneMemory.PlayerAddress);
         ReadQueues(memory, 3, records[^after..]);
         return X2Cx4SpriteWork.Measure(image, BinaryPrimitives.ReadUInt16LittleEndian(memory[0x1E60..]),
             reserved, records);
     }
 
-    private static X2Cx4SpriteRecord Record(ReadOnlySpan<byte> slot) =>
-        new(slot[22], slot[23], slot[17], BinaryPrimitives.ReadUInt16LittleEndian(slot[8..]));
+    private static X2Cx4SpriteRecord Record(ReadOnlySpan<byte> memory, int address)
+    {
+        var slot = memory[address..];
+        return new(slot[22], slot[23], slot[17], BinaryPrimitives.ReadUInt16LittleEndian(slot[8..]))
+        {
+            OwnerAddress = (ushort)address
+        };
+    }
 
     private static void ReadQueues(ReadOnlySpan<byte> memory, int first, Span<X2Cx4SpriteRecord> destination)
     {
@@ -92,7 +98,7 @@ public static partial class X2SpriteCommandClock
                 // and the short trigger headers are not priority records.
                 if (!IsQueuedSlot(address))
                     throw new NotSupportedException("Expected an X2 priority pointer to an actor slot.");
-                destination[output++] = Record(memory[address..]);
+                destination[output++] = Record(memory, address);
             }
         }
     }

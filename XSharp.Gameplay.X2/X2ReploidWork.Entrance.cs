@@ -212,6 +212,6 @@ public readonly partial record struct X2ReploidWork
         var pose = X2ActorAnimationWork.Advance(support.Animation, bank2F, ref clocks);
         support = support with { Timer = timer, Y = y, Animation = pose };
         var sprite = Submit(support.X, y, false, cameraX, cameraY, pose, ref clocks);
-        return new(clocks, pose, sprite);
+        return new(clocks, pose, sprite?.InSmallSlot(support.Slot));
     }
 }

@@ -140,7 +140,7 @@ public readonly partial record struct X2PlacedHeartWork(int HandlerMasterCycles,
         item.CopyTo(slot);
         // Removal tail-calls $DB5C. The active paths return by RTL.
         int total = X2MainActorWorkPlanner.LongHandler(clocks + (item[0] == 0 ? 0 : 44));
-        return new(total, queued ? new(0x38, (byte)(item[23] & 127), (byte)(item[17] & 0xC0), Word(item, 8)) : null, owned)
+        return new(total, queued ? new(0x38, (byte)(item[23] & 127), item[17], Word(item, 8)) : null, owned)
         {
             ReleasePlacement = releasePlacement, Acquisition = acquisition, PausesActors = pause
         };

@@ -129,7 +129,7 @@ public readonly record struct X2PlacedLifeWork(int HandlerMasterCycles, X2Cx4Spr
         Put(item, 32, 0xE34D);
         item.CopyTo(slot);
         return new(X2MainActorWorkPlanner.LongHandler(clocks + 42),
-            queued ? new(0x11, (byte)(item[23] & 127), (byte)(item[17] & 0xC0), Word(item, 8)) : null)
+            queued ? new(0x11, (byte)(item[23] & 127), item[17], Word(item, 8)) : null)
         {
             UpdatedLives = updatedLives,
             SoundRequest = updatedLives > lives ? (byte)0x1A : null

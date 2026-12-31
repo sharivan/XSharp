@@ -17,11 +17,27 @@ import native_x2_neons_wall as wall
 from native_x2_neons_reploid import R
 
 
+def sprite_lists(byte, word):
+    """Read the $D36D queue heads, fixed followers and player in submission order."""
+    def record(address):
+        return pack("<HBBBH", address, byte(address + 22), byte(address + 23),
+                    byte(address + 17), word(address + 8))
+
+    lists = [[record(word(0x700 + 64 * j + 2 * i)) for i in range(byte(0xE8 + j))] for j in range(6)]
+    center = [record(slot) for slot in (0xB08, 0xB28, 0xAE8) if byte(slot) and byte(slot + 14)]
+    if byte(0x9E6):
+        center.append(record(0x9D8))
+    lists.insert(3, center)
+    return bytes(map(len, lists)) + b"".join(entry for queue in lists for entry in queue)
+
+
 class WallTrace(release.Capture):
     """Track command submissions and the floor probe setting without playback."""
 
     def append(self, pc):
         cpu = self.p
+        if pc == 0xD36D:
+            cpu.sprites.append(sprite_lists(cpu.byte, cpu.word))
         if 530 <= cpu.display <= cpu.last:
             if pc == 0xCF1A:
                 cpu.floor_states[cpu.display] = cpu.byte(0x09D8 + 0x2F)
@@ -380,6 +396,66 @@ class ReploidHop(unittest.TestCase):
                     self.assertEqual(cost, expected + (5502 if timer == 1 else 0))
                     self.assertEqual(cost - ordinary, 304)
 
+    def test_dash_spark_copies_integers_after_terrain_and_only_subtype_zero_follows(self):
+        scene = item.foreground(self.image, 1)
+        item.preload(scene)
+        for subtype in (0, 1, 2):
+            q = item.ex.fork(scene)
+            q.s, q.db, q.d = 0x136, 6, 0x1878
+            q.trace = item.dash.Trace(q)
+            q.put(q.d + 11, subtype)
+            q.put(q.d + 4, 0xA5)
+            q.put(q.d + 7, 0xCA)
+            for start, stop, x, y in ((0x01EB25, 0x01EB31, 110, 127), (0x01EB40, 0x01EB52, 121, 119)):
+                q.put(0x09DD, x, 2)
+                q.put(0x09E0, y, 2)
+                q._status(0x36)
+                q.run(start, stop=(stop,), limit=12)
+                self.assertEqual(q.pc, stop)
+                self.assertEqual((q.word(q.d + 5), q.word(q.d + 8)), (x, y) if not subtype else (110, 127))
+                self.assertEqual((q.byte(q.d + 4), q.byte(q.d + 7)), (0xA5, 0xCA))
+
+    def test_owner_sheet_tile_page_and_obj_priority_follow_the_loaded_resource(self):
+        scene = item.foreground(self.image, 1)
+        item.preload(scene)
+        for actor_id, sheet, page, attributes in ((0x11, 0x0D, 0, 0x2B), (0x49, 0x7D, 0x70, 0x2F)):
+            q = item.ex.fork(scene)
+            q.s, q.db, q.d = 0x136, 6, 0xD18
+            q._status(0x36)
+            q.trace = item.dash.Trace(q)
+            q.put(q.d + 10, actor_id)
+            q.run(0xDA22, stop=(0xDA44,), limit=16)
+            self.assertEqual(q.pc, 0xDA44)
+            self.assertEqual((q.byte(q.d + 22), q.byte(q.d + 24), q.byte(q.d + 17)), (sheet, page, attributes))
+
+    def check_sprite_lists(self, rows):
+        # At 483 the scanner spills to 484. Iterate admissions in order,
+        # independently of the display containing the $D36D call.
+        self.assertEqual(sha256(b"".join(rows)).hexdigest(),
+                         "c2cecce1e181a6c9d033a207b0394b670fc005b81e0c5f755e2b9785589e793d")
+        index = 0
+        for visits, count, digest in (
+            (69, 255, "8d4c5c1a164b277e69295fc3105b94cc69ca24dbc7798a5c3ad85402d0a76bf2"),
+            (170, 1257, "7192756b998376a9373c8bcca3d352b4df3009859a8923e1a4cbc7699b59c8fe"),
+            (48, 449, "270005118760ac296d9dd6cef3965928ca9b17635053b8b334251d14abf8070f"),
+            (14, 156, "dff8337c1ada2aeef1ae21b125a38cdbac4be6c4ddafc128b093741c424bdf60"),
+            (426, 2480, "36d83835b967156c209cc95e8745d4a3956b123ce274f13905977f6b6368ce7b"),
+        ):
+            section = rows[index:index + visits]
+            self.assertEqual(len(section), visits)
+            self.assertEqual(sum(sum(row[:7]) for row in section), count)
+            # CX4 uses the low seven frame bits. Keep the full byte in
+            # the independent CPU/BizHawk comparison above.
+            queue = sha256()
+            for row in section:
+                logical = bytearray(row)
+                for offset in range(7 + 3, len(row), 7):
+                    logical[offset] &= 127
+                queue.update(logical)
+            self.assertEqual(queue.hexdigest(), digest)
+            index += visits
+        self.assertEqual(index, len(rows))
+
     def check_neons_window(self, observations):
         # Do not synthesize an arrival for the skipped camera call. The
         # original final seven-site digest for 686 is also checked below.
@@ -418,6 +494,24 @@ class ReploidHop(unittest.TestCase):
         self.assertEqual(visits, 3319)
         self.assertEqual(clocks.hexdigest(), "998046edf129a7ca8a4c484c084263a4cc98b57dd122dc0ab3d454398e52ec5c")
         self.assertEqual(states.hexdigest(), "3ccdb77b9b681861f720a1cc51c600a1377d584e69aadd9b385885bbe001dcdf")
+
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_TASKS") and
+                         Path(os.environ["XSHARP_TEST_X2_TASKS"], MOVIE.stem, "lists.bin").is_file(),
+                         "Needs private Neons $D36D snapshots")
+    def test_neons_live_sprite_lists(self):
+        import x2_stage_task_clock as observer
+        folder = Path(os.environ["XSHARP_TEST_X2_TASKS"], MOVIE.stem)
+        entries = []
+        with (folder / "lists.bin").open("rb") as source:
+            for t, pc, *_ in observer.read_events(folder / "tasks.csv", 917):
+                if pc != 0xD36D:
+                    continue
+                low = source.read(8192)
+                self.assertEqual(len(low), 8192)
+                if t >= 189:
+                    entries.append(sprite_lists(low.__getitem__, lambda a: int.from_bytes(low[a:a+2], "little")))
+            self.assertEqual(source.read(1), b"")
+        self.check_sprite_lists(entries)
 
     @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_TASKS"), "Needs the private Neons task observations")
     def test_neons_live_window(self):
@@ -512,12 +606,14 @@ class ReploidHop(unittest.TestCase):
         cpu.visits = {}
         cpu.floor_states = {}
         cpu.player_calls = []
+        cpu.sprites = []
         cpu.trace = WallTrace(cpu, None)
         rows = list(route.game.advance(cpu, phase, pc, offset, pads))
         through_miss = [row for row in rows if row.phase.display <= 685]
         self.assertEqual(release.digest_rows(through_miss), release.read()["dispatch"])
         self.assertEqual(item.dispatch(rows[:len(through_miss) + 1]), item.read()["dispatch"])
         self.check_neons_window((r.phase.display, r.low, r.schedule) for r in rows)
+        self.check_sprite_lists(cpu.sprites)
         self.check_heart_dispatches(rows)
         self.check_landing_controls(rows)
         self.assertEqual(cpu.floor_states, {t: 0 if 536 <= t < 558 or 583 <= t < 607 or 617 <= t < 644

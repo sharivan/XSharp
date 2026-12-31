@@ -475,14 +475,8 @@ public sealed partial class X2NormalGameplayClock
                 links[linked++] = triggers[i].PlacementAddress;
         }
 
-        // $08:B97C also writes X's own group. The helmet sheet has
-        // different component counts from the unarmored sheet.
-        byte group = Player.HelmetEquipped ? (byte)0x18 : (byte)0;
-        X2Cx4SpriteRecord? player = visible ? new(group, Player.Animation.FrameFlags, Player.Flags11, Y) : null;
-        var armor = X2SpriteArmor.Follow(activeArmor, pendingArmor, player);
-        int count = checked(beforePlayer.Length + afterPlayer.Length + armor.RecordCount + (visible ? 1 : 0));
-        if (count > 64)
-            throw new ArgumentException("The X2 record buffer holds at most 64 slots.");
+        Span<X2Cx4SpriteRecord> records = stackalloc X2Cx4SpriteRecord[64];
+        int count = ComposeRecords(visible, beforePlayer, afterPlayer, records, out var armor);
         var spriteTiming = new X2GraphicsInterruptTiming(Clock);
         var preparation = new X2SpritePreparationClock(spriteTiming, armor: armor);
         long armorEntry = Clock.MasterCycles;
@@ -493,13 +487,7 @@ public sealed partial class X2NormalGameplayClock
             itemSlots: itemSlots, selectedEnergy: selectedEnergy);
         pendingArmor = 0;
         preparation.Run(beforePlayer.Length, visible, afterPlayer.Length, priorityCounts);
-        Span<X2Cx4SpriteRecord> records = stackalloc X2Cx4SpriteRecord[count];
-        beforePlayer.CopyTo(records);
-        armor.CopyTo(records[beforePlayer.Length..]);
-        if (player.HasValue)
-            records[beforePlayer.Length + armor.RecordCount] = player.Value;
-        afterPlayer.CopyTo(records[(records.Length - afterPlayer.Length)..]);
-        var work = X2Cx4SpriteWork.Measure(image, CameraY, 16, records);
+        var work = X2Cx4SpriteWork.Measure(image, CameraY, 16, records[..count]);
         var sprites = X2SpriteCommandClock.RunPrepared(spriteTiming, work, previousResident, commandResident);
         preparation.ReturnToSlotOne(knownCleanup: true, continueScan: true);
         var slotOne = Loader.Phase;
@@ -529,6 +517,30 @@ public sealed partial class X2NormalGameplayClock
             EventScanEntry = arrivals.EventScan,
             HudEntry = arrivals.Hud
         };
+    }
+
+    // $D36D visits $E8..EA, body, legs, arms, X and then $EB..ED.
+    // Each list is already in owner order. Sorting by the $11 field
+    // would lose that order when two actors share an OBJ priority.
+    internal int ComposeRecords(bool visible, ReadOnlySpan<X2Cx4SpriteRecord> beforePlayer,
+        ReadOnlySpan<X2Cx4SpriteRecord> afterPlayer, Span<X2Cx4SpriteRecord> records, out X2SpriteArmor armor)
+    {
+        // $08:B97C also writes X's own group. The helmet sheet has
+        // different component counts from the unarmored sheet.
+        byte group = Player.HelmetEquipped ? (byte)0x18 : (byte)0;
+        X2Cx4SpriteRecord? player = visible
+            ? new(group, Player.Animation.FrameFlags, Player.Flags11, Y) { OwnerAddress = X2SceneMemory.PlayerAddress }
+            : null;
+        armor = X2SpriteArmor.Follow(activeArmor, pendingArmor, player);
+        int count = checked(beforePlayer.Length + afterPlayer.Length + armor.RecordCount + (visible ? 1 : 0));
+        if (count > 64)
+            throw new ArgumentException("The X2 record buffer holds at most 64 slots.");
+        beforePlayer.CopyTo(records);
+        armor.CopyTo(records[beforePlayer.Length..]);
+        if (player.HasValue)
+            records[beforePlayer.Length + armor.RecordCount] = player.Value;
+        afterPlayer.CopyTo(records[(count - afterPlayer.Length)..]);
+        return count;
     }
 
     private X2GraphicsTriggerVisit[] VisitTriggers(ReadOnlySpan<byte> image, byte stage,

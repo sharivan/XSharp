@@ -176,12 +176,16 @@ public sealed partial class X2TeleportPlayerTests
                 setup = true;
             }
         }
+        using var lists = new X2AirborneSearchTests.SpriteLists();
         void Finish(int pass)
         {
             run.TrackCamera(bounds);
             var pool = Search(null, palette == null ? 0UL : 1UL);
+            X2Cx4SpriteRecord[] front = particle.Submitted ? [particle.Sprite] : [];
+            byte[] counts = [0, 0, (byte)front.Length, 0, 0, 0];
+            lists.Append(run, front, [], counts);
             var end = run.CompleteDisplay(image, 1, PaletteWork(), locks, 26, 26, true,
-                particle.Submitted ? [particle.Sprite] : [], [], true, true, placements: pool, itemSlots: items);
+                front, [], true, true, placements: pool, itemSlots: items, priorityCounts: counts);
             Accept(pool, end);
             Assert.Equal(pass >= 33, locks.Length > 0);
             Assert.Equal(pass >= 37, palette != null);
@@ -258,7 +262,9 @@ public sealed partial class X2TeleportPlayerTests
         using var dispatches = new MemoryStream();
         using var fields = new BinaryWriter(dispatches);
         var admissions = new List<X2PendingEnemy>();
-        using var entrants = new Entrants(terrain);
+        var pages = new X2AirborneSearchTests.ActorPages(ram[0x1FAD],
+            ram[0x40] == 0 ? ram[0x1F18] : null, ram[0x98]);
+        using var entrants = new Entrants(terrain, pages);
         for (int slot = 0; slot < 40; slot++)
             entrants.FractionsY[slot] = ram[0x1818 + 32 * slot + 7];
         var sprites = new X2Cx4SpriteRecord[64];
@@ -266,6 +272,7 @@ public sealed partial class X2TeleportPlayerTests
         // Retain the same placement mask for the dash effects, supports
         // and newly admitted guard through the following jump.
         bool neons = variant == "neons";
+        if (neons) lists.Check(69, 255, "8D4C5C1A164B277E69295FC3105B94CC69CA24DBC7798A5C3AD85402D0A76BF2");
         int heldEnd = neons ? 239 : 152;
         int last = neons ? heldEnd : 179;
         using var release = new MemoryStream();
@@ -393,11 +400,14 @@ public sealed partial class X2TeleportPlayerTests
             if (entrants.DiskSprite is { } disk) sprites[count++] = disk;
             count += sparks;
             var placements = Search(entrants.Occupied, occupied);
+            byte[] counts = [0, (byte)front, (byte)(count - front), (byte)entrants.Behind.Count, 0, 0];
+            var behind = entrants.Behind.ToArray();
+            lists.Append(run, sprites.AsSpan(0, count), behind, counts);
             var end = run.CompleteDisplay(image, 1, [.. PaletteWork(), .. supports, .. handlers.AsSpan(0, visited)],
-                locks, 26, 26, true, sprites.AsSpan(0, count), [.. entrants.Behind],
+                locks, 26, 26, true, sprites.AsSpan(0, count), behind,
                 previousResident: true, commandResident: true, placements: placements,
                 enemyLinks: entrants.Links, itemSlots: items,
-                priorityCounts: [0, (byte)front, (byte)(count - front), (byte)entrants.Behind.Count, 0, 0]);
+                priorityCounts: counts);
             Accept(placements, end);
             RecordTiming(i + 70, end);
             if (i + 70 == heldEnd) CheckHeldPrefix();
@@ -460,6 +470,7 @@ public sealed partial class X2TeleportPlayerTests
             for (int slot = 0; slot < 40; slot++)
                 if (entrants.Effects[slot]?.Id == 0x0B && run.Player.Mode is not (0x14 or 0x54))
                     occupied &= ~(1UL << slot);
+            lists.Check(170, 1257, "7192756B998376A9373C8BCCA3D352B4DF3009859A8923E1A4CBC7699B59C8FE");
             CheckReleasedShot(run, bounds, image, inputs, cursor, ram, entrants, occupied, terrain, items, RecordCamera, palette, RecordTiming);
         }
 

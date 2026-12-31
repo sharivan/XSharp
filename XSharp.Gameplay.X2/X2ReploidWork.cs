@@ -150,7 +150,7 @@ public readonly partial record struct X2ReploidWork(int HandlerMasterCycles, X2P
         clocks += odd ? 128 : 112;
         var sprite = Submit(unchecked((ushort)(xRaw >> 8)), unchecked((ushort)(yRaw >> 8)),
             right, cameraX, cameraY, pose, ref clocks);
-        return new(clocks, pose, sprite);
+        return new(clocks, pose, sprite is { } draw ? draw with { OwnerAddress = slot } : null);
     }
 
     private static void CheckLifetime(ushort x, ushort y, ushort cameraX, ushort cameraY)

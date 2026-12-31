@@ -84,7 +84,7 @@ public sealed partial class X2NormalStageTasks
         DashEffect?[] effects, ReadOnlySpan<byte> fractionsY)
     {
         // $C1F7 writes only the integer coordinates, leaving the fractions
-        // of the previous slot occupant. $EB25 takes the post-motion words.
+        // of the previous slot occupant. $C232 defers the spark origin.
         if (work.DustSlot is int dust)
         {
             effects[dust] = new()
@@ -99,8 +99,7 @@ public sealed partial class X2NormalStageTasks
             effects[spark] = new()
             {
                 AirDash = work.Player.Mode == 0x54,
-                Id = 0x0B, Initial = true, X = (ushort) (work.Player.Motion.XRaw >> 8),
-                YRaw = (work.Player.Motion.YRaw & 0xFFFF00) | fractionsY[spark],
+                Id = 0x0B, Initial = true, YRaw = fractionsY[spark],
                 Flags11 = (byte) ((work.Player.Flags11 & 0x70) | 2), Animation = new(0x60, 1)
             };
         }
@@ -155,6 +154,13 @@ public sealed partial class X2NormalStageTasks
             }
             else
             {
+                // $01:EB25 copies X's integer position after terrain. The
+                // ground and air variants then keep it ($01:EB40).
+                if (task.Initial && task.Id == 0x0B)
+                {
+                    task.X = (ushort) (gameplay.Player.Motion.XRaw >> 8);
+                    task.YRaw = (gameplay.Player.Motion.YRaw & 0xFFFF00) | (task.YRaw & 255);
+                }
                 var before = task.Initial ? default : task.State;
                 retire = !task.Initial && (task.Animation.Marker || (task.Id == 0x0B && !dashing));
                 if (!task.Initial && !retire)
@@ -184,7 +190,7 @@ public sealed partial class X2NormalStageTasks
             task.Initial = false;
             if (!task.Visible || full) continue;
             var record = new X2Cx4SpriteRecord(task.Animation.Sheet, (byte) (task.Animation.Frame & 127),
-                (byte) (task.Flags11 & 0xC0), (ushort) (task.YRaw >> 8));
+                task.Flags11, (ushort) (task.YRaw >> 8)).InSmallSlot(slot);
             if (firstList)
                 priority[count++] = record;
             else

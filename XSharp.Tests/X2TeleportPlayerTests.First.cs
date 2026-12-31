@@ -88,8 +88,12 @@ public sealed partial class X2TeleportPlayerTests
             sprites0[front0] = disk;
             count0++;
         }
-        var finish = run.CompleteDisplay(image, 1, [AdvancePalette(), .. supports0, .. costs0.AsSpan(0, active0)], [], 26, 26, true, sprites0.AsSpan(0, count0), [.. entrants.Behind],
-            priorityCounts: [0, (byte)front0, (byte)(count0 - front0), (byte)entrants.Behind.Count, 0, 0],
+        using var lists = new X2AirborneSearchTests.SpriteLists();
+        byte[] counts0 = [0, (byte)front0, (byte)(count0 - front0), (byte)entrants.Behind.Count, 0, 0];
+        var behind0 = entrants.Behind.ToArray();
+        lists.Append(run, sprites0.AsSpan(0, count0), behind0, counts0);
+        var finish = run.CompleteDisplay(image, 1, [AdvancePalette(), .. supports0, .. costs0.AsSpan(0, active0)], [], 26, 26, true, sprites0.AsSpan(0, count0), behind0,
+            priorityCounts: counts0,
             previousResident: true, commandResident: true, placements: nextWave,
             enemyLinks: entrants.Links, itemSlots: items);
         recordTiming(240, finish);
@@ -164,8 +168,11 @@ public sealed partial class X2TeleportPlayerTests
             var scan = new X2TriggerPlacementBuffer((ushort)((1 << triggers.Length) - 1),
                 entrants.Occupied, queuePendingEnemies: true, occupiedSmall: occupied,
                 smallLinks: tracer is { } found ? [found.PlacementAddress] : []);
+            var before = front.ToArray();
+            X2Cx4SpriteRecord[] after = [.. flight.AfterPlayer, .. entrants.Behind];
+            lists.Append(run, before, after, counts);
             var end = run.CompleteDisplay(image, 1, [AdvancePalette(), .. supports, .. entrants.BurstCosts, .. markerCosts, .. costs0.AsSpan(0, active), .. flight.EffectHandlers], triggers, 26, 26, true,
-                [.. front], [.. flight.AfterPlayer, .. entrants.Behind], previousResident: true, commandResident: true,
+                before, after, previousResident: true, commandResident: true,
                 placements: scan, enemyLinks: entrants.Links, priorityCounts: counts, itemSlots: items);
             recordTiming(visit, end);
             for (int i = 0; i < triggers.Length; i++)
@@ -185,6 +192,7 @@ public sealed partial class X2TeleportPlayerTests
             Assert.False(end.Discarded);
             Assert.Empty(scan.PendingEnemies);
         }
+        lists.Check(48, 449, "270005118760AC296D9DD6CEF3965928CA9B17635053B8B334251D14ABF8070F");
         Assert.Empty(commands);
         Assert.Equal(1, entrants.SupportsReleased);
         Assert.Equal(1, entrants.BodiesDepleted);

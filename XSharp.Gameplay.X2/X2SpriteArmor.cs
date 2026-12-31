@@ -33,7 +33,10 @@ internal readonly record struct X2SpriteArmor(X2ArmorSlotWork Arms, X2ArmorSlotW
             int bit = 1 << ordinal;
             if ((active & bit) == 0) return default;
             return new(true, (pending & bit) != 0,
-                player is { } pose ? pose with { Group = (byte) (0x5D + ordinal) } : null);
+                player is { } pose ? pose with
+                {
+                    Group = (byte) (0x5D + ordinal), OwnerAddress = (ushort)(0xAE8 + ordinal * 32)
+                } : null);
         }
         return new(Slot(0), Slot(1), Slot(2));
     }
@@ -71,6 +74,9 @@ internal readonly record struct X2SpriteArmor(X2ArmorSlotWork Arms, X2ArmorSlotW
         var source = beforeCopy ? memory[X2SceneMemory.PlayerAddress..] : slot;
         byte sheet = initialize ? (byte) (slot[16] + ordinal) : slot[22];
         return new(true, initialize, source[14] == 0 ? null :
-            new X2Cx4SpriteRecord(sheet, source[23], source[17], BinaryPrimitives.ReadUInt16LittleEndian(source[8..])));
+            new X2Cx4SpriteRecord(sheet, source[23], source[17], BinaryPrimitives.ReadUInt16LittleEndian(source[8..]))
+            {
+                OwnerAddress = (ushort)(0xAE8 + ordinal * 32)
+            });
     }
 }

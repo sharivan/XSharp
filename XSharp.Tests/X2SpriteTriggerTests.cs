@@ -60,7 +60,9 @@ public sealed class X2SpriteTriggerTests
         var pass = X2SpriteCommandClock.PrepareAfterTriggers(new(), memory);
         Assert.Equal(new X2Cx4SpriteRecord[]
         {
-            new(0x5E, 0x8F, 0xD5, 549), new(0x5F, 0x8F, 0xD5, 549), new(0x5D, 0x8F, 0xD5, 549)
+            new(0x5E, 0x8F, 0xD5, 549) { OwnerAddress = 0x0B08 },
+            new(0x5F, 0x8F, 0xD5, 549) { OwnerAddress = 0x0B28 },
+            new(0x5D, 0x8F, 0xD5, 549) { OwnerAddress = 0x0AE8 }
         }, pass.Work.ArmorRecords);
         int main = X2SpriteCommandWorkPlanner.PrepareNormal(368, 784, 367, 784, 16, 16, true, 0);
         Assert.Equal(796 + main + 3 * (740 + 172 + 1828), pass.Work.IntrinsicMasterCycles);

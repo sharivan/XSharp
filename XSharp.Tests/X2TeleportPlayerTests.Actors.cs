@@ -16,8 +16,10 @@ public sealed partial class X2TeleportPlayerTests
 {
     // Independent actor observations at the end of the pool pass. The
     // camera scan that places a new actor runs after the current visit.
-    private sealed class Entrants(Func<ushort, ushort, byte> terrain) : IDisposable
+    private sealed class Entrants(Func<ushort, ushort, byte> terrain,
+        X2AirborneSearchTests.ActorPages pages) : IDisposable
     {
+        private X2ActorGraphics reploidPage, diskPage;
         private readonly MemoryStream visits = new();
         private readonly Dictionary<int, HangedReploidMotion> bodies = [];
         private readonly Dictionary<int, SnesObjectSlot> retiredBodies = [];
@@ -42,7 +44,7 @@ public sealed partial class X2TeleportPlayerTests
                 owner.Support = child;
                 costs.Add(work.HandlerMasterCycles);
                 if (work.Sprite is { } sprite)
-                    Behind.Add(sprite);
+                    Behind.Add(reploidPage.Pose(sprite));
             }
             return costs.ToArray();
         }
@@ -122,10 +124,14 @@ public sealed partial class X2TeleportPlayerTests
             {
                 var origin = new Vector(placement.X, placement.Y);
                 if (placement.Id == 0x11)
+                {
+                    reploidPage = pages.Reploid(game, run.Loader);
                     bodies.Add(placement.Slot, new(origin));
+                }
                 else
                 {
                     Assert.Equal(0x49, placement.Id);
+                    diskPage = pages.DiskBoy(game, run.Loader);
                     Assert.Null(disk);
                     entering = true;
                     diskSlot = placement.Slot;
@@ -178,7 +184,7 @@ public sealed partial class X2TeleportPlayerTests
                             timer, diskPose, bank, run.Player, weapons);
                     }
                     EnemyWork.Add(work.HandlerMasterCycles);
-                    DiskSprite = work.Sprite;
+                    DiskSprite = work.Sprite is { } sprite ? diskPage.Pose(sprite).InEnemySlot(i) : null;
                     diskPose = work.Animation;
                     Assert.Equal(Pose(disk.Animation), diskPose);
                     Record(i, 0x49, disk.State, disk.Step, disk.Origin, disk.Animation);
@@ -195,7 +201,7 @@ public sealed partial class X2TeleportPlayerTests
                             disk.Facing == XSharp.Engine.Direction.RIGHT, shieldReceiver, run.CameraX, run.CameraY,
                             shieldPose, run.Player, weapons);
                     EnemyWork.Add(work.HandlerMasterCycles);
-                    ShieldSprite = work.Sprite;
+                    ShieldSprite = work.Sprite is { } sprite ? diskPage.Pose(sprite).InEnemySlot(i) : null;
                     // $8ECC clears only the draw bit during a hop.
                     if (disk.State != 6) shieldReceiver = ShieldSprite.HasValue;
                     shieldPose = work.Animation;
@@ -299,7 +305,7 @@ public sealed partial class X2TeleportPlayerTests
             EnemyWork.Add(cost.HandlerMasterCycles);
             info.Visible = cost.Sprite.HasValue;
             if (cost.Sprite is { } sprite)
-                Behind.Add(sprite);
+                Behind.Add(reploidPage.Pose(sprite).InEnemySlot(slot));
 
             if (body.Released && body.Step != 0 && box is Box active)
             {
@@ -339,13 +345,12 @@ public sealed partial class X2TeleportPlayerTests
                     false, run.CameraX, run.CameraY, before, bank);
                 Assert.Equal(State(piece.Animation), work.Animation);
                 BurstCosts.Add(work.HandlerMasterCycles);
-                if (work.Sprite is { } chip) Chips.Add(chip);
+                if (work.Sprite is { } chip) Chips.Add(reploidPage.Pose(chip));
             }
             if (explosion is not Vector origin) return;
             if (flash == null) flashFlags = (byte)((run.Player.Flags11 & 0x30) | 4);
             var light = X2ReploidWork.VisitFlash((ushort)origin.X.Floor(), (ushort)origin.Y.Floor(),
                 run.CameraX, run.CameraY, flashFlags, flash == null ? null : State(flash.Animation), bank);
-            FlashSprite = light.Sprite;
             BurstCosts.Insert(0, light.HandlerMasterCycles);
             if (flash == null)
             {
@@ -354,9 +359,11 @@ public sealed partial class X2TeleportPlayerTests
                 flashSlot = Reserve(ref occupied);
                 Assert.Equal(expectedFlashSlot, flashSlot);
                 flash = new();
+                FlashSprite = light.Sprite?.InSmallSlot(flashSlot);
                 Assert.Equal(State(flash.Animation), light.Animation);
                 return;
             }
+            FlashSprite = light.Sprite?.InSmallSlot(flashSlot);
             bool live = flash.Step(previouslyVisible: true);
             Assert.Equal(State(flash.Animation), light.Animation);
             Assert.Equal(live, light.Sprite.HasValue);
@@ -453,7 +460,9 @@ public sealed partial class X2TeleportPlayerTests
             Assert.Empty(queued);
             return new(Assert.Single(bodies.Values), disk!, shield!, shieldReceiver, fragments.ToArray(), seed)
             {
-                RetiredBodies = retiredBodies
+                RetiredBodies = retiredBodies,
+                DiskSlot = diskSlot, ShieldSlot = shieldSlot, SurvivorSlot = Assert.Single(bodies.Keys),
+                Pages = pages, DiskPage = diskPage, ReploidPage = reploidPage
             };
         }
 

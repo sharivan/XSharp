@@ -74,7 +74,7 @@ public sealed class X2ScriverTaskTests
         Assert.Null(Visit(100).Sprite);
         var visible = actor.Visit(bank, default, 0, 99, 100, 0x62, 0xA153,
             (_, y) => y >= 96 ? (byte) 0x3B : (byte) 0);
-        Assert.Equal(new X2Cx4SpriteRecord(5, 0, 0, 83), visible.Sprite);
+        Assert.Equal(new X2Cx4SpriteRecord(5, 0, 0x2B, 83), visible.Sprite);
         Assert.Throws<NotSupportedException>(() => Visit(100));
     }
 
