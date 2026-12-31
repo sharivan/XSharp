@@ -10,7 +10,16 @@ import linux_x3_godkarmachine as live
 
 # Consecutive BSNES presentations and complete memory-domain digests.
 # The XSharp integration tests separately exercise the corresponding rules.
+HANDS = {
+    "high": "C481A2C21D09FD7A403EE6C805E949FF4C57A66004C9ACF24588A62AB0472428",
+    "miss": "8B0A75B67DEC9E0422CFE0997479B8B3487BBAF4B39EEEBBFF4E4FE760C3CD74",
+    "throw": "408A92DC434F0F66154DA8EE7B03199485C5D6B4EB6B1628729A412B650072A4",
+    "grab": "713F0896E3E6FE0AE90F0FBF215583593054774B447A55DEA59AC0D37F7FA0FF",
+}
+
 EXPECTED = {
+    "aim": ("1e3e0c4eafbf4a2b6c3b663a98ff05b4865f5f7abb154b1e0a2c1015eab72d2f",
+            "d4a8d7dc264fc594d8ef7f89631e582c74343fb26f5503ca7aebc80c0f25ded1"),
     "fusion": ("36a138d55469662f62671625a8acc702662f9f02381daddbae10ef81cd6c3866",
                "49260a7e33a576a7218cb7d3576acec9409e0f0370864cac3b2a4a84df3b38c4"),
     "damage": ("44f5253e98c7bf30cb7b6d35524a3fabf0df8a50cb98a2a730fdf096b0a1ad5c",
@@ -45,7 +54,9 @@ class FusionCapture(unittest.TestCase):
                 self.assertNotIn("@RUN@", normal)
                 self.assertNotIn("@LEFT@", normal)
                 self.assertEqual("memory.write_u8(0x9FF,32" in normal, trial == "throw")
-                self.assertEqual("Y=fight and false" in normal, trial in live.HAND_TRIALS)
+                self.assertEqual("Y=fight and false" in normal, trial in live.HAND_TRIALS or trial == "aim")
+                self.assertNotIn("@AIM@", normal)
+                self.assertEqual("0x04D38F" in normal, trial == "aim")
 
     @unittest.skipUnless(os.getenv("XSHARP_TEST_X3_FUSION"), "Requires private BSNESv115+ captures")
     def test_capture_pairs(self):
@@ -54,6 +65,10 @@ class FusionCapture(unittest.TestCase):
     @unittest.skipUnless(os.getenv("XSHARP_TEST_X3_HANDS"), "Requires private BSNESv115+ captures")
     def test_hand_pairs(self):
         self.check_pairs("XSHARP_TEST_X3_HANDS", live.HAND_TRIALS)
+
+    @unittest.skipUnless(os.getenv("XSHARP_TEST_X3_AIM"), "Requires private BSNESv115+ captures")
+    def test_aim_pair(self):
+        self.check_pairs("XSHARP_TEST_X3_AIM", ("aim",))
 
     def check_pairs(self, variable, trials):
         folder = live.private(Path(os.environ[variable]))
@@ -64,8 +79,13 @@ class FusionCapture(unittest.TestCase):
                 result = live.compare(normal, paused, *bounds)
                 self.assertEqual(result["count"], bounds[1]-bounds[0]+1)
                 self.assertEqual(EXPECTED[trial], (result["rgba"], result["hashes"]["samples.csv"]))
+                if trial == "aim":
+                    self.assertEqual([21, 20, 21, 21, 22], live.check_aim(normal, bounds[0]))
+                    continue
                 if trial in live.HAND_TRIALS:
                     evidence = live.check_hands(normal, bounds[0], trial)
+                    for run in (normal, paused):
+                        self.assertEqual(HANDS[trial], live.hand_fingerprint(run, bounds[0], trial))
                     if trial == "miss":
                         self.assertEqual([2972, 2972], evidence["dock"])
                     elif trial == "high":

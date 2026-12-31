@@ -20,11 +20,18 @@ from linux_x2_water import private
 
 MODES = ("normal", "paused")
 TRIALS = {"fusion": (1200, 3400), "damage": (2670, 3030),
-          "grab": (2670, 3290), "throw": (2670, 3290), "miss": (2670, 3060), "high": (2670, 3060)}
+          "grab": (2670, 3290), "throw": (2670, 3290), "miss": (2670, 3060), "high": (2670, 3060),
+          "aim": (2720, 2830)}
 HAND_TRIALS = ("grab", "throw", "miss", "high")
 SITES = (0x009ABC, 0x0083D5, 0x0084BC, 0x0084E1, 0x01802B, 0x04D1CA, 0x04D1EF, 0x078AA3, 0x078BCF, 0x078BF1,
          0x078C32, 0x058E14, 0x058F89, 0x058F92, 0x058FB9, 0x32F41C, 0x32F5BA, 0x08B170, 0x089A28,
          0x089B39, 0x089B58, 0x089B6B, 0x089B79, 0x089B94)
+AIM_SITES = (0x32F6AB, 0x04D315, 0x04D31B, 0x04D326, 0x04D38F, 0x32F6AF, 0x32F6C7, 0x32F457,
+             0x32F45F, 0x32F4B7, 0x32F329, 0x32F369, 0x32F591, 0x32F63A, 0x059164, 0x05917B,
+             0x05919C, 0x0591AD)
+AIM_HEADER = ",hx,hy,px,py,ix,iy,tx,ty,low,high,inc,anim,hvx,hvy"
+AIM_FIELDS = (",w(0xD5D),w(0xD60),w(0x9DD),w(0x9E0),w(0),w(2),w(4),w(6),w(8),w(10),w(12),"
+              "b(0xD6F),w(0xD72),w(0xD74)")
 HEADER = "n,pc,clock,d,a,x,y,action,step,image,timer,contact,hp,gate"
 LUA = r"""
 local STEP=@STEP@
@@ -86,7 +93,7 @@ local function trial()
    end
    if now>=@FIRST@ or a==0x9ABC then
     local r=emu.getregisters()
-    local values={now,a,emu.totalexecutedcycles(),r.D,r.A,r.X,r.Y,b(0x9DA),b(0x9DB),b(0x9EF),b(0x9EB),b(0xA36),b(0xD3F),b(0x1FB2)}
+    local values={now,a,emu.totalexecutedcycles(),r.D,r.A,r.X,r.Y,b(0x9DA),b(0x9DB),b(0x9EF),b(0x9EB),b(0xA36),b(0xD3F),b(0x1FB2)@AIM@}
     log:write(table.concat(values,","),"\n")
    end
   end,a,"Doppler I visit","System Bus")
@@ -138,6 +145,10 @@ client.exit()
 
 def script(folder, mode, trial):
     first, last = TRIALS[trial]
+    aim = trial == "aim"
+    if aim:
+        trial = "high"
+    sites = SITES + AIM_SITES if aim else SITES
     hands = trial in HAND_TRIALS
     damage = trial == "damage"
     extra_jump = " or fight and turn<14" if damage else ""
@@ -160,13 +171,14 @@ def script(folder, mode, trial):
     require(mode in MODES and not any(c in str(root) for c in ("]]", "\r", "\n")), "Bad mode or path")
     return (LUA.replace("@STEP@", str(mode == "paused").lower()).replace("@OUT@", root.as_posix())
             .replace("@ROM@", audit.REVISIONS["X3"].upper()).replace("@FIRST@", str(first))
-            .replace("@LAST@", str(last)).replace("@HEADER@", HEADER)
+            .replace("@LAST@", str(last)).replace("@HEADER@", HEADER + AIM_HEADER if aim else HEADER)
+            .replace("@AIM@", AIM_FIELDS if aim else "")
             .replace("@TURN@", "(n-2712)%72" if damage else "n%24")
             .replace("@LEFT@", left).replace("@RUN@", run)
             .replace("@RIGHT@", "1238" if hands else "1230").replace("@SHIFT@", "8" if hands else "0")
             .replace("@JUMP@", extra_jump).replace("@HEALTH@", preparation)
             .replace("@FIRE@", "(turn==8 or turn==16 or turn==25)" if damage else "false" if hands else "turn<3")
-            .replace("@SITES@", ",".join(f"0x{pc:06X}" for pc in SITES)))
+            .replace("@SITES@", ",".join(f"0x{pc:06X}" for pc in sites)))
 
 
 def capture(folder, emulator, rom, firmware, mode, timeout, trial):
@@ -313,6 +325,59 @@ def check_waves(root, first):
                 require(position(data) == (32 << 8, y << 8) and data[3] == (8 if i == length else 6),
                         f"Vertical motion at {n}")
     return [t for t, _ in impacts]
+
+
+def hand_fingerprint(root, first, trial):
+    """The same signed, little-endian 8.8 samples as the packaged stage test."""
+    from struct import pack
+
+    last = {"high": 2978, "miss": 2978, "grab": 3149, "throw": 3261}[trial]
+    raw = (root / "low.bin").read_bytes()
+    digest = sha256()
+
+    def actor(address):
+        offset = (t - first) * 9248 + address
+        return raw[offset:offset+64]
+
+    def position(row):
+        return (int.from_bytes(row[4:7], "little") - (5632 << 8),
+                int.from_bytes(row[7:10], "little") - (1792 << 8))
+
+    for t in range(2720, last + 1):
+        player, boss = actor(0x9D8), actor(0xDD8)
+        digest.update(pack("<6i", *position(player), player[39] & 127, *position(boss), boss[23] & 127))
+        for slot in (0xD58, 0xD98):
+            hand = actor(slot)
+            if hand[1] != 2:
+                digest.update(pack("<i", -1))
+                continue
+            vx = int.from_bytes(hand[26:28], "little", signed=True)
+            vy = -int.from_bytes(hand[28:30], "little", signed=True)
+            digest.update(pack("<5i", hand[23] & 127, *position(hand), vx, vy))
+    return digest.hexdigest().upper()
+
+
+def check_aim(root, first):
+    """Read the pre-wall X actually used by the palm, then check the end of that update."""
+    with (root/"calls.csv").open() as f:
+        calls = [r for r in csv.DictReader(f) if int(r["d"]) == 0xD58 and 2796 <= int(r["n"]) <= 2800]
+    raw = (root/"low.bin").read_bytes()
+    targets = []
+    for n, target, index in zip(range(2796, 2801), (21, 20, 21, 21, 22), (43, 42, 43, 42, 43)):
+        trace = [r for r in calls if int(r["n"]) == n and int(r["pc"]) in (0x04D315, 0x04D38F, 0x32F6AF)]
+        require([int(r["pc"]) for r in trace] == [0x04D315, 0x04D38F, 0x32F6AF], f"Palm aim order {n}")
+        load, select, result = trace
+        require(int(load["px"]) == int(select["tx"]) == 5632 + target and
+                int(load["py"]) == int(select["ty"]) and
+                int(load["hx"]) == int(select["ix"]) and int(load["hy"]) == int(select["iy"]),
+                f"Original source or target {n}")
+        require(int(select["x"]) == index and int(result["a"]) & 31 == index - 16, f"Aim sector {n}")
+        start = (n - first)*9248
+        require(int.from_bytes(raw[start+0x9DD:start+0x9DF], "little") == 5632 + 22, f"Late wall stop {n}")
+        speed = tuple(int.from_bytes(raw[start+k:start+k+2], "little", signed=True) for k in (0xD72, 0xD74))
+        require(speed == ((-914, 456) if index == 42 else (-818, 614)), f"Stored palm speed {n}")
+        targets.append(target)
+    return targets
 
 
 def check_hands(root, first, trial):
@@ -519,11 +584,13 @@ def main():
         if args.trial == "fusion":
             report["timing"] = check_fusion(root, first)
             report["wallImpacts"] = check_waves(root, first)
+        elif args.trial == "aim":
+            report["aimTargets"] = check_aim(root, first)
         elif args.trial in HAND_TRIALS:
             report["hands"] = check_hands(root, first, args.trial)
         else:
             report["damage"] = check_damage(root, first)
-        if args.trial not in HAND_TRIALS:
+        if args.trial in ("fusion", "damage"):
             report["audio"] = check_audio(other)
         report["core"] = "BSNESv115+"
     else:
