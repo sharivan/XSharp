@@ -2405,6 +2405,37 @@ are independent coverage goals.
 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter FullyQualifiedName~X2SchedulerStartTests
 ```
 
+### Slope jumps through the first jump
+
+The CPU replay of the 568 pads from the embedded state reproduced
+4,661,248 low-WRAM bytes across the 568 acknowledgements. The
+[managed run](../../XSharp.Tests/X2MothSlopeStartTests.cs) now takes
+the slope movie from its saved start through acknowledgement 38.
+It uses the initial state, local stage data and pads, without a
+new snapshot between updates. The [CPU test](../../tools/parity/test_x2_moth_saved_load.py)
+regenerates both digests for these 38 visits. Each update contributes
+76 bytes including movement, animation, commands, weapon, camera,
+queues and seed, plus seven arrival times at NMI, $CE75, $CEA8,
+$CF49, $D25A, $D2AA and $812B.
+
+Weapon IDs change from 0 to 20, 18, 16 and 12 on visits 8, 16, 23
+and 35. The old selector stopped at 24 when the player dashed with
+L still held. The jump starts on 26, also without a direction.
+$BBBF sets bit $40 at player +$7E for the button dash. This survives
+the next movement and charge checks. The command dash at $BB3D
+clears it, as in the Neons air dash.
+
+The first Up + Right pad on 32 exposed 8,102 missing intrinsic
+clocks. $9882 probes the ladder at the current coordinates before
+motion and $C52E checks the horizontal command. The CPU control
+sweeps 34 positions around a ladder in stage 2. Eight managed cases
+check both boundaries, mounting, offset +$86, movement and timing.
+Visit 39 starts Strike Chain and is outside this comparison.
+
+```sh
+dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2MothSlopeStart|FullyQualifiedName~X2GroundEntry'
+```
+
 ## Limits and reproduction
 
 The Neons and Burner checks combine the connected gameplay controls

@@ -15,8 +15,8 @@ public static partial class X2PlayerDispatchWorkPlanner
     private static int FindLadder(ref X2PlayerDispatchState player, X2PlayerDispatchMotion motion,
         ref X2PlayerDispatchTimers timers, Func<ushort, ushort, byte> readTile, ref int animationEntry)
     {
-        // $9968 tests the post-movement position. $C418 tries center,
-        // right, then left, retaining even the last unsuccessful offset.
+        // $9882 checks before a rising step, $9968 after a falling one.
+        // $C418 tries center, right, then left and retains the final offset.
         int x = motion.XRaw >> 8;
         ushort y = (ushort) (motion.YRaw >> 8);
         int clocks = 138 + 152 + LadderLookup;

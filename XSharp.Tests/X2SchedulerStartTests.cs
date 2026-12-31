@@ -79,7 +79,7 @@ public sealed class X2SchedulerStartTests
         Assert.Equal(ram[0xA41], game.Player.Arm.Direction69);
     }
 
-    private static (BizHawkStart Start, DemoMovie Inputs) Read(string variant)
+    internal static (BizHawkStart Start, DemoMovie Inputs) Read(string variant)
     {
         string path = Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_MOVIES")!,
             $"Moth Stage ({variant}).bk2");
