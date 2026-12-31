@@ -18,6 +18,15 @@ public abstract partial class BaseEngine
         if (image.Priority < 0)
             return;
 
+        // A native shot changes lists relative to X and to other actors,
+        // including when a delayed image outlives its producer's selector.
+        if (image.ReleasedQueue.HasValue)
+        {
+            RefreshObjectOrder(image);
+            return;
+        }
+
+        // Unbounded and mixed loadouts have no shared slot addresses.
         static (X2PurpleBuster Root, int Rank) Submission(Sprite sprite)
         {
             if (sprite is X2PurpleBuster body)

@@ -152,6 +152,13 @@ public partial class CommonEnemyIntegrationTests
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.RNG))!.SetValue(engine, rng);
         int advances = 0;
         rng.Advanced += (_, _) => advances++;
+
+        // Target() supplies a live owner without going through level loading.
+        // Include X in the real render list before the weapon actors spawn.
+        var layer = Get<List<Sprite>[]>("sprites")[owner.Layer];
+        Assert.DoesNotContain(owner, layer);
+        owner.priority = layer.Count;
+        layer.Add(owner);
         Assert.True(engine.FireX2StoredArmShot(owner, true, 2, 132));
         engine.CompleteGameplaySpawns();
         var parts = engine.Entities.OfType<X2PurpleBuster>().ToArray();
@@ -159,7 +166,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(3, parts.Length);
         Assert.Equal(6, readers.Length);
         var order = parts.Cast<Sprite>().Concat(readers).ToArray();
-        var layer = Get<List<Sprite>[]>("sprites")[parts[0].Layer];
+        Assert.All(order, actor => Assert.Equal(owner.Layer, actor.Layer));
         foreach (var part in parts)
             part.CheckTouchingEntities = false;
         static byte Selector(Sprite sprite) => sprite is X2PurpleBuster part
@@ -167,8 +174,11 @@ public partial class CommonEnemyIntegrationTests
         for (int visit = 0; visit < 16; visit++)
         {
             // Earlier records win each overlapping OBJ pixel in the native queue.
-            var expected = order.Where(s => s.Visible).OrderBy(Selector).Reverse().ToArray();
-            var drawn = layer.Where(s => s.Visible && order.Contains(s)).ToArray();
+            // The player is emitted after selector 2 and before selector 4.
+            // The two orbits exchange sides while the readers retain older selectors.
+            var expected = order.Where(s => s.Visible).Append(owner)
+                .OrderBy(s => s == owner ? 3 : Selector(s)).Reverse().ToArray();
+            var drawn = layer.Where(s => s == owner || s.Visible && order.Contains(s)).ToArray();
             Assert.Equal(expected.Select(s => s.Index), drawn.Select(s => s.Index));
             for (int i = 0; i < layer.Count; i++)
                 Assert.Equal(i, layer[i].Priority);

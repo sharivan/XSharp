@@ -17,6 +17,9 @@ internal sealed class X2ArmTrailEffect : SpriteEffect, IMovieActorState
     internal byte Ordinal { get; private set; }
     internal byte Selector { get; private set; }
     internal SnesObjectSlot NativeSlot { get; private set; }
+    // Each delayed image keeps its own selector across an orbit change.
+    protected override byte? OriginalObjectQueue => NativeSlot.Address != 0 && Visible ? Selector : base.OriginalObjectQueue;
+    protected override int? ObjectSubmissionIndex => NativeSlot.Address != 0 ? NativeSlot.Address : base.ObjectSubmissionIndex;
     public override bool InitializeInCurrentUpdate => true;
     protected override bool ContactsEnabledByDefault => false;
 

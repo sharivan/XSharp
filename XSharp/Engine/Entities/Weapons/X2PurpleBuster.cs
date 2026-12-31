@@ -32,6 +32,15 @@ public sealed class X2PurpleBuster : BusterWeapon
     }
     public X2ArmBusterState OriginalState => control.OriginalState;
     internal bool HasArmState => control.Alive;
+
+    // The $10D8 weapon pass precedes the $0B48 history readers even
+    // though the readers have lower addresses. Rank the nine weapon
+    // records before them and preserve holes in the live pool.
+    protected override int? ObjectSubmissionIndex => HasArmState && Engine.CurrentGame == OriginalGame.X2 &&
+        SnesObjectPoolController.FindX2PlayerWeapons(Engine)?.Pool.TryGetOwnedSlot(Index, out var slot) == true
+            ? slot.Address - 0x1318 : base.ObjectSubmissionIndex;
+    protected override byte? OriginalObjectQueue => ObjectSubmissionIndex.HasValue
+        ? OriginalState.RenderClass : base.OriginalObjectQueue;
     internal X2ArmTrailPoint ReadTrail(byte ordinal) =>
         history?.Read(OriginalState.TrailIndex, ordinal) ?? X2ArmTrailPoint.Empty;
     public override BusterProfile Profile => BusterProfile.X2;
@@ -106,7 +115,7 @@ public sealed class X2PurpleBuster : BusterWeapon
         Velocity = control.Velocity;
         Damage = control.CanDamage ? BaseDamage : 0;
         Visible = control.Visible && OriginalState.Routine != 10;
-        if (Variant != 0 && Visible)
+        if (Visible && (Variant != 0 || ReleasedQueue.HasValue))
             Engine.OrderX2ArmImage(this);
         string name = Variant != 0 ? "ArmSatellite" : OriginalState.Routine == 4 ? "ArmImpact" : "ArmCore";
         if (CurrentAnimation?.Name != Sequence(name))
