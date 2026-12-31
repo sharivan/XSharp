@@ -193,6 +193,42 @@ def verify_actors(root, sample):
                 bgra=colors.hexdigest(), obj=sha256(obj).hexdigest())
 
 
+def check_overlays(root, sample, obj):
+    from hashlib import sha256
+    from struct import unpack_from
+    from x3_doppler_windows import panel_image, window_image
+
+    panel, dialogue = sha256(), sha256()
+    pixels = visits = glyphs = opaque = 0
+    for n in range(1366, 1448):
+        data = sample(n)
+        x = unpack_from("<H", data, 0x151D)[0] - unpack_from("<H", data, 0x1E5D)[0] - 8
+        y = unpack_from("<H", data, 0x1520)[0] - unpack_from("<H", data, 0x1E60)[0] - 24
+        require((x, y) == (0, 31), f"Door placement at {n}")
+        start = (n + 1 - FIRST) * 16384 + 8192
+        image, count = panel_image(sample(n + 1), obj[start:start + 8192], x, y)
+        if n < 1382:
+            require(count == (0 if n == 1366 else 96), f"Door edges at {n}")
+        panel.update(image)
+        pixels += count
+    for n in completed_visits(sample):
+        data = sample(n)
+        if not first_window(data):
+            continue
+        w, h = data[0x1852:0x1854]
+        if not (w and h):
+            continue
+        image, ink = window_image(root, n + 1)
+        area = (2 * w + 1) * (2 * h)
+        require(sum(image[3::4]) == area, f"Message window area at {n}")
+        dialogue.update(image)
+        opaque += area
+        glyphs += ink
+        visits += 1
+    return dict(panel=panel.hexdigest().upper(), pixels=pixels, visits=visits,
+                dialogue=dialogue.hexdigest().upper(), glyphs=glyphs, opaque=opaque)
+
+
 def check_room(root):
     """Check the item, player and two enemy records on their own visits."""
     data = (root / "low.bin").read_bytes()
@@ -244,6 +280,7 @@ def check_room(root):
     # Older pairs predate the OBJ bank capture.
     if (root / "obj.bin").is_file():
         result["actors"] = verify_actors(root, sample)
+        result["overlays"] = check_overlays(root, sample, (root / "obj.bin").read_bytes())
     return result
 
 

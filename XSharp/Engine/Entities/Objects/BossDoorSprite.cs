@@ -180,7 +180,16 @@ internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
                 var (pose, ticks) = poses[i];
                 int entry = i == 0 && poses.Length > 1 ? 1 : 0;
                 int column = name == SingleStandardSheet ? StandardColumns[pose] * 2 : pose;
-                sequence.AddFrame(0, 0, column * width, 0, width, height, ticks + entry, poses.Length == 1);
+                if (name == SingleStandardSheet && pose == 8)
+                {
+                    // X3 $01:E1D4 places the closing panel before its first
+                    // submission at $01:E202. Pose 8 then shows the two
+                    // thin edges (tile $FA, atlas column 10) until pose 7.
+                    sequence.AddFrame(0, 0, 0, 0, width, height, entry + 1);
+                    sequence.AddFrame(0, 0, 10 * 2 * width, 0, width, height, ticks - 1);
+                }
+                else
+                    sequence.AddFrame(0, 0, column * width, 0, width, height, ticks + entry, poses.Length == 1);
             }
         }
     }

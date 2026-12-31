@@ -46,6 +46,14 @@ class RexRoomCapture(unittest.TestCase):
                 "bgra": "61571f904c6e73ab73497435bcf06034e073922aad973f9b6aa951a6604eaf79",
                 "obj": "2e382eee97821011f5457221d69759dd3787b84f96465fec314731115751b4a3",
             }, room["actors"])
+            self.assertEqual({
+                "panel": "89A6F1526F23BE10015BF0509AEDAAB0F5C59DA0033569A385EDACE5B1525DD5",
+                "pixels": 49056,
+                "visits": 426,
+                "dialogue": "3ADEA9E7BE39E16940BBBBFF3FC0051E8FCCB5521F1834EB209F53C92AC83AAB",
+                "glyphs": 145267,
+                "opaque": 5954656,
+            }, room["overlays"])
 
 
 if __name__ == "__main__":

@@ -76,20 +76,28 @@ public sealed class X3ApproachSceneTests
         Assert.True(panel.Visible);
         Assert.Equal(575, player.Origin.Y.Floor());
         var closing = game.GetSpriteSheetByName(panel.SpriteSheetName).GetFrameSequence("Closing");
+        using var panelColors = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var panelImage = new byte[16 * 48 * 4];
+        // The first placement is blank. The remaining 15 visits of pose 8
+        // submit tile $FA, visible along the two sides of the panel.
         (int Column, int Visits)[] cells = [
-            (0, 16), (9, 4), (8, 4), (3, 2), (4, 4), (3, 2), (2, 16), (5, 4),
+            (0, 1), (10, 15), (9, 4), (8, 4), (3, 2), (4, 4), (3, 2), (2, 16), (5, 4),
             (6, 4), (7, 4), (2, 4), (5, 4), (6, 4), (7, 4), (3, 2), (4, 4)
         ];
         foreach (var (column, visits) in cells)
         for (int i = 0; i < visits; i++)
         {
             Check(BossDoorState.CLOSING, 2560, 2587, 24);
-            var source = closing[panel.CurrentAnimation.CurrentFrame].SourceBox;
+            var cell = closing[panel.CurrentAnimation.CurrentFrame];
+            X3DopplerOverlay.AppendPixels(panelColors, panelImage, cell.Texture);
+            var source = cell.SourceBox;
             Assert.Equal(column * 32, source.Left.Floor());
             Assert.Equal(16, source.Width.Floor());
             Assert.Equal(new Vector(2568, 567), panel.Origin);
             stage.Tick();
         }
+        Assert.Equal("89A6F1526F23BE10015BF0509AEDAAB0F5C59DA0033569A385EDACE5B1525DD5",
+            Convert.ToHexString(panelColors.GetHashAndReset()));
         Assert.Equal(687, player.Origin.Y.Floor());
         Assert.Equal(BossDoorState.READY, door.State);
         Assert.False(player.CrossingBossDoor);
@@ -158,6 +166,9 @@ public sealed class X3ApproachSceneTests
         var calls = Mock.Get(game).Invocations;
         using var colors = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         using var indexed = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        using var text = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        int textVisits = 0;
+        var words = new byte[256 * 224 * 4];
         using var clocks = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         var ink = new byte[256 * 224];
         var textures = new HashSet<ITexture>();
@@ -210,7 +221,16 @@ public sealed class X3ApproachSceneTests
                 record.AddRange([(int)partner.Phase, partner.Origin.X.RawValue >> 8, partner.Origin.Y.RawValue >> 8,
                     partner.Timer, partner.Flags, partner.Remaining, partner.Image]);
             if (hud?.WindowState is { } window)
+            {
                 record.AddRange([window.HalfWidth, window.HalfHeight]);
+                if (window.HalfWidth > 0 && window.HalfHeight > 0)
+                {
+                    textVisits++;
+                    Assert.True(hud.Visible);
+                    hud.Render(game);
+                    X3DopplerOverlay.AppendPixels(text, words, hud.SpriteSheet.GetFrame(0).Texture);
+                }
+            }
             clocks.AppendData(MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(record)));
 
             textures.Clear();
@@ -228,6 +248,9 @@ public sealed class X3ApproachSceneTests
             colors.AppendData(MemoryMarshal.AsBytes(pixels.AsSpan()));
         }
         Assert.Equal(927, visits);
+        Assert.Equal(426, textVisits);
+        Assert.Equal("3ADEA9E7BE39E16940BBBBFF3FC0051E8FCCB5521F1834EB209F53C92AC83AAB",
+            Convert.ToHexString(text.GetHashAndReset()));
         Assert.Equal("11db3dc89429fb6d84c292c0f91d2452ce04a0ec266d6b95a46d7acaca2e145f",
             Convert.ToHexStringLower(indexed.GetHashAndReset()));
         Assert.Equal("61571f904c6e73ab73497435bcf06034e073922aad973f9b6aa951a6604eaf79",

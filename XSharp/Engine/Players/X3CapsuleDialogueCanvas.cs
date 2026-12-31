@@ -55,12 +55,14 @@ public sealed class X3CapsuleDialogueCanvas
 
     /// <summary>Render a transparent native-sized glyph layer. A reusable caller
     /// buffer avoids allocating a new image on each simulation/render update.</summary>
-    public void Render(Span<uint> pixels)
+    public void Render(Span<uint> pixels) => RenderTiles(pixels, ScrollOffset);
+
+    private void RenderTiles(Span<uint> pixels, int scrollY)
     {
-        if (pixels.Length != Width * Height) throw new ArgumentException("Expected a256x224 glyph buffer.", nameof(pixels));
+        if (pixels.Length != Width * Height) throw new ArgumentException("Expected a 256x224 glyph buffer.", nameof(pixels));
         pixels.Clear();
         SnesTileRenderer.Background(pixels, Width, Height, vram, palette,
-            new SnesTileLayer(0x1000, 0, 2, ScrollY: ScrollOffset, Tall: true));
+            new SnesTileLayer(0x1000, 0, 2, ScrollY: scrollY, Tall: true));
     }
 
     /// <summary>Compose the native rectangular window over the scene. WH0/WH1
@@ -68,7 +70,9 @@ public sealed class X3CapsuleDialogueCanvas
     /// The host positions this native surface in its chosen viewport layout.</summary>
     public void RenderWindow(Span<uint> pixels, X3CapsuleDialogueWindowControl.Geometry? window)
     {
-        Render(pixels);
+        // BG3 starts on scanline 1. The HDMA bounds already count
+        // visible lines, so only the tile fetch gets the extra row.
+        RenderTiles(pixels, ScrollOffset + 1);
         for (int y = 0; y < Height; y++)
             for (int x = 0; x < Width; x++)
             {

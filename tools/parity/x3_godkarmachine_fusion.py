@@ -4,16 +4,15 @@ Input data stays in the private capture pair. The managed tests replay the
 same controller inputs and compare the resulting digests without a ROM.
 """
 import csv
-from functools import lru_cache
 from hashlib import sha256
 from struct import pack, pack_into, unpack_from
 
 from linux_movie_audit import require
-from linux_x3_tunnel import object_bounds, tile_pixel
+from x3_doppler_windows import object_plane, objects, panel_image, window_image
 
 
 def entry_digests(root, first):
-    from PIL import Image, ImageDraw
+    from PIL import Image, ImageChops, ImageDraw
 
     low = (root / "low.bin").read_bytes()
     with (root / "samples.csv").open() as source:
@@ -32,39 +31,11 @@ def entry_digests(root, first):
         offset = (n - first) * 9248
         return memoryview(low)[offset:offset + 9248]
 
-    @lru_cache(maxsize=128)
-    def officers(tiles, sprites):
-        # Each OBJ row can wrap horizontally on its 16-tile page.
-        # The first nontransparent submission wins.
-        pixels = {}
-        for x, y, size, number, attr in sprites:
-            for dy in range(size):
-                v = size - 1 - dy if attr & 128 else dy
-                for dx in range(size):
-                    u = size - 1 - dx if attr & 64 else dx
-                    if not (0 <= x + dx < 256 and 0 <= y + dy < 224):
-                        continue
-                    tile = ((number + 16 * (v // 8)) & 240) | ((number + u // 8) & 15)
-                    ink = tile_pixel(tiles, 0, tile, u & 7, v & 7, 4)
-                    if ink:
-                        pixels.setdefault((y + dy) * 256 + x + dx, ((attr >> 1) & 7) * 16 + ink)
-        return pixels
+    def page(t):
+        return pages[samples[t - first]["VRAM"]][0xE000:]
 
     def officer_sample(t):
-        data = row(t)
-        oam = data[8704:]
-        layout = []
-        for slot in range(128):
-            x, y, size = object_bounds(oam, slot)
-            if y > 240:
-                y -= 256
-            number, attr = oam[slot * 4 + 2:slot * 4 + 4]
-            if (-size < x < 256 and -size < y < 224 and attr & 1 and number < 240
-                    and (attr >> 1 & 7) in (6, 7)):
-                layout.append((x, y, size, number, attr))
-        page = pages[samples[t - first]["VRAM"]]
-        pixels = officers(page[0xE000:], tuple(layout))
-        cgram = unpack_from("<128H", data, 8448)
+        pixels, cgram = objects(row(t), page(t))
         colors = [0xFF000000 | (v & 31) << 19 | (v >> 5 & 31) << 11 | (v >> 10 & 31) << 3
                   for v in cgram]
         indices = bytearray(256 * 224)
@@ -78,7 +49,7 @@ def entry_digests(root, first):
         # Use one physical presentation for every controller visit.
         # OAM/CGRAM are buffered, $2126/7 change on the visible scan.
         tick = n + 1
-        window = 2212 <= tick <= 2276
+        active = 2212 <= tick <= 2276
         with Image.open(root / f"native-{tick}.png") as image:
             data = image.convert("RGB").point([v >> 3 for v in range(256)] * 3)
         pen = ImageDraw.Draw(data)
@@ -86,16 +57,28 @@ def entry_digests(root, first):
         # either background or to the boss. Do not mask either officer.
         for box in ((9, 44, 22, 95), (13, 157, 42, 190), (233, 12, 246, 95)):
             pen.rectangle(box, 0)
-        if window:
-            # The first live edge settles by line 13. The engine draws
-            # one rectangle for the whole update and has no raster beam.
-            pen.rectangle((0, 0, 255, 12), 0)
-        return data.tobytes()
+        raw.update(data.tobytes())
+        if not active:
+            return data.tobytes(), 0
 
+        # The fixed-width renderer has no raster beam. Model only the
+        # portion painted before the live register writes. Preserve all
+        # other pixels and report every changed RGB555 value separately.
+        left, right = row(tick)[0xD4D:0xD4F]
+        top = data.crop((0, 0, 256, 13))
+        pen.rectangle((left, 0, right, 12), (31, 31, 31))
+        pen.rectangle((233, 12, 246, 95), 0)
+        delta = ImageChops.difference(data.crop((0, 0, 256, 13)), top)
+        changed = sum(count for count, color in delta.getcolors(256 * 13) if color != (0, 0, 0))
+        require(changed > 0, f"No scanline change at {tick}")
+        return data.tobytes(), changed
+
+    door, window = sha256(), sha256()
+    panel_pixels = glyph_pixels = 0
     player = sha256()
     parts = sha256()
-    room = sha256()
-    count = 0
+    raw, room = sha256(), sha256()
+    count = scanline_pixels = 0
     for n in range(1230, 2679):
         w = row(n)
 
@@ -108,6 +91,16 @@ def entry_digests(root, first):
         player.update(pack("<10i", word(0x1E5D), word(0x1E60), w[0x9CB], w[0x9CC],
                            coordinate(0x9DC), coordinate(0x9DF), word(0x9F2), word(0x9F4),
                            w[0x1F5F] >> 7, w[0x1579] if n < 1554 else 0))
+        if n < 1554 and w[0x1579] in (4, 8):
+            x, y = word(0x157D) - word(0x1E5D) - 8, word(0x1580) - word(0x1E60) - 24
+            image, pixels = panel_image(row(n + 1), page(n + 1), x, y)
+            door.update(pack("<3i", w[0x1579], x, y))
+            door.update(image)
+            panel_pixels += pixels
+        if 1606 <= n < 2182:
+            image, pixels = window_image(root, n + 1)
+            window.update(image)
+            glyph_pixels += pixels
         if 2181 <= n <= 2550:
             for slot in (0x1818, 0x1838, 0x1858):
                 require(w[slot + 10] == 0x33 and w[slot + 19] == (4 if n < 2550 else 3),
@@ -124,9 +117,14 @@ def entry_digests(root, first):
             parts.update(bgra)
             count += pixels
         if n >= 2182:
-            room.update(scene(n))
+            image, changed = scene(n)
+            room.update(image)
+            scanline_pixels += changed
     # $07:8B1D snapshots the colors before this visit's $33 pass.
     require(row(1572)[0x322:0x400] == row(2542)[0x2022:0x2100], "Room palette backup changed")
-    officers.cache_clear()
+    object_plane.cache_clear()
     return dict(player=player.hexdigest().upper(), officers=parts.hexdigest().upper(),
+                door=door.hexdigest().upper(), panel_pixels=panel_pixels,
+                window=window.hexdigest().upper(), glyph_pixels=glyph_pixels,
+                raw=raw.hexdigest().upper(), scanline_pixels=scanline_pixels,
                 room=room.hexdigest().upper(), pixels=count, pages=len(pages))

@@ -1,3 +1,5 @@
+using XSharp.Engine.Content;
+using XSharp.Engine.Games;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using Moq;
@@ -5,6 +7,7 @@ using Moq.Protected;
 using XSharp.Bosses.X3;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.HUD;
 using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Graphics;
@@ -19,10 +22,12 @@ namespace XSharp.Tests;
 [Collection("Engine singleton")]
 public sealed class X3FusionEntryTests
 {
-    [Fact]
-    public void StandardDoorToBattleMatchesTheOfficersAndBothBackgrounds()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void StandardDoorToBattleMatchesTheOfficersAndBothBackgrounds(bool visiting)
     {
-        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true) { ProfileOverride = PlayerProfile.X3 };
+        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true) { ProfileOverride = visiting ? PlayerProfile.X2 : PlayerProfile.X3 };
         stage.LoadX3(10, 2, levelTest: true);
         var game = stage.Game;
         game.StageSize = (256, 224);
@@ -32,6 +37,8 @@ public sealed class X3FusionEntryTests
         var door = game.Entities.OfType<BossDoor>().Single(d => d.StartBossBattle && d.Origin.Y > 1792 && d.Origin.Y < 2048);
         for (int t = 0; t < 500 && (!player.Alive || !player.Landed || player.InputLocked || player.PlayerSpawning); t++)
             stage.Tick();
+        if (visiting) game.EquipArmor(ArmorLoadout.FromParts(ArmorParts.Helmet | ArmorParts.Arms |
+            ArmorParts.Legs | ArmorParts.Body, OriginalGame.X2));
         // Enter the reference at the checkpoint with the three $33 programs
         // on frame 3, six ticks left. No state corrections during playback.
         for (int t = 0; t < 44; t++) stage.Tick();
@@ -52,6 +59,10 @@ public sealed class X3FusionEntryTests
                     layers.Add(new Layer(scene, calls.Count, plane, atlas, pal, fade, box)));
         }
 
+        using var doorImages = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        using var windowImages = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var panel = Assert.Single(game.Entities.OfType<BossDoorSprite>().Where(p => p.Door == door));
+        byte[] panelImage = new byte[16 * 48 * 4], windowImage = new byte[256 * 224 * 4];
         using var motion = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         using var officers = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         using var room = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
@@ -85,6 +96,27 @@ public sealed class X3FusionEntryTests
             Record(motion, game.Camera.Left.Floor(), game.Camera.Top.Floor(), player.X3TaskCounter, player.X3LogicCounter,
                 player.Origin.X.RawValue >> 8, player.Origin.Y.RawValue >> 8, player.Velocity.X.RawValue >> 8,
                 player.Velocity.Y.RawValue >> 8, boss.PausesX3PaletteCycles ? 1 : 0, mode);
+            if (mode is 4 or 8)
+            {
+                calls.Clear();
+                game.DrawWorldActors(0);
+                game.DrawWorldActors(1);
+                var animation = panel.CurrentAnimation;
+                var texture = panel.SpriteSheet.GetFrameSequence(animation.FrameSequenceName)[animation.CurrentFrame].Texture;
+                var call = Assert.Single(calls.Where(i => i.Method.Name == nameof(BaseEngine.RenderSprite)
+                    && ReferenceEquals(i.Arguments[0], texture)));
+                var box = (Box)call.Arguments[3];
+                var camera = game.ObserveForegroundScroll();
+                Record(doorImages, mode, (box.Left - camera.X).Floor(), (box.Top - camera.Y).Floor());
+                X3DopplerOverlay.AppendPixels(doorImages, panelImage, texture);
+            }
+            if (n is >= 1606 and < 2182)
+            {
+                var dialogue = game.Entities.OfType<X3CapsuleDialogueHUD>()
+                    .SingleOrDefault(h => h.Alive && !h.MarkedToRemove && h.Visible);
+                dialogue?.Render(game);
+                X3DopplerOverlay.AppendPixels(windowImages, windowImage, dialogue?.SpriteSheet.GetFrame(0).Texture);
+            }
             if (n == 1553) Assert.Equal(BossDoorState.CLOSING, door.State);
             if (n == 1554) Assert.Equal(BossDoorState.READY, door.State);
             if (n == 1572) Assert.Empty(game.Entities.OfType<GodkarmachinePart>().Where(p => p.Alive));
@@ -162,8 +194,7 @@ public sealed class X3FusionEntryTests
                 int x = i % 256, y = i / 256;
                 bool mask = x is >= 9 and <= 22 && y is >= 44 and <= 95 ||
                     x is >= 13 and <= 42 && y is >= 157 and <= 190 ||
-                    x is >= 233 and <= 246 && y is >= 12 and <= 95 ||
-                    n is >= 2211 and <= 2275 && y < 13;
+                    x is >= 233 and <= 246 && y is >= 12 and <= 95;
                 var color = Color.FromBgra(mask ? 0 : screen[i]);
                 rgb[i * 3] = (byte)(color.R >> 3);
                 rgb[i * 3 + 1] = (byte)(color.G >> 3);
@@ -171,9 +202,14 @@ public sealed class X3FusionEntryTests
             }
             room.AppendData(rgb);
         }
+        Assert.Multiple(
+            () => Assert.Equal("3A03C7CFC9A0C9582A19C4081574D6A4A0578A0DDB32565B8F085680C4CD8F90", Convert.ToHexString(doorImages.GetHashAndReset())),
+            () => Assert.Equal("F971E25BBBF249C98B85B486F8253B1991B0B222274D836B7038E350D92ACE3A", Convert.ToHexString(windowImages.GetHashAndReset())));
         Assert.Equal(3032694, covered);
         Assert.Equal("CC8264B50B2209A7DBBC45EB17024C23E9FCA3EBBE3C7CA89FC1C97049584F6B", Convert.ToHexString(officers.GetHashAndReset()));
-        Assert.Equal("4EC8F522686A67E363A76AF757575CB236B1F9CF04FBC423B0338DBBAC1B82D4", Convert.ToHexString(room.GetHashAndReset()));
+        // The native verifier reports the raw scanout separately. This
+        // digest checks the whole field at its final window width.
+        Assert.Equal("BE402C4E8655BF3E7482E24CB9DEE8C31F23E02A35F0BDC3894F114B2D5F76D3", Convert.ToHexString(room.GetHashAndReset()));
         Assert.Equal("E18C65ABD507821A12B058706356FC3EE07F198CC1963279FF9B9294F2E1A230", Convert.ToHexString(motion.GetHashAndReset()));
     }
 

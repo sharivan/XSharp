@@ -119,9 +119,20 @@ the checker decodes the OAM, palette, VRAM and scanline limits. It checks
 pixels against the video buffer. The window covers 129,748 samples and
 other sprites account for 20. Only the finished dispatch contributes to
 the managed actor digest. This comparison covers the three actors and
-their overlap. Background reconstruction, lettering and a Windows device
-readback are outside this test. Earlier recordings without `obj.bin`
-still verify the clocks and full emulator video pair.
+their overlap.
+
+The two Doppler I scenes share the [standard door and message check](x3-godkarmachine-introduction.md#which-image-is-compared).
+The room entrance uses the same 82 closing visits as the officers' room.
+At 1366, the panel has a position but no visible tiles. At 1367–1381,
+the two edges contain 96 opaque samples at each presentation. The
+comparison covers 49,056 panel samples before the health bar obscures
+part of the left edge. During the first dialogue, the visible window
+contributes 5,954,656 samples over 426 presentations, including 145,267
+colored pixels of lettering and the page marker. The packaged test
+checks the rendered texture against the original video at five bits per
+component. The camera, background layers and Windows graphics driver
+are outside this pixel check. Older recordings without `obj.bin` still
+verify the clocks and the full emulator video pair.
 
 ## Reproduction and limits
 

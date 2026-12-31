@@ -108,7 +108,8 @@ public sealed class X3CapsuleDialogueHUD : HUD, IX3CapsuleDialogueSignals
         Keys keys = InputOverride ?? Engine.Player?.PhysicalKeys ?? Keys.NONE;
         var input = new X3CapsuleDialogueTextControl.Input(
             AdvanceRequested: (keys & (Keys.ACTION_KEYS | Keys.LWS | Keys.RWS | Keys.START | Keys.SELECT)) != 0,
-            StartHeld: keys.HasFlag(Keys.START), Frame: unchecked((byte)Engine.FrameCounter));
+            // $00:E797 samples bit 4 of $09CC for the page marker.
+            StartHeld: keys.HasFlag(Keys.START), Frame: Engine.Player?.X3LogicCounter ?? unchecked((byte)Engine.FrameCounter));
         if (TextTaskRunsFirst) AdvanceText(input);
         if (window is { Active: true })
         {

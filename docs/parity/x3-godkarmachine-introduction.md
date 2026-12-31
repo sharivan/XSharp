@@ -30,8 +30,11 @@ The packaged replay starts at checkpoint 2. After landing it waits until
 the three palette programs reach frame 3 with six ticks left. It aligns
 the two player clocks once. From then on, the input matches
 `linux_x3_godkarmachine.py` with no further state changes by the test.
-The original setup leaves both officers alive. The separate CPU test
-also runs the allocator and speaker request with each officer alone.
+The original setup leaves both officers alive. The same scene is
+also checked with the visiting X2 profile and all four X2 armor parts.
+The original recording is for X3. The visitor comparison excludes the
+player's graphics. The separate CPU test runs the allocator and speaker
+request with each officer alone.
 
 | Controller visits | Observed rule |
 | --- | --- |
@@ -66,15 +69,32 @@ the register write. The largest measured split is 13 lines.
 
 * 1,449 visits from 1230 through 2678 include both clocks, camera,
   fixed-point player position, stored velocity, door and palette hold.
+* The 52 opening and 82 closing visits check the submitted 16 by 48
+  door panel against 85,920 nontransparent OBJ samples. The first
+  closing visit at 1472 positions the actor. Only the following 15
+  visits of pose 8 submit tile $FA at both edges. The atlas already
+  contains that pose in the eleventh double-width cell.
+* The 576 message presentations from 1607 through 2182 include 571
+  nonempty windows, 8,418,496 opaque samples and 248,370 glyph pixels.
+  BG3 uses scanline one as the first visible source row, independently
+  of the window mask. At [$00:E797](native-code/x3/x3-shared-00e66f.md)
+  the advance marker samples bit 4 of $09CC. The host clock previously
+  added an extra 21-pixel mark on nine visits of this input.
 * 703 visits from 1574 through 2276 include both positions, arrival
   parameters, poses, indexed pixels and submitted BGRA. The 3,032,694
   nontransparent samples count the frontmost officer at overlaps.
-* 497 images from 2183 through 2679 cover 26,831,330 RGB555 samples.
+* 497 images from 2183 through 2679 cover 27,046,740 RGB555 samples.
   The test composes the two scene layers, white window, ordered actors
   and fades from the packaged renderer's submissions at 1:1. It excludes
-  the three bounding rectangles for X and both gauges, plus the first 13
-  lines on the 65 live window images. The original and the game are
-  sampled once per visit, with no duplicate or omitted presentation.
+  the three bounding rectangles for X and both gauges. The original and
+  the game are sampled once per visit, without skipping a presentation.
+
+The paired test records two room hashes. One retains the actual video
+output. The second uses the final window register values on lines 0
+through 12 of the 65 expanding images. It asserts exactly 622 changed
+pixels. The engine's single-width rectangles match this second digest.
+That leaves 27,046,118 matching samples in the captured output and a
+known raster timing difference at the leading edge of the flash.
 
 This is a software check of the submitted layers. It does not cover
 subscanline timing, the entire HUD, the Windows graphics driver or the
