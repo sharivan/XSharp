@@ -251,7 +251,8 @@ public sealed partial class X2NormalGameplayClock
 
     public X2LatePlayerWork ResolveChargingPlayer(byte floorState2F, byte skip64,
         Func<ushort, ushort, byte> readTile, X2ChargeParticleTask particle,
-        SnesBusterChargeControl.State charge, byte health, bool arms, ReadOnlySpan<int> pool0D18)
+        SnesBusterChargeControl.State charge, byte health, bool arms, ReadOnlySpan<int> pool0D18,
+        ReadOnlySpan<int> pool10D8 = default)
     {
         ArgumentNullException.ThrowIfNull(particle);
         if (Phase != X2NormalGameplayPhase.Terrain)
@@ -259,7 +260,7 @@ public sealed partial class X2NormalGameplayClock
         var trigger = particle.Visit(Player.Arm.TriggerA5, charge, health, arms,
             (ushort)(Player.Motion.XRaw >> 8), (ushort)(Player.Motion.YRaw >> 8), Player.Flags11, CameraX, CameraY);
         Player = Player with { Arm = Player.Arm with { TriggerA5 = trigger } };
-        return ResolvePlayer(floorState2F, skip64, readTile,
+        return ResolvePlayer(floorState2F, skip64, readTile, pool10D8: pool10D8,
             pool0B48: particle.HandlerMasterCycles == 0 ? [] : [particle.HandlerMasterCycles],
             pool0D18: pool0D18);
     }

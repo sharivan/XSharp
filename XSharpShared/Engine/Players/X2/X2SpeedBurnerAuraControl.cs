@@ -14,6 +14,8 @@ public sealed class X2SpeedBurnerAuraControl
     public bool Visible {get;private set;}
     public bool CanDamage => Alive && !inhibit && upperInhibit == 0;
     public byte Image=>animation.Frame;
+    public byte Remaining => animation.Remaining;
+    public bool LoopMarker => animation.Marker;
     public byte PalettePhase=>(byte)(animation.Flags&15);
     public bool BubbleRequested {get;private set;}
     public void Begin(bool submerged)

@@ -1242,6 +1242,64 @@ Neons scene still need continuous coverage. This is not a verified movie.
 XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2AirborneSearchTests|FullyQualifiedName~X2TeleportPlayerTests|FullyQualifiedName~X2DiskBoyHopTests'
 ```
 
+## The airborne Speed Burner and the previous damage gate
+
+On the second Moth entrance, the Fire release at admission 153 still
+finishes the ordinary rising jump. $08:B6E7 scans the weapon slots.
+Each occupied slot before the first free one adds 174 master cycles.
+The caller supplies that slot. The flame copies the owner's integer
+coordinates and keeps its own position fractions. It arms the player
+on the following visit. The initial projectile and the dash ask for
+different sounds on 153 and 154.
+
+$08:AD01 enters $5E. All 25 horizontal steps include the last one
+where the timer underflows. The player changes to $56 at 178. The
+flame now has +$30 = $0A and still owns its slot, but submits no
+object. Its exit restores the palette and ordinary weapon page. On
+179 the player selects the recovery pose, requests $08, and the
+weapon handler releases the slot and clears both projectile counts.
+
+The receiver at $0D18 can see two separate gates.
+
+* $08:D761 reads the player's +$8A before it tests the player box.
+  The visible path costs 414 master cycles with a nonzero gate and
+  2,796 for the original miss. A hidden receiver already left at 264.
+* $06:BA39 describes the carried flame. A nonzero +$30 skips the
+  intersection work, even on its final invisible visit. Otherwise
+  the horizontal and vertical misses have distinct costs. A genuine
+  overlap stays outside this dry, unobstructed path.
+
+The test keeps the pre-release checks at 152. The 27 new calls add
+108 timestamps at $CE75, $CEA8, $CF26 and $CF2F, as well as the 81
+later timestamps at $CF49, $D25A and $812B. The two entrance checks
+now cover 1,398 later timestamps in total (287 Neons and 179 Burner
+triples). Each timestamp is the master's pre-instruction tick as
+a little-endian 64-bit integer. The real input words drive the clock.
+The comparison includes an independent 25-byte record per call
+for player position, mode, animation, contacts, dash timer, charge,
+stock and flame activity. Camera, active enemies and effect checks
+also continue through 179.
+
+| Local source or check | SHA-256 |
+| --- | --- |
+| Burner task observer, `tasks.csv` | `f532bc2e8f7cefc5ff39859ddce0dfff0cd4a948a3eacf05b0570fe568b3da19` |
+| Burner pre-instruction observations, `burner.states.gz` | `85ece98f02e6ae673cd8c278d2fdae396e9cccfc45b1c666ac0fc1da9aaa820f` |
+| Burner 1–179, three arrivals per call | `c442a5f0178cbb758ef5ff66d32f903e47d9c0f43b1d27af1542c1c1a06b55a2` |
+| Burner 153–179, four earlier arrivals per call | `1ebd04e5ca8d69479e4d4e4e1ce339652f432e070c6796c1310fbc89807b5238` |
+| Burner 153–179, 675 bytes at $CF26 | `90599a01dcc5a5312b229982dce4c4de74d33fa7fd5e3004b5de28b026447c5b` |
+
+Independent ROM probes run the release in both directions at both
+stored charge levels, step each carrier through removal and check
+all nine allocation positions. The launch selector, movement and
+transfer checks still require the local X2 USA image. The entrance
+test also requires the two private movies. Later Burner visits,
+unmodeled contacts and whole-scene comparisons remain open.
+
+```sh
+(cd tools/parity && python -B -m unittest test_x2_airborne_burner_work test_x2_arm_flight_work test_x2_charged_reploid_clock)
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2AirborneBurnerTests|FullyQualifiedName~X2TeleportPlayerTests'
+```
+
 ## Limits and reproduction
 
 Complete the missing enemy and display intervals between arrival and

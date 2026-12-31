@@ -39,6 +39,16 @@ public sealed class X2GraphicsTransferQueue
         PlayerPaletteRequests = unchecked((byte)(PlayerPaletteRequests + (clearCharge ? 2 : 1)));
     }
 
+    // $00:8707 restores the ordinary weapon page when the carried flame ends.
+    // The descriptors advance $A4 without using the $08:C9B8 tile budget.
+    internal void RestoreWeaponPage()
+    {
+        byte used = UsedUnits;
+        Append([new(128, 0x6280, 0x2CFC60, 64), new(128, 0x6380, 0x2CFCA0, 64),
+            new(128, 0x6420, 0x2B8000, 192)]);
+        UsedUnits = used;
+    }
+
     internal void ApplyArmDisplay(X2ArmDisplayWork work, bool restore)
     {
         if (work.CopiedSelector.HasValue)

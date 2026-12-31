@@ -125,11 +125,14 @@ public sealed partial class X2TeleportPlayerTests
         using var arrival = new BinaryWriter(arrivals);
         void RecordTiming(int pass, X2NormalDisplayResult end)
         {
-            int limit = variant == "neons" ? 287 : 152;
+            int limit = variant == "neons" ? 287 : 179;
             if (pass > limit) return;
             arrival.Write(end.ArmorEntry);
             arrival.Write(end.HudEntry);
             arrival.Write(end.SlotAcknowledgement);
+            if (variant == "burner" && pass == 179)
+                Assert.Equal("C442A5F0178CBB758EF5FF66D32F903E47D9C0F43B1D27AF1542C1C1A06B55A2",
+                    Convert.ToHexString(SHA256.HashData(arrivals.ToArray())));
             if (variant == "neons" && pass == 287)
                 Assert.Equal("2BBA1EAA77E6CF3BD752FC5654B9BABC195F14F38D3EB2A05E89E99E90076CA0",
                     Convert.ToHexString(SHA256.HashData(arrivals.ToArray())));
@@ -262,23 +265,96 @@ public sealed partial class X2TeleportPlayerTests
         var handlers = new int[40];
         // Retain the same placement mask for the dash effects, supports
         // and newly admitted guard through the following jump.
-        int last = variant == "neons" ? 239 : 152;
+        bool neons = variant == "neons";
+        int heldEnd = neons ? 239 : 152;
+        int last = neons ? heldEnd : 179;
+        using var release = new MemoryStream();
+        using var states = new BinaryWriter(release);
+        using var points = new MemoryStream();
+        using var visits = new BinaryWriter(points);
+        void CheckEffectAndCamera()
+        {
+            Assert.Equal(neons
+                ? "BB158F8ACE52A5CEA06902B8FFA94A3579708D1DB84649E8A02F9305DC7FED9C"
+                : "B067D5B85B48267A96F6A3EF67A4ECAB3F76AD91DA5D121747FEB1F5E7CB57E2",
+                Convert.ToHexString(SHA256.HashData(effects.ToArray())));
+            Assert.Equal(neons
+                ? "E2D7915397C9BF9AF85A69C36FBEE462ED32269EBCD4792D12C7458581EC76B5"
+                : "2509EB71DCD3C3CC8F3E7863BAF84B2E17A2CB785A45BFABD0E85E3930E26B0A",
+                Convert.ToHexString(SHA256.HashData(cameras.ToArray())));
+        }
+
+        void CheckHeldPrefix()
+        {
+            Assert.Equal(neons ? 200 : 150, charge.Snapshot.Counter);
+            Assert.Equal(neons ? 10 : 8, charge.Snapshot.Phase);
+            Assert.Equal(neons ? 2 : 1, charge.Snapshot.FirstStored);
+            Assert.Equal(charge.Snapshot.FirstStored, charge.Snapshot.SecondStored);
+            Assert.Equal(neons
+                ? "DCA300D4D1A2900DC3C9774A74B9B6E9DBC211BE7975702129245142248E70DF"
+                : "2BB1550E6FE7150991C058BB5BAD3FCBA9BD88DD5A97265BAF47775A30254612",
+                Convert.ToHexString(SHA256.HashData(dispatches.ToArray())));
+            Assert.Equal(neons
+                ? "3C2B3E211CE6A4014251D2334A5C411DDBE02FD3E10E39A90567EEF9AC668279"
+                : "55F38BFE0D0C0C94CC6710C57471D7A4E22A13923DD39BCD8CA58F8421B73D2D",
+                entrants.Digest());
+            if (!neons) CheckEffectAndCamera();
+        }
+
+        var burner = new X2AirborneBurnerTask(new(0x10D8, ram[0x10DC], ram[0x10DF]));
         for (int i = 0; i <= last - 70; i++)
         {
             Assert.NotNull(run.BeginDisplay(X2NormalPlayerAdmission.Pad(inputs[cursor++]), audio));
             var prior = run.Player;
-            var next = run.DispatchChargingPlayer(occupied, terrain, charge, arms);
+            long stageEntry = run.Clock.MasterCycles;
+            bool special = player.Weapon == 0x10 && (burner.Active || charge.Charging && (run.Held & 0x4000) == 0);
+            var next = special
+                ? run.DispatchAirborneBurner(burner, occupied, terrain, charge, arms, image.AsSpan(5 * 32768, 32768))
+                : run.DispatchChargingPlayer(occupied, terrain, charge, arms);
             X2NormalStageTasks.AllocateEffects(prior, next, entrants.Effects, entrants.FractionsY);
             audio = next.RefreshArmor && next.Player.Mode is 0x14 or 0x54 or 6 ? new(true, true, 10) :
                 // $97DB from a stride executes $9827 in this same player call.
                 (prior.Mode == 4 && next.Player.Mode == 6 && next.Player.Substate == 2 ||
                  prior.Mode == 6 && prior.Substate == 0) ? new(true, true, 8) :
                 prior.Mode == 8 && prior.Contacts2B == 4 ? new(true, true, 9) : default;
-            byte floorState = run.Player.Mode is 6 or 8 or 0x54 ? (byte)8 : (byte)0;
+            if (special) audio = burner.Audio;
+            byte floorState = run.Player.Mode is 6 or 8 or 0x54 or 0x5E or 0x56 ? (byte)8 : (byte)0;
             entrants.Small = next.SmallSlots;
-            entrants.Visit(run, floorState, image);
+            long early = run.Clock.MasterCycles;
+            entrants.Visit(run, floorState, image, weapons: burner.Carrier is { } carrier ? [carrier] : []);
             var result = run.ResolveChargingPlayer(floorState, 0, terrain, particle, charge.Snapshot, 16, arms,
-                [.. entrants.EnemyWork]);
+                [.. entrants.EnemyWork], special ? [burner.HandlerMasterCycles] : []);
+            if (special)
+            {
+                visits.Write(stageEntry);
+                visits.Write(early);
+                visits.Write(run.Clock.MasterCycles);
+                var p = run.Player;
+                foreach (int z in new[] { p.Motion.XRaw, p.Motion.YRaw })
+                {
+                    states.Write((byte)z);
+                    states.Write((ushort)(z >> 8));
+                }
+                states.Write(p.Mode);
+                states.Write(p.Substate);
+                states.Write(p.Animation.Remaining);
+                states.Write(p.Animation.ScriptAddress);
+                states.Write(p.Animation.Flags);
+                states.Write(p.Animation.FrameFlags);
+                states.Write(p.Contacts2B);
+                states.Write(p.DamageGate8A);
+                states.Write(p.Timers.DashTime);
+                states.Write(p.Arm.Charged7D);
+                states.Write(p.Shot.Active35);
+                var stock = charge.Snapshot;
+                states.Write(stock.Counter);
+                states.Write(stock.Phase);
+                states.Write(stock.FirstStored);
+                states.Write(stock.SecondStored);
+                states.Write(burner.Active);
+                states.Write(burner.CanDamage);
+                states.Write(burner.Sprite?.Frame ?? byte.MaxValue);
+            }
             RecordEffect(run.Player.Arm.TriggerA5);
             fields.Write(next.IntrinsicMasterCycles);
             fields.Write(result.IntrinsicMasterCycles);
@@ -298,10 +374,12 @@ public sealed partial class X2TeleportPlayerTests
                 if (jump) Assert.Equal(6, run.Player.Mode);
             }
             run.TrackCamera(bounds);
+            if (special) visits.Write(run.Clock.MasterCycles);
             RecordCamera(run);
             var supports = entrants.VisitSupports(run, image.AsSpan(0x2F * 32768, 32768));
             occupied = entrants.Small;
             int count = 0;
+            if (burner.Sprite is { } flame) sprites[count++] = flame;
             if (entrants.ShieldSprite is { } shield) sprites[count++] = shield;
             int visited = X2NormalStageTasks.VisitEffects(run, entrants.Effects, entrants.FractionsY, ref occupied,
                 handlers, sprites, ref count, out int sparks);
@@ -322,6 +400,7 @@ public sealed partial class X2TeleportPlayerTests
                 priorityCounts: [0, (byte)front, (byte)(count - front), (byte)entrants.Behind.Count, 0, 0]);
             Accept(placements, end);
             RecordTiming(i + 70, end);
+            if (i + 70 == heldEnd) CheckHeldPrefix();
             foreach (var entry in placements.PendingEnemies)
             {
                 Assert.Equal(admissions.Count switch { 0 => costs.Length + 2, 1 or 2 => 188 - 70, _ => 208 - 70 }, i);
@@ -338,7 +417,6 @@ public sealed partial class X2TeleportPlayerTests
             Assert.False(end.Discarded);
         }
         Assert.Equal(variant == "neons" ? 470066 : 449370, late);
-        bool neons = variant == "neons";
         Assert.Equal(neons ? 4 : 1, admissions.Count);
         Assert.Equal(new X2PendingEnemy(0, 0x11, 0, 373, 872, 0xFA0C), admissions[0]);
         if (neons)
@@ -347,18 +425,6 @@ public sealed partial class X2TeleportPlayerTests
             Assert.Equal(new X2PendingEnemy(2, 0x11, 0, 643, 880, 0xFA16), admissions[2]);
             Assert.Equal(new X2PendingEnemy(0, 0x49, 0, 720, 896, 0xFA1B), admissions[3]);
         }
-        Assert.Equal(neons ? 200 : 150, charge.Snapshot.Counter);
-        Assert.Equal(neons ? 10 : 8, charge.Snapshot.Phase);
-        Assert.Equal(neons ? 2 : 1, charge.Snapshot.FirstStored);
-        Assert.Equal(charge.Snapshot.FirstStored, charge.Snapshot.SecondStored);
-        Assert.Equal(neons
-            ? "DCA300D4D1A2900DC3C9774A74B9B6E9DBC211BE7975702129245142248E70DF"
-            : "2BB1550E6FE7150991C058BB5BAD3FCBA9BD88DD5A97265BAF47775A30254612",
-            Convert.ToHexString(SHA256.HashData(dispatches.ToArray())));
-        Assert.Equal(neons
-            ? "3C2B3E211CE6A4014251D2334A5C411DDBE02FD3E10E39A90567EEF9AC668279"
-            : "55F38BFE0D0C0C94CC6710C57471D7A4E22A13923DD39BCD8CA58F8421B73D2D",
-            entrants.Digest());
         if (neons)
         {
             // The visible charge is released with jump after entering the
@@ -397,14 +463,23 @@ public sealed partial class X2TeleportPlayerTests
             CheckReleasedShot(run, bounds, image, inputs, cursor, ram, entrants, occupied, terrain, items, RecordCamera, palette, RecordTiming);
         }
 
-        Assert.Equal(neons
-            ? "BB158F8ACE52A5CEA06902B8FFA94A3579708D1DB84649E8A02F9305DC7FED9C"
-            : "B067D5B85B48267A96F6A3EF67A4ECAB3F76AD91DA5D121747FEB1F5E7CB57E2",
-            Convert.ToHexString(SHA256.HashData(effects.ToArray())));
-        Assert.Equal(neons
-            ? "E2D7915397C9BF9AF85A69C36FBEE462ED32269EBCD4792D12C7458581EC76B5"
-            : "2509EB71DCD3C3CC8F3E7863BAF84B2E17A2CB785A45BFABD0E85E3930E26B0A",
-            Convert.ToHexString(SHA256.HashData(cameras.ToArray())));
+        if (neons)
+            CheckEffectAndCamera();
+        else
+        {
+            Assert.False(burner.Active);
+            Assert.Equal(8, run.Player.Mode);
+            Assert.Equal(0, run.Player.DamageGate8A);
+            Assert.Equal("758F4BD08DA776FDBF67CE96360CEAEF7FC28EDEC712619E296ECACD8B4EC623", entrants.Digest());
+            Assert.Equal("D23B92E8809C98745A2A44D280362F2283A5A356A2D9189C59AC411AB732A59C",
+                Convert.ToHexString(SHA256.HashData(effects.ToArray())));
+            Assert.Equal("FAE90253A19109F66C0469CFF46A04322753AC6D2CE8E55F8885499E78E1BDDD",
+                Convert.ToHexString(SHA256.HashData(cameras.ToArray())));
+            Assert.Equal("1EBD04E5CA8D69479E4D4E4E1CE339652F432E070C6796C1310FBC89807B5238",
+                Convert.ToHexString(SHA256.HashData(points.ToArray())));
+            Assert.Equal("90599A01DCC5A5312B229982DCE4C4DE74D33FA7FD5E3004B5DE28B026447C5B",
+                Convert.ToHexString(SHA256.HashData(release.ToArray())));
+        }
     }
 
     [Theory]

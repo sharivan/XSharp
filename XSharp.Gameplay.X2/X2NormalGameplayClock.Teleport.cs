@@ -25,6 +25,7 @@ public sealed partial class X2NormalGameplayClock
             Pressed = input.Pressed,
             pendingArmor = spawn.ArmorSlots,
             weaponStock = memory.Slice(0x1FB9, 21).ToArray(),
+            selectedWeapon = spawn.Weapon,
             selectedEnergy = spawn.Weapon == 0 ? null : memory[0x1FB9 + spawn.Weapon],
             backgroundOffsetX = unchecked((short)Word(memory, 0x1EA2)),
             backgroundOffsetY = unchecked((short)Word(memory, 0x1EA4))
@@ -44,6 +45,7 @@ public sealed partial class X2NormalGameplayClock
 
     [XSharp.Serialization.NamedSnapshotOnly] private byte[] weaponStock = [];
     [XSharp.Serialization.NamedSnapshotOnly] private byte? selectedEnergy;
+    [XSharp.Serialization.NamedSnapshotOnly] private byte selectedWeapon;
 
     internal X2TeleportVisit DispatchTeleport(X2TeleportPlayer teleport, ReadOnlySpan<byte> bank06,
         Func<ushort, ushort, byte> readTile, X2ChargeParticleTask particle, byte health, byte equipment)
@@ -69,6 +71,7 @@ public sealed partial class X2NormalGameplayClock
             AirDashEquipped = (equipment & 8) != 0,
             HelmetEquipped = (equipment & 1) != 0
         };
+        selectedWeapon = teleport.Weapon;
         selectedEnergy = teleport.Weapon == 0 ? null : weaponStock[teleport.Weapon];
         FinishTeleport(visit.Terrain, particle.HandlerMasterCycles);
         return visit;

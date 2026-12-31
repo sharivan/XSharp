@@ -20,6 +20,8 @@ internal readonly record struct X2ContactBox(ushort X, ushort Y, int OffsetX, in
     internal int PlayerMiss(bool wasVisible, X2PlayerDispatchState player)
     {
         if (!wasVisible) return 264;
+        // $08:D761 tests $0A62 before dispatching the player contact box.
+        if (player.DamageGate8A != 0) return 414;
         var target = Player((ushort)(player.Motion.XRaw >> 8), (ushort)(player.Motion.YRaw >> 8),
             player.Descriptor20, player.Flags11);
         return 510 + Miss(target);
@@ -41,6 +43,12 @@ internal readonly record struct X2ContactBox(ushort X, ushort Y, int OffsetX, in
                 throw new NotSupportedException("Expected active X2 arm weapon slots.");
             ushort x = (ushort)(weapon.XRaw >> 8), y = (ushort)(weapon.YRaw >> 8);
             bool right = (weapon.Flags & 64) != 0;
+            if (weapon.Group == 0x26 && weapon.Variant == 0)
+            {
+                // $06:BA39. The last invisible visit is still present.
+                clocks += weapon.InhibitContact ? 54 : 132 + Miss(new(x, y, 0, 4, 20, 20, right));
+                continue;
+            }
             if (weapon.Group == 0x54 && weapon.Submitted)
             {
                 bool core = weapon.Variant == 0;

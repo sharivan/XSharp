@@ -11,6 +11,7 @@ public readonly record struct X2ArmFlightActor(ushort Address, byte Variant, ush
 {
     public int Priority => Submitted ? (Selector >> 1) + 1 : -1;
     public byte Group { get; init; } = 0x54;
+    public bool InhibitContact { get; init; }
     /// <summary>Live integer receiver test for the primary shot, before the enemy pass.</summary>
     public XSharp.Math.Fixed.Geometry.Box? PrimaryHitbox { get; init; }
     public X2Cx4SpriteRecord Sprite => new(Group, Image, Flags, (ushort)(YRaw >> 8));

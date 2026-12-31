@@ -24,6 +24,7 @@ public readonly record struct X2PlayerDispatchState(X2PlayerDispatchMotion Motio
     [field: XSharp.Serialization.NamedSnapshotOnly] public X2ArmDispatchState Arm { get; init; }
     [field: XSharp.Serialization.NamedSnapshotOnly] public bool HelmetEquipped { get; init; }
     [field: XSharp.Serialization.NamedSnapshotOnly] public byte Contact2C { get; init; }
+    [field: XSharp.Serialization.NamedSnapshotOnly] public byte DamageGate8A { get; init; }
 }
 
 /// <summary>
