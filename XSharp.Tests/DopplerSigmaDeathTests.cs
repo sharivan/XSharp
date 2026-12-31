@@ -131,7 +131,12 @@ public sealed partial class DopplerSigmaLayerTests
         stage.Tick(WallRoute(149, 49));
         Assert.Equal(8, player.Health.Floor());
         Assert.False(player.Dying);
+        Assert.False(player.TakingDamage);
+        Assert.Equal((0, 45), Raw(player.ControllerVelocity));
+        Assert.Equal(player.Velocity, player.ControllerVelocity);
+        stage.Tick(WallRoute(150, 49));
         Assert.True(player.TakingDamage);
+        Assert.Equal((138, -512), Raw(player.ControllerVelocity));
         Assert.Equal(player.Velocity, player.ControllerVelocity);
     }
 

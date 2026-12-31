@@ -5203,6 +5203,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
              Physics is MegaManX2PhysicsProfile && source.RecoilGame == Content.OriginalGame.X2) &&
             attacker.KnockPlayerOnHurt && MountedVehicle == null && !IsCaptured && ForcedState == PlayerState.NONE)
         {
+            if (source.UsesPreTerrainContact(this))
+                direction = attacker.Origin.X.Floor() < RequestedPhysicsOrigin.X.Floor() ? Direction.LEFT : Direction.RIGHT;
             pendingX3ProjectileRecoil = direction;
             return true;
         }

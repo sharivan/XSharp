@@ -36,6 +36,9 @@ public sealed class DopplerSigmaShot : Enemy, INativeProjectileContact, IMovieAc
     public override int ControllerPriority => CameraEventSlotAddress == 0
         ? -100 : SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
     public override bool OwnsPlayerCollisionPass => true;
+    public bool DefersPlayerRecoil => Kind is 6 or 8;
+    public bool UsesPreTerrainContact(Player player) => DefersPlayerRecoil && Engine.UpdatePlayerPhysicsBeforeActors &&
+        player is { NoClip: false, Static: false, Freezed: false, MountedVehicle: null };
     public override bool OwnsWeaponCollisionPass => true;
     public override byte? OriginalObjectPriority => Kind >= 6 ? (byte)3 : (byte)2;
     public override byte? OriginalObjectPalette => Kind < 6 ? (byte)5 : (byte)4;
@@ -201,9 +204,7 @@ public sealed class DopplerSigmaShot : Enemy, INativeProjectileContact, IMovieAc
         }
         // $04:E90C and $04:E96B aim before the player terrain pass.
         // $04:CB31 uses the same uncorrected origin for the contact.
-        var target = Kind >= 6 && Engine.UpdatePlayerPhysicsBeforeActors &&
-            player is { NoClip: false, Static: false, Freezed: false, MountedVehicle: null }
-            ? player.RequestedPhysicsOrigin : player.Origin;
+        var target = UsesPreTerrainContact(player) ? player.RequestedPhysicsOrigin : player.Origin;
         switch (Kind)
         {
             case 0: Shield(body); break;
