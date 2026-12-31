@@ -128,3 +128,25 @@ and completes the handoff at 267.
 
 These are worker waits with presentation queues serviced by the harness.
 The counts do not measure PPU frames, transfer stalls, or audible output.
+
+## Live tank collection before the return
+
+The CPU control in `test_x2_return_password.py` follows the grant handlers
+into the same display worker. Each display starts with seed `BE5D`, all
+eight weapons and three empty hunter rooms. The first reserve contains
+`8A`. Its meter stays in slot zero after both subsequent grants.
+
+| Event | $1FD0 | $1FD3 | Reserve slots written | Display at seed 3B98 |
+| --- | --- | --- | --- | --- |
+| Initial inventory | 42 | 80 | — | 2561 3853 3524 7281 |
+| Reserve subtype 10 | 52 | 80 | 1 = 80 | 2511 3853 3524 7251 |
+| Reserve subtype 80 | D2 | 80 | 2 = 80 | 2561 3853 1524 7251 |
+| Heart subtype 08 | D2 | 88 | — | 7561 3853 6524 7251 |
+
+`$01:DBF6` chooses the first free reserve meter and reaches the placement
+write at `$01:DC0B`. A full set of four meters or HP of `00` or `80`
+branches to `$01:DC15` without writing. The heart handler starting at
+`$01:E463` updates its separate mask at `$01:E479`. Thus a return display
+must use the current acquisition bits. Meter order alone cannot identify
+the stages. This control isolates the grants and display, without running
+player contact, persistence on the host, or the video pipeline.
