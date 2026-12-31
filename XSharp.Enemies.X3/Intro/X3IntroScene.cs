@@ -81,6 +81,10 @@ public sealed class X3IntroScene : Entity, ICameraIntroArrival, IPlayerControlSo
 
     bool IStageArrival.ShowOpeningReady => false;
 
+    // $04:976E opens the meter on the same visit as the READY request.
+    // The departure and the preceding 20 visits still have no life sprites.
+    bool IStageArrival.ShowPlayerHealth => flight is null || flight.State >= X3IntroControl.Phase.Reload;
+
     bool IStageArrival.TryBeginReady()
     {
         if (!claimed || Engine.CurrentCheckpoint is not { Point: 0 } start ||

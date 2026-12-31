@@ -12,6 +12,25 @@ from linux_x3_boss_trace import MODES
 
 
 class OpeningDisplay(unittest.TestCase):
+    @unittest.skipUnless(os.getenv("XSHARP_TEST_X3_FLIGHT"), "Requires the two private flight recordings")
+    def test_meter_first_appears_on_the_display_after_the_ready_request(self):
+        import csv
+
+        for mode in MODES:
+            root = private(Path(os.environ["XSHARP_TEST_X3_FLIGHT"])) / mode
+            with (root / "calls.csv").open() as events:
+                starts = [(int(row["n"]), int(row["pc"])) for row in csv.DictReader(events)
+                          if int(row["pc"]) in (0x049752, 0x04976E)]
+            self.assertEqual(starts, [(2924, 0x049752), (2944, 0x04976E)])
+            data = (root / "low.bin").read_bytes()
+            self.assertEqual(len(data), 9248 * (live.LAST-live.FIRST+1))
+            meter = [(8, 80, 134), (8, 64, 128), (8, 48, 128), (8, 48, 130), (8, 32, 132)]
+            for n in range(live.FIRST, live.LAST+1):
+                end = (n-live.FIRST+1)*9248
+                seen = [(x, y, t) for row, x, y, t, attr, size in live.objects(data[end-544:end])
+                        if x == 8 and y <= 80 and attr == 0x34 and size == 16]
+                self.assertEqual(seen, meter if n > starts[1][0] else [], (mode, n))
+
     def test_stage_load_does_not_modify_the_player_or_dialogue(self):
         with tempfile.TemporaryDirectory() as folder:
             normal, paused = [live.TRACE.script(Path(folder), mode) for mode in MODES]

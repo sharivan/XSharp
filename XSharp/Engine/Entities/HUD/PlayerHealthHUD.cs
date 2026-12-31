@@ -16,6 +16,12 @@ public class PlayerHealthHUD : HealthHUD
         Image = HUDImage.X;
     }
 
+    public override void Render(Graphics.IRenderTarget target)
+    {
+        if (Engine.Player?.HidesArrivalHealth != true)
+            base.Render(target);
+    }
+
     private void ReadPlayerHealth()
     {
         Capacity = Engine.HealthCapacity;

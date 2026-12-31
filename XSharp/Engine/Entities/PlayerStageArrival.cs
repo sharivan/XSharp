@@ -9,6 +9,7 @@ public interface IStageArrival
     /// <summary>Some arrivals use the opening clock for camera work
     /// and draw their own banner only after the player lands.</summary>
     bool ShowOpeningReady => true;
+    bool ShowPlayerHealth => true;
     bool TryBeginReady();
     void AdvanceReady(bool release);
     bool TryBeginPlayer(Player player);
@@ -16,6 +17,9 @@ public interface IStageArrival
 
 public partial class Player
 {
+    internal bool HidesArrivalHealth => sceneInputOwner?.Target is
+        { Alive: true, MarkedToRemove: false } and IStageArrival { ShowPlayerHealth: false };
+
     private bool TryStartStageArrival()
     {
         if (Engine.Editing || NoClip || Engine.ReadyHUD?.Arrival is not Entity owner ||
