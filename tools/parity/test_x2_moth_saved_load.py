@@ -152,7 +152,7 @@ class SavedPlayer(unittest.TestCase):
         path = Path(os.environ["XSHARP_TEST_MOVIES"]) / movie["movie"]
         saved = slope.rx.read_verified_state(path, movie["movie_sha256"])
         start = slope.restore(image, saved)
-        inputs = slope.pads(path, movie["inputs"])[:109]
+        inputs = slope.pads(path, movie["inputs"])[:315]
         # Same 76-byte projection as X2MothSlopeStartTests.Snapshot.
         player = (
             0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0F, 0x11, 0x13, 0x14, 0x15,
@@ -164,7 +164,10 @@ class SavedPlayer(unittest.TestCase):
         world = (0xA4, 0x9CC, 0x9D6, 0x9D7, 0x1E5D, 0x1E5E, 0x1E60, 0x1E61,
                  0x1E9D, 0x1E9E, 0x1EA0, 0x1EA1, 0x1F38)
         sites = (0x7E2000, 0xCE75, 0xCEA8, 0xCF49, 0xD25A, 0xD2AA, 0x812B)
-        controls, clocks, chain = sha256(), sha256(), sha256()
+        from test_x2_disk_boy_throw import DISK, FLIGHT
+
+        controls, clocks, chain, flight = sha256(), sha256(), sha256(), sha256()
+        active_disk = False
         for t, row in enumerate(slope.game.advance(*start, inputs), 1):
             self.assertEqual(t, row.phase.display)
             stamps = [(a, when) for a, when, *_ in row.schedule if a in sites]
@@ -172,6 +175,9 @@ class SavedPlayer(unittest.TestCase):
             clocks.update(pack("<7Q", *(when for _, when in stamps)))
             controls.update(bytes(row.low[0x9D8+i] for i in player))
             controls.update(bytes(row.low[i] for i in world))
+            if active_disk:
+                flight.update(bytes(row.low[DISK+i] for i in FLIGHT))
+            active_disk = row.low[DISK] and row.low[DISK+10] == 0x20
             if t == 38:
                 self.assertEqual(controls.hexdigest(), "82b6d7023afe702e226c12ab03c5071ddee44762e3ebd4c935ef9e27c2ad1c2b")
                 self.assertEqual(clocks.hexdigest(), "15384832713db375c0df36ce78f5a13c82a52e5b7fcaba3bab9fa10e1280809d")
@@ -181,9 +187,13 @@ class SavedPlayer(unittest.TestCase):
                 self.assertEqual(controls.hexdigest(), "3f185ecffe530519cec70eb3a58c5e3aee6311db86fc5bb051825974dbd932e9")
                 self.assertEqual(clocks.hexdigest(), "d40c1af0b327bac189e781dd3d28e217048a5c60f41fcfa1990d7efd6fc1e236")
                 self.assertEqual(chain.hexdigest(), "c4dad1e93c9aba70291c6afd6482fefe10efa486fec6a4f58a87c746b23e2bf9")
-        self.assertEqual(t, 109)
-        self.assertEqual(controls.hexdigest(), "de7c8ffd63bafdd3b12e966cd4acb9b3a5cb3a8cdec639820e42d69b7bc597f7")
-        self.assertEqual(clocks.hexdigest(), "685965474757a8a42862d1bc3df9deda58283b8ad9adb6259488ecec26ac35e2")
+            if t == 109:
+                self.assertEqual(controls.hexdigest(), "de7c8ffd63bafdd3b12e966cd4acb9b3a5cb3a8cdec639820e42d69b7bc597f7")
+                self.assertEqual(clocks.hexdigest(), "685965474757a8a42862d1bc3df9deda58283b8ad9adb6259488ecec26ac35e2")
+        self.assertEqual(t, 315)
+        self.assertEqual(controls.hexdigest(), "edc2cc26c81f53c108dd320730fd12410e991ec732b85516276ddaf28affef5c")
+        self.assertEqual(clocks.hexdigest(), "fb816c249c831ddc4a3aab14170da7e7f982652b91e6772dc19613b9fd8e34ab")
+        self.assertEqual(flight.hexdigest(), "2a2999060457888364432de14ad236782ac5e72b37d63e7d80c229e759a9c630")
 
 
 @unittest.skipUnless(os.getenv("XSHARP_TEST_ROM_X2"), "Set XSHARP_TEST_ROM_X2 to the X2 image.")
