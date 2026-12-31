@@ -235,6 +235,77 @@ testes. Os conjuntos têm objetivos diferentes e podem se sobrepor.
 A comparação de pixels usa a saída de software em 256×224. Estes
 resultados não certificam uma gravação completa com áudio sincronizado.
 
+## Lote de 18h15 UTC
+
+As verificações da trilogia continuam separadas das provas de paridade
+das 39 gravações. Os números de visitas são locais a cada percurso.
+
+* **P02 e B195.** Frost Shield já calcula as [6.988 chamadas de
+  apresentação](p02-x3-live-display.md) entre 13 e 733 a partir dos
+  atores. A [troca da subida para a queda](p02-x3-live-pose.md)
+  preserva o pedido mesmo quando a imagem se repete. O avanço extra
+  da reprodução independente em 734 continua aberto. Na sala de
+  Kaiser verificamos a [composição do jogador](b195-kaiser-engine-page.md)
+  e as [partículas de carga](b195-kaiser-engine-particles.md).
+* **B416 e B419.** A [entrada de Serges Tank e a descarga do Agile
+  Flyer](b416-b419-x2-fortress-contact.md) têm testes de contato em
+  X2. O pedido de espera de X agora considera a plataforma em movimento
+  com e sem carga. A descarga lê o bit de visibilidade da visita
+  anterior do atacante. Nos dois lados da sala o ensaio controlado
+  desconta dois pontos em Y relativo −39 e preserva a vida em −40 e
+  −48. Resta verificar a escalada contínua.
+* **B417 e B418.** O [Tiranos](b417-tiranos-crystal.md) que sobrevive
+  ao Crystal Hunter congela. O projétil pode atravessar o cristal e
+  atingir X. Na [luta contra Agile Flyer](b418-agile-order.md) as
+  plataformas ficam atrás do corpo, com testes específicos para a
+  descarga e os satélites.
+* **B420–B425.** Verificamos a [escotilha, a caminhada e os pedidos de
+  música](b420-b425-sigma-entry.md) das duas formas de Sigma em X3.
+  O [escudo](b424-cap-shield.md) muda de fila em relação ao corpo
+  durante o tiro. Os testes incluem os dois lados e disparos no ar.
+* **B426–B428 e B431.** A [montagem e o laser](b426-b431-kaiser-handoff-and-laser.md)
+  reproduziram o deslocamento da cabeça após a primeira forma morrer
+  virada à direita. Kaiser agora assume sua orientação própria. A cor
+  do raio vem de `$7210`, e os pedidos `$73` e `$72` usam o banco de
+  efeitos da fase. A direção é decidida no início da carga. Nos testes,
+  Y relativo 95 aponta para cima e 96 para baixo. Os ensaios validam a
+  seleção e a origem dos efeitos com a saída de som desligada.
+* **B429 e B430.** O [histórico das falas de Bit, Byte e Vile](b430-boss-introductions.md)
+  passa a respeitar três bits independentes. Nos [controles de
+  reinício de Sigma](b429-sigma-retry-messages.md) a CPU ainda escreve
+  as duas falas mesmo com uma vida de reserva. Mantemos B429 aberto
+  para conferir uma morte e um retorno sem interromper a sessão.
+* **B432 e B433.** A [superfície da lava](b432-b433-kaiser-rise.md)
+  agora acompanha as três imagens da transferência de piso. Em cinco
+  percursos do pacote, com e sem escalada e com e sem armadura, a câmera
+  avançou até o limite superior. Ainda falta reproduzir a espera junto
+  à parede relatada em B433. Passaram os 37 testes da seleção de fuga.
+* **B434.** No [corredor final](b434-final-corridor.md), o evento
+  assume o controle em X=2032. X caminha até 2779. O bit 6 de
+  `$1FB2` escolhe a intervenção de Zero ou a de Doppler. A seleção é
+  independente da posse do sabre. Testamos os dois caminhos até o
+  sinal de conclusão. Na integração passaram 24 testes. Ainda há
+  diferenças de duração no avanço manual do texto. O teste não
+  cobre créditos ou áudio audível.
+* **B435–B437.** A [carga do D-Rex](b435-b437-drex.md) fica encoberta
+  tanto pela cabeça quanto pela base. A base respeita as duas paredes
+  ao empurrar X. O clarão de derrota e a restauração das cores abrangem
+  as duas metades. Na integração passaram 160 testes de X1.
+* **B438.** Em [Eagle e Chameleon](b438-capsule-rise.md), a parte
+  exposta da cápsula de X1 acompanha a casca durante as 48 visitas
+  da subida. Verificamos a máscara ao longo dos 96 pixels de percurso,
+  os dois modos de alocação, a disputa por slots e o retorno de RT-55J.
+  Passaram 418 testes no ramo da correção e 85 controles de CPU.
+* **B439.** Na [abertura de X3](b439-x3-intro-life.md), a barra de
+  vida fica oculta durante o voo. A primeira exibição do medidor no
+  percurso observado foi em 2945, após o pedido de entrada.
+
+Continuam em andamento a armadura na introdução
+(B440–B441), o transporte de X e as músicas (B442–B444), a revisão
+de Zero e do menu (B445–B450), a sala de Mac (B361) e o encontro
+com Maoh (B362, B451–B452). Três verificações de Parasitic Bomb
+também falhavam na base `0e87e5948` e seguem em investigação.
+
 ## Evidência a coletar no Windows
 
 B227 e B379 aguardam as medições Direct3D 9 no equipamento afetado.
