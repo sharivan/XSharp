@@ -23,7 +23,7 @@ public sealed partial class DopplerSigmaOpeningTests
     {
         string id = kaiser ? "DopplerKaiser" : "DopplerSigma";
         using var bank = typeof(DopplerSigmaOpeningTests).Assembly.GetManifestResourceStream($"Objects/X3/{id}.bin")!;
-        int suffix = kaiser ? 0x176 + 38 + 142 + 177 + 5920 : 0x161 + 38 + 249 + 0x20B;
+        int suffix = kaiser ? 0x176 + 38 + 142 + 177 + 38 + 5920 : 0x161 + 38 + 249 + 0x20B;
         var bytes = new byte[suffix];
         bank.Seek(-suffix, SeekOrigin.End);
         bank.ReadExactly(bytes);

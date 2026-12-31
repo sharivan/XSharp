@@ -24,6 +24,7 @@ public sealed class DopplerSigmaShot : Enemy, INativeProjectileContact, IMovieAc
     private int index, step, selector, box, path, delay, angle, timer;
     private Vector anchor;
     private bool startup, split, retiring;
+    private int drillTicks;
     public int Kind { get; private set; }
     public DopplerSigma Body => owner?.Target;
     public bool Thrown => Kind == 0 && step == 2;
@@ -43,7 +44,7 @@ public sealed class DopplerSigmaShot : Enemy, INativeProjectileContact, IMovieAc
     protected override bool AutomaticallyRetireOffscreen => false;
     object IMovieActorState.DescribeMovieActor() => new
     {
-        dispatch = NativeProjectileId, subtype = Kind, step, retiring, selector, index, box, path, delay, angle, timer,
+        dispatch = NativeProjectileId, subtype = Kind, step, retiring, drillTicks, selector, index, box, path, delay, angle, timer,
         pose.Frame, pose.Flags, pose.Remaining, parent = Body?.RecordAddress
     };
 
@@ -85,7 +86,7 @@ public sealed class DopplerSigmaShot : Enemy, INativeProjectileContact, IMovieAc
         HitResponse = Kind is 2 or 4 ? HitResponse.IGNORE : HitResponse.ACCEPT;
         startup = true;
         retiring = false;
-        step = path = 0;
+        step = path = drillTicks = 0;
         Direction = Kind < 6 && Body?.Battle.Right == true ? Direction.RIGHT : Direction.LEFT;
         // Neither $05:9F29 nor the missile initializer writes +$12.
         selector = Kind >= 6 && CameraEventSlotAddress != 0
@@ -175,6 +176,12 @@ public sealed class DopplerSigmaShot : Enemy, INativeProjectileContact, IMovieAc
             Kill();
             return;
         }
+        if (drillTicks > 0)
+        {
+            drillTicks = X3DrillStun.Advance(drillTicks);
+            Visible = X3WeaponArea.Contains(Origin, Engine.Camera);
+            return;
+        }
         if (body.Closing)
         {
             if (Kind >= 6)
@@ -213,7 +220,9 @@ public sealed class DopplerSigmaShot : Enemy, INativeProjectileContact, IMovieAc
             return;
         }
         if (Kind is 0 or 6 or 8) CheckFirstX3Weapon();
-        if (MarkedToRemove) return;
+        // A lethal weapon hit bypasses the player and animation work.
+        // A floor impact still runs both while the missile has HP.
+        if (MarkedToRemove || Kind >= 6 && Health == 0) return;
         var victim = player.MountedVehicle ?? player;
         if (X3BusterControl.Intersects(Hitbox, victim.Hitbox))
         {
@@ -431,8 +440,21 @@ public sealed class DopplerSigmaShot : Enemy, INativeProjectileContact, IMovieAc
         Select(ShotByte(0xF157 + ((angle & 15) >> 1)));
     }
 
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        Kind >= 6 && damage > 0 && NeonTiger.Column(attacker) is byte column
+            ? MissileDamage(column) : base.GetWeaponDamage(attacker, damage);
+
+    protected override void OnDamaged(Sprite attacker, FixedSingle damage)
+    {
+        base.OnDamaged(attacker, damage);
+        if (Kind >= 6 && Health > 0 && damage > 0 && X3DrillStun.Applies(attacker))
+            drillTicks = X3DrillStun.InitialTicks;
+    }
+
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
+        if (Kind >= 6 && (drillTicks > 0 || NeonTiger.Column(attacker) is byte column && MissileDamage(column) == 0))
+            return false;
         if (Kind != 0) return base.OnTakeDamage(attacker, ref damage);
         if (attacker is Weapon weapon)
         {
@@ -449,7 +471,8 @@ public sealed class DopplerSigmaShot : Enemy, INativeProjectileContact, IMovieAc
 
     protected override bool OnBreak()
     {
-        Kill();
+        if (Kind >= 6) Impact();
+        else Kill();
         return false;
     }
 }

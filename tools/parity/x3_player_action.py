@@ -8,7 +8,7 @@ class PlayerActionTrace:
 
     def __init__(self):
         self.boundaries = []
-        self.prepare = self.walk = self.dash = None
+        self.prepare = self.walk = self.dash = self.idle = None
 
     @staticmethod
     def preparation(p, d):
@@ -66,6 +66,54 @@ class PlayerActionTrace:
             return None
         return sum(sum(clocks[i:trace.index(0x04BEBF, i+1, end)+1]) for i, _ in queries)
 
+    @staticmethod
+    def idle_state(trace):
+        p, d = trace.cpu, 0x09D8
+        return dict(Phase=p.byte(d+3), Resume=p.byte(d+0x4F), Fire=p.byte(d+0x50),
+                    Offset=p.byte(d+0x6F), Selector=p.byte(d+0xAD), Velocity=p.word(d+0x1A),
+                    Frame=trace.display.tick(p))
+
+    @classmethod
+    def idle_entry(cls, trace):
+        p, d = trace.cpu, 0x09D8
+        if p.byte(d+2) or p.byte(d+3) not in (0, 2):
+            return None
+        if p.byte(d+3) == 0:
+            # Setup skips the grounded decisions. Only ordinary X with the
+            # unmodified neutral selector installs group zero here.
+            if p.byte(d+0xB6) or p.byte(0x1FD1) & 1 or p.byte(d+0x73) or p.byte(d+0x6F) != 0x50:
+                return None
+        elif (not p.byte(d+0x5E) & 4 or p.byte(d+0x59) or p.byte(d+0x3B) & 0xC0 or
+              p.byte(d+0x37) & 15 or not p.byte(d+0x50) and (p.byte(d+0x16) or p.byte(d+0x73))):
+            return None
+        return dict(Before=cls.idle_state(trace), Facing=p.byte(d+0x69))
+
+    def project_idle(self, trace, result, clocks, other):
+        # The existing action checks establish the call stack and the two
+        # enclosing JSRs. Keep their prices in the original field.
+        if not self.idle or not result["Visits"] or "Action" not in result or "After" not in self.idle:
+            return None
+        if "Walk" in result["Action"] or "Dash" in result["Action"]:
+            return None
+        start = self.boundaries[1][1] + 1
+        end = self.boundaries[2][1]
+        if trace[start:start+2] != [0x0482C7, 0x0482C9]:
+            return None
+        entry = self.idle["Before"]
+        if not entry["Phase"] or not entry["Fire"]:
+            # Starting the sequence at $B967 has no nested display tick.
+            ret = 0x0482F7 if not entry["Phase"] else 0x04A626
+            if trace[end-1] == ret and trace[start:end].count(0x04B967) == 1:
+                return dict(self.idle, Tick=None, Other=other-sum(clocks[start:end]))
+            return None
+        if "Display" not in result:
+            return None
+        ticks = [(a, b) for a, b, k, _ in trace.display.calls if k == "Ticks"]
+        for i, (a, b) in enumerate(ticks):
+            if start < a < b == end-1 and trace[a-1] == 0x04B8FB and trace[b] == 0x04B8FF:
+                return dict(self.idle, Tick=i, Other=other-sum(clocks[start:a])-sum(clocks[b:end]))
+        return None
+
     def observe(self, trace, pc):
         p, d = trace.cpu, 0x09D8
         if (p.d, p.db, p.m, p.ix, p.p & 8) != (d, 6, 8, 8, 0):
@@ -86,6 +134,7 @@ class PlayerActionTrace:
             if self.prepare is not None:
                 self.prepare.update(TimerAfter=p.byte(d+0x57), LevelAfter=p.byte(d+0x58))
             self.walk = self.walking(p, d)
+            self.idle = self.idle_entry(trace)
         elif pc == self.SITES[2]:
             if p.byte(d+0xB8):
                 return
@@ -93,6 +142,8 @@ class PlayerActionTrace:
                 self.walk["FacingAfter"] = p.byte(d+0x69)
             if self.dash is not None:
                 self.dash["After"] = p.byte(d+0x75)
+            if self.idle is not None:
+                self.idle["After"] = self.idle_state(trace)
             self.before = p.byte(d+0xAC)
         else:
             self.after = p.byte(d+0xAC)
