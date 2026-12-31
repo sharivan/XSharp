@@ -11,6 +11,7 @@ namespace XSharp.Bosses.X2;
 /// message on the duel path and after two on the reunion path.</summary>
 public sealed class X2FinalProjection : Sprite, IMovieActorState
 {
+    protected override byte? OriginalObjectQueue => 4;
     private enum Phase { Drop, Restart, Watch, Talk, Rise }
     private EntityReference<X2FinalZero>? owner;
     private Phase phase;

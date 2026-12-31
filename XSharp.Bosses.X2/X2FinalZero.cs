@@ -16,6 +16,9 @@ namespace XSharp.Bosses.X2;
 /// while the scene runs. The duel never sends a stage-clear notification.</summary>
 public sealed class X2FinalZero : X2HunterBody, IPlayerControlSource, IMovieActorState, ICameraShakeSource
 {
+    // $29:BA44 submits to list 2. The $2E/08 projection is in list 4.
+    protected override byte? OriginalObjectQueue => 2;
+    protected override byte NativeDamageCommand => 0x20; // $08:DB0B, ordinary enemy impact.
     private EntityReference<X2CapsuleDialogueHUD>? dialogue;
     private SteppedShakeControl shake = new();
     public bool CameraShakeActive => shake.Active;

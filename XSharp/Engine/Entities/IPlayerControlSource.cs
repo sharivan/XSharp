@@ -14,7 +14,8 @@ public interface IPlayerControlSource
 /// separate. World/solid sweeps still constrain Motion; the controller retains
 /// Velocity and Pose after collision, unless damage/death interrupts control.
 /// Landing events/hazards remain active, but the controller owns landing pose
-/// and sound. ResetMovement clears ordinary jump/dash preparation on entry.</summary>
+/// and sound. ResetMovement clears the outgoing firing pose and ordinary jump/dash
+/// preparation on entry.</summary>
 /// <param name="AnimationStart">Zero restarts the pose; minus one retains the
 /// player's animation clock for a continuing action.</param>
 public readonly record struct PlayerControlFrame(Vector Velocity, Vector Motion,

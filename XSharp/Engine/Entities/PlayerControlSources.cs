@@ -44,6 +44,10 @@ public partial class Player
         var previous = Velocity;
         if (frame.ResetMovement)
         {
+            // This visit selects the scene's pose. The ordinary shot clock
+            // will not run during the walk or wait (X2 $08:B643, $B672).
+            // Preserve projectiles and any stock the controller retains.
+            EndFiringPose();
             StopMoving();
             armorAirDashControl?.Cancel();
         }

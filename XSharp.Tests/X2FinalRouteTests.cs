@@ -19,6 +19,37 @@ namespace XSharp.Tests;
 public sealed class X2FinalRouteTests
 {
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ZeroSceneTakesOverFromAnActiveFiringPose(bool limited)
+    {
+        using var stage = new PackagedStage(limited, keepFrames: true);
+        var game = stage.Game;
+        stage.LoadX2(5, 0, levelTest: true, variant: StageVariant.X2Final);
+        var actor = Assert.Single(game.Entities.OfType<X2FinalZero>());
+        for (int t = 0; t < 370; t++) stage.Tick();
+        var player = game.Player;
+        player.Origin = (3410, 440);
+        game.Camera.LeftTop = (3282, 272);
+        for (int t = 0; t < 450; t++) stage.Tick();
+        for (int t = 0; t < 450 && actor.Control.State == Phase.Waiting; t++)
+            stage.Tick(Keys.RIGHT | (player.PixelOrigin.X >= 3640 ? Keys.SHOT : Keys.NONE));
+        Assert.NotEqual(Phase.Waiting, actor.Control.State);
+        Assert.True(player.Shooting, $"Entry {player.Origin} {player.CurrentAnimationName}");
+        for (int i = 0; i < 90; i++)
+        {
+            stage.Tick(Keys.SHOT);
+            if (actor.Control.State != Phase.Projection) continue;
+            Assert.True(player.InputLocked);
+            Assert.False(player.Shooting, $"During {player.Origin} {player.CurrentAnimationName}");
+            Assert.DoesNotContain("Shoot", player.CurrentAnimationName);
+        }
+        Assert.True(player.Standing);
+        Assert.False(player.Shooting);
+        Assert.Equal("Stand", player.CurrentAnimationName);
+    }
+
     // Keep the real channels and their stop/loop semantics. Supply silence
     // under the manifest names so this also runs without an audio package.
     private static void MountAudio(BaseEngine game)
@@ -186,7 +217,10 @@ public sealed class X2FinalRouteTests
                 case Phase.Speech:
                     Assert.True(player.InputLocked);
                     Assert.Equal(new Vector(3584, 272), game.Camera.LeftTop);
-                    Assert.Single(game.Entities.OfType<X2FinalProjection>().Where(item => item.Alive));
+                    var sigma = Assert.Single(game.Entities.OfType<X2FinalProjection>().Where(item => item.Alive));
+                    Assert.Equal((byte?)2, actor.ReleasedQueue);
+                    Assert.Equal((byte?)4, sigma.ReleasedQueue);
+                    Assert.True(actor.Priority > sigma.Priority);
                     Assert.Equal(recovered, actor.Control.Copy);
                     break;
                 case Phase.Cut:
@@ -229,6 +263,8 @@ public sealed class X2FinalRouteTests
             Assert.Equal(921, seen[Phase.Fight] - fromProjection);
             Assert.Equal(428, seen[Phase.Cross] - seen[Phase.Apology]);
         }
+        var hit = requests.Where(r => r.Source == typeof(X2FinalZero).FullName && r.Command is 0x20 or 0x21);
+        Assert.Equal(Enumerable.Repeat((byte)0x20, recovered ? 0 : 31), hit.Select(r => r.Command));
         Assert.Equal(!recovered, seen.ContainsKey(Phase.Fight));
         Assert.Equal(!recovered, seen.ContainsKey(Phase.Shattered));
         Assert.Equal(recovered ? new byte[] { 0x31, 0x32, 0x33, 0x14 } : [0x31, 0x34, 0x14], messages);

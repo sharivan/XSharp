@@ -162,7 +162,7 @@ public abstract class X2HunterBody : Boss
         finally { scanning = false; }
         if (BodyHealth <= Health) return false;
         bool lethal = ApplyDamage(BodyHealth - Health.Floor());
-        Engine.PlayNativeSound(SoundGame, 0x21, "Hunter", GetType().FullName, "Common");
+        Engine.PlayNativeSound(SoundGame, NativeDamageCommand, "Hunter", GetType().FullName, "Common");
         if (lethal) Die();
         return lethal;
     }
