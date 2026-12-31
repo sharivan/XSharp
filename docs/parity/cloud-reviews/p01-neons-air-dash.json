@@ -1,0 +1,1223 @@
+{
+  "callbacks": 31396,
+  "controls": {
+    "count": 36,
+    "guards": [
+      [
+        8,
+        12936
+      ],
+      [
+        8,
+        30154
+      ],
+      [
+        8,
+        30376
+      ],
+      [
+        8,
+        33308
+      ],
+      [
+        8,
+        35928
+      ],
+      [
+        84,
+        28042
+      ]
+    ],
+    "matrix": "a4b4ddb2be4e1f99ef7ab7fa0ecfdf9a72d3737c1187ed88dcc5ff033e04daab",
+    "recovery": [
+      [
+        16,
+        255,
+        17
+      ],
+      [
+        16,
+        255,
+        24
+      ],
+      [
+        1,
+        15
+      ],
+      [
+        1,
+        15
+      ]
+    ]
+  },
+  "frozenFirst": 517,
+  "managed": [
+    {
+      "IntrinsicMasterCycles": 12936,
+      "Mode": 8,
+      "SecondArmInFlight": true,
+      "Substate": 2,
+      "XRaw": 188940,
+      "YRaw": 201882,
+      "reads": 1,
+      "t": 508
+    },
+    {
+      "Message": "Expected a single X2 dash shot during a rising jump.",
+      "SecondArmInFlight": true,
+      "reads": 0,
+      "t": 509
+    },
+    {
+      "Message": "Expected an unobstructed X2 air dash with the original heading.",
+      "SecondArmInFlight": false,
+      "reads": 0,
+      "t": 510
+    },
+    {
+      "Message": "Expected an unobstructed X2 air dash with the original heading.",
+      "SecondArmInFlight": false,
+      "reads": 0,
+      "t": 511
+    },
+    {
+      "Message": "Expected an unobstructed X2 air dash with the original heading.",
+      "SecondArmInFlight": false,
+      "reads": 0,
+      "t": 512
+    },
+    {
+      "Message": "Expected an unobstructed X2 air dash with the original heading.",
+      "SecondArmInFlight": false,
+      "reads": 0,
+      "t": 513
+    },
+    {
+      "Message": "Expected an unobstructed X2 air dash with the original heading.",
+      "SecondArmInFlight": false,
+      "reads": 0,
+      "t": 514
+    },
+    {
+      "Message": "Expected an unobstructed X2 air dash with the original heading.",
+      "SecondArmInFlight": false,
+      "reads": 0,
+      "t": 515
+    },
+    {
+      "Message": "Expected an unobstructed X2 air dash with the original heading.",
+      "SecondArmInFlight": false,
+      "reads": 0,
+      "t": 516
+    },
+    {
+      "Message": "Expected an unobstructed X2 air dash with the original heading.",
+      "SecondArmInFlight": false,
+      "reads": 0,
+      "t": 517
+    },
+    {
+      "Message": "Expected an unobstructed X2 air dash with the original heading.",
+      "SecondArmInFlight": false,
+      "reads": 0,
+      "t": 518
+    },
+    {
+      "Message": "Expected an unobstructed X2 air dash with the original heading.",
+      "SecondArmInFlight": false,
+      "reads": 0,
+      "t": 519
+    },
+    {
+      "Message": "Expected an unobstructed X2 air dash with the original heading.",
+      "SecondArmInFlight": false,
+      "reads": 0,
+      "t": 520
+    },
+    {
+      "Message": "Expected an unobstructed X2 air dash with the original heading.",
+      "SecondArmInFlight": false,
+      "reads": 0,
+      "t": 521
+    },
+    {
+      "Message": "Expected an unobstructed X2 air dash with the original heading.",
+      "SecondArmInFlight": false,
+      "reads": 0,
+      "t": 522
+    },
+    {
+      "Message": "Expected an unobstructed X2 air dash with the original heading.",
+      "SecondArmInFlight": false,
+      "reads": 0,
+      "t": 523
+    },
+    {
+      "Message": "Expected an unobstructed X2 air dash with the original heading.",
+      "SecondArmInFlight": false,
+      "reads": 0,
+      "t": 524
+    },
+    {
+      "Message": "Expected an unobstructed X2 air dash with the original heading.",
+      "SecondArmInFlight": false,
+      "reads": 0,
+      "t": 525
+    },
+    {
+      "Message": "Expected normal ground controls, a manual dash, jump or free fall.",
+      "SecondArmInFlight": false,
+      "reads": 0,
+      "t": 526
+    },
+    {
+      "Message": "Expected normal ground controls, a manual dash, jump or free fall.",
+      "SecondArmInFlight": false,
+      "reads": 0,
+      "t": 527
+    },
+    {
+      "Message": "Expected normal ground controls, a manual dash, jump or free fall.",
+      "SecondArmInFlight": false,
+      "reads": 0,
+      "t": 528
+    },
+    {
+      "Message": "Expected normal ground controls, a manual dash, jump or free fall.",
+      "SecondArmInFlight": false,
+      "reads": 0,
+      "t": 529
+    },
+    {
+      "IntrinsicMasterCycles": 12936,
+      "Mode": 8,
+      "SecondArmInFlight": true,
+      "Substate": 2,
+      "XRaw": 189316,
+      "YRaw": 202503,
+      "reads": 1,
+      "t": 509
+    }
+  ],
+  "noDash": [
+    12936,
+    8,
+    2,
+    189316,
+    202503,
+    376,
+    -621,
+    45125,
+    3,
+    0,
+    3,
+    3,
+    0,
+    3
+  ],
+  "revision": "8a7af9301c118ab7fd0a0ed2444e5d8aa37d093b",
+  "rom": "637079014421563283cded6aeaa0604597b2e33c",
+  "rows": [
+    {
+      "after": [
+        84,
+        1,
+        189825,
+        201882,
+        885,
+        -45,
+        45125,
+        15,
+        64,
+        3,
+        3,
+        0,
+        3
+      ],
+      "atExit": [
+        84,
+        1,
+        189825,
+        201882,
+        885,
+        -45,
+        45125,
+        15,
+        64,
+        3,
+        3,
+        0,
+        3
+      ],
+      "camera": [
+        613,
+        682
+      ],
+      "cost": 41410,
+      "elapsed": 42650,
+      "entry": {
+        "08947E": 35552,
+        "089D04": 30860,
+        "089D45": 33800,
+        "089D70": 34432,
+        "089D73": 34956,
+        "08BB84": 24612,
+        "08BB88": 30142,
+        "08BB8D": 7142,
+        "08BBAE": 7398,
+        "08BBB2": 23990,
+        "08BBC9": 30232
+      },
+      "sections": [
+        5512,
+        1584,
+        28456,
+        5858
+      ],
+      "t": 509,
+      "weapon": 18268
+    },
+    {
+      "after": [
+        84,
+        1,
+        190710,
+        201882,
+        885,
+        -45,
+        45125,
+        14,
+        64,
+        3,
+        3,
+        0,
+        3
+      ],
+      "atExit": [
+        84,
+        1,
+        190710,
+        201882,
+        885,
+        -45,
+        45125,
+        14,
+        64,
+        3,
+        3,
+        0,
+        3
+      ],
+      "camera": [
+        616,
+        682
+      ],
+      "cost": 15916,
+      "elapsed": 16396,
+      "entry": {},
+      "sections": [
+        5512,
+        1584,
+        2962,
+        5858
+      ],
+      "t": 510,
+      "weapon": 14804
+    },
+    {
+      "after": [
+        84,
+        1,
+        191595,
+        201882,
+        885,
+        -45,
+        45125,
+        13,
+        64,
+        3,
+        3,
+        0,
+        3
+      ],
+      "atExit": [
+        84,
+        1,
+        191595,
+        201882,
+        885,
+        -45,
+        45125,
+        13,
+        64,
+        3,
+        3,
+        0,
+        3
+      ],
+      "camera": [
+        620,
+        682
+      ],
+      "cost": 11818,
+      "elapsed": 12178,
+      "entry": {},
+      "sections": [
+        5512,
+        1584,
+        2962,
+        1760
+      ],
+      "t": 511,
+      "weapon": 18192
+    },
+    {
+      "after": [
+        84,
+        1,
+        192480,
+        201882,
+        885,
+        -45,
+        45125,
+        12,
+        64,
+        3,
+        3,
+        0,
+        3
+      ],
+      "atExit": [
+        84,
+        1,
+        192480,
+        201882,
+        885,
+        -45,
+        45125,
+        12,
+        64,
+        3,
+        3,
+        0,
+        3
+      ],
+      "camera": [
+        623,
+        682
+      ],
+      "cost": 16948,
+      "elapsed": 17468,
+      "entry": {},
+      "sections": [
+        5512,
+        1584,
+        3994,
+        5858
+      ],
+      "t": 512,
+      "weapon": 18192
+    },
+    {
+      "after": [
+        84,
+        1,
+        193365,
+        201882,
+        885,
+        -45,
+        45125,
+        11,
+        64,
+        3,
+        3,
+        0,
+        3
+      ],
+      "atExit": [
+        84,
+        1,
+        193365,
+        201882,
+        885,
+        -45,
+        45125,
+        11,
+        64,
+        3,
+        3,
+        0,
+        3
+      ],
+      "camera": [
+        627,
+        682
+      ],
+      "cost": 11244,
+      "elapsed": 11604,
+      "entry": {},
+      "sections": [
+        5512,
+        1584,
+        2388,
+        1760
+      ],
+      "t": 513,
+      "weapon": 14934
+    },
+    {
+      "after": [
+        84,
+        1,
+        194250,
+        201882,
+        885,
+        -45,
+        45125,
+        10,
+        64,
+        3,
+        3,
+        0,
+        3
+      ],
+      "atExit": [
+        84,
+        1,
+        194250,
+        201882,
+        885,
+        -45,
+        45125,
+        10,
+        64,
+        3,
+        3,
+        0,
+        3
+      ],
+      "camera": [
+        630,
+        682
+      ],
+      "cost": 11926,
+      "elapsed": 12286,
+      "entry": {},
+      "sections": [
+        5512,
+        1584,
+        3070,
+        1760
+      ],
+      "t": 514,
+      "weapon": 18192
+    },
+    {
+      "after": [
+        84,
+        1,
+        195135,
+        201882,
+        885,
+        -45,
+        45125,
+        9,
+        64,
+        3,
+        3,
+        0,
+        3
+      ],
+      "atExit": [
+        84,
+        1,
+        195135,
+        201882,
+        885,
+        -45,
+        45125,
+        9,
+        64,
+        3,
+        3,
+        0,
+        3
+      ],
+      "camera": [
+        634,
+        682
+      ],
+      "cost": 11244,
+      "elapsed": 11564,
+      "entry": {},
+      "sections": [
+        5512,
+        1584,
+        2388,
+        1760
+      ],
+      "t": 515,
+      "weapon": 18300
+    },
+    {
+      "after": [
+        84,
+        1,
+        196020,
+        201882,
+        885,
+        -45,
+        45125,
+        8,
+        64,
+        3,
+        3,
+        0,
+        3
+      ],
+      "atExit": [
+        84,
+        1,
+        196020,
+        201882,
+        885,
+        -45,
+        45125,
+        8,
+        64,
+        3,
+        3,
+        0,
+        3
+      ],
+      "camera": [
+        637,
+        682
+      ],
+      "cost": 11926,
+      "elapsed": 12286,
+      "entry": {},
+      "sections": [
+        5512,
+        1584,
+        3070,
+        1760
+      ],
+      "t": 516,
+      "weapon": 14804
+    },
+    {
+      "after": [
+        84,
+        1,
+        196905,
+        201882,
+        885,
+        -45,
+        45125,
+        7,
+        64,
+        3,
+        3,
+        0,
+        3
+      ],
+      "atExit": [
+        84,
+        1,
+        196905,
+        201882,
+        885,
+        -45,
+        45125,
+        7,
+        64,
+        3,
+        3,
+        0,
+        3
+      ],
+      "camera": [
+        641,
+        682
+      ],
+      "cost": 11244,
+      "elapsed": 11564,
+      "entry": {},
+      "sections": [
+        5512,
+        1584,
+        2388,
+        1760
+      ],
+      "t": 517,
+      "weapon": 17644
+    },
+    {
+      "after": [
+        84,
+        1,
+        197790,
+        201882,
+        885,
+        -45,
+        45125,
+        6,
+        64,
+        3,
+        3,
+        0,
+        3
+      ],
+      "atExit": [
+        84,
+        1,
+        197790,
+        201882,
+        885,
+        -45,
+        45125,
+        6,
+        64,
+        3,
+        3,
+        0,
+        3
+      ],
+      "camera": [
+        644,
+        682
+      ],
+      "cost": 11926,
+      "elapsed": 12286,
+      "entry": {},
+      "sections": [
+        5512,
+        1584,
+        3070,
+        1760
+      ],
+      "t": 518,
+      "weapon": 14588
+    },
+    {
+      "after": [
+        84,
+        1,
+        198675,
+        201882,
+        885,
+        -45,
+        45125,
+        5,
+        64,
+        3,
+        3,
+        0,
+        3
+      ],
+      "atExit": [
+        84,
+        1,
+        198675,
+        201882,
+        885,
+        -45,
+        45125,
+        5,
+        64,
+        3,
+        3,
+        0,
+        3
+      ],
+      "camera": [
+        648,
+        682
+      ],
+      "cost": 11244,
+      "elapsed": 11564,
+      "entry": {},
+      "sections": [
+        5512,
+        1584,
+        2388,
+        1760
+      ],
+      "t": 519,
+      "weapon": 10920
+    },
+    {
+      "after": [
+        84,
+        1,
+        199560,
+        201882,
+        885,
+        -45,
+        45125,
+        4,
+        64,
+        3,
+        3,
+        0,
+        3
+      ],
+      "atExit": [
+        84,
+        1,
+        199560,
+        201882,
+        885,
+        -45,
+        45125,
+        4,
+        64,
+        3,
+        3,
+        0,
+        3
+      ],
+      "camera": [
+        651,
+        682
+      ],
+      "cost": 11926,
+      "elapsed": 12286,
+      "entry": {},
+      "sections": [
+        5512,
+        1584,
+        3070,
+        1760
+      ],
+      "t": 520,
+      "weapon": 8544
+    },
+    {
+      "after": [
+        84,
+        1,
+        200445,
+        201882,
+        885,
+        -45,
+        45125,
+        3,
+        64,
+        2,
+        2,
+        0,
+        3
+      ],
+      "atExit": [
+        84,
+        1,
+        200445,
+        201882,
+        885,
+        -45,
+        45125,
+        3,
+        64,
+        3,
+        3,
+        0,
+        3
+      ],
+      "camera": [
+        654,
+        682
+      ],
+      "cost": 11244,
+      "elapsed": 11604,
+      "entry": {},
+      "sections": [
+        5512,
+        1584,
+        2388,
+        1760
+      ],
+      "t": 521,
+      "weapon": 7210
+    },
+    {
+      "after": [
+        84,
+        1,
+        201330,
+        201882,
+        885,
+        -45,
+        45125,
+        2,
+        64,
+        2,
+        2,
+        0,
+        3
+      ],
+      "atExit": [
+        84,
+        1,
+        201330,
+        201882,
+        885,
+        -45,
+        45125,
+        2,
+        64,
+        2,
+        2,
+        0,
+        3
+      ],
+      "camera": [
+        658,
+        682
+      ],
+      "cost": 11926,
+      "elapsed": 12286,
+      "entry": {},
+      "sections": [
+        5512,
+        1584,
+        3070,
+        1760
+      ],
+      "t": 522,
+      "weapon": 5628
+    },
+    {
+      "after": [
+        84,
+        1,
+        202215,
+        201882,
+        885,
+        -45,
+        45125,
+        1,
+        64,
+        2,
+        2,
+        0,
+        3
+      ],
+      "atExit": [
+        84,
+        1,
+        202215,
+        201882,
+        885,
+        -45,
+        45125,
+        1,
+        64,
+        2,
+        2,
+        0,
+        3
+      ],
+      "camera": [
+        661,
+        682
+      ],
+      "cost": 11244,
+      "elapsed": 11564,
+      "entry": {},
+      "sections": [
+        5512,
+        1584,
+        2388,
+        1760
+      ],
+      "t": 523,
+      "weapon": 4180
+    },
+    {
+      "after": [
+        84,
+        1,
+        203100,
+        201882,
+        885,
+        -45,
+        45125,
+        0,
+        64,
+        2,
+        2,
+        0,
+        3
+      ],
+      "atExit": [
+        84,
+        1,
+        203100,
+        201882,
+        885,
+        -45,
+        45125,
+        0,
+        64,
+        2,
+        2,
+        0,
+        3
+      ],
+      "camera": [
+        665,
+        682
+      ],
+      "cost": 11926,
+      "elapsed": 12286,
+      "entry": {},
+      "sections": [
+        5512,
+        1584,
+        3070,
+        1760
+      ],
+      "t": 524,
+      "weapon": 4448
+    },
+    {
+      "after": [
+        86,
+        0,
+        203985,
+        201882,
+        885,
+        -45,
+        45125,
+        255,
+        64,
+        2,
+        2,
+        0,
+        3
+      ],
+      "atExit": [
+        86,
+        0,
+        203985,
+        201882,
+        885,
+        -45,
+        45125,
+        255,
+        64,
+        2,
+        2,
+        0,
+        3
+      ],
+      "camera": [
+        668,
+        682
+      ],
+      "cost": 10964,
+      "elapsed": 11324,
+      "entry": {},
+      "sections": [
+        5512,
+        1584,
+        2108,
+        1760
+      ],
+      "t": 525,
+      "weapon": 4266
+    },
+    {
+      "after": [
+        8,
+        0,
+        203985,
+        201882,
+        0,
+        0,
+        41299,
+        255,
+        64,
+        2,
+        2,
+        4,
+        7
+      ],
+      "atExit": [
+        8,
+        0,
+        203985,
+        201882,
+        0,
+        0,
+        41299,
+        255,
+        64,
+        2,
+        2,
+        4,
+        7
+      ],
+      "camera": [
+        668,
+        682
+      ],
+      "cost": 15980,
+      "elapsed": 16460,
+      "entry": {},
+      "sections": [
+        5512,
+        1608,
+        3002,
+        5858
+      ],
+      "t": 526,
+      "weapon": 4266
+    },
+    {
+      "after": [
+        8,
+        2,
+        204870,
+        201946,
+        885,
+        -64,
+        41299,
+        255,
+        64,
+        2,
+        2,
+        0,
+        7
+      ],
+      "atExit": [
+        8,
+        2,
+        204870,
+        201946,
+        885,
+        -64,
+        41299,
+        255,
+        64,
+        2,
+        2,
+        0,
+        7
+      ],
+      "camera": [
+        672,
+        682
+      ],
+      "cost": 18716,
+      "elapsed": 19316,
+      "entry": {},
+      "sections": [
+        5518,
+        1720,
+        5620,
+        5858
+      ],
+      "t": 527,
+      "weapon": 4266
+    },
+    {
+      "after": [
+        8,
+        2,
+        205755,
+        202074,
+        885,
+        -128,
+        41299,
+        255,
+        64,
+        2,
+        2,
+        0,
+        7
+      ],
+      "atExit": [
+        8,
+        2,
+        205755,
+        202074,
+        885,
+        -128,
+        41299,
+        255,
+        64,
+        2,
+        2,
+        0,
+        7
+      ],
+      "camera": [
+        675,
+        682
+      ],
+      "cost": 12936,
+      "elapsed": 13296,
+      "entry": {},
+      "sections": [
+        5512,
+        1584,
+        4080,
+        1760
+      ],
+      "t": 528,
+      "weapon": 4266
+    },
+    {
+      "after": [
+        8,
+        2,
+        206640,
+        202266,
+        885,
+        -192,
+        41299,
+        255,
+        64,
+        2,
+        2,
+        0,
+        7
+      ],
+      "atExit": [
+        8,
+        2,
+        206640,
+        202266,
+        885,
+        -192,
+        41299,
+        255,
+        64,
+        2,
+        2,
+        0,
+        7
+      ],
+      "camera": [
+        679,
+        682
+      ],
+      "cost": 12936,
+      "elapsed": 13336,
+      "entry": {},
+      "sections": [
+        5512,
+        1584,
+        4080,
+        1760
+      ],
+      "t": 529,
+      "weapon": 4266
+    }
+  ],
+  "state": "0e86337125b4fa3d5bc2d4e1ce068c8e248375793456a8d7c350fec37204f0f9",
+  "ticks": "22e3d692f89916f740cbaa31d2c49eae170d711a6098446286486eb70208bc74"
+}

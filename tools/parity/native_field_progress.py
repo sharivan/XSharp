@@ -28,6 +28,8 @@ CASES = tuple(f"{family}{n:02d}" for family, size in (("P", 4), ("G", 9), ("A", 
               for n in range(1, size + 1))
 # These point to independent measurements, never to a replacement status.
 STUDIES = (
+    (("P01",), "Neons dash", "p01-neons-air-dash.md",
+     "Check the physical dash on 509 with all three shot parts retained. Advance the camera after the weapon scan."),
     (("B39", "B45"), "Mecha Arm grip", "b39-mecha-phase.md",
      "Align the five delays with the last link before the small-slot pass. Compare fall with release."),
     (("B52",), "Defeat flashes", "b52-x2-flashes.md",
@@ -42,6 +44,10 @@ STUDIES = (
      "Check the first opaque pilot and chassis slots at equal priority."),
     (("B97",), "Pararoid weapon order", "b97-pararoid-competition.md",
      "Shift both shots up one pixel and check which slot reaches the center. Compare Giga Crush at age zero."),
+    (("B99",), "Rising after a refill", "b99-x3-rising-refill.md",
+     "Compare the first free jump visit with B held, released or pressed again. Read both action writes on release."),
+    (("B99",), "Compiled recovery", "b99-x3-rising-comparison.md",
+     "Check image and remaining ticks independently of speed and JUMP. The two pickup sizes retain different ticks."),
     (("B194", "B195"), "Doppler IV ascent", "b194-doppler-ascent.md",
      "Check the secondary origin, hatch release and the first body turn before the owner is set."),
     (("B195",), "Kaiser layers", "b195-kaiser-layers.md",
@@ -66,6 +72,8 @@ STUDIES = (
      "Test the platform during descent, rebound and compression, then re-enter the source column."),
     (("B308",), "Factory press", "b308-factory-press.md",
      "Check the restored draw position before applying the separate six-pixel correction at impact."),
+    (("B309",), "Factory crawler", "b309-factory-colors.md",
+     "Use OBJ 5 and both resource transfers before comparing frame 2. The neighboring actor owns the shots."),
     (("B310", "B312"), "Airport platforms", "b310-airport-returns.md",
      "Check support at horizontal offsets 21 and 22, then the order of the lift and passenger scans."),
     (tuple(f"B{i}" for i in range(314, 318)), "Storm Eagle boarding", "b314-airport-scene.md",

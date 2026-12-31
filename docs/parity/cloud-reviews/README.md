@@ -144,6 +144,11 @@ comparisons with the managed implementation.
   and [the two panels](b190-doppler-panels.md). At the alarms,
   [the Trapper floor](b193-trapper-floor.md) leaves part of one
   beam row visible. The flash and the eighth segment use different queues.
+- **B99, X3.** A [refill on the way up](b99-x3-rising-refill.md)
+  restarts the jump image when B is held. Releasing it on that
+  visit selects fall in the same pass.
+  The [compiled comparison](b99-x3-rising-comparison.md)
+  isolates image and tick count from motion across eleven runs.
 - **B194 and B195, X3.** Compare [secondary scroll](b194-doppler-background.md)
   and [visible source rows](b194-doppler-opacity.md) separately.
   For the empty arena, follow [the moving scan through the hatch](b194-doppler-hatch.md),
@@ -173,6 +178,8 @@ comparisons with the managed implementation.
 - **B307 and B308, X1.** Follow [both factory outputs](b307-factory-chute.md)
   into the belt and [the press through the object queue](b308-factory-press.md).
   The render offset and conditional impact adjustment occur at different times.
+- **B309, X1.** The [pipe crawlers](b309-factory-colors.md) need OBJ 5
+  and two transfers. Compare frame 2 after arranging the second row.
 - **B310 and B312, X1.** Compare [the airport rails and passengers](b310-airport-returns.md).
   Only the later lifts search for a Flamer. Check for surviving flame
   links on the item pass before counting the free enemy slots.
@@ -210,6 +217,9 @@ comparisons with the managed implementation.
   through the victory request at visit 4356.
 - **Blast Hornet, X3.** Check [the orbit and the tracker](x3-hornet-orbit.md)
   with four bees out, then compare the distinct response to a full pool.
+- **P01, X2.** For [Neons 509–529](p01-neons-air-dash.md), check the
+  new Dash edge with the second arm shot in flight. The planner stops
+  before terrain. On the original, advance the camera after weapons.
 - **P01, X2.** Start with the [receiver clock from the saved state](p01-moth-receiver.md)
   and [the two mode changes](p01-moth-modes.md). Compare
   [the interrupted transfer](p01-moth-transfer.md) against both,

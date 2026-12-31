@@ -111,9 +111,10 @@ fire, radial fire, guard ticks, facing and horizontal movement request.
 The two consecutive gameplay countdowns also agree in all 24 returns.
 
 The test uses the compiled Step, Classify, atlas and animation reader.
-It verifies six source documents against portable symbols at
-`8a7af9301c118ab7fd0a0ed2444e5d8aa37d093b` and checks the isolated host animation block against that
-revision. It supplies positions, terrain flags, decision draws, the
+The tested assemblies were built from `ce0f310a6cdcdf87e155493f6df2f85840e8997f`. The six relevant
+source documents are byte-identical at `8a7af9301c118ab7fd0a0ed2444e5d8aa37d093b`. The control
+checks both revisions, the portable symbols and the isolated host
+animation block. It supplies positions, terrain flags, decision draws, the
 already selected native threat and the fresh overlap column. The host
 has eight available shot slots. Live weapon enumeration, the complete
 OnThink method, projectile placement, graphics and full scene playback
