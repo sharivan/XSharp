@@ -92,6 +92,32 @@ public sealed partial class X2AirborneSearchTests
     }
 
     [CartridgeFact]
+    public void ReploidKeepsItsPlacementUntilTheVisitAfterLeavingEitherAxis()
+    {
+        var bank = BootstrapGraphicsSource.ReadImage().AsSpan(0x2F * 32768, 32768);
+        var initial = X2AirborneBusterWorkTests.Load(X2AirborneBusterWorkTests.Initial()).Player;
+        var player = initial with { Motion = initial.Motion with { XRaw = 812 << 8, YRaw = 788 << 8 } };
+        var body = ReadyToHop(812);
+        for (int i = 0; i < 13; i++)
+            CheckJump(body, false, 700, 682, Pose(body), bank, player, [], Tile);
+
+        foreach (var (cx, cy, cost, outside) in new[]
+        {
+            (680, 640, 3222, false), (680, 639, 3078, true), (680, 636, 3078, true),
+            (727, 639, 3078, true), (728, 639, 2930, true),
+            (680, 991, 3222, false), (680, 992, 3078, true)
+        })
+        {
+            var settle = X2ReploidWork.PrepareHop(12, 663, 927, true, false, (ushort)cx, (ushort)cy,
+                Pose(body), bank, player, [], out _, out _);
+            Assert.Null(settle.Sprite);
+            Assert.Equal(cost, settle.HandlerMasterCycles);
+            Assert.Equal(outside, settle.Retiring);
+        }
+        Assert.Equal(742, X2ReploidWork.Retire(linked: true));
+    }
+
+    [CartridgeFact]
     public void ReploidSelectsTheNextHopOnlyAfterTheLandingMarkerAndWait()
     {
         var bank = BootstrapGraphicsSource.ReadImage().AsSpan(0x2F * 32768, 32768);

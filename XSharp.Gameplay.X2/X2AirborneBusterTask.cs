@@ -102,6 +102,17 @@ public sealed partial class X2AirborneBusterTask
         effects.ImportInitialState(memory);
     }
 
+    // $08:BC54 reuses the trail pool. Keep vacant coordinates and the
+    // original reservations when passing the next effect to its owner.
+    internal X2ChargeParticleTask BeginChargeParticle(X2PlayerDispatchWork dispatch)
+    {
+        if (!dispatch.ChargeParticleRequested || partCount != 0 || followerCount != 0)
+            throw new InvalidOperationException("Expected a new charge request after the arm trails retired.");
+        var particle = new X2ChargeParticleTask(effects);
+        particle.Request(dispatch.Player.Arm.TriggerA5);
+        return particle;
+    }
+
     /// <summary>$08:DB28 posts routine 06 to the first overlapping
     /// satellite in weapon slot order. The prior draw flag is irrelevant.</summary>
     public bool ConfirmSatelliteDepletion(Box receiver, out ushort address, out Vector contact)
@@ -136,8 +147,9 @@ public sealed partial class X2AirborneBusterTask
             { Active7E: 0 or 0x40, Stock8E: 0, Stock8F: 2 } && player.Shot.Active35 == 0;
         bool beforeMarker = player.Mode == 0x50 && player.Substate == 0 &&
             player.Arm is { Active7E: 1, Stock8E: 0, Stock8F: 2 } && player.Shot.Active35 == 0;
-        if ((player.Mode == 0x4E || betweenShots || beforeMarker) && dispatch.ArmRequest == null &&
-            partCount == 0 && player.Arm.Charged7D == 0)
+        bool recharging = player.ResumingArmCharge && followerCount == 0;
+        if ((player.Mode == 0x4E || betweenShots || beforeMarker || recharging) &&
+            dispatch.ArmRequest == null && partCount == 0 && player.Arm.Charged7D == 0)
             return new(player, [], 0) { Display = dispatch.ArmDisplay };
         bool released = player.MovingWithSecondArm && dispatch.ArmRequest is null;
         if ((!released && (player.Mode != 0x50 || player.Substate != 2)) || player.Arm.Charged7D != partCount)
