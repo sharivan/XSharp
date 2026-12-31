@@ -10,8 +10,8 @@ public readonly record struct X2PaletteUploadWork(int IntrinsicMasterCycles, boo
 /// <summary>
 /// Optional X2 USA ID $33 actor after duplicate admission. Visits account for
 /// $01:F1BB through RTL, excluding the small-pool scan and $00:F7D6 trampoline.
-/// Only script metadata and the shared $A1 request are used. No colours are
-/// retained and neither a renderer nor an elapsed-field count is involved.
+/// The optional video observer receives the same row as the $A1 request.
+/// The task retains no colours and does not use an elapsed-field count.
 /// </summary>
 [Serializable]
 public sealed class X2PaletteUploadTask
@@ -108,6 +108,7 @@ public sealed class X2PaletteUploadTask
         Remaining = bank05[instruction];
         DestinationOffset = bank05[header];
         ColorCount = (byte) colors;
+        queue.Video?.StageColors((ushort)source, DestinationOffset, colors);
         queue.RequestPalette(); // $C9B2 INC $A1.
         return new(clocks, Posted: true);
     }

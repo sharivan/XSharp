@@ -31,7 +31,7 @@ public sealed partial class X2TeleportPlayerTests
         var inputs = Bk2MovieFile.Read(path);
         using var movie = ZipFile.OpenRead(path);
         var start = BizHawkStart.TryRead("BSNESv115+", "637079014421563283CDED6AEAA0604597B2E33C",
-            movie.GetEntry("Core.bin.zst")!);
+            movie.GetEntry("Core.bin.zst")!, includeX2Video: variant == "neons");
         Assert.NotNull(start);
         var ram = start.LowRam.Span;
         ushort inventory = 0;
@@ -49,6 +49,7 @@ public sealed partial class X2TeleportPlayerTests
         }
         var ready = new X2ReadyAdmission(incoming, (ushort)start.CameraY, ram[0x9FF], (byte)start.HealthCapacity);
         using var projection = variant == "neons" ? new X2AirborneSearchTests.Presentation(start, image, cursor) : null;
+        ready.Loader.Queue.Video = projection?.Memory;
         while (!ready.PlayerRequested)
         {
             ready.Advance(image);

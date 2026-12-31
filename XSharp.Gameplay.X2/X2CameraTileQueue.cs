@@ -78,6 +78,9 @@ public sealed class X2CameraTileQueue
         QueueBytes = 0;
     }
 
+    internal static int Difference(ushort previous, ushort current) =>
+        unchecked((short) ((previous & 0xFFF8) - (current & 0xFFF8)));
+
     /// <summary>
     /// One active layer, from $B3A9 (foreground) or $B3B7 (background) through
     /// $B3D6 RTS. The caller's JSR and camera tracking work are external.
@@ -88,8 +91,8 @@ public sealed class X2CameraTileQueue
         Span<byte> batch = stackalloc byte[8]; // One pair of columns and up to three pairs of rows.
         int count = 0;
         int clocks = background ? 894 : 916; // $B803 or $B7CC and the foreground BRA.
-        int dx = unchecked((short) ((previousX & 0xFFF8) - (x & 0xFFF8)));
-        int dy = unchecked((short) ((previousY & 0xFFF8) - (y & 0xFFF8)));
+        int dx = Difference(previousX, x);
+        int dy = Difference(previousY, y);
         clocks += dx == 0 ? 302 : 296; // $B3D7, BEQ at $B3C6.
         if (dx != 0)
         {

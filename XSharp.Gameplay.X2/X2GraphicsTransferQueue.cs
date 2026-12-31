@@ -17,11 +17,14 @@ public sealed class X2GraphicsTransferQueue
     public bool PalettePending { get; private set; }
     [field: XSharp.Serialization.NamedSnapshotOnly]
     public byte PlayerPaletteRequests { get; private set; }
+    [field: XSharp.Serialization.NotSerializable]
+    internal X2Mode1VideoMemory? Video { get; set; }
 
     public void RequestPalette() => PalettePending = true; // $01:8069 STA $A1.
 
-    internal void RequestChargePalette()
+    internal void RequestChargePalette(byte? applied = null)
     {
+        Video?.StageBuster(applied);
         PalettePending = false;
         PlayerPaletteRequests = 1;
     }
@@ -53,12 +56,14 @@ public sealed class X2GraphicsTransferQueue
     {
         if (work.CopiedSelector.HasValue)
         {
+            Video?.StageBuster(work.CopiedSelector.Value);
             // $08:BE34/$BE4A clears the word at $A1 before incrementing $A2.
             PalettePending = false;
             PlayerPaletteRequests = 1;
         }
         if (restore)
         {
+            Video?.StageBuster();
             // $08:C411 clears only the low byte. A copy on the marker
             // visit and the following restore still require just one DMA.
             PalettePending = false;
@@ -108,13 +113,16 @@ public sealed class X2GraphicsTransferQueue
         UsedUnits = unchecked((byte) used);
     }
 
-    internal X2NmiWorkResult ServiceNormalNmi(SnesNtscCpuClock clock, ReadOnlySpan<byte> tileSizes, X2NmiAudioState audio)
+    internal X2NmiWorkResult ServiceNormalNmi(SnesNtscCpuClock clock, ReadOnlySpan<byte> tileSizes,
+        X2NmiAudioState audio, X2ObjectGraphicsLoader? loader = null)
     {
         Span<ushort> sizes = stackalloc ushort[entries.Length];
         for (int i = 0; i < entries.Length; i++)
             sizes[i] = entries[i].ByteCount;
         var result = X2NormalNmiWorkPlanner.Run(clock, sizes, tileSizes, 0, PalettePending, audio,
             playerPalettePending: PlayerPaletteRequests != 0);
+        Video?.Upload(entries, PalettePending, PlayerPaletteRequests != 0,
+            loader?.LoadedBase ?? 0, loader == null ? default : loader.Decoder.Output);
         Acknowledge();
         return result;
     }

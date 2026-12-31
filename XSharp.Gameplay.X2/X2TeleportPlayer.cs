@@ -147,7 +147,7 @@ internal sealed class X2TeleportPlayer
         if (before.Phase == 0) return held ? 1038 : 968;
         if (before.Phase == 2) return !held ? 992 : Charge.Phase == 4 ? 2346 : 1080;
         if (before.PaletteTimer != 1) return 1140;
-        queue.RequestChargePalette();
+        queue.RequestChargePalette(before.PaletteIndex);
         return before.PaletteIndex == 0 ? 6642 : 6640;
     }
 }

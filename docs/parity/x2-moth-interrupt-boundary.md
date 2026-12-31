@@ -1972,11 +1972,9 @@ line needs at most 24 objects and 28 eight-pixel columns. A separate
 control rejects lines that could lose objects or tiles at the hardware
 limits.
 
-* The saved OAM in this Waterbox build occupies 544 bytes at page
-  $52C + $C80. The [reader](../../XSharp/Engine/Demos/BsnesCx4Waterbox.cs)
-  requires the verified X2 block, clock and dirty map. Two entrances
-  with the same initial table and an independent Slope Jumps start
-  with a different table match their frame-zero domain digests.
+* The saved state supplies two distinct object tables. They happen
+  to agree at the Neons entrance. The frame-zero checks below cover
+  starts where the pending upload differs from the current display.
 * The first post on display 24 reuses the saved table. Later posts
   display the preceding command. The pass started at 483 submits at
   484, when no upload takes place. The command at 490 waits through
@@ -1992,21 +1990,25 @@ limits.
   priority against BG1, BG2 and BG3. A later object cannot show through
   a foreground tile that hides the first one. Five-bit brightness
   precedes channel expansion. The [connected check](../../XSharp.Tests/X2AirborneSearchTests.Presentation.cs)
-  uses the computed table, camera, background scroll and brightness.
-  With observed VRAM and CGRAM it matches all 52,641,792 RGB24 pixels
-  by exact per-display digest.
+  uses the computed table, camera, background scroll, brightness,
+  VRAM and CGRAM. All 52,641,792 RGB24 pixels agree by exact
+  per-display digest.
 
 | SHA-256 input in display order | Digest |
 | --- | --- |
+| 60,162,048 VRAM bytes | `afd066d7f0b6e09159628ab2040c46d1f0e3595822d4d59a547b2b28b7d01f13` |
+| 470,016 CGRAM bytes | `67dc765efe9d84f3fe8d52decddb8ac1db9e448260781745b4c8ed290b99117e` |
 | 499,392 OAM bytes | `6016a37a6296494b9dc3ac9b18264b35820c4a7add3c30d85398b92790a3ef2f` |
 | Four little-endian scroll words followed by brightness | `35b24719e094b02103c9d161ecb1eb5c3913f0d619fed5b145a74167addf6d4f` |
 | 918 concatenated binary SHA-256 values of unscaled RGB24 | `cb6cc685b8c1a540836297f38c40ba288265e55718a321a183bdca4e2488eed2` |
 
 Reproduce in an unused private directory outside Git. Use `--index`
 without `--capture` to verify an existing pair and save its missing
-RGB24 index. The optional managed pixel check needs that index and
-the private video memories. The OAM and view checks require only the
-image and movies.
+RGB24 index. With only the image, movie and packaged level the
+managed test already verifies all five aggregate hashes. Setting
+`XSHARP_TEST_X2_NEONS_VIDEO` adds a comparison after each display.
+The Python CPU control uses Python 3.14 with `compression.zstd`.
+The paired picture check needs Pillow.
 
 ```sh
 export XSHARP_MUTE_AUDIO=1 XSHARP_TEST_AUDIO_DEVICE=0
@@ -2014,15 +2016,97 @@ export XSHARP_TEST_X2_NEONS_VIDEO="$PRIVATE/neons-display"
 python -B tools/parity/linux_x2_neons_display.py "$XSHARP_TEST_X2_NEONS_VIDEO" --capture \
   --emulator "$EMUHAWK" --movies "$XSHARP_TEST_MOVIES" \
   --rom "$XSHARP_TEST_ROM_X2" --cx4 "$XSHARP_TEST_CX4"
+(cd tools/parity && python3.14 -B -m unittest test_linux_x2_neons_display)
 (cd tools/parity && python -B -m unittest test_linux_x2_neons_display test_native_obj_order)
-dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2TeleportPlayerTests|FullyQualifiedName~X2SpriteProjectionTests|FullyQualifiedName~X2AirborneSearchTests'
+dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2TeleportPlayerTests|FullyQualifiedName~X2SpriteProjectionTests|FullyQualifiedName~X2Mode1VideoMemoryTests|FullyQualifiedName~X2AirborneSearchTests'
+```
+
+### Neons tile and palette reconstruction
+
+The [memory path](../../XSharp.Gameplay.X2/X2Mode1VideoMemory.cs)
+starts with the embedded VRAM and CGRAM plus the distinct 512-byte
+palette buffer at $0300. The captured video pages after display zero
+are optional test outputs. The first VRAM change is at display 190.
+The first CGRAM change is at 215. Across the movie 215 displays change
+VRAM and 323 change CGRAM.
+
+* The CPU enqueues 356 direct sprite transfers from banks $2C–$2F
+  and 18 transfers from decoded objects in bank $7F. Some uploads
+  repeat resident data. Every command runs in order on the next
+  granted NMI. The two blocked displays retain the queued data.
+* For camera movement, the managed path uses both layouts of the
+  packaged stage, its scenes and blocks, and the two tile-definition
+  pointers at $09C5 and $09C8. The signed difference of coordinates
+  masked to eight pixels selects the edge. A column streams 16 cells
+  and a row streams 18. The two maps share the same addressing rules
+  with different VRAM bases. The connected run streams 164 columns
+  and 105 rows.
+* The CPU's $08:BE34 and $08:BE4A branches run 155 and 152 times.
+  The selected program comes from the charge index **before** it
+  toggles. Two late $08:C411 restores take precedence. The actor at
+  $08:C9B2 updates 58 rows, the loader at $00:AD86 requests nine
+  programs, and the field at $29:D2DA restores three colors once.
+* The 726 visible post-gameplay grants include 66 full palette copies
+  and 264 player-only copies. On 43 full copies both requests are
+  set. A full write wins, while a player-only copy updates 96 bytes
+  beginning at color $90. The final charge request on 917 has no
+  following display here.
+
+The [original CPU control](../../tools/parity/test_linux_x2_neons_display.py)
+restores the resident map data from the embedded state, follows the
+original code from that start and checks the queued bytes against
+BizHawk. It reconstructs both VRAM and CGRAM from the generated
+$0500 descriptors, decoded resources, $7E:F000 packets and $0300
+palette shadow. The managed comparison uses the package instead of
+these resident map pages. Both agree on every displayed byte.
+The synthetic [boundary tests](../../XSharp.Tests/X2Mode1VideoMemoryTests.cs)
+cover the negative and wrapped camera directions, inactive requests,
+overlapping transfers and malformed source ranges.
+
+### Initial video domains across X2 states
+
+The compact 544-byte table at $52C + $C80 belongs to the next CX4
+upload. It matches the visible object table at the Neons and Burner
+entrances and at Slope Jumps. Testing all ten X2 starts with embedded
+states exposed two counterexamples. Reaching the Capsule differed by
+70 bytes and Sea Canthller by four. Both failed the managed digest
+before separating the two tables.
+
+The BSNESv115+ PPU stores its 128 objects after CGRAM at page $52A +
+$52C. Each ten-byte record has a nine-bit X, biased Y, tile, name
+select, two flips, priority, palette and size. Repacking those fields
+reproduces the visible 544 bytes for all ten starts. The CX4 table
+stays separate for the following upload. A full import additionally
+reads VRAM and CGRAM at page $51A + $32C and page $52A + $32C. The
+[reader](../../XSharp/Engine/Demos/BsnesCx4Waterbox.cs) requires the
+verified X2 memory block, timing, page states and dirty map. An
+invalid page or object flag prevents the optional video import while
+the independently verified CPU counter stays usable.
+
+The [per-state test](../../XSharp.Tests/X2TeleportPlayerTests.Video.cs)
+hashes the three binary SHA-256 values in VRAM, CGRAM, OAM order.
+It also checks the matching WRAM palette shadows. The controls use
+the Neons and Slope Jumps recordings already observed. The Burner
+and Neons embedded states are byte-identical. The seven remaining
+starts were read while paused with no input applied and no frame
+advance. The X2 recording from reset has no embedded state.
+
+To reproduce one of those [paused reads](../../tools/parity/linux_x2_initial_video.py)
+in an unused private directory, select its BK2 explicitly.
+
+```sh
+export XSHARP_TEST_X2_INITIAL_VIDEO="$PRIVATE/sea-start"
+python -B tools/parity/linux_x2_initial_video.py "$XSHARP_TEST_X2_INITIAL_VIDEO" --capture \
+  --movie "$XSHARP_TEST_MOVIES/Sea Canthller.bk2" --emulator "$EMUHAWK" \
+  --rom "$XSHARP_TEST_ROM_X2" --cx4 "$XSHARP_TEST_CX4"
+(cd tools/parity && python -B -m unittest test_linux_x2_initial_video)
 ```
 
 ## Limits and reproduction
 
-Derive the changing VRAM and CGRAM from the initial state in Neons.
-The controlled display check uses observed video memories and does
-not establish autonomous scene playback or audio parity.
+The Neons display check combines the connected gameplay controls
+with the CPU-side Mode 1 renderer in the test harness. It does not
+exercise the live host's stage player, GPU presentation or PCM stream.
 Continue Burner from the first Crystal Hunter shot. Extend the
 timing and submission checks to Gator, Sponge and Stag.
 Full scene verification and the unpaced host integration remain open.

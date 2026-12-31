@@ -75,7 +75,7 @@ public static partial class X2PlayerDispatchWorkPlanner
         // the charge state or the caller's transfer queue.
         var movement = MeasureNormal(player, input with { Held = (ushort)(input.Held & ~FireButton) }, readTile);
         if (before.PaletteTimer == 1)
-            queue.RequestChargePalette();
+            queue.RequestChargePalette(before.PaletteIndex);
         int work = AdvanceCharge(charge, armUpgrade, out _);
         queue.Append(movement.Transfers);
         // Replace the ordinary $BBD1 slot, including the call instruction.

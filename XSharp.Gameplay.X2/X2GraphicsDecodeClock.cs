@@ -384,7 +384,7 @@ public sealed class X2GraphicsDecodeClock
             timing.Return(X2BlockedNmiWorkPlanner.Run(timing.Clock));
         else
         {
-            timing.Return(queue.ServiceNormalNmi(timing.Clock, tiles, audio));
+            timing.Return(queue.ServiceNormalNmi(timing.Clock, tiles, audio, loader));
             tiles = [];
             audio = default;
             slot.PostDisplaySignal();
