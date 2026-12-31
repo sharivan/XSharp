@@ -154,7 +154,7 @@ public partial class Player
             return IdleRequestCell(false);
 
         // $04:83D8 and $8441 return before advancing the outgoing row.
-        if (next == PlayerState.WALK && X3PreWalkTicks is byte ticks)
+        if ((next == PlayerState.WALK || PlayingX3Zero && next == PlayerState.STAND) && X3PreWalkTicks is byte ticks)
             return new X1AirPose(81, ticks, "PreWalking", CurrentAnimation.CurrentFrame);
         if (PreWalking && next == PlayerState.WALK && X3StandingShotPresentation is { } startup)
             return new X1AirPose(startup.Image, startup.Ticks, startup.Sequence, startup.Index);

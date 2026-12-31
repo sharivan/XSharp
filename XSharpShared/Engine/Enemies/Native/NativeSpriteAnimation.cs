@@ -37,6 +37,14 @@ public sealed class NativeSpriteAnimation
         ReadFrame(tableAddress & 0xFF0000, pointer, read);
     }
 
+    /// <summary>Replace the row and frame while preserving the live +$13 countdown.</summary>
+    public void Rebind(int tableAddress, int selector, Func<int, bool, int> read)
+    {
+        byte ticks = Remaining;
+        Set(tableAddress, selector, read);
+        Remaining = ticks;
+    }
+
     public void Advance(int bank, Func<int, bool, int> read)
     {
         Remaining--;
