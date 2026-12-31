@@ -8,9 +8,12 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Bosses.X1;
 
-public sealed class RangdaShot : Enemy
+public sealed class RangdaShot : Enemy, IX1HostileProjectile
 {
     private Vector launch;
+    // $88:8008 clears +$12, placing the shot ahead of X.
+    protected override byte? OriginalObjectQueue => 0;
+    public override byte? OriginalObjectPriority => 2;
     public override OriginalGame SoundGame => OriginalGame.X1;
 
     // $88:B17E -> $88:8000. Shots share the projectile bank, not the eye slots.
@@ -19,9 +22,8 @@ public sealed class RangdaShot : Enemy
         var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1428, 64, 8);
         if (!pool.Pool.HasFree || !Engine.Entities.TryCreate<RangdaShot>(out var reference)) return;
         var shot = reference.Target;
-        if (!pool.TryReserveUntilDeath(shot, out var slot))
+        if (!pool.TryAdmitX1Actor(shot, source))
             throw new InvalidOperationException("Lost Rangda shot slot.");
-        shot.Origin = slot.ApplyFractions(source.RoundToFloor());
         shot.launch = velocity;
         shot.Spawn();
     }

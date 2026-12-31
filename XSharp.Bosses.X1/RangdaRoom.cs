@@ -84,6 +84,18 @@ public sealed class RangdaRoom : RangdaBangda
 
     private static bool Active(RangdaPart part) => part is { Alive: true, MarkedToRemove: false } && part.Health > 0;
 
+    // Without native addresses, a change of queue or map plane must retain
+    // the controller's admission order. Native actors use the shared slot sort.
+    internal int? SubmissionIndex(Sprite piece)
+    {
+        if (piece == right?.Target) return 0;
+        if (piece == left?.Target) return 1;
+        if (piece == nose?.Target) return 2;
+        if (piece == east?.Target) return 3;
+        if (piece == west?.Target) return 4;
+        return null;
+    }
+
     // $88:ACDD allocates the right eye, left eye and nose in that order.
     private bool Admit()
     {
@@ -96,9 +108,9 @@ public sealed class RangdaRoom : RangdaBangda
             if (reference?.Target != null) return true;
             if (!pool.Pool.HasFree || !Engine.Entities.TryCreate<RangdaPart>(out reference)) return false;
             var part = reference.Target;
-            if (!pool.TryReserveUntilDeath(part, out var slot))
+            if (!pool.TryAdmitX1Actor(part, At(x, y)))
                 throw new InvalidOperationException("Lost Rangda part slot.");
-            part.Attach(this, slot.ApplyFractions(At(x, y)), isNose);
+            part.Attach(this, isNose);
             return true;
         }
     }
