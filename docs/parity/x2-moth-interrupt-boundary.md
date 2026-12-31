@@ -1423,17 +1423,46 @@ The extended 492–512 interval now checks 168 absolute execution
 times and 1,134 selected state bytes. It includes all four new
 visits through admission 322. The state comparison now includes
 +$7D, +$7E, +$52 and +$55 on every visit. The mask goes from $8B
-back to $8F on 512. The following shield activation remains open.
+back to $8F on 512.
 
 ```sh
 (cd tools/parity && python -B -m unittest test_x2_airborne_buster_work test_x2_stage_task_clock test_x2_arm_recovery test_x2_arm_flight_work)
 XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2AirborneBusterWorkTests|FullyQualifiedName~X2TeleportPlayerTests|FullyQualifiedName~X2ArmRecoveryTests|FullyQualifiedName~X2AirborneBusterTaskTests'
 ```
 
+### Disk Boy raises the shield during the landing exit
+
+The [CPU cases](../../tools/parity/test_x2_disk_boy_ascent.py)
+continue the sixteen recovery visits past the last tick of `$2F:F301`.
+At `$05:8E4C` the owner selects action 2. The loop at `$8C83` reaches
+`$8D4F`, installs animation 8 and reaches `$8D65` on that same visit.
+The timer is already 59 on return. The next visit leaves 58. Neither
+visit draws another random number or repeats the landing sound.
+The transition takes 2,698 master clocks more than the steady guard
+with the same receiver and camera. The two script operations account
+for 806 and 1,178 clocks and the additional branches account for 714.
+
+The shield retains its own two fractional bytes when following the
+owner. During the hop the draw bit clears, while bit 0 of +$0E survives.
+The [paired cases](../../XSharp.Tests/X2AirborneSearchTests.Guard.cs)
+start with that bit clear or set. With X 30 pixels to the right and
+the owner facing left, the first visible shield costs 2,916 or 7,296
+clocks respectively. Both then cost 7,296. Moving the lower draw
+boundary by one pixel checks that the bit clears after a rejected
+submission. In Neons the prior submission survives the hop. The
+shield therefore tests all three airborne shots on its first return,
+and joins queue $E9 before the body in $EA.
+
+Through admission 324, the 492–514 comparison now includes 184
+absolute times and 1,242 selected state bytes. Both new visits match
+all eight timestamps. At 515 the surviving Hanged Reploid reads the
+end of its landing animation. Its next state is still outside this
+comparison.
+
 ## Limits and reproduction
 
 Complete the missing enemy and display intervals between arrival and
-the connected interrupt window. Extend the checks past 512 and compare
+the connected interrupt window. Extend the checks past 514 and compare
 all invisible owners, layers, draw order and animations. Repeat with the
 Burner entrance, Gator, Sponge and Stag.
 Full scene verification and the unpaced host integration remain open.

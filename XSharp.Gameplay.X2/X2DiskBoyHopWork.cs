@@ -69,17 +69,24 @@ public readonly record struct X2DiskBoyHopWork(int BodyMasterCycles, int ShieldM
         return SubmitLanding(x, floorY, right, wasVisible, cameraX, cameraY, player, weapons, clocks, pose);
     }
 
-    // $8E44..8E52. The last visit that reaches $8E4C chooses another
-    // action in the same call and needs a separate handler.
+    // $8E44..8E52. The final marker enters the intact shield wait
+    // through $8C83. There is no new proximity check or random draw.
     internal static X2DiskBoyGuardWork Recover(ushort x, ushort y, bool right, bool wasVisible,
         ushort cameraX, ushort cameraY, X2PlayerDispatchState player,
         ReadOnlySpan<X2ArmFlightActor> weapons, X2PlayerAnimationState previous, ReadOnlySpan<byte> bank2F)
     {
         RequireActive(x, y, cameraX, cameraY);
-        int clocks = 76 + 474 + 258 + 62 + 30 + 22 + 42 + 30 + 16;
+        int clocks = 0;
         var pose = X2ActorAnimationWork.Advance(previous, bank2F, ref clocks);
         if ((pose.Flags & 128) != 0)
-            throw new NotSupportedException("Disk Boy needs another action after landing.");
+        {
+            // The guard handler still decrements the newly loaded timer.
+            // $8C83..$8E44, $8E48..$8C83, $8D4F and the return to $8D65.
+            clocks += X2DiskBoyGuardWork.WaitingClocks + 92 + 76 + 62 + 216 + 176 + 92;
+            pose = X2ActorAnimationWork.Set(bank2F, 0x7D, 8, ref clocks);
+        }
+        else
+            clocks += 76 + 474 + 258 + 62 + 30 + 22 + 42 + 30 + 16;
         return SubmitLanding(x, y, right, wasVisible, cameraX, cameraY, player, weapons, clocks, pose);
     }
 

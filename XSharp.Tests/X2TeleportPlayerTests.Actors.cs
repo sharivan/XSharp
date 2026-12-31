@@ -68,6 +68,7 @@ public sealed partial class X2TeleportPlayerTests
         public X2Cx4SpriteRecord? FlashSprite { get; private set; }
         private DiskBoyMotion? disk;
         private DiskBoyShieldMotion? shield;
+        private bool shieldReceiver;
         private int diskSlot, shieldSlot;
         private X2PlayerAnimationState diskPose, shieldPose;
         public X2Cx4SpriteRecord? DiskSprite { get; private set; }
@@ -91,7 +92,7 @@ public sealed partial class X2TeleportPlayerTests
             EnemyWork.Clear();
             StartedBurst = false;
             Behind.Clear();
-            bool diskDrawn = DiskSprite.HasValue, shieldDrawn = ShieldSprite.HasValue;
+            bool diskDrawn = DiskSprite.HasValue;
             DiskSprite = ShieldSprite = null;
             int x = run.Player.Motion.XRaw >> 8;
             foreach (int slot in retiring)
@@ -185,10 +186,12 @@ public sealed partial class X2TeleportPlayerTests
                         ? new X2DiskBoyGuardWork(X2DiskBoyHopWork.HiddenShieldMasterCycles, shieldPose, null)
                         : entering ? X2DiskBoyGuardWork.InitializeShield(game.AsSpan(0x2F * 32768, 32768))
                         : X2DiskBoyGuardWork.Follow((ushort)shield.Origin.X.Floor(), (ushort)shield.Origin.Y.Floor(),
-                            disk.Facing == XSharp.Engine.Direction.RIGHT, shieldDrawn, run.CameraX, run.CameraY,
+                            disk.Facing == XSharp.Engine.Direction.RIGHT, shieldReceiver, run.CameraX, run.CameraY,
                             shieldPose, run.Player, weapons);
                     EnemyWork.Add(work.HandlerMasterCycles);
                     ShieldSprite = work.Sprite;
+                    // $8ECC clears only the draw bit during a hop.
+                    if (disk.State != 6) shieldReceiver = ShieldSprite.HasValue;
                     shieldPose = work.Animation;
                     Assert.Equal(Pose(shield.Animation), shieldPose);
                     Record(i, 0x4A, shield.State, shield.Step, shield.Origin, shield.Animation);
@@ -442,7 +445,7 @@ public sealed partial class X2TeleportPlayerTests
             Assert.Equal(new[] { 2, 3, 4, 5, 6, 7 }, fragmentSlots);
             Assert.Null(flash);
             Assert.Empty(queued);
-            return new(Assert.Single(bodies.Values), disk!, shield!, fragments.ToArray(), seed);
+            return new(Assert.Single(bodies.Values), disk!, shield!, shieldReceiver, fragments.ToArray(), seed);
         }
 
         public void RestartDigest() => visits.SetLength(0);

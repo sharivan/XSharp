@@ -5,6 +5,9 @@ namespace XSharp.Gameplay.X2;
 internal readonly record struct X2DiskBoyGuardWork(
     int HandlerMasterCycles, X2PlayerAnimationState Animation, X2Cx4SpriteRecord? Sprite)
 {
+    // $8C1F through $8D65 for an intact shield with the wait in progress.
+    internal const int WaitingClocks = 1008;
+
     // $05:8C53 uses $00:DAE5 from the start of the normal actor pool.
     // A full pool changes the owner to routine 4 without installing a pose.
     internal static X2DiskBoyGuardWork Initialize(ReadOnlySpan<byte> bank2F, ushort occupied, out int shieldSlot)
@@ -37,7 +40,7 @@ internal readonly record struct X2DiskBoyGuardWork(
         if (unchecked((ushort)(x - cameraX + 64)) >= 384 ||
             unchecked((ushort)(y - cameraY + 64)) >= 352)
             throw new NotSupportedException("Disk Boy left the active window.");
-        int clocks = 1008;
+        int clocks = WaitingClocks;
         if (previousTimer == 0)
         {
             int dx = unchecked((short)((player.Motion.XRaw >> 8) - x));
@@ -77,6 +80,8 @@ internal readonly record struct X2DiskBoyGuardWork(
     }
 
     // $8ECC..8EFE and $8FBA. The intact shield follows the owner.
+    // The incoming visibility is bit 0 of +$0E. A hop hides the shield
+    // without clearing this bit, so a returning shield may test receivers.
     // $06:D5E1 offsets the receiver, not the animation origin.
     internal static X2DiskBoyGuardWork Follow(ushort x, ushort y, bool right, bool visible,
         ushort cameraX, ushort cameraY, X2PlayerAnimationState pose, X2PlayerDispatchState player,

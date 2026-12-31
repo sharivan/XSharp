@@ -91,13 +91,13 @@ class MothTaskClock(unittest.TestCase):
         memory = (folder / "scene-memory.bin").read_bytes()
         self.assertEqual(918 * 8192, len(memory))
         sites = (0xCE75, 0xCEA8, 0xCF26, 0xCF2F, 0xCF49, 0xDC50, 0xD25A, 0x812B)
-        visits = range(492, 513)
+        visits = range(492, 515)
         observed = [(n, pc, tick) for n, pc, tick, *_ in task.read_events(folder / "tasks.csv", 917)
                     if n in visits and pc in sites]
         self.assertEqual([(n, pc) for n in visits for pc in sites],
                          [(n, pc) for n, pc, _ in observed])
         clocks = b"".join(struct.pack("<Q", tick) for _, _, tick in observed)
-        self.assertEqual("3f92bc4a033b55fe54d2cb9894cc81fa1214f0c4b510d17334a1fea6fe01b532",
+        self.assertEqual("4bb48e50bf48c7bb39f2056b5fe8bf0a3834a8ab5b3a396c4a9a8a6185da0514",
                          hashlib.sha256(clocks).hexdigest())
 
         # Independent layout for WriteState in X2AirborneSearchTests.Approach.
@@ -118,7 +118,7 @@ class MothTaskClock(unittest.TestCase):
             state.extend(struct.pack("<BQ", b[0x9CC], slots))
         self.assertEqual([(492, 0xFF), (493, 0xCF), (500, 0x8F), (508, 0x8B), (512, 0x8F)], changes)
         self.assertEqual(54 * len(visits), len(state))
-        self.assertEqual("f9dd22de06b40c7cecd3e8ebd85d3798fa0522ea4c5b4b5c6be59574f22e0d05",
+        self.assertEqual("f34cdc9189cb5012ae35bc3ff7c541396910e9136fdcf08756c9d69cb6747ab7",
                          hashlib.sha256(state).hexdigest())
 
 

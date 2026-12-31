@@ -150,4 +150,40 @@ public sealed partial class X2AirborneSearchTests
             }
         }
     }
+
+    [CartridgeFact]
+    public void LastRecoveryVisitRaisesTheShieldAndStartsTheGuardCountdown()
+    {
+        var bank = BootstrapGraphicsSource.ReadImage().AsSpan(0x2F * 32768, 32768);
+        foreach (var (right, dx, cy, retained, resume, steady, firstShield, follow) in new[]
+        {
+            (false, -30, 700, false, 9706, 7008, 2916, 7296), (true, 30, 700, false, 9684, 6986, 2916, 7274),
+            (false, -1, 700, false, 10430, 7732, 2916, 7296), (true, 0, 700, false, 10408, 7710, 2916, 7274),
+            (true, 1, 653, false, 4942, 2244, 2532, 2532), (true, 1, 654, false, 10408, 7710, 2916, 7274),
+            (false, -30, 700, true, 9706, 7008, 7296, 7296), (true, 1, 653, true, 4942, 2244, 6890, 2532)
+        })
+        {
+            var player = new X2PlayerDispatchState { Descriptor20 = 0xB045, Flags11 = 66,
+                Motion = new X2PlayerDispatchMotion { XRaw = (720 - dx) << 8, YRaw = 790 << 8 } };
+            var shield = X2DiskBoyGuardWork.InitializeShield(bank);
+            var body = X2DiskBoyHopWork.Recover(720, 893, right, cy >= 654, 578, (ushort)cy,
+                player, [], new(1, 0, 129, 0xF301), bank);
+            for (int age = 0; age < 2; age++)
+            {
+                if (age != 0)
+                    body = X2DiskBoyGuardWork.Guard(720, 893, right, body.Sprite.HasValue, 578, (ushort)cy,
+                        59, body.Animation, bank, player, []);
+                shield = X2DiskBoyGuardWork.Follow(720, 893, right, age == 0 ? retained : shield.Sprite.HasValue,
+                    578, (ushort)cy, shield.Animation, player, []);
+                Assert.Equal(age == 0 ? resume : steady, body.HandlerMasterCycles);
+                Assert.Equal(age == 0 ? firstShield : follow, shield.HandlerMasterCycles);
+                Assert.Equal(new X2PlayerAnimationState(127, 128, 142, 0xF346), body.Animation);
+                Assert.Equal(0xF34B, shield.Animation.ScriptAddress);
+                Assert.Equal(cy >= 654, body.Sprite.HasValue);
+                Assert.Equal(cy >= 654, shield.Sprite.HasValue);
+                if (shield.Sprite.HasValue)
+                    Assert.Equal(new X2Cx4SpriteRecord(0x7D, 21, (byte)(right ? 64 : 0), 893), shield.Sprite.Value);
+            }
+        }
+    }
 }

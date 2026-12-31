@@ -147,7 +147,7 @@ class DiskBoyAscent(unittest.TestCase):
             self.assertEqual(3, p.trace.count(0x08D14E))
             self.assertEqual((11, 18, 0), tuple(p.byte(BODY + i) for i in range(41, 44)))
 
-    def test_landing_posts_one_positioned_cue_and_recovers_with_the_shield_hidden(self):
+    def test_landing_posts_one_cue_and_reactivates_the_shield_after_recovery(self):
         for face, dx, visible, cy, pan, entry, steady in (
                 (0, -255, 1, 700, 129, 15906, 7242), (0, -254, 1, 700, 129, 15866, 7242),
                 (0, -1, 1, 700, 255, 16590, 7966), (0, 0, 1, 700, 0, 16572, 7966),
@@ -165,6 +165,9 @@ class DiskBoyAscent(unittest.TestCase):
                     p.put(a, v, 2)
                 p.put(PLAYER + 17, 66)
                 p.put(0x9D3, 30)
+                retained = dx in (-255, 1) and visible
+                if retained:
+                    p.put(SHIELD + 14, 0x81)
                 for age in range(16):
                     reset(p)
                     p.run(0xD1C1, limit=10000)
@@ -177,4 +180,29 @@ class DiskBoyAscent(unittest.TestCase):
                     self.assertEqual((0xF2FE, 4 - age, 128) if age < 4 else (0xF301, 16 - age, 129),
                                      (p.word(BODY + 20), p.byte(BODY + 19), p.byte(BODY + 23)))
                     self.assertEqual(0x81 if cy == 700 else 0, p.byte(BODY + 14))
-                    self.assertEqual(0, p.byte(SHIELD + 14))
+                    self.assertEqual(int(retained), p.byte(SHIELD + 14))
+                # $8E4C enters $8D4F and $8D65 in the same visit. The shield
+                # follows immediately. A previously submitted shield kept
+                # bit 0 of +0E through all sixteen hidden visits.
+                guard = steady - 234
+                seed = p.word(0x9D6)
+                for age in range(2):
+                    reset(p)
+                    p.run(0xD1C1, limit=10000)
+                    if cy == 653:
+                        front = 6890 if retained and not age else 2532
+                    elif retained or age:
+                        front = 7274 if face else 7296
+                    else:
+                        front = 2916
+                    self.assertEqual((guard + (2698 if not age else 0), front), handlers(p, clocks(p)))
+                    self.assertEqual((0x202, 59 - age, 1, seed),
+                                     (p.word(BODY + 2), p.byte(BODY + 53), p.byte(BODY + 54), p.word(0x9D6)))
+                    self.assertEqual((0xF346, 127, 128, 142),
+                                     (p.word(BODY + 20), p.byte(BODY + 19), p.byte(BODY + 15), p.byte(BODY + 23)))
+                    self.assertEqual((720, 893, 0xF34B, 149),
+                                     (p.word(SHIELD + 5), p.word(SHIELD + 8), p.word(SHIELD + 20), p.byte(SHIELD + 23)))
+                    self.assertEqual(0x81 if cy == 700 else 0, p.byte(SHIELD + 14))
+                    self.assertEqual(int(age == 0), p.trace.count(0x058D4F))
+                    self.assertEqual(1, p.trace.count(0x058D65))
+                    self.assertNotIn(0x00851E, p.trace)
