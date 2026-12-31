@@ -50,7 +50,7 @@ local function trial()
   local id=event.on_bus_exec(function()
    local now=emu.framecount()+1
 @VISIT@    local r=emu.getregisters()
-    local values={now,a,emu.totalexecutedcycles(),r.D,r.A,r.X,r.Y,b(r.D+1),b(r.D+2),b(r.D+0x17),b(r.D+0x11),b(r.D+0x12),w(r.D+5),w(r.D+8)}
+    local values={now,a,emu.totalexecutedcycles(),r.D,r.A,r.X,r.Y,@FIELDS@}
     log:write(table.concat(values,","),"\n")
    end
   end,a,"@LABEL@ visit","System Bus")
@@ -104,6 +104,8 @@ class BossTrace:
     buttons: str
     check: str
     extra: str = ""
+    header: str = HEADER
+    fields: str = "b(r.D+1),b(r.D+2),b(r.D+0x17),b(r.D+0x11),b(r.D+0x12),w(r.D+5),w(r.D+8)"
 
     def script(self, folder, mode):
         root = private(folder)
@@ -113,7 +115,8 @@ class BossTrace:
                     .replace("@LABEL@", self.name).replace("@EXTRA@", self.extra))
         return (template.replace("@STEP@", str(mode == "paused").lower()).replace("@OUT@", root.as_posix())
                 .replace("@ROM@", audit.REVISIONS["X3"].upper()).replace("@FIRST@", str(self.first))
-                .replace("@LAST@", str(self.last)).replace("@HEADER@", HEADER)
+                .replace("@LAST@", str(self.last)).replace("@HEADER@", self.header)
+                .replace("@FIELDS@", self.fields)
                 .replace("@SITES@", ",".join(f"0x{pc:06X}" for pc in self.sites)))
 
     def capture(self, folder, emulator, rom, firmware, mode, timeout):

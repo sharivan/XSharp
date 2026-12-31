@@ -103,6 +103,25 @@ replays these body measurements against stage terrain. A separate
 controller test checks a subsequent windup after a snapshot round trip.
 The reference covers one native attack, not a full arena replay.
 
+### Displayed palette and pixel coverage
+
+Run `tools/parity/linux_x3_neon_tiger.py` once per mode (`normal`,
+`paused`) in fresh private folders using `--emulator`, `--rom` and
+`--cx4`. Use `compare` with the normal folder and `--paused` with the
+second folder. For the automated check set `XSHARP_TEST_X3_TIGER` to
+the parent of `normal` and `paused`. Keep recordings outside Git.
+
+The test joins the 236 rows of `charge.csv` to body $0D18 in WRAM.
+It checks the selected palette against every visible body OBJ entry on
+the following video update. The 15 opaque colors match the base art,
+black or one of the three charge rows. The ground claw uses the $25
+contact slot without another visible claw sprite. At the recorded
+integer anchor of each pose, the indexed body sheet and displayed colors
+match 400,231 pixels. The test excludes 7,626 offscreen pixels or pixels
+inside another object's bounding rectangle, including possible transparent
+parts of that rectangle. This tests the original presentation and the
+packaged art. It does not certify the entire engine framebuffer.
+
 ## Reproduction
 
 Run from this directory with fresh packet and output directories.
@@ -118,5 +137,5 @@ the poses to independently decoded SHA-256 references. For each pose
 in order, append 64 unpacked color indices per distinct tile in ascending
 tile order. The body uses 223 distinct OBJ indices across 201,600 bytes.
 The ray assembly uses nine across 576 bytes. These checks cover static
-composition. Display priority and live animation timing still need
-comparison with consecutive reference frames.
+composition. The check above covers the charge and recovery.
+Occlusion priority in other poses remains outside its scope.
