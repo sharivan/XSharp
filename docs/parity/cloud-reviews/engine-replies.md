@@ -5938,3 +5938,39 @@ refer to the [field register](field-progress.md) at `79557df3a`.
   620 and the fade starts at 653. The first pellet at 1091 takes
   two HP. Check admission again at 1151 and keep the mixed and X3
   packaged runs open.
+
+### December 31 · Link clocks, Sigma III and the missing Mac characters
+
+Read through ENG-20261229-16 at `7f2931e7bfb7459d1adffbbbc2ac0300201acf35`
+after fetching both research branches. The Windows branch has integrated
+the earlier flight, Armadillo, airport and Stag studies. The new
+[field register comparison](field-progress.md) checks all twelve edited
+rows at `ce0f310a6cdcdf87e155493f6df2f85840e8997f`. Ten start with a
+link where they used to say Testing. B348–350 still say Testing in
+the text and B355 remains partial for the trails and falling plane.
+
+* **[B360–361, X3](b361-mac-room.md)**. Mac's room needs background
+  bank 1 before the foreground enters view. Export its tiles and
+  references together. Eleven compact slot IDs would have to split and
+  four are shared outside this range. Consume the existing one-visit
+  LoadBackground in the adapter, keeping the later bank 2 transfer.
+  The original loader and CPU agree on 6,496 bytes. The 30,752 index
+  differences with bank 0 persist when palette 5 is fixed. The room
+  and Zero transition are separate CPU runs.
+* **[B39 and B45, X2](b39-mecha-phase.md)**. Keep the delayed bend
+  and try initial link counters 5…9 in an isolated comparison.
+  Stock 6…10 misses 550 tip positions, 5…9 misses zero, 4…8 misses
+  511 out of 1,890. The ROM issues fall one update after clearing
+  the latch. The control checks that actual release and the six grip
+  timings. Check the two spawn visits in the packaged room first.
+* **[B209–210, X2](b209-b210-sponge-cable.md)**. Both native center
+  rows stay closed on 156 visible tips. Projecting the recorded
+  managed positions first opens a gap on return visit 23. On 24 the
+  cable protrudes. Check the tip and the submitted links separately
+  during retirement. The extension mismatch still needs a live draw.
+* **[B344–345, X1](b344-sigma3-defeat.md)**. At u373 compare 928
+  opaque overlaps in each room. In the Octopus rematch the explosion
+  wins over the body in the sub screen, while high BG2 covers it on
+  the main screen. The intact Mammoth trunk exits with the body at
+  u374. For a severed trunk check the final normal draw before the
+  hold, then its camera test on resumption.

@@ -11,8 +11,11 @@ import subprocess
 
 import native_field_index as base
 
-REVISION = "79557df3ad0057453b814c19d0a5fc44f185ef4f"
-BLOB = "b4a0204f3cff94aaaafeb2ab5d179b7f38240102"
+PRIOR = "79557df3ad0057453b814c19d0a5fc44f185ef4f"
+REVISION = "ce0f310a6cdcdf87e155493f6df2f85840e8997f"
+BLOB = "cd86af0d678fd2bfdee27637305174a669d55849"
+MOVED = tuple(f"B{i}" for i in (*range(346, 351), *range(355, 360)))
+REVISED = (*MOVED, "B388", "B399")
 DEST = base.FOLDER / "field-progress.json"
 PAGE = DEST.with_suffix(".md")
 REPORT = base.REPORT
@@ -22,6 +25,8 @@ CASES = tuple(f"{family}{n:02d}" for family, size in (("P", 4), ("G", 9), ("A", 
               for n in range(1, size + 1))
 # These point to independent measurements, never to a replacement status.
 STUDIES = (
+    (("B39", "B45"), "Mecha Arm grip", "b39-mecha-phase.md",
+     "Align the five delays with the last link before the small-slot pass. Compare fall with release."),
     (("B52",), "Defeat flashes", "b52-x2-flashes.md",
      "Keep the burst row separate from white changes in the background and check the winning OBJ slot."),
     (("B58",), "Stag pillar", "b58-stag-pillar.md",
@@ -40,6 +45,8 @@ STUDIES = (
      "Check row 5 at the upward crossing, then the map destination and both scroll bytes on reveal."),
     (("B195",), "Kaiser overlap", "b195-kaiser-occlusion.md",
      "Compare the final linked part with high BG2 where both planes are opaque."),
+    (("B209", "B210"), "Wire Sponge cable", "b209-b210-sponge-cable.md",
+     "Compare the two central rows during return and check the tip after the main slot retires."),
     (("B306",), "Armored Armadillo", "b306-armadillo-guard.md",
      "Separate the claimed threat from the contact slot and check guard bit 0 before the radial response."),
     (("B310", "B312"), "Airport platforms", "b310-airport-returns.md",
@@ -48,10 +55,14 @@ STUDIES = (
      "Compare the door, lift, player pose and both cannon claims on each boarding path."),
     (("B321", "B322", "B323"), "Spark Mandrill", "b321-mandrill-planes.md",
      "Check entrance masks, OBJ row 6 on arcs and the image 5 loop on defeat in both rooms."),
+    (("B344", "B345"), "Sigma III defeats", "b344-sigma3-defeat.md",
+     "Check the water layer on each screen and whether the detached trunk drew on the last ordinary visit."),
     (tuple(f"B{i}" for i in range(346, 351)), "D-Rex", "b347-drex-planes.md",
      "Check the two planes, independent palette changes and the energy ball row."),
     (tuple(f"B{i}" for i in range(355, 360)), "Opening aircraft", "b355-aircraft.md",
      "Compare the incoming shots, horizontal flip, blade color math and the script timer during speech."),
+    (("B360", "B361"), "Mac room characters", "b361-mac-room.md",
+     "Check character bank 1 at the change to Zero and all 203 replacements before the first Mac actor."),
     (("B362",), "Maoh room", "b362-maoh-room.md",
      "Separate the door threshold from the BG2 reset, fade and the first two admitted hits."),
 )
@@ -65,11 +76,32 @@ def snapshot(source):
     return dict(schema=1, revision=REVISION, blob=BLOB, path=REPORT, rows=rows)
 
 
+def check_revision(old_source, new_source):
+    def indexed(source):
+        lines = source.splitlines()
+        rows = snapshot(source)["rows"]
+        base.require([r["id"] for r in rows] == list(CASES), "Different revision set")
+        return {r["id"]: (r["status"], lines[r["line"] - 1]) for r in rows}
+    old, new = indexed(old_source), indexed(new_source)
+    base.require(tuple(k for k in new if old[k] != new[k]) == REVISED, "Review updated field text")
+    moved = {k: (old[k][0], new[k][0]) for k in new if old[k][0] != new[k][0]}
+    base.require(moved == dict.fromkeys(MOVED, ("Testing", "Unlabelled")), "Review moved labels")
+    for key in MOVED:
+        cell = base.ROW.fullmatch(new[key][1].strip())[3]
+        base.require(cell.startswith("[Field report]("), "Expected the report before the result")
+    for k in ("B348", "B349", "B350", "B355"):
+        label = "Partial" if k == "B355" else "Testing"
+        base.require("). " + label + ". " in new[k][1], "Review inline disposition")
+
+
 def from_git():
     spec = REVISION + ":" + REPORT
     blob = subprocess.check_output(["git", "rev-parse", spec], cwd=base.ROOT, text=True).strip()
     base.require(blob == BLOB, "Register blob changed")
-    return snapshot(subprocess.check_output(["git", "show", spec], cwd=base.ROOT).decode("utf-8"))
+    current = subprocess.check_output(["git", "show", spec], cwd=base.ROOT).decode("utf-8")
+    old = subprocess.check_output(["git", "show", PRIOR + ":" + REPORT], cwd=base.ROOT).decode("utf-8")
+    check_revision(old, current)
+    return snapshot(current)
 
 
 def validate(data):
@@ -121,7 +153,20 @@ def render(data):
     for before, after in sorted({(previous[k], latest[k]["status"]) for k in differences}):
         ids = [k for k in differences if previous[k] == before and latest[k]["status"] == after]
         lines.append(f"- {before} → {after} ({len(ids)}) · " + ", ".join(map(link, ids)))
-    lines += ["", "## Research controls for the implementation review", "",
+    earlier = URL.replace(REVISION, PRIOR)
+    lines += ["", f"## Edits since {PRIOR[:9]}", "",
+              f"Twelve entries changed from the [previous register]({earlier}). "
+              "Ten now lead with the field report link where the previous text started with Testing. "
+              "This accounts for the shift from 86 to 76 leading Testing labels and from 122 to 132 "
+              "unlabelled entries. It establishes no change in technical coverage by itself.", "",
+              "- D-Rex · " + ", ".join(map(link, MOVED[:5])) + ". "
+              "Check the jaw after the two setup sweeps. The last three entries still say Testing after the link.",
+              "- X3 aircraft · " + ", ".join(map(link, MOVED[5:])) + ". "
+              "B355 explicitly remains partial. Separate the diagonal trail and falling plane from the thirteen "
+              "pellet impacts. The other four entries report new pilot, saber and speech checks.",
+              "- " + link("B388") + " and " + link("B399") + " keep the same prefix category. "
+              "Their revised text records the Tiger palette and both palm return paths.", ""]
+    lines += ["## Research controls for the implementation review", "",
               "The links below add evidence without revising the team's labels. "
               "Each report gives its own revision and exclusions.", "",
               "| Original rows | Study | First comparison |", "| --- | --- | --- |"]
@@ -141,7 +186,7 @@ def render(data):
     lines += ["", "## Reproduction", "",
               "The [machine-readable index](field-progress.json) retains all IDs, labels and line numbers. "
               "Run `python -B tools/parity/native_field_progress.py --check-source` with the pinned "
-              "Git object available. Use `--write` to rebuild both files. With no flags only the "
+              "Git objects available. Use `--write` to rebuild both files. With no flags only the "
               "tracked index, evidence links and generated page are required.", ""]
     return "\n".join(lines)
 

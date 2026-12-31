@@ -18,7 +18,7 @@ The Windows task owns [engine feedback](engine-feedback.md). Cloud records
 the last revision read and answers in [engine replies](engine-replies.md).
 
 The [430-case field report](field-progress.md) compares the December 27
-register at `79557df3a` with the earlier [field report index](field-evidence.md).
+register at `ce0f310a6` with the earlier [field report index](field-evidence.md).
 Use the earlier index for evidence and a specific next check for each of the
 49 pending or unlabelled cases at `b278f85d`. Keep the case IDs across checkouts.
 The notes below distinguish native playback, bounded CPU experiments and
@@ -32,6 +32,9 @@ comparisons with the managed implementation.
   vertical focus band before treating the death as a blocked jump.
   Compare the [five drawing queues and shaft joins](../native-x2-slidame-pieces/README.md)
   separately. Events 21 and 82 have different layouts.
+- **B39 and B45, X2.** The [Mecha Arm controller comparison](b39-mecha-phase.md)
+  aligns the claw with the prior link positions. In the ten controls
+  a one-update timing change matches all 1,890 measured ages.
 - **B51, X2.** Compare [the stage 09 laser and two hook forms](b51-strike-laser.md)
   at two launch distances. The same compiled receiver exposes
   three separate causes of the candidate mismatch. A diagnostic
@@ -147,6 +150,9 @@ comparisons with the managed implementation.
   and [the compiled dispatcher](b195-doppler-objects.md).
   For the second form, compare [the Kaiser map and scroll](b195-kaiser-layers.md)
   before [the overlap with the last linked part](b195-kaiser-occlusion.md).
+- **B209–210, X2.** The [Wire Sponge cable](b209-b210-sponge-cable.md)
+  stays continuous through 156 visible tips. Project the measured
+  host link positions on the same objects to isolate the first gap.
 - **B306, X1.** In [Armadillo's guard](b306-armadillo-guard.md), follow
   the arm muzzle and three waves separately. The second and third
   contacts push the boss without delaying the radial volley.
@@ -158,6 +164,9 @@ comparisons with the managed implementation.
   sustained support. Both routes clear the cannons and pending shots.
 - **B321–323, X1.** Compare [Spark Mandrill in both rooms](b321-mandrill-planes.md).
   Check OBJ row 6 for sparks and image 5 for the defeat hold.
+- **B344–345, X1.** In the [Sigma III rematches](b344-sigma3-defeat.md),
+  distinguish the effect in the sub-screen from the water over it.
+  Check the detached trunk on both sides of the defeat hold.
 - **B346–350, X1.** Compare the [D-Rex jaw and head separately](b347-drex-planes.md).
   BG2 is enabled one visit before its new anchor. The first head
   flash precedes the first BG row change. The energy ball selects
@@ -165,6 +174,9 @@ comparisons with the managed implementation.
 - **B355–359, X3.** Check [the aircraft and dialogue](b355-aircraft.md).
   The saber changes color math during a pose. The window wait signal
   gates the animation of the mouth on a separate clock.
+- **B360–361, X3.** At the [switch to Zero](b361-mac-room.md),
+  check the upload of 203 foreground characters before testing
+  the texture indices in Mac's room.
 - **B362, X3.** The [Maoh entrance from checkpoint 2](b362-maoh-room.md)
   separates the door and the BG2 load. Watch both writes at visit
   487 before comparing the plane reset at 620 and fade at 653.
