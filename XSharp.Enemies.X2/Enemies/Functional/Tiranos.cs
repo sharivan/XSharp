@@ -25,6 +25,8 @@ public sealed class Tiranos : ContentEnemy
 
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
+    // $03:C7CD selects row one. $06:F411 takes one HP and captures a survivor.
+    public override bool CanBeCrystallized => true;
     public bool StartFacingRight { get; set; }
     private TiranosMotion motion = null!;
     private readonly List<EntityReference<TiranosProjectile>> shots = [];

@@ -14,6 +14,8 @@ internal sealed class TiranosProjectile : Enemy, INativeProjectileContact
 {
     public OriginalGame ProjectileGame => OriginalGame.X2;
     public byte NativeProjectileId => 0x1C;
+    public bool DefersPlayerRecoil => true;
+    public override bool OwnsPlayerCollisionPass => true;
     public override OriginalGame SoundGame => OriginalGame.X2;
     internal EntityReference<Tiranos> Source { get; private set; } = null!;
     private Direction facing;
@@ -52,6 +54,9 @@ internal sealed class TiranosProjectile : Enemy, INativeProjectileContact
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         KillOnOffscreen = false;
         Health = ContactDamage = 2;
+        // $03:E27B checks X or his vehicle through $08:D752. Unlike the
+        // owner, the round never runs the $08:D79A player weapon scan.
+        HitResponse = HitResponse.IGNORE;
         Direction = facing;
         Velocity = (3 * facing.GetHorizontalSignal(), 0);
         age = 0;
@@ -63,6 +68,15 @@ internal sealed class TiranosProjectile : Enemy, INativeProjectileContact
     {
         base.OnThink();
         Origin += Velocity;
+        // $03:E277 moves before $08:D752 checks the previous submission.
+        // A rejected hit continues to the camera and lifetime checks.
+        if (age != 0 && Visible && CheckTouchingEntities &&
+            Engine.Player is { Alive: true, MarkedToRemove: false, Dying: false, NoClip: false,
+                CheckTouchingEntities: true, MountedVehicle: null } player && IntersectsInclusiveHitboxes(player))
+        {
+            Hurt(player, ContactDamage);
+            if (MarkedToRemove) return;
+        }
         int x = Origin.X.Floor(), y = Origin.Y.Floor();
         var camera = Engine.Camera.EventScroll;
         int left = camera.X.Floor(), top = camera.Y.Floor();
@@ -78,13 +92,14 @@ internal sealed class TiranosProjectile : Enemy, INativeProjectileContact
             X2ActorCulling.IsInsideDrawWindow(x, y, left, top);
     }
 
-    protected override void OnContactDamage(Player player)
+    protected override void OnHurt(Sprite victim, FixedSingle damage)
     {
-        base.OnContactDamage(player);
-        Kill();
+        base.OnHurt(victim, damage);
+        if (victim is Player) Kill();
     }
 
-    protected override Box GetHitbox() => new(-4, -4, 8, 8);
+    // $08:D865 uses $06:E122 + 2 and + 3, independent of the 8x8 frame.
+    protected override Box GetHitbox() => new(-1, -1, 2, 2);
     public override FixedSingle GetGravity() => 0;
     protected override void DoPhysics()
     {
