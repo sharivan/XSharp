@@ -64,6 +64,7 @@ public sealed partial class X2AirborneSearchTests
         private bool shieldReceiver;
         private bool boyReceiver = true;
         private bool retiring;
+        internal bool DiskBoyRetired { get; private set; }
         internal bool SurvivorRetired { get; private set; }
         private readonly X2BusterControl buster = new();
         private readonly X2DebrisMotion[] fragments = new X2DebrisMotion[6];
@@ -198,6 +199,28 @@ public sealed partial class X2AirborneSearchTests
             List<X2Cx4SpriteRecord> before, List<X2Cx4SpriteRecord> after, byte[] queues, int[]? row,
             Func<ushort> draw, byte floorState, out byte sound)
         {
+            // The body checks its lifetime before drawing a random
+            // number, testing the floor or updating either position.
+            sound = 0;
+            if (DiskBoyRetired)
+                return [];
+            if (shield.Finished)
+            {
+                var release = X2DiskBoyHopWork.Retire(linked: true);
+                DiskBoyRetired = true;
+                return [release.BodyMasterCycles, release.ShieldMasterCycles];
+            }
+            if (X2DiskBoyHopWork.BeginRetirement((ushort)boy.Origin.X.Floor(), (ushort)boy.Origin.Y.Floor(),
+                cx, cy) is { } departure)
+            {
+                Assert.True(SurvivorRetired);
+                Assert.Equal(0, shield.Advance(new(boy.Origin, boy.Facing, boy.Animation.Flags,
+                    boy.ShieldCondition, boy.ShieldVisible, false)));
+                Assert.True(shield.Finished);
+                Assert.False(shield.Visible);
+                return [departure.BodyMasterCycles, departure.ShieldMasterCycles];
+            }
+
             int playerX = flight.Player.Motion.XRaw >> 8;
             byte previousStep = boy.Step;
             byte timer = boy.Timer;
@@ -513,7 +536,7 @@ public sealed partial class X2AirborneSearchTests
         X2ReploidSupport? support = null;
         ulong supportSlots = 0;
         byte floorState = 8;
-        int continuation = inputs is null ? 0 : 83;
+        int continuation = inputs is null ? 0 : 116;
         for (int display = 1; display <= 16 + continuation; display++)
         {
             // The cartridge reference is only an assertion. Drive each
@@ -604,6 +627,8 @@ public sealed partial class X2AirborneSearchTests
                 before, after, counts, row, game.NextRandom, floorState, out byte sound);
             if (encounter.SurvivorRetired)
                 enemySlots &= 0xFFFB;
+            if (encounter.DiskBoyRetired)
+                enemySlots &= 0xFFF6;
             if (pending is { } body)
             {
                 if (hanging is { Retiring: true })
@@ -763,17 +788,20 @@ public sealed partial class X2AirborneSearchTests
             {
                 var visit = result.Triggers[i];
                 Assert.False(visit.Retired);
-                // $02:EF4D covers [800,832) × [800,960). Its two writes
-                // follow tracking and leave the previous X limits intact.
+                // $02:EF4D and $02:EF43 share the same horizontal range.
+                // Their Y ranges select different writes after tracking.
                 var actor = triggers[i];
-                bool inside = actor.PlacementAddress == 0xFA2F && game.Player.Motion.XRaw >> 8 is >= 800 and < 832 &&
-                    game.Player.Motion.YRaw >> 8 is >= 800 and < 960;
-                Assert.Equal(inside ? 2 : 0, visit.BoundWrites);
-                if (inside)
+                bool aligned = game.Player.Motion.XRaw >> 8 is >= 800 and < 832;
+                int py = game.Player.Motion.YRaw >> 8;
+                bool lower = aligned && actor.PlacementAddress == 0xFA2F && py is >= 800 and < 960;
+                bool upper = aligned && actor.PlacementAddress == 0xFA20 && py is >= 640 and < 704;
+                Assert.Equal(lower ? 2 : upper ? 1 : 0, visit.BoundWrites);
+                if (lower || upper)
                 {
                     var request = X2GraphicsTriggerWorkPlanner.ReadCameraRequest(actor, 1,
                         image.AsSpan(2 * 32768, 32768), bounds.Requested);
-                    Assert.Equal(bounds.Requested with { MinY = 512, MaxY = 760 }, request);
+                    Assert.Equal(lower ? bounds.Requested with { MinY = 512, MaxY = 760 }
+                        : bounds.Requested with { MaxX = 768 }, request);
                     bounds.Request(request);
                 }
                 triggers[i] = visit.Retain(actor);
@@ -821,7 +849,7 @@ public sealed partial class X2AirborneSearchTests
                 clocks.Write(result.HudEntry);
                 clocks.Write(result.SlotAcknowledgement);
                 WriteState(state, game, occupied | sparkSlots | fieldSlots | supportSlots);
-                if (cursor is 529 or 530 or 531 or 535 or 544 or 549 or 554 or 555 or 556 or 557 or 562 or 573)
+                if (cursor is 529 or 530 or 531 or 535 or 544 or 549 or 554 or 555 or 556 or 557 or 562 or 573 or 574 or 575 or 584 or 593 or 594 or 597 or 605 or 606)
                     CheckNeonsPrefix(cursor, clocks, state);
                 continue;
             }
@@ -910,7 +938,7 @@ public sealed partial class X2AirborneSearchTests
         {
             // Independent BSNES observations. Compare each of the eight
             // dispatch boundaries and 54 selected state bytes per update.
-            Assert.Equal(574, cursor);
+            Assert.Equal(607, cursor);
             CheckNeonsPrefix(cursor, clocks, state);
             Assert.Null(support);
         }

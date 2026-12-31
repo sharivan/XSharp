@@ -1668,10 +1668,35 @@ selected bytes from 492 through 574. It uses the [wall](cloud-reviews/p01-neons-
 and [release](cloud-reviews/p01-neons-release.md) reference digests.
 The player and object checks do not measure rendered pixels or PCM.
 
+### Disk Boy and shield departure
+
+The [third kick](cloud-reviews/p01-neons-wall.md) and the first
+descending floor probe of the [second hop](cloud-reviews/p01-neons-second-hop.md)
+agreed with the connected dispatch through 595. The test expected
+only the lower camera lock. The stage table at $02:EF43 also has
+a gate at X in [800,832) and Y in [640,704). On 596 it writes 768
+to the pending maximum X after tracking. Honoring that request
+in the test brought the connected comparison through 605.
+
+The next call tried to move Disk Boy past the active window.
+The [body and shield planner](../../XSharp.Gameplay.X2/X2DiskBoyHopWork.cs)
+now exposes the two calls separately. On 605 Disk Boy starts
+287 pixels below the camera and can still move. On 606 the old
+origin starts 293 pixels below the new camera. The actor switches
+to mode 04 without integrating another step and the hidden shield
+follows. Those visits cost 788 and 676 clocks. On 607 the linked
+body clears its placement and the shield releases its own slot
+for 666 and 414 clocks. An unlinked body takes 518 clocks instead.
+
+[Adjacent CPU controls](../../tools/parity/test_x2_neons_hop.py)
+check both axes, the shorter draw window, and both placement cases.
+The same movie replay now agrees with the connected comparison
+on 928 timestamps and 6,264 selected bytes from 492 through 607.
+
 ## Limits and reproduction
 
 Complete the missing enemy and display intervals between arrival and
-the connected interrupt window. Continue the wall climb from 575. Compare
+the connected interrupt window. Continue to the ramp from 608. Compare
 all invisible owners, layers, draw order and animations. Repeat with the
 Burner entrance, Gator, Sponge and Stag.
 Full scene verification and the unpaced host integration remain open.
