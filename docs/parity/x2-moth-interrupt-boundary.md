@@ -2052,9 +2052,43 @@ ordered entries for 453–528. The new selection adds the enemy mask,
 gravity, polarity, emission delay, retained crystal countdown, item
 record fields and each fragment's slot, position, speed and target.
 From 189 through 528 the ordered lists cover 340 visits and 2,286
-entries. The next unsupported transition is the simultaneous wall
-kick and switch to the buster on 529. This comparison stops at the
-logical lists. It leaves final OAM, RGB and PCM open for Burner.
+entries.
+
+### Held selection, the camera lock and a first-visit wall kick
+
+On 529 the [held selector](../../XSharp.Gameplay.X2/X2PlayerDispatchWorkPlanner.Selection.cs)
+returns to the buster before the kick. The old charge phase survives
+the shoulder edge. Switching to weapon $14 at 540 with +$8E clear
+posts cue 3, clears both blink bytes and skips the decrement at $BE18.
+At 559 the new tier fills both stock markers. Changing to Speed
+Burner at 580 preserves the live blink and skips the cue. The
+[paired tests](../../XSharp.Tests/X2AirborneSearchTests.Selection.cs)
+compare 90 airborne calls with and without stock, including the
+previous, next and simultaneous shoulders, a held shoulder without
+a fresh edge and both values of the dash marker.
+
+The camera gate at 536 requests a right limit of 768. Omitting the
+request made the next tracking call 344 clocks short, even though
+the camera position still agreed. On 572 X reaches 897 while the
+camera stops at 768. The hanging body at Y848 has just left its
+retention window, so $01:C2AC frees the support before the small
+pool scan. The CPU controls bracket both horizontal thresholds and
+the bottom edge with and without a link. The field's retired slot
+now contains the dash spark. The state check follows the new owner's
+attributes there. The life pickup on 553 raised the count from two
+to three, and the heart uses the same item slot from 563.
+
+A jump on the first visit to $9BAF bypasses the slide delay. The
+stored vertical velocity is then −512 through the kick preparation,
+independent of the incoming velocity. The previous dispatch kept
+−320 on 601–605 despite matching every timestamp and position.
+The connected run through 606 matches 624 additional timestamps,
+9,556 selected bytes and 503 ordered submissions against the original
+CPU and the isolated BizHawk observation. That brings the ordered
+lists to 418 visits and 2,789 submissions since 189. The next
+transition is the [charged release](cloud-reviews/p01-burner-aura.md)
+during a wall kick on 607. Final OAM, RGB and PCM remain open for
+Burner.
 
 Use Python 3.14, the private X2 ROM and BK2 and the parent of the
 Burner capture produced by `x2_stage_task_clock.py --lists`.
@@ -2219,7 +2253,7 @@ python -B tools/parity/linux_x2_initial_video.py "$XSHARP_TEST_X2_INITIAL_VIDEO"
 The Neons display check combines the connected gameplay controls
 with the CPU-side Mode 1 renderer in the test harness. It does not
 exercise the live host's stage player, GPU presentation or PCM stream.
-Continue Burner at the magnetic field placement. Extend the
+Continue Burner at the charged release during a wall kick. Extend the
 timing and submission checks to Gator, Sponge and Stag.
 Full scene verification and the unpaced host integration remain open.
 

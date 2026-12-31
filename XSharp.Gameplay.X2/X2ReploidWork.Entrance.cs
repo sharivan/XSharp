@@ -46,7 +46,20 @@ public readonly partial record struct X2ReploidWork
             ushort top = unchecked((ushort)(y - 20));
             support = new(slot, x, top, x, top, 0, default);
         }
-        return TickBody(x, y, cameraX, cameraY, pose, bank2F, clocks);
+        var work = TickBody(x, y, cameraX, cameraY, pose, bank2F, clocks, linkedSupport: support.HasValue);
+        if (support.HasValue)
+            support = work.KeepSupport(ref occupied, support.Value);
+        return work;
+    }
+
+    // $01:C2AC clears the linked object during the early enemy pass.
+    // The small-object pass must already see the slot as vacant.
+    internal X2ReploidSupport? KeepSupport(ref ulong occupied, X2ReploidSupport support)
+    {
+        if (!Retiring)
+            return support;
+        occupied &= ~support.Mask;
+        return null;
     }
 
     // $01:BE9A. The caller supplies the body's new integer X after sway
@@ -100,7 +113,7 @@ public readonly partial record struct X2ReploidWork
                     + trunk.WeaponScan(visible, weapons, out _) + contact.FlightMisses(visible, player, weapons);
             }
         }
-        return TickBody(x, y, cameraX, cameraY, pose, bank2F, clocks);
+        return TickBody(x, y, cameraX, cameraY, pose, bank2F, clocks, linkedSupport: true);
     }
 
     // $01:BF7E clears the linked small slot before testing the body.
@@ -164,23 +177,22 @@ public readonly partial record struct X2ReploidWork
         var contact = new X2ContactBox(x, y, 0, 0, 5, 16, right);
         clocks += 62 + 166 + contact.WeaponScan(visible, weapons, out bool depleted, receiverHealth: 8)
             + 178 + (depleted ? 92 : 0) + contact.PlayerMiss(visible, player) + 42;
-        return TickBody(x, y, cameraX, cameraY, pose, bank2F, clocks, right, released: true);
+        return TickBody(x, y, cameraX, cameraY, pose, bank2F, clocks, right);
     }
 
     private static X2ReploidWork TickBody(ushort x, ushort y, ushort cameraX, ushort cameraY,
-        X2PlayerAnimationState pose, ReadOnlySpan<byte> bank2F, int clocks, bool right = false, bool released = false)
+        X2PlayerAnimationState pose, ReadOnlySpan<byte> bank2F, int clocks, bool right = false, bool linkedSupport = false)
     {
         clocks += 62;
         pose = X2ActorAnimationWork.Advance(pose, bank2F, ref clocks);
         bool outsideX = unchecked((ushort)(x - cameraX + 64)) >= 384;
-        if (released && (outsideX || unchecked((ushort)(y - cameraY + 64)) >= 352))
+        if (outsideX || unchecked((ushort)(y - cameraY + 64)) >= 352)
         {
             // $D822 can skip the Y comparison at $D82E. Both exits
             // schedule $C294 for the next call without drawing.
-            clocks += (outsideX ? 326 : 474) + 22 + 340;
+            clocks += (outsideX ? 326 : 474) + 22 + 340 + (linkedSupport ? 124 : 0);
             return new(X2MainActorWorkPlanner.LongHandler(clocks), pose, null) { Retiring = true };
         }
-        CheckLifetime(x, y, cameraX, cameraY);
         clocks += 474 + 16;
         var sprite = Submit(x, y, right, cameraX, cameraY, pose, ref clocks);
         return new(X2MainActorWorkPlanner.LongHandler(clocks), pose, sprite);

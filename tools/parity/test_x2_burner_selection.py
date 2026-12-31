@@ -39,7 +39,7 @@ class Capture(Workers):
             self.visits.append(game.ready.state(cpu, pc, self.elapsed))
         if pc == 0xD36D:
             cpu.sprites.append(submissions(cpu.byte, cpu.word))
-        if pc in (0x8549, 0x851E) and 368 <= cpu.display <= 528 and self[-1] >> 16 in (1, 5, 8):
+        if pc in (0x8549, 0x851E) and 368 <= cpu.display <= 606 and self[-1] >> 16 in (1, 5, 8):
             cpu.commands.append((cpu.display, self[-1], cpu.a & 255))
         super().append(pc)
 
@@ -59,6 +59,7 @@ class BurnerSelection(unittest.TestCase):
 
         with patch.object(recovery.dash, "empty_queues", save):
             self.assertEqual(recovery.controls(recovery.asm.load_game("X2")), recovery.read()["controls"])
+        self.check_held(templates[0])
         for marker in (0, 64):
             for arms, costs in (
                 (False, [13676, 13534, 13596, 13580, 13534, 13534, 13580, 13534, 13534, 13534, 13534]),
@@ -237,6 +238,9 @@ class BurnerSelection(unittest.TestCase):
             (30, 266, "edf7fa66252a97ccba41fca5f49dd8ad972273cc1784c6a56697fb109772c6ba"),
             (24, 214, "d07e67810102e304ee7b7de3614c1d7c38cd6f897831ab082969652e257ca89d"),
             (22, 154, "4c37be768ebbe1a3b8415565fa35b34f0f624a8419a96e2a5ee14c8134b62119"),
+            (31, 180, "bb9a4dbac11a878e2724238a4c739c432a977d0daa7e03235ea54b58638a518e"),
+            (21, 152, "a0832f0d0b2a1cd537c029fc03b042be1d328b389f166f4142a0d82d4402953a"),
+            (26, 171, "59459ad0f335c7e46ea9230ae80f255f772665462d3ac4d334a0c3eb13522dff"),
         ):
             section = [record for _, record in sprites[index:index+length]]
             self.assertEqual(sum(sum(row[:7]) for row in section), count)
@@ -260,6 +264,12 @@ class BurnerSelection(unittest.TestCase):
              "7000a27108307630a20f7f63a9f0a083b3b0caef9da726881a51b6e078f7df9d"),
             (528, "86f9edff8679524660c912c4bd26a381a4838a6b6248a202a1d144477b08ffb3",
              "047b0003073935bc210ba14c8790f6327e7dcc784a1aee996b1fcd9a14a2800e"),
+            (559, "9526ba9ec738a1a1ed72b8392975e787dbe80a8d86b090f1a695a2260e691e06",
+             "610be0a3fdeecde70821724170b3715d1c057649d8d79fd048ab1537ff19ef13"),
+            (580, "271c8b44165469c48db519f64d21c69f0337a0679e785441262454967aa6aaa7",
+             "11fa15e93cd7614908b9ee9d505f1c471afc6ea10833e90e68b3a12b1f545517"),
+            (606, "e4ffd6f7bdec97d00ecd7f423ec126ccd988e83ae044ccdeb7b62f6e1bdd0ab4",
+             "b9471b5e14e57a454435be278f9c5df9ccc7df3f9e17ce6eef849846640abc12"),
         )
         interval = visits = 0
         for n, (t, low, schedule) in enumerate(frames, FIRST):
@@ -291,6 +301,9 @@ class BurnerSelection(unittest.TestCase):
                     for i, d in enumerate(range(0x1818, 0x1D18, 32)):
                         if low[d] and low[d+10] == 0x1A:
                             weapons.update(bytes([i]) + low[d+5:d+10] + low[d+28:d+32])
+                if t >= 529:
+                    weapons.update(bytes([low[0x1FB3], low[0x1FD3], low[ex.P+0x8E], low[ex.P+0x27], low[0x1FD1]]))
+                    weapons.update(low[ex.P+0x61:ex.P+0x63] + low[0x1E68:0x1E6A] + low[0x1E70:0x1E72])
                 end, costs, actors = intervals[interval]
                 if t == end:
                     self.assertEqual(timing.hexdigest(), costs, t)
@@ -320,9 +333,84 @@ class BurnerSelection(unittest.TestCase):
             (440, 0x08998F, 9), (443, 0x089C81, 10), (446, 0x08983B, 8),
             (471, 0x089BB5, 0x12), (475, 0x089AA3, 8), (489, 0x01C003, 8),
             (495, 0x089AA3, 8), (497, 0x01C003, 8), (502, 0x01C02D, 9),
-            (510, 0x01C02D, 9), (523, 0x089BB5, 0x12)
+            (510, 0x01C02D, 9), (523, 0x089BB5, 0x12),
+            (530, 0x089AA3, 8), (540, 0x08BD4A, 3), (553, 0x01DA7D, 0x1A),
+            (558, 0x08998F, 9), (562, 0x089C81, 10), (575, 0x08983B, 8),
+            (601, 0x089BB5, 0x12), (602, 0x089AA3, 8)
         ])
         self.check_weapon(rows)
+        self.check_support(rows)
+
+    def check_held(self, template):
+        import test_x2_bank08_charge_switch as charge
+
+        image = recovery.asm.load_game("X2")
+        digest = sha256()
+        for counter in (20, 49, 79, 80, 99, 139, 140, 199, 200):
+            warm = charge.arm(image, 0)
+            charge.warm(warm, counter)
+            offsets = (0x57, 0x58, 0x5B, 0x5A, 0x82, 0x8E, 0x8F)
+            for source, held, edge in ((20, 32, 32), (2, 32, 32), (0, 16, 16), (16, 48, 32), (16, 32, 0)):
+                for marker in (0, 64):
+                    q = ex.fork(template)
+                    q.trace = recovery.Trace(q)
+                    q.put(ex.P+0x7E, marker)
+                    for k in offsets:
+                        q.put(ex.P+k, warm.byte(ex.P+k))
+                    q.put(ex.P+0x33, source)
+                    q.put(ex.P+0x36, 0x4100 | held, 2)
+                    q.put(ex.P+0x38, 0x4100 | (held & ~edge), 2)
+                    q.put(ex.P+0x3A, edge, 2)
+                    q.run(0xCEA4, stop=(0xCEA8,), limit=5000)
+                    self.assertEqual((q.word(ex.P+5), q.word(ex.P+8)), (140, 194))
+                    self.assertEqual(q.byte(ex.P+0x57), min(200, counter+1))
+                    digest.update(pack("<i13B", q.trace.elapsed, q.byte(ex.P+0x33),
+                                       *(q.byte(ex.P+k) for k in offsets),
+                                       q.byte(0xA4)//8, q.byte(0x1F38), q.byte(0xA2),
+                                       q.trace.count(0x08BD4A), q.trace.count(0x08BE56)))
+        self.assertEqual(digest.hexdigest(), "a508e6b704f8ed935f6908a322a4f2317f5825e7add5482035167c64ee8d4deb")
+
+    def check_support(self, rows):
+        from native_probe import Probe
+        from test_x2_airborne_buster_work import PlayerTrace
+        from test_x2_airborne_search import clocks
+
+        image = recovery.asm.load_game("X2")
+        import test_x2_reploid_entrance_work as entrance
+
+        # A body can cross the margin on the same call as allocation.
+        for n in (0, 1, 3, 40):
+            for x, offset in ((53, 148), (196, 0)):
+                cpu = entrance.spawn(image, n)
+                entrance.handler(cpu)
+                cpu.put(0x1E5D, x, 2)
+                cpu.put(0x1E60, 584, 2)
+                expected = 9038 if n == 40 else 4284 + 174*n
+                self.assertEqual(entrance.handler(cpu), expected - offset)
+                self.assertEqual(cpu.byte(entrance.BODY+1), 4)
+                self.assertEqual(cpu.word(entrance.BODY+0x36), 0)
+                mask = sum(bool(cpu.byte(entrance.FIRST + 32*i)) << i for i in range(40))
+                self.assertEqual(mask, (1 << n) - 1)
+
+        previous, current = (rows[t-FIRST].low for t in (571, 572))
+        actor, support = 0xE18, 0x18F8
+        self.assertEqual(crystal.word(previous, actor+0x36), support)
+        for x, y, cost, retired in ((765, 561, 6012, False), (765, 560, 5992, True),
+                                   (609, 560, 5844, True), (610, 560, 5992, True), (610, 561, 5848, False),
+                                   (993, 561, 5848, False), (994, 560, 5844, True)):
+            for linked in (True, False):
+                q = Probe(image, d=actor, db=6)
+                q._ram.update(enumerate(previous, 0x7E0000))
+                for k in (5, 8):
+                    q.put(ex.P+k, crystal.word(current, ex.P+k), 2)
+                q.put(0x1E5D, x, 2)
+                q.put(0x1E60, y, 2)
+                q.put(actor+0x36, support if linked else 0, 2)
+                q.trace = PlayerTrace(q)
+                q.run(0xFCB3, limit=6000)
+                self.assertEqual(sum(clocks(q)), cost - (124 if retired and not linked else 0))
+                self.assertEqual(q.byte(actor+1), 4 if retired else 2)
+                self.assertEqual(q.byte(support), 0 if retired and linked else 1)
 
     def check_weapon(self, rows):
         # Vary the free slot on the original weapon release, then clock
@@ -332,13 +420,24 @@ class BurnerSelection(unittest.TestCase):
         def sample(t):
             return rows[t - FIRST].low
 
-        def player(t):
+        def player(t, initial_speed=None, held=None):
             cpu = recovery.dash.initialize(image, sample(400))
             cpu._ram.update(enumerate(sample(t-1), 0x7E0000))
             cpu.s, cpu.a, cpu.x, cpu.y = 0x136, 0, 0, 0
             cpu._status(0x36)
-            recovery.dash.dispatch(cpu, crystal.word(sample(t), ex.P+0x36))
+            if initial_speed is not None:
+                cpu.put(ex.P+0x1C, initial_speed & 65535, 2)
+            recovery.dash.dispatch(cpu, crystal.word(sample(t), ex.P+0x36) if held is None else held)
             return cpu
+
+        # $9BAF writes the slide speed to both +$1C and +$61. A fresh
+        # jump skips the delay path that would otherwise clear +$1C.
+        for speed in (-716, 0, 256, -512):
+            for jump in (False, True):
+                cpu = player(601, speed, 0xC100 if jump else 0x4100)
+                self.assertEqual(cpu.word(ex.P+0x61), 0xFE00)
+                self.assertEqual(cpu.word(ex.P+0x1C), 0xFE00 if jump else 0)
+                self.assertEqual(cpu.byte(ex.P+2), 0x10 if jump else 0x12)
 
         for count in (0, 1, 2, 3, 10, 39, 40):
             cpu = player(403)

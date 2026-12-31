@@ -439,10 +439,9 @@ public sealed partial class X3TaskClockCaptureTests
             int[] slots = projectActors(sample, row.Memory, ram);
             queue.Project(row, ram);
             var camera = display.Project(game, row, ram, Joy(sample - 1), Joy(sample - 2));
-            camera = actors.Project(camera, row.Restricted);
-            var restricted = row.Restricted;
-            if (camera?.Sweep is { } sweep) camera = camera with { Sweep = terrain.Project(sweep) };
-            else if (restricted != null) restricted = terrain.Project(restricted);
+            var sweep = actors.Project(camera, row.Restricted, terrain);
+            if (camera != null) camera = camera with { Sweep = sweep };
+            var restricted = row.Restricted == null ? null : sweep;
             display.ProjectPalettes(game, ram, row);
             display.ProjectUploads(game, image, ram, row);
             Assert.Equal(row.First, Joy(sample));
@@ -476,6 +475,7 @@ public sealed partial class X3TaskClockCaptureTests
         Assert.Equal((181, 26, 12), (display.FullPalettes, display.PartialPalettes, display.SimultaneousPalettes));
         Assert.Equal(62727, events.Checks);
         Assert.Equal((711, 7757), (actors.Sweeps, actors.Calls));
+        Assert.Equal((3122, 5518), (actors.Moves, actors.Checks));
         Assert.Equal((1410, 4765, 2673), (terrain.Contacts, terrain.Indexed, terrain.Direct));
         Assert.Equal((36, 36), (queue.Requests, queue.Accepted));
         Assert.Empty(anchors);

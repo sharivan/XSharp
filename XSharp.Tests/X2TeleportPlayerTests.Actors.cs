@@ -377,14 +377,15 @@ public sealed partial class X2TeleportPlayerTests
             {
                 cost = X2ReploidWork.RequestSupport(x, y, run.CameraX, run.CameraY,
                     previous, bank, ref Small, out info.Support, field);
-                Assert.NotNull(info.Support);
+                if (!cost.Retiring)
+                    Assert.NotNull(info.Support);
             }
             else if (state == 2)
             {
                 var support = info.Support!.Value;
                 cost = X2ReploidWork.Hanging(x, y, run.CameraX, run.CameraY, info.Visible, previous,
                     bank, run.Player, ref support, ref info.Alerted, weapons, field, priorX);
-                info.Support = support;
+                info.Support = cost.KeepSupport(ref Small, support);
             }
             else if (state == 4 && step == 0)
             {

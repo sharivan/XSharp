@@ -88,6 +88,10 @@ public static partial class X2PlayerDispatchWorkPlanner
         var before = charge.Snapshot;
         // $BBD1 updates the previous palette before the counter.
         int work = before.Phase switch { 2 => 1080, 8 => 1186, 10 => 1074, _ => armUpgrade ? 1140 : 1072 };
+        // $BF61 can leave a special at phase four or six with the
+        // blink disabled. $BE18 then skips DEC +5A until the next tier.
+        if (before.Phase is 4 or 6 && before.PaletteLevel == 0)
+            work -= 60;
         if (before.PaletteTimer == 1)
             work += 5502 - (before.PaletteIndex & 2);
         request = special

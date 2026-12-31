@@ -194,7 +194,7 @@ public sealed partial class X2NormalGameplayClock
         return DispatchPlayerCore(smallSlots, readTile, false, null, charge, armUpgrade);
     }
 
-    internal X2PlayerDispatchWork DispatchIdleWeapon(ulong smallSlots, Func<ushort, ushort, byte> readTile,
+    internal X2PlayerDispatchWork DispatchSelectedWeapon(ulong smallSlots, Func<ushort, ushort, byte> readTile,
         bool armUpgrade, ReadOnlySpan<byte> bank06, ushort weaponSlots)
     {
         if (bank06.Length != 0x8000 || weaponStock.Length != 21)
@@ -239,8 +239,11 @@ public sealed partial class X2NormalGameplayClock
                     inventory |= (ushort)(1 << slot);
             if (selectedWeapon != Player.Arm.Weapon33)
                 throw new InvalidOperationException("The selected weapon and player disagree.");
-            work = X2PlayerDispatchWorkPlanner.MeasureIdleWeapon(Player, input, readTile, Loader.Queue,
-                selectionBank, inventory, armUpgrade);
+            work = Player.Shot.ChargeMode58 == 0
+                ? X2PlayerDispatchWorkPlanner.MeasureIdleWeapon(Player, input, readTile,
+                    Loader.Queue, selectionBank, inventory, armUpgrade)
+                : X2PlayerDispatchWorkPlanner.MeasureHeldWeapon(Player, input, readTile,
+                    Loader.Queue, selectionBank, inventory, armUpgrade);
             selectedWeapon = work.Player.Arm.Weapon33;
             selectedEnergy = selectedWeapon == 0 ? null : weaponStock[selectedWeapon];
         }
