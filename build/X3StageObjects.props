@@ -2,6 +2,7 @@
   <!-- Keep the optional profile, the host module and the test fixture in sync. -->
   <ItemGroup>
     <StageEffectGame Include="X3;GravityWellPlatform;ShaftLift;VileLift;VileTransporter;VileCountdown;VileFloor;PressDisposer;PressFlood;Godkarmachine;DopplerFloor;DopplerBackground;DopplerSigma;DopplerKaiser;DopplerVirus;DopplerRise;DopplerHatch;DopplerCorridor;DopplerRescue;DoctorDoppler;DopplerEscape;Bit;Byte;BitAndByte;VileArmor;VilePilot;VileKangaroo;VileRider;VoltKurageil" />
+    <StageEffectGame Include="MacCharacters" />
     <StageEffectGame Include="X3DefeatEffects;ToxicPropellers;CrawfishDebris;BeetleSky" />
   </ItemGroup>
 </Project>

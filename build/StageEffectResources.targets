@@ -112,14 +112,14 @@
                     data.Write(rom, offset(pointer(row + 1)), size);
                 }
             }
-            else if (Game == "DopplerFloor" || Game == "DopplerBackground")
+            else if (Game == "DopplerFloor" || Game == "DopplerBackground" || Game == "MacCharacters")
             {
-                // $07:8533 selects a bank-$05 descriptor table by
-                // subtype. Only keep quadrants pointing at these tiles.
+                // Only retain quadrants using a character in the transfer.
+                bool mac = Game == "MacCharacters";
                 bool floor = Game == "DopplerFloor";
-                int first = floor ? 0x11E : 0x26A;
-                int size = floor ? 13 : 16;
-                int maps = 0x14C200;
+                int first = mac ? 0x300 : floor ? 0x11E : 0x26A;
+                int size = mac ? 203 : floor ? 13 : 16;
+                int maps = mac ? 0x188000 : 0x14C200;
                 for (int id = 0; id < 1024; id++)
                 {
                     ushort[] cells = new ushort[4];
@@ -135,13 +135,27 @@
                     data.Write(BitConverter.GetBytes(id), 0, 2);
                     foreach (ushort cell in cells) data.Write(BitConverter.GetBytes(cell), 0, 2);
                 }
-                int table = 0x050000 | word(0x06BC8E + (floor ? 10 : 12));
-                for (int page = 0; page < (floor ? 3 : 8); page++)
+                if (mac)
                 {
-                    int row = table + word(table + 2 * page);
-                    if (rom[offset(row)] != size * 2 || word(row + 4) != 0x9000 + first * 16)
-                        throw new InvalidDataException("Unexpected Doppler character transfer.");
-                    data.Write(rom, offset(pointer(row + 1)), size * 32);
+                    // $08:8879 stages $81 for the transfer at $06:A130.
+                    int row = 0x06F9B7;
+                    if (pointer(row) != 0x278799 || word(row + 3) != size * 32)
+                        throw new InvalidDataException("Unexpected Mac character transfer.");
+                    var tiles = new byte[size * 32];
+                    decompress(offset(pointer(row)), tiles);
+                    data.Write(tiles, 0, tiles.Length);
+                }
+                else
+                {
+                    // $07:8533 selects a bank-$05 descriptor table by subtype.
+                    int table = 0x050000 | word(0x06BC8E + (floor ? 10 : 12));
+                    for (int page = 0; page < (floor ? 3 : 8); page++)
+                    {
+                        int row = table + word(table + 2 * page);
+                        if (rom[offset(row)] != size * 2 || word(row + 4) != 0x9000 + first * 16)
+                            throw new InvalidDataException("Unexpected Doppler character transfer.");
+                        data.Write(rom, offset(pointer(row + 1)), size * 32);
+                    }
                 }
             }
             else if (Game == "ToxicPropellers")
@@ -2139,6 +2153,7 @@
                 : Game == "CrawfishDebris" ? "32555851882F48AC3A5892430C7062C1900E2A64AA2774DC42451E3573A41846"
                 : Game == "DopplerFloor" ? "71A1F18306C3795EFCFC735DD6D9FACED232C3A720A9CE274D97F549758C65CF"
                 : Game == "DopplerBackground" ? "BDA9DA01E9FC2C37E2CCDD2357BF87A85303825C6EFD554ED775F77191534989"
+                : Game == "MacCharacters" ? "49C6E6B69877FAC0BCFD67420EE5ED77716951176428E55E66AC7C71D5DD2742"
                 : Game == "ToxicPropellers" ? "8FB10E2BA20BD64D976FED28AA6C67CBDF22304BF8DFEFBD71A592D4F9619178"
                 : Game == "X3DefeatEffects" ? "C2FB1DE8F8BFCECEFF7E272E13CF3E2B2BE48760B7570F0B06FA892B124586B0"
                 : Game == "StagScenery" ? "03E563824C1B05547715884EC1EBE227540884BFEA302E318678403805B7DE8E"
@@ -2308,6 +2323,7 @@
     <StageEffectGame Update="X2DefeatEffects" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="FallingCeiling;MineImpactWall;BeetleBridge;DopplerWall;WeaponDispenser;IntroPlanes;IntroCarrier;FlightTrail;FlightX;FlightZero;FlightSaber;Mac;CapturedX;ZeroBody;ZeroBlade" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="X3DefeatEffects;ToxicPropellers;CrawfishDebris;BeetleSky;Genjibo;ShurikeinGeometry;HellCrusher;Rex;RexGate;RexPilot;RexPilotHit;RexPartner;Mosquitus;MosquitusRescue;MosquitusHazard;WormSeeker;WormSeekerMotion;CarryArmDeck;CarryArmHull;CarryArmCarrier" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
+    <StageEffectGame Update="MacCharacters" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="%(Identity)" Package="X3" />
     <StageEffectGame Update="X2" Package="X2" />
     <StageEffectGame Update="X3;GravityWellPlatform;ShaftLift;VileLift;VileTransporter;VileCountdown;VileFloor" Package="X3" />
   </ItemGroup>

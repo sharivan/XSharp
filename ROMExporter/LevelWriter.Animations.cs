@@ -125,6 +125,8 @@ public partial class LevelWriter
         }
         if (loader.Type == 2 && loader.Level == 0)
         {
+            // $03:ACD2 posts the character transfer for Zero and Mac.
+            backgrounds.Add(1);
             // $39:BCDF through $39:BD94. Count controller updates without queue stalls.
             backgrounds.Add(2);
             AddEntity("env_parallax_plane", new {

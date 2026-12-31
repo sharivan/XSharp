@@ -764,6 +764,7 @@ internal sealed partial class JsonLevelLoader
             }
             graphics.Add(state, layers);
         }
+        PrepareMacCharacters(engine);
         SelectGraphics(engine, resourceRoot == null ? package.DefaultResources : engine.CurrentResourceState);
         if (HasStagScenery)
         {
