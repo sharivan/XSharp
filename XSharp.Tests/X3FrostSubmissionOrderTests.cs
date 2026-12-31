@@ -6,6 +6,7 @@ using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Items;
+using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Parity;
 using Xunit;
@@ -215,6 +216,93 @@ public sealed partial class X3TaskClockCaptureTests
         public int Movements { get; private set; }
         public int Held { get; private set; }
 
+        private readonly ushort table = Word(initial, 0xA09);
+        private byte pose = initial[0xA7C];
+        private byte selection = initial[0xA0B];
+
+        public int PoseUploads { get; private set; }
+        public int WeaponLists { get; private set; }
+        public int Packets { get; private set; }
+        public int PayloadBytes { get; private set; }
+
+        private int stagePalette = initial[0x1F1A];
+        private int chargeLevel = initial[0xA33];
+        private int chargeIndex = initial[0xA5A];
+        private readonly Dictionary<ushort, int> paletteFrames = new();
+        public int FullPalettes { get; private set; }
+        public int PartialPalettes { get; private set; }
+        public int SimultaneousPalettes { get; private set; }
+
+        // Only the two restored $33 programs are active on this route.
+        // The weapon selector makes three partial requests. The NMI
+        // handles a coincident full-palette request first and clears both.
+        public void ProjectPalettes(BaseEngine game, byte[] ram, TaskInput row)
+        {
+            int full = stagePalette == game.Palette ? 0 : 1;
+            stagePalette = game.Palette;
+            foreach (var cycle in game.Entities.OfType<PaletteAnimation>())
+            {
+                if (!cycle.Alive || cycle.UseControllerSlot || cycle.CameraEventSlotAddress is < 0x1818 or >= 0x1D18)
+                    continue;
+                ushort slot = cycle.CameraEventSlotAddress;
+                if (paletteFrames.TryGetValue(slot, out int prior) && prior != cycle.AnimationFrame)
+                    full++;
+                paletteFrames[slot] = cycle.AnimationFrame;
+            }
+            var charge = game.Player.NativeBusterChargeState;
+            bool blink = chargeLevel != 0 && charge.PaletteLevel != 0 && chargeIndex != charge.PaletteIndex;
+            chargeLevel = charge.PaletteLevel;
+            chargeIndex = charge.PaletteIndex;
+            int part = selection != game.X3ChargeSelection ? 3 : blink ? 1 : 0;
+            Assert.True((row.Memory[0x1F1A], row.Memory[0xA1], row.Memory[0xA2]) == (stagePalette, full, part),
+                $"Task {row.Sample}. Expected palette {row.Memory[0x1F1A]} / {row.Memory[0xA1]},{row.Memory[0xA2]}, observed {stagePalette} / {full},{part}.");
+            ram[0x1F1A] = (byte)stagePalette;
+            ram[0xA1] = (byte)full;
+            ram[0xA2] = (byte)part;
+            if (full != 0) FullPalettes++;
+            if (part != 0) PartialPalettes++;
+            if (full != 0 && part != 0) SimultaneousPalettes++;
+        }
+
+        public void ProjectUploads(BaseEngine game, byte[] image, byte[] ram, TaskInput row)
+        {
+            var queue = new X3ObjectUploadQueue();
+            var bank06 = image.AsSpan(6 * 0x8000, 0x8000);
+            if (selection != game.X3ChargeSelection)
+            {
+                selection = game.X3ChargeSelection;
+                queue.AppendRequest(bank06, (byte)(0x3E + selection));
+                WeaponLists++;
+            }
+            byte next = game.Player.X3Followers.Arms.Pose.Image!.Value;
+            Assert.Equal(Word(row.Memory, 0xA09), table);
+            if (new X3PlayerPoseGate((byte)table, (byte)table, next, pose).Requested)
+            {
+                queue.AppendPose(image.AsSpan(5 * 0x8000, 0x8000), table, next);
+                pose = next;
+                PoseUploads++;
+            }
+            foreach (var shield in game.Entities.OfType<X3FrostShieldWeapon>())
+            {
+                if (!shield.Alive || shield.GraphicsRequest is not byte request) continue;
+                queue.AppendRequest(bank06, request);
+                WeaponLists++;
+            }
+
+            // Start empty. Only the consumer's length words are needed.
+            ram.AsSpan(0x500, 256).Clear();
+            queue.WriteLengths(ram);
+            Assert.True(row.Memory[0xA4] == queue.Cursor,
+                $"Task {row.Sample}. Expected upload cursor {row.Memory[0xA4]}, observed {queue.Cursor}.");
+            for (int i = 0; i < queue.Cursor; i += 8)
+            {
+                ushort size = Word(ram, 0x503 + i);
+                Assert.Equal(Word(row.Memory, 0x503 + i), size);
+                PayloadBytes += size;
+                Packets++;
+            }
+        }
+
         public CameraInput? Project(BaseEngine game, TaskInput row, byte[] ram, ushort pad, ushort previous)
         {
             int sample = row.Sample;
@@ -288,7 +376,7 @@ public sealed partial class X3TaskClockCaptureTests
     }
 
     // Carry the pause phase, camera and input through the first interrupted
-    // task. The clock still needs measured actor work and transfer requests.
+    // task. The clock still needs measured actor work and event links.
     // The game only receives the BK2, never a predicted or captured state.
     internal static void CheckFrostVideoTasks(DemoMovie movie, byte[] image, BaseEngine game,
         Func<int, byte[], byte[], int[]> projectActors)
@@ -304,6 +392,8 @@ public sealed partial class X3TaskClockCaptureTests
             byte[] ram = (byte[])row.Memory.Clone();
             int[] slots = projectActors(sample, row.Memory, ram);
             var camera = display.Project(game, row, ram, Joy(sample - 1), Joy(sample - 2));
+            display.ProjectPalettes(game, ram, row);
+            display.ProjectUploads(game, image, ram, row);
             Assert.Equal(row.First, Joy(sample));
             Assert.Equal(row.Second, Joy(sample + 1));
             var input = row with { Memory = ram, CameraVisit = camera, First = Joy(sample), Second = Joy(sample + 1) };
@@ -325,6 +415,8 @@ public sealed partial class X3TaskClockCaptureTests
             if (result.Task.DiscardedPost.HasValue) break;
             sample++;
         }
+        Assert.Equal((178, 5, 431, 181568), (display.PoseUploads, display.WeaponLists, display.Packets, display.PayloadBytes));
+        Assert.Equal((181, 26, 12), (display.FullPalettes, display.PartialPalettes, display.SimultaneousPalettes));
         Assert.Empty(anchors);
         Assert.Equal((733, 712, 9), (sample, display.Movements, display.Held));
     }

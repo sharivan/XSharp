@@ -25,6 +25,8 @@ public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, 
     public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }
     public bool Charged { get; set; }
     public bool Detached { get; set; }
+    internal byte? GraphicsRequest => !Charged && normal.Alive ? normal.GraphicsRequested : null;
+
     // Pending weapon allocations have no initialized animation script yet.
     internal (byte Routine, byte Phase, int Timer, byte Image, byte Remaining)? TraceController
     {
