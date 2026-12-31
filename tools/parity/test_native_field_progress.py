@@ -34,7 +34,7 @@ class FieldProgress(unittest.TestCase):
             if row["status"] in ("Testing", "Partial"):
                 self.assertIn(f"[{row['id']}]({progress.URL}#L{row['line']})", page)
         self.assertEqual(sha256(progress.DEST.read_text(encoding="utf-8").encode()).hexdigest(),
-                         "4bbdfc39ca3975070e944a81d3741b4106e23f3a900fddf221ab70aa2e773a04")
+                         "b17c8ee7fbbdb65b8e6e8d4936ff691f18205891583ca97906aa07c4c6dd0d72")
 
     def test_inline_dispositions_remain_findable_after_a_link_moves(self):
         statuses = {r["id"]: r["status"] for r in self.data["rows"]}
@@ -75,12 +75,17 @@ class FieldProgress(unittest.TestCase):
             with self.assertRaises(ValueError):
                 progress.check_latest(a, bad)
         section = progress.render(self.data).split("## Edits since ")[1].split("## Earlier edits")[0]
-        self.assertIn(progress.BEFORE_DASH, section)
+        recent, prior = section.split("## Previous edits")
+        self.assertIn(progress.BEFORE_TURN, recent)
+        self.assertIn(progress.BEFORE_DASH, prior)
+        self.assertIn("1,840", recent)
+        self.assertIn("525", recent)
+        self.assertIn("1,760", prior)
         self.assertEqual(progress.LATEST, ("P01", "P02"))
-        self.assertIn("8,824", section)
-        self.assertIn("1,760", section)
+        self.assertIn("8,824", recent)
         for key in progress.LATEST:
-            self.assertIn(f"[{key}](", section)
+            self.assertIn(f"[{key}](", recent)
+            self.assertIn(f"[{key}](", prior)
 
     def test_historical_changes_cannot_substitute_for_the_current_pair(self):
         earlier = [f"| {k} | Actor | Testing. Base. |" for k in progress.CASES]

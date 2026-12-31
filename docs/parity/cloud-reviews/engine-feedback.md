@@ -409,3 +409,23 @@ Are upper and lower parts in the same plane? What changes on entering
 combat and after defeat? First unresolved fields are the tilemap bank
 and scroll at the first visible Kaiser body. Register observations,
 timing and routine addresses only, please.
+
+## ENG-20261231-01
+
+2026-12-31 11:43 UTC · X3 USA · engine `2be5ebaed041f79c030de4468007b8c237e3418b`
+
+**P02 / P04, Frost Shield fragments.** Please trace the first different
+fragment at observation 3166 of the private Catfish recording `Frost Shield`.
+Use the recorded inputs from pause, with one activation per piece, the
+post-camera position and small-object visits during health recovery.
+At the engine revision above, the [recovery experiment](../native-x3-frost-freeze/README.md) in
+`test_x3_catfish_managed_frost_freeze.py` finds 92 full-precision
+differences at 3166–3257. Integer positions differ on 83 visits, slot
+addresses first differ on 3191 and the count differs only on 3251.
+
+Which owner writes the first different position or fraction, and when
+does the allocator first reuse the slot? Please distinguish the initial
+write from a later visibility or retirement decision. A routine address,
+the before/after fields and one nearby control are enough. No assets
+or recordings, please. The engine side is checking the player cost at
+733 and the Neons satellite hit at 530 independently.

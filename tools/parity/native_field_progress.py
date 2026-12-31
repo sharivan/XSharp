@@ -14,8 +14,9 @@ import native_field_index as base
 PRIOR = "79557df3ad0057453b814c19d0a5fc44f185ef4f"
 INTERMEDIATE = "ce0f310a6cdcdf87e155493f6df2f85840e8997f"
 BEFORE_DASH = "8a7af9301c118ab7fd0a0ed2444e5d8aa37d093b"
-REVISION = "654638a98a8a6a4031a8850a92b484a1a6c2c5a3"
-BLOB = "a883fec74ba834d1105a9465b88bd09eaf98e1c9"
+BEFORE_TURN = "654638a98a8a6a4031a8850a92b484a1a6c2c5a3"
+REVISION = "78be450ea58391343df487a277d8339b13e9d38e"
+BLOB = "806dcbc559e4a97aeae90cb6c0e1155271cff61b"
 LATEST = ("P01", "P02")
 PRIOR_EDITS = ("P01", "P03", "P04", "B348", "B349", "B355", "B379", "B387", "B388", "B389",
           "B391", "B394", "B395", "B397", "B399")
@@ -32,16 +33,32 @@ CASES = tuple(f"{family}{n:02d}" for family, size in (("P", 4), ("G", 9), ("A", 
 STUDIES = (
     (("P01",), "Neons dash", "p01-neons-air-dash.md",
      "Check the physical dash on 509 with all three shot parts retained. Advance the camera after the weapon scan."),
+    (("P01",), "Neons dash exit", "p01-neons-exit.md",
+     "Move on 525 without a pose tick. Reuse $1858 on 529. Test the hidden impact on 530 independently of submission."),
     (("P01",), "Reploid landing", "p01-neons-reploid.md",
      "Measure the old slot on 515. Landing changes the step, then the next visit prepares the jump."),
     (("P01",), "Invisible satellite", "p01-neons-invisible-satellite.md",
      "Keep the hidden weapon eligible on 530. The support belongs to the newer slot. Check trail expiry on 562."),
     (("P01",), "Neons wall kicks", "p01-neons-wall.md",
      "Check the fall on 561 with side contact still set. Compare the late terrain pass independently on all 74 calls."),
+    (("P01",), "Burner recovery", "p01-burner-recovery.md",
+     "Use 968 clocks for the idle charge call from 368 through 400. Substitute the three weapon changes separately."),
+    (("P01",), "Burner crystal", "p01-burner-crystal.md",
+     "Compare shield and body on 402 and 419. The position request takes 842 clocks with 16-bit indexes. Check retirement on 506."),
+    (("P01",), "Burner player", "p01-burner-player.md",
+     "Distinguish firing from the transfer replaced on 419. Retain the actor floor for 440 and handle Jump before checking it on 445."),
+    (("P01",), "Burner guard", "p01-burner-guard.md",
+     "Keep the shield through 420 and charge the exit on 421. The body remains in routine 06 until the crystal releases it on 506."),
+    (("P01",), "Burner Reploid", "p01-burner-reploid.md",
+     "Pass the incoming X to the field lookup. Include all 33 in-range visits, even the 14 that leave gravity at 64."),
+    (("P02",), "All weapon calls", "p02-frost-switches.md",
+     "Reconcile 4,990,992 clocks over 5,482 visits. The injected L edge works on 1206. The next recorded one is on 1219."),
     (("P02",), "Shoulder selection", "p02-frost-shoulders.md",
      "At 733 take the active count exit. Charge 332, 220 and 218 before the phase index. Exclude held display 734."),
     (("P02",), "Player clocks on 733", "p02-frost-residual.md",
      "Split the remaining 8,054 clocks across five intervals. Avoid charging the palette, motion, animation or pose services twice."),
+    (("P02",), "Stored charge", "p02-frost-stock.md",
+     "On 996 check ownership before energy. Returning to Buster on 997 changes the next palette selector before the blink tick."),
     (("B39", "B45"), "Mecha Arm grip", "b39-mecha-phase.md",
      "Align the five delays with the last link before the small-slot pass. Compare fall with release."),
     (("B52",), "Defeat flashes", "b52-x2-flashes.md",
@@ -68,6 +85,18 @@ STUDIES = (
      "Compare the final linked part with high BG2 where both planes are opaque."),
     (("B195",), "Live Kaiser reveal", "b195-kaiser-display.md",
      "Compare physical VRAM, page, OAM and color on four distinct displays. Align the first new combat list on 6399."),
+    (("B195",), "Kaiser display after defeat", "b195-kaiser-exit.md",
+     "Compare the hide request at 7331, main mask at 7332 and physical OAM at 7333. The two 30-update waits take 60 and 78 displays."),
+    (("B52", "B195"), "Sigma burst colors", "b52-sigma-colors.md",
+     "Separate the projectile impact from 43 scheduled bursts per form. Compare the replacement row at 6743 and ordinary OBJ 2 at 7439."),
+    (("B52", "B195"), "Kaiser tint", "b195-kaiser-tint.md",
+     "Compare the hull to BG2 from 248. Check the hide signal on 643, OBJ 2 on 673 and the separate palette task on 674."),
+    (("B195",), "Kaiser display controls", "b195-kaiser-projection.md",
+     "Check scroll, priority and resource input on 6743. Isolate the tile tint on 6873. Preserve the held displays."),
+    (("B195",), "Kaiser redirect", "b195-kaiser-redirect.md",
+     "Distinguish the reflected player shot from the returning missile. Check terrain aim on 134, HP on 149 and OAM through 6578."),
+    (("B195",), "Kaiser controller", "b195-kaiser-clock.md",
+     "Align the next DMA with the producing visit. Check the 128-pixel H offset on BG2 and the final part’s priority."),
     (("B195",), "Kaiser body and shield", "b195-kaiser-wall.md",
      "Compare release 187 with 188 and 208 with 209 before attributing a miss to the layer order."),
     (("B202", "B205"), "X2 rain and color passes", "b205-storm-cost.md",
@@ -102,24 +131,40 @@ STUDIES = (
      "Check the expanding mask, last body draw, room release and independent fragments in both phases."),
     (("B321", "B322", "B323"), "Spark Mandrill", "b321-mandrill-planes.md",
      "Check entrance masks, OBJ row 6 on arcs and the image 5 loop on defeat in both rooms."),
+    (("B321", "B322", "B323"), "Mandrill profiles", "b321-mandrill-profile.md",
+     "Separate the fade mask from the palette request. Check both physics settings on the last visible defeat pose."),
     (("B343",), "Rangda Bangda", "b343-rangda-orders.md",
      "Check if the nose survived before requesting the next wall opening. Compare both final burst phases."),
     (("B343",), "Rangda entrance", "b343-rangda-gate.md",
      "Record the global draw between the round count and the first eye selection after the gate."),
     (("B343",), "Green eye timing", "b343-rangda-window.md",
      "Use the first green command as zero. Test pellets at both boundaries and record the separate idle signal on 134."),
+    (("B344",), "Octopus layers", "b344-octopus-layers.md",
+     "Separate the boss queue from the plane sampled by both effects on creation. Check the first live insertion order."),
+    (("B345",), "Mammoth trunk", "b345-mammoth-trunk-clock.md",
+     "Check the ordinary profile on u445–602. Separate a still-attached child from the cut that releases at t519."),
     (("B344", "B345"), "Sigma III defeats", "b344-sigma3-defeat.md",
      "Check the water layer on each screen and whether the detached trunk drew on the last ordinary visit."),
     (tuple(f"B{i}" for i in range(346, 351)), "D-Rex", "b347-drex-planes.md",
      "Check the two planes, independent palette changes and the energy ball row."),
     (tuple(f"B{i}" for i in range(355, 360)), "Opening aircraft", "b355-aircraft.md",
      "Compare the incoming shots, horizontal flip, blade color math and the script timer during speech."),
+    (("B353",), "Velguarder opening", "b353-velguarder-opening.md",
+     "Keep the first health bar on $26. Check the order of $65 and $26 and the message acknowledgement before testing a shot."),
+    (("B353",), "Velguarder defeat", "b353-velguarder-handoff.md",
+     "Track the dog release at t849, the next bar at t1081 and the unlock at t1285 separately."),
+    (("B353",), "Jedi slash", "b353-jedi-slash.md",
+     "Measure the trigger after movement with the target descriptor. Check the first eligible contact on u35 and release on u53."),
+    (("B353",), "Jedi volley", "b353-jedi-volley.md",
+     "Check both decisions after the slash. Preserve the five shot times, seed and stale fractions on slot reuse."),
     (("B355",), "Flight trails", "b355-aircraft-trails.md",
      "Compare the producer camera with the later object camera and keep pilot impacts separate."),
     (("B360", "B361"), "Mac room characters", "b361-mac-room.md",
      "Check character bank 1 at the change to Zero and all 203 replacements before the first Mac actor."),
     (("B362",), "Maoh room", "b362-maoh-room.md",
      "Separate the door threshold from the BG2 reset, fade and the first two admitted hits."),
+    (("B362",), "Maoh background clock", "b362-maoh-plane.md",
+     "Start the threshold on 488. Drive fade progress from the loader while retaining the BG2 tracking calls."),
     (("B362",), "Maoh floor and victory", "b362-maoh-floor.md",
      "Check the eleventh write on impact, then the landing at 2110 and victory at 4356."),
 )
@@ -176,7 +221,9 @@ def from_git():
     check_revision(old, middle)
     before_dash = subprocess.check_output(["git", "show", BEFORE_DASH + ":" + REPORT], cwd=base.ROOT).decode("utf-8")
     check_latest(middle, before_dash, PRIOR_EDITS)
-    check_latest(before_dash, current)
+    before_turn = subprocess.check_output(["git", "show", BEFORE_TURN + ":" + REPORT], cwd=base.ROOT).decode("utf-8")
+    check_latest(before_dash, before_turn)
+    check_latest(before_turn, current)
     return snapshot(current)
 
 
@@ -231,15 +278,24 @@ def render(data):
         lines.append(f"- {before} → {after} ({len(ids)}) · " + ", ".join(map(link, ids)))
     intermediate = URL.replace(REVISION, INTERMEDIATE)
     before_dash = URL.replace(REVISION, BEFORE_DASH)
-    lines += ["", f"## Edits since {BEFORE_DASH[:9]}", "",
-              f"The [previous register]({before_dash}) has the same 430 IDs, leading labels and line numbers. "
-              "Two implementation results moved forward.", "",
+    before_turn = URL.replace(REVISION, BEFORE_TURN)
+    lines += ["", f"## Edits since {BEFORE_TURN[:9]}", "",
+              f"The [previous register]({before_turn}) has the same 430 IDs, leading labels and line numbers. "
+              "The following two results changed.", "",
+              "- " + link("P01") + " · Neons reaches display 524. The two routes now check 1,840 arrival times. "
+              "Continue at the air dash exit on 525 and the later Burner contacts.",
+              "- " + link("P02") + " · The original player accounts for 8,824 clocks at 733. "
+              "Keep the [three calls](p02-frost-shoulders.md) separate from the "
+              "[five other spans](p02-frost-residual.md) and the display services. "
+              "Recheck the managed integration before changing the case status.", "",
+              f"## Previous edits from {BEFORE_DASH[:9]} to {BEFORE_TURN[:9]}", "",
+              f"The [earlier register]({before_dash}) also retained its 430 labels.", "",
               "- " + link("P01") + " · The air dash and the returning shield bring the Neons checks to "
-              "1,760 arrival times. Compare the surviving Reploid on display 515 and later Burner visits. "
+              "1,760 arrival times. The surviving Reploid on display 515 was the next check. "
               "The [dash exception](p01-neons-air-dash.md) describes the earlier planner at `8a7af9301`.",
               "- " + link("P02") + " · Separating the player prepass from three terrain reads across 5,482 "
               "inputs accounts for 20,713,808 clocks. At 733 the gap fell from 12,622 to 8,824 clocks. "
-              "Start with shoulder selection at `04:804B`.", "",
+              "The next interval starts with shoulder selection at `04:804B`.", "",
               f"## Earlier edits from {INTERMEDIATE[:9]} to {BEFORE_DASH[:9]}", "",
               f"Fifteen results changed since the [intermediate register]({intermediate}). "
               "The IDs, leading labels and line numbers stayed the same.", "",

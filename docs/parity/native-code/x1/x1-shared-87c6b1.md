@@ -79,6 +79,14 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `81:8469` | `60 99` | `81` | `81:9960` | `81:8468` | Compute the signed speed. |
 | `81:846C` | `3E 82 82` | encoded | `82:823E` | `81:846B` | Add that signed speed to world X. |
 
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:BA65` | `033A65` | `81:9968` | 6 | 2 | 2 | 12 | Six 8.8 magnitudes at file $033A65. M16/X8 with DBR $86, X is twice the oriented grade from $84:9ACD. A nonzero previous horizontal velocity supplies direction for the grade. At zero, bit 6 of +$11 does. A separate BIT of +$68 uses bit 6 of +$69 for the sign of the new velocity. The vertical word is untouched. |
+
 ## Annotated 65C816 instructions
 
 M and X give the accumulator and index widths in bits before each instruction. Each block starts with the indicated widths.
@@ -703,6 +711,7 @@ Player epilogue commits facing
 - `XSharpShared/Engine/Enemies/X1/X1SkyClawControl.cs`
 - `XSharp.Enemies.X1/Enemies/Functional/SkyClaw.cs`
 - `XSharp.Tests/X1SkyClawControlTests.cs`
+- `tools/parity/test_x1_motion_rows.py`
 
 ## Open questions
 

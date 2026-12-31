@@ -56,6 +56,17 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `81:82C1` | `A0 89` | `81` | `81:89A0` | `81:829E` | Player table $8182A1 plus $20 selects recovery. |
 | `81:89E9` | `D7 95` | `81` | `81:95D7` | `81:89E8` | Held direction during recovery selects the state $04 setter. |
 
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:B9B7` | `0339B7` | `81:9937`, `81:9944`, `81:994B` | 1 | 5 | 2 + 2 + 1 | 5 | Operand `86:B9B1`, first byte index 6. Pre-walk action $02, file $0339B7. The paired word reads and byte read under DBR $86 give Vx 256, Vy 0 and gravity 0. With player +$69 bit 6 clear the first word is negated. Only the first five bytes of this six-byte record are read. |
+| `86:B9BD` | `0339BD` | `81:9937`, `81:9944`, `81:994B` | 1 | 5 | 2 + 2 + 1 | 5 | Operand `86:B9B1`, first byte index 12. Walk action $04, file $0339BD. The paired word reads and byte read under DBR $86 give Vx 376, Vy 0 and gravity 0. With player +$69 bit 6 clear the first word is negated. Only the first five bytes of this six-byte record are read. |
+| `86:B9ED` | `0339ED` | `81:9937`, `81:9944`, `81:994B` | 1 | 5 | 2 + 2 + 1 | 5 | Operand `86:B9B1`, first byte index 60. Dash action $14, file $0339ED. The paired word reads and byte read under DBR $86 give Vx 885, Vy 0 and gravity 0. With player +$69 bit 6 clear the first word is negated. Only the first five bytes of this six-byte record are read. |
+| `86:BA3B` | `033A3B` | `81:9937`, `81:9944`, `81:994B` | 1 | 5 | 2 + 2 + 1 | 5 | Operand `86:B9B1`, first byte index 138. Armor sequence action $2E, file $033A3B. The paired word reads and byte read under DBR $86 give Vx -138, Vy 512 and gravity 64. With player +$69 bit 6 clear the first word is negated. Only the first five bytes of this six-byte record are read. |
+
 ## Annotated 65C816 instructions
 
 M and X give the accumulator and index widths in bits before each instruction. Each block starts with the indicated widths.
@@ -630,8 +641,10 @@ Exit recovery with movement requested.
 - `docs/parity/command-dash/x1-command-dash.csv`
 - `docs/parity/player-armor-source.json`
 - `tools/parity/extract_armor_source.py`
+- `tools/parity/test_x1_motion_rows.py`
 
 ## Open questions
 
 - Static analysis plus a check of archived input rows only. Simultaneous opposing inputs, wall cases, obstacles and interrupting actions need separate traces. The 33-addition result assumes every continuation and contact test passes.
 - Reset selects DBR $86 at $80:801B through $80:801E. The movement row was checked at both $86B9ED and $06B9ED. The archived input rows do not log DBR at the load. Collision sampling internals, the wall buffer consumer, animation timing and later position correction are outside this review.
+- The four direct probes change bit 6 of +$69 independently of +$11. They start at $81:992A in M8/X8 and stop after the store at $81:994E. This verifies the velocity load, not entry into every action or motion after a terrain correction. See the separate jump row in x1-shared-8183c4 and the action $2E dispatcher in x1-service-819588.

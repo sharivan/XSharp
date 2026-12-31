@@ -17,7 +17,8 @@
     "XSharp.LevelSandbox/Assets/Levels/X1/03.xlevel",
     "XSharp.LevelSandbox/Assets/Levels/X1/08.xlevel",
     "XSharp.LevelSandbox/Assets/Levels/X1/09.xlevel",
-    "XSharp.LevelSandbox/Assets/Levels/X1/10.xlevel"
+    "XSharp.LevelSandbox/Assets/Levels/X1/10.xlevel",
+    "tools/parity/test_x1_motion_rows.py"
   ],
   "blocks": [
     {
@@ -1412,6 +1413,16 @@
     "Native first dispatch can reach the $3F probe after initial terrain resolution. X1SpikyControl.Initialize grades the surface without that probe. Advance performs it before the host checks the viewport and weapons. The native weapon pass runs before retirement and the probe runs after it. Test simultaneous hazard, weapon and boundary cases, including an initial hazard. The existing hazard fixture first calls Advance.",
     "For an exposed $01 update with contact but no floor, let u and v be incoming VX and upward VY in subpixels. Before collision and wrap, the two integrations give rightward-facing displacement (2u-5, -2v+192) or leftward-facing displacement (2u+5, -2v+576) in screen axes. Both use the same pre-update collision snapshot. Actual terrain can subsequently correct either position.",
     "The retained speed recovery is asymmetric at equality. Reaching -384 on the left resets mode immediately, while reaching +384 on the right keeps recovery until a later undershoot. The word reset also clears +$3A. X1SpikyControl.Roll models the threshold asymmetry but does not explicitly clear its direction field there. New slope setup normally replaces the field.",
-    "The body calls the shared destruction service and requests drop row one only when permitted. No separate projectile or attached child is allocated by these instructions. The collision helpers, effect lifetime and drop success are outside this review."
+    "The body calls the shared destruction service and requests drop row one only when permitted. No separate projectile or attached child is allocated by these instructions. The collision helpers, effect lifetime and drop success are outside this review.",
+    "The shared selector also feeds $81:9960. A separate player probe varies 17 terrain codes, three initial velocities and both pose and facing bits. Raw $82 still gives grade 4 while $83 and $FF take the first negative subtraction at $84:9AB6. The actor motion itself is outside that comparison."
+  ],
+  "dataReads": [
+    {
+      "at": "86BB9A",
+      "count": 4,
+      "stride": 1,
+      "use": "849AE7",
+      "meaning": "Four slope indices at file $033B9A. Under DBR $86 and M8/X8 the lookup exchanges 0 with 1 and 2 with 3. The paired stationary load at $84:9AFF selects the same bytes only if bit 6 of +$11 is set. Grade 4 bypasses both readers. The player tests hold facing +$69 independent of that bit."
+    }
   ]
 }

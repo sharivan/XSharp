@@ -294,7 +294,7 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | [`02:B9FC`](../native-code/x2/x2-shared-02bb7d.md) | `0139FC` | B61. Morgun firing path, two near releases and the third slot | 44 | 215/215 | 23/23 | [4](../native-code/x2/x2-shared-02bb7d.md#open-questions) |
 | [`02:BC85`](../native-code/x2/x2-shared-02cb81.md) | `013C85` | B61. Two gas pipes, the published tail and the first overlapping actor | 37 | 228/228 | 25/27 | [4](../native-code/x2/x2-shared-02cb81.md#open-questions) |
 | [`02:C1F6`](../native-code/x2/x2-shared-02c289.md) | `0141F6` | Rightod hunting timer, direction words and weather transitions | 8 | 173/173 | 14/14 | [4](../native-code/x2/x2-shared-02c289.md#open-questions) |
-| [`02:D4B4`](../native-code/x2/x2-shared-04cb8e.md) | `0154B4` | Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000 | 7 | 280/293 | 12/12 | [5](../native-code/x2/x2-shared-04cb8e.md#open-questions) |
+| [`02:D4B4`](../native-code/x2/x2-shared-04cb8e.md) | `0154B4` | Actor $6D writes paired Cx4 rows and requests a transfer to VRAM word $1000 | 27 | 280/293 | 12/12 | [5](../native-code/x2/x2-shared-04cb8e.md#open-questions) |
 | [`02:DC17`](../native-code/x2/x2-shared-02dcde.md) | `015C17` | B74. Detached-shell fractions, facing, ground contacts and final submission | 67 | 261/261 | 19/23 | [4](../native-code/x2/x2-shared-02dcde.md#open-questions) |
 | [`02:E7B4`](../native-code/x2/x2-shared-02e7b4.md) | `0167B4` | Dialogue request $02:E7B4, small actor $2A and caller completion signals | 6 | 850/913 | 53/67 | [4](../native-code/x2/x2-shared-02e7b4.md#open-questions) |
 
@@ -626,7 +626,7 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | [`2A:D1ED`](../native-code/x2/x2-shared-2ad1ed.md) | `1551ED` | Sigma Virus activation ramp, receiver release and first action | 5 | 53/53 | 4/4 | [3](../native-code/x2/x2-shared-2ad1ed.md#open-questions) |
 | [`2A:D674`](../native-code/x2/x2-shared-2ad674.md) | `155674` | Sigma Virus defeat, nonzero palette gate and final progression handoff | 12 | 168/168 | 17/17 | [7](../native-code/x2/x2-shared-2ad674.md#open-questions) |
 | [`2A:D679`](../native-code/x2/x2-shared-2ad8eb.md) | `155679` | Two alternating effect regions at Sigma Virus defeat | 1 | 54/54 | 4/4 | [3](../native-code/x2/x2-shared-2ad8eb.md#open-questions) |
-| [`2A:DA71`](../native-code/x2/x2-shared-2ada71.md) | `155A71` | Sigma Virus three-channel return to phase zero | 1 | 375/612 | 17/38 | [3](../native-code/x2/x2-shared-2ada71.md#open-questions) |
+| [`2A:DA71`](../native-code/x2/x2-shared-2ada71.md) | `155A71` | Sigma Virus three-channel return to phase zero | 30 | 375/612 | 17/38 | [3](../native-code/x2/x2-shared-2ada71.md#open-questions) |
 | [`2A:DA86`](../native-code/x2/x2-shared-2ada86.md) | `155A86` | Sigma Virus color shadows, HDMA preparation and alternate windows | 2 | 66/66 | n/a | [3](../native-code/x2/x2-shared-2ada86.md#open-questions) |
 | [`2A:DBD3`](../native-code/x2/x2-shared-2adbd3.md) | `155BD3` | Sigma Virus post-command coordinate additions and paired launch | 1 | 11/11 | n/a | [3](../native-code/x2/x2-shared-2adbd3.md#open-questions) |
 | [`2A:DF85`](../native-code/x2/x2-shared-2adf85.md) | `155F85` | Neo Sigma entry effect, room setup and player positioning | 7 | 81/81 | 8/8 | [3](../native-code/x2/x2-shared-2adf85.md#open-questions) |
@@ -634,7 +634,7 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | [`2A:E0DE`](../native-code/x2/x2-shared-2ae0de.md) | `1560DE` | Neo Sigma window return, health publication and exact fill condition | 4 | 21/21 | 1/1 | [3](../native-code/x2/x2-shared-2ae0de.md#open-questions) |
 | [`2A:E27F`](../native-code/x2/x2-shared-2ae5e4.md) | `15627F` | Neo Sigma approach limits the stored rightward speed after moving | 1 | 41/41 | 4/4 | [3](../native-code/x2/x2-shared-2ae5e4.md#open-questions) |
 | [`2A:E3D7`](../native-code/x2/x2-shared-2ae3d7.md) | `1563D7` | Neo Sigma wall contact, reversal and landing redispatch | 3 | 33/33 | 3/3 | [4](../native-code/x2/x2-shared-2ae3d7.md#open-questions) |
-| [`2A:E589`](../native-code/x2/x2-shared-2add04.md) | `156589` | Sigma Virus BG3 mask, scroll window and hidden intervals | 3 | 178/188 | 14/15 | [4](../native-code/x2/x2-shared-2add04.md#open-questions) |
+| [`2A:E589`](../native-code/x2/x2-shared-2add04.md) | `156589` | Sigma Virus BG3 mask, scroll window and hidden intervals | 8 | 178/188 | 14/15 | [4](../native-code/x2/x2-shared-2add04.md#open-questions) |
 | [`2A:E6BA`](../native-code/x2/x2-shared-2ae6ba.md) | `1566BA` | Neo Sigma switches five contact and terrain descriptor pairs | 4 | 276/283 | 22/24 | [5](../native-code/x2/x2-shared-2ae6ba.md#open-questions) |
 | [`2A:E6C8`](../native-code/x2/x2-shared-2ae6c8.md) | `1566C8` | Neo Sigma paired palette copies with two offset sources | 3 | 38/38 | 1/1 | [2](../native-code/x2/x2-shared-2ae6c8.md#open-questions) |
 | [`2A:F1C4`](../native-code/x2/x2-shared-2af1cf.md) | `1571C4` | Stage 03 checkpoint 4 from actor admission to the player completion signal | 8 | 37/37 | 4/4 | [4](../native-code/x2/x2-shared-2af1cf.md#open-questions) |

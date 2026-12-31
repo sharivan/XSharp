@@ -11,7 +11,8 @@
     "docs/player-capture.md",
     "XSharpShared/Engine/Enemies/X1/X1SkyClawControl.cs",
     "XSharp.Enemies.X1/Enemies/Functional/SkyClaw.cs",
-    "XSharp.Tests/X1SkyClawControlTests.cs"
+    "XSharp.Tests/X1SkyClawControlTests.cs",
+    "tools/parity/test_x1_motion_rows.py"
   ],
   "blocks": [
     {
@@ -1149,5 +1150,14 @@
     "The XSharp control preserves fractions and checks player life. Its host additionally checks ownership, death and removal conditions. On the fourth blast wait the managed Carry calls Place before Release. The ROM clears both claim bits before jumping to placement. The managed host selects a hurt pose and later requests falling. Full pose and collision timing needs a gameplay trace.",
     "The 20 type 3 ID $49 placement records counted in the local input cover stages $04 and $05 and all have parameter zero. The eight-lift and negative-velocity alternatives are code paths. Their use by dynamic spawners remains open. The counters here count body dispatches, which can differ from rendered frames.",
     "The original writes one bit as a full byte to player +$19. The player epilogue clears this field and $81:A151 copies it to a second record on another path. The managed adapter passes the value to animation Start. The static writes alone do not prove that these uses have the same visible result. All arithmetic assumes normal binary mode and low RAM mirrors under DBR $86."
+  ],
+  "dataReads": [
+    {
+      "at": "86BA65",
+      "use": "819968",
+      "count": 6,
+      "stride": 2,
+      "meaning": "Six 8.8 magnitudes at file $033A65. M16/X8 with DBR $86, X is twice the oriented grade from $84:9ACD. A nonzero previous horizontal velocity supplies direction for the grade. At zero, bit 6 of +$11 does. A separate BIT of +$68 uses bit 6 of +$69 for the sign of the new velocity. The vertical word is untouched."
+    }
   ]
 }

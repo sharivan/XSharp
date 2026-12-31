@@ -84,6 +84,14 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `81:F98C` | `24 FC` | `81` | `81:FC24` | `81:F957` | Parameter 0B backward crossing to enable the fortress blend. Bank $81 entry at twice the parameter. |
 | `81:F9A4` | `3B FC` | `81` | `81:FC3B` | `81:F966` | Parameter 0B forward crossing to disable the fortress blend. Bank $81 entry at twice the parameter. |
 
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:E45B` | `03645B` | `81:F96C` | 12 | 1 | 2 | 13 | The 18 type-2 marker records use all parameters 0 through 11, without scaling X. The twelve overlapping word loads at file $03645B fetch 13 distinct bytes under DBR $86. The following TAX keeps the first byte only. Parameter zero selects integer Y at +$08, the rest select X at +$05. The last high byte belongs to the following data and does not imply a thirteenth axis selector. |
+
 ## Annotated 65C816 instructions
 
 M and X give the accumulator and index widths in bits before each instruction. Each block starts with the indicated widths.
@@ -889,6 +897,7 @@ Release the placement claim and reset the local event.
 - `XSharp/Engine/Entities/Triggers/ForegroundBlendTrigger.cs`
 - `tools/levels/hooks/x1_crossings.py`
 - `tools/levels/hooks/X1/05/Crossings.lua`
+- `tools/parity/test_x1_motion_rows.py`
 
 ## Open questions
 

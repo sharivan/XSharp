@@ -11,7 +11,9 @@
     "docs/levels/native-stage-variants.md",
     "XSharp/Engine/Entities/HUD/VileCountdown.cs",
     "XSharp/Engine/NativeVileCountdown.cs",
-    "tests/XSharp.LevelSmoke/VileCountdownSmoke.cs"
+    "tests/XSharp.LevelSmoke/VileCountdownSmoke.cs",
+    "tools/parity/test_x3_bank05.py",
+    "tools/parity/test_native_indirect_reads.py"
   ],
   "blocks": [
     {
@@ -770,6 +772,24 @@
       "count": 27,
       "stride": 2,
       "meaning": "Positive deadlines, one zero and the next unmatched comparison. The last two reads overlap the color source."
+    },
+    {
+      "at": "06C862",
+      "count": 10,
+      "stride": 8,
+      "uses": [
+        "05C345",
+        "05C357",
+        "05C367"
+      ],
+      "throughPointers": {
+        "entry": "05C32D",
+        "table": "06C84E",
+        "load": "05C339",
+        "store": "05C33C",
+        "dp": 3416
+      },
+      "meaning": "Ten decimal selectors from the stage 09 deadline. Read the length, the destination word, four payload bytes and the zero terminator. The second count read is the terminator. Changing the tens adjustment or wrapping the queue cursor changes neither the source pointer nor the order of these eight bytes."
     }
   ]
 }

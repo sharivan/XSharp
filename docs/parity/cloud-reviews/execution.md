@@ -1,6 +1,6 @@
 # Instruction and conditional branch evidence
 
-The [queue](status.md) and [additional entry probes](follow-ups.md) together ran 3372 test methods. Counts below include only instructions actually fetched by those bounded tests on the pinned revisions. A passing test can exercise callees. A hook can supply data or replace a service. The counters describe controlled CPU paths and do not measure console time, gameplay reachability or whole-scene parity.
+The [queue](status.md) and [additional entry probes](follow-ups.md) together ran 3378 test methods. Counts below include only instructions actually fetched by those bounded tests on the pinned revisions. A passing test can exercise callees. A hook can supply data or replace a service. The counters describe controlled CPU paths and do not measure console time, gameplay reachability or whole-scene parity.
 
 An instruction counts when its actual bytes, including operand length, match a reviewed instruction at the same file offset. The width column additionally requires M and X to match at least one review of that offset. An opcode with a fixed length can execute under several width combinations. This distinction matters for accumulator and index operations. Relocated code must still match the installed template. The probe records each conditional decision before changing PC, including zero-displacement branches.
 
@@ -21,6 +21,7 @@ The table includes each review named by the two registers. A review can share co
 | [x1-actor-01](../native-code/x1/x1-actor-01.md) | 188 / 995 | 188 | 13 / 75 | 12 |
 | [x1-actor-03](../native-code/x1/x1-actor-03.md) | 449 / 904 | 448 | 44 / 92 | 27 |
 | [x1-actor-11](../native-code/x1/x1-actor-11.md) | 979 / 1425 | 977 | 109 / 158 | 83 |
+| [x1-actor-15](../native-code/x1/x1-actor-15.md) | 229 / 505 | 229 | 27 / 58 | 17 |
 | [x1-actor-16](../native-code/x1/x1-actor-16.md) | 174 / 190 | 174 | 20 / 21 | 15 |
 | [x1-actor-17](../native-code/x1/x1-actor-17.md) | 469 / 486 | 469 | 50 / 52 | 43 |
 | [x1-actor-18](../native-code/x1/x1-actor-18.md) | 445 / 473 | 445 | 53 / 56 | 36 |
@@ -60,6 +61,7 @@ The table includes each review named by the two registers. A review can share co
 | [x1-checkpoint-loader](../native-code/x1/x1-checkpoint-loader.md) | 323 / 340 | 323 | 21 / 22 | 17 |
 | [x1-dash-command](../native-code/x1/x1-dash-command.md) | 246 / 283 | 246 | 43 / 50 | 16 |
 | [x1-drop-motion](../native-code/x1/x1-drop-motion.md) | 403 / 433 | 403 | 44 / 49 | 36 |
+| [x1-event-04](../native-code/x1/x1-event-04.md) | 318 / 411 | 317 | 45 / 47 | 41 |
 | [x1-event-08](../native-code/x1/x1-event-08.md) | 281 / 286 | 281 | 26 / 26 | 25 |
 | [x1-event-0b](../native-code/x1/x1-event-0b.md) | 96 / 98 | 96 | 9 / 9 | 7 |
 | [x1-event-0d](../native-code/x1/x1-event-0d.md) | 388 / 389 | 388 | 35 / 36 | 33 |
@@ -327,6 +329,7 @@ The table includes each review named by the two registers. A review can share co
 | [x1-shared-87c5b0](../native-code/x1/x1-shared-87c5b0.md) | 54 / 54 | 54 | 7 / 7 | 6 |
 | [x1-shared-87c62e](../native-code/x1/x1-shared-87c62e.md) | 80 / 80 | 80 | 15 / 15 | 9 |
 | [x1-shared-87c646](../native-code/x1/x1-shared-87c646.md) | 140 / 141 | 140 | 16 / 16 | 15 |
+| [x1-shared-87c6b1](../native-code/x1/x1-shared-87c6b1.md) | 290 / 330 | 290 | 32 / 36 | 21 |
 | [x1-shared-87c6d0](../native-code/x1/x1-shared-87c6d0.md) | 119 / 119 | 119 | 10 / 10 | 5 |
 | [x1-shared-87c95c](../native-code/x1/x1-shared-87c95c.md) | 61 / 61 | 61 | 7 / 7 | 4 |
 | [x1-shared-87cef3](../native-code/x1/x1-shared-87cef3.md) | 197 / 197 | 196 | 19 / 19 | 18 |

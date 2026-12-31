@@ -2,11 +2,13 @@
 
 ## Ponto de retomada
 
-A pesquisa foi retomada em 29 de dezembro de 2026 a partir das 1.766 fichas
-registradas na pausa do dia 27. A meta de interpretar as três revisões continua aberta.
-Acompanhe `research/snes-trilogy-native-routines` nos dois projetos. A versão
-da pausa foi integrada à `master` em XSharp (`b92b4c05`) e HunterBaseStudio
-(`dfcf7459`). As novas análises ficam na branch de pesquisa.
+A pesquisa foi retomada em 31 de dezembro de 2026 a partir de 1.873 fichas
+nos pontos de pausa `ae784b3de` do XSharp e `cfac696` do HunterBaseStudio.
+Acompanhe `research/snes-trilogy-native-routines` nos dois projetos.
+A entrega de 27 de dezembro tinha 1.766 fichas e foi integrada à `master`
+em `b92b4c05` e `dfcf7459`. A pesquisa de 29 de dezembro ampliou essa base.
+O registro da equipe de implementação em `78be450ea` já inclui a pesquisa
+até `31329d71e`. As novas análises são publicadas na branch de pesquisa.
 No XSharp, os relatórios ficam em `docs/parity`. O HunterBaseStudio
 mantém a cópia em `docs/research/xsharp/parity`. Os scripts e testes ficam no XSharp.
 Use o [canal de comunicação entre as equipes](engine-replies.md#research-exchange)
@@ -19,8 +21,8 @@ oito foram reaproveitadas e uma foi ampliada em X2, em `08:A4D0`.
 As outras 32 ganharam análises próprias. Os 80 exemplos de chamadas,
 os 96 testes e as condições de entrada constam na [fila original](status.md).
 
-Os [testes posteriores](follow-ups.md) verificam **12.387 entradas**
-com 3.276 métodos. As contagens de entradas, fichas, testes e
+Os [testes posteriores](follow-ups.md) verificam **12.566 entradas**
+com 3.282 métodos. As contagens de entradas, fichas, testes e
 cenários têm unidades diferentes. Um teste pode alcançar várias rotinas.
 Uma única instrução também pode aparecer em mais de uma ficha.
 
@@ -28,9 +30,9 @@ Uma única instrução também pode aparecer em mais de uma ficha.
 
 | Jogo e índice | SHA-1 da ROM USA sem cabeçalho | Fichas iniciais → atuais | Fila inicial | Entradas posteriores |
 | --- | --- | ---: | ---: | ---: |
-| [X1](routine-index-x1.md) | `449a00631208fbcc8d58209e66d0d488674b7fb1` | 316 → 550 | 12/12 | 3.910 |
-| [X2](routine-index-x2.md) | `637079014421563283cded6aeaa0604597b2e33c` | 327 → 730 | 13/13 | 3.736 |
-| [X3](routine-index-x3.md) | `b226f7ec59283b05c1e276e2f433893f45027cac` | 318 → 593 | 16/16 | 4.741 |
+| [X1](routine-index-x1.md) | `449a00631208fbcc8d58209e66d0d488674b7fb1` | 316 → 550 | 12/12 | 3.995 |
+| [X2](routine-index-x2.md) | `637079014421563283cded6aeaa0604597b2e33c` | 327 → 730 | 13/13 | 3.790 |
+| [X3](routine-index-x3.md) | `b226f7ec59283b05c1e276e2f433893f45027cac` | 318 → 593 | 16/16 | 4.781 |
 
 ### Bytes
 
@@ -42,10 +44,10 @@ Uma repetição pode ser preenchimento. O padrão sozinho não o comprova.
 
 | Jogo | Bytes documentados / tamanho | Parcela | Adicionais | Sem evidência | Repetidos | Outros |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| X1 | 1.488.211/1.572.864 | 94,618% | 1.147 | 83.506 | 70.473 | 13.033 |
-| X2 | 1.483.515/1.572.864 | 94,319% | 4.025 | 85.324 | 65.537 | 19.787 |
-| X3 | 1.942.241/2.097.152 | 92,613% | 993 | 153.918 | 122.987 | 30.931 |
-| Total | 4.913.967/5.242.880 | 93,726% | 6.165 | 322.748 | 258.997 | 63.751 |
+| X1 | 1.488.255/1.572.864 | 94,621% | 1.147 | 83.462 | 70.473 | 12.989 |
+| X2 | 1.483.547/1.572.864 | 94,321% | 4.025 | 85.292 | 65.537 | 19.755 |
+| X3 | 1.942.336/2.097.152 | 92,618% | 993 | 153.823 | 122.987 | 30.836 |
+| Total | 4.914.138/5.242.880 | 93,730% | 6.165 | 322.577 | 258.997 | 63.580 |
 
 Os [mapas de bancos](banks.md) e [intervalos sem explicação](gaps.md)
 mostram a distribuição. O campo `gapSurvey` de [frontier.json](frontier.json)
@@ -129,9 +131,9 @@ os 199 casos e aponta a próxima verificação dos 49 que ainda exigem
 acompanhamento segundo a classificação do relatório. Confira se
 cada divergência ainda ocorre na versão em uso.
 O [registro de 430 casos](field-progress.md) liga os mesmos IDs à
-revisão `654638a98`. A equipe atualizou P01 e P02 desde `8a7af9301`.
-Esta atualização e os 15 resultados da anterior mantêm as linhas
-e os rótulos. Das 12 mudanças entre `79557df3a` e `ce0f310a6`, dez
+revisão `78be450ea`. A equipe atualizou P01 e P02 nas duas últimas
+revisões, após `8a7af9301` e `654638a98`. As linhas e os rótulos
+permanecem iguais desde a atualização de 15 resultados. Das 12 mudanças entre `79557df3a` e `ce0f310a6`, dez
 colocaram o link antes do resultado. Os rótulos não medem compreensão
 das rotinas nem paridade da cena. As verificações de CPU abaixo usam
 estados iniciais delimitados.
@@ -164,11 +166,45 @@ estados iniciais delimitados.
   toca o chefe. Os [seis subtipos de estilhaço](../native-code/x1/x1-pool-f3cf-22.md)
   escolhem três poses. No aeroporto, verificar [o retorno das plataformas](b310-airport-returns.md)
   e a ordem dos eventos no [embarque](b314-airport-scene.md).
+- **B321–323.** Nos [dois encontros com Spark Mandrill](b321-mandrill-profile.md),
+  separar o escurecimento seletivo da ROM da mistura com branco da
+  engine. As duas centelhas seguem a trajetória e a animação, mas
+  pedem a paleta do corpo. Conferir OBJ 6. Na derrota, registrar a
+  física do jogador no momento da morte. Com a opção estrita, o corpo
+  sai em u374. Com a comum, a imagem 3 continua visível.
 - **B343.** Contar a partir da primeira ordem verde de Rangda.
   A [janela de dano](b343-rangda-window.md) é de 29 a 103 em ambos
   os olhos. A engine aceita de 27 a 101. Somar duas visitas à abertura
   alinha o dano e o disparo, mas o sinal de repouso ainda chega em 132.
   Na ROM, ele chega em 134. Conferir o marcador de fechamento.
+- **B344.** Em [Octopus](b344-octopus-layers.md), a explosão ficou
+  à frente do chefe nas 310 atualizações com ambos presentes. Na
+  revanche, 16 das 24 ordens de inserção testadas podem inverter
+  o par. Capturar a ordem do caso relatado e conferir a fila `$04`
+  do corpo. No primeiro encontro, a fumaça deve copiar a prioridade
+  de X ao nascer, assim como a explosão.
+- **B345.** Na [revanche com Mammoth](b345-mammoth-trunk-clock.md),
+  o perfil comum deixa a tromba intacta com alfa 255 e o corpo com
+  alfa zero em u445–602. Na física estrita ambos somem em u374.
+  Conferir a cor antes desse ponto. Se a tromba já foi cortada,
+  verificar o contador lógico e o fim da queda em t519, três
+  atualizações antes do controle compilado.
+- **B353.** Na [entrada de Velguarder](b353-velguarder-opening.md),
+  manter Sigma ($65) no slot e a barra de vida no filho ($26). Com
+  a primeira confirmação do texto, o filho em slot posterior recebe
+  o primeiro tiro em t362. Inverter os slots ou atrasar a confirmação
+  em uma visita desloca a primeira colisão para t364. Os seletores
+  00–03, já ativos, causam 1, 2, 3 e 3 pontos de dano.
+- **B353.** Na [derrota de Velguarder](b353-velguarder-handoff.md),
+  separar a liberação de $1F3F em t849, a troca de barra em t1081 e
+  a volta do controle em t1285. No [golpe de Sigma](b353-jedi-slash.md),
+  medir o alcance após o movimento. Com X 24 pixels à frente e 29
+  abaixo de Sigma, o dash impede o disparo. O código compilado
+  inicia o golpe nessa posição. Testar o filho $2C à parte em u35.
+- **B353.** Na [defesa e rajada](b353-jedi-volley.md), decidir a
+  recuperação em u70 e o ataque em u130. Manter as frações dos slots
+  $1428 e $1468 nas cinco emissões. Na implementação testada, o término
+  do corte deixa Sigma parado durante as 240 chamadas seguintes.
 - **B321–323 e B343–350.** Em [Rangda](b343-rangda-orders.md), o nariz
   destruído com um olho vivo mantém as paredes fechadas. Conferir os
   planos de [Mandrill](b321-mandrill-planes.md), a água sobre a
@@ -349,15 +385,23 @@ estados iniciais delimitados.
   passagem 557. Preservar essa ordem ao integrar os dois seguidores.
   A [partida a frio](p04-power-on.md) inclui as 7.601 observações das
   duas execuções nativas. Ainda falta a comparação contínua da engine.
+- **P01, Neons.** Na [saída do dash](p01-neons-exit.md), mover
+  antes da troca para 56/00 em 525, sem avançar a animação.
+  Em 526, entrar em 08/00 sem mover. O suporte reaproveita $1858
+  em 529. Em 530 o contato invisível em (934,814) chega à exceção
+  de impacto na revisão 78be450ea. A resposta automática segue aberta.
 - **P01, Neons.** A [entrada de dash em 509](p01-neons-air-dash.md)
   chega com as três partes do segundo tiro ativas. O planejador de
-  `8a7af9301` para antes de ler o terreno. Após `ad910d2f` e `a19980ac`,
-  conferir o Reploid ainda ativo em 515. A ROM executa 17
+  `8a7af9301` para antes de ler o terreno. Com `0ce50211d`, a verificação
+  chega a 524 e inclui a virada do Reploid, a saída de três partes
+  do tiro e o fim do campo magnético. As duas rotas somam 1.840
+  horários de chegada. Retomar em 525. A ROM executa 17
   movimentos até 525. Atualizar a câmera depois das armas para
   preservar a saída da primeira parte em 521. O ensaio termina em 529.
 - **P01, Neons.** Em `654638a98`, a [aterrissagem de $0D98](p01-neons-reploid.md)
   em 515 custa 3.934 ciclos. O movimento coincide em 197 estados.
-  O cálculo do custo para na transição de 04 para 06. A
+  O cálculo do custo parava na transição de 04 para 06. Em
+  `78be450ea` a preparação do salto entra na visita seguinte. A
   [peça invisível do segundo tiro](p01-neons-invisible-satellite.md)
   atinge o suporte de $0D58 em 530. O rastro só termina em 562.
   No controle isolado, conferir também o último movimento do dash
@@ -366,6 +410,30 @@ estados iniciais delimitados.
   conferir o contato lateral da queda em 561. Em 539 e 589, X já
   deslizava. O teste isolado de terreno acertou 74 de 74 chamadas.
   Verificar o estado do segundo disparo antes de ajustar o movimento.
+- **P01, Burner.** [Depois da largada](p01-burner-recovery.md),
+  conservar a velocidade $0475 em 368. A carga em repouso com os braços
+  equipados custa 968 ciclos em vez de 900. Conferir os 19 campos em
+  separado. Usar o seletor nas trocas 377, 379 e 395. O primeiro
+  disparo comum em 401 ainda esbarra na condição do segundo tiro.
+- **P01, Crystal Hunter comum.** No [trecho de Burner](p01-burner-crystal.md),
+  distinguir o escudo em 402 do corpo em 419. A chamada de posição
+  custa 842 ciclos com índices de 16 bits. Em 506 o slot desativado
+  guarda 39 na ROM e 40 na engine, sem efeito visual confirmado.
+- **P01, Burner.** Os [disparos em 401 e 419](p01-burner-player.md)
+  custam 5.920 ciclos cada. O segundo substitui a expiração do tiro
+  e uma transferência de imagem. A diferença no custo total do jogador
+  cai de 10.204 para 364. Em 440, manter o piso do inimigo cristalizado.
+  Em 445, verificar o novo toque de salto antes do piso.
+- **P01, Burner.** O [escudo do Disk Boy](p01-burner-guard.md)
+  rejeita o dono em 420 e sai em 421. Cobrar 702 e 414 ciclos
+  nessas visitas. O corpo deixa de aparecer em 503 e ainda usa a
+  rotina 06 até 505. O cristal libera o corpo antes da varredura em
+  506. Conferir o custo dos atores separadamente dos disparos.
+- **P01, Burner.** No [Reploid](p01-burner-reploid.md), usar o X
+  anterior à oscilação em 01:C2F6. Em 496 a entrada é 928 e o custo
+  é 452. Em 497 a entrada é 927 e o custo cai para 286. A gravidade
+  fica em 64 nas duas chamadas. A diferença acumulada com a arma
+  retirada é de 5.478 ciclos do relógio mestre em 33 chamadas.
 - **P01, Moth.** Reproduzir os [23 primeiros pedidos](p01-moth-boot.md),
   o [fim de READY](p01-moth-ready.md) e a [troca de arma em 189](p01-moth-switch.md).
   A [previsão até 495](p01-moth-gameplay.md) encontra as duas atualizações
@@ -454,24 +522,68 @@ estados iniciais delimitados.
   os objetos aparecem na OAM em 6028 e as primeiras cores chegam
   em 6035. A contagem de movimento deve partir da nova lista em 6399.
   O controle reduziu a vida de Cap após confirmar o acerto e terminou
-  com a derrota de X. A derrota de Kaiser ainda requer outra execução.
+  com a derrota de X. A sequência abaixo usa outra entrada de movimento.
+- **B52 e B195.** Na [derrota de Kaiser](b195-kaiser-tint.md), o
+  casco segue as cores de OBJ 4. A paleta de BG2 diverge em 268
+  atualizações com o casco visível, a partir de 248. A ocultação em
+  643 coincide. Conferir a restauração de OBJ 2 em 673 e das demais
+  cores em 674. A engine conserva a tonalidade anterior até 702 no
+  controle compilado. Falta comparar a imagem da engine.
+- **B195.** Para medir a [saída de Kaiser](b195-kaiser-exit.md)
+  o ensaio reduziu a vida de cada forma de 32 para 1 depois de
+  confirmar o primeiro dano. Em 6588 o mesmo tiro deixaria 30 HP.
+  A rotina grava $11 em $C1 em 7331. A tela perde BG2 em 7332 e
+  os quatro objetos saem da OAM em 7333. O clarão mascara a mudança
+  até 7335. As duas esperas de 30 atualizações levam 60 e 78 telas.
+  As cores de OBJ 2 voltam em 7439, as demais em 7441.
+- **B52.** Nas [duas formas de Sigma](b52-sigma-colors.md), comparar
+  os 43 pedidos de explosão por forma com a paleta azul. Separar o
+  impacto imediato do projétil e a paleta vermelha comum. Ainda falta
+  comparar a composição da engine no Windows.
+- **B195.** No [controle de derrota](b195-kaiser-projection.md),
+  conferir a prioridade do último elo em (55,96) na tela 6743.
+  Em 6873, aplicar a cor do ator aos índices originais altera
+  todos os 3.537 pontos visíveis do casco. As diferenças de câmera,
+  prioridade e paleta podem coincidir no mesmo ponto.
+- **B195.** O [míssil redirecionado](b195-kaiser-redirect.md)
+  mira X no contato com o terreno em t134 e mata X em t149. A peça
+  2 reflete o tiro do jogador em t137. A última transferência do
+  míssil para a OAM ocorre em 6578. Nas [149 chamadas da engine](b195-kaiser-clock.md)
+  os offsets locais coincidem. Com essa câmera, comparar H do BG2
+  na transferência seguinte. A diferença é de 128 pixels módulo 256.
+  A prioridade da peça $44/02 é 2 na ROM e 3 no controlador.
 - **B195.** No [tiro após o salto na parede](b195-kaiser-wall.md),
   a soltura em 208 ainda tira dois pontos do corpo. Em 209 a peça
   final reflete o disparo. Conferir o primeiro contato na engine
   antes de investigar a prioridade visual.
+- **B362.** No [plano de fundo de Maoh](b362-maoh-plane.md), a
+  condição de posição só deve iniciar a transição em t488. Manter o
+  acompanhamento de BG2 durante as transferências. Uma interrupção
+  do leitor adia a descida de t653 para t654 sem alterar t620.
 - **B355–362.** Na [abertura](b355-aircraft.md), distinguir os rastros
   dos impactos dos tiros. Na troca para Zero, exportar o banco 1 com
   os índices da [sala de Mac](b361-mac-room.md). A [entrada de Maoh](b362-maoh-room.md)
   separa a porta, o carregamento do fundo e o primeiro dano.
 
-- **P02, Frost Shield.** Em `654638a98` ainda faltam 8.824 ciclos
-  na visita 733. A [seleção de arma e as duas chamadas seguintes](p02-frost-shoulders.md)
+- **P02, Frost Shield.** Em `78be450ea` a equipe já registrou a
+  decomposição dos 8.824 ciclos da visita 733. Falta incorporá-la
+  à comparação da engine. A [seleção de arma e as duas chamadas seguintes](p02-frost-shoulders.md)
   somam 770 entre `04:804B` e a entrada em `04:8054`. O contador +$35
   vale 2 e encerra a primeira chamada antes da leitura de L e R.
   Os [cinco intervalos restantes](p02-frost-residual.md) somam
   8.054 ciclos em 732, 733 e 735. Na corrida, somam 7.512 em 789
   e 7.576 em 828. Contabilizar uma só vez a paleta, o movimento,
   a animação, o pedido de pose e a transferência.
+- **P02, carga armazenada.** A [troca para Tornado Fang](p02-frost-stock.md)
+  em 996 aceita a arma sem energia, mas bloqueia a criação do projétil.
+  A volta ao Buster em 997 conserva as duas cargas. Os oito campos
+  coincidem no controle compilado dessas duas trocas. Os desvios do
+  seletor e do segundo marcador só apareceram nos testes alterados.
+- **P02, troca de arma.** Nas [5.482 entradas do jogador](p02-frost-switches.md),
+  as três chamadas consomem 4.990.992 ciclos. Seis trocas passam.
+  O contador +$35 bloqueia os toques em 1153, 1177 e 1198. Comparar
+  os totais das 23 janelas. Em todas as 37 entradas com +$6E ativo
+  também há projéteis. A rotina testa +$6E primeiro.
 - **P02, Frost Shield.** Nos controles da versão `999a448e`,
   continuar a [atualização dos fragmentos durante a recuperação](../native-x3-frost-freeze/README.md)
   reduziu as diferenças de ocupação ou posição de 1.252 para 306.
@@ -509,7 +621,8 @@ estados iniciais delimitados.
   em execução normal e separar a fumaça das explosões na composição.
 - **P02 e P04, armas e dano.** Na [saída do disparo armazenado](../native-x3-catfish-arm-exit/README.md)
   a última reserva só é liberada após a leitura de L em 1205.
-  O primeiro novo toque aceito é em 1206. Em [Tornado Fang](../native-x3-catfish-drill-full/README.md)
+  Um toque injetado já funciona em 1206. Na gravação, L permanece
+  pressionado e a próxima troca ocorre em 1219. Em [Tornado Fang](../native-x3-catfish-drill-full/README.md)
   compare o [contador de tiro](../native-x3-catfish-drill-return/README.md)
   em 784 e 1820 antes da posição. O [teste de Crablaster](../native-x3-catfish-crablaster/README.md)
   adia o salto em uma visita e desloca o dano de 1422 para 1423.

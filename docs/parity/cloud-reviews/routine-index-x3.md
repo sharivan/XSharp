@@ -136,7 +136,7 @@ Consulte também [despacho](../native-dispatch/x3.md), [eventos](../native-place
 | [`00:DCC0`](../native-code/x3/x3-actor-rolling-rock.md) | `005CC0` | Rolling rock motion, carrier links and delayed cleanup | 0 | 221/690 | 17/78 | [5](../native-code/x3/x3-actor-rolling-rock.md#open-questions) |
 | [`00:DCC0`](../native-code/x3/x3-actor-snow-rider.md) | `005CC0` | Snow Rider terrain probes and pilot handoff | 0 | 516/835 | 27/63 | [3](../native-code/x3/x3-actor-snow-rider.md#open-questions) |
 | [`00:DCC0`](../native-code/x3/x3-actor-wind-turbine.md) | `005CC0` | Wind Turbine and width-dependent gust release | 0 | 383/588 | 31/45 | [3](../native-code/x3/x3-actor-wind-turbine.md#open-questions) |
-| [`00:DCC0`](../native-code/x3/x3-shared-05c2a5.md) | `005CC0` | Vile fortress deadline, digit scheduling and shared palette target | 13 | 283/296 | 18/19 | [3](../native-code/x3/x3-shared-05c2a5.md#open-questions) |
+| [`00:DCC0`](../native-code/x3/x3-shared-05c2a5.md) | `005CC0` | Vile fortress deadline, digit scheduling and shared palette target | 53 | 283/296 | 18/19 | [3](../native-code/x3/x3-shared-05c2a5.md#open-questions) |
 | [`00:DCC0`](../native-code/x3/x3-stage-route.md) | `005CC0` | Stage completion, Stage Select confirmation and the next stage | 35 | 653/1.047 | 36/94 | [10](../native-code/x3/x3-stage-route.md#open-questions) |
 | [`00:DCC2`](../native-code/x3/x3-actor-walk-blaster.md) | `005CC2` | Walk Blaster attack and projectile submission | 0 | 287/757 | 21/75 | [4](../native-code/x3/x3-actor-walk-blaster.md#open-questions) |
 | [`00:DCC6`](../native-code/x3/x3-actor-trapper.md) | `005CC6` | Trapper alarm geometry, linked lights and contact selection | 0 | 502/732 | 43/75 | [5](../native-code/x3/x3-actor-trapper.md#open-questions) |

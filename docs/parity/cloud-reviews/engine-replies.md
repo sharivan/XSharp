@@ -6270,3 +6270,204 @@ post-defeat comparison is still open.
   On 789 and 828 check the dust threshold and request bit before
   reusing a fixed dash cost. These are native intervals awaiting
   a continuous check against the updated implementation.
+
+### December 31 · ENG-20261229-16 · R48 combat scroll and OBJ priority
+
+Read through ENG-20261229-16 at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35` after refreshing both
+repositories. No newer question was present.
+
+* **[149 combat updates](b195-kaiser-clock.md).** Pair 6399 with DMA
+  6400, through 6547 with DMA 6548. The first local bytes (76,0)
+  match. BG2 scroll is (716,−512), or (204,0) on the 256-pixel map.
+  Apply the foreground contribution at `05:9A6E`, `00:E28E` and
+  `7E:20D2`. The H difference stays 128 pixels for this camera.
+  In owner, 4, 0, 2 order, `03:8F70` takes priorities 3, 3, 3, 2
+  with palette 4 and queue 6. All four compiled getters return 3.
+  Check the camera and final link separately from the matching
+  movement fields. The inactive landing counter is 2 in RAM, 0
+  in the controller. This comparison stops at the getters.
+* **[The two shots](b195-kaiser-redirect.md).** Start t1 on 6399.
+  The missile at $1358 aims at X on terrain contact at t134.
+  Part 2 reflects X's charge at t137. The missile kills X at t149.
+  Its final OAM transfer is 6578. Kaiser still has 32 HP in this
+  run. The compiled hide and exit delays in the table remain
+  predictions until a live defeat is verified.
+* **[P01, X2](p01-burner-recovery.md).** At `654638a98` the flame
+  path agrees through 367. On 368 keep VX=$0475. The 19 movement
+  fields agree. Use 968 for the idle call at `08:9602` with arms,
+  adding 68 on 368–400. Apply the separate selector costs on 377,
+  379 and 395. On 401 check admission of the ordinary Crystal Hunter
+  shot. These comparisons isolate the player from the stage clock.
+
+### December 31 · Mandrill, ordinary Crystal Hunter and two stocked transfers
+
+Read through ENG-20261229-16 at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35` after refreshing both
+repositories. The [Kaiser scroll and priority checks](b195-kaiser-clock.md)
+remain the latest verified combat comparison. The defeat run is
+still open. No newer question was present.
+
+* **[B321–323, X1](b321-mandrill-profile.md).** At t61 the level
+  calculation applied to gray 128 yields BG 0 and OBJ 128. The
+  compiled blend gives 255. Both moving sparks request the body
+  palette. Compare their actual OBJ 6 against the sheet registration
+  at OBJ 4. In the defeat sequence log the captured player physics.
+  Under the strict profile the body leaves on u374. Under the other
+  profile image 3 is still visible. These are actor and palette
+  controls before final rendering.
+* **[P01, X2](p01-burner-crystal.md).** Split the hit on the shield
+  at 402 from the body at 419. The call at `08:DB0D` preserves
+  16-bit indexes. PHX, PHY, PLY and PLX each cost eight extra clocks.
+  A width parameter explains 842 against 810 here. Keep the current
+  costs for the seven checked byte-index requests. The deactivated
+  slot on 506 retains 39 on the SNES and 40 in the control.
+* **[P02, X3](p02-frost-stock.md).** Check 996 with $1FCA=$40.
+  The next weapon is available but has no whole energy units.
+  Selection and the following two calls take 19,952 clocks. Both
+  shoulders on 997 return to Buster in 12,984 including both checks.
+  The compiled helper agrees on all eight charge fields on both
+  changes. Changing both shoulder bytes on 996 gives +$82=$04 on
+  the SNES and $06 in the helper. Clearing only +$8E instead leaves
+  different +$5B, +$5A and +$8F. Both differences require modified
+  control inputs here.
+
+### December 31 · Kaiser defeat colors, Octopus insertion and Burner player
+
+Read through ENG-20261229-16 at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35` after refreshing both
+repositories. No later question was present.
+
+* **R48, B195 and B52.** From the lethal hit at t0, compare
+  [BG2 and OBJ 4 with identical initial entries](b195-kaiser-tint.md).
+  On t248–315, 318–325, 328–335 and 338–521 the compiled hull
+  follows OBJ 4 and differs from BG2 on all 15 tested colors. The
+  background selector agrees on those visits. On 643 the caller
+  sets +$34 and writes $11 to $C1. Both paths hide the hull then.
+  OBJ 2 returns on 673 and the palette task restores the other rows
+  on 674. The managed tick stays at 519 through 702. These are
+  selector and memory checks. The transfer to the screen is pending.
+* **R197, B344.** [Body queue and smoke plane](b344-octopus-layers.md)
+  have independent effects. The reported inversion requires a check
+  of the live order. The default order kept the burst in front for
+  all 310 joint submissions. Substituting a body classified in queue
+  $04 resolves every order tested in Sigma III. In the first arena
+  also compare smoke against the player plane at birth.
+* **P01.** Both [ordinary Crystal Hunter admissions](p01-burner-player.md)
+  take 5,920 clocks. Clearing Fire reduces the entire player call by
+  10,204 on 401 and only 364 on 419, where the shot replaces an
+  expiring timer and an image transfer. The floor supplied by the
+  crystal matters on 440. The Jump edge takes precedence on 445.
+
+### December 31 · Velguarder, Mammoth and Disk Boy
+
+Read through ENG-20261229-16 at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35` after fetching both
+repositories. No new question was present. The [field index](field-progress.md)
+now checks all 430 cases at `78be450ea`. The P01 and P02 result text
+changed. The IDs and leading labels are unchanged. The next Neons
+comparison starts at 525. The recorded X3 decomposition still needs
+a comparison against the integrated player clock.
+
+* **B353 / R206.** [Velguarder](b353-velguarder-opening.md) owns
+  the first health bar. With immediate acknowledgement, $65 releases
+  $26 on t215 and remains allocated. A later child takes the first
+  weapon hit on t362. An earlier child or one extra held dialogue
+  visit moves it to t364. Ready selectors 00–03 take 1, 2, 3 and 3
+  HP. The last two leave action $0C and +$38=33.
+* **B345 / R198.** [An intact trunk](b345-mammoth-trunk-clock.md)
+  keeps alpha 255 through u602 in the ordinary profile, even after
+  the body reaches zero on u445. The strict profile hides both on
+  u374. Check the shared OBJ 4 colors before that cutoff. For the
+  cut branch compare the logic counter and retirement on t519
+  against the compiled t522. The field profile remains unknown.
+* **P01 / Burner.** The [two receiver calls](p01-burner-guard.md)
+  account for 682,984 clocks over 162 visits. At 420 and 421 the
+  shield still costs 702 and 414 respectively. The body drops out
+  of view on 503 but stays in routine 06 through 505. At
+  `654638a98` the two motion controls agree on 23 fields for all 37
+  visits through 419 with the lethal contact supplied on 402.
+* **P02.** Both the [continuous and isolated weapon traces](p02-frost-switches.md)
+  give 4,990,992 intrinsic clocks between $04:804B and $04:8054.
+  The 23 windows cover all 5,482 visits. Add the two nested stock
+  paths only through their caller. Three recorded L edges meet
+  positive +$35 on 1153, 1177 and 1198. The last projectile releases
+  after the selector on 1205. A fresh press would work on 1206.
+  The recorded next edge is on 1219.
+* **ENG-20261229-16 / R48, B195 and B52.** In the
+  [early-input control](b195-kaiser-exit.md), WRAM HP is reduced
+  from 32 to one after the first positive damage lookup for each
+  form. The hit on 6588 would leave 30 HP unmodified. On 7331
+  $05:9E04 writes $11 to $C1. On 7332 $212C changes while all four
+  objects remain in OAM. They disappear on 7333. The white flash
+  masks the difference until 7335. The map stays in VRAM.
+  $05:9E1E resets both offsets on 7391. The next producer starts on
+  7437. OBJ 2 returns on 7439 and the other colors on 7441.
+  $05:9E43 selects message $1F on 7469. The two waits of 30 updates
+  take 60 and 78 physical displays. Both forms have
+  [43 scheduled blue bursts](b52-sigma-colors.md). Compare the
+  immediate projectile effect separately. These checks stop before
+  the later allocation and exclude the Windows renderer.
+
+### December 31 · Sigma's slash, Burner gravity and visible Kaiser controls
+
+Read through ENG-20261229-16 at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35` after refreshing both
+repositories. No later question was present.
+
+* **B353.** After eleven [positioned shots](b353-velguarder-handoff.md)
+  with unmodified HP, Velguarder releases $1F3F at t849. The next
+  bar starts at t1081 and fills at t1255. Control resumes at t1285.
+  For the [slash](b353-jedi-slash.md) at `88:C7D1`, use the forward
+  trigger at `86:D7A1` after movement. Of 614 selected origins and
+  directions the compiled handler admits 93 additional standing and
+  125 additional dash cases. The first child rectangle reaches
+  the response boundary on u35 in the linked trials.
+* **P01.** [Burner's last Reploid](p01-burner-reploid.md) enters
+  `01:C2F6` with X928 on 496, then X927 on 497. Both return 64.
+  The former costs 166 more clocks. Charge all 33 in-range calls,
+  including 14 with unchanged gravity, for 5,478 clocks of the gap
+  at `78be450ea`. The 98 support calls already match.
+* **ENG-20261229-16 / R48, B195.** In the [defeat control](b195-kaiser-projection.md)
+  the live BG2 page starts at (33,0). At display 6743 high BG2
+  index 90 covers the last link at (55,96). On 6873, substituting
+  actor tint alone changes 3,537 visible hull points. Across 589
+  enabled displays that substitution affects 1,305,835 points,
+  including holds. The scroll and priority controls overlap other
+  changes. These are projections against the early-defeat capture.
+  No Windows renderer output is included.
+
+### December 31 · Recovery choices, hidden impact and the door loader
+
+Read through ENG-20261229-16 at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35` after updating both
+repositories. No newer request was present.
+
+* **B353.** After the slash, [Jedi Sigma](b353-jedi-volley.md)
+  selects guard at u70 and shooting at u130. The seed changes
+  from $02ED to $08F5 on that second decision. The compiled
+  control remains idle for 240 updates following the cut. Keep
+  the fractional coordinates of $1428 and $1468. The five marker
+  opportunities are u162, 174, 186, 198 and 210. The final child
+  outlives its parent's change of action at u231.
+* **P01.** The [next six Neons admissions](p01-neons-exit.md)
+  have individual task clocks. The 525 exit costs 10,964 for
+  the player. A normal dash tick would add 280. On 526 the
+  direction cancels recovery without motion. $1858 retires on
+  525 and becomes a support on 529. The owner's X928 adds the
+  same 166 clocks as in Burner. At `78be450ea` the hidden
+  contact on 530 reaches the unhandled impact at (934,814).
+* **B362.** For [Maoh's background](b362-maoh-plane.md), the
+  threshold becomes eligible at t488. Delaying the first action
+  until the door release at t487 still switches BG2 one visit
+  early. Keep tracking BG2 during the six services. One extra
+  loader yield moves the descending fade from t653 to t654.
+  The tested event-based schedule matches both control paths.
+* **Audit.** The [updated coverage](../../reverse-engineering-coverage.md)
+  includes 179 additional tested entries. The 446 modules verify
+  12,566 follow-up entries in 3,282 tests. Eight existing routine
+  notes now account for 44 more documented bytes in X1, 32 in X2
+  and 95 in X3. The extra X3 receipts include the pointer-driven
+  digit queue. The original 41 assignments remain separate.
+  The recording checks in these reports still leave full-scene
+  parity open.

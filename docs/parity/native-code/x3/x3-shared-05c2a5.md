@@ -74,6 +74,7 @@ The source is a SNES address. The file offset is hexadecimal in the headerless i
 | `06:C76E` | `03476E` | `05:C2B1` | 224 | 1 | 1 | 224 | Saved target colors, ending immediately before the digit directory. |
 | `06:C6FC` | `0346FC` | `05:C2BC` | 21 | 2 | 2 | 42 | Twenty accepted deadlines and the first unreachable next deadline in the uninterrupted countdown. |
 | `06:C73C` | `03473C` | `05:C315` | 27 | 2 | 2 | 54 | Positive deadlines, one zero and the next unmatched comparison. The last two reads overlap the color source. |
+| `06:C862` | `034862` | `05:C345`, `05:C357`, `05:C367`, `05:C367`, `05:C367`, `05:C367`, `05:C345` | 10 | 8 | 1 + 2 + 1 + 1 + 1 + 1 + 1 | 80 | Directory `06:C84E`, entry `05:C32D`. Readers in byte order. Ten decimal selectors from the stage 09 deadline. Read the length, the destination word, four payload bytes and the zero terminator. The second count read is the terminator. Changing the tens adjustment or wrapping the queue cursor changes neither the source pointer nor the order of these eight bytes. |
 
 ## Annotated 65C816 instructions
 
@@ -585,6 +586,8 @@ Publish the queue.
 - `XSharp/Engine/Entities/HUD/VileCountdown.cs`
 - `XSharp/Engine/NativeVileCountdown.cs`
 - `tests/XSharp.LevelSmoke/VileCountdownSmoke.cs`
+- `tools/parity/test_x3_bank05.py`
+- `tools/parity/test_native_indirect_reads.py`
 
 ## Open questions
 

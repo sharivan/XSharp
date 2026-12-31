@@ -64,6 +64,14 @@ USA revision with SHA-1 `b226f7ec59283b05c1e276e2f433893f45027cac`. [Review inde
 | `04:B65F` | `22 B4` | `06` | `06:B422` | `04:B65E` | Dash alternate descriptor. This 16-bit immediate is stored at player +$20 and later used by $04:B517 with absolute indexed reads in DBR $06. |
 | `04:B664` | `18 B4` | `06` | `06:B418` | `04:B663` | Dash X descriptor. This 16-bit immediate is stored at player +$20 and later used by $04:B517 with absolute indexed reads in DBR $06. |
 
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `06:B3A2` | `0333A2` | `04:816B` | 15 | 1 | 1 | 15 | Stage priority at file $0333A2. A8/X8, DBR $06 and D=$09D8. Stage numbers 0 through 14 directly index fifteen bytes, each $20. The sampled $04:815F path writes $20 at +$A2 before the appearance merge at $04:80B2 retains base $02 and facing $40 if set. This excludes the stage $0C entrance-seven bypass. No byte beyond index 14 is included. |
+
 ## Annotated 65C816 instructions
 
 M and X give the accumulator and index widths in bits before each instruction. Each block starts with the indicated widths.
@@ -623,6 +631,7 @@ Return the suppressed sample.
 - `docs/parity/native-code/x3/x3-blizzard-buffalo.md`
 - `docs/parity/native-code/x3/x3-vertical-dash.md`
 - `docs/parity/native-code/x3/x3-air-dash.md`
+- `tools/parity/test_x3_sigma_priority.py`
 
 ## Open questions
 

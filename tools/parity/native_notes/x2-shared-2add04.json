@@ -748,5 +748,14 @@
       "use": "2AD890",
       "meaning": "Submit command $7C after the position writes."
     }
+  ],
+  "dataReads": [
+    {
+      "at": "06DB27",
+      "use": "2AD94B",
+      "count": 32,
+      "stride": 1,
+      "meaning": "Both fixed rows use the same 32 signed biases at file $035B27. The $089E gate freezes or advances $089D modulo 64. The two adjacent phases per table entry produce peaks +8 at 16 and 17 and -8 at 48 and 49. This A8/X8 absolute indexed read uses DBR $06. The paired reader and arithmetic tests are shared with x2-shared-2ada71. Count the interval once."
+    }
   ]
 }
