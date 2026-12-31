@@ -319,6 +319,15 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
         return true;
     }
 
+    // The actor updates one target before follow. A region already
+    // queued by player motion must still run after CompleteUpdate.
+    public bool TryRequestMinimumX(int left)
+    {
+        if (!initialized || !CanFollow) return false;
+        control.Request(control.Requested with { MinX = left }, allowCrossedX: true);
+        return true;
+    }
+
     // A scene owner runs before the camera pass. Unlike a streamed trigger,
     // it writes the destination consumed by this very update.
     public bool TrySetSceneBounds(Box bounds, out Box saved)

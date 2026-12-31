@@ -81,7 +81,7 @@ public sealed class X3MaohDoorTests
             if (t >= 1065 && x.Origin.X.Floor() > 6911) input |= Keys.LEFT;
             stage.Tick(input);
             Assert.Equal((6784, 6912), (bounds.EffectiveBounds.MinX, bounds.EffectiveBounds.MaxX));
-            Assert.Equal((6784, 6912), (bounds.RequestedBounds.MinX, bounds.RequestedBounds.MaxX));
+            Assert.Equal((t >= 1066 ? 6656 : 6784, 6912), (bounds.RequestedBounds.MinX, bounds.RequestedBounds.MaxX));
             Assert.Equal(6784, game.Camera.Left.Floor());
             Assert.Equal(3648, plane.BackgroundCameraPosition.X.Floor());
         }

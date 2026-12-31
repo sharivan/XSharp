@@ -24,6 +24,7 @@ public sealed class Maoh : Boss, IMaohBattle, ICameraShakeSource
     private static byte[] scripts;
     private NativeSpriteAnimation animation = new();
     private SteppedShakeControl shake = new();
+    private EntityReference<X3CameraBoundsController> cameraLimits;
     private EntityReference<ParallaxPlane> plane;
     private EntityReference<BackgroundFollow> follow;
     private EntityReference<MaohArm>[] parts = new EntityReference<MaohArm>[8];
@@ -95,6 +96,8 @@ public sealed class Maoh : Boss, IMaohBattle, ICameraShakeSource
         animation = new();
         shake = new();
         Array.Clear(parts);
+        var limits = Engine.Entities.OfType<X3CameraBoundsController>().FirstOrDefault();
+        cameraLimits = limits == null ? null : Engine.Entities.GetReferenceTo(limits);
         var parallax = Engine.Entities.OfType<ParallaxPlane>().SingleOrDefault(p => p.BackgroundRisePixels > 0);
         plane = parallax == null ? null : Engine.Entities.GetReferenceTo(parallax);
         background = parallax?.BackgroundOffset ?? default;
@@ -128,10 +131,23 @@ public sealed class Maoh : Boss, IMaohBattle, ICameraShakeSource
         }
     }
 
+    private void CloseEntrance()
+    {
+        const int left = MaohControl.Home - 128;
+        if (Engine.NoCameraConstraints || Engine.Camera.NoConstraints) return;
+        if (cameraLimits?.Target?.TryRequestMinimumX(left) == true) return;
+        var bounds = Engine.CameraConstraintsBox;
+        if (bounds.Left < left && bounds.Right >= left + Engine.Camera.Width)
+            Engine.CameraConstraintsBox = new Box(left, bounds.Top, bounds.Right - left, bounds.Height);
+    }
+
     protected override void OnThink()
     {
         bool dying = Exploding;
         base.OnThink();
+        // The display keeps the near edge in place through the very
+        // last defeat pass. It can advance again on Zero's first visit.
+        if (dying) CloseEntrance();
         if (departing) return;
         shake.Advance();
         if (dying)
@@ -199,6 +215,9 @@ public sealed class Maoh : Boss, IMaohBattle, ICameraShakeSource
         HitResponse = Control.AcceptsShots ? HitResponse.ACCEPT : HitResponse.IGNORE;
         if (Control.AcceptsShots)
         {
+            // $02:E8C7 runs only for actions $08..$0E. The one dispatch
+            // back to $06 lets the door's pending region take effect.
+            CloseEntrance();
             if (recovery != 0) recovery--;
             CheckFirstX3Weapon();
             if (Exploding) return;
@@ -271,6 +290,7 @@ public sealed class Maoh : Boss, IMaohBattle, ICameraShakeSource
 
     protected override void OnDying()
     {
+        recovery = 0;
         HitResponse = HitResponse.IGNORE;
         foreach (var part in parts) part?.Target?.Disarm();
         base.OnDying();

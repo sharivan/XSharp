@@ -16,7 +16,7 @@ public sealed class MaohStage : X3IntroMarker, IMaohStage, IPlayerControlSource,
     private X3PlayerApproachControl walk = new();
     private EntityReference<MaohPartner> guest;
     private int leadIn;
-    private bool suspended, lockEntrance, entranceClosed;
+    private bool suspended;
     public bool RoomReady => plane?.Target?.ReadyToRise ?? true;
     public bool UsesBossPlane => plane?.Target?.ControlsBackground ?? false;
 
@@ -43,7 +43,7 @@ public sealed class MaohStage : X3IntroMarker, IMaohStage, IPlayerControlSource,
         guest = null;
         leadIn = 0;
         plane = null;
-        suspended = lockEntrance = entranceClosed = false;
+        suspended = false;
         if (Engine.Boss is not IMaohBattle) return;
         var background = Engine.Entities.OfType<ParallaxPlane>().SingleOrDefault(p => p.BackgroundRisePixels > 0);
         if (background == null) return;
@@ -87,25 +87,7 @@ public sealed class MaohStage : X3IntroMarker, IMaohStage, IPlayerControlSource,
         return new(Vector.NULL_VECTOR, Vector.NULL_VECTOR, PlayerState.STAND, ResetMovement: true);
     }
 
-    public void EndApproach()
-    {
-        walk.End(this);
-        lockEntrance = true;
-    }
-
-    // $02:E8C5 writes the near edge on the first attack visit, one
-    // update after the meter fills. The limit at the far edge stays put.
-    private static void CloseEntrance()
-    {
-        const int left = 0x1A80;
-        if (Engine.NoCameraConstraints || Engine.Camera.NoConstraints) return;
-        var controller = Engine.Entities.OfType<X3CameraBoundsController>().FirstOrDefault(c => c.Alive);
-        if (controller != null && controller.EffectiveBounds.MinX == left && controller.RequestedBounds.MinX == left) return;
-        if (controller != null && controller.TryTransferScene(
-            controller.EffectiveBounds with { MinX = left }, controller.RequestedBounds with { MinX = left })) return;
-        var bounds = Engine.CameraConstraintsBox;
-        Engine.CameraConstraintsBox = new Box(left, bounds.Top, bounds.Right - left, bounds.Height);
-    }
+    public void EndApproach() => walk.End(this);
 
     public void BeginDeparture()
     {
@@ -118,14 +100,7 @@ public sealed class MaohStage : X3IntroMarker, IMaohStage, IPlayerControlSource,
     // $03:AFB6, one visit after the last upward step, dispatches victory.
     public void BeforePlayerUpdate(Player player)
     {
-        if (Engine.Paused) return;
-        if (lockEntrance)
-        {
-            lockEntrance = false;
-            entranceClosed = true;
-            CloseEntrance();
-        }
-        if (guest is null) return;
+        if (Engine.Paused || guest is null) return;
         var partner = guest.Target;
         if (player.Dying || player.Health <= 0)
         {
@@ -140,15 +115,6 @@ public sealed class MaohStage : X3IntroMarker, IMaohStage, IPlayerControlSource,
     }
 
     public void AfterPlayerMotion(Player player) { }
-
-    // Crossing X=$1B00 to the left republishes the door region. The
-    // fight owns the near edge after that request, including on defeat.
-    public override bool UpdateAfterCamera => true;
-    protected override void OnThink()
-    {
-        base.OnThink();
-        if (entranceClosed) CloseEntrance();
-    }
 
     protected override void OnDeath()
     {

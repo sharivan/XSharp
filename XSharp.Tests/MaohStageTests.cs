@@ -144,6 +144,7 @@ public sealed class MaohStageTests
         var plane = Assert.Single(game.Entities.OfType<ParallaxPlane>(), p => p.BackgroundRisePixels > 0);
         var player = game.Player;
         game.RNG.UpdateSeed(0x5034);
+        var limits = Assert.Single(game.Entities.OfType<X3CameraBoundsController>());
         int hits = 0;
         for (int t = 1035; t <= 4000 && !boss.Exploding; t++)
         {
@@ -159,6 +160,21 @@ public sealed class MaohStageTests
             }
             else stage.Tick(input);
             Assert.True(player.Alive && !player.Dying);
+            if (t is >= 1815 and <= 1818 or >= 2619 and <= 2623)
+            {
+                var expected = t switch
+                {
+                    1816 => (6784, 6656),
+                    1817 => (6782, 6784),
+                    2620 => (6784, 6781),
+                    2621 => (6781, 6783),
+                    2622 => (6783, 6784),
+                    _ => (6784, 6784)
+                };
+                var observed = (game.Camera.Left.Floor(), limits.EffectiveBounds.MinX);
+                Assert.True(observed == expected, $"Camera at {t}, expected {expected}, saw {observed}");
+                Assert.Equal(t == 1818 ? 6784 : 6656, limits.RequestedBounds.MinX);
+            }
             if (t is 1267 or 1268)
             {
                 // The initial overlap still exposes the incoming velocity.
@@ -242,7 +258,7 @@ public sealed class MaohStageTests
                 stage.TickAndRender(Keys.SHOT);
             else stage.Tick(Keys.SHOT);
             Assert.True(game.Player.InputLocked);
-            Assert.Equal(6784, game.Camera.Left.Floor());
+            Assert.Equal(System.Math.Max(x - 128, 6784 - (t - 1) * 2), game.Camera.Left.Floor());
             var phase = t switch
             {
                 < 15 => MaohDepartureControl.Step.Drop,
