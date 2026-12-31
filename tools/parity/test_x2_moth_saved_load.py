@@ -32,7 +32,23 @@ class StrikeChain(unittest.TestCase):
             (0, 0, 0x5C00, 3, 0, 0, 1, 0, 0, 3010, 0xDB80, 13, -1),
             (0, 0, 0x40FF, 7, 0, 0, 0, 0, 1, 1888, 0x40FF, 0, -1),
         )
-        for slots, active, energy, armor, trigger, held, gate, pending, boost, clocks, stock, post, slot in cases:
+        # A charge request in +59 selects $15 and also tests +7D
+        # after the allocator has found a vacancy.
+        charged_cases = (
+            (0, 0, 0x5C00, 7, 11, 0, 0, 0, 0, 6698, 0xDBC0, 22, 0, 0),
+            (0, 0, 0x5C00, 7, 11, 0, 0, 0, 1, 6698, 0xDBC0, 22, 0, 0),
+            (0, 0, 0x5C00, 3, 11, 0, 0, 0, 1, 6642, 0xDB80, 22, 0, 0),
+            (0, 0, 0x5C00, 2, 11, 0, 0, 0, 0, 6586, 0xDB80, 22, 0, 0),
+            (0, 0, 0x40FF, 7, 11, 0, 0, 0, 0, 1982, 0x40FF, 0, -1, 0),
+            (0, 0, 0x5C00, 3, 11, 0, 1, 0, 0, 4230, 0xDB80, 22, -1, 0),
+            (0, 0, 0x5C00, 7, 11, 0, 0, 0, 0, 1200, 0x5C00, 0, -1, 1),
+            (1, 1, 0x5C00, 7, 11, 0, 0, 0, 0, 1334, 0x5C00, 0, -1, 0),
+            (5, 0, 0x5C00, 7, 11, 1, 0, 0, 0, 6928, 0xDBC0, 22, 1, 0),
+            (7, 0, 0x5C00, 7, 11, 0, 0, 0, 0, 7220, 0xDBC0, 22, 3, 0),
+            (511, 0, 0x5C00, 7, 11, 0, 0, 0, 0, 2308, 0x5C00, 0, -1, 0),
+        )
+        for row in cases + charged_cases:
+            slots, active, energy, armor, trigger, held, gate, pending, boost, clocks, stock, post, slot, *live = row
             with self.subTest(slots=slots, active=active, energy=energy, gate=gate, boost=boost):
                 cpu = Probe(image, d=owner, db=6)
                 cpu._status(0x36)
@@ -42,6 +58,9 @@ class StrikeChain(unittest.TestCase):
                 for offset, value in ((0x33, 12), (0x35, active), (0x67, 2), (0xA5, trigger),
                                       (0x3D, gate), (0x0F, 0x82), (0x13, 4), (0x55, boost*16)):
                     cpu.put(owner + offset, value)
+                if live:
+                    cpu.put(owner + 0x59, 4)
+                    cpu.put(owner + 0x7D, live[0])
                 cpu.put(0x1F1E, pending)
                 cpu.put(0x1FD0, armor)
                 cpu.put(0x1F35, held*255)
@@ -54,6 +73,50 @@ class StrikeChain(unittest.TestCase):
                 self.assertEqual((cpu.trace.elapsed + 46, cpu.word(0x1FC4), cpu.byte(0x1F1E)),
                                  (clocks, stock, post))
                 self.assertEqual(cpu.byte(owner + 0x35), active + len(claimed))
+
+    def test_checkpoint_axis_reverse_crossing_and_early_clear(self):
+        from test_x2_disk_boy_guard import pair, PLAYER, reset, clocks
+
+        image = slope.moth.asm.load_game("X2")
+        cases = (
+            (1, 0, 0, 1, 0, 0, 2570, 300, 1110, -1, 1),
+            (1, 0, 0, 1, 1, 0, 2570, 300, 1128, 1, 0),
+            (1, 0, 0, 1, -1, 0, 2570, 300, 1110, -1, 1),
+            (1, 1, 0, 1, 1, 0, 2570, 300, 676, -1, 0),
+            (1, 2, 0, 1, 1, 0, 2570, 300, 686, -1, 0),
+            (1, 0, 1, 1, 0, 0, 2570, 300, 880, -1, 1),
+            (1, 0, 1, 1, 1, 0, 2570, 300, 898, 1, 0),
+            (1, 0, 0, 0, 1, 0, 2570, 300, 980, 1, 0),
+            (65, 0, 0, 1, 0, 0, 2570, 300, 1094, -1, 1),
+            (65, 0, 0, 1, 0, 1, 2570, 300, 1112, 1, 0),
+            (129, 0, 0, 1, 0, 0, 2570, 300, 1128, 1, 0),
+            (129, 0, 0, 1, 1, 0, 2570, 300, 1110, -1, 1),
+            (193, 0, 0, 1, 0, 1, 2570, 300, 1094, -1, 1),
+            (1, 0, 0, 1, 0, 0, 2340, 300, 1398, -1, 0),
+            (1, 0, 0, 1, 0, 0, 2570, 0, 1546, -1, 0),
+            (67, 1, 1, 1, 0, 1, 2570, 300, 882, 3, 0),
+            (67, 1, 1, 1, 0, 0, 2570, 300, 864, -1, 1),
+            (67, 4, 1, 1, 0, 1, 2570, 300, 882, 3, 0),
+        )
+        slot = 0x1D28
+        for packed, checkpoint, routine, linked, dx, dy, x, y, cost, write, live in cases:
+            with self.subTest(packed=packed, checkpoint=checkpoint, routine=routine, dx=dx, dy=dy):
+                cpu = pair(image, player_x=2688+dx, camera=(x, y))
+                for i in range(16):
+                    cpu.put(slot+i, 0)
+                for offset, value, size in (
+                    (0, 1, 1), (1, routine, 1), (2, packed & 64 if routine else 0, 1),
+                    (5, 2688, 2), (8, 384, 2), (10, 11, 1), (11, packed, 1), (12, 0xFB2E if linked else 0, 2)
+                ):
+                    cpu.put(slot+offset, value, size)
+                cpu.put(PLAYER+8, 384+dy, 2)
+                cpu.put(0x1FB4, checkpoint)
+                reset(cpu)
+                cpu.d = slot
+                cpu.run(0x01FC64, limit=5000)
+                self.assertEqual(sum(clocks(cpu)), cost)
+                self.assertEqual(cpu.byte(0x1FB4), checkpoint if write < 0 else write)
+                self.assertEqual(tuple(cpu.byte(slot+i) for i in range(3)), (live, live, packed & 64 if live else 0))
 
 
 def hook(low):
@@ -152,7 +215,7 @@ class SavedPlayer(unittest.TestCase):
         path = Path(os.environ["XSHARP_TEST_MOVIES"]) / movie["movie"]
         saved = slope.rx.read_verified_state(path, movie["movie_sha256"])
         start = slope.restore(image, saved)
-        inputs = slope.pads(path, movie["inputs"])[:388]
+        inputs = slope.pads(path, movie["inputs"])
         # Same 76-byte projection as X2MothSlopeStartTests.Snapshot.
         player = (
             0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0F, 0x11, 0x13, 0x14, 0x15,
@@ -168,7 +231,7 @@ class SavedPlayer(unittest.TestCase):
         from test_x2_garakuta_work import GARAKUTA
 
         controls, clocks, chain, flight = sha256(), sha256(), sha256(), sha256()
-        robot = sha256()
+        robot, checkpoints = sha256(), sha256()
         active_disk = False
         for t, row in enumerate(slope.game.advance(*start, inputs), 1):
             self.assertEqual(t, row.phase.display)
@@ -177,6 +240,7 @@ class SavedPlayer(unittest.TestCase):
             clocks.update(pack("<7Q", *(when for _, when in stamps)))
             controls.update(bytes(row.low[0x9D8+i] for i in player))
             controls.update(bytes(row.low[i] for i in world))
+            checkpoints.update(row.low[0x1FB4:0x1FB5])
             for slot in range(0xD18, 0x10D8, 64):
                 if row.low[slot+10] == 0x16 and row.low[slot+1] == 2:
                     robot.update(bytes(row.low[slot+i] for i in GARAKUTA))
@@ -186,7 +250,7 @@ class SavedPlayer(unittest.TestCase):
             if t == 38:
                 self.assertEqual(controls.hexdigest(), "82b6d7023afe702e226c12ab03c5071ddee44762e3ebd4c935ef9e27c2ad1c2b")
                 self.assertEqual(clocks.hexdigest(), "15384832713db375c0df36ce78f5a13c82a52e5b7fcaba3bab9fa10e1280809d")
-            if row.low[0x1F1E] == 13:
+            if row.low[0x1F1E] in (13, 22):
                 chain.update(hook(row.low))
             if t == 56:
                 self.assertEqual(controls.hexdigest(), "3f185ecffe530519cec70eb3a58c5e3aee6311db86fc5bb051825974dbd932e9")
@@ -198,10 +262,20 @@ class SavedPlayer(unittest.TestCase):
             if t == 315:
                 self.assertEqual(controls.hexdigest(), "edc2cc26c81f53c108dd320730fd12410e991ec732b85516276ddaf28affef5c")
                 self.assertEqual(clocks.hexdigest(), "fb816c249c831ddc4a3aab14170da7e7f982652b91e6772dc19613b9fd8e34ab")
-        self.assertEqual(t, 388)
-        self.assertEqual(controls.hexdigest(), "3bba82ad6a07366298924022a53fca6438df3334d43c13c06f445499d0e7e976")
-        self.assertEqual(clocks.hexdigest(), "8db7494d128f9a86f0bb47416274aca3f8b1ad798484334847194209ad7a3f5f")
-        self.assertEqual(robot.hexdigest(), "de447eccacae2006db1a862287c2723d564610b1f9c16f08fcb9d617f7748f43")
+            if t == 388:
+                self.assertEqual(controls.hexdigest(), "3bba82ad6a07366298924022a53fca6438df3334d43c13c06f445499d0e7e976")
+                self.assertEqual(clocks.hexdigest(), "8db7494d128f9a86f0bb47416274aca3f8b1ad798484334847194209ad7a3f5f")
+                self.assertEqual(robot.hexdigest(), "de447eccacae2006db1a862287c2723d564610b1f9c16f08fcb9d617f7748f43")
+            if t == 428:
+                self.assertEqual(controls.hexdigest(), "e1546667302a2f55acdcbed94269769d269ca35351f8d8f22ea67ff4e453cbd5")
+                self.assertEqual(clocks.hexdigest(), "459282845eb0852d546094ef10ec205654d326f34c9eab9cb54a19b7f41134c7")
+                self.assertEqual(robot.hexdigest(), "97327b176d1d5e9b1559984b3cf3a9bcff8b057e5141b9ee5a5ac315ae60deed")
+                self.assertEqual(chain.hexdigest(), "632807c447f0740ace192f7d5bc7f9b9be371eb019e75ccc13a0b224f68c6ce6")
+        self.assertEqual(t, 568)
+        self.assertEqual(controls.hexdigest(), "58329775b7b95558fe65ba86efd35195ed9c72056f4873508a7559a7664c158f")
+        self.assertEqual(clocks.hexdigest(), "97205f39e0f99dd49d3858f18da65f40fc004a78c30d80b959475cb1630f630d")
+        self.assertEqual(chain.hexdigest(), "837ec781ed9abe9176624f161c5fd534d331f9636163cffe1e3aa940986d7f15")
+        self.assertEqual(checkpoints.hexdigest(), "e2a2b9cf4fdca2997cade313ed44f4f80ef3f3d3fc312126e17a7cc5a0e783b4")
         self.assertEqual(flight.hexdigest(), "2a2999060457888364432de14ad236782ac5e72b37d63e7d80c229e759a9c630")
 
 

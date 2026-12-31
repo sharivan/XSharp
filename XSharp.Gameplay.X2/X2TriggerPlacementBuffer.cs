@@ -139,7 +139,7 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
         {
             bool observer = queuePendingEnemies && bank[pos + 3] == 0x21 && bank[pos + 4] == 0;
             bool magnetic = CollectMagneticFields && bank[pos + 3] == 0x1B && bank[pos + 4] < 4;
-            if (!OccupiedSmall.HasValue || !observer && !magnetic && (bank[pos + 3], bank[pos + 4]) is not ((0x3B, 0) or (0x33, 0x1F or 0x20)))
+            if (!OccupiedSmall.HasValue || !observer && !magnetic && (bank[pos + 3], bank[pos + 4]) is not ((0x3B, 0) or (0x33, 0x1E or 0x1F or 0x20)))
                 throw new NotSupportedException("Expected a supported X2 small placement and its slot mask.");
         }
         else if (type != 2 && (type != 3 || !OccupiedEnemies.HasValue))
@@ -162,7 +162,7 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
                 continue;
             }
             byte id = bank[pos + 3];
-            if (type == 2 && id is not (0 or 0x15 or 0x17 or 0x18 or 0x1A))
+            if (type == 2 && id is not (0 or 0x0B or 0x15 or 0x17 or 0x18 or 0x1A))
                 throw new NotSupportedException("This X2 trigger needs another startup routine.");
             if (type == 3 && (bank[pos + 4] != 0 || id != 9 && !(queuePendingEnemies && id is 0x11 or 0x16 or 0x20 or 0x2B or 0x49)))
                 throw new NotSupportedException("This X2 enemy needs another startup routine.");

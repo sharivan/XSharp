@@ -116,15 +116,17 @@ public static class X2LatePlayerWorkPlanner
     // $01:98DF/$01:9973 probe a stationary or extending $06:B790 hook
     // before applying its owner's displacement. Only +$2D sees side tiles.
     internal static X2LatePlayerWork StrikeTip(ushort previousX, ushort x, ushort y, bool right,
-        Func<ushort, ushort, byte> readTile, out byte side)
+        Func<ushort, ushort, byte> readTile, out byte side, bool charged = false)
     {
         byte contacts = 0, material = 0;
         int facing = right ? 30 : 6;
         int clocks = 372 + 46 + 108;
+        // $06:BA17 uses a mirrored four-pixel displacement and
+        // radius eight. $06:B790 centers the ordinary seven-pixel tip.
         clocks += Horizontal(previousX, ref x, y, facing, (a, b) => material = readTile(a, b),
-            ref contacts, 7, 0, 5, player: false);
+            ref contacts, charged ? 12 : 7, 0, 5, player: false);
         side = material;
-        clocks += Vertical(y, x, ref y, 0, 0, facing, readTile, ref contacts, objectRadius: 7, objectBottom: 8);
+        clocks += Vertical(y, x, ref y, 0, 0, facing, readTile, ref contacts, objectRadius: charged ? 8 : 7, objectBottom: 8, objectCenterX: charged ? (right ? 4 : -4) : 0);
         return new(clocks, x, y, contacts);
     }
 

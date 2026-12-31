@@ -49,11 +49,12 @@ internal readonly record struct X2ContactBox(ushort X, ushort Y, int OffsetX, in
                     clocks += weapon.InhibitContact ? 54 : 132 + Miss(new(x, y, 0, 0, 8, 8, right));
                 continue;
             }
-            if (weapon.Group == 0x47 && weapon.Variant == 0)
+            if (weapon.Group == 0x47 && weapon.Variant <= 1)
             {
-                // $06:B790. A second held request has a live header but
+                // $06:B790 or $06:BA17. A second request has a live header but
                 // +$30 inhibits it until the later $01:982B refund.
-                clocks += weapon.InhibitContact ? 54 : 132 + Miss(new(x, y, 0, 0, 5, 5, right));
+                int radius = weapon.Variant == 0 ? 5 : 8;
+                clocks += weapon.InhibitContact ? 54 : 132 + Miss(new(x, y, 0, 0, radius, radius, right));
                 continue;
             }
             if (weapon.Group == 0x26 && weapon.Variant == 0)

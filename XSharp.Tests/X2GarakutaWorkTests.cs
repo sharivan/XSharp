@@ -19,6 +19,27 @@ public sealed class X2GarakutaWorkTests
         }
     }
 
+    [Theory]
+    [InlineData(2401, 336, 514)]
+    [InlineData(2210, 481, 662)]
+    [InlineData(2210, 128, 662)]
+    [InlineData(2016, 336, 514)]
+    public void TheRobotReleasesThePlacementOneVisitAfterLeavingTheCamera(ushort x, ushort y, int clocks)
+    {
+        Assert.Equal(clocks + 104, X2GarakutaWork.BeginRetirement(2336, 416, x, y));
+        Assert.Equal(764 + 104, X2GarakutaWork.Retire(true));
+        Assert.Equal(616 + 104, X2GarakutaWork.Retire(false));
+    }
+
+    [Fact]
+    public void TheLastPixelOnEachSideStillRunsTheRobot()
+    {
+        Assert.Null(X2GarakutaWork.BeginRetirement(2336, 416, 2400, 336));
+        Assert.Null(X2GarakutaWork.BeginRetirement(2336, 416, 2017, 336));
+        Assert.Null(X2GarakutaWork.BeginRetirement(2336, 416, 2210, 129));
+        Assert.Null(X2GarakutaWork.BeginRetirement(2336, 416, 2210, 480));
+    }
+
     [Fact]
     public void TheFirstPaletteSeesItsLaterSiblingAndRetiresBeforeTheSecondScan()
     {

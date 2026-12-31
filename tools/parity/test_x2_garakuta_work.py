@@ -18,6 +18,22 @@ class GarakutaWork(unittest.TestCase):
     def setUpClass(cls):
         cls.image = load_game("X2")
 
+    def test_camera_rejection_then_placement_release(self):
+        for x, y, decision in ((2401, 336, 514), (2210, 481, 662), (2210, 128, 662), (2016, 336, 514)):
+            for link in (0, 0xFB22):
+                with self.subTest(x=x, y=y, link=link):
+                    cpu = pair(self.image, camera=(x, y))
+                    cpu.put(BODY+10, 0x16)
+                    cpu.put(BODY+1, 2)
+                    cpu.put(BODY+5, 2336, 2)
+                    cpu.put(BODY+8, 416, 2)
+                    cpu.put(BODY+12, link, 2)
+                    for state, cost in ((4, decision), (0, 764 if link else 616)):
+                        reset(cpu)
+                        cpu.d = BODY
+                        cpu.run(0x07A3D5, limit=10000)
+                        self.assertEqual((cpu.byte(BODY+1), sum(clocks(cpu))), (state, cost))
+
     def test_fractions_landing_and_pursuit_turns(self):
         cases = (
             (2230, 128, 32, False, "9cf6549873d5181373acc91bd6faf79cad12bd3301b6fa55e6d3300d6a6fb278"),

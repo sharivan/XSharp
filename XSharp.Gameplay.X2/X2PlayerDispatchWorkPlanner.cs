@@ -298,7 +298,8 @@ public static partial class X2PlayerDispatchWorkPlanner
             !actorFloor && player.Motion.VelocityY >= 0 && (input.Held & JumpButton) != 0;
         // $9938 tests the retained side bit after jump release. The next
         // slide visit requires the same contact and held direction.
-        if (jumping && ((player.Contacts2B != 0 && !landedJump && (player.Contacts2B != (right ? 1 : 2) ||
+        if (jumping && ((player.Contacts2B != 0 && !landedJump && !(player.Substate == 2 && player.Contacts2B == 8) &&
+            (player.Contacts2B != (right ? 1 : 2) ||
             player.SideTile2D == 0x36)) ||
             ((player.Substate == 0 && !turnOnEntry || player.Contacts2B != 0) && direction != (right ? Right : Left)) ||
             player.Descriptor20 != 0xA153 || player.Motion.GravityY != 64))
@@ -531,7 +532,7 @@ public static partial class X2PlayerDispatchWorkPlanner
         else
         {
             if (player.Substate == 0)
-                clocks += InitializeFall(ref player, ref motion, right, animation);
+                clocks += InitializeFall(ref player, ref motion, right, animation, firingPose);
             if (fallSlide)
                 clocks += BeginSlide(ref player);
             clocks += Fall(ref motion, direction);
@@ -558,6 +559,7 @@ public static partial class X2PlayerDispatchWorkPlanner
                     byte id = player.Mode switch
                     {
                         6 when phase <= 2 => (byte)(0x4A + phase),
+                        8 when phase <= 2 => (byte)(0x4D + phase),
                         0x14 or 0x54 when phase <= 3 => (byte)(0x5C + phase),
                         4 when phase <= 9 => (byte)(0x52 + phase),
                         _ => throw new NotSupportedException("Unreviewed X2 shot expiration pose.")
@@ -1145,6 +1147,13 @@ public static partial class X2PlayerDispatchWorkPlanner
         if (direction != 0)
             player = player with { Flags11 = (byte) ((player.Flags11 & ~0x40) | (right ? 0x40 : 0)) };
         int clocks = 76; // $9827.
+        if ((player.Contacts2B & 8) != 0)
+        {
+            // $9856 reaches $BA25 before clearing either velocity.
+            player = player with { Mode = 8, Substate = 0 };
+            animationEntry = 0;
+            return clocks + 200 + 274;
+        }
         if (player.Substate == 0)
         {
             // $9832 initializes the animation and calls $BEB3 once before

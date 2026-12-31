@@ -69,6 +69,63 @@ public sealed class X2MothSlopeStartTests
         Assert.Equal(slot, result.Slot ?? -1);
     }
 
+    [WithStage]
+    [InlineData(0, 0, 0x5C00, 7, 0, 0, 0, 0, 6698, 0xDBC0, 22, 0)]
+    [InlineData(0, 0, 0x5C00, 7, 0, 0, 0, 1, 6698, 0xDBC0, 22, 0)]
+    [InlineData(0, 0, 0x5C00, 3, 0, 0, 0, 1, 6642, 0xDB80, 22, 0)]
+    [InlineData(0, 0, 0x5C00, 2, 0, 0, 0, 0, 6586, 0xDB80, 22, 0)]
+    [InlineData(0, 0, 0x40FF, 7, 0, 0, 0, 0, 1982, 0x40FF, 0, -1)]
+    [InlineData(0, 0, 0x5C00, 3, 0, 0, 1, 0, 4230, 0xDB80, 22, -1)]
+    [InlineData(0, 0, 0x5C00, 7, 1, 0, 0, 0, 1200, 0x5C00, 0, -1)]
+    [InlineData(1, 1, 0x5C00, 7, 0, 0, 0, 0, 1334, 0x5C00, 0, -1)]
+    [InlineData(5, 0, 0x5C00, 7, 0, 1, 0, 0, 6928, 0xDBC0, 22, 1)]
+    [InlineData(7, 0, 0x5C00, 7, 0, 0, 0, 0, 7220, 0xDBC0, 22, 3)]
+    [InlineData(511, 0, 0x5C00, 7, 0, 0, 0, 0, 2308, 0x5C00, 0, -1)]
+    public void ChargedStrikeRequest(ushort slots, byte active, ushort energy, byte armor, byte live,
+        int held, byte gate, int boost, int clocks, ushort stock, byte post, int slot)
+    {
+        var bank = BootstrapGraphicsSource.ReadImage().AsSpan(6 * 32768, 32768);
+        var result = X2StrikeEmission.TryEmit(bank, energy, armor, slots, active, 11,
+            boost != 0, held != 0, gate: gate, charged: true, liveCharge: live);
+        Assert.Equal(clocks, result.MasterCycles);
+        Assert.Equal(stock, result.Energy);
+        Assert.Equal(post, result.Posted);
+        Assert.Equal(slot, result.Slot ?? -1);
+    }
+
+    [Theory]
+    [InlineData(1, 0, 0, 1, 0, 0, 2570, 300, 1110, -1, 1)]
+    [InlineData(1, 0, 0, 1, 1, 0, 2570, 300, 1128, 1, 0)]
+    [InlineData(1, 0, 0, 1, -1, 0, 2570, 300, 1110, -1, 1)]
+    [InlineData(1, 1, 0, 1, 1, 0, 2570, 300, 676, -1, 0)]
+    [InlineData(1, 2, 0, 1, 1, 0, 2570, 300, 686, -1, 0)]
+    [InlineData(1, 0, 1, 1, 0, 0, 2570, 300, 880, -1, 1)]
+    [InlineData(1, 0, 1, 1, 1, 0, 2570, 300, 898, 1, 0)]
+    [InlineData(1, 0, 0, 0, 1, 0, 2570, 300, 980, 1, 0)]
+    [InlineData(65, 0, 0, 1, 0, 0, 2570, 300, 1094, -1, 1)]
+    [InlineData(65, 0, 0, 1, 0, 1, 2570, 300, 1112, 1, 0)]
+    [InlineData(129, 0, 0, 1, 0, 0, 2570, 300, 1128, 1, 0)]
+    [InlineData(129, 0, 0, 1, 1, 0, 2570, 300, 1110, -1, 1)]
+    [InlineData(193, 0, 0, 1, 0, 1, 2570, 300, 1094, -1, 1)]
+    [InlineData(1, 0, 0, 1, 0, 0, 2340, 300, 1398, -1, 0)]
+    [InlineData(1, 0, 0, 1, 0, 0, 2570, 0, 1546, -1, 0)]
+    [InlineData(67, 1, 1, 1, 0, 1, 2570, 300, 882, 3, 0)]
+    [InlineData(67, 1, 1, 1, 0, 0, 2570, 300, 864, -1, 1)]
+    [InlineData(67, 4, 1, 1, 0, 1, 2570, 300, 882, 3, 0)]
+    public void CheckpointUsesItsCachedAxisAndUnsignedCarry(byte packed, byte current, byte routine,
+        int linked, int dx, int dy, ushort x, ushort y, int clocks, int write, int live)
+    {
+        var actor = new X2GraphicsTrigger(11, packed, routine, (byte)(routine == 0 ? 0 : packed & 64),
+            2688, 384, linked != 0);
+        var view = new X2TriggerView(1, (ushort)(2688 + dx), (ushort)(384 + dy), x, y) { Checkpoint = current };
+        var work = X2GraphicsTriggerWorkPlanner.Visit(actor, view, [], []);
+        Assert.Equal(clocks, work.IntrinsicMasterCycles);
+        Assert.Equal(live == 0, work.Retired);
+        Assert.Equal(write, (int?)work.CheckpointWrite ?? -1);
+        if (live != 0)
+            Assert.Equal(actor with { Routine = 1, Side = (byte)(packed & 64) }, work.Retain(actor));
+    }
+
     [Theory]
     [InlineData(0x10D8)]
     [InlineData(0x12D8)]
@@ -209,7 +266,10 @@ public sealed class X2MothSlopeStartTests
         using var fields = new BinaryWriter(projected);
         using var arrivals = new MemoryStream();
         using var clocks = new BinaryWriter(arrivals);
-        for (int t = 1; t <= 388; t++)
+        using var checkpoints = new MemoryStream();
+        long? retained = null;
+        Assert.Equal(568, inputs.FrameCount);
+        for (int t = 1; t <= inputs.FrameCount; t++)
         {
             if (t > 1)
             {
@@ -218,12 +278,15 @@ public sealed class X2MothSlopeStartTests
                 entry = next.Value;
                 if (entry.NmiEntry.HasValue && commands.Count != 0) commands.Dequeue();
             }
-            Assert.NotNull(entry.NmiEntry);
-            clocks.Write(entry.NmiEntry.Value);
+            // A decoder NMI can service this display before the
+            // following pad sample. Count its entry exactly once.
+            Assert.True(entry.NmiEntry.HasValue != retained.HasValue);
+            clocks.Write((entry.NmiEntry ?? retained)!.Value);
             clocks.Write(game.Clock.MasterCycles);
 
             var prior = game.Player;
-            bool firing = chain.Active || prior.Arm.Weapon33 == 12 && (game.Pressed & 0x4000) != 0;
+            bool firing = chain.Active || prior.Arm.Weapon33 == 12 &&
+                ((game.Pressed & 0x4000) != 0 || prior.Shot.ChargeMode58 is 8 or 10 && (game.Held & 0x4000) == 0);
             var work = firing
                 ? game.DispatchStrikeChain(chain, occupied, terrain, ram[0x1FD0], image)
                 : game.DispatchSelectedWeapon(occupied, terrain, (ram[0x1FD0] & 2) != 0,
@@ -249,7 +312,7 @@ public sealed class X2MothSlopeStartTests
             if (firing)
             {
                 Assert.Equal(0, entrants.DiskFlightClocks);
-                game.ResolveStrikeChain(chain, floor, terrain, [.. entrants.EnemyWork]);
+                game.ResolveStrikeChain(chain, floor, terrain, [.. entrants.EnemyWork], particle, ram[0x9FF]);
             }
             else
                 game.ResolveChargingPlayer(floor, work.Player.Ladder.Skip64, terrain, particle,
@@ -285,7 +348,8 @@ public sealed class X2MothSlopeStartTests
                 priorityCounts: [0, (byte)front, (byte)(count - front), (byte)behind.Length, 0, 0],
                 itemSlots: ram.Slice(0x1518, 768), audio: Pending());
             Assert.False(end.Discarded);
-            if (end.NmiEntry.HasValue && commands.Count != 0) commands.Dequeue();
+            retained = end.NmiEntry;
+            if (retained.HasValue && commands.Count != 0) commands.Dequeue();
             foreach (var pending in placements.PendingEnemies) entrants.Place(pending);
             foreach (var item in placements.Palettes) palettes.Admit(item, ref occupied);
             occupiedTriggers = placements.OccupiedSlots;
@@ -304,7 +368,8 @@ public sealed class X2MothSlopeStartTests
             clocks.Write(end.HudEntry);
             clocks.Write(end.Sprites.Restored + 44); // $D2AA after RTL, with no intervening refresh.
             clocks.Write(end.SlotAcknowledgement);
-            Snapshot(fields, game);
+            Snapshot(fields, game, end);
+            checkpoints.WriteByte(game.Checkpoint);
             if (firing) SnapshotChain(links, game, chain);
             if (t == 38)
             {
@@ -334,17 +399,39 @@ public sealed class X2MothSlopeStartTests
                 Assert.Equal("EDC2CC26C81F53C108DD320730FD12410E991EC732B85516276DDAF28AFFEF5C", Hash(projected));
                 Assert.Equal("FB816C249C831DDC4A3AAB14170DA7E7F982652B91E6772DC19613B9FD8E34AB", Hash(arrivals));
             }
+            if (t == 388)
+            {
+                Assert.Equal(388 * 76, projected.Length);
+                Assert.Equal(388 * 7 * 8, arrivals.Length);
+                Assert.Equal(62 * 18, robotLog.Length);
+                Assert.Equal("3BBA82AD6A07366298924022A53FCA6438DF3334D43C13C06F445499D0E7E976", Hash(projected));
+                Assert.Equal("8DB7494D128F9A86F0BB47416274ACA3F8B1AD798484334847194209AD7A3F5F", Hash(arrivals));
+                Assert.Equal("DE447ECCACAE2006DB1A862287C2723D564610B1F9C16F08FCB9D617F7748F43", Hash(robotLog));
+                Assert.Equal("2A2999060457888364432DE14AD236782AC5E72B37D63E7D80C229E759A9C630", Hash(flightLog));
+                Assert.Equal("C4DAD1E93C9ABA70291C6AFD6482FEFE10EFA486FEC6A4F58A87C746B23E2BF9", Hash(chainLog));
+            }
+            if (t == 428)
+            {
+                Assert.Equal(428 * 76, projected.Length);
+                Assert.Equal(428 * 7 * 8, arrivals.Length);
+                Assert.Equal(92 * 18, robotLog.Length);
+                Assert.Equal(6391, chainLog.Length);
+                Assert.Equal("E1546667302A2F55ACDCBED94269769D269CA35351F8D8F22EA67FF4E453CBD5", Hash(projected));
+                Assert.Equal("459282845EB0852D546094EF10EC205654D326F34C9EAB9CB54A19B7F41134C7", Hash(arrivals));
+                Assert.Equal("97327B176D1D5E9B1559984B3CF3A9BCFF8B057E5141B9EE5A5AC315AE60DEED", Hash(robotLog));
+                Assert.Equal("632807C447F0740ACE192F7D5BC7F9B9BE371EB019E75CCC13A0B224F68C6CE6", Hash(chainLog));
+            }
         }
 
         // test_x2_moth_saved_load regenerates the digests from the CPU.
-        Assert.Equal(388 * 76, projected.Length);
-        Assert.Equal(388 * 7 * 8, arrivals.Length);
-        Assert.Equal(62 * 18, robotLog.Length);
-        Assert.Equal("3BBA82AD6A07366298924022A53FCA6438DF3334D43C13C06F445499D0E7E976", Hash(projected));
-        Assert.Equal("8DB7494D128F9A86F0BB47416274ACA3F8B1AD798484334847194209AD7A3F5F", Hash(arrivals));
-        Assert.Equal("DE447ECCACAE2006DB1A862287C2723D564610B1F9C16F08FCB9D617F7748F43", Hash(robotLog));
-        Assert.Equal("2A2999060457888364432DE14AD236782AC5E72B37D63E7D80C229E759A9C630", Hash(flightLog));
-        Assert.Equal("C4DAD1E93C9ABA70291C6AFD6482FEFE10EFA486FEC6A4F58A87C746B23E2BF9", Hash(chainLog));
+        Assert.Equal(568 * 76, projected.Length);
+        Assert.Equal(568 * 7 * 8, arrivals.Length);
+        Assert.Equal(8212, chainLog.Length);
+        Assert.Equal(1, game.Checkpoint);
+        Assert.Equal("58329775B7B95558FE65BA86EFD35195ED9C72056F4873508A7559A7664C158F", Hash(projected));
+        Assert.Equal("97205F39E0F99DD49D3858F18DA65F40FC004A78C30D80B959475CB1630F630D", Hash(arrivals));
+        Assert.Equal("837EC781ED9ABE9176624F161C5FD534D331F9636163CFFE1E3AA940986D7F15", Hash(chainLog));
+        Assert.Equal("E2A2B9CF4FDCA2997CADE313ED44F4F80EF3F3D3FC312126E17A7CC5A0E783B4", Hash(checkpoints));
     }
 
     private static string Hash(MemoryStream stream) => Convert.ToHexString(SHA256.HashData(stream.ToArray()));
@@ -373,7 +460,7 @@ public sealed class X2MothSlopeStartTests
             writer.Write(tip.Remaining);
             writer.Write(tip.Script);
             writer.Write(sprite.Group);
-            writer.Write((byte)(sprite.Frame | 128));
+            writer.Write(task.FrameFlags);
             writer.Write(sprite.TilePage);
             writer.Write(tip.Vx);
             writer.Write(tip.Contact);
@@ -398,7 +485,7 @@ public sealed class X2MothSlopeStartTests
         }
     }
 
-    private static void Snapshot(BinaryWriter fields, X2NormalGameplayClock game)
+    private static void Snapshot(BinaryWriter fields, X2NormalGameplayClock game, X2NormalDisplayResult end)
     {
         var p = game.Player;
         fields.Write(p.Mode);
@@ -453,13 +540,13 @@ public sealed class X2MothSlopeStartTests
         fields.Write(p.Arm.Stock8F);
         fields.Write(p.CachedFrame);
         fields.Write(p.Arm.TriggerA5);
-        fields.Write((byte)(game.Loader.Queue.Transfers.Length * 8));
+        fields.Write(end.SubmittedQueue?.Offset ?? (byte)(game.Loader.Queue.Transfers.Length * 8));
         fields.Write(game.LogicCounter);
         fields.Write(game.Seed);
         fields.Write(game.CameraX);
         fields.Write(game.CameraY);
         fields.Write(game.BackgroundX);
         fields.Write(game.BackgroundY);
-        fields.Write((byte)game.Loader.Queue.UsedUnits);
+        fields.Write(end.SubmittedQueue?.Units ?? game.Loader.Queue.UsedUnits);
     }
 }
