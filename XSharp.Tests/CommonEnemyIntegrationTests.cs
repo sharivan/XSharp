@@ -848,6 +848,14 @@ public partial class CommonEnemyIntegrationTests : IDisposable
                 Assert.Equal(d.Key, bullet.SpriteSheetName);
                 Assert.NotEqual(Vector.NULL_VECTOR, bullet.Velocity);
             }
+            else if (sprite is XSharp.Enemies.X2.SoleSolarLink link)
+            {
+                Assert.IsType<XSharp.Enemies.X2.SoleSolar>(enemy);
+                Assert.Equal(d.Key, link.SpriteSheetName);
+                Assert.Equal(35, link.CurrentAnimation.CurrentFrame);
+                Assert.Equal((byte?) 4, link.ReleasedQueue);
+                Assert.Equal(enemy.Origin.RoundToFloor() + (0, 32), link.Origin.RoundToFloor());
+            }
             else if (sprite is XSharp.Enemies.X2.TiranosProjectile fireball)
             {
                 Assert.NotEqual(Vector.NULL_VECTOR, fireball.Velocity);
@@ -917,6 +925,13 @@ public partial class CommonEnemyIntegrationTests : IDisposable
     [Theory, MemberData(nameof(Actors))]
     public void DestructionUsesTheNormalEngineDeathPathAndLeavesConfiguredSurvivors(Type type)
     {
+        if (type == typeof(XSharp.Enemies.X2.SoleSolar))
+        {
+            PrepareMovieInventory(OriginalGame.X2);
+            PrepareEventSpawning();
+            engine.UseOriginalObjectSlots = true;
+            PrepareSlidameDestruction();
+        }
         var d = Prepare(type);
         if (d.Profile.DeathChildType is { } survivor)
             Prepare(survivor);
@@ -929,6 +944,25 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         var enemy = Spawn(type);
         enemy.SmallHealthDropOdd = enemy.SmallAmmoDropOdd = enemy.BigHealthDropOdd = enemy.BigAmmoDropOdd = enemy.LifeUpDropOdd = 0;
         enemy.NothingDropOdd = 100;
+        if (enemy is XSharp.Enemies.X2.SoleSolar solar)
+        {
+            var origin = solar.Origin;
+            solar.Break();
+            Assert.True(solar.Broke);
+            Assert.Equal(XSharp.Enemies.X2.SoleSolarPhase.Collapsing, solar.Phase);
+            Assert.False(solar.Visible);
+            // $07:B225 and $B247 run before the 64 descent visits.
+            for (int n = 1; n <= 66; n++)
+            {
+                Assert.False(solar.MarkedToRemove);
+                if (n == 66) engine.RNG.UpdateSeed(217); // No item on the final roll.
+                RunSolarVisit(solar);
+                Assert.Equal(origin + (0, System.Math.Max(0, n - 2)), solar.Origin);
+            }
+            Assert.True(solar.MarkedToRemove);
+            Assert.Equal(0, solar.Health.Floor());
+            return;
+        }
         if (enemy is XSharp.Enemies.X1.Missile receiver)
         {
             PrepareMissileDestruction();receiver.Break();
