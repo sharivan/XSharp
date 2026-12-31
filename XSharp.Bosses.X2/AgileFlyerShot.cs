@@ -23,6 +23,15 @@ public sealed class AgileFlyerShot : Sprite, INativeProjectileContact
     public int Pose { get; private set; }
     public bool Grounded => grounded;
     public ushort NativeSlot { get; private set; }
+    // $29:CCE3, CD6B and CE33. The flash precedes its two children.
+    // The independent volley follows X, alongside the extension arms.
+    protected override byte? OriginalObjectQueue => Variant switch { 0 => 0, 6 => 4, _ => 2 };
+    public override byte? OriginalObjectPriority => 2;
+    public override byte? OriginalObjectPalette => Variant == 6 ? (byte)4 : (byte)5;
+    // The open pool has no room addresses. The entity factory also
+    // reuses the first vacant index and never imposes the eight-shot cap.
+    private int DispatchIndex => NativeSlot == 0 ? Index : NativeSlot;
+    protected override int? ObjectSubmissionIndex => DispatchIndex;
     public OriginalGame ProjectileGame => OriginalGame.X2;
     public byte NativeProjectileId => 0x2A;
     public override bool InitializeInCurrentUpdate => runOnAllocation;
@@ -32,7 +41,9 @@ public sealed class AgileFlyerShot : Sprite, INativeProjectileContact
     internal static void Precache() { }
 
     public static bool Launch(AgileFlyer body, int variant, Vector origin, bool mirrored, byte route = 0,
-        ushort parentSlot = 0)
+        ushort parentSlot = 0) => LaunchAfter(body, variant, origin, mirrored, route, parentSlot);
+
+    private static bool LaunchAfter(AgileFlyer body, int variant, Vector origin, bool mirrored, byte route, int parent)
     {
         if (variant is not (0 or 2 or 4 or 6)) throw new ArgumentOutOfRangeException(nameof(variant));
         if (variant == 6 && (route & 127) > 7) throw new ArgumentOutOfRangeException(nameof(route));
@@ -46,7 +57,7 @@ public sealed class AgileFlyerShot : Sprite, INativeProjectileContact
         shot.Variant = variant;
         shot.Route = route;
         shot.mirrored = mirrored;
-        shot.runOnAllocation = variant is 2 or 4 && (parentSlot == 0 || slot.Address > parentSlot);
+        shot.runOnAllocation = variant is 2 or 4 && (parent == 0 || shot.DispatchIndex > parent);
         shot.Origin = slot.ApplyFractions(origin.RoundToFloor());
         string sheet = variant == 6 ? AgileFlyerArt.Volley : AgileFlyerArt.Split;
         if (Engine.GetSpriteSheetByName(sheet) != null)
@@ -74,6 +85,15 @@ public sealed class AgileFlyerShot : Sprite, INativeProjectileContact
         Visible = Animating = false;
         Age = 0;
         release = grounded = submitted = false;
+
+        // $00:D1AA still visits slots above the parent in this sweep.
+        // The engine admits those children late and runs only PreThink.
+        // Initialize their hidden pose now, before the next movement.
+        if (runOnAllocation && Owner is { } body)
+        {
+            Age = 1;
+            Begin(body);
+        }
     }
 
     protected override void DoPhysics() { }
@@ -150,8 +170,8 @@ public sealed class AgileFlyerShot : Sprite, INativeProjectileContact
                 if (Pose == 10)
                 {
                     // The parent still occupies one record on this pass.
-                    Launch(body, 2, PixelOrigin, mirrored, parentSlot: NativeSlot);
-                    Launch(body, 4, PixelOrigin, mirrored, parentSlot: NativeSlot);
+                    LaunchAfter(body, 2, PixelOrigin, mirrored, 0, DispatchIndex);
+                    LaunchAfter(body, 4, PixelOrigin, mirrored, 0, DispatchIndex);
                     release = true;
                 }
                 break;

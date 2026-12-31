@@ -1,0 +1,476 @@
+{
+  "284": [
+    {
+      "frame": 59,
+      "scroll": [
+        1552,
+        1296
+      ],
+      "order": [
+        1,
+        2
+      ],
+      "shared": 0,
+      "covered": 432,
+      "winners": "FF1FCB0718D17323335526DC740DE08035181AF4B6CB27E578E2E76D3A32E20C",
+      "cover": "B8D222258052542789F5010D816221B3FA782B1B87EB190DDE68E3AD3CA22469"
+    },
+    {
+      "frame": 74,
+      "scroll": [
+        1552,
+        1296
+      ],
+      "order": [
+        5,
+        7,
+        1,
+        2
+      ],
+      "shared": 162,
+      "covered": 1085,
+      "winners": "E1DA70D8E8BBE9B2429DB9F6601EC5F45F6FB9361B085CE697B14B26C4480124",
+      "cover": "5670AE31B2D06BC0DDCA0A1DCA795E3A48A81EC54BD4CE4EFEEF60FB6F2CA2CD"
+    },
+    {
+      "frame": 92,
+      "scroll": [
+        1548,
+        1296
+      ],
+      "order": [
+        4,
+        7,
+        1,
+        2
+      ],
+      "shared": 69,
+      "covered": 1081,
+      "winners": "11B61267DB702513440D792E1CA7A9525518E39FD67D2E334E5050930BCB6BBA",
+      "cover": "7956D3567E0680BAF773CA78EE3B24FD08886AD8143DC32B16BEB90DFC9125B9"
+    }
+  ],
+  "8": [
+    {
+      "frame": 59,
+      "scroll": [
+        1536,
+        1296
+      ],
+      "order": [
+        1,
+        2
+      ],
+      "shared": 0,
+      "covered": 432,
+      "winners": "F5A10D42E2733A142186DC479412B2DB1AEC9126E05E4EABF2C35BB1698CC3D0",
+      "cover": "8C8837A153A81D6E1114204C5DA689CA1810C7A7990EA55E4D7D272B4BB20FB0"
+    },
+    {
+      "frame": 74,
+      "scroll": [
+        1536,
+        1296
+      ],
+      "order": [
+        3,
+        1,
+        2
+      ],
+      "shared": 106,
+      "covered": 919,
+      "winners": "11A93BC378F55D5C77A48B1F933CA9ACE445291848086E203065D23AB0BDFE1F",
+      "cover": "DE3155587A5040A859A16C91935667814F0E80A1C38FA26D53F34A80D4C1ABD8"
+    },
+    {
+      "frame": 92,
+      "scroll": [
+        1548,
+        1296
+      ],
+      "order": [
+        5,
+        7,
+        6,
+        8,
+        1,
+        2
+      ],
+      "shared": 66,
+      "covered": 1081,
+      "winners": "173DECF527945F2EA7664E7BB48597F07463B76D4C939A73E95588D135EBB85A",
+      "cover": "7956D3567E0680BAF773CA78EE3B24FD08886AD8143DC32B16BEB90DFC9125B9"
+    }
+  ],
+  "131": [
+    {
+      "frame": 59,
+      "scroll": [
+        1520,
+        1296
+      ],
+      "order": [
+        1,
+        2
+      ],
+      "shared": 0,
+      "covered": 432,
+      "winners": "91D11C2AA98627EE6D23C36803155566FA690D7F1FFD333B1D12C49A30D9E732",
+      "cover": "2F4DB459B367F10B6CF8C37F1859838F5999B9A670E2344477DAEE48DBF96ED9"
+    },
+    {
+      "frame": 63,
+      "scroll": [
+        1520,
+        1296
+      ],
+      "order": [
+        1,
+        2
+      ],
+      "shared": 0,
+      "covered": 432,
+      "winners": "64F0BF73860750E9CC3F6EEF35E64270660BEABE70965F50FD2749033CA7B2E7",
+      "cover": "2F4DB459B367F10B6CF8C37F1859838F5999B9A670E2344477DAEE48DBF96ED9"
+    },
+    {
+      "frame": 76,
+      "scroll": [
+        1520,
+        1296
+      ],
+      "order": [
+        1,
+        2
+      ],
+      "shared": 0,
+      "covered": 810,
+      "winners": "58D7B4E51737858CC1F4A638AD54CA68127654162433B0CD2B9F4ADEC240FC8C",
+      "cover": "F61F522D217F321121D4CC6A37F308B787C48F6FBEFF0ECE6A853304167996BA"
+    },
+    {
+      "frame": 79,
+      "scroll": [
+        1520,
+        1296
+      ],
+      "order": [
+        3,
+        1,
+        2
+      ],
+      "shared": 106,
+      "covered": 648,
+      "winners": "A76C610661E627F99EE90D8173571C399176F4C75FF32EE3B719489A155F7EC3",
+      "cover": "A52D6B042AB6EBDE1EB8223ACD750E2FF51F5BA46F2312944CF8F9562B3DFC05"
+    },
+    {
+      "frame": 80,
+      "scroll": [
+        1520,
+        1296
+      ],
+      "order": [
+        3,
+        1,
+        2
+      ],
+      "shared": 69,
+      "covered": 1080,
+      "winners": "9A91D3D4D0A9D3D74C3BD62A9223AD242392F2B803C8F7C34E350E84C7F7ED0B",
+      "cover": "299D05F4006E34C3C9AA619C6E5D09263DBD9BB860597B2D15B229C6AFC956A3"
+    },
+    {
+      "frame": 82,
+      "scroll": [
+        1520,
+        1296
+      ],
+      "order": [
+        4,
+        5,
+        7,
+        1,
+        2
+      ],
+      "shared": 218,
+      "covered": 1080,
+      "winners": "A4CC9B9D114ACC6811236B8202497FED0823B2E54664378F38F89D021A647095",
+      "cover": "299D05F4006E34C3C9AA619C6E5D09263DBD9BB860597B2D15B229C6AFC956A3"
+    },
+    {
+      "frame": 84,
+      "scroll": [
+        1516,
+        1296
+      ],
+      "order": [
+        4,
+        5,
+        7,
+        1,
+        2
+      ],
+      "shared": 135,
+      "covered": 1081,
+      "winners": "2127A3B08F24669401A0DF13D861244C6E9922E6A38CFD3C418174B2C10E986D",
+      "cover": "EADCB72CB344CE801CE56CD8C61367D88A096B83D7E7341B641A5DDEF06045F6"
+    },
+    {
+      "frame": 89,
+      "scroll": [
+        1506,
+        1296
+      ],
+      "order": [
+        6,
+        5,
+        7,
+        8,
+        1,
+        2
+      ],
+      "shared": 49,
+      "covered": 1081,
+      "winners": "188D337D9997D7A3AC28A521B685C741577F5B1AA08A3BF2AC83F97D3FC82627",
+      "cover": "4EAB37A27D892A5B5158A8597B9FF0B3CDB4B0CBBE652E9236EFB7F6EDE5CE20"
+    }
+  ],
+  "155": [
+    {
+      "frame": 59,
+      "scroll": [
+        1504,
+        1296
+      ],
+      "order": [
+        1,
+        2
+      ],
+      "shared": 0,
+      "covered": 432,
+      "winners": "57F782193FB9F06E17002E83C9CDB19CE90EC07224BD25ED987F09F4CB4F349E",
+      "cover": "3E5E8F9DD0E3B06BDC4EB2A054F5A7B1EEF59067A26FE4E598AC0AB3113796C6"
+    },
+    {
+      "frame": 63,
+      "scroll": [
+        1504,
+        1296
+      ],
+      "order": [
+        1,
+        2
+      ],
+      "shared": 0,
+      "covered": 432,
+      "winners": "DD17310DE5A86E9888DB492EFC594693E6B3651C8D82873B9BC4DF14BC033BF1",
+      "cover": "3E5E8F9DD0E3B06BDC4EB2A054F5A7B1EEF59067A26FE4E598AC0AB3113796C6"
+    },
+    {
+      "frame": 76,
+      "scroll": [
+        1504,
+        1296
+      ],
+      "order": [
+        1,
+        2
+      ],
+      "shared": 0,
+      "covered": 810,
+      "winners": "0164FD32FEDBDCF480B5AB50804D63FA9A67093FD662D8228997F1DD5CB72849",
+      "cover": "436E41449E7FB8A25356DA7687E5374A00091EA92416A49D0E464D2235CFA2FC"
+    },
+    {
+      "frame": 79,
+      "scroll": [
+        1504,
+        1296
+      ],
+      "order": [
+        4,
+        1,
+        2
+      ],
+      "shared": 106,
+      "covered": 648,
+      "winners": "1A0E6BAE4A1D05E339BA7EF0EA1CE3CA6C8845CEAECD766465F4AE482BC3BB1F",
+      "cover": "A4AF95F37608F90CEAFD2D411E2DAC2C78DE80EF05EE4903ED239272E2CE97ED"
+    },
+    {
+      "frame": 80,
+      "scroll": [
+        1504,
+        1296
+      ],
+      "order": [
+        4,
+        1,
+        2
+      ],
+      "shared": 69,
+      "covered": 1080,
+      "winners": "70C01003957EEC5D27C6EA5749E84B579C99B1A6F5B87DE072509AE84BDBB84E",
+      "cover": "46F4EB2BD3C2C365E756B407E54C2B4BF2FB45753224173919F95BF03A266A09"
+    },
+    {
+      "frame": 82,
+      "scroll": [
+        1504,
+        1296
+      ],
+      "order": [
+        3,
+        6,
+        8,
+        1,
+        2
+      ],
+      "shared": 218,
+      "covered": 1080,
+      "winners": "660E34A8423D6A8B51FF2D8FCB6776B8954599D6D1E7DE89C9897B48CA454B38",
+      "cover": "46F4EB2BD3C2C365E756B407E54C2B4BF2FB45753224173919F95BF03A266A09"
+    },
+    {
+      "frame": 84,
+      "scroll": [
+        1508,
+        1296
+      ],
+      "order": [
+        3,
+        6,
+        8,
+        1,
+        2
+      ],
+      "shared": 135,
+      "covered": 1081,
+      "winners": "67A16CE80244298F672026E8380FE17BA08812EB165CC56FFF16868D9CC4A2B7",
+      "cover": "04F92CD160DF76D8D7BEA03A925279AFE41828D54D28A86F6FAE81BF203F06E5"
+    },
+    {
+      "frame": 89,
+      "scroll": [
+        1518,
+        1296
+      ],
+      "order": [
+        5,
+        6,
+        8,
+        7,
+        1,
+        2
+      ],
+      "shared": 49,
+      "covered": 1081,
+      "winners": "E00F989133785F0ABCA9B46E08DD61222780131242A27FCF60BAB8FC4E6D5447",
+      "cover": "E52006F0EB93401FBC9AF9018FBAB858812AFFD1A7ACA69A6EE222E44A95AFF0"
+    }
+  ],
+  "139": [
+    {
+      "frame": 59,
+      "scroll": [
+        1488,
+        1296
+      ],
+      "order": [
+        1,
+        2
+      ],
+      "shared": 0,
+      "covered": 432,
+      "winners": "0BC8CD43787D7E302B3C756496E4ED75627963551C067788F98998B4AB2AC82F",
+      "cover": "3879D2F11CB0AD73777C9FBE4DE2745F7943D57F05EED1221F59BFDBB3C39128"
+    },
+    {
+      "frame": 74,
+      "scroll": [
+        1488,
+        1296
+      ],
+      "order": [
+        4,
+        1,
+        2
+      ],
+      "shared": 106,
+      "covered": 919,
+      "winners": "A720D6184C1B24EA65406BC29B55DCEB05EF3EC825C161408ECAD04363E17E99",
+      "cover": "9981ED0DB2ADCD8BC14067654CC1CFEA95658532B65DCE0600C7C0CBBE08AA87"
+    },
+    {
+      "frame": 92,
+      "scroll": [
+        1500,
+        1296
+      ],
+      "order": [
+        6,
+        8,
+        5,
+        7,
+        1,
+        2
+      ],
+      "shared": 66,
+      "covered": 1081,
+      "winners": "B2E9657EA240E2AB48CE50ACE13533671DA550B414E2DF8BF02D22DD8E0D014D",
+      "cover": "FCE0177F3BE46AB06E2C74B05C459F00EE5C8BF60FF8F243812298EAE40A97F1"
+    }
+  ],
+  "16": [
+    {
+      "frame": 59,
+      "scroll": [
+        1472,
+        1296
+      ],
+      "order": [
+        1,
+        2
+      ],
+      "shared": 0,
+      "covered": 432,
+      "winners": "F64421CA09E2071C278F74C4D5DCFC13A82D07E2F7772EA98BBBC8627C79DDCE",
+      "cover": "457BC08F5C3692D1558C78FCDE73AB793C8C10B6329E00AEAEFD1E0B077F480E"
+    },
+    {
+      "frame": 74,
+      "scroll": [
+        1472,
+        1296
+      ],
+      "order": [
+        6,
+        8,
+        1,
+        2
+      ],
+      "shared": 162,
+      "covered": 1085,
+      "winners": "94A92859374EF9CD784B85869F6FE3E4D6D69ED4A0FD8035384BA832917D10BF",
+      "cover": "5B655DA21CACD9FF8526BF87DACB882C56331F29AB1E6DBC2FAC37F7B0CEBEDF"
+    },
+    {
+      "frame": 92,
+      "scroll": [
+        1476,
+        1296
+      ],
+      "order": [
+        3,
+        8,
+        1,
+        2
+      ],
+      "shared": 69,
+      "covered": 1081,
+      "winners": "686AE5F827DBF16CD705A77EDA6EC2F9BE6B6400955ACF662C08BA445F706903",
+      "cover": "83E0DE3FBA795BFD2E882903911786870E648F73ACCB38DA3B8FD6C8E5F3957D"
+    }
+  ]
+}
