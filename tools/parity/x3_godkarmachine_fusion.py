@@ -61,9 +61,9 @@ def entry_digests(root, first):
         if not active:
             return data.tobytes(), 0
 
-        # The fixed-width renderer has no raster beam. Model only the
-        # portion painted before the live register writes. Preserve all
-        # other pixels and report every changed RGB555 value separately.
+        # Keep the old single-width projection as a separate diagnostic.
+        # The packaged test now uses the raw video digest above. The
+        # difference proves the reference still exercises the live writes.
         left, right = row(tick)[0xD4D:0xD4F]
         top = data.crop((0, 0, 256, 13))
         pen.rectangle((left, 0, right, 12), (31, 31, 31))
@@ -137,3 +137,53 @@ def entry_digests(root, first):
                 window=window.hexdigest().upper(), glyph_pixels=glyph_pixels,
                 raw=raw.hexdigest().upper(), scanline_pixels=scanline_pixels,
                 room=room.hexdigest().upper(), pixels=count, pages=len(pages))
+
+
+def raster_window(root, first):
+    """Read the previous-width height at both expanding edges of the display."""
+    from PIL import Image
+
+    low = (root / "low.bin").read_bytes()
+
+    def row(tick):
+        offset = (tick - first) * 9248
+        return memoryview(low)[offset:offset+9248]
+
+    with (root / "calls.csv").open() as source:
+        calls = {(int(r["n"]), int(r["pc"])): int(r["clock"])
+                 for r in csv.DictReader(source) if int(r["d"]) == 0xD18}
+    setup, = [n for n, pc in calls if pc == 0x078C2A]
+    require(first <= setup - 1 and len(row(setup + 64)) == 9248, "Truncated raster trace")
+    records = bytearray()
+    for tick in range(setup, setup + 65):
+        left, right = row(tick)[0xD4D:0xD4F]
+        prior = row(tick - 1)
+        old_left, old_right = prior[0xD4D:0xD4F]
+        dispatch = calls[tick, 0x078AA3]
+        if tick == setup:
+            require(left == right == 176 and
+                    dispatch < calls[tick, 0x078C11] < calls[tick, 0x078C14] < calls[tick, 0x078C2A],
+                    "Expected one column before window enable")
+            columns = [left]
+        else:
+            require(left < old_left and right >= old_right and dispatch < calls[tick, 0x078C6D],
+                    f"Left register at {tick}")
+            if old_right < 255:
+                require(right > old_right and dispatch < calls[tick, 0x078C5B] < calls[tick, 0x078C6D],
+                        f"Right register at {tick}")
+            columns = [*range(left, old_left), *range(old_right + 1, right + 1)]
+        with Image.open(root / f"native-{tick}.png") as frame:
+            image = frame.convert("RGB")
+        # BG and OBJ samples are buffered. The current $2126/7 writes
+        # appear in the visible scan after the initial rows of old color.
+        split = None
+        for x in columns:
+            height = 12 if 233 <= x <= 246 else 32  # Exclude the gauge.
+            white = [min(image.getpixel((x, y))) >= 248 for y in range(height)]
+            count = white.count(False)
+            require(0 < count < height and white == sorted(white), f"Split at {tick}, x={x}")
+            if split is None:
+                split = count
+            require(split == count, f"Different register rows at {tick}")
+        records.extend((prior[0x9EF] & 127, prior[0x9EB], left, right, split))
+    return setup, sha256(records).hexdigest().upper()

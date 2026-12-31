@@ -63,7 +63,8 @@ central column therefore appears on the same display as the final
 white officer colors. The renderer uses the next window width with
 the current buffered objects while keeping the controller radius intact.
 The first lines of the actual display retain the preceding width until
-the register write. The largest measured split is 13 lines.
+the register write. The standard input reaches a 13-line split. Delaying the last advance
+can increase this to 20 lines.
 
 `X3FusionEntryTests` checks the following independent digests.
 
@@ -100,12 +101,42 @@ the register write. The largest measured split is 13 lines.
   the three bounding rectangles for X and both gauges. The original and
   the game are sampled once per visit, without skipping a presentation.
 
-The paired test records two room hashes. One retains the actual video
-output. The second uses the final window register values on lines 0
-through 12 of the 65 expanding images. It asserts exactly 622 changed
-pixels. The engine's single-width rectangles match this second digest.
-That leaves 27,046,118 matching samples in the captured output and a
-known raster timing difference at the leading edge of the flash.
+The packaged test compares the original video samples, including the
+top of the flash. Applying the final width to the full height would
+change 622 RGB555 pixels across 65 displays. The paired test retains
+that calculation as a separate diagnostic. None of the 622 differences
+remain in the new two-band projection of the standard entrance.
+
+### Timing the expanding window
+
+The [officer controller](native-code/x3/x3-actor-5d.md) first sets both
+edges to column 176 and enables the window at `$07:8C2A`. The following
+dispatches widen the right edge at `$07:8C5B` until it saturates, then
+write the left edge at `$07:8C6D`. The upper part of the display still
+has the preceding width. On setup there is no preceding white area.
+
+Six extra input schedules advance the last text page 24, 27, 28, 29,
+31 and 32 visits later. They move the same register writes across
+different phases of X's [idle animation](x3-player-wait.md). No memory
+edits select the animation. The paired runs agree on all 756 images
+and all five memory domains. For each of the 390 window updates, the
+test reads the write order, both edges and the first white row from
+each newly covered column above the HUD. Both edges change on the
+same row when both registers are written.
+
+| Work on the upcoming dispatch | Enable | First widening | Subsequent widening |
+| --- | ---: | ---: | ---: |
+| No new player tiles | 13 | 4 | 1 |
+| Select image 0 or 1 | 16 | 8 | 5 |
+| Transfer image 0 or 1 | 20 | 12 | 9 |
+| Select image 2 | 14 | 6 | 2 |
+
+Values count lines showing the previous width. Selection occurs on
+the last tick of the outgoing image. Uploads use the first tick of
+the incoming one. Image 2 reuses resident tiles, so its first tick
+has no upload delay. The renderer reads the current script state
+without changing its clock, the simulation radius or actor order.
+This timing model is specific to the measured room and player work.
 
 This is a software check of the submitted layers. It does not cover
 subscanline timing, the entire HUD, the Windows graphics driver or the
@@ -274,6 +305,10 @@ containing corresponding pairs for `grab`, `throw`, `miss` and `high`.
 Set `XSHARP_TEST_X3_AIM` to the parent of `aim/normal` and `aim/paused`.
 For the full entrance check, set `XSHARP_TEST_X3_FUSION_ENTRY` to a
 parent of `fusion/normal` and `fusion/paused` recorded with VRAM output.
+For the delayed inputs set `XSHARP_TEST_X3_FUSION_RASTER` to the
+directory containing the six `raster24`, `raster27`, `raster28`,
+`raster29`, `raster31` and `raster32` pairs. Each pair follows
+the same `normal` and `paused` layout.
 Earlier captures still exercise the original timing tests. The added
 `vram.bin` payload uses the order of first occurrence in `samples.csv`.
 Each page is checked against its own digest. Keep these files outside Git.

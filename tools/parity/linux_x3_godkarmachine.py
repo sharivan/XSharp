@@ -22,6 +22,9 @@ MODES = ("normal", "paused")
 TRIALS = {"fusion": (1200, 3400), "damage": (2670, 3030),
           "grab": (2670, 3290), "throw": (2670, 3290), "miss": (2670, 3060), "high": (2670, 3060),
           "aim": (2720, 2830)}
+RASTER_TRIALS = {f"raster{delay}": delay for delay in (24, 27, 28, 29, 31, 32)}
+TRIALS.update({trial: (2070 if delay == 24 else 2220, 2320) for trial, delay in RASTER_TRIALS.items()})
+RASTER_SITES = (0x078C11, 0x078C14, 0x078C2A, 0x078C5B, 0x078C6D, 0x04B90F, 0x04B943, 0x04B92F)
 HAND_TRIALS = ("grab", "throw", "miss", "high")
 SITES = (0x009ABC, 0x0083D5, 0x0084BC, 0x0084E1, 0x01802B, 0x04D1CA, 0x04D1EF, 0x078AA3, 0x078BCF, 0x078BF1,
          0x078C32, 0x058E14, 0x058F89, 0x058F92, 0x058FB9, 0x32F41C, 0x32F5BA, 0x08B170, 0x089A28,
@@ -121,7 +124,7 @@ local function trial()
   local fight = inRoom and b(0x1F54)==2
   local turn=@TURN@
   joypad.set({Start=n==636 or n==720,Right=n>=@RIGHT@ and not inRoom@RUN@,Left=@LEFT@,
-    B=inRoom and not fight and (n-@SHIFT@)%6<2@JUMP@, Y=fight and @FIRE@, A=false,Up=false,Down=false},1)
+    B=@ADVANCE@@JUMP@, Y=fight and @FIRE@, A=false,Up=false,Down=false},1)
   if STEP then client.unpause() end
   emu.frameadvance()
   if STEP then client.pause() end
@@ -164,6 +167,14 @@ def script(folder, mode, trial):
     if aim:
         trial = "high"
     sites = SITES + AIM_SITES if aim else SITES
+    jump = "inRoom and not fight and (n-@SHIFT@)%6<2"
+    if trial in RASTER_TRIALS:
+        sites += RASTER_SITES
+        # Move the final advance only. This shifts the color window
+        # through the grounded idle cycle without modifying game state.
+        delay = RASTER_TRIALS[trial]
+        jump = ("inRoom and not fight and ((n<2096 and (n-@SHIFT@)%6<2) or "
+                f"(n>={2100+delay} and (n-{delay}-@SHIFT@)%6<2))")
     hands = trial in HAND_TRIALS
     damage = trial == "damage"
     extra_jump = " or fight and turn<14" if damage else ""
@@ -184,7 +195,7 @@ def script(folder, mode, trial):
   """
     root = private(folder)
     require(mode in MODES and not any(c in str(root) for c in ("]]", "\r", "\n")), "Bad mode or path")
-    return (LUA.replace("@STEP@", str(mode == "paused").lower()).replace("@OUT@", root.as_posix())
+    return (LUA.replace("@ADVANCE@", jump).replace("@STEP@", str(mode == "paused").lower()).replace("@OUT@", root.as_posix())
             .replace("@VRAM@", FUSION_VRAM if trial == "fusion" else "")
             .replace("@ROM@", audit.REVISIONS["X3"].upper()).replace("@FIRST@", str(first))
             .replace("@LAST@", str(last)).replace("@HEADER@", HEADER + AIM_HEADER if aim else HEADER)
@@ -604,6 +615,10 @@ def main():
                 require(report["entry"] == entry_digests(other, first), "Fusion entry differs")
             report["timing"] = check_fusion(root, first)
             report["wallImpacts"] = check_waves(root, first)
+        elif args.trial in RASTER_TRIALS:
+            from x3_godkarmachine_fusion import raster_window
+            report["window"] = raster_window(root, first)
+            require(report["window"] == raster_window(other, first), "Window scanout differs")
         elif args.trial == "aim":
             report["aimTargets"] = check_aim(root, first)
         elif args.trial in HAND_TRIALS:

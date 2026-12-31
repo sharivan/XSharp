@@ -216,9 +216,10 @@ public sealed class X3FusionEntryTests
                 else if (call.Method.Name == "FillRectangle" && (Color)call.Arguments[1] == Color.White)
                 {
                     var r = (XSharp.Math.Geometry.RectangleF)call.Arguments[0];
-                    if (r.Y != 0 || r.Height != 224) continue;
+                    Assert.InRange(r.Y, 0, 223);
+                    Assert.InRange(r.Height, 1, 224 - r.Y);
                     int left = System.Math.Max(0, (int)r.X), right = System.Math.Min(256, (int)(r.X + r.Width));
-                    for (int y = 0; y < 224; y++)
+                    for (int y = (int)r.Y; y < (int)(r.Y + r.Height); y++)
                         screen.AsSpan(y * 256 + left, right - left).Fill(Color.White.ToBgra());
                 }
             }
@@ -246,9 +247,8 @@ public sealed class X3FusionEntryTests
             Convert.ToHexString(SHA256.HashData(CollectionsMarshal.AsSpan(waitImages))));
         Assert.Equal(3032694, covered);
         Assert.Equal("CC8264B50B2209A7DBBC45EB17024C23E9FCA3EBBE3C7CA89FC1C97049584F6B", Convert.ToHexString(officers.GetHashAndReset()));
-        // The native verifier reports the raw scanout separately. This
-        // digest checks the whole field at its final window width.
-        Assert.Equal("BE402C4E8655BF3E7482E24CB9DEE8C31F23E02A35F0BDC3894F114B2D5F76D3", Convert.ToHexString(room.GetHashAndReset()));
+        // Compare the actual 497 images, including both sides of each register write.
+        Assert.Equal("5F6E2F8FACA7C495FA4388D55438B4AE93A0D2B6EF2EE581C935C9F54F6404E6", Convert.ToHexString(room.GetHashAndReset()));
         Assert.Equal("E18C65ABD507821A12B058706356FC3EE07F198CC1963279FF9B9294F2E1A230", Convert.ToHexString(motion.GetHashAndReset()));
     }
 

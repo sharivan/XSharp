@@ -286,14 +286,24 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource, IX3PlayerWait
 
     public override void Render(IRenderTarget target)
     {
-        if (Control.DisplayRadius is not int radius) base.Render(target);
-        else
+        if (Control.DisplayRadius is not int radius)
         {
-            float scale = (float)Engine.DrawScale;
-            float center = (float)(Room.X + 176 - Engine.Camera.LeftTop.X) * scale;
-            Engine.FillRectangle(new XSharp.Math.Geometry.RectangleF(center - radius * scale, 0,
-                (2 * radius + 1) * scale, (float)Engine.StageSize.Y), Color.White);
+            base.Render(target);
+            return;
         }
+
+        float scale = (float)Engine.DrawScale;
+        float center = (float)(Room.X + 176 - Engine.Camera.LeftTop.X) * scale;
+        void Band(int halfWidth, float y, float height) =>
+            Engine.FillRectangle(new XSharp.Math.Geometry.RectangleF(center - halfWidth * scale, y,
+                (2 * halfWidth + 1) * scale, height), Color.White);
+
+        // The first column starts partway down the screen. Later writes
+        // leave the previous window above the new one until saturation.
+        float split = Control.WindowWriteLine(playerWait) * scale;
+        if (split > 0 && Control.Phase == FusionPhase.Flash)
+            Band(Control.FlashRadius, 0, split);
+        Band(radius, split, (float)Engine.StageSize.Y - split);
     }
 
     protected override void OnDamaged(Sprite attacker, FixedSingle damage)

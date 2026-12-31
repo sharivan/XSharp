@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Security.Cryptography;
 using XSharp.Bosses.X3;
+using XSharp.Engine.Players;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Tools.Enemies;
 using Xunit;
@@ -32,6 +33,43 @@ public sealed class GodkarmachineTests
         for (int i = 0; i < 540; i++)
             if (c.Advance(default, () => throw new InvalidOperationException(), Read).Start) return c;
         throw new InvalidOperationException("Intro did not return control.");
+    }
+
+    [Theory]
+    [InlineData(4, 5, "5D7A6BFD236A4B72F4279BA04A63317D8B62A8709C84B14A2B1D410760DD3B6F")]
+    [InlineData(4, 2, "D34D63070E70AF639DDF9F36E4794439988C7EE9F0BF02D2231150436250D56E")]
+    [InlineData(4, 1, "55525627B0A5471591920581BF08DB505DA56969E81BF81F2DC313B757CC4F00")]
+    [InlineData(5, 4, "3A3E53773712329C380E67872928472AD42ABA1C8C7636E248ED9E9017FDB0A1")]
+    [InlineData(5, 2, "76788ADF297F5178DF7121FBB4B8EFBE368DC808AD3BD91D9F844063D686EFB3")]
+    [InlineData(5, 1, "1A57EA52A60A1E0118076E6A812944D29B0065E1975DB03F379FF9AFAA2403D4")]
+    public void MovingTheFinalAdvanceMovesTheWindowAcrossTheIdleCycle(int entry, int remaining, string digest)
+    {
+        var control = new GodkarmachineControl();
+        FusionStep Tick() => control.Advance(default, () => throw new InvalidOperationException(), Read);
+        for (int i = 0; i < 100 && control.Phase != FusionPhase.Merge; i++) Tick();
+        Assert.Equal(FusionPhase.Merge, control.Phase);
+        for (int i = 0; i < 29; i++) Tick();
+
+        var wait = new X3PlayerWaitControl();
+        wait.Restore(new(X3PlayerWaitControl.Phase.Grounded, 0, entry, (byte)remaining));
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        Span<byte> sample = stackalloc byte[5];
+        for (int i = 0; i < 65; i++)
+        {
+            sample[0] = wait.Image;
+            sample[1] = wait.Snapshot.Remaining;
+            sample[4] = (byte)control.WindowWriteLine(wait);
+            wait.Advance(new(true, 0, 0, 0));
+            Tick();
+            Assert.Equal(FusionPhase.Flash, control.Phase);
+            sample[2] = (byte)System.Math.Max(0, 176 - control.FlashRadius);
+            sample[3] = (byte)System.Math.Min(255, 176 + control.FlashRadius);
+            hash.AppendData(sample);
+        }
+        Assert.Equal(digest, Convert.ToHexString(hash.GetHashAndReset()));
+        Assert.Equal(0, control.WindowWriteLine(wait));
+        Tick();
+        Assert.Equal(0, control.WindowWriteLine(wait));
     }
 
     [Fact]

@@ -1,4 +1,5 @@
 using XSharp.Enemies.Common.Native;
+using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -46,6 +47,28 @@ public sealed class GodkarmachineControl
         FusionPhase.Flash => FlashRadius >= 176 ? FlashRadius : FlashRadius + WidenBy(Timer + 1),
         _ => null
     };
+
+    // $07:8C2A enables the window after the last color pass. The
+    // following $07:8C5B/6D writes normally land near the first line.
+    // The player's idle script can select new tiles on this dispatch
+    // or consume an upload queued by the preceding dispatch. Image 2
+    // reuses resident tiles and avoids the second delay.
+    public int WindowWriteLine(X3PlayerWaitControl wait)
+    {
+        if (!DisplayRadius.HasValue || FlashRadius >= 176) return 0;
+        var (transfer, select) = wait?.IdleImageEvents ?? default;
+        // Each stage rounds to the visible line independently. See the
+        // paired late-advance trials in x3-godkarmachine-introduction.md.
+        var (enable, first, later) = (transfer, select) switch
+        {
+            (0 or 1, _) => (20, 12, 9),
+            (_, 0 or 1) => (16, 8, 5),
+            (_, 2) => (14, 6, 2),
+            _ => (13, 4, 1)
+        };
+        if (Phase == FusionPhase.Merge) return enable;
+        return FlashRadius == 0 ? first : later;
+    }
 
     // $05:8E52 waits for the stage transfer before $02:E1FD starts
     // restoring colors. Both $1E countdowns and their setup visits follow.

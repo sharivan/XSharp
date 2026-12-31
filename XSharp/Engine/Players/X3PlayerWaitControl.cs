@@ -33,6 +33,20 @@ public sealed class X3PlayerWaitControl
     public byte Image => state.Animation < 0 ? (byte)0 : Frame.Image;
     private X3PlayerWaitData.Entry[] Script => X3PlayerWaitData.Animations[state.Animation];
     private X3PlayerWaitData.Entry Frame => Script[state.Entry];
+    private int NextEntry => state.Entry + 1 < Script.Length ? state.Entry + 1 : X3PlayerWaitData.Loops[state.Animation];
+
+    // Idle image changes are visible to the actor queue one visit before
+    // the corresponding sprite transfer. Report the two events without
+    // advancing the script or retaining a second animation clock.
+    public (byte? Transfer, byte? Select) IdleImageEvents
+    {
+        get
+        {
+            if (state is not { Phase: Phase.Grounded, Animation: 0 }) return default;
+            return (state.Remaining == Frame.Duration ? Frame.Image : null,
+                state.Remaining == 1 ? Script[NextEntry].Image : null);
+        }
+    }
 
     public void RequestRelease()
     {
@@ -107,8 +121,7 @@ public sealed class X3PlayerWaitControl
     {
         byte remaining = (byte)(state.Remaining - 1);
         if (remaining != 0) { state = state with { Remaining = remaining }; return; }
-        int entry = state.Entry + 1;
-        if (entry == Script.Length) entry = X3PlayerWaitData.Loops[state.Animation];
+        int entry = NextEntry;
         state = state with { Entry = entry, Remaining = Script[entry].Duration };
     }
     public void Restore(State value)
