@@ -2,8 +2,9 @@ namespace XSharp.Gameplay.X2;
 
 /// <summary>
 /// Optional X2 USA main work surrounding the variable $08:9428 and $08:C314
-/// player calls. Normal dispatch only, with $1F24..2B and $1F35 clear
-/// throughout. All values are intrinsic CPU master clocks.
+/// player calls. The ordinary pass requires $1F24..2B and $1F35 clear.
+/// A separate path handles heart acquisition during the item scan.
+/// All values are intrinsic CPU master clocks.
 /// </summary>
 public static class X2MainActorWorkPlanner
 {
@@ -30,6 +31,49 @@ public static class X2MainActorWorkPlanner
         int clocks = 134 + 4 * 54 + 150;
         return checked(clocks + Scan(9, pool10D8) + Scan(12, pool0B48, shortSlot: true) +
             Scan(8, pool1318) + Scan(16, pool1518) + Scan(15, pool0D18));
+    }
+
+    // $CE7C branches over two position copies. $CE95 selects $CF60
+    // for the empty vehicle slot and returns through the extra BRA.
+    internal const int HeartEntryMasterCycles = NormalEntryMasterCycles - 160 + 6 - 6 + 22;
+
+    // $CFB0 and $CFDE select the scan for the next slot after the
+    // item handler. Entry and exit can therefore use different loops.
+    internal static int HeartPass(X2PlacedHeartWork heart, ReadOnlySpan<int> weapons,
+        ReadOnlySpan<int> effects)
+    {
+        if (!heart.HeldOnEntry && (!heart.PausesActors || heart.Acquisition != 6))
+            throw new ArgumentException("Only a heart grant starts this pause.", nameof(heart));
+        int clocks = BetweenPlayerCalls(weapons, effects, pool1518: [heart.HandlerMasterCycles]);
+        if (heart.HeldOnEntry)
+        {
+            if (!weapons.IsEmpty)
+                throw new NotSupportedException("The held X2 weapon pool must be empty.");
+            // Four alternate JSRs, active negative effects and $CFFB
+            // instead of $CFF1 for the item. No integer origin copies.
+            clocks += 4 * 16 + 38 * effects.Length - 136;
+        }
+        if (heart.HeldOnEntry != heart.PausesActors)
+            clocks += 54;
+        // $CEE7 selects the held enemy scan. Taken branches at $CF18
+        // and $CF24 then skip the late player and the three camera JSRs.
+        if (heart.PausesActors)
+            clocks = checked(clocks + 16 + 6 + AfterLatePlayerMasterCycles + 6);
+        return clocks;
+    }
+
+    // $CF2F..CF49 while $1F29 and $1F2A are set. Negative small
+    // headers keep running. Positive hidden owners test +$0E and
+    // skip $D859. This profile excludes visible held sprites and
+    // negative trigger headers.
+    internal static int HeartPauseSmallPools(ReadOnlySpan<int> handlers, int hidden)
+    {
+        if ((uint)hidden > 40u || hidden + handlers.Length > 40)
+            throw new ArgumentOutOfRangeException(nameof(hidden));
+        const int selection = 32 + 16 + 22;
+        int small = X2SmallObjectWorkPlanner.ScanNormal(handlers);
+        return checked(2 * selection + small + 38 * handlers.Length + 68 * hidden +
+            X2GraphicsTriggerWorkPlanner.ScanNormal([]));
     }
 
     // $00:851E takes the signed half-distance. Include the caller's JSL.

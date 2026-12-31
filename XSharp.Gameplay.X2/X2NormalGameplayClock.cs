@@ -7,7 +7,7 @@ namespace XSharp.Gameplay.X2;
 
 public enum X2NormalGameplayPhase : byte
 {
-    Waiting, Retained, Discarded, Player, Terrain, Camera, Actors, Faulted
+    Waiting, Retained, Discarded, Player, Terrain, Camera, Actors, Faulted, HeldActors
 }
 
 public readonly record struct X2NormalDisplayResult(X2SpriteCommandResult Sprites,
@@ -198,15 +198,34 @@ public sealed partial class X2NormalGameplayClock
         bool canStartDashShot, ushort? weaponSlots, X2BusterChargeControl? charge, bool armUpgrade = false)
     {
         Start(X2NormalGameplayPhase.Player);
-        previousX = X;
-        previousY = Y;
-        Charge(X2MainActorWorkPlanner.NormalEntryMasterCycles);
-        LogicCounter = unchecked((byte) (LogicCounter + 1)); // $CE8C before $CEA4.
+        bool held = heldSubstateA6.HasValue && lockedFall.Lock6E != 0;
+        if (!held)
+        {
+            previousX = X;
+            previousY = Y;
+        }
+        Charge(held ? X2MainActorWorkPlanner.HeartEntryMasterCycles : X2MainActorWorkPlanner.NormalEntryMasterCycles);
+        LogicCounter = unchecked((byte)(LogicCounter + 1)); // $CE8C before $CEA4.
         var input = new X2PlayerDispatchInput(Held, Pressed, LogicCounter, smallSlots, Seed,
             canStartDashShot, weaponSlots);
-        var work = charge == null
-            ? X2PlayerDispatchWorkPlanner.MeasureNormal(Player, input, readTile)
-            : X2PlayerDispatchWorkPlanner.MeasureCharging(Player, input, readTile, charge, Loader.Queue, armUpgrade);
+        X2PlayerDispatchWork work;
+        if (heldSubstateA6 is byte saved)
+        {
+            if (charge != null)
+                throw new NotSupportedException("The X2 heart pause expects an existing arm charge.");
+            if (held)
+                work = X2PlayerDispatchWorkPlanner.MeasureHeartPause(Player, input, ref lockedFall, heldLowHealth);
+            else
+            {
+                work = X2PlayerDispatchWorkPlanner.RestoreHeartFall(Player, input, readTile, lockedFall, saved);
+                heldSubstateA6 = null;
+                lockedFall = lockedFall with { ActionA3 = 0 };
+            }
+        }
+        else
+            work = charge == null
+                ? X2PlayerDispatchWorkPlanner.MeasureNormal(Player, input, readTile)
+                : X2PlayerDispatchWorkPlanner.MeasureCharging(Player, input, readTile, charge, Loader.Queue, armUpgrade);
         Charge(work.IntrinsicMasterCycles);
         if (work.WallDust is X2WallSlideParticle particle)
             Seed = particle.Seed;
@@ -277,6 +296,11 @@ public sealed partial class X2NormalGameplayClock
     {
         Start(X2NormalGameplayPhase.Terrain);
         Charge(X2MainActorWorkPlanner.BetweenPlayerCalls(pool10D8, pool0B48, pool1318, pool1518, pool0D18));
+        return ResolveTerrain(floorState2F, skip64, readTile);
+    }
+
+    private X2LatePlayerWork ResolveTerrain(byte floorState2F, byte skip64, Func<ushort, ushort, byte> readTile)
+    {
         // $CEC0, $D01F and $D15D store the most recent collision byte
         // for each axis. These offsets are the two supported $CD5E boxes.
         ArgumentNullException.ThrowIfNull(readTile);
@@ -384,7 +408,11 @@ public sealed partial class X2NormalGameplayClock
     /// $CF2F..80F8. The host supplies the small actors' intrinsic handler
     /// work, current triggers and priority lists in dispatch order. Returned
     /// visits describe trigger state changes for the host. Object and palette
-    /// requests are already applied. NmiEntry and NmiDuration describe only
+    /// requests are already applied. During a heart pause, pass only
+    /// handlers that keep running and specify how many hidden owners
+    /// skip submission. Triggers with ordinary headers stay unchanged.
+    /// The $1F4F acquisition byte can remain set after the actor lock clears.
+    /// NmiEntry and NmiDuration describe only
     /// normal decoder service. A blocked sprite NMI leaves the queues intact.
     /// Supply the six $E8..ED counts to locate an interrupt in a nonempty
     /// priority list. They exclude the fixed slots and X and follow the
@@ -400,16 +428,33 @@ public sealed partial class X2NormalGameplayClock
         bool previousResident, bool commandResident, ushort validationWord = 0, X2NmiAudioState audio = default,
         bool requireNewObjectList = false, X2TriggerPlacementBuffer? placements = null,
         ReadOnlySpan<ushort> permanentItemLinks = default, ReadOnlySpan<ushort> enemyLinks = default,
-        ReadOnlySpan<byte> priorityCounts = default, ReadOnlySpan<byte> itemSlots = default)
+        ReadOnlySpan<byte> priorityCounts = default, ReadOnlySpan<byte> itemSlots = default,
+        int heldHiddenSmall = 0, byte acquisition = 0)
     {
-        Start(X2NormalGameplayPhase.Actors);
-        Charge(X2GraphicsTriggerWorkPlanner.NormalPoolSelectionMasterCycles);
-        Charge(X2SmallObjectWorkPlanner.ScanNormal(smallHandlers));
-        Charge(X2GraphicsTriggerWorkPlanner.NormalPoolSelectionMasterCycles);
-        var visits = VisitTriggers(image, stage, triggers);
+        bool held = Phase == X2NormalGameplayPhase.HeldActors;
+        Start(held ? X2NormalGameplayPhase.HeldActors : X2NormalGameplayPhase.Actors);
+        X2GraphicsTriggerVisit[] visits;
+        if (held)
+        {
+            if (triggers.Length > 16)
+                throw new ArgumentOutOfRangeException(nameof(triggers));
+            Charge(X2MainActorWorkPlanner.HeartPauseSmallPools(smallHandlers, heldHiddenSmall));
+            visits = new X2GraphicsTriggerVisit[triggers.Length];
+            for (int i = 0; i < triggers.Length; i++)
+                visits[i] = new(0, false, triggers[i].Side) { Held = true };
+        }
+        else
+        {
+            if (heldHiddenSmall != 0)
+                throw new ArgumentException("Hidden owners need the held scan.", nameof(heldHiddenSmall));
+            Charge(X2GraphicsTriggerWorkPlanner.NormalPoolSelectionMasterCycles);
+            Charge(X2SmallObjectWorkPlanner.ScanNormal(smallHandlers));
+            Charge(X2GraphicsTriggerWorkPlanner.NormalPoolSelectionMasterCycles);
+            visits = VisitTriggers(image, stage, triggers);
+            Charge(X2GraphicsTriggerWorkPlanner.ScanNormal(visits));
+        }
         if (requireNewObjectList && Loader.Phase != X2ObjectGraphicsPhase.Requested)
             throw new NotSupportedException("A pending X2 object list must be restored before its visit.");
-        Charge(X2GraphicsTriggerWorkPlanner.ScanNormal(visits));
 
         // $DB4B releases retired triggers. Collected permanent pickups
         // use $DB5C instead and keep their placement occupied.
@@ -442,7 +487,7 @@ public sealed partial class X2NormalGameplayClock
         long armorEntry = Clock.MasterCycles;
         var arrivals = preparation.BeforeLists(previousCameraX, previousCameraY, CameraX, CameraY, life, maximumLife,
             image.Length >= 0x2A * 0x8000 ? image.Slice(0x29 * 0x8000, 0x8000) : default, stage, links[..linked], placements,
-            afterTriggers: true, pause: X2SpriteCommandWorkPlanner.PauseGate(0, Player.Arm.Active7E,
+            afterTriggers: true, pause: X2SpriteCommandWorkPlanner.PauseGate(acquisition, Player.Arm.Active7E,
                 life, (byte) (Pressed >> 8)),
             itemSlots: itemSlots, selectedEnergy: selectedEnergy);
         pendingArmor = 0;

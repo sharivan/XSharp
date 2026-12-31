@@ -1751,10 +1751,50 @@ closes seven gates before the camera check. At full capacity the
 mask changes and removal follows without a pause. These contact
 controls do not establish the full interrupted dispatch.
 
+### Heart grant and return to the fall
+
+The connected run first rejected the ordinary actor pass on 686.
+The $1518 item changes $1F28 inside its handler. The next slot
+uses the other loop at $CFB0 or $CFDE, adding 54 clocks on both
+transitions. The positive hidden marker at $1838 and four triggers
+wait. The negative palette and effect entries at $1818 and $0B48
+continue. The [worker study](cloud-reviews/p01-moth-workers.md)
+and [item study](cloud-reviews/p01-neons-life.md) describe the
+pools and original contact.
+
+There are seven observed sites per display on 686–774. The
+[CPU comparison](../../tools/parity/test_x2_neons_hop.py) omits the
+skipped $CF26 call from the digest. X moves before the pickup on
+686, then stays put for the 89 early dispatches from 687 through
+775. The entry takes 458 clocks while held, down from 596. Charge
+stays at 133 while the palette and directional timers run.
+
+The eightieth wait call selects step 4 on 766. The following eight
+visits toggle bit 2 in seven CPU-owned HUD flags before redraw.
+The grants at 770 and 774 each post command $15 and bring both HP
+and capacity to 27 and 28 respectively. On 775 $01:E541 restores
+the flags to $34. Camera and terrain resume immediately. Clearing
+$1F4F on that visit made the HUD timing differ by 190 clocks because
+$00:9F3E still sees 6 after the seven gates at $1F25–2B reopen.
+$1F4F returns to zero on 776.
+
+On 776 $08:BEEE bypasses weapon selection (−284) and $08:9613
+restores the saved fall (+588). All twelve CPU controls reproduce
+the 304-clock excess over a direct fall and identical 192-byte
+player records. They vary facing, horizontal input and palette
+timer. Raw Y changes from 151,372 to 152,012 at $CEA8 and then
+to 151,500 after the two-pixel late correction.
+
+The [managed controls](../../XSharp.Tests/X2AirborneSearchTests.Grant.cs)
+and [recording](cloud-reviews/p01-moth-full.md) now cover the
+connected comparison from 492 through 776 with 2,191 matching
+timestamps and 15,390 matching selected bytes. The landing during
+a continued charge on 777 is the next rejected dispatch.
+
 ## Limits and reproduction
 
 Complete the missing enemy and display intervals between arrival and
-the connected interrupt window. Continue from the heart contact at 686. Compare
+the connected interrupt window. Continue from the landing at 777. Compare
 all invisible owners, layers, draw order and animations. Repeat with the
 Burner entrance, Gator, Sponge and Stag.
 Full scene verification and the unpaced host integration remain open.
@@ -1774,5 +1814,5 @@ image configured. No movie file is required for the synthetic tests.
 ```sh
 export XSHARP_MUTE_AUDIO=1 XSHARP_TEST_AUDIO_DEVICE=0
 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2PortAdmission|FullyQualifiedName~X2PendingPortBlock|FullyQualifiedName~BsnesCx4Clock|FullyQualifiedName~X2PortInterruptClock|FullyQualifiedName~X2CameraColumnInterrupt|FullyQualifiedName~X2Sprite|FullyQualifiedName~X2TaskYieldInterrupt|FullyQualifiedName~X2PostedSpriteTask|FullyQualifiedName~X2ArmorAdmission|FullyQualifiedName~X2Moth|FullyQualifiedName~X2StoredArm|FullyQualifiedName~X2ArmRecovery|FullyQualifiedName~X2PlacedLife|FullyQualifiedName~X2AirborneBuster|FullyQualifiedName~X2FirstArmBuster|FullyQualifiedName~X2GroundEntry|FullyQualifiedName~X2AirborneSearch|FullyQualifiedName~X2PurpleTrail|FullyQualifiedName~DiskBoy|FullyQualifiedName~X2Scriver|FullyQualifiedName~X2ObjectSlotInterrupt|FullyQualifiedName~X2SmallObjectWorkPlanner'
-(cd tools/parity && python -B -m unittest test_x2_spawn_dispatch test_x2_airborne_search test_x2_disk_boy_ascent test_x2_magnetic_field_work test_x2_neons_dash test_x2_arm_recovery test_x2_reploid_entrance_work test_x2_stage_task_clock test_x2_moth_approach test_x2_airborne_buster_work test_x2_first_arm_flight test_x2_arm_flight_work test_x2_moth_interrupt_reference)
+(cd tools/parity && python -B -m unittest test_x2_spawn_dispatch test_x2_airborne_search test_x2_disk_boy_ascent test_x2_magnetic_field_work test_x2_neons_dash test_x2_neons_hop test_x2_arm_recovery test_x2_reploid_entrance_work test_x2_stage_task_clock test_x2_moth_approach test_x2_airborne_buster_work test_x2_first_arm_flight test_x2_arm_flight_work test_x2_moth_interrupt_reference)
 ```

@@ -76,6 +76,7 @@ public readonly record struct X2PlayerDispatchWork(int IntrinsicMasterCycles, X2
     X2ArmDispatchRequest? ArmRequest = null)
 {
     public X2ArmDisplayWork ArmDisplay { get; init; }
+    internal bool HeldByHeart { get; init; }
     internal bool RefreshArmor { get; init; }
     internal bool ChargeParticleRequested { get; init; }
 }

@@ -10,6 +10,9 @@ public readonly record struct X2GraphicsTrigger(byte Id, byte Packed, byte Routi
 public readonly record struct X2GraphicsTriggerVisit(int IntrinsicMasterCycles, bool Retired, byte Side = 0,
     byte? LoadSet = null, byte? Palette = null, int BoundWrites = 0)
 {
+    /// <summary>A positive header skipped by the held trigger scan at $D089.</summary>
+    public bool Held { get; init; }
+
     // The camera event aliases +4..+9 with a ROM pointer and two bounds.
     // Expose the three words even on retirement, before slot reuse.
     internal (ushort Pointer, ushort Far, ushort Near)? CameraScratch { get; init; }
@@ -17,6 +20,7 @@ public readonly record struct X2GraphicsTriggerVisit(int IntrinsicMasterCycles, 
     internal X2GraphicsTrigger Retain(X2GraphicsTrigger actor)
     {
         if (Retired) throw new InvalidOperationException("A retired trigger has no next visit.");
+        if (Held) return actor;
         if (CameraScratch is not { } words)
             return actor with { Routine = 2, Side = Side };
         // The shared marker view reads integer positions at +5 and +8.
