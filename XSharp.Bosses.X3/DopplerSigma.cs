@@ -7,6 +7,7 @@ using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Enemies.Bosses;
 using XSharp.Engine.Entities.Enemies.Bosses.Sigma;
 using XSharp.Engine.Entities.HUD;
+using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed.Geometry;
@@ -252,13 +253,20 @@ public sealed partial class DopplerSigma : CapSigma, IPlayerControlSource, IMovi
                 DopplerSigmaShot.TryFire(this, 0);
                 break;
             case Request.Message:
-                Speak(Opening.Message);
+                dialogue = null;
+                if (Engine.GameManager is not CampaignGameManager campaign || !campaign.HasSeenX3SigmaOpening(Engine, Kaiser))
+                    Speak(Opening.Message);
                 break;
             case Request.Award:
                 HealthHUD.Visible = true;
                 Engine.PlayNativeSound(OriginalGame.X3, 0x15, "Boss health fill tick", nameof(DopplerSigma), channelIndex: 0);
                 break;
             case Request.Release:
+                // The window has finished and control is being returned.
+                // A failed HUD reservation must leave this form eligible.
+                if (dialogue is not null && Engine.GameManager is CampaignGameManager manager)
+                    manager.CompleteX3SigmaOpening(Engine, Kaiser);
+                dialogue = null;
                 approach.End(this);
                 Battle.Start(Opening.Origin, Kaiser, Read);
                 ContactDamage = 8;

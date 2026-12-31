@@ -1,0 +1,58 @@
+using System.Reflection;
+using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Demos;
+using XSharp.Engine.Games;
+using XSharp.Engine.Levels;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public sealed partial class LadderGapPhysicsTests
+{
+    [Fact]
+    public void SigmaHistorySurvivesTheLastReserveAndLeavesNativeDialogueUnchanged()
+    {
+        var room = new LevelDefinition("final", () => Stream.Null);
+        var campaign = new CampaignGameManager("campaign", [room], room.Id) { SourceGame = OriginalGame.X3 };
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine, campaign);
+        Probe player = engine.Entities.Create<Probe>();
+        player.Prepare(PlayerPhysicsProfile.MegaManX3);
+        var native = X3BossIntroduction.All;
+        campaign.Context.X3BossIntroductions = native;
+        player.Lives = 1;
+        string original = campaign.CaptureState();
+        Assert.DoesNotContain(nameof(CampaignContext.X3SigmaIntroduced), original);
+        Assert.DoesNotContain(nameof(CampaignContext.X3KaiserIntroduced), original);
+
+        campaign.CompleteX3SigmaOpening(engine, kaiser: false);
+        campaign.OnPlayerDeath(engine, player);
+        Assert.Equal(0, player.Lives);
+        Assert.True(campaign.HasSeenX3SigmaOpening(engine, kaiser: false));
+        Assert.False(campaign.HasSeenX3SigmaOpening(engine, kaiser: true));
+        string saved = campaign.CaptureState();
+
+        // Install the same private-start marker that a partial BK2 uses.
+        var movie = DemoMovieTests.SavedMovie(13, "|..|............|", new byte[8192]);
+        var property = typeof(DemoController).GetProperty("ImportedStart", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        property.SetValue(engine.Demo, Assert.IsType<BizHawkStart>(movie.BizHawk));
+        Assert.False(campaign.HasSeenX3SigmaOpening(engine, kaiser: false));
+        campaign.CompleteX3SigmaOpening(engine, kaiser: true);
+        campaign.OnPlayerDeath(engine, player);
+        Assert.Equal(saved, campaign.CaptureState());
+        property.SetValue(engine.Demo, null);
+
+        campaign.CompleteX3SigmaOpening(engine, kaiser: true);
+        Assert.True(campaign.HasSeenX3SigmaOpening(engine, kaiser: true));
+        string both = campaign.CaptureState();
+        campaign.RestoreState(original);
+        Assert.False(campaign.HasSeenX3SigmaOpening(engine, kaiser: false));
+        campaign.RestoreState(both);
+        Assert.True(campaign.HasSeenX3SigmaOpening(engine, kaiser: false));
+        Assert.True(campaign.HasSeenX3SigmaOpening(engine, kaiser: true));
+        campaign.OnPlayerDeath(engine, player);
+        Assert.False(campaign.HasSeenX3SigmaOpening(engine, kaiser: false));
+        Assert.False(campaign.HasSeenX3SigmaOpening(engine, kaiser: true));
+        Assert.Equal(native, campaign.Context.X3BossIntroductions);
+    }
+}
