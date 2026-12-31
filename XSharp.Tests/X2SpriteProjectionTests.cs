@@ -97,6 +97,27 @@ public sealed class X2SpriteProjectionTests
         Assert.Equal(0, oam[64]);
     }
 
+    [Fact]
+    public void SelectedWeaponUsesNineSharedSlotsForEveryPackedEnergyValue()
+    {
+        var buffer = new byte[544];
+        using var hash = System.Security.Cryptography.IncrementalHash.CreateHash(
+            System.Security.Cryptography.HashAlgorithmName.SHA256);
+        for (int energy = 0; energy < 256; energy++)
+        {
+            X2SpriteProjection.HealthMeter(buffer, 26, 26, (byte)energy);
+            Assert.Equal(0x84, buffer[26]);
+            Assert.Equal(0x28, buffer[30]);
+            Assert.Equal(0, buffer[64]);
+            hash.AppendData(buffer.AsSpan(28, 36));
+        }
+        Assert.Equal("D0AD93FADF0337B1B5CB878A27DB76486D54E15A8AF82FDA06D6FAEFF7DA17F1",
+            Convert.ToHexString(hash.GetHashAndReset()));
+        X2SpriteProjection.HealthMeter(buffer, 26, 26);
+        Assert.Equal(8, buffer[28]);
+        Assert.Equal(224, buffer[29]);
+    }
+
     private const uint Red = 0xFFFF0000, Green = 0xFF00FF00, Blue = 0xFF0000FF;
     private readonly byte[] video = new byte[65536], colors = new byte[512], table = new byte[544];
     private readonly uint[] pixels = new uint[256 * 224];

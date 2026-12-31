@@ -285,6 +285,29 @@ public sealed class X2GroundEntryTests
 
     // $08:A628 has released $22. The outgoing descent velocity is
     // still stored, the final pose is cached and the floor bit is set.
+    [Theory]
+    [InlineData(0x00)]
+    [InlineData(0x40)]
+    public void ACommandAirDashClearsTheEarlierButtonDashMarker(byte marker)
+    {
+        var before = new X2PlayerDispatchState(
+            new(0x02517B, 0x036921, 0, 19, 376, -1408, 64),
+            new(0, 0, 2, 2, 30, 1, 3, 0, 1),
+            new(3, 0x82, 0x99, 0xA51D), 25, 6, 2, 0xA153, 0x62, 0, 0,
+            AirDashEquipped: true) { Arm = new(marker, 0, 1, 0) };
+        var charge = new X2BusterChargeControl();
+        charge.Restore(new(200, 10, 1, 2, 6, 2, 2));
+        var work = X2PlayerDispatchWorkPlanner.MeasureCharging(before,
+            new(0xC100, 0x100, 0, 0), Air, charge, new(), true);
+        Assert.Equal(0x54, work.Player.Mode);
+        Assert.Equal(0, work.Player.Arm.Active7E);
+        Assert.Equal(1, work.Player.Arm.TriggerA5);
+        Assert.Equal(0x0254F0, work.Player.Motion.XRaw);
+        Assert.Equal(0x036921, work.Player.Motion.YRaw);
+        Assert.Equal(-237, work.Player.Motion.VelocityY);
+        Assert.Equal(200, charge.Snapshot.Counter);
+    }
+
     private static X2PlayerDispatchState AfterLanding(bool recentTap) => new(
         new(128 << 8, 943 << 8, 0, -2048, 0, -1408, 64),
         new(2, (byte)(recentTap ? 15 : 16), (byte)(recentTap ? 2 : 0), (byte)(recentTap ? 7 : 0), 0, 0),
@@ -317,6 +340,7 @@ public sealed class X2GroundEntryTests
             Assert.Equal(i < 12 ? 4 : 6, charge.Snapshot.Phase);
             Assert.Equal((i & 1) == 0 ? 1 : 0, queue.PlayerPaletteRequests);
             Assert.Equal(i < start ? 2 : 0x14, player.Mode);
+            Assert.Equal(i < start ? 0 : 0x40, player.Arm.Active7E);
             Assert.Equal(i == 0 ? 0 : i < start ? 2 : 1, player.Substate);
             Assert.Equal((128 << 8) + (i > 0 && recentTap ? 256 : 0) +
                 System.Math.Max(0, i - start + 1) * 0x375, player.Motion.XRaw);

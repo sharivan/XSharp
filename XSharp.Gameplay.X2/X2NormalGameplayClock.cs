@@ -1,4 +1,6 @@
 using System.Buffers.Binary;
+using XSharp.Engine.Content;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Parity;
 using XSharp.Engine.Players;
 using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
@@ -104,7 +106,37 @@ public sealed partial class X2NormalGameplayClock
     /// No reference to the memory or the supplied control masks is retained.
     /// </summary>
     public static X2NormalGameplayClock FromInitialState(SnesNtscCpuClock clock, X2ObjectGraphicsLoader loader,
-        X2CameraTileQueue tiles, ReadOnlySpan<byte> memory, ReadOnlySpan<byte> bindings)
+        X2CameraTileQueue tiles, ReadOnlySpan<byte> memory, ReadOnlySpan<byte> bindings) =>
+        Import(clock, loader, tiles, memory, bindings, preserveArm: false);
+
+    /// <summary>Continue the saved $8100 wait to the first $CE75. Only an
+    /// idle scheduler with empty pending queues can start without external
+    /// resource tasks. No prior player or task pass is replayed.</summary>
+    internal static X2NormalGameplayClock ResumePlayer(BizHawkStart start, ushort pad,
+        ReadOnlySpan<byte> bindings, out X2MainAdmission admission)
+    {
+        if (start.Game != OriginalGame.X2 || start.InitialMasterCycles is not long master ||
+            start.InitialX2LoadClocks is not int remaining || !start.PlayerInitialized)
+            throw new NotSupportedException("Expected a live X2 player during the scheduler load.");
+        var ram = start.LowRam.Span;
+        if (!ram[0xD0..].StartsWith<byte>([2, 4, 4]) || ram[0x30] != 2 || ram[0x31] != 1 ||
+            ram[0x9CE] != 0 || ram[0x9D0] != 0 || ram[0x9D3] != ram[0x9D4] ||
+            ram[0x1F24] != 0 || ram[0x1F32] >= 128 || ram[0x1F37] != 0 || ram[0x1F38] != 0 ||
+            ram[0xF5] != 0 || ram[0xA1..0xA8].ContainsAnyExcept((byte)0))
+            throw new NotSupportedException("Expected a normal X2 post with empty upload and sound queues.");
+        for (int slot = 0x40; slot <= 0x90; slot += 16)
+            if (ram[slot] != 0)
+                throw new NotSupportedException("A live X2 worker requires its scheduler state.");
+
+        var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(master);
+        var game = Import(clock, new(), new(), ram, bindings, preserveArm: true);
+        admission = X2NormalPlayerAdmission.Resume(clock, game.Loader, remaining, pad, game.Held, game.Seed, bindings);
+        game.Accept(admission);
+        return game;
+    }
+
+    private static X2NormalGameplayClock Import(SnesNtscCpuClock clock, X2ObjectGraphicsLoader loader,
+        X2CameraTileQueue tiles, ReadOnlySpan<byte> memory, ReadOnlySpan<byte> bindings, bool preserveArm)
     {
         if (memory.Length != X2SceneMemory.BytesPerFrame)
             throw new ArgumentException("Expected the first 8 KiB of X2 work RAM.", nameof(memory));
@@ -133,7 +165,7 @@ public sealed partial class X2NormalGameplayClock
                 Stock8E = p[0x8E]
             }
         };
-        if (player.Mode is 0x1E or 0x4E or 0x50 || p[0xA3] == 0x9E ||
+        if (preserveArm || player.Mode is 0x1E or 0x4E or 0x50 || p[0xA3] == 0x9E ||
             armed.MovingWithSecondArm || armed.ResumingArmCharge ||
             armed is { Arm.Weapon33: 0x10, Shot.Timer50: 255 } ||
             player.Mode is 8 or 0x54 && p[0x8E] == 0 && p[0x8F] == 2 && p[0x58] == 0)
@@ -175,13 +207,18 @@ public sealed partial class X2NormalGameplayClock
             throw new InvalidOperationException("Finish the current X2 gameplay pass before the next display.");
         Phase = X2NormalGameplayPhase.Faulted;
         var admitted = X2NormalPlayerAdmission.Run(Clock, Loader, rawPad, Held, Seed, bindings, Tiles.Sizes, audio);
+        Accept(admitted);
+        return admitted;
+    }
+
+    private void Accept(X2MainAdmission admitted)
+    {
         if (admitted.NmiEntry.HasValue)
             Tiles.Clear();
         Held = admitted.Controller.Held;
         Pressed = admitted.Controller.Pressed;
         Seed = admitted.Controller.Seed;
         Phase = X2NormalGameplayPhase.Player;
-        return admitted;
     }
 
     /// <summary>
@@ -200,11 +237,14 @@ public sealed partial class X2NormalGameplayClock
     }
 
     internal X2PlayerDispatchWork DispatchSelectedWeapon(ulong smallSlots, Func<ushort, ushort, byte> readTile,
-        bool armUpgrade, ReadOnlySpan<byte> bank06, ushort weaponSlots)
+        bool armUpgrade, ReadOnlySpan<byte> bank06, ushort weaponSlots, X2ChargeParticleTask particle)
     {
         if (bank06.Length != 0x8000 || weaponStock.Length != 21)
             throw new ArgumentException("A live X2 inventory and bank $06 are required.");
-        return DispatchPlayerCore(smallSlots, readTile, false, weaponSlots, null, armUpgrade, bank06);
+        var work = DispatchPlayerCore(smallSlots, readTile, false, weaponSlots, null, armUpgrade, bank06);
+        if (work.ChargeParticleRequested)
+            Player = Player with { Arm = Player.Arm with { TriggerA5 = particle.Request(Player.Arm.TriggerA5) } };
+        return work;
     }
 
     private X2PlayerDispatchWork DispatchPlayerCore(ulong smallSlots, Func<ushort, ushort, byte> readTile,
@@ -244,7 +284,7 @@ public sealed partial class X2NormalGameplayClock
                     inventory |= (ushort)(1 << slot);
             if (selectedWeapon != Player.Arm.Weapon33)
                 throw new InvalidOperationException("The selected weapon and player disagree.");
-            work = Player.Shot.ChargeMode58 == 0
+            work = Player.Shot.ChargeMode58 == 0 && (Held & 0x4000) == 0
                 ? X2PlayerDispatchWorkPlanner.MeasureIdleWeapon(Player, input, readTile,
                     Loader.Queue, selectionBank, inventory, armUpgrade)
                 : X2PlayerDispatchWorkPlanner.MeasureHeldWeapon(Player, input, readTile,

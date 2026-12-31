@@ -4,13 +4,14 @@ namespace XSharp.Gameplay.X2;
 
 /// <summary>
 /// Optional CPU-side X2 Mode 1 display memories. This follows ordinary
-/// sprite uploads, buster palettes and two streaming 16-pixel cell maps.
+/// sprite uploads, weapon palettes and two streaming 16-pixel cell maps.
 /// The observer neither advances the clock nor writes to the source state.
 /// </summary>
 internal sealed class X2Mode1VideoMemory
 {
     private readonly ReadOnlyMemory<byte> image;
     private readonly byte[] tiles, colors, staging;
+    private byte selectedWeapon;
 
     internal ReadOnlySpan<byte> Vram => tiles;
     internal ReadOnlySpan<byte> Cgram => colors;
@@ -64,6 +65,16 @@ internal sealed class X2Mode1VideoMemory
         }
     }
 
+    // $08:BF8E updates the icon and $08:BF9D writes the normal player
+    // row. The latter is also the row restored between charge flashes.
+    internal void StageWeapon(byte weapon)
+    {
+        if (weapon > 20 || (weapon & 1) != 0) throw new ArgumentOutOfRangeException(nameof(weapon));
+        selectedWeapon = weapon;
+        StageProgram((ushort)(0x40 + weapon), 0x30);
+        StageBuster();
+    }
+
     // $08:BE18 selects a program before +$82 toggles. An unlit
     // buster or a later $08:C411 restore selects the ordinary row.
     internal void StageBuster(byte? applied = null)
@@ -71,7 +82,7 @@ internal sealed class X2Mode1VideoMemory
         if (applied is not (null or 0 or 2 or 4 or 6))
             throw new ArgumentOutOfRangeException(nameof(applied));
         ushort selector = applied.HasValue ? Word(0x06AF88 + applied.Value) : (ushort)0;
-        if (selector == 0) StageProgram(0x100, 0);
+        if (selector == 0) StageProgram((ushort)(0x100 + selectedWeapon), 0);
         else StageProgram(selector, 0x10);
     }
 

@@ -120,6 +120,7 @@ internal readonly record struct X2SpawnDispatch(byte Weapon, int SwitchCycles, i
             cycles += request + 32 + 14 + 16 + 32;
         }
         // Both paths load the body and player palettes, even on L+R.
+        queue.Video?.StageWeapon(weapon);
         return (weapon, cycles + 210 + 5102 + 122 + 5026 + 132);
     }
 

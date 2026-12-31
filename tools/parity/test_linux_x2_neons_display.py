@@ -1,4 +1,4 @@
-"""P01. Native presentation provenance and optional paired Neons reference."""
+"""P01. Native presentation provenance and optional paired Moth references."""
 import importlib.util
 import os
 from pathlib import Path
@@ -18,6 +18,8 @@ class Presentation(unittest.TestCase):
         self.assertIn('store("VRAM","VRAM",65536)', text)
         self.assertNotIn("memory.write", text)
         self.assertEqual(check.MODES, ("normal", "paused-a"))
+        other = check.script(Path("/tmp/private-x2"), check.MODES[0], check.BURNER)
+        self.assertEqual(other, text.replace("local LAST = 917", "local LAST = 797"))
 
     def test_held_fields_only_receive_the_brightness_and_main_screen_masks(self):
         writes = [(0x2100, 128), (0x2100, 9), (0x212C, 23), (0x212D, 0)]
@@ -53,19 +55,43 @@ class Presentation(unittest.TestCase):
             oam="6016a37a6296494b9dc3ac9b18264b35820c4a7add3c30d85398b92790a3ef2f",
             views="35b24719e094b02103c9d161ecb1eb5c3913f0d619fed5b145a74167addf6d4f"))
 
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_BURNER_VIDEO") and importlib.util.find_spec("PIL"),
+                         "Set XSHARP_TEST_X2_BURNER_VIDEO with the private Burner captures and install Pillow")
+    def test_burner_paired_displays(self):
+        folder = check.private(Path(os.environ["XSHARP_TEST_X2_BURNER_VIDEO"]))
+        self.assertEqual(check.analyze(folder, series=check.BURNER), dict(
+            displays=798, posts=774, players=609, commands=774, records=3665, parts=21088,
+            uploads=773, max_objects=23, max_tiles=27,
+            rgb24="621167209d3c4323d0f395e5558264bd37a7cad732f1a967508e579a2ca28154",
+            oam="85184a374bd55508853782ecdb8c5a9a2c77231aff83bde959fa454dbb8b8912",
+            views="bea4f6ab171a4af71c0f72b1963101ee4414ab26d7b499a7304bc2340fe2f111"))
+
     @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_NEONS_VIDEO") and importlib.util.find_spec("compression"),
                          "Set XSHARP_TEST_X2_NEONS_VIDEO and use Python with compression.zstd")
     def test_original_cpu_writes_the_shadow_and_both_vram_queues(self):
+        self.compare_cpu(check.NEONS, "XSHARP_TEST_X2_NEONS_VIDEO",
+                         {0x08BE34: 155, 0x08BE4A: 152, 0x08C411: 2, 0x08C9B2: 58, 0x00AD86: 9, 0x29D2DA: 1},
+                         {0x2C: 14, 0x2D: 180, 0x2E: 90, 0x2F: 72, 0x7F: 18},
+                         {(False, False): 396, (False, True): 264, (True, False): 23, (True, True): 43})
+
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_BURNER_VIDEO") and importlib.util.find_spec("compression"),
+                         "Set XSHARP_TEST_X2_BURNER_VIDEO and use Python with compression.zstd")
+    def test_burner_shadow_and_both_vram_queues(self):
+        self.compare_cpu(check.BURNER, "XSHARP_TEST_X2_BURNER_VIDEO",
+                         {0x08BE34: 84, 0x08BE4A: 82, 0x08C411: 7, 0x08C9B2: 51, 0x00AD86: 4, 0x29D2DA: 1},
+                         {0x2B: 64, 0x2C: 26, 0x2D: 130, 0x2E: 94, 0x7F: 9},
+                         {(False, False): 373, (False, True): 161, (True, False): 62, (True, True): 12})
+
+    def compare_cpu(self, series, variable, expected, expected_banks, expected_grants):
         from collections import Counter
         import native_x2_moth_full as route
 
-        folder = check.private(Path(os.environ["XSHARP_TEST_X2_NEONS_VIDEO"]))
+        folder = check.private(Path(os.environ[variable]))
         path = folder / check.MODES[0]
         movie, image = path / "recording.bk2", path / "source.sfc"
-        check.check_inputs(movie, image, path / "emulator/Firmware/SNES_cx4.rom")
-        cpu, *start = route.start(image.read_bytes(), movie, "MN")
+        check.check_inputs(movie, image, path / "emulator/Firmware/SNES_cx4.rom", series)
+        cpu, *start = route.start(image.read_bytes(), movie, series.code)
         sites = Counter()
-        expected = {0x08BE34: 155, 0x08BE4A: 152, 0x08C411: 2, 0x08C9B2: 58, 0x00AD86: 9, 0x29D2DA: 1}
 
         class Trace(route.Workers):
             def append(self, pc):
@@ -81,7 +107,7 @@ class Presentation(unittest.TestCase):
         # Restore the two resident map layouts and their cells from the
         # movie's initial state for the CPU's $B439/$B441 packet payloads.
         boot = route.game.boot
-        archive = boot.rx.read_state(movie, "MN")
+        archive = boot.rx.read_state(movie, series.code)
 
         def saved(offset, length):
             page = boot.rx.PAGE
@@ -106,7 +132,7 @@ class Presentation(unittest.TestCase):
             self.assertTrue(video == vram[t*65536:(t+1)*65536], t)
             self.assertEqual(bytes(colors), cgram[t*512:(t+1)*512], t)
             # Stage the next grant. A blocked field preserves both queues.
-            if t == check.N or state[0x9CE]:
+            if t == series.inputs or state[0x9CE]:
                 continue
             full, player = bool(state[0xA1]), bool(state[0xA2])
             grants[full, player] += 1
@@ -120,7 +146,12 @@ class Presentation(unittest.TestCase):
                 dest = 2*int.from_bytes(state[pos+1:pos+3], "little")
                 length = int.from_bytes(state[pos+3:pos+5], "little")
                 source = int.from_bytes(state[pos+5:pos+8], "little")
-                self.assertTrue(0xC000 <= dest < dest+length <= len(video))
+                if dest == 0x5000:
+                    self.assertEqual(series, check.BURNER)
+                    self.assertEqual(length, 512)
+                    self.assertIn(source, (0x2BF300, 0x2BF500))
+                else:
+                    self.assertTrue(0xC000 <= dest < dest+length <= len(video))
                 banks[source >> 16] += 1
                 video[dest:dest+length] = bytes(cpu.byte(source+i) for i in range(length))
             end = 0x7EF000 + int.from_bytes(state[0xA6:0xA8], "little")
@@ -139,12 +170,11 @@ class Presentation(unittest.TestCase):
                     dest += step
                 address += 4+length
             self.assertEqual(address, end)
-        self.assertEqual(t, check.N)
+        self.assertEqual(t, series.inputs)
         self.assertEqual(sites, expected)
         self.assertEqual(inline, {0x80: 105*144, 0x81: 164*128})
-        self.assertEqual(banks, {0x2C: 14, 0x2D: 180, 0x2E: 90, 0x2F: 72, 0x7F: 18})
-        self.assertEqual(grants, {(False, False): 396, (False, True): 264,
-                                  (True, False): 23, (True, True): 43})
+        self.assertEqual(banks, expected_banks)
+        self.assertEqual(grants, expected_grants)
 
 
 if __name__ == "__main__":

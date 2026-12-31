@@ -124,7 +124,7 @@ public static partial class X2PlayerDispatchWorkPlanner
     }
 
     private static X2PlayerDispatchWork Move(X2PlayerDispatchState player, X2PlayerDispatchInput input,
-        Func<ushort, ushort, byte> readTile, bool inactiveShot, byte? firingTimer = null)
+        Func<ushort, ushort, byte> readTile, bool inactiveShot, byte? firingTimer = null, bool useArmDirection = false)
     {
         bool firingPose = firingTimer.HasValue;
         // $9436 samples tile and actor contact together, before +2C
@@ -160,9 +160,10 @@ public static partial class X2PlayerDispatchWorkPlanner
         bool mounting = player.Mode == 0x24 && player.Substate is 0 or 1;
         bool climbing = player.Mode == 0x2A && player.Substate is 0 or 1;
         bool ladder = mounting || climbing;
-        bool seek = falling && player.Substate == 2 && player.Contacts2B == 0 && (input.Held & Up) != 0 &&
-            (input.Pressed & ~(Up | Left | Right)) == 0;
         bool jumping = player.Mode == 6 && player.Substate is 0 or 2;
+        bool rising = jumping && player.Motion.VelocityY >= 0 && (input.Held & JumpButton) != 0;
+        bool seek = (falling || rising) && player.Substate == 2 && player.Contacts2B == 0 &&
+            (input.Held & Up) != 0 && (input.Pressed & ~(Up | Left | Right)) == 0;
         bool sliding = player.Mode == 0x12 && player.Substate is 0 or 2;
         bool kicking = player.Mode == 0x10 && player.Substate is 0 or 2 or 4;
         bool launch = immediateLaunch || (dash && !fresh && input.Pressed == JumpButton);
@@ -183,6 +184,13 @@ public static partial class X2PlayerDispatchWorkPlanner
         bool dashTap = (jumping || falling) && player.Substate == 2 && direction != 0 && input.Pressed == direction &&
             player.Timers.Tap == 2 && player.Timers.TapTime != 0 &&
             player.Timers.TapDirection == (direction >> 8) && player.AirDashEquipped && player.Motion.AirSpeed != 0x375;
+        // $BB3D clears the button-origin bit before $9D51 tests
+        // whether the dash is sustained by the button or direction.
+        if (dashTap)
+        {
+            player = player with { Arm = player.Arm with { Active7E = (byte)(player.Arm.Active7E & ~0x40) } };
+            buttonDash = false;
+        }
         bool startAirDash = dashTap || manual;
         bool airDash = startAirDash || player.Mode == 0x54;
         // $08:96C3, $9C85 and $9D16 issue $B97C before a second
@@ -276,11 +284,15 @@ public static partial class X2PlayerDispatchWorkPlanner
             direction == (right ? Right : Left) && player.SideTile2D != 0x36 && player.Descriptor20 == 0xA153;
         if (falling && !landing && !fallSlide && (player.Contacts2B & (4 | (direction >> 8))) != 0)
             throw new NotSupportedException("Unreviewed X2 landing or wall contact.");
+        // The equipped arm can resume on the first airborne pass after
+        // jumping out of a cancelled charge. No contact side is retained.
+        bool turnOnEntry = useArmDirection && jumping && player.Substate == 0 && player.Contacts2B == 0 &&
+            !actorFloor && player.Motion.VelocityY >= 0 && (input.Held & JumpButton) != 0;
         // $9938 tests the retained side bit after jump release. The next
         // slide visit requires the same contact and held direction.
         if (jumping && ((player.Contacts2B != 0 && (player.Contacts2B != (right ? 1 : 2) ||
             player.SideTile2D == 0x36)) ||
-            ((player.Substate == 0 || player.Contacts2B != 0) && direction != (right ? Right : Left)) ||
+            ((player.Substate == 0 && !turnOnEntry || player.Contacts2B != 0) && direction != (right ? Right : Left)) ||
             player.Descriptor20 != 0xA153 || player.Motion.GravityY != 64))
             throw new NotSupportedException("Unsupported X2 jump contact or turn.");
         // $9BED can turn the pose away from the wall. The retained side
@@ -309,6 +321,13 @@ public static partial class X2PlayerDispatchWorkPlanner
         // $9428..947B includes the facing helper and one $C327 floor query.
         // $BECC has no weapon-select input and $C43E/$C452/$C475 return early.
         int clocks = 654 + Facing(motion.VelocityX, player.Slope2E, right) + 318 + 2792 + 138 + 714 + 694 + 330;
+        // The initial surface query reads +$11. The command timers and
+        // neutral jump use +$69 before $B96A updates it for a held side.
+        if (turnOnEntry)
+        {
+            right = player.Arm.Direction69 != 0;
+            player = player with { Flags11 = (byte)((player.Flags11 & ~64) | player.Arm.Direction69) };
+        }
         // $95CB dispatch, normal health, weapon and charge gates.
         var timers = player.Timers;
         if (dashTap)
@@ -401,7 +420,7 @@ public static partial class X2PlayerDispatchWorkPlanner
         else if (strideJump)
         {
             clocks += LaunchFromWalk(ref player, ref motion, right, readTile);
-            clocks += Jump(ref player, ref motion, direction, true, animation);
+            clocks += Jump(ref player, ref motion, direction, true, animation, ref timers, ref animationEntry);
         }
         else if (ground)
         {
@@ -432,7 +451,12 @@ public static partial class X2PlayerDispatchWorkPlanner
                 motion = motion with { VelocityX = (short) (right ? 0x375 : -0x375), VelocityY = 0,
                     GravityY = 0, AirSpeed = 0x375 };
                 timers = timers with { DashTime = 32, DustCount = 0 };
-                player = player with { Mode = 0x14, Substate = 1, Descriptor20 = 0xB045, DashBoost55 = 16 };
+                // $BBBF preserves the lower weapon bits on a manual dash.
+                player = player with
+                {
+                    Mode = 0x14, Substate = 1, Descriptor20 = 0xB045, DashBoost55 = 16,
+                    Arm = player.Arm with { Active7E = (byte)(player.Arm.Active7E | 0x40) }
+                };
                 animation.Set(firingPose ? (byte)0x13 : (byte)0x5C);
             }
             if (timers.DashTime > 128)
@@ -486,7 +510,7 @@ public static partial class X2PlayerDispatchWorkPlanner
         else if (jumping)
         {
             clocks += Jump(ref player, ref motion, direction, (input.Held & JumpButton) != 0, animation,
-                firingPose, actorFloor);
+                ref timers, ref animationEntry, firingPose, actorFloor, seek ? readTile : null);
             if (actorFloor && player.Mode == 8)
                 clocks += Land(ref player, ref motion, ref timers, direction, right, animation, readTile,
                     out animationEntry, firingPose);
@@ -1072,7 +1096,9 @@ public static partial class X2PlayerDispatchWorkPlanner
     }
 
     private static int Jump(ref X2PlayerDispatchState player, ref X2PlayerDispatchMotion motion,
-        int direction, bool held, X2PlayerAnimationClock animation, bool firingPose = false, bool actorFloor = false)
+        int direction, bool held, X2PlayerAnimationClock animation, ref X2PlayerDispatchTimers timers,
+        ref int animationEntry, bool firingPose = false, bool actorFloor = false,
+        Func<ushort, ushort, byte>? ladderProbe = null)
     {
         // $985F clears both bytes of +1A. $BEB3 leaves them at zero
         // without a direction. A turn instead updates +69 via $B96A.
@@ -1105,6 +1131,17 @@ public static partial class X2PlayerDispatchWorkPlanner
             return clocks + Fall(ref motion, direction);
         }
         short vx = direction == 0 ? (short) 0 : right ? motion.AirSpeed : (short) -motion.AirSpeed;
+        // $9882 checks the incoming position. A successful mount keeps
+        // $BEB3's velocity and bypasses both $C61A and $C2D3 this visit.
+        if (ladderProbe != null)
+        {
+            clocks += FindLadder(ref player, motion, ref timers, ladderProbe, ref animationEntry);
+            if (player.Mode == 0x24)
+            {
+                motion = motion with { VelocityX = vx };
+                return clocks + 516;
+            }
+        }
         short vy = unchecked((short) (motion.VelocityY - motion.GravityY));
         motion = motion with { VelocityX = vx, VelocityY = vy,
             XRaw = (motion.XRaw + vx + motion.SurfaceDrift) & 0xFFFFFF,

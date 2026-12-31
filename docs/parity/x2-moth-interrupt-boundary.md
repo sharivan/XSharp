@@ -2120,9 +2120,35 @@ The same connected run through 717 matches 799 more arrival times,
 15,528 selected bytes and 446 ordered submissions. The comparison
 omits $CF26 only while the original $1F28 gate is set and requires
 the same ordering of all remaining sites. This brings the ordered
-lists to 529 visits and 3,235 submissions since 189. The first
-unsupported call on 718 holds fire after the carrier has retired.
-Final OAM, RGB and PCM remain open for Burner.
+lists to 529 visits and 3,235 submissions since 189.
+
+### The first jump after the carried shot
+
+At 718 the pad still holds fire without a fresh edge. The aura has
+released both counters. The previous projection rejected that
+combination when the charge phase read zero. $08:BC19 starts a new
+charge with counter zero in place of the stale 187. On the same
+visit, $08:9832 runs the horizontal jump call twice. The first
+terrain query uses +$11 and the command sequence reads +$69. The
+[isolated tests](../../tools/parity/test_x2_burner_selection.py)
+also vary the two headings independently, with neutral, left and
+right inputs. All 12 dispatches agree on timing and velocities.
+Contact against a wall still follows the separate wall gate.
+
+The [managed controls](../../XSharp.Tests/X2AirborneSearchTests.Selection.cs)
+and original calls also agree on 50 additional initial and early
+charge cases with either shoulder and both prior marker values.
+On 738 the counter reaches 20, $08:BC4E queues command 2 and
+$08:BC54 requests the particle. On 772 $08:998F queues the landing
+cue even though the new mode is $0A.
+
+The final 80 visits add 640 entry times, 9,480 selected state bytes
+and 300 ordered submissions. This reaches the last input at 797
+with 609 player visits and 3,535 sprite submissions since 189.
+The test uses the saved state and mapped inputs throughout. The
+paired emulator records and CPU projections provide the expected
+digests. Timing and logical lists do not establish final OAM,
+RGB or PCM agreement.
 
 Use Python 3.14, the private X2 ROM and BK2 and the parent of the
 Burner capture produced by `x2_stage_task_clock.py --lists`.
@@ -2243,6 +2269,68 @@ The synthetic [boundary tests](../../XSharp.Tests/X2Mode1VideoMemoryTests.cs)
 cover the negative and wrapped camera directions, inactive requests,
 overlapping transfers and malformed source ranges.
 
+### Burner display from the saved state through the final input
+
+The same [paired observer](../../tools/parity/linux_x2_neons_display.py)
+used the Burner BK2 and its own embedded state. Both BSNESv115+ runs
+in BizHawk 2.11 at 100% agree on all 798 native 256 × 224 displays,
+including display zero. The recorded queues, callbacks, PPU writes,
+memory streams and native images match. The observer counted 774
+posts, 609 player passes, 774 CX4 commands, 3,665 records and 21,088
+accepted components. It followed 773 uploads before the final
+command. The busiest lines use at most 23 objects and 27 tiles.
+
+The first mismatch on display 190 was the weapon icon in OAM.
+At byte $1C the managed projection left $08 in place of $18.
+$00:D5D1 uses slots 7–15 of the 16 reserved slots for the
+selected weapon. The [CPU test](../../tools/parity/test_x2_weapon_hud.py)
+and [managed test](../../XSharp.Tests/X2SpriteProjectionTests.cs)
+compare all 256 packed meter values, including zero energy.
+
+* Suppressing the selection palette changes CGRAM byte $160 on
+  display 190 from $8C to $D0. $08:BF8E stages the icon and
+  $08:BF9D stages the normal player colors. Charge restores use
+  the selected weapon. Both CPU and managed checks cover 66
+  combinations of ownership, shoulder input and charge stock.
+* Suppressing the aura palette changes byte $120 on display 344
+  from $0D to $D0. $02:B136 alternates the two flash programs and
+  $02:B141 restores the weapon row. Of the 608 subsequent grants,
+  74 copy the full palette, including 12 with both requests set.
+  Another 161 copy only the player window. CGRAM changes on 228
+  displays and VRAM on 178.
+* The CPU compares every grant against the observed VRAM and
+  CGRAM. Among the 323 direct descriptors are transfers of 512
+  bytes from $2B:F300 and $2B:F500 to VRAM byte $5000. Camera
+  movement again streams 164 columns and 105 rows.
+* The [connected managed check](../../XSharp.Tests/X2TeleportPlayerTests.cs)
+  generates all 45,760,512 RGB24 pixels from the BK2 start, inputs,
+  local US image and packaged map. It compares these five digests
+  even when the optional private capture directory is absent.
+
+| SHA-256 input in display order | Digest |
+| --- | --- |
+| 52,297,728 VRAM bytes | `7b17afe1ae7b1aff547f704319bc33ff128e61b3a68d583e7aeabb2782dfb4f5` |
+| 408,576 CGRAM bytes | `d31a6a57c15f9fb4265b37008a570de8c9d18438883ccd0767b792a4f7941916` |
+| 434,112 OAM bytes | `85184a374bd55508853782ecdb8c5a9a2c77231aff83bde959fa454dbb8b8912` |
+| Four little-endian scroll words followed by brightness | `bea4f6ab171a4af71c0f72b1963101ee4414ab26d7b499a7304bc2340fe2f111` |
+| 798 concatenated binary SHA-256 values of unscaled RGB24 | `621167209d3c4323d0f395e5558264bd37a7cad732f1a967508e579a2ca28154` |
+
+For optional per-display diagnostics, set the Burner directory
+separately. The Neons controls and default selection remain unchanged.
+Use an unused directory for capture. Omit `--capture` and the source
+paths to check an existing pair.
+
+```sh
+export XSHARP_MUTE_AUDIO=1 XSHARP_TEST_AUDIO_DEVICE=0
+export XSHARP_TEST_X2_BURNER_VIDEO="$PRIVATE/burner-display"
+python -B tools/parity/linux_x2_neons_display.py "$XSHARP_TEST_X2_BURNER_VIDEO" --movie burner --capture \
+  --emulator "$EMUHAWK" --movies "$XSHARP_TEST_MOVIES" \
+  --rom "$XSHARP_TEST_ROM_X2" --cx4 "$XSHARP_TEST_CX4"
+(cd tools/parity && python3.14 -B -m unittest test_linux_x2_neons_display)
+(cd tools/parity && python -B -m unittest test_linux_x2_neons_display test_x2_weapon_hud)
+dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2TeleportPlayerTests|FullyQualifiedName~X2SpriteProjectionTests|FullyQualifiedName~X2SpawnDispatchTests|FullyQualifiedName~X2Mode1VideoMemoryTests'
+```
+
 ### Initial video domains across X2 states
 
 The compact 544-byte table at $52C + $C80 belongs to the next CX4
@@ -2282,13 +2370,78 @@ python -B tools/parity/linux_x2_initial_video.py "$XSHARP_TEST_X2_INITIAL_VIDEO"
 (cd tools/parity && python -B -m unittest test_linux_x2_initial_video)
 ```
 
+### Three suspended Moth loads
+
+The [slope study](cloud-reviews/p01-moth-slope.md) restored the CPU
+through all 568 displays. To check the corresponding managed start,
+the [first-dispatch test](../../XSharp.Tests/X2SchedulerStartTests.cs)
+uses only the embedded BSNESv115+ state, the first physical pad and
+the local X2 image. A new wait loop at this position put the first
+vector at +116 in all three cases. The [CPU controls](../../tools/parity/test_x2_moth_saved_load.py)
+measure the following master clocks from each movie's V225 H0.
+
+| Movie suffix | Suspended read | Remaining | NMI | $CE75 | $CEA4 | $CEA8 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| slope jumps | $00:8100 | 26 | 120 | 15966 | 16562 | 28520 |
+| reaching the capsule | $00:8101 | 20 | 114 | 15960 | 16556 | 34434 |
+| capsule | $06:09CE | 4 | 120 | 15952 | 16548 | 28636 |
+
+The reader verifies the fetch, saved caller, registers and both
+clock dividers. A four-clock debt on the opcode gives 24 clocks
+remaining in the synthetic neighbor. At the data read the NMI
+sample has already passed. The CPU finishes the zero load, takes
+the 22-clock branch and enters the interrupt before the next fetch.
+For the two earlier reads that branch runs after RTI.
+
+The managed caller keeps the live inventory and the arm state.
+This lets a stationary player retain the shot command bits through
+an idle selector visit. The charged start continues from $4F to
+$50 with its existing effect slot. These checks finish at the
+first return from the player handler. The later route and video
+are independent coverage goals.
+
+```sh
+(cd tools/parity && python -B -m unittest test_x2_moth_saved_load)
+dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter FullyQualifiedName~X2SchedulerStartTests
+```
+
+### Slope jumps through the first jump
+
+The CPU replay of the 568 pads from the embedded state reproduced
+4,661,248 low-WRAM bytes across the 568 acknowledgements. The
+[managed run](../../XSharp.Tests/X2MothSlopeStartTests.cs) now takes
+the slope movie from its saved start through acknowledgement 38.
+It uses the initial state, local stage data and pads, without a
+new snapshot between updates. The [CPU test](../../tools/parity/test_x2_moth_saved_load.py)
+regenerates both digests for these 38 visits. Each update contributes
+76 bytes including movement, animation, commands, weapon, camera,
+queues and seed, plus seven arrival times at NMI, $CE75, $CEA8,
+$CF49, $D25A, $D2AA and $812B.
+
+Weapon IDs change from 0 to 20, 18, 16 and 12 on visits 8, 16, 23
+and 35. The old selector stopped at 24 when the player dashed with
+L still held. The jump starts on 26, also without a direction.
+$BBBF sets bit $40 at player +$7E for the button dash. This survives
+the next movement and charge checks. The command dash at $BB3D
+clears it, as in the Neons air dash.
+
+The first Up + Right pad on 32 exposed 8,102 missing intrinsic
+clocks. $9882 probes the ladder at the current coordinates before
+motion and $C52E checks the horizontal command. The CPU control
+sweeps 34 positions around a ladder in stage 2. Eight managed cases
+check both boundaries, mounting, offset +$86, movement and timing.
+Visit 39 starts Strike Chain and is outside this comparison.
+
+```sh
+dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2MothSlopeStart|FullyQualifiedName~X2GroundEntry'
+```
+
 ## Limits and reproduction
 
-The Neons display check combines the connected gameplay controls
-with the CPU-side Mode 1 renderer in the test harness. It does not
+The Neons and Burner checks combine the connected gameplay controls
+with the CPU-side Mode 1 renderer in the test harness. They do not
 exercise the live host's stage player, GPU presentation or PCM stream.
-Continue Burner at the held charge after the heart grant. Extend the
-timing and submission checks to Gator, Sponge and Stag.
+Extend timing and submission checks to Gator, Sponge and Stag.
 Full scene verification and the unpaced host integration remain open.
 
 Use a new private directory outside Git for the optional Linux measurement.

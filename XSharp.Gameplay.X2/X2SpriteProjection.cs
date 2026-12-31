@@ -55,30 +55,39 @@ internal static class X2SpriteProjection
         return cursor - reserved;
     }
 
-    /// <summary>$00:D4BB with the second meter hidden. The empty run
-    /// writes a final partial segment even at exact multiples of eight.</summary>
-    internal static void HealthMeter(Span<byte> oam, byte life, byte capacity)
+    /// <summary>$00:D4BB with the optional $00:D5D1 weapon meter.
+    /// The empty run writes a final partial segment even at exact multiples of eight.</summary>
+    internal static void HealthMeter(Span<byte> oam, byte life, byte capacity, byte? selectedEnergy = null)
     {
         if (oam.Length != OamSize) throw new ArgumentException("Expected a 544-byte OAM table.", nameof(oam));
         if (capacity is 0 or > 32) throw new ArgumentOutOfRangeException(nameof(capacity));
         oam.Slice(512, HudSlots / 4).Fill(0xAA);
-        for (int i = 0; i < HudSlots; i++)
+        var meters = oam[..(4 * HudSlots)];
+        Meter(meters, 8, 0x34, 0x86, System.Math.Min(life & 127, capacity), capacity);
+        // $00:D5E3 reuses the last hidden life entry as the weapon
+        // icon. Nine entries remain at $601C, even for an empty weapon.
+        if (selectedEnergy.HasValue)
+            Meter(meters[28..], 24, 0x36, 0x28, System.Math.Min(selectedEnergy.Value & 63, 28), 28);
+    }
+
+    private static void Meter(Span<byte> oam, byte x, byte attributes, byte icon, int energy, int capacity)
+    {
+        for (int i = 0; i < oam.Length; i += 4)
         {
-            oam[4 * i] = 8;
-            oam[4 * i + 1] = 224;
-            oam[4 * i + 2] = 0x80;
-            oam[4 * i + 3] = 0x34;
+            oam[i] = x;
+            oam[i + 1] = 224;
+            oam[i + 2] = 0x80;
+            oam[i + 3] = attributes;
         }
         oam[1] = 80;
-        oam[2] = 0x86;
-        int health = System.Math.Min(life & 127, capacity);
+        oam[2] = icon;
         int y = 80, slot = 1;
-        for (int filled = health; filled > 0; filled -= 8)
+        for (int filled = energy; filled > 0; filled -= 8)
         {
             y -= 2 * System.Math.Min(filled, 8);
             oam[4 * slot++ + 1] = (byte)y;
         }
-        for (int empty = capacity - health; empty >= 0; empty -= 8)
+        for (int empty = capacity - energy; empty >= 0; empty -= 8)
         {
             y -= 2 * System.Math.Min(empty, 8);
             oam[4 * slot + 1] = (byte)y;

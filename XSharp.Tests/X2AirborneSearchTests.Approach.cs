@@ -900,7 +900,7 @@ public sealed partial class X2AirborneSearchTests
             var behind = after.ToArray();
             if (inputs is not null)
             {
-                lists.Append(game, front, behind, counts, life);
+                lists.Append(game, front, behind, counts, life, inventory.Capacity);
                 if (index == rows.Length - 1)
                     lists.Check(14, 156, "DFF8337C1ADA2AEEF1AE21B125A38CDBAC4BE6C4DDAFC128B093741C424BDF60");
             }
