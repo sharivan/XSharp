@@ -38,6 +38,12 @@ public sealed class X3GravityWellPlatform : Sprite, IPlayerSolidContactSource
     public override bool CanSpawnFromProximity() =>
         !UnresolvedImportedOwner && base.CanSpawnFromProximity();
 
+    // $01:CBC1 selects list 6. $CBE7, $CC24 and $CC5A all submit
+    // the same enemy slot before the movement for that state.
+    protected override byte? OriginalObjectQueue => 6;
+    protected override int? ObjectSubmissionIndex => X3SubmissionOrder(CameraEventSlotAddress);
+    public override byte? OriginalObjectPriority => 2;
+
     protected override bool ContactsEnabledByDefault => false;
     protected override bool AutomaticallyRetireOffscreen => false;
 

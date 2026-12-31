@@ -26,12 +26,7 @@ public sealed partial class X3TaskClockCaptureTests
                 (position.Y.RawValue >> 8) & 0xFFFFFF, (short)(velocity.X.RawValue >> 8),
                 (short)-(velocity.Y.RawValue >> 8));
             byte phase = entity is X3FrostShieldWeapon shot ? shot.TraceController!.Value.Phase : (byte)0;
-            byte priority = entity switch
-            {
-                XSharp.Engine.Entities.Objects.X3GravityWellPlatform => 6,
-                Sprite actor => actor.ReleasedQueue ?? 0,
-                _ => 0
-            };
+            byte priority = entity is Sprite actor ? actor.ReleasedQueue ?? (byte)0 : (byte)0;
             return new(family, entity, motion, phase, entity.FrameCounter, entity is Sprite { Visible: true }, priority);
         }
 
