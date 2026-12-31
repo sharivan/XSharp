@@ -44,6 +44,21 @@ internal static class X1CapsuleEffectSlots
         return true;
     }
 
+    internal static bool TrySpawnEmergence(ArmorCapsule body, out EntityReference<X1CapsuleEmergenceEffect> mask)
+    {
+        mask = null;
+        if (!TrySelect(out var pool, out int slot) || !Engine.Entities.TryCreate(out mask)) return false;
+        var effect = mask.Target;
+        effect.Origin = body.PixelOrigin;
+        if (pool != null)
+        {
+            effect.NativeSlot = slot;
+            Engine.RetainX1SmallEffectPosition(effect, slot);
+        }
+        effect.Spawn();
+        return true;
+    }
+
     internal static bool TrySpawnCrystal(Player player, out EntityReference<X1CapsuleCrystalEffect> crystal)
     {
         crystal = null;

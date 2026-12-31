@@ -29,6 +29,7 @@ public sealed partial class ArmorCapsule : ICameraUpdateObserver
     private EntityReference<Player> x1Owner;
     private EntityReference<X1CapsulePlayerScene> x1PlayerScene;
     private EntityReference<X1ArmorCapsuleHologramEffect> x1Hologram;
+    [XSharp.Serialization.NamedSnapshotOnly] private EntityReference<X1CapsuleEmergenceEffect> x1Emergence;
     private EntityReference<X1CapsuleDialogueHUD> x1Dialogue;
     private EntityReference<X1CapsulePortraitHUD> x1Portrait;
     private EntityReference<CapsuleSolid> x1Ceiling, x1Floor;
@@ -81,6 +82,7 @@ public sealed partial class ArmorCapsule : ICameraUpdateObserver
     {
         Visible = Animating = false; Invincible = true;
         if (!x1RestoringReleased && !PlayerMeetsPresenceRequirement) { Kill(); return; }
+        x1Emergence = null;
         x1Owner = Engine.Entities.GetReferenceTo(Engine.Player);
         rewardTriggered = false;
         x1Control = new(X1Stage, !x1RestoringReleased && CheckOwnership && GrantUpgrade &&
@@ -120,6 +122,8 @@ public sealed partial class ArmorCapsule : ICameraUpdateObserver
         Visible = update.Draw;
         if (update.Draw) { SetCurrentAnimationByName("Original", update.Image); Animating = false; }
         if (update.Requests.HasFlag(X1ArmorCapsuleWorldControl.Request.InitializeBody)) x1CreateSolids();
+        if (update.Requests.HasFlag(X1ArmorCapsuleWorldControl.Request.CreateEmergence))
+            X1CapsuleEffectSlots.TrySpawnEmergence(this, out x1Emergence);
         if (update.Requests.HasFlag(X1ArmorCapsuleWorldControl.Request.EnterScene))
         {
             if (update.AudioControlCommand == 0xF1) Engine.StopNativeEffectVoices();
@@ -254,6 +258,42 @@ public sealed partial class ArmorCapsule : ICameraUpdateObserver
     }
     private PlayerSolidContact X1SolidContact(Player player) => ReferenceEquals(player, x1Owner?.Target)
         ? new(x1PlayerBlockingSides, x1PlayerWallJumpSide) : default;
+
+    // $82:827D loads OBJ2/palette 4 for the body, including during
+    // emergence. The first opaque record cuts out part of that image
+    // before the two OBJ priorities are compared with the tile planes.
+    public override byte? OriginalObjectPriority => Game == OriginalGame.X1 ? (byte)2 : base.OriginalObjectPriority;
+    public override byte? OriginalObjectPalette => Game == OriginalGame.X1 ? (byte)4 : base.OriginalObjectPalette;
+
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        if (Game != OriginalGame.X1 ||
+            x1Emergence?.Target is not { Alive: true, Visible: true, MarkedToRemove: false } plate ||
+            PixelOrigin.X != plate.PixelOrigin.X)
+        {
+            base.RenderAnimation(target, animation);
+            return;
+        }
+        int height = (plate.PixelOrigin.Y - PixelOrigin.Y).Floor();
+        if (height is < 0 or >= 96)
+        {
+            base.RenderAnimation(target, animation);
+            return;
+        }
+        // Image 13 is 48×96. Its two upper rows have notches, then all
+        // remaining pixels are opaque. Retain the full frame's pivot.
+        Draw(0, 8, 2);
+        Draw(8, 8, 0);
+        Draw(16, 16, 1);
+        Draw(32, 8, 0);
+        Draw(40, 8, 2);
+
+        void Draw(int x, int width, int extra)
+        {
+            int h = System.Math.Min(height + extra, 96);
+            if (h > 0) animation.RenderRegion(target, new Box(x, 0, width, h));
+        }
+    }
 
     private void DeathX1()
     {
