@@ -404,6 +404,13 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         sequence.AddFrame(417, 342, 9, 9, 8, false, OriginPosition.CENTER);
         sequence.AddFrame(429, 341, 11, 11, 8, true, OriginPosition.CENTER);
         sequence.AddFrame(443, 339, 15, 15, 8, false, OriginPosition.CENTER);
+
+        // The open mouth in X3 wait script $87 is image $63. Keep it
+        // separate from Stand so the ordinary blink cycle stays intact.
+        sequence = spriteSheet.AddFrameSquence("X3Talking");
+        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
+        sequence.Hitbox = HITBOX;
+        sequence.AddFrame(8, 3, 330, 29, 30, 34);
     }
     #endregion
 

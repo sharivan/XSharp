@@ -69,6 +69,17 @@ the register write. The largest measured split is 13 lines.
 
 * 1,449 visits from 1230 through 2678 include both clocks, camera,
   fixed-point player position, stored velocity, door and palette hold.
+* On the 1,124 visits from 1555 through 2678 the player keeps the
+  [ground wait script](x3-player-wait.md). The room requests action
+  `$1E` after X's turn at 1554. Its first idle visit holds the full
+  80-tick duration. [`$04:B90F`](native-code/x3/x3-actor-hamma-hamma.md#04b90f)
+  sees the preceding text update. When the text job is live, `$1F51`
+  is zero and `$1F50` is two, selector `$87` replaces idle `$50`. This
+  includes Bit's first page and the joint page. Image `$63` therefore
+  occurs on 80 visits despite X having no line in this encounter.
+  The independent digest covers the four base images submitted for X,
+  without and with X2 armor. It checks pose selection and armor layer
+  availability. It does not assert the player artwork pixel by pixel.
 * The 52 opening and 82 closing visits check the submitted 16 by 48
   door panel against 85,920 nontransparent OBJ samples. The first
   closing visit at 1472 positions the actor. Only the following 15

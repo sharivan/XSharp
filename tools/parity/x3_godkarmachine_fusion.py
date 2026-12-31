@@ -76,6 +76,7 @@ def entry_digests(root, first):
     door, window = sha256(), sha256()
     panel_pixels = glyph_pixels = 0
     player = sha256()
+    wait = bytearray()
     parts = sha256()
     raw, room = sha256(), sha256()
     count = scanline_pixels = 0
@@ -91,6 +92,13 @@ def entry_digests(root, first):
         player.update(pack("<10i", word(0x1E5D), word(0x1E60), w[0x9CB], w[0x9CC],
                            coordinate(0x9DC), coordinate(0x9DF), word(0x9F2), word(0x9F4),
                            w[0x1F5F] >> 7, w[0x1579] if n < 1554 else 0))
+        if n >= 1555:
+            # Player $04:B90F runs before the text job. Bit's visible ID
+            # also satisfies the selector for X's open-mouth animation.
+            previous = row(n - 1)
+            speaking = previous[0x60] and not previous[0x1F51] and previous[0x1F50] == 2
+            require(w[0xA85] == (0x87 if speaking else 0x50), f"Wait selector on {n}")
+            wait.append(w[0x9EF] & 127)
         if n < 1554 and w[0x1579] in (4, 8):
             x, y = word(0x157D) - word(0x1E5D) - 8, word(0x1580) - word(0x1E60) - 24
             image, pixels = panel_image(row(n + 1), page(n + 1), x, y)
@@ -124,6 +132,7 @@ def entry_digests(root, first):
     require(row(1572)[0x322:0x400] == row(2542)[0x2022:0x2100], "Room palette backup changed")
     object_plane.cache_clear()
     return dict(player=player.hexdigest().upper(), officers=parts.hexdigest().upper(),
+                wait=sha256(wait).hexdigest().upper(), talk=wait.count(99),
                 door=door.hexdigest().upper(), panel_pixels=panel_pixels,
                 window=window.hexdigest().upper(), glyph_pixels=glyph_pixels,
                 raw=raw.hexdigest().upper(), scanline_pixels=scanline_pixels,

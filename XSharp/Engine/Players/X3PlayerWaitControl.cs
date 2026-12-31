@@ -6,6 +6,12 @@ using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
 
 namespace XSharp.Engine.Players;
 
+/// <summary>A scene may retain the native wait image independently of the movement owner.</summary>
+public interface IX3PlayerWaitPose
+{
+    byte? PlayerWaitImage { get; }
+}
+
 /// <summary>Player action1E at04:936E. Uses engine-positive-down Q8 speeds;
 /// the retained original code uses positive-up vertical speed. Motion and stored
 /// speed differ at initialization, floor transitions and the terminal clamp.</summary>

@@ -212,6 +212,18 @@ public partial class Player
     protected override void RenderAnimation(IRenderTarget target, Animation animation)
     {
         if (Camouflaged && StingCloak.Hidden) return;
+        if (animation == CurrentAnimation && Standing && InputLocked && !Shooting &&
+            Engine.Boss is IX3PlayerWaitPose { PlayerWaitImage: byte idle })
+        {
+            var (sequence, index) = idle switch
+            {
+                99 => ("X3Talking", 0),
+                1 => ("Stand", 80),
+                2 => ("Stand", 84),
+                _ => ("Stand", 0)
+            };
+            if (RenderX1Cell(animation, target, sequence, index)) return;
+        }
         if (animation == CurrentAnimation && X2CapturePresentation is { } heldPose)
         {
             // The X2 held images $33/$34 sit above the shared recoil cuts.

@@ -14,7 +14,7 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Bosses.X3;
 
-public sealed class Godkarmachine : Boss, IBackgroundScrollSource
+public sealed class Godkarmachine : Boss, IBackgroundScrollSource, IX3PlayerWaitPose
 {
     internal const string Sheet = "X3.Godkarmachine";
     internal const string ShotSheet = Sheet + ".Shot";
@@ -28,6 +28,8 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
     private EntityReference<GodkarmachinePart> bit, bite, hook, fist;
     protected override byte? OriginalObjectQueue => 6;
     private int message;
+    [XSharp.Serialization.NamedSnapshotOnly] private X3PlayerWaitControl playerWait;
+    public byte? PlayerWaitImage => playerWait?.Waiting == true && !Control.Fighting ? playerWait.Image : null;
     // $07:8AB9 locks the room, $8AE3 requests program $0D, then
     // $8AEC sees $0040 busy for 17 more visits before allocation.
     private const int EntryVisits = 2 + 17 + 1;
@@ -102,6 +104,7 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
     {
         base.OnSpawn();
         Control = new();
+        playerWait = new();
         hitPalette = false;
         dialogue = null;
         hook = fist = null;
@@ -145,6 +148,15 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
             return;
         }
         if (Engine.Player is not { Alive: true, Dying: false } player) return;
+        // The door and the encounter already own motion. $04:B90F reads
+        // the active text task and its visibility and mouth bytes when
+        // advancing the waiting player's animation, even on Bit's pages.
+        // The setup visit requests $1E after the player's turn. It starts next visit.
+        if (entryRemaining != EntryVisits && !Control.Fighting && playerWait != null)
+        {
+            bool talk = dialogue?.Target?.TextState is { Visible: 2, Mouth: 0 };
+            playerWait.Advance(new(true, 0, 0, 0, AlternateIdle: talk));
+        }
         if (entryRemaining > 0)
         {
             if (--entryRemaining == 0)

@@ -71,6 +71,30 @@ public sealed class X3FusionEntryTests
         var screen = new int[256 * 224];
         var rgb = new byte[3 * screen.Length];
         var covered = 0;
+        var waitImages = new List<byte>();
+        var playerFrames = new Dictionary<ITexture, byte>();
+        void IncludeWait(string name, int index, byte image)
+        {
+            var frame = player.SpriteSheet.GetFrameSequence(name)[index];
+            var texture = frame.Texture;
+            if (visiting)
+            {
+                Assert.True(game.TryGetPlayerArmorLayers(frame, game.PlayerArmorEquipment, out var layers));
+                Assert.NotSame(frame, layers.Base);
+                Assert.NotNull(layers.Arms);
+                Assert.NotNull(layers.Legs);
+                Assert.NotNull(layers.Body);
+                texture = layers.Base.Texture;
+            }
+            playerFrames[texture] = image;
+        }
+        var stand = player.SpriteSheet.GetFrameSequence("Stand");
+        for (int i = 0; i < stand.Count; i++)
+            IncludeWait("Stand", i, stand[i].SourceBox.Left.Floor() switch
+            {
+                226 => 0, 261 => 1, 295 => 2, _ => throw new InvalidOperationException("Unexpected idle pose")
+            });
+        IncludeWait("X3Talking", 0, 99);
 
         void Track(Sprite actor)
         {
@@ -120,6 +144,17 @@ public sealed class X3FusionEntryTests
             if (n == 1553) Assert.Equal(BossDoorState.CLOSING, door.State);
             if (n == 1554) Assert.Equal(BossDoorState.READY, door.State);
             if (n == 1572) Assert.Empty(game.Entities.OfType<GodkarmachinePart>().Where(p => p.Alive));
+            if (n >= 1555)
+            {
+                if (n < 2182)
+                {
+                    calls.Clear();
+                    player.Render(game);
+                }
+                var playerCall = Assert.Single(calls.Where(c => c.Method.Name == nameof(BaseEngine.RenderSprite) &&
+                    playerFrames.ContainsKey((ITexture)c.Arguments[0])));
+                waitImages.Add(playerFrames[(ITexture)playerCall.Arguments[0]]);
+            }
             if (n < 1574) continue;
             if (n == 1606) Assert.Equal(FusionPhase.Dialogue, state.Phase);
             if (n == 2182) Assert.Equal((FusionPhase.Merge, 0), (state.Phase, state.Timer));
@@ -205,6 +240,10 @@ public sealed class X3FusionEntryTests
         Assert.Multiple(
             () => Assert.Equal("3A03C7CFC9A0C9582A19C4081574D6A4A0578A0DDB32565B8F085680C4CD8F90", Convert.ToHexString(doorImages.GetHashAndReset())),
             () => Assert.Equal("F971E25BBBF249C98B85B486F8253B1991B0B222274D836B7038E350D92ACE3A", Convert.ToHexString(windowImages.GetHashAndReset())));
+        Assert.Equal(1124, waitImages.Count);
+        Assert.Equal(80, waitImages.Count(i => i == 99));
+        Assert.Equal("E57651A0F859689F10DBCE9BA0C957C084FB265175EB95F2DB53E20208268AC0",
+            Convert.ToHexString(SHA256.HashData(CollectionsMarshal.AsSpan(waitImages))));
         Assert.Equal(3032694, covered);
         Assert.Equal("CC8264B50B2209A7DBBC45EB17024C23E9FCA3EBBE3C7CA89FC1C97049584F6B", Convert.ToHexString(officers.GetHashAndReset()));
         // The native verifier reports the raw scanout separately. This
