@@ -6,9 +6,9 @@
       "romBytes": 1572864,
       "totals": {
         "instructions": 194685,
-        "otherDocumented": 1293400,
+        "otherDocumented": 1293507,
         "localOnly": 1147,
-        "unaccounted": 83632
+        "unaccounted": 83525
       },
       "banks": [
         {
@@ -139,9 +139,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 74,
-          "otherDocumented": 24983,
+          "otherDocumented": 25090,
           "localOnly": 293,
-          "unaccounted": 7418,
+          "unaccounted": 7311,
           "unaccountedFileRanges": [
             "03007B..030132",
             "03087C..0308AF",
@@ -247,7 +247,6 @@
             "034917..034949",
             "03494F..034953",
             "034959..03496F",
-            "0349D8..034A2A",
             "034A43..034A43",
             "034A51..034A56",
             "034A5B..034A5B",
@@ -365,7 +364,8 @@
             "035FA0..036024",
             "036035..036044",
             "036075..03609C",
-            "0360B1..036108",
+            "0360B1..0360B4",
+            "0360CD..036108",
             "036115..0361C0",
             "0362C3..036323",
             "0363FA..036466",
@@ -1396,7 +1396,7 @@
       "possibleSuccessors": [],
       "gapSurvey": {
         "uniformBytes": 70473,
-        "remainingBytes": 13159,
+        "remainingBytes": 13052,
         "uniformRuns": [
           {
             "fileOffset": "007BE3",
@@ -1984,18 +1984,6 @@
             "targets": []
           },
           {
-            "fileOffset": "0360B1",
-            "highMirror": "86:E0B1",
-            "size": 88,
-            "targets": []
-          },
-          {
-            "fileOffset": "0349D8",
-            "highMirror": "86:C9D8",
-            "size": 83,
-            "targets": []
-          },
-          {
             "fileOffset": "03506B",
             "highMirror": "86:D06B",
             "size": 83,
@@ -2070,6 +2058,12 @@
           {
             "fileOffset": "033C9F",
             "highMirror": "86:BC9F",
+            "size": 60,
+            "targets": []
+          },
+          {
+            "fileOffset": "0360CD",
+            "highMirror": "86:E0CD",
             "size": 60,
             "targets": []
           },
@@ -4648,6 +4642,12 @@
             "targets": []
           },
           {
+            "fileOffset": "0360B1",
+            "highMirror": "86:E0B1",
+            "size": 4,
+            "targets": []
+          },
+          {
             "fileOffset": "03AFA0",
             "highMirror": "87:AFA0",
             "size": 4,
@@ -6905,10 +6905,10 @@
       "sha1": "637079014421563283cded6aeaa0604597b2e33c",
       "romBytes": 1572864,
       "totals": {
-        "instructions": 232245,
-        "otherDocumented": 1250736,
+        "instructions": 232445,
+        "otherDocumented": 1250758,
         "localOnly": 4025,
-        "unaccounted": 85858
+        "unaccounted": 85636
       },
       "banks": [
         {
@@ -7072,9 +7072,9 @@
           "bank": "86",
           "fileOffset": "030000",
           "instructions": 12,
-          "otherDocumented": 20754,
+          "otherDocumented": 20762,
           "localOnly": 1025,
-          "unaccounted": 10977,
+          "unaccounted": 10969,
           "unaccountedFileRanges": [
             "030087..030179",
             "030742..030744",
@@ -7233,7 +7233,7 @@
             "034C59..034C59",
             "034C9A..034CE9",
             "034D6A..034D7F",
-            "034D82..034D93",
+            "034D8A..034D93",
             "034D98..034D9D",
             "034DA2..034DD3",
             "034DDC..034DDC",
@@ -7364,10 +7364,10 @@
         {
           "bank": "87",
           "fileOffset": "038000",
-          "instructions": 28924,
-          "otherDocumented": 1804,
+          "instructions": 29124,
+          "otherDocumented": 1818,
           "localOnly": 1503,
-          "unaccounted": 537,
+          "unaccounted": 323,
           "unaccountedFileRanges": [
             "03833F..03833F",
             "038B22..038B22",
@@ -7379,11 +7379,7 @@
             "03DBD5..03DBD7",
             "03DBDE..03DC0A",
             "03DC61..03DC62",
-            "03DCC8..03DCD5",
-            "03DCF5..03DDB1",
-            "03DDF7..03DDFA",
             "03DE0D..03DE35",
-            "03DE99..03DE9F",
             "03F628..03F646",
             "03FF78..03FFFF"
           ]
@@ -8194,20 +8190,11 @@
               "00:EE98"
             ]
           }
-        },
-        {
-          "target": "07:DDF7",
-          "fileOffset": "03DDF7",
-          "edges": {
-            "fallthrough": [
-              "07:DDF5"
-            ]
-          }
         }
       ],
       "gapSurvey": {
         "uniformBytes": 65537,
-        "remainingBytes": 20321,
+        "remainingBytes": 20099,
         "uniformRuns": [
           {
             "fileOffset": "007E77",
@@ -8999,12 +8986,6 @@
             "fileOffset": "036591",
             "highMirror": "86:E591",
             "size": 192,
-            "targets": []
-          },
-          {
-            "fileOffset": "03DCF5",
-            "highMirror": "87:DCF5",
-            "size": 189,
             "targets": []
           },
           {
@@ -9972,12 +9953,6 @@
             "targets": []
           },
           {
-            "fileOffset": "034D82",
-            "highMirror": "86:CD82",
-            "size": 18,
-            "targets": []
-          },
-          {
             "fileOffset": "035066",
             "highMirror": "86:D066",
             "size": 18,
@@ -10296,12 +10271,6 @@
             "targets": []
           },
           {
-            "fileOffset": "03DCC8",
-            "highMirror": "87:DCC8",
-            "size": 14,
-            "targets": []
-          },
-          {
             "fileOffset": "0B70C9",
             "highMirror": "96:F0C9",
             "size": 14,
@@ -10472,6 +10441,12 @@
           {
             "fileOffset": "0343BB",
             "highMirror": "86:C3BB",
+            "size": 10,
+            "targets": []
+          },
+          {
+            "fileOffset": "034D8A",
+            "highMirror": "86:CD8A",
             "size": 10,
             "targets": []
           },
@@ -11178,12 +11153,6 @@
             "targets": []
           },
           {
-            "fileOffset": "03DE99",
-            "highMirror": "87:DE99",
-            "size": 7,
-            "targets": []
-          },
-          {
             "fileOffset": "04510F",
             "highMirror": "88:D10F",
             "size": 7,
@@ -11722,14 +11691,6 @@
             "highMirror": "86:EB84",
             "size": 4,
             "targets": []
-          },
-          {
-            "fileOffset": "03DDF7",
-            "highMirror": "87:DDF7",
-            "size": 4,
-            "targets": [
-              "07:DDF7"
-            ]
           },
           {
             "fileOffset": "044310",
@@ -21567,7 +21528,7 @@
       }
     }
   },
-  "probeTests": 3266,
+  "probeTests": 3270,
   "followUps": [
     {
       "game": "X2",
@@ -46314,6 +46275,7 @@
       "tests": [
         "test_x1_armadillo.ArmadilloVisits.test_both_placements_agree_through_the_first_volley",
         "test_x1_armadillo.ArmadilloVisits.test_ricochet_axes_and_floor_draw_before_rock_effects",
+        "test_x1_armadillo.ArmadilloVisits.test_rock_burst_uses_six_subtypes_for_three_poses",
         "test_x1_armadillo.ArmadilloVisits.test_rock_pool_pressure_changes_roll_decision_before_ricochet"
       ],
       "localInstructions": 46,
@@ -46345,6 +46307,7 @@
       "tests": [
         "test_x1_armadillo.ArmadilloVisits.test_both_placements_agree_through_the_first_volley",
         "test_x1_armadillo.ArmadilloVisits.test_ricochet_axes_and_floor_draw_before_rock_effects",
+        "test_x1_armadillo.ArmadilloVisits.test_rock_burst_uses_six_subtypes_for_three_poses",
         "test_x1_armadillo.ArmadilloVisits.test_rock_pool_pressure_changes_roll_decision_before_ricochet"
       ],
       "localInstructions": 23,
@@ -315361,6 +315324,681 @@
       "calls": [
         "JSL 04:D781"
       ]
+    },
+    {
+      "game": "X2",
+      "entry": "07:DC99",
+      "source": "07:DC99",
+      "fileOffset": "03DC99",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_contact_decides_transport_before_ascent_with_both_index_widths",
+        "test_x2_barite_carrier.BariteCarrier.test_each_vertical_wait_through_both_zero_crossings",
+        "test_x2_barite_carrier.BariteCarrier.test_horizontal_direction_flips_after_the_last_quarter_step"
+      ],
+      "localInstructions": 16,
+      "missing": [],
+      "exits": [
+        "JML 00:D859",
+        "JML 00:DB4B"
+      ],
+      "calls": [
+        "JSL 08:C673",
+        "JSL 08:CC7F",
+        "JSL 08:D651",
+        "JSR ($DCC6,X)",
+        "JSR 07:DDF2",
+        "JSR 07:DEA0"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "07:DC9F",
+      "source": "07:DC9F",
+      "fileOffset": "03DC9F",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_contact_decides_transport_before_ascent_with_both_index_widths",
+        "test_x2_barite_carrier.BariteCarrier.test_each_vertical_wait_through_both_zero_crossings"
+      ],
+      "localInstructions": 13,
+      "missing": [],
+      "exits": [
+        "JML 00:D859",
+        "JML 00:DB4B"
+      ],
+      "calls": [
+        "JSL 08:C673",
+        "JSL 08:CC7F",
+        "JSL 08:D651",
+        "JSR ($DCC6,X)",
+        "JSR 07:DDF2",
+        "JSR 07:DEA0"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "07:DCF5",
+      "source": "07:DCF5",
+      "fileOffset": "03DCF5",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_each_vertical_wait_through_both_zero_crossings"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "JMP 07:DDB2",
+        "RTS 07:DCFE"
+      ],
+      "calls": [
+        "JSL 00:DA02",
+        "JSR 07:DE99"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "07:DCFA",
+      "source": "07:DCFA",
+      "fileOffset": "03DCFA",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_each_vertical_wait_through_both_zero_crossings"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTS 07:DCFE"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "07:DCFF",
+      "source": "07:DCFF",
+      "fileOffset": "03DCFF",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_each_vertical_wait_through_both_zero_crossings"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "JMP 07:DDB2"
+      ],
+      "calls": [
+        "JSL 00:DA02"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "07:DD08",
+      "source": "07:DD08",
+      "fileOffset": "03DD08",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_each_vertical_wait_through_both_zero_crossings"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "JMP 07:DDB2"
+      ],
+      "calls": [
+        "JSL 00:D919"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "07:DD10",
+      "source": "07:DD10",
+      "fileOffset": "03DD10",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_each_vertical_wait_through_both_zero_crossings"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "JMP 07:DDB2"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "07:DD19",
+      "source": "07:DD19",
+      "fileOffset": "03DD19",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_each_vertical_wait_through_both_zero_crossings"
+      ],
+      "localInstructions": 13,
+      "missing": [],
+      "exits": [
+        "JMP 07:DDB2",
+        "JMP 07:DDFC"
+      ],
+      "calls": [
+        "JSL 00:D919"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "07:DD26",
+      "source": "07:DD26",
+      "fileOffset": "03DD26",
+      "m": 16,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_each_vertical_wait_through_both_zero_crossings"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "JMP 07:DDFC"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "07:DD31",
+      "source": "07:DD31",
+      "fileOffset": "03DD31",
+      "m": 16,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_each_vertical_wait_through_both_zero_crossings"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "JMP 07:DDB2"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "07:DD38",
+      "source": "07:DD38",
+      "fileOffset": "03DD38",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_each_vertical_wait_through_both_zero_crossings"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "JMP 07:DDB2",
+        "RTS 07:DD41"
+      ],
+      "calls": [
+        "JSL 00:DA02",
+        "JSR 07:DE99"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "07:DD3D",
+      "source": "07:DD3D",
+      "fileOffset": "03DD3D",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_each_vertical_wait_through_both_zero_crossings"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "RTS 07:DD41"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "07:DD42",
+      "source": "07:DD42",
+      "fileOffset": "03DD42",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_each_vertical_wait_through_both_zero_crossings"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "JMP 07:DDB2"
+      ],
+      "calls": [
+        "JSL 00:DA02"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "07:DD4B",
+      "source": "07:DD4B",
+      "fileOffset": "03DD4B",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_each_vertical_wait_through_both_zero_crossings"
+      ],
+      "localInstructions": 10,
+      "missing": [],
+      "exits": [
+        "JMP 07:DDB2"
+      ],
+      "calls": [
+        "JSL 00:D957"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "07:DD53",
+      "source": "07:DD53",
+      "fileOffset": "03DD53",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_each_vertical_wait_through_both_zero_crossings"
+      ],
+      "localInstructions": 7,
+      "missing": [],
+      "exits": [
+        "JMP 07:DDB2"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "07:DD62",
+      "source": "07:DD62",
+      "fileOffset": "03DD62",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_horizontal_direction_flips_after_the_last_quarter_step"
+      ],
+      "localInstructions": 17,
+      "missing": [],
+      "exits": [
+        "JMP 07:DDB2"
+      ],
+      "calls": [
+        "JSL 00:D9E3",
+        "JSR 07:DE99"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "07:DD66",
+      "source": "07:DD66",
+      "fileOffset": "03DD66",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_horizontal_direction_flips_after_the_last_quarter_step"
+      ],
+      "localInstructions": 15,
+      "missing": [],
+      "exits": [
+        "JMP 07:DDB2"
+      ],
+      "calls": [
+        "JSL 00:D9E3",
+        "JSR 07:DE99"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "07:DD76",
+      "source": "07:DD76",
+      "fileOffset": "03DD76",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_horizontal_direction_flips_after_the_last_quarter_step"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "JMP 07:DDB2"
+      ],
+      "calls": [
+        "JSL 00:D9E3",
+        "JSR 07:DE99"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "07:DD7B",
+      "source": "07:DD7B",
+      "fileOffset": "03DD7B",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_horizontal_direction_flips_after_the_last_quarter_step"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "JMP 07:DDB2"
+      ],
+      "calls": [
+        "JSL 00:D9E3"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "07:DD81",
+      "source": "07:DD81",
+      "fileOffset": "03DD81",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_horizontal_direction_flips_after_the_last_quarter_step"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "JMP 07:DDB2"
+      ],
+      "calls": [
+        "JSL 00:D9E3"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "07:DD8A",
+      "source": "07:DD8A",
+      "fileOffset": "03DD8A",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_horizontal_direction_flips_after_the_last_quarter_step"
+      ],
+      "localInstructions": 17,
+      "missing": [],
+      "exits": [
+        "JMP 07:DDB2"
+      ],
+      "calls": [
+        "JSL 00:D9E3",
+        "JSR 07:DE99"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "07:DD8E",
+      "source": "07:DD8E",
+      "fileOffset": "03DD8E",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_horizontal_direction_flips_after_the_last_quarter_step"
+      ],
+      "localInstructions": 15,
+      "missing": [],
+      "exits": [
+        "JMP 07:DDB2"
+      ],
+      "calls": [
+        "JSL 00:D9E3",
+        "JSR 07:DE99"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "07:DD9E",
+      "source": "07:DD9E",
+      "fileOffset": "03DD9E",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_horizontal_direction_flips_after_the_last_quarter_step"
+      ],
+      "localInstructions": 8,
+      "missing": [],
+      "exits": [
+        "JMP 07:DDB2"
+      ],
+      "calls": [
+        "JSL 00:D9E3",
+        "JSR 07:DE99"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "07:DDA3",
+      "source": "07:DDA3",
+      "fileOffset": "03DDA3",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_horizontal_direction_flips_after_the_last_quarter_step"
+      ],
+      "localInstructions": 6,
+      "missing": [],
+      "exits": [
+        "JMP 07:DDB2"
+      ],
+      "calls": [
+        "JSL 00:D9E3"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "07:DDA9",
+      "source": "07:DDA9",
+      "fileOffset": "03DDA9",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_horizontal_direction_flips_after_the_last_quarter_step"
+      ],
+      "localInstructions": 3,
+      "missing": [],
+      "exits": [
+        "JMP 07:DDB2"
+      ],
+      "calls": [
+        "JSL 00:D9E3"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "07:DDF2",
+      "source": "07:DDF2",
+      "fileOffset": "03DDF2",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_contact_decides_transport_before_ascent_with_both_index_widths",
+        "test_x2_barite_carrier.BariteCarrier.test_each_vertical_wait_through_both_zero_crossings",
+        "test_x2_barite_carrier.BariteCarrier.test_horizontal_direction_flips_after_the_last_quarter_step"
+      ],
+      "localInstructions": 5,
+      "missing": [],
+      "exits": [
+        "RTS 07:DDFB"
+      ],
+      "calls": [
+        "JSL 08:CD2E"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "07:DDF7",
+      "source": "07:DDF7",
+      "fileOffset": "03DDF7",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_contact_decides_transport_before_ascent_with_both_index_widths",
+        "test_x2_barite_carrier.BariteCarrier.test_each_vertical_wait_through_both_zero_crossings",
+        "test_x2_barite_carrier.BariteCarrier.test_horizontal_direction_flips_after_the_last_quarter_step"
+      ],
+      "localInstructions": 2,
+      "missing": [],
+      "exits": [
+        "RTS 07:DDFB"
+      ],
+      "calls": [
+        "JSL 08:CD2E"
+      ]
+    },
+    {
+      "game": "X2",
+      "entry": "07:DDFB",
+      "source": "07:DDFB",
+      "fileOffset": "03DDFB",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_contact_decides_transport_before_ascent_with_both_index_widths",
+        "test_x2_barite_carrier.BariteCarrier.test_each_vertical_wait_through_both_zero_crossings",
+        "test_x2_barite_carrier.BariteCarrier.test_horizontal_direction_flips_after_the_last_quarter_step"
+      ],
+      "localInstructions": 1,
+      "missing": [],
+      "exits": [
+        "RTS 07:DDFB"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "07:DDFC",
+      "source": "07:DDFC",
+      "fileOffset": "03DDFC",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_each_vertical_wait_through_both_zero_crossings"
+      ],
+      "localInstructions": 9,
+      "missing": [],
+      "exits": [
+        "RTS 07:DE0C"
+      ],
+      "calls": []
+    },
+    {
+      "game": "X2",
+      "entry": "07:DE99",
+      "source": "07:DE99",
+      "fileOffset": "03DE99",
+      "m": 8,
+      "x": 8,
+      "review": "x2-shared-07dc95",
+      "group": "X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions",
+      "title": "Barite Laser carriers in the approach to the stage 09 wall",
+      "tests": [
+        "test_x2_barite_carrier.BariteCarrier.test_each_vertical_wait_through_both_zero_crossings",
+        "test_x2_barite_carrier.BariteCarrier.test_horizontal_direction_flips_after_the_last_quarter_step"
+      ],
+      "localInstructions": 4,
+      "missing": [],
+      "exits": [
+        "RTS 07:DE9F"
+      ],
+      "calls": []
     }
   ]
 }

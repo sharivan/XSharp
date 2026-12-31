@@ -1,6 +1,6 @@
 # X2 · Rotinas, testes e limites
 
-[Voltar ao balanço](research-handoff.md) · 730 fichas · 2.710 observações nas seções de questões abertas.
+[Voltar ao balanço](research-handoff.md) · 730 fichas · 2.714 observações nas seções de questões abertas.
 
 A primeira coluna liga o primeiro bloco listado ao assembly comentado.
 O arquivo usa a ROM sem cabeçalho de copiador. O endereço de execução
@@ -144,7 +144,7 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | [`00:CE8A`](../native-code/x2/x2-actor-tiranos.md) | `004E8A` | Tiranos patrol, timed spawns and projectile ownership | 1 | 700/1.058 | 60/107 | [4](../native-code/x2/x2-actor-tiranos.md#open-questions) |
 | [`00:CE9F`](../native-code/x2/x2-actor-blecker.md) | `004E9F` | Blecker side contact and delayed projectile targeting | 1 | 174/396 | 20/42 | [5](../native-code/x2/x2-actor-blecker.md#open-questions) |
 | [`00:CEB0`](../native-code/x2/x2-spin-wheel.md) | `004EB0` | Spin Wheel ground probes and the reference height at a ledge | 0 | 384/408 | 39/42 | [4](../native-code/x2/x2-spin-wheel.md#open-questions) |
-| [`00:CECA`](../native-code/x2/x2-actor-barite-laser.md) | `004ECA` | Barite Laser mounts, firing delays and beam release | 6 | 602/636 | 42/63 | [10](../native-code/x2/x2-actor-barite-laser.md#open-questions) |
+| [`00:CECA`](../native-code/x2/x2-actor-barite-laser.md) | `004ECA` | Barite Laser mounts, firing delays and beam release | 6 | 604/636 | 43/63 | [10](../native-code/x2/x2-actor-barite-laser.md#open-questions) |
 | [`00:CECA`](../native-code/x2/x2-actor-disk-boy08.md) | `004ECA` | Disk Boy 08, shield handoff and the remaining flight budget | 1 | 728/1.287 | 67/118 | [5](../native-code/x2/x2-actor-disk-boy08.md#open-questions) |
 | [`00:CECA`](../native-code/x2/x2-actor-pararoid-s38.md) | `004ECA` | Pararoid S-38 magnetic field, chassis jumps and scrap launch | 20 | 749/897 | 52/71 | [4](../native-code/x2/x2-actor-pararoid-s38.md#open-questions) |
 | [`00:CECA`](../native-code/x2/x2-pool-fa37-22.md) | `004ECA` | Morph Moth cocoon scrap projectiles, loose launch and returning spin | 0 | 672/908 | 81/106 | [5](../native-code/x2/x2-pool-fa37-22.md#open-questions) |
@@ -451,7 +451,7 @@ Consulte também [despacho](../native-dispatch/x2.md), [eventos](../native-place
 | [`07:D762`](../native-code/x2/x2-sea-canthller.md) | `03D762` | Sea Canthller gate timing and stage 03 foreground writes | 0 | 147/266 | 7/17 | [3](../native-code/x2/x2-sea-canthller.md#open-questions) |
 | [`07:D81C`](../native-code/x2/x2-shared-07db87.md) | `03D81C` | Sea Canthller next magnitude before the current motion step | 1 | 40/40 | 8/8 | [3](../native-code/x2/x2-shared-07db87.md#open-questions) |
 | [`07:DAA2`](../native-code/x2/x2-shared-07dc0b.md) | `03DAA2` | Sea Canthller exit selects four weapon-energy drops before the final signal | 3 | 96/96 | 6/6 | [3](../native-code/x2/x2-shared-07dc0b.md#open-questions) |
-| [`07:DC95`](../native-code/x2/x2-shared-07dc95.md) | `03DC95` | Barite Laser carriers in the approach to the stage 09 wall | 13 | 86/86 | 4/9 | [4](../native-code/x2/x2-shared-07dc95.md#open-questions) |
+| [`07:DC95`](../native-code/x2/x2-shared-07dc95.md) | `03DC95` | Barite Laser carriers in the approach to the stage 09 wall | 43 | 171/171 | 17/18 | [8](../native-code/x2/x2-shared-07dc95.md#open-questions) |
 | [`07:F283`](../native-code/x2/x2-shared-07f50f.md) | `03F283` | Opening group member two tests player overlap and latches contact | 1 | 31/31 | 5/5 | [3](../native-code/x2/x2-shared-07f50f.md#open-questions) |
 | [`07:F387`](../native-code/x2/x2-shared-07f387.md) | `03F387` | Opening group palette children, launch interval and two restore paths | 6 | 64/64 | 10/10 | [5](../native-code/x2/x2-shared-07f387.md#open-questions) |
 | [`07:F423`](../native-code/x2/x2-shared-07f4f9.md) | `03F423` | Opening group four horizontal thresholds and the fall decision | 4 | 82/82 | 10/10 | [3](../native-code/x2/x2-shared-07f4f9.md#open-questions) |

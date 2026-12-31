@@ -1,6 +1,6 @@
 # Additional routine probes
 
-After the [41 original assignments](status.md), 3266 additional test methods exercise the 12304 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
+After the [41 original assignments](status.md), 3270 additional test methods exercise the 12334 entries listed here. Multiple entries may share a review, and an existing listing can gain an execution check. A probe uses the pinned ROM revision and private memory. Status reads, command results and unrelated services can be controlled by the fixture. These tests establish no elapsed console time or whole-scene parity.
 
 Follow the entry link for the contract, dependencies, known engine differences and unanswered questions. The [JSON inventory](frontier.json) records every qualifying test name and local control-flow boundary. A local gap is a missing instruction before an exit or a jump to another contract. Open direct destinations remain in the [live queue](frontier.md).
 
@@ -1381,8 +1381,8 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X1 | [`83:B2A4`](../native-code/x1/x1-shared-83b2a4.md) | `83:B2A4` | `01B2A4` | 8/8 | 2 | — | Armored Armadillo, admission, map request and odd-tick HP fill |
 | X1 | [`83:B441`](../native-code/x1/x1-shared-83b4cd.md) | `83:B441` | `01B441` | 8/8 | 1 | — | Armored Armadillo, roll impact, decision order and rebound axes |
 | X1 | [`83:B468`](../native-code/x1/x1-shared-83b4cd.md) | `83:B468` | `01B468` | 8/8 | 1 | — | Armored Armadillo, roll impact, decision order and rebound axes |
-| X1 | [`83:B493`](../native-code/x1/x1-shared-83b4cd.md) | `83:B493` | `01B493` | 8/8 | 3 | — | Armored Armadillo, roll impact, decision order and rebound axes |
-| X1 | [`83:B4CD`](../native-code/x1/x1-shared-83b4cd.md) | `83:B4CD` | `01B4CD` | 8/8 | 3 | — | Armored Armadillo, roll impact, decision order and rebound axes |
+| X1 | [`83:B493`](../native-code/x1/x1-shared-83b4cd.md) | `83:B493` | `01B493` | 8/8 | 4 | — | Armored Armadillo, roll impact, decision order and rebound axes |
+| X1 | [`83:B4CD`](../native-code/x1/x1-shared-83b4cd.md) | `83:B4CD` | `01B4CD` | 8/8 | 4 | — | Armored Armadillo, roll impact, decision order and rebound axes |
 | X1 | [`83:B4FE`](../native-code/x1/x1-shared-83b4cd.md) | `83:B4FE` | `01B4FE` | 8/8 | 1 | — | Armored Armadillo, roll impact, decision order and rebound axes |
 | X1 | [`83:B5BE`](../native-code/x1/x1-shared-83b4cd.md) | `83:B5BE` | `01B5BE` | 8/8 | 2 | — | Armored Armadillo, roll impact, decision order and rebound axes |
 | X1 | [`83:B628`](../native-code/x1/x1-shared-83b628.md) | `83:B628` | `01B628` | 8/8 | 4 | — | Armored Armadillo, wait decisions, forced alternation and guard expiry |
@@ -14512,5 +14512,40 @@ Follow the entry link for the contract, dependencies, known engine differences a
 | X3 | [`04:CF77`](../native-code/x3/x3-buster-hit.md) | `04:CF77` | `024F77` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
 | X3 | [`04:CF9F`](../native-code/x3/x3-buster-hit.md) | `04:CF9F` | `024F9F` | 8/16 | 2 | — | Normal buster slot dispatch, launch and receiver contact |
 | X3 | [`04:CFA3`](../native-code/x3/x3-buster-hit.md) | `04:CFA3` | `024FA3` | 8/16 | 1 | — | Normal buster slot dispatch, launch and receiver contact |
+
+## X2 Probe 8201-U vertical waits, horizontal legs and retained rider fractions
+
+| Game | Entry | Source | File | M/X | Probes | Local gaps | Review |
+| --- | --- | --- | --- | --- | ---: | --- | --- |
+| X2 | [`07:DC99`](../native-code/x2/x2-shared-07dc95.md) | `07:DC99` | `03DC99` | 8/8 | 3 | — | Barite Laser carriers in the approach to the stage 09 wall |
+| X2 | [`07:DC9F`](../native-code/x2/x2-shared-07dc95.md) | `07:DC9F` | `03DC9F` | 8/8 | 2 | — | Barite Laser carriers in the approach to the stage 09 wall |
+| X2 | [`07:DCF5`](../native-code/x2/x2-shared-07dc95.md) | `07:DCF5` | `03DCF5` | 8/8 | 1 | — | Barite Laser carriers in the approach to the stage 09 wall |
+| X2 | [`07:DCFA`](../native-code/x2/x2-shared-07dc95.md) | `07:DCFA` | `03DCFA` | 8/8 | 1 | — | Barite Laser carriers in the approach to the stage 09 wall |
+| X2 | [`07:DCFF`](../native-code/x2/x2-shared-07dc95.md) | `07:DCFF` | `03DCFF` | 8/8 | 1 | — | Barite Laser carriers in the approach to the stage 09 wall |
+| X2 | [`07:DD08`](../native-code/x2/x2-shared-07dc95.md) | `07:DD08` | `03DD08` | 8/8 | 1 | — | Barite Laser carriers in the approach to the stage 09 wall |
+| X2 | [`07:DD10`](../native-code/x2/x2-shared-07dc95.md) | `07:DD10` | `03DD10` | 8/8 | 1 | — | Barite Laser carriers in the approach to the stage 09 wall |
+| X2 | [`07:DD19`](../native-code/x2/x2-shared-07dc95.md) | `07:DD19` | `03DD19` | 8/8 | 1 | — | Barite Laser carriers in the approach to the stage 09 wall |
+| X2 | [`07:DD26`](../native-code/x2/x2-shared-07dc95.md) | `07:DD26` | `03DD26` | 16/8 | 1 | — | Barite Laser carriers in the approach to the stage 09 wall |
+| X2 | [`07:DD31`](../native-code/x2/x2-shared-07dc95.md) | `07:DD31` | `03DD31` | 16/8 | 1 | — | Barite Laser carriers in the approach to the stage 09 wall |
+| X2 | [`07:DD38`](../native-code/x2/x2-shared-07dc95.md) | `07:DD38` | `03DD38` | 8/8 | 1 | — | Barite Laser carriers in the approach to the stage 09 wall |
+| X2 | [`07:DD3D`](../native-code/x2/x2-shared-07dc95.md) | `07:DD3D` | `03DD3D` | 8/8 | 1 | — | Barite Laser carriers in the approach to the stage 09 wall |
+| X2 | [`07:DD42`](../native-code/x2/x2-shared-07dc95.md) | `07:DD42` | `03DD42` | 8/8 | 1 | — | Barite Laser carriers in the approach to the stage 09 wall |
+| X2 | [`07:DD4B`](../native-code/x2/x2-shared-07dc95.md) | `07:DD4B` | `03DD4B` | 8/8 | 1 | — | Barite Laser carriers in the approach to the stage 09 wall |
+| X2 | [`07:DD53`](../native-code/x2/x2-shared-07dc95.md) | `07:DD53` | `03DD53` | 8/8 | 1 | — | Barite Laser carriers in the approach to the stage 09 wall |
+| X2 | [`07:DD62`](../native-code/x2/x2-shared-07dc95.md) | `07:DD62` | `03DD62` | 8/8 | 1 | — | Barite Laser carriers in the approach to the stage 09 wall |
+| X2 | [`07:DD66`](../native-code/x2/x2-shared-07dc95.md) | `07:DD66` | `03DD66` | 8/8 | 1 | — | Barite Laser carriers in the approach to the stage 09 wall |
+| X2 | [`07:DD76`](../native-code/x2/x2-shared-07dc95.md) | `07:DD76` | `03DD76` | 8/8 | 1 | — | Barite Laser carriers in the approach to the stage 09 wall |
+| X2 | [`07:DD7B`](../native-code/x2/x2-shared-07dc95.md) | `07:DD7B` | `03DD7B` | 8/8 | 1 | — | Barite Laser carriers in the approach to the stage 09 wall |
+| X2 | [`07:DD81`](../native-code/x2/x2-shared-07dc95.md) | `07:DD81` | `03DD81` | 8/8 | 1 | — | Barite Laser carriers in the approach to the stage 09 wall |
+| X2 | [`07:DD8A`](../native-code/x2/x2-shared-07dc95.md) | `07:DD8A` | `03DD8A` | 8/8 | 1 | — | Barite Laser carriers in the approach to the stage 09 wall |
+| X2 | [`07:DD8E`](../native-code/x2/x2-shared-07dc95.md) | `07:DD8E` | `03DD8E` | 8/8 | 1 | — | Barite Laser carriers in the approach to the stage 09 wall |
+| X2 | [`07:DD9E`](../native-code/x2/x2-shared-07dc95.md) | `07:DD9E` | `03DD9E` | 8/8 | 1 | — | Barite Laser carriers in the approach to the stage 09 wall |
+| X2 | [`07:DDA3`](../native-code/x2/x2-shared-07dc95.md) | `07:DDA3` | `03DDA3` | 8/8 | 1 | — | Barite Laser carriers in the approach to the stage 09 wall |
+| X2 | [`07:DDA9`](../native-code/x2/x2-shared-07dc95.md) | `07:DDA9` | `03DDA9` | 8/8 | 1 | — | Barite Laser carriers in the approach to the stage 09 wall |
+| X2 | [`07:DDF2`](../native-code/x2/x2-shared-07dc95.md) | `07:DDF2` | `03DDF2` | 8/8 | 3 | — | Barite Laser carriers in the approach to the stage 09 wall |
+| X2 | [`07:DDF7`](../native-code/x2/x2-shared-07dc95.md) | `07:DDF7` | `03DDF7` | 8/8 | 3 | — | Barite Laser carriers in the approach to the stage 09 wall |
+| X2 | [`07:DDFB`](../native-code/x2/x2-shared-07dc95.md) | `07:DDFB` | `03DDFB` | 8/8 | 3 | — | Barite Laser carriers in the approach to the stage 09 wall |
+| X2 | [`07:DDFC`](../native-code/x2/x2-shared-07dc95.md) | `07:DDFC` | `03DDFC` | 8/8 | 1 | — | Barite Laser carriers in the approach to the stage 09 wall |
+| X2 | [`07:DE99`](../native-code/x2/x2-shared-07dc95.md) | `07:DE99` | `03DE99` | 8/8 | 2 | — | Barite Laser carriers in the approach to the stage 09 wall |
 
 Add the entry, canonical review and test module to `tools/parity/native_review_batches.json` and run `python -B tools/parity/native_review_queue.py --write`. A skipped test, a mocked entry or a stale address cannot satisfy the execution check.

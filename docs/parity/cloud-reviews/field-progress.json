@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": "79557df3ad0057453b814c19d0a5fc44f185ef4f",
-  "blob": "b4a0204f3cff94aaaafeb2ab5d179b7f38240102",
+  "revision": "ce0f310a6cdcdf87e155493f6df2f85840e8997f",
+  "blob": "cd86af0d678fd2bfdee27637305174a669d55849",
   "path": "docs/parity/cloud-reviews/field-reports-2026-12-27.md",
   "rows": [
     {
@@ -1887,27 +1887,27 @@
     {
       "id": "B346",
       "line": 454,
-      "status": "Testing"
+      "status": "Unlabelled"
     },
     {
       "id": "B347",
       "line": 455,
-      "status": "Testing"
+      "status": "Unlabelled"
     },
     {
       "id": "B348",
       "line": 456,
-      "status": "Testing"
+      "status": "Unlabelled"
     },
     {
       "id": "B349",
       "line": 457,
-      "status": "Testing"
+      "status": "Unlabelled"
     },
     {
       "id": "B350",
       "line": 458,
-      "status": "Testing"
+      "status": "Unlabelled"
     },
     {
       "id": "B351",
@@ -1932,27 +1932,27 @@
     {
       "id": "B355",
       "line": 463,
-      "status": "Testing"
+      "status": "Unlabelled"
     },
     {
       "id": "B356",
       "line": 464,
-      "status": "Testing"
+      "status": "Unlabelled"
     },
     {
       "id": "B357",
       "line": 465,
-      "status": "Testing"
+      "status": "Unlabelled"
     },
     {
       "id": "B358",
       "line": 466,
-      "status": "Testing"
+      "status": "Unlabelled"
     },
     {
       "id": "B359",
       "line": 467,
-      "status": "Testing"
+      "status": "Unlabelled"
     },
     {
       "id": "B360",

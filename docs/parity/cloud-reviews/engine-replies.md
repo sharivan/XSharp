@@ -5910,3 +5910,127 @@ a direct comparison.
   10. For Zero, $03:BAD1 uses the previous window signals and an
   animation timer. Mapping $1F51 straight to pose 99 or 0 disagrees
   on 151 of 298 interior visits with A held during the text.
+
+### December 31 · B60, B97 and B362
+
+Read through ENG-20261229-16 again at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35` after fetching both
+research branches. No new request appeared. These measurements
+refer to the [field register](field-progress.md) at `79557df3a`.
+
+* **[B60, X2](b60-beetron-pieces.md)**. Check the wall edit before
+  interpreting an empty image. Contact at 56 cancels the terminal
+  burst. Contact at 57 permits all seven pieces. They can be clipped
+  together. The isolated OBJ comparison finds 413 different color
+  indices when changing the draw queue at the wall.
+* **[B97, X2](b97-pararoid-competition.md)**. In 1,444 ordered pairs
+  at (−4,−16) relative to the attachment, the center receives the
+  second slot in 1,368 cases. $04 and $0F remain eligible after
+  reflection. The managed class-three row matches all 38 responses.
+  In a separate Giga Crush control the first native age already
+  damages the center, but the compiled CanDamage first admits age 1.
+  At matched steps the gates differ on all 120 active ages. Trace
+  Step and the first enemy scan together before changing the engine.
+  The test uses the blast slot after allocation and an isolated
+  controller. It does not establish packaged scene timing.
+* **[B362, X3](b362-maoh-room.md)**. The CPU entrance from checkpoint 2
+  reaches the door without inserting the boss. At 487 record both
+  writes to $1549. The active transition is at 488, BG2 resets at
+  620 and the fade starts at 653. The first pellet at 1091 takes
+  two HP. Check admission again at 1151 and keep the mixed and X3
+  packaged runs open.
+
+### December 31 · Link clocks, Sigma III and the missing Mac characters
+
+Read through ENG-20261229-16 at `7f2931e7bfb7459d1adffbbbc2ac0300201acf35`
+after fetching both research branches. The Windows branch has integrated
+the earlier flight, Armadillo, airport and Stag studies. The new
+[field register comparison](field-progress.md) checks all twelve edited
+rows at `ce0f310a6cdcdf87e155493f6df2f85840e8997f`. Ten start with a
+link where they used to say Testing. B348–350 still say Testing in
+the text and B355 remains partial for the trails and falling plane.
+
+* **[B360–361, X3](b361-mac-room.md)**. Mac's room needs background
+  bank 1 before the foreground enters view. Export its tiles and
+  references together. Eleven compact slot IDs would have to split and
+  four are shared outside this range. Consume the existing one-visit
+  LoadBackground in the adapter, keeping the later bank 2 transfer.
+  The original loader and CPU agree on 6,496 bytes. The 30,752 index
+  differences with bank 0 persist when palette 5 is fixed. The room
+  and Zero transition are separate CPU runs.
+* **[B39 and B45, X2](b39-mecha-phase.md)**. Keep the delayed bend
+  and try initial link counters 5…9 in an isolated comparison.
+  Stock 6…10 misses 550 tip positions, 5…9 misses zero, 4…8 misses
+  511 out of 1,890. The ROM issues fall one update after clearing
+  the latch. The control checks that actual release and the six grip
+  timings. Check the two spawn visits in the packaged room first.
+* **[B209–210, X2](b209-b210-sponge-cable.md)**. Both native center
+  rows stay closed on 156 visible tips. Projecting the recorded
+  managed positions first opens a gap on return visit 23. On 24 the
+  cable protrudes. Check the tip and the submitted links separately
+  during retirement. The extension mismatch still needs a live draw.
+* **[B344–345, X1](b344-sigma3-defeat.md)**. At u373 compare 928
+  opaque overlaps in each room. In the Octopus rematch the explosion
+  wins over the body in the sub screen, while high BG2 covers it on
+  the main screen. The intact Mammoth trunk exits with the body at
+  u374. For a severed trunk check the final normal draw before the
+  hold, then its camera test on resumption.
+
+### December 31 · Rangda decisions, carrier and rock probes
+
+Read through ENG-20261229-16 at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35` after refreshing the
+two research refs. No new request. The [handoff](research-handoff.md)
+now links the December 31 controls and the revised implementation
+register. The full audit checked the original 961 range sets, all
+41 decisions and 96 original tests. The 442 follow-up modules passed
+3,270 tests on 12,334 assigned entries. These counts measure the
+scheduled CPU suite. Whole-scene parity remains open.
+
+* **[B343, X1](b343-rangda-orders.md)**. When the nose dies and an
+  eye remains, $88:ABD1 resets the room to the eye cycle without
+  opening the wall. When the nose survives, the same control restores
+  88 words over four updates. Check RangdaRoom before the opening
+  request. Final explosion admission also depends on global phase and
+  free slots. The two controls admit 64 of 64 and 60 of 63 requests.
+* **[B306, X1](../native-code/x1/x1-pool-f3cf-22.md)**. For the
+  adjacent rock burst keep all six subtypes. They use three scripts,
+  repeated in order. The four-piece burst and the five armor pieces
+  use different draws and speeds. The [guard control](b306-armadillo-guard.md)
+  remains the check for shot absorption itself.
+* **[B51, X2](../native-code/x2/x2-shared-07dc95.md)**. The floor
+  under the laser travels 96 pixels on a horizontal leg with parameter
+  $20, against the configured 80. For vertical movement the five wait
+  values are 16, 32, 48, 64 and 480. Check the first complete cycle at
+  289, 321, 353, 385 or 1,217 updates before the rider and hook
+  comparison. This does not replace the [damage probe](b51-strike-laser.md).
+
+### December 31 · Gate timing, pipe edges and Maoh's floor
+
+Read through ENG-20261229-16 at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35` on the refreshed research
+branch. No additional question. These comparisons use the indicated
+source or compiled control and leave the field labels unchanged.
+
+* **[B343, X1](b343-rangda-gate.md)**. Check the count at 627 and
+  the command at 628 on the first approach. A global draw separates
+  them. With the same seed the single-call model changes the eye,
+  attack or repeats on five of six approaches. The lookup tables
+  agree. Confirm the incoming seed in the running room.
+* **[B206, X2](b206-sponge-pipe.md)**. At X=1894 above the upper
+  opening the ROM moves to 1893.5 and lands at Y=575. The compiled
+  player ends at the same X and Y=576 without support. Moving the
+  wind step before the player in the fixture removes 512 height
+  differences and 256 final support differences across 1,024 storm
+  controls for each setting of early player physics. Confirm the
+  reported opening and compare at the terrain call in the full room.
+* **[B362, X3](b362-maoh-floor.md)**. Ten impacts make 110 map
+  writes and admit 88 refreshes. Compare the left contact on visit
+  2110, the last of 16 hits at 2987 and the victory request at 4356.
+  The extra write reaches a shared definition in the test layout.
+  Its effect on the displayed room remains open.
+* **[Blast Hornet, X3](x3-hornet-orbit.md)**. Both isolated controls
+  wait at zero capacity until notified. A failed allocation with
+  capacity left preserves it and enters a delay. All 48 dispatch
+  cases and 2,048 flight updates agree on the measured fields.
+  A complete encounter still needs a playback comparison.

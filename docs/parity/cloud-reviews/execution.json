@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "tests": 3362,
+  "tests": 3366,
   "tracked": [
     "x1-actor-01",
     "x1-actor-03",
@@ -14549,12 +14549,12 @@
     },
     "X2": {
       "romSha1": "637079014421563283cded6aeaa0604597b2e33c",
-      "instructions": 102184,
-      "reached": 67383,
-      "matchingWidths": 67270,
-      "conditionals": 8977,
-      "observed": 6037,
-      "bothDirections": 4912,
+      "instructions": 102269,
+      "reached": 67470,
+      "matchingWidths": 67357,
+      "conditionals": 8986,
+      "observed": 6046,
+      "bothDirections": 4926,
       "openStarts": 0,
       "candidateRuns": [],
       "partialBranches": [
@@ -20495,51 +20495,11 @@
           "review": "x2-actor-beetron"
         },
         {
-          "fileOffset": "03DC89",
-          "canonicalSite": "07:DC89",
-          "condition": "BEQ",
-          "unseenOutcome": "not taken",
-          "canonicalNext": "07:DC8B",
-          "review": "x2-actor-barite-laser"
-        },
-        {
-          "fileOffset": "03DC99",
-          "canonicalSite": "07:DC99",
-          "condition": "BNE",
-          "unseenOutcome": "taken",
-          "canonicalNext": "07:DCAA",
-          "review": "x2-shared-07dc95"
-        },
-        {
-          "fileOffset": "03DC9F",
-          "canonicalSite": "07:DC9F",
-          "condition": "BEQ",
-          "unseenOutcome": "taken",
-          "canonicalNext": "07:DCAA",
-          "review": "x2-shared-07dc95"
-        },
-        {
-          "fileOffset": "03DDC0",
-          "canonicalSite": "07:DDC0",
-          "condition": "BNE",
-          "unseenOutcome": "taken",
-          "canonicalNext": "07:DDEF",
-          "review": "x2-shared-07dc95"
-        },
-        {
           "fileOffset": "03DDED",
           "canonicalSite": "07:DDED",
           "condition": "BCC",
           "unseenOutcome": "not taken",
           "canonicalNext": "07:DDEF",
-          "review": "x2-shared-07dc95"
-        },
-        {
-          "fileOffset": "03DDF5",
-          "canonicalSite": "07:DDF5",
-          "condition": "BCC",
-          "unseenOutcome": "not taken",
-          "canonicalNext": "07:DDF7",
           "review": "x2-shared-07dc95"
         },
         {
@@ -23874,11 +23834,11 @@
         },
         "x2-actor-barite-laser": {
           "instructions": 636,
-          "reached": 602,
-          "matchingWidths": 602,
+          "reached": 604,
+          "matchingWidths": 604,
           "conditionals": 63,
           "observed": 59,
-          "bothDirections": 42
+          "bothDirections": 43
         },
         "x2-actor-barrier-attacker": {
           "instructions": 804,
@@ -27977,12 +27937,12 @@
           "bothDirections": 6
         },
         "x2-shared-07dc95": {
-          "instructions": 86,
-          "reached": 86,
-          "matchingWidths": 86,
-          "conditionals": 9,
-          "observed": 9,
-          "bothDirections": 4
+          "instructions": 171,
+          "reached": 171,
+          "matchingWidths": 171,
+          "conditionals": 18,
+          "observed": 18,
+          "bothDirections": 17
         },
         "x2-shared-07df4f": {
           "instructions": 155,

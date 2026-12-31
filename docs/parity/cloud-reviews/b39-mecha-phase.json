@@ -1,0 +1,1006 @@
+{
+  "schema": 1,
+  "image": "637079014421563283cded6aeaa0604597b2e33c",
+  "build": "ec8ed7b1f05dcf0276c00523dfdbc5686c5e08a7",
+  "source": "ce0f310a6cdcdf87e155493f6df2f85840e8997f",
+  "fields": [
+    "tip",
+    "angle",
+    "hold",
+    "owner",
+    "player",
+    "links",
+    "angles",
+    "timers"
+  ],
+  "ages": [
+    2,
+    190
+  ],
+  "rows": [
+    {
+      "dx": 0,
+      "left": 0,
+      "digest": "d68a4a385315d81e1d554584f0a1455d358bc2271940aea7d83efd6ee7bdfea5",
+      "events": [
+        [
+          "latch",
+          4
+        ],
+        [
+          "hold",
+          5
+        ],
+        [
+          "clear",
+          90
+        ],
+        [
+          "fall",
+          91
+        ]
+      ],
+      "transitions": [
+        4,
+        91
+      ],
+      "controls": [
+        {
+          "transitions": [
+            4,
+            92
+          ],
+          "first": [
+            58,
+            94,
+            null,
+            91,
+            59,
+            57,
+            57,
+            2
+          ],
+          "mismatches": [
+            60,
+            15,
+            0,
+            1,
+            21,
+            68,
+            68,
+            189
+          ],
+          "digest": "57b0166a1b413e87cf38e90f100300327b289d388763566c8e7f850d3a5e9783"
+        },
+        {
+          "transitions": [
+            4,
+            91
+          ],
+          "first": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "mismatches": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "digest": "d68a4a385315d81e1d554584f0a1455d358bc2271940aea7d83efd6ee7bdfea5"
+        },
+        {
+          "transitions": [
+            4,
+            90
+          ],
+          "first": [
+            57,
+            93,
+            null,
+            90,
+            58,
+            57,
+            57,
+            2
+          ],
+          "mismatches": [
+            54,
+            15,
+            0,
+            1,
+            15,
+            58,
+            58,
+            189
+          ],
+          "digest": "b23a5442702e4b2143479865f1ce6e340223a0fc14b8b9d04df877899a713aa2"
+        }
+      ]
+    },
+    {
+      "dx": 0,
+      "left": 1,
+      "digest": "f3e6f798fd2097eb96dbdb4202953c0cbb0f482fe739ee6635d963b24bd95882",
+      "events": [
+        [
+          "latch",
+          4
+        ],
+        [
+          "hold",
+          5
+        ],
+        [
+          "clear",
+          96
+        ],
+        [
+          "fall",
+          97
+        ]
+      ],
+      "transitions": [
+        4,
+        97
+      ],
+      "controls": [
+        {
+          "transitions": [
+            4,
+            98
+          ],
+          "first": [
+            58,
+            100,
+            null,
+            97,
+            59,
+            57,
+            57,
+            2
+          ],
+          "mismatches": [
+            66,
+            15,
+            0,
+            1,
+            26,
+            72,
+            72,
+            189
+          ],
+          "digest": "deb94c4ab7e137636db70e436190a239ea5df9a4db948ff6c8730114191aaf3f"
+        },
+        {
+          "transitions": [
+            4,
+            97
+          ],
+          "first": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "mismatches": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "digest": "f3e6f798fd2097eb96dbdb4202953c0cbb0f482fe739ee6635d963b24bd95882"
+        },
+        {
+          "transitions": [
+            4,
+            96
+          ],
+          "first": [
+            57,
+            99,
+            null,
+            96,
+            58,
+            57,
+            57,
+            2
+          ],
+          "mismatches": [
+            57,
+            15,
+            0,
+            1,
+            17,
+            62,
+            62,
+            189
+          ],
+          "digest": "357017fe361304133e62bd3acbf638f81bfcf0bf3d00df8cdf54afc39e603ecd"
+        }
+      ]
+    },
+    {
+      "dx": 38,
+      "left": 0,
+      "digest": "b00c5ea46c8ecc334125acdbc0d9b08f3a2992573152fa27d2bdafc5bbf3bb36",
+      "events": [
+        [
+          "latch",
+          19
+        ],
+        [
+          "hold",
+          20
+        ],
+        [
+          "clear",
+          90
+        ],
+        [
+          "fall",
+          91
+        ]
+      ],
+      "transitions": [
+        19,
+        91
+      ],
+      "controls": [
+        {
+          "transitions": [
+            20,
+            92
+          ],
+          "first": [
+            8,
+            71,
+            20,
+            19,
+            21,
+            6,
+            6,
+            2
+          ],
+          "mismatches": [
+            68,
+            22,
+            51,
+            2,
+            19,
+            69,
+            69,
+            139
+          ],
+          "digest": "c5c49f19c470c1afd924c9ca63531365edad2f6554c9c179f92db2eb97775dfb"
+        },
+        {
+          "transitions": [
+            19,
+            91
+          ],
+          "first": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "mismatches": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "digest": "b00c5ea46c8ecc334125acdbc0d9b08f3a2992573152fa27d2bdafc5bbf3bb36"
+        },
+        {
+          "transitions": [
+            18,
+            90
+          ],
+          "first": [
+            7,
+            70,
+            19,
+            18,
+            20,
+            6,
+            6,
+            2
+          ],
+          "mismatches": [
+            66,
+            22,
+            51,
+            2,
+            19,
+            68,
+            68,
+            139
+          ],
+          "digest": "35151e0d8942015898bda7705329b9df7dce1c658567ed13ea63770f99b564e0"
+        }
+      ]
+    },
+    {
+      "dx": 38,
+      "left": 1,
+      "digest": "6deadacc752ebd5a0d2086d591433bf765e47c3db13ad0a7d45257382f3ace7e",
+      "events": [
+        [
+          "latch",
+          19
+        ],
+        [
+          "hold",
+          20
+        ],
+        [
+          "clear",
+          126
+        ],
+        [
+          "fall",
+          127
+        ]
+      ],
+      "transitions": [
+        19,
+        127
+      ],
+      "controls": [
+        {
+          "transitions": [
+            20,
+            128
+          ],
+          "first": [
+            8,
+            71,
+            20,
+            19,
+            21,
+            6,
+            6,
+            2
+          ],
+          "mismatches": [
+            102,
+            38,
+            51,
+            2,
+            52,
+            103,
+            103,
+            139
+          ],
+          "digest": "d2f4c3149566b07d636afe5a91c17363354d85eb39f2d2cd3ae1d8bbb4ccb886"
+        },
+        {
+          "transitions": [
+            19,
+            127
+          ],
+          "first": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "mismatches": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "digest": "6deadacc752ebd5a0d2086d591433bf765e47c3db13ad0a7d45257382f3ace7e"
+        },
+        {
+          "transitions": [
+            18,
+            126
+          ],
+          "first": [
+            7,
+            70,
+            19,
+            18,
+            20,
+            6,
+            6,
+            2
+          ],
+          "mismatches": [
+            100,
+            38,
+            51,
+            2,
+            52,
+            102,
+            102,
+            139
+          ],
+          "digest": "a78ddbce50607efeee4d43e2c264eb9d88e12db41c241a87fbc9304f2d62d2fc"
+        }
+      ]
+    },
+    {
+      "dx": -38,
+      "left": 0,
+      "digest": "68d6cdc02eb7eb4dab5b58161be42ee734bf92c36064ebe976b84c5be7833b05",
+      "events": [
+        [
+          "latch",
+          27
+        ],
+        [
+          "hold",
+          28
+        ],
+        [
+          "clear",
+          132
+        ],
+        [
+          "fall",
+          133
+        ]
+      ],
+      "transitions": [
+        27,
+        133
+      ],
+      "controls": [
+        {
+          "transitions": [
+            28,
+            134
+          ],
+          "first": [
+            8,
+            79,
+            28,
+            27,
+            29,
+            6,
+            6,
+            2
+          ],
+          "mismatches": [
+            103,
+            37,
+            51,
+            2,
+            51,
+            103,
+            103,
+            139
+          ],
+          "digest": "926aff753e8718047017367c70df291cc399ba43fe40758ea37002ca662bd3f6"
+        },
+        {
+          "transitions": [
+            27,
+            133
+          ],
+          "first": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "mismatches": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "digest": "68d6cdc02eb7eb4dab5b58161be42ee734bf92c36064ebe976b84c5be7833b05"
+        },
+        {
+          "transitions": [
+            26,
+            132
+          ],
+          "first": [
+            7,
+            78,
+            27,
+            26,
+            28,
+            6,
+            6,
+            2
+          ],
+          "mismatches": [
+            101,
+            37,
+            51,
+            2,
+            51,
+            102,
+            102,
+            139
+          ],
+          "digest": "8d9d22fa4865b331ea0a06896d1b68a8dbf17e52594de00373b9c622886422fb"
+        }
+      ]
+    },
+    {
+      "dx": -38,
+      "left": 1,
+      "digest": "75abf11a8ae2a4c9f98a5eb586f3be4d2be20cc32f01a254cba12c89d5ef7237",
+      "events": [
+        [
+          "latch",
+          27
+        ],
+        [
+          "hold",
+          28
+        ],
+        [
+          "clear",
+          98
+        ],
+        [
+          "fall",
+          99
+        ]
+      ],
+      "transitions": [
+        27,
+        99
+      ],
+      "controls": [
+        {
+          "transitions": [
+            28,
+            100
+          ],
+          "first": [
+            8,
+            79,
+            28,
+            27,
+            29,
+            6,
+            6,
+            2
+          ],
+          "mismatches": [
+            75,
+            23,
+            51,
+            2,
+            20,
+            73,
+            73,
+            139
+          ],
+          "digest": "e1a9cd05f4aa4d6f9b154ee12541c0c180cda18c30fa69bca2ee15eb0f90702d"
+        },
+        {
+          "transitions": [
+            27,
+            99
+          ],
+          "first": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "mismatches": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "digest": "75abf11a8ae2a4c9f98a5eb586f3be4d2be20cc32f01a254cba12c89d5ef7237"
+        },
+        {
+          "transitions": [
+            26,
+            98
+          ],
+          "first": [
+            7,
+            78,
+            27,
+            26,
+            28,
+            6,
+            6,
+            2
+          ],
+          "mismatches": [
+            73,
+            23,
+            51,
+            2,
+            20,
+            72,
+            72,
+            139
+          ],
+          "digest": "796f17421f2c295424729a38eda79b079015c3020e63d0f80f0d78c1dbab02a5"
+        }
+      ]
+    },
+    {
+      "dx": 47,
+      "left": 0,
+      "digest": "b8bb6196645fbba50720263356030bba5e9014b2aefef5cff0386eabaeb5dea8",
+      "events": [],
+      "transitions": [],
+      "controls": [
+        {
+          "transitions": [],
+          "first": [
+            8,
+            null,
+            null,
+            null,
+            null,
+            6,
+            6,
+            2
+          ],
+          "mismatches": [
+            20,
+            0,
+            0,
+            0,
+            0,
+            24,
+            24,
+            189
+          ],
+          "digest": "9a530b32a509a0f97095a6ab45429ad1be7815b3dfb520d1c2b4458d710ea231"
+        },
+        {
+          "transitions": [],
+          "first": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "mismatches": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "digest": "b8bb6196645fbba50720263356030bba5e9014b2aefef5cff0386eabaeb5dea8"
+        },
+        {
+          "transitions": [],
+          "first": [
+            7,
+            null,
+            null,
+            null,
+            null,
+            6,
+            6,
+            2
+          ],
+          "mismatches": [
+            16,
+            0,
+            0,
+            0,
+            0,
+            23,
+            23,
+            189
+          ],
+          "digest": "438b0f805bee6a2cfe3bdb972eddb97779ea9e15d0450a652f6b18a130823763"
+        }
+      ]
+    },
+    {
+      "dx": 47,
+      "left": 1,
+      "digest": "b8bb6196645fbba50720263356030bba5e9014b2aefef5cff0386eabaeb5dea8",
+      "events": [],
+      "transitions": [],
+      "controls": [
+        {
+          "transitions": [],
+          "first": [
+            8,
+            null,
+            null,
+            null,
+            null,
+            6,
+            6,
+            2
+          ],
+          "mismatches": [
+            20,
+            0,
+            0,
+            0,
+            0,
+            24,
+            24,
+            189
+          ],
+          "digest": "9a530b32a509a0f97095a6ab45429ad1be7815b3dfb520d1c2b4458d710ea231"
+        },
+        {
+          "transitions": [],
+          "first": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "mismatches": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "digest": "b8bb6196645fbba50720263356030bba5e9014b2aefef5cff0386eabaeb5dea8"
+        },
+        {
+          "transitions": [],
+          "first": [
+            7,
+            null,
+            null,
+            null,
+            null,
+            6,
+            6,
+            2
+          ],
+          "mismatches": [
+            16,
+            0,
+            0,
+            0,
+            0,
+            23,
+            23,
+            189
+          ],
+          "digest": "438b0f805bee6a2cfe3bdb972eddb97779ea9e15d0450a652f6b18a130823763"
+        }
+      ]
+    },
+    {
+      "dx": -47,
+      "left": 0,
+      "digest": "507e6656cf91b08fc5eeea9039a0fe9cd4640c9185e60f8c5343ba1df93880a5",
+      "events": [],
+      "transitions": [],
+      "controls": [
+        {
+          "transitions": [],
+          "first": [
+            8,
+            null,
+            null,
+            null,
+            null,
+            6,
+            6,
+            2
+          ],
+          "mismatches": [
+            18,
+            0,
+            0,
+            0,
+            0,
+            21,
+            21,
+            189
+          ],
+          "digest": "2ec56eb019b98910361b66703ccb66fd30d727e1002ea39596818ef296d342c1"
+        },
+        {
+          "transitions": [],
+          "first": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "mismatches": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "digest": "507e6656cf91b08fc5eeea9039a0fe9cd4640c9185e60f8c5343ba1df93880a5"
+        },
+        {
+          "transitions": [],
+          "first": [
+            7,
+            null,
+            null,
+            null,
+            null,
+            6,
+            6,
+            2
+          ],
+          "mismatches": [
+            14,
+            0,
+            0,
+            0,
+            0,
+            20,
+            20,
+            189
+          ],
+          "digest": "adeaa8156da612c520708419cc2e4d708f6005acefa7f138eaedc2eaf632cbf9"
+        }
+      ]
+    },
+    {
+      "dx": -47,
+      "left": 1,
+      "digest": "507e6656cf91b08fc5eeea9039a0fe9cd4640c9185e60f8c5343ba1df93880a5",
+      "events": [],
+      "transitions": [],
+      "controls": [
+        {
+          "transitions": [],
+          "first": [
+            8,
+            null,
+            null,
+            null,
+            null,
+            6,
+            6,
+            2
+          ],
+          "mismatches": [
+            18,
+            0,
+            0,
+            0,
+            0,
+            21,
+            21,
+            189
+          ],
+          "digest": "2ec56eb019b98910361b66703ccb66fd30d727e1002ea39596818ef296d342c1"
+        },
+        {
+          "transitions": [],
+          "first": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "mismatches": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "digest": "507e6656cf91b08fc5eeea9039a0fe9cd4640c9185e60f8c5343ba1df93880a5"
+        },
+        {
+          "transitions": [],
+          "first": [
+            7,
+            null,
+            null,
+            null,
+            null,
+            6,
+            6,
+            2
+          ],
+          "mismatches": [
+            14,
+            0,
+            0,
+            0,
+            0,
+            20,
+            20,
+            189
+          ],
+          "digest": "adeaa8156da612c520708419cc2e4d708f6005acefa7f138eaedc2eaf632cbf9"
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # X1 — X1 small effect $22 animates in place and retires on the next negative control byte
 
-Both $80:F3CF scans route effect $22 through $80:F413 to $80:F4F5 and $82:F611. There are no direct family 1 placements for this selector in the supplied extract. Traced runtime requests include the Armored Armadillo rock burst, Bee Blader wreck and deck impacts, and another subtype $02 path. The first update merges mask $34 with the incoming attributes, installs group $17 and the requested variant, then ticks the script immediately. Each actual update retires the record when the post-tick control is negative. Leaving the visibility window only suppresses presentation. XSharp models the same 31-record pool in original-slot mode. Its ArmadilloShot and BeeBlader emitters preserve the conditional and paired request orders. The Armored Armadillo research copies in XSharp and HunterBaseStudio include the bridge, the effect entry and the burst helper.
+Both $80:F3CF scans route effect $22 through $80:F413 to $80:F4F5 and $82:F611. There are no direct family 1 placements for this selector in the supplied extract. Traced runtime requests include the Armored Armadillo rock burst, Bee Blader wreck and deck impacts, and another subtype $02 path. The first update merges mask $34 with the incoming attributes, installs group $17 and the requested variant, then ticks the script immediately. Each actual update retires the record when the post-tick control is negative. Leaving the visibility window only suppresses presentation. XSharp models the same 31-record pool in original-slot mode. Its ArmadilloShot and BeeBlader emitters preserve the conditional and paired request orders. The Armored Armadillo research copies in XSharp and HunterBaseStudio include the bridge, the effect entry and the burst helper. On the stage 03 roll impact, four successful $2B allocations use one shared variant draw and two new speed draws each. The 19-byte selector window and two sixteen-word speed tables are adjacent. The independent effect initializer consumes the six subtypes as three pairs of poses before it reuses +$0B for slot parity.
 
 USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review index](../README.md).
 
@@ -30,6 +30,9 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | Armored Armadillo parent direct page | +$3D | 1 | Fragment count index. Four successful fragment allocations precede the $22 request. Any fragment failure ends this helper. | `83:BB3D`, `83:BB5F`, `83:BB78`, `83:BBAA` |
 | Armored Armadillo burst scratch | $0000 | 4 | Two position words retained during this burst for the four fragments and optional effect. Other callers reuse this storage. | `83:B4BC`, `83:B4C1`, `83:BB94`, `83:BB9A`, `83:BBC4`, `83:BBCA` |
 | Armored Armadillo burst scratch | $0004 | 1 | Single masked nibble chosen before any allocation, reused for all successful fragment variants. | `83:BB45`, `83:BB5B` |
+| Rock fragment at X | +$0B | 1 | Subtype $24..$29 until $83:F9AC. Never reread this byte as a variant after initialization. | `83:BB65` |
+| Rock fragment at X | +$1A | 2 | Signed horizontal velocity in 1/256 pixel per update. Negation depends on counter parity. | `83:BB79`, `83:BB7C`, `83:BB82` |
+| Rock fragment at X | +$1C | 2 | Upward velocity in 1/256 pixel per update before the first $40 subtraction. | `83:BB8E`, `83:BB91`, `83:BBA4` |
 
 ## Pointers
 
@@ -53,6 +56,16 @@ USA revision with SHA-1 `449a00631208fbcc8d58209e66d0d488674b7fb1`. [Review inde
 | `82:E6CE` | `D3 82 82` | encoded | `82:82D3` | `82:E6CD` | Reserve a deck effect independently for each caller. |
 | `82:EA2E` | `D3 82 82` | encoded | `82:82D3` | `82:EA2D` | Reserve the variant-two effect after saving its attribute. |
 | `AF:A045` | `30 AE AF` | encoded | `AF:AE30` | `84:8F1C` | Group $17 selects offset $45 in the three-byte group table. The base word comes from $84:8F1C and the bank byte from $84:8F24. Variant words are relative offsets. |
+
+## Verified table reads
+
+The source is a SNES address. The file offset is hexadecimal in the headerless image. The count and stride describe the reviewed source indices. A word load can read past the last selected byte. Short operands assume the data bank established in the review.
+
+| Source | File | Used at | Count | Stride | Load width | Bytes read | Interpretation |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `86:C9D8` | `0349D8` | `83:BB62` | 19 | 1 | 1 | 19 | DBR $86, A8/Y16 at the stage 03 impact. Seventeen controlled seeds reach all sums 0..18 of the masked draw and the 3..0 counter. |
+| `86:C9EB` | `0349EB` | `83:BB79` | 16 | 2 | 2 | 32 | Horizontal magnitudes. A16/Y16 and DBR $86. The same probes reach all even displacements 0..30. |
+| `86:CA0B` | `034A0B` | `83:BB8E` | 16 | 2 | 2 | 32 | Vertical speeds. A16/Y16 and DBR $86. The second independent index reaches every even displacement 0..30. |
 
 ## Annotated 65C816 instructions
 
@@ -442,7 +455,7 @@ After four fragment successes, attempt one stationary subtype zero effect in the
 83:BB5E   8  16   CLC
 83:BB5F   8  16   ADC $3D
 83:BB61   8  16   TAY
-83:BB62   8  16   LDA $C9D8,Y       ; Use the shared nibble plus the decreasing counter for a variant.
+83:BB62   8  16   LDA $C9D8,Y       ; DBR $86. Y = shared low nibble + remaining counter, in 0..18. Subtype = $24 + Y modulo six, with the modulo applied before the addition.
 83:BB65   8  16   STA $000B,X
 83:BB68   8  16   REP #$20
 83:BB6A  16  16   STZ $000C,X
@@ -452,7 +465,7 @@ After four fragment successes, attempt one stationary subtype zero effect in the
 83:BB75  16  16   TAY
 83:BB76  16  16   LDA $3D
 83:BB78  16  16   LSR A
-83:BB79  16  16   LDA $C9EB,Y
+83:BB79  16  16   LDA $C9EB,Y       ; Y is twice the next low nibble. LDA preserves carry from the counter shift. The first and third accepted velocities are negated.
 83:BB7C  16  16   BCC $83:BB82      ; Counter parity determines whether to negate the horizontal word.
 83:BB7E  16  16   EOR #$FFFF
 83:BB81  16  16   INC A
@@ -461,7 +474,7 @@ After four fragment successes, attempt one stationary subtype zero effect in the
 83:BB89  16  16   AND #$000F
 83:BB8C  16  16   ASL A
 83:BB8D  16  16   TAY
-83:BB8E  16  16   LDA $CA0B,Y
+83:BB8E  16  16   LDA $CA0B,Y       ; Y is twice a separate low nibble. Store the upward velocity before the first gravity update.
 83:BB91  16  16   STA $001C,X
 83:BB94  16  16   LDA $0000
 83:BB97  16  16   STA $0005,X       ; Use the saved center.
@@ -659,9 +672,13 @@ Check the first-fit result with narrow accumulator and wide X.
 - `MegaEDXCore/Research/mmx1-armored-armadillo.json`
 - `docs/bosses/encounters/X1-ArmoredArmadillo.md`
 - `XSharp/Engine/Content/EnemyContentRegistry.cs`
+- `tools/parity/test_x1_armadillo.py`
+- `tools/parity/native_notes/x1-shared-83baca.json`
+- `docs/parity/native-code/x1/x1-shared-83b4cd.md`
 
 ## Open questions
 
 - These are four verified emitter paths. The supplied zero-count placement extract cannot exclude other dynamic producers or establish all valid variants. The identity of the $82:EA27 caller is left open.
 - Script records and presentation handlers beyond the checked control flow remain outside this review. Exact per-variant durations and rendered results are unverified.
 - Armored Armadillo and Bee Blader request order agrees with the cited C# code. Test first-frame ticking, the restricted resubmission window, all 31 occupied slots and same-sweep allocation on both sides of the current index before asserting parity. Engine.EmitX1SmallEffect also requires a registered and prepared actor. Availability in each encounter has not been exercised.
+- The first twenty small-effect slots remain occupied in the actor-only stage 03 fixture. The new rock starts at $1BA8 on visit 360. Other room actors and earlier effect retirement can change the free slots. The two speed tables match ArmadilloFragment.BreakRock and the three host selector numbers match after native initialization. This does not establish matching palettes, culling or whole-room timing.
