@@ -9,7 +9,7 @@ from native_probe import Probe
 from native_x3_frost_post import catfish
 from test_x3_catfish_managed_arm import ROOT, TORNADO, keys, load_scene, speed, stock, word
 from test_x3_catfish_managed_crablaster import (
-    BIN, BODY, PROGRAM, SECOND, THIRD, events, native_bodies, native_children, parse,
+    BIN, BODY, PROGRAM, SECOND, THIRD, check_lethal_handoff, events, native_bodies, native_children, parse,
 )
 from test_x3_catfish_managed_fang_admission import RETAINED, SLOTS, observed
 from test_x3_crablaster_charged import markers
@@ -125,14 +125,12 @@ class FullDrill(unittest.TestCase):
         for t, (_, _, _, actors, shots) in self.main.items():
             row = self.scene.sample(t)
             expected = native_bodies(row, LEFT)
-            if t == 1538:
-                self.assertEqual((actors[SECOND][3], expected[SECOND][3]), (6, 0))
-                expected[SECOND][3] = 6
             self.assertEqual(actors, expected, t)
             self.assertEqual(shots, native_children(row, LEFT), t)
             for m in actors:
                 lives[m].append(t)
             children.update(shots.keys())
+        check_lethal_handoff(self, self.main)
         self.assertEqual(dict(lives), {
             BODY: list(range(1300, 1516)), SECOND: list(range(1365, 1539)), THIRD: list(range(1733, 1869)),
         })
