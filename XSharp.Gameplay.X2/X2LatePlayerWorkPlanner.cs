@@ -109,13 +109,29 @@ public static class X2LatePlayerWorkPlanner
     {
         byte contacts = 0;
         int clocks = 372 + 298 + 108; // Entry, equal-X path and return.
-        clocks += Vertical(y, x, ref y, 0, 0, right ? 30 : 6, readTile, ref contacts, crystal: true);
+        clocks += Vertical(y, x, ref y, 0, 0, right ? 30 : 6, readTile, ref contacts, objectRadius: 16, objectBottom: 21);
+        return new(clocks, x, y, contacts);
+    }
+
+    // $01:98DF/$01:9973 probe a stationary or extending $06:B790 hook
+    // before applying its owner's displacement. Only +$2D sees side tiles.
+    internal static X2LatePlayerWork StrikeTip(ushort previousX, ushort x, ushort y, bool right,
+        Func<ushort, ushort, byte> readTile, out byte side)
+    {
+        byte contacts = 0, material = 0;
+        int facing = right ? 30 : 6;
+        int clocks = 372 + 46 + 108;
+        clocks += Horizontal(previousX, ref x, y, facing, (a, b) => material = readTile(a, b),
+            ref contacts, 7, 0, 5, player: false);
+        side = material;
+        clocks += Vertical(y, x, ref y, 0, 0, facing, readTile, ref contacts, objectRadius: 7, objectBottom: 8);
         return new(clocks, x, y, contacts);
     }
 
     private static int Vertical(ushort previousY, ushort x, ref ushort y, short velocityY, byte floorState,
-        int facing, Func<ushort, ushort, byte> readTile, ref byte contacts, bool crystal = false)
+        int facing, Func<ushort, ushort, byte> readTile, ref byte contacts, int objectRadius = 0, int objectBottom = 0)
     {
+        bool actor = objectRadius != 0;
         // $CD8D compares integer positions. Equal pixels use the sign
         // of +1C instead, including the stationary $CD7E check of $14.
         bool floor;
@@ -133,10 +149,10 @@ public static class X2LatePlayerWorkPlanner
 
         // $CDE2..CDF9 uses six extra pixels for a player with +2F clear.
         // $CD95 takes the opposite edge without adding any reach.
-        int reach = floor && floorState == 0 ? (crystal ? 4 : 6) : 0;
-        int dy = crystal ? 21 + reach : CenterY + (floor ? HalfHeight + reach : -HalfHeight);
-        int radius = crystal ? 16 : HalfWidth;
-        if (crystal) clocks -= 18; // $CDEA bypasses LDY #$0006.
+        int reach = floor && floorState == 0 ? (actor ? 4 : 6) : 0;
+        int dy = actor ? objectBottom + reach : CenterY + (floor ? HalfHeight + reach : -HalfHeight);
+        int radius = actor ? objectRadius : HalfWidth;
+        if (actor) clocks -= 18; // $CDEA bypasses LDY #$0006.
         clocks += floor ? 118 + (reach == 0 ? 70 : 52) + 296 : 264;
         ushort sampleY = unchecked((ushort) (y + dy));
         for (int probe = 0; probe < 3; probe++)
@@ -148,8 +164,8 @@ public static class X2LatePlayerWorkPlanner
             ushort sampleX = unchecked((ushort)(x + dx));
             byte material = readTile(sampleX, sampleY);
             int tile = material & 63;
-            if (crystal && tile is not (0 or 0x0F or 0x10 or 0x13 or >= 0x33 and <= 0x36 or >= 0x3B and <= 0x3D))
-                throw new NotSupportedException("The X2 crystal expects a dry, flat formation area.");
+            if (actor && tile is not (0 or 0x0F or 0x10 or 0x13 or >= 0x33 and <= 0x36 or >= 0x3B and <= 0x3D))
+                throw new NotSupportedException("The X2 weapon expects a dry, flat contact area.");
             int correction = 0;
             bool under = floor && probe == 0 && tile is 0x39 or 0x3A;
             if (under)
@@ -178,9 +194,9 @@ public static class X2LatePlayerWorkPlanner
             // $D14E..D1A9 or $D00E..D043, including JSR (table,X).
             // Ground contact also runs $D5A9 with the negative player flag.
             clocks += handler + ReturnPosition;
-            // $D22A skips both dry-air constants on a crystal. $D242
+            // $D22A skips both dry-air constants on an actor. $D242
             // and $D5A9 skip the player adjustment and the two STZs.
-            if (crystal) clocks -= hit ? 32 + 58 : 168;
+            if (actor) clocks -= hit ? 32 + 58 : 168;
             clocks += floor
                 ? 212 + 508 + 234 + (hit ? 274 + 154 : 22 + 120)
                 : 486 + (hit ? 228 : 22 + 120);

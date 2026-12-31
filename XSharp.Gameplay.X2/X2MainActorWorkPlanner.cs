@@ -33,6 +33,12 @@ public static class X2MainActorWorkPlanner
             Scan(8, pool1318) + Scan(16, pool1518) + Scan(15, pool0D18));
     }
 
+    // A hook writes $1F35 during the first scan at $CEBA. $CEF4
+    // falls through and repeats the two pools at $CF00. Later visits
+    // use only the second scan, which costs the ordinary interval.
+    internal static int ExtraWeaponScan(int launchHandler) =>
+        2 * 54 - 6 + Scan(9, [launchHandler]) + Scan(12, [], shortSlot: true);
+
     // $CE7C branches over two position copies. $CE95 selects $CF60
     // for the empty vehicle slot and returns through the extra BRA.
     internal const int HeartEntryMasterCycles = NormalEntryMasterCycles - 160 + 6 - 6 + 22;
