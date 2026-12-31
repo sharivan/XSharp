@@ -1,4 +1,4 @@
-using XSharp.Engine.Collision;
+using XSharp.Engine;
 using XSharp.Engine.Parity;
 using XSharp.Math.Fixed.Geometry;
 
@@ -12,8 +12,16 @@ internal sealed class X2CrystalHunterTask
 {
     private sealed class Floor(Func<ushort, ushort, byte> readTile) : IX2CrystalHunterTerrain
     {
-        public X2CrystalContact Probe(Vector origin) => X2CrystalHunterCollision.Terrain(origin, false,
-            (x, y) => (CollisionData)readTile((ushort)x, (ushort)y));
+        internal bool Right { get; set; }
+        internal int MasterCycles { get; private set; }
+
+        public X2CrystalContact Probe(Vector origin)
+        {
+            ushort y = (ushort)origin.Y.Floor();
+            var floor = X2LatePlayerWorkPlanner.CrystalFloor((ushort)origin.X.Floor(), y, Right, readTile);
+            MasterCycles = floor.IntrinsicMasterCycles;
+            return new(origin + new Vector(0, floor.Y - y), floor.Contacts2B!.Value);
+        }
     }
 
     private readonly Floor terrain;
@@ -34,6 +42,7 @@ internal sealed class X2CrystalHunterTask
     internal X2CrystalHunterControl.State State => control.Snapshot;
     internal X2CrystalEmission Emission { get; private set; }
     internal byte? Cue { get; private set; }
+    internal byte ActorContact { get; private set; }
 
     internal X2CrystalHunterTask(SnesObjectSlot slot, Func<ushort, ushort, byte> readTile)
     {
@@ -52,9 +61,12 @@ internal sealed class X2CrystalHunterTask
         Weapon = null;
         CreatedImpact = null;
         Cue = null;
+        ActorContact = 0;
         Emission = emission;
         HandlerMasterCycles = 0;
         bool launch = emission.Slot.HasValue;
+        bool attach = pendingCapture.HasValue;
+        bool formed = false;
         if (launch)
         {
             if (before.Alive || emission.Slot != 0 || emission.Posted != 8 ||
@@ -65,6 +77,7 @@ internal sealed class X2CrystalHunterTask
             var origin = X2ArmBusterControl.GunOrigin(owner, work.FiredPose.Value, right);
             control.Begin(slot.ApplyFractions(origin), right);
             graphics.Reset(0xFF);
+            terrain.Right = right;
             flags = (byte)((player.Flags11 & 0x70) | 6);
             Cue = 0x42;
             // $01:892B sign-extends negative Y and mirrors a left shot.
@@ -72,10 +85,44 @@ internal sealed class X2CrystalHunterTask
         }
         else if (!before.Alive)
             return player;
+        else if (pendingCapture is Vector at)
+        {
+            // $01:8E1E attaches to the target without probing terrain.
+            control.Capture(at);
+            pendingCapture = null;
+            control.Step(terrain, cameraX, cameraY);
+            HandlerMasterCycles = 3496;
+        }
+        else if (before.Phase == CrystalHunterPhase.Capture)
+        {
+            control.Step(terrain, cameraX, cameraY);
+            if (control.Phase is not (CrystalHunterPhase.Capture or CrystalHunterPhase.Settled))
+                throw new NotSupportedException("Expected an X2 crystal forming over a flat floor.");
+            HandlerMasterCycles = 1894 + terrain.MasterCycles;
+            if (control.Solid)
+            {
+                // $8E77 posts $43 only after the old marker is observed.
+                // The outgoing count clears now. The total remains live.
+                formed = true;
+                Cue = control.SoundRequested;
+                HandlerMasterCycles += 1654 + X2MainActorWorkPlanner.PositionedCue(
+                    (ushort)(before.X >> 8), (ushort)(player.Motion.XRaw >> 8));
+                player = player with { Shot = player.Shot with { Active35 = 0 } };
+            }
+        }
+        else if (before.Phase == CrystalHunterPhase.Settled)
+        {
+            if (!before.Visible)
+                throw new NotSupportedException("A hidden X2 crystal needs the body and placement release.");
+            control.Step(terrain, cameraX, cameraY);
+            HandlerMasterCycles = Support((ushort)(before.X >> 8), (ushort)(before.Y >> 8),
+                terrain.Right, ref player, out byte hit);
+            ActorContact = hit;
+        }
         else
         {
-            if (pendingCapture != null || before.Phase is not (CrystalHunterPhase.Flight or CrystalHunterPhase.Retired))
-                throw new NotSupportedException("The captured crystal requires its terrain and contact pass.");
+            if (before.Phase is not (CrystalHunterPhase.Flight or CrystalHunterPhase.Retired))
+                throw new NotSupportedException("Expected an ordinary X2 crystal.");
             control.Step(terrain, cameraX, cameraY);
             if (!control.Alive)
             {
@@ -93,7 +140,7 @@ internal sealed class X2CrystalHunterTask
         }
         var state = control.Snapshot;
         slot = new(slot.Address, (byte)state.X, (byte)state.Y);
-        if (launch || before.Remaining == 1)
+        if (launch || attach || formed || before.Remaining == 1)
         {
             var update = graphics.Step((byte)(state.Image | 128), true, 0, 0x9D28, 0, bank05);
             queue.Append(update.Transfers);
@@ -101,8 +148,9 @@ internal sealed class X2CrystalHunterTask
             {
                 // $C673 loads the next record. $C9B8 also visits an
                 // empty transfer list when the new frame is resident.
-                HandlerMasterCycles += 574 + (before.Script == 0xBA7B ? 108 : 0);
-                HandlerMasterCycles += update.Transfers.Count == 0 ? 712 : 704 + 1060 * update.Transfers.Count;
+                if (!attach && !formed)
+                    HandlerMasterCycles += 574 + (before.Script == 0xBA7B ? 108 : 0);
+                HandlerMasterCycles += update.Transfers.Count == 0 ? 712 : 694 + 1060 * update.Transfers.Count;
             }
         }
         ushort x = (ushort)(state.X >> 8), y = (ushort)(state.Y >> 8);
@@ -115,6 +163,33 @@ internal sealed class X2CrystalHunterTask
             Group = 0x10, InhibitContact = !control.CanDamage
         };
         return player;
+    }
+
+    // $01:8FB1, $08:CC7F and $08:D651 each test the crystal.
+    // The third call sees the integer correction from the second.
+    internal static int Support(ushort x, ushort y, bool right, ref X2PlayerDispatchState player, out byte flags)
+    {
+        var crystal = new X2ContactBox(x, y, 0, 0, 16, 21, right);
+        var box = X2ContactBox.Player((ushort)(player.Motion.XRaw >> 8), (ushort)(player.Motion.YRaw >> 8),
+            player.Descriptor20, player.Flags11);
+        flags = 0x80;
+        int probe = crystal.Probe(box, false, out bool overlap);
+        int clocks = 3286 + 3 * probe;
+        if (!overlap) return clocks;
+        int dx = unchecked((short)(box.X - x));
+        int dy = unchecked((short)(box.Y - y));
+        var push = X2CrystalHunterCollision.PlayerContact(dx, dy, player.Descriptor20 == 0xB045, out var wall);
+        if (push.Side != Direction.DOWN)
+            throw new NotSupportedException("Expected a top contact with the X2 crystal.");
+        if (wall != Direction.NONE)
+            flags |= 1;
+        player = player with
+        {
+            Contact2C = (byte)(4 | (wall == Direction.NONE ? 0 : wall == Direction.LEFT ? 0xC0 : 0x80)),
+            Motion = player.Motion with { YRaw = (player.Motion.YRaw + (push.Y << 8)) & 0xFFFFFF }
+        };
+        int penetration = dy + box.OffsetY + 21 + box.HalfHeight;
+        return clocks + (dx > 0 ? 1508 : 1564) + (penetration > 2 ? 18 : 0);
     }
 
     // $08:DAAF stores the target in the weapon. The position changes on

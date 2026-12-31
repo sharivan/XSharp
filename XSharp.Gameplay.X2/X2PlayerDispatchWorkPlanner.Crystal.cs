@@ -40,24 +40,32 @@ public static partial class X2PlayerDispatchWorkPlanner
     // +50 and the selected weapon survive the disappearance of the shot.
     internal static X2PlayerDispatchWork MeasureCrystal(X2PlayerDispatchState player,
         X2PlayerDispatchInput input, Func<ushort, ushort, byte> readTile, byte equipment,
-        ReadOnlySpan<byte> bank06, ushort energy, out X2CrystalEmission emission)
+        ReadOnlySpan<byte> bank06, ushort energy, bool captured, out X2CrystalEmission emission)
     {
         bool held = (input.Held & FireButton) != 0;
         bool press = (input.Pressed & FireButton) != 0;
         var shot = player.Shot;
-        if (player.Arm is not { Weapon33: 2, Stock8E: 0, Stock8F: 0, PaletteTimer5B: 0, Charged7D: 0, TriggerA5: 0 } ||
+        if (player.Arm is not { Weapon33: 2, Stock8E: 0, Stock8F: 0, Charged7D: 0, TriggerA5: <= 1 } ||
             (equipment & 2) == 0 || (input.Pressed & ~input.Held) != 0 || input.WeaponSlots is not ushort slots ||
-            (input.Pressed & 0x30) != 0 || player.Mode is not (0x54 or 0x56 or 8 or 4 or 0x14) ||
-            shot.ChargeMode58 is not (0 or 2) || shot.ChargeMode58 == 2 && shot.Charge57 >= 19 ||
+            (input.Pressed & 0x30) != 0 || player.Mode is not (0x54 or 0x56 or 8 or 6 or 4 or 0x14) ||
+            shot.ChargeMode58 is not (0 or 2 or 4 or 6) || shot.ChargeMode58 >= 4 && (!held || press) ||
+            shot.ChargeMode58 == 6 && shot.Charge57 >= 139 ||
             press && (player.Mode is not (0x14 or 0x54) || player.Substate != 1))
-            throw new NotSupportedException("Expected an ordinary X2 Crystal Hunter dash.");
+            throw new NotSupportedException("Expected a normal X2 Crystal Hunter dash shot or a continuing charge.");
 
         var charge = new X2BusterChargeControl();
         charge.Restore(player.ArmCharge);
-        charge.StepSpecial(held, press, frozen: false, canFire: true, arms: true);
+        // $BECC checks the outgoing count before the global crystal count.
+        int work = (shot.Active35 != 0 ? 286 : captured ? 394 : 740) - 740;
+        bool request = false;
+        if (shot.ChargeMode58 >= 2 && held && !press)
+            work += AdvanceCharge(charge, true, out request, special: true) - 900;
+        else
+        {
+            charge.StepSpecial(held, press, frozen: false, canFire: true, arms: true);
+            work += (shot.ChargeMode58 == 0 ? held ? 1084 : 968 : 992) - 900;
+        }
         var next = charge.Snapshot;
-        int work = (shot.Active35 != 0 ? 286 : 740) - 740;
-        work += (shot.ChargeMode58 == 0 ? held ? 1084 : 968 : held ? 1080 : 992) - 900;
         byte? gun = null;
         emission = new(0, energy);
         if (press)
@@ -79,20 +87,30 @@ public static partial class X2PlayerDispatchWorkPlanner
                 shot = shot with { Timer50 = 16, Active35 = 1 };
             }
         }
-        if (shot.Timer50 is 0 or > 16 and not 255)
+        if (shot.Timer50 is > 16 and not 255)
             throw new NotSupportedException("Expected an active or idle X2 shooting pose.");
         var movement = Move(player with { Shot = default }, input with
         {
             Held = (ushort)(input.Held & ~(0x30 | FireButton)),
             Pressed = (ushort)(input.Pressed & ~FireButton)
-        }, readTile, inactiveShot: false, firingTimer: shot.Timer50 == 255 ? null : shot.Timer50);
+        }, readTile, inactiveShot: shot.Timer50 == 255, firingTimer: shot.Timer50 == 255 ? null : shot.Timer50);
         if (shot.Timer50 != 255)
             shot = shot with { Timer50 = movement.Player.Shot.Timer50 };
         return movement with
         {
             IntrinsicMasterCycles = movement.IntrinsicMasterCycles + work,
             FiredPose = gun,
-            Player = movement.Player with { Shot = shot with { Charge57 = next.Counter, ChargeMode58 = next.Phase } }
+            ChargeParticleRequested = request,
+            ArmDisplay = player.Arm.PaletteCountdown5A == 1 ? new(charge.AppliedPaletteIndex, false) : default,
+            Player = movement.Player with
+            {
+                Shot = shot with { Charge57 = next.Counter, ChargeMode58 = next.Phase },
+                Arm = movement.Player.Arm with
+                {
+                    PaletteTimer5B = next.PaletteLevel, PaletteCountdown5A = next.PaletteTimer,
+                    PaletteSelector82 = next.PaletteIndex
+                }
+            }
         };
     }
 }
@@ -100,9 +118,11 @@ public static partial class X2PlayerDispatchWorkPlanner
 public sealed partial class X2NormalGameplayClock
 {
     internal X2PlayerDispatchWork DispatchCrystalHunter(X2CrystalHunterTask task,
-        ulong smallSlots, Func<ushort, ushort, byte> readTile, byte equipment, ReadOnlySpan<byte> image)
+        ulong smallSlots, Func<ushort, ushort, byte> readTile, byte equipment, ReadOnlySpan<byte> image,
+        X2ChargeParticleTask particle)
     {
         ArgumentNullException.ThrowIfNull(task);
+        ArgumentNullException.ThrowIfNull(particle);
         if (selectedWeapon != 2 || selectedEnergy is not byte energy || weaponStock.Length != 21 ||
             image.Length < 7 * 32768)
             throw new NotSupportedException("Expected a live X2 Crystal Hunter inventory.");
@@ -115,14 +135,18 @@ public sealed partial class X2NormalGameplayClock
             WeaponSlots: task.WeaponMask);
         ushort available = (ushort)((energy << 8) | weaponStock[selectedWeapon - 1]);
         var work = X2PlayerDispatchWorkPlanner.MeasureCrystal(Player, input, readTile, equipment,
-            image.Slice(6 * 32768, 32768), available, out var emission);
+            image.Slice(6 * 32768, 32768), available, task.Captured, out var emission);
         // $B8C6 sets bit 15 until the HUD consumes the change.
         weaponStock[selectedWeapon - 1] = (byte)emission.Energy;
         selectedEnergy = weaponStock[selectedWeapon] = (byte)((emission.Energy >> 8) & 127);
+        if (work.ArmDisplay.CopiedSelector is byte palette)
+            Loader.Queue.RequestChargePalette(palette);
         Loader.Queue.Append(work.Transfers);
         Charge(work.IntrinsicMasterCycles);
         if (work.RefreshArmor) pendingArmor = activeArmor;
         Player = task.Visit(work, emission, CameraX, CameraY, Loader.Queue, image.Slice(5 * 32768, 32768));
+        if (work.ChargeParticleRequested)
+            Player = Player with { Arm = Player.Arm with { TriggerA5 = particle.Request(Player.Arm.TriggerA5) } };
         Phase = X2NormalGameplayPhase.Terrain;
         return task.CreatedImpact is { } impact
             ? work with { SmallSlots = work.SmallSlots | (1UL << impact.Slot) }

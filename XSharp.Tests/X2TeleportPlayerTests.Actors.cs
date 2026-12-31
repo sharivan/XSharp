@@ -71,7 +71,7 @@ public sealed partial class X2TeleportPlayerTests
         public X2Cx4SpriteRecord? FlashSprite { get; private set; }
         private DiskBoyMotion? disk;
         private DiskBoyShieldMotion? shield;
-        private bool shieldReceiver;
+        private bool shieldReceiver, removingShield;
         private int diskSlot, shieldSlot;
         private X2PlayerAnimationState diskPose, shieldPose;
         public X2Cx4SpriteRecord? DiskSprite { get; private set; }
@@ -151,6 +151,16 @@ public sealed partial class X2TeleportPlayerTests
                         crystal?.Weapon is { } current ? [current] : weapons);
                 else if (disk != null && i == diskSlot)
                 {
+                    if (crystal is { Captured: true } && crystal.TargetSlot == i)
+                    {
+                        var frozen = X2DiskBoyGuardWork.Frozen((ushort)disk.Origin.X.Floor(),
+                            (ushort)disk.Origin.Y.Floor(), disk.Facing == XSharp.Engine.Direction.RIGHT,
+                            run.CameraX, run.CameraY, game.AsSpan(0x2F * 32768, 32768));
+                        EnemyWork.Add(frozen.HandlerMasterCycles);
+                        DiskSprite = frozen.InSlot(diskPage, i);
+                        diskPose = frozen.Animation;
+                        continue;
+                    }
                     byte timer = disk.Timer;
                     byte oldStep = disk.Step;
                     bool hopping = disk.State == 6;
@@ -207,6 +217,17 @@ public sealed partial class X2TeleportPlayerTests
                 else if (disk != null && shield != null && i == shieldSlot)
                 {
                     bool right = disk.Facing == XSharp.Engine.Direction.RIGHT;
+                    if (crystal is { Captured: true } && crystal.TargetSlot == diskSlot)
+                    {
+                        EnemyWork.Add(X2DiskBoyGuardWork.FrozenOwnerShield(removingShield));
+                        if (removingShield)
+                        {
+                            shield = null;
+                            Occupied &= (ushort)~(1 << shieldSlot);
+                        }
+                        removingShield = true;
+                        continue;
+                    }
                     var owner = new DiskBoyShieldOwner(disk.Origin, disk.Facing, disk.Animation.Flags,
                         disk.ShieldCondition, disk.ShieldVisible, true);
                     X2DiskBoyGuardWork work;
