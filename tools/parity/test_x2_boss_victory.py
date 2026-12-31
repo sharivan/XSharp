@@ -363,6 +363,39 @@ class X2BossVictory(unittest.TestCase):
             self.assertIn(0x04C2BB, p.trace)
             self.assertIn(0x04C2F6, p.trace)
 
+    def test_stag_rematch_hurt_pose_ends_six_pixels_above_its_grounded_foot(self):
+        from native_obj_order import Submission, address, ink, project
+        from native_resource_streams import descriptor, probe
+
+        # Start after a lethal hit on the shared $38 receiver. Install the
+        # refight foreground, then follow the first fall near the left wall.
+        room = foreground(self.image, 12)
+        _, _, size = descriptor("X2", self.image, 0x5D)
+        decoder, _ = probe("X2", self.image, 0x5D)
+        vram = bytearray(65536)
+        vram[0xC000:0xC000+size] = bytes(decoder.byte(0x7F0000+i) for i in range(size))
+        for x, player, facing in ((1322, 1319, 0), (1328, 1329, 64)):
+            p = receiver(self.image, 4)
+            p._ram.update(room._ram)
+            for loc, value in ((BODY+5, x), (BODY+8, 1344), (0x09DD, player), (0x09E0, 1455),
+                               (0x1E5D, 1280), (0x1E60, 1280)):
+                p.put(loc, value, 2)
+            # Follow through status 2, when both green and blue saturate.
+            for t in range(1, 245):
+                body_visit(p, t, registered=89 if t > 89 else None)
+                self.assertEqual((p.byte(BODY+17) & 64, bool(p.byte(BODY+43) & 4)), (facing, t >= 89))
+                self.assertEqual(0x2AC016 in p.trace, t == 89)
+                if t in (5, 6, 88, 89, 90, 244):
+                    y = 1344 if t < 88 else 1438 if t == 88 else 1447
+                    self.assertEqual(submission(deepcopy(p)), (1, 0x109A2C if t < 6 else 0x109A85, x, y))
+            self.assertEqual((p.word(BODY+28), p.byte(0x58)), (0, 2))
+            actor = Submission(BODY, 6, x, p.word(BODY+8), facing, 0x58, 52, 0)
+            self.assertEqual(address("X2", self.image, actor), 0x109A85)
+            cells = project("X2", self.image, [actor], (1280, 1280), 0)
+            last = max(v for e in (cell.entry for cell in cells) for v in range(e.y, e.y+e.side)
+                       if any(ink(e, vram, u, v) for u in range(e.x, e.x+e.side)))
+            self.assertEqual((last, actor.y+24-1280), (185, 191))
+
     def test_flame_stag_waits_for_both_ground_bits_and_can_miss_the_status_five_window(self):
         p = receiver(self.image, 4)
         for t in range(1, 102):

@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using XSharp.Bosses.X2;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Graphics;
 using XSharp.Engine.IO;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Tools.Enemies;
@@ -48,46 +49,60 @@ public sealed class X2FlameStagTerrainTests
     }
 
     [Theory]
-    [InlineData(-1, 0, 89)]
-    [InlineData(0, 0, 89)]
-    [InlineData(1, 101, 101)]
-    public void AirborneDefeatRegistersOnTheFirstJointFloorVisit(int delta, int playerFloor, int registration)
+    [InlineData(4, 3456, -1, 0, 89)]
+    [InlineData(4, 3456, 0, 0, 89)]
+    [InlineData(4, 3456, 1, 101, 101)]
+    [InlineData(12, 1322, -3, 0, 89)]
+    [InlineData(12, 1328, 1, 0, 89)]
+    public void AirborneDefeatRegistersOnTheFirstJointFloorVisit(int stage, int x, int delta, int playerFloor, int registration)
     {
-        // X2 USA, test_x2_boss_victory. Begin at the vulnerable receiver,
-        // with the stage 04 event X and the controlled airborne Y.
-        var map = Arena("04");
-        var body = new FlameStagControl(4);
+        // X2 USA, $04:C250. Begin at the vulnerable receiver 128 pixels
+        // above each floor. The rematch cases face both ways near the left wall.
+        int floor = stage == 4 ? 688 : 1472;
+        int startY = floor - 128;
+        var map = Arena(stage.ToString("D2"));
+        var body = new FlameStagControl((byte)stage);
         typeof(FlameStagControl).GetProperty(nameof(body.Mode))!.SetValue(body, Behavior.Decide);
-        typeof(FlameStagControl).GetProperty(nameof(body.X256))!.SetValue(body, 3456 << 8);
-        typeof(FlameStagControl).GetProperty(nameof(body.Y256))!.SetValue(body, 560 << 8);
+        typeof(FlameStagControl).GetProperty(nameof(body.X256))!.SetValue(body, x << 8);
+        typeof(FlameStagControl).GetProperty(nameof(body.Y256))!.SetValue(body, startY << 8);
         typeof(FlameStagControl).GetProperty(nameof(body.Health))!.SetValue(body, (byte)1);
-        var room = new Input(3456 + delta, 671, 480);
+        var room = new Input(x + delta, floor - 17, stage == 4 ? 480 : 1280);
         Contact Terrain(Probe probe) => Resolve(probe, map);
         body.Advance(room with { AcceptedHit = new Hit(0, 0, delta <= 0) }, Terrain);
         Assert.Equal((Behavior.Defeat, Step.Start, Pose.Idle), (body.Mode, body.Phase, body.Animation));
-        for (int t = 1; t <= registration + 1; t++)
+        // At elapsed 155 the actor sees palette status 2 (cyan).
+        for (int t = 1; t <= registration + 155; t++)
         {
-            var step = body.Advance(room with { PlayerGrounded = t >= playerFloor }, Terrain);
+            var step = body.Advance(room with
+            {
+                PlayerGrounded = t >= playerFloor,
+                DefeatEffectStatus = t <= registration ? (byte)0 : X2DefeatPalette.Status(t - registration - 1)
+            }, Terrain);
             Assert.Equal(t == 1, step.Signals.HasFlag(Signal.Freeze));
             Assert.Equal(t == 61, step.Signals.HasFlag(Signal.BeginEffect));
             Assert.Equal(t == registration, step.Signals.HasFlag(Signal.RequestExplosion));
             Assert.Equal(delta > 0, body.FacingRight);
             Assert.Equal(Pose.Hurt, body.Animation);
-            Assert.Equal(3456 << 8, body.X256);
+            Assert.Equal(x << 8, body.X256);
             Assert.Equal(0, body.Horizontal);
-            if (t == 1)
-                Assert.Equal(51, FlameStagAnimation.Pose(body.Animation, body.AnimationAge));
+            int pose = FlameStagAnimation.Pose(body.Animation, body.AnimationAge);
+            Assert.Equal(t < 6 ? 51 : 52, pose);
             if (t < 89)
             {
                 int falls = System.Math.Max(0, t - 61);
-                Assert.Equal((560 << 8) + falls * (falls + 1) * 32, body.Y256);
+                Assert.Equal((startY << 8) + falls * (falls + 1) * 32, body.Y256);
                 Assert.Equal(-64 * falls, body.Upward);
             }
             else
             {
-                Assert.Equal(663, body.Y);
+                Assert.Equal(floor - 25, body.Y);
                 Assert.Equal(t < registration ? Step.BeginEffect : Step.WaitForCue, body.Phase);
                 if (t >= registration) Assert.Equal(0, body.Upward);
+                // $10:9A85 keeps the last opaque row of the hurt pose
+                // at Y+18 while the grounded collision box reaches Y+24.
+                var cut = FlameStagAtlas.Body(pose);
+                Assert.Equal(floor - 1, body.Y + FlameStagContact.CollisionBox(body.Collider).Bottom.Floor());
+                Assert.Equal(floor - 7, body.Y + cut.Height - cut.HotspotY - 1);
             }
         }
     }
