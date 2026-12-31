@@ -18,6 +18,7 @@ from test_x3_task_resume import asm
 from x3_dash_dust_work import DashDustTrace, MovementSparkTrace
 from x3_earth_arc_work import EarthArcTrace
 from x3_player_action import PlayerActionTrace
+from x3_marker_work import CameraMarkerTrace
 from x3_recovery_sweep import recovery
 
 
@@ -1283,6 +1284,7 @@ class CameraTrace(PlayerTrace):
         self.arcs = EarthArcTrace()
         self.dust = DashDustTrace()
         self.sparks = MovementSparkTrace()
+        self.markers = CameraMarkerTrace()
         self.wrappers = WrapperTrace()
         self.collisions = CollisionTrace()
         self.terrain = []
@@ -1305,6 +1307,8 @@ class CameraTrace(PlayerTrace):
             self.dust.observe(p, len(self), address, WindowTrace.returns)
         if address == MovementSparkTrace.ENTRY or self.sparks.active:
             self.sparks.observe(p, len(self), address, WindowTrace.returns)
+        if address in CameraMarkerTrace.ENTRY or address in CameraMarkerTrace.RETURNS:
+            self.markers.observe(p, len(self), address)
         if address in (0xDA3B, 0xDD27, 0xDA13):
             self.sweep_services.observe(self, address)
         if address == EarthCommanderTrace.ENTRY or self.commander.active:
@@ -1555,6 +1559,9 @@ class CameraTrace(PlayerTrace):
         if sparks:
             result["Sparks"] = sparks
             residual = sparks["Other"]
+        if markers := self.markers.project(self, windows, result, clocks, residual):
+            result["Markers"] = markers
+            residual = markers["Other"]
         if not masks:
             dispatch = recovery(self, clocks, residual)
             if dispatch:
