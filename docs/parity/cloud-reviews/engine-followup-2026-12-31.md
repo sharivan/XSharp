@@ -481,6 +481,23 @@ chefes, do retorno de X, de Mac e de Maoh. Sem `XSHARP_MAC_ROOM_DOTNET`
 o decodificador foi ignorado. Com o caminho de .NET 9 indicado no guia,
 os 25 passaram, incluindo os três bancos da sala de Mac.
 
+A conferência final da integração `d6b2b3796` com o espelho `b3cc202`
+passou nos 481 testes Release selecionados, nos 20 testes Python de Zero
+e nos 11 de sincronização e contato. Os 4.974 arquivos conferiram. Em
+duas cópias locais temporárias, partindo das revisões de 29/12
+`999a448e6` e `c3e18f6b9`, os comandos da retomada localizaram a nota e
+permitiram atualizar as cópias por avanço rápido. Os dois projetos
+apresentaram os mesmos 185 links válidos no diário, guia e índice.
+
+Para repetir a seleção no XSharp, use os dados locais indicados nas notas,
+som mudo e a configuração Release do guia.
+
+```sh
+dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release -p:EnableWindowsTargeting=true \
+  --filter 'FullyQualifiedName~DopplerSigmaRetryTests|FullyQualifiedName~X3IntroCourseTests|FullyQualifiedName~X3MacRoomTests|FullyQualifiedName~X3MacStageTests|FullyQualifiedName~X3MaohDoorTests|FullyQualifiedName~MaohStageTests|FullyQualifiedName~X3IntroArmorStageTests|FullyQualifiedName~X3IntroLifeTests|FullyQualifiedName~X3Zero|FullyQualifiedName~X3Buster|FullyQualifiedName~X3BossIntroduction|FullyQualifiedName~DRex|FullyQualifiedName~DopplerSigmaLayerTests|FullyQualifiedName~X3SigmaHistoryTests|FullyQualifiedName~X3FrostSubmissionOrderTests|FullyQualifiedName~X2MothSlopeStartTests|FullyQualifiedName~X3WallEffectOrderTests'
+(cd tools/parity && python -B -m unittest discover -v -s . -p 'test_x3_zero*.py')
+```
+
 ## Evidência a coletar no Windows
 
 B227 e B379 aguardam as medições Direct3D 9 no equipamento afetado.
