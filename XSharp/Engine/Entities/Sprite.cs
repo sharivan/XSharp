@@ -39,6 +39,10 @@ public abstract partial class Sprite : Entity, IRenderable
     /// Custom/unclassified sprites have no native palette assignment.</summary>
     public virtual byte? OriginalObjectPalette => null;
 
+    // Some X3 actors draw a moving BG2 page as a sprite. The page follows
+    // the tile ramp during defeat, independently of the boss's OBJ atlas.
+    protected internal virtual bool UsesX3BackgroundPage => false;
+
     // OBJ0 and OBJ1 share the low sibling list, but their positions relative
     // to the two maps depend on the active background mode. A raised layer wins.
     public virtual bool BehindLowTiles => false;

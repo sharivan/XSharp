@@ -14,6 +14,12 @@ public sealed partial class DopplerSigma
     internal bool PartsVisible => Exploding && ExplodingFrameCounter < X3Defeat.HideVisit;
     internal bool Closing => Exploding || finish != End.None;
 
+    // Kaiser reloads ordinary OBJ2 on the first wait's final update, one
+    // visit before the map and armor reset. The explosion counter then
+    // remains fixed throughout the second wait.
+    protected override bool X3DefeatReleaseFrame => finish == End.Delay && exitTimer == X3Defeat.ExitDelay;
+    protected override bool X3DefeatEffectColors => Exploding && ExplodingFrameCounter >= X3Defeat.PaletteVisit - 1;
+
     protected override bool OnBreak()
     {
         if (Exploding || !Opening.Combat || finish != End.None) return false;
@@ -39,7 +45,7 @@ public sealed partial class DopplerSigma
         if (Kaiser)
         {
             finish = End.Delay;
-            exitTimer = 30;
+            exitTimer = X3Defeat.ExitDelay;
         }
         else
         {

@@ -40,7 +40,9 @@ public abstract partial class Boss
     // The first decrement is on the following visit. A zero on entry
     // passes through $02:E0EE, and negative +$34 selects the final caller.
     protected internal virtual X3DefeatSchedule X3Defeat => new(1 + 60 + 1);
-    protected internal virtual bool UsesX3BackgroundPage => false;
+    protected internal virtual bool X3DefeatReleaseFrame =>
+        X3Defeat.ExitFromHide && ExplodingFrameCounter == X3Defeat.ExitVisit;
+    protected internal virtual bool X3DefeatEffectColors => X3DefeatPaletteTick >= 0;
     protected internal virtual bool ForceX3BurstForeground => false;
     [XSharp.Serialization.NamedSnapshotOnly] private int x3BurstDelay;
     internal int X3DefeatPaletteTick => ExplodingFrameCounter - X3Defeat.PaletteVisit;

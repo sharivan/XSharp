@@ -54,8 +54,8 @@ public abstract partial class BaseEngine
             defeatEffects = CreatePalette(CreateEmptyTexture(256, 1, Format.A8R8G8B8), -1, "Defeat effects", 256);
             X2DefeatPalette.LoadEffectColors(defeatEffects);
 
-            // Tile planes, four OBJ banks and the boss's combined atlas.
-            x2DefeatPalettes = new HighwayPalette[7];
+            // Tile planes, four OBJ banks, the boss atlas and an independent BG2 page.
+            x2DefeatPalettes = new HighwayPalette[8];
             for (int i = 0; i < x2DefeatPalettes.Length; i++)
                 x2DefeatPalettes[i] = new HighwayPalette(CreatePalette(
                     CreateEmptyTexture(256, 1, Format.A8R8G8B8), -1, $"Boss defeat {i}", 256));
@@ -210,8 +210,7 @@ public abstract partial class BaseEngine
         if (boss.Exploding) return true;
         // $05:926F lets Godkarmachine release its room on task count
         // 519. The final +1 still belongs to the release update.
-        return boss.Alive && boss.UsesX3Defeat && boss.X3Defeat.ExitFromHide &&
-            boss.ExplodingFrameCounter == boss.X3Defeat.ExitVisit;
+        return boss.Alive && boss.UsesX3Defeat && boss.X3DefeatReleaseFrame;
     }
 
     // $00:96F6 can be requested by a room enemy even when the
@@ -269,7 +268,9 @@ public abstract partial class BaseEngine
         // as X2 $00:93A8. Snapshot only when the palette task actually starts.
         var boss = ActiveDefeatPalette(out var count);
         bool tintScene = boss != null && count >= 0;
-        usingDefeatEffects = tintScene || Boss is { Alive: true, MarkedToRemove: false, X2FinalEffectColors: true };
+        usingDefeatEffects = boss is Boss { UsesX3Defeat: true } third
+            ? third.X3DefeatEffectColors
+            : tintScene || Boss is { Alive: true, MarkedToRemove: false, X2FinalEffectColors: true };
         if (!tintScene || count > 520)
         {
             x2DefeatOwner = null;
@@ -296,14 +297,10 @@ public abstract partial class BaseEngine
             return defeatEffects;
         if (x2ActorTint is { } tint && source != null)
         {
+            if (sprite.UsesX3BackgroundPage)
+                return x2DefeatPalettes[7].ApplyDefeat(source, X2DefeatPalette.At(x2DefeatCount).Tiles, 256);
             if (sprite == x2DefeatOwner)
-            {
-                // Kurageil moves a BG2 page as a sprite. It keeps the tile
-                // colors while upper OBJ banks fade to black.
-                if (x2DefeatOwner is Boss { UsesX3BackgroundPage: true })
-                    tint = X2DefeatPalette.At(x2DefeatCount).Tiles;
                 return x2DefeatPalettes[6].ApplyDefeat(source, tint, 256);
-            }
             if (sprite.OriginalObjectPalette is byte obj && obj is >= 4 and <= 7)
                 return x2DefeatPalettes[obj - 2].ApplyDefeat(source, tint, 16);
         }

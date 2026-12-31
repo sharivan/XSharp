@@ -24,6 +24,7 @@ public sealed class DopplerSigmaHull : Sprite, IMovieActorState
     private EntityReference<DopplerSigma> owner;
     private int repeat;
     public override byte? OriginalObjectPalette => 4;
+    protected override bool UsesX3BackgroundPage => true;
     public override byte? OriginalObjectPriority => 1;
     protected override byte? OriginalObjectQueue => null;
     object IMovieActorState.DescribeMovieActor() => new
