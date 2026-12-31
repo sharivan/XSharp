@@ -8,7 +8,9 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from annotated_routines import load_game
 from native_probe import M, X
+from native_placements import decode_directory, DIRECTORIES
 from test_x2_bank01_pickups import foreground
+from test_x2_water import launch
 
 PLAYER = 0x09D8
 EFFECT = 0x1818  # first free record in the isolated small-effect pool
@@ -46,6 +48,37 @@ class CrabArrival(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.image = load_game("X2")
+
+    def test_ready_allocation_does_not_yet_enable_the_water_plane(self):
+        p = entry(self.image)
+        for address, value in ((0x7F5E, 0), (0x6620, 0), (0xD0, 2), (0xD1, 4), (0xD2, 2)):
+            p.put(address, value)
+        p.run(0x9D6E, stop={0x9D95})
+        # The checkpoint loader stages BG3 resources but does not enable
+        # BG3. Bypass only the resource transfer leaves in this probe.
+        p.run(0x9DCC, stop={0x9DF6}, hooks={0xAFB6: lambda _: None, 0x815F: lambda _: None})
+        events = next(events for s, (_, _, events) in enumerate(decode_directory(self.image, DIRECTORIES["X2"]))
+                      if s == 3)
+        marker = next(e for e in events if e.index == 9)
+        self.assertEqual((0x29DE48, 360, 1104, 1, 0x20), (marker.address, marker.x, marker.y,
+                                                        marker.kind, marker.selector))
+        launch(p, 0x1838, marker)
+        p.run(0xE5E2)
+        write = p._write
+
+        def store(address, value, bits):
+            if address != 0x700006:  # the US image declares no SRAM
+                write(address, value, bits)
+
+        p._write = store
+        for t in range(3):
+            p.run(0x9785, limit=25000)
+            self.assertEqual(t == 0, 0x9868 in p.trace)
+            self.assertEqual(t > 0, 0xD008 in p.trace)
+            self.assertEqual(t == 1, 0x02E394 in p.trace)
+            self.assertEqual(t > 0, 0x02E413 in p.trace)
+            self.assertEqual((0, 0, 0x13, 0) if not t else (272, 8, 0x1317, 0x5F02),
+                             tuple(p.word(a) for a in (0xBD, 0xBF, 0xC1, 0xC9)))
 
     def test_contact_latches_after_the_beam_and_counts_on_the_next_frame(self):
         p = entry(self.image)
