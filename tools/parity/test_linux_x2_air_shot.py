@@ -28,6 +28,8 @@ class X2AirShot(unittest.TestCase):
         root = Path(os.environ["XSHARP_TEST_X2_AIR_SHOT"])
         proof = live.compare(root / "normal", root / "paused")
         self.assertEqual(823, proof["count"])
+        self.assertEqual("5366B7208D9AA75C57E9937A394E7145C981FDA48AD8401D0A7048472A329969", proof["all_poses"])
+        self.assertEqual("4DA9A0D82EC1580E1C1F48D68CA6E10067F2BD44496D67331C13B87AE268DF29", proof["matching_poses"])
         self.assertEqual([429, 444, 731, 747, 750, 755], proof["highlights"])
         self.assertEqual("FACAD6ACECDBF640BD01A535BFB9914549D727BE08532F5E1C3425C3341B4007", proof["domains"])
         self.assertEqual("ba3dddb055b978a176042af01093f192ac67deb9cde2eb7bc9ec117fe884a674", proof["pixels"])

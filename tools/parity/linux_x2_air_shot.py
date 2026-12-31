@@ -90,6 +90,7 @@ def check_objects(normal, paused, rom):
         poses = sorted(csv.DictReader(f), key=lambda r: int(r["image"]))
     require([int(r["image"]) for r in poses] == list(range(82, 99)), "Expected all seventeen poses")
     lower, buffers = sha256(), sha256()
+    all_poses, matching_poses = sha256(), sha256()
     highlights = []
     for row in poses:
         image, tick = int(row["image"]), int(row["cpu_frame"])
@@ -114,6 +115,11 @@ def check_objects(normal, paused, rom):
             layer, _, _ = native_pixels(rom, dict(row, sheet=sheet), normal)
             composite.update(layer)
         require(composite == expected, f"Layer order at {tick}")
+        plane = bytes(expected.get((x, y), 0) for y in range(-32, 32) for x in range(-32, 32))
+        require(plane.count(0) + len(expected) == len(plane), f"Clipped armor at {tick}")
+        all_poses.update(plane)
+        if image not in (95, 96, 98):
+            matching_poses.update(plane)
         if image < 95:
             continue
         pieces = [(0x5F, -32)]
@@ -122,7 +128,8 @@ def check_objects(normal, paused, rom):
         for sheet, top in pieces:
             layer, _, _ = native_pixels(rom, dict(row, sheet=sheet), normal)
             lower.update(bytes(layer.get((x, y), 0) for y in range(top, 32) for x in range(-32, 32)))
-    return dict(highlights=sorted(highlights), lower=lower.hexdigest().upper(), ppu=buffers.hexdigest())
+    return dict(highlights=sorted(highlights), lower=lower.hexdigest().upper(), ppu=buffers.hexdigest(),
+                all_poses=all_poses.hexdigest().upper(), matching_poses=matching_poses.hexdigest().upper())
 
 
 def compare(normal, paused):

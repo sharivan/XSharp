@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using Moq;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
@@ -132,6 +133,8 @@ public sealed class X2AirShotArmorTests
         else stage.LoadX2(2, 0);
         var game = stage.Game;
         game.PlayerGodMode = true;
+        game.StageSize = (256, 224);
+        game.DrawScale = 1;
         game.EquipArmor(ArmorLoadout.FromParts(ArmorParts.Helmet | ArmorParts.Arms | ArmorParts.Legs | ArmorParts.Body,
             OriginalGame.X2));
         var x = game.Player;
@@ -139,6 +142,7 @@ public sealed class X2AirShotArmorTests
         for (int t = 0; t < 306; t++) stage.Tick();
         Assert.True(x.Alive && x.Landed && !x.InputLocked);
         var start = x.Origin;
+        var poses = new SortedDictionary<byte, byte[]>();
         using var samples = new MemoryStream();
         using var writer = new BinaryWriter(samples);
         for (int t = 211; t <= 777; t++)
@@ -175,6 +179,27 @@ public sealed class X2AirShotArmorTests
                     ? "DEAF553B91C58987C6DD1773EC95116F3E456861CE8AE1D38E8366F98A68013B"
                     : "F4E8425623CFAB84C50ADC5217094486FB795BD418A42CDD2C98F0C156C1D4C9",
                     Convert.ToHexString(SHA256.HashData(colors.ToArray())));
+
+                // Observe the four submitted planes. Use the integer sprite
+                // pivot even when the physics origin falls between pixels.
+                var calls = Mock.Get(game).Invocations;
+                calls.Clear();
+                x.Render(game);
+                var draws = calls.Where(c => c.Method.Name == nameof(BaseEngine.RenderSprite)).ToArray();
+                Assert.Equal(4, draws.Length);
+                var indices = new byte[256 * 224];
+                var pixels = X2IndexedActorPlane.Compose(x.PixelOrigin - (32, 32), draws, indices);
+                var plane = new byte[64 * 64];
+                for (int p = 0; p < indices.Length; ++p)
+                {
+                    byte ink = indices[p];
+                    if (ink == 0) continue;
+                    int u = p % 256, v = p / 256;
+                    Assert.True(u < 64 && v < 64);
+                    Assert.Equal(palette.GetColor(ink).ToBgra(), pixels[p]);
+                    plane[v * 64 + u] = ink;
+                }
+                poses.Add((byte)(x.NativeArmGunImage ?? 0), plane);
             }
             if (t is 460 or 777)
             {
@@ -185,6 +210,18 @@ public sealed class X2AirShotArmorTests
                 samples.SetLength(0);
             }
         }
+
+        Assert.Equal(Enumerable.Range(82, 17).Select(i => (byte)i), poses.Keys);
+        using var composite = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (var (image, plane) in poses)
+        {
+            // The authored helmet and torso still differ on 95, 96 and
+            // 98. Their colors are covered above and their legs below.
+            if (image is not (95 or 96 or 98))
+                composite.AppendData(plane);
+        }
+        Assert.Equal("4DA9A0D82EC1580E1C1F48D68CA6E10067F2BD44496D67331C13B87AE268DF29",
+            Convert.ToHexString(composite.GetHashAndReset()));
     }
 
     private static void CheckLowerAssembly(BaseEngine game, ArmorLoadout equipment)

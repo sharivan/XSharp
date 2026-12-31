@@ -115,6 +115,32 @@ colors on the 17 requests. For updates 420–460 and 721–777 it compares
 1/256 pixels), the arm image or zero, counter, phase and both stored
 shot bytes against the native recording.
 
+### Submitted player layers
+
+On the first request of each image, the test now also captures all four
+draws from the running player, in draw order. The common pivot is X's
+integer pixel origin. The simulation retains its fractional position.
+The test checks each visible palette lookup and the assembled indexed
+planes. The comparison is against the actor decoded from OAM and VRAM,
+before other objects such as the muzzle flash cover it.
+
+The two packaged stages gave the same result. Across 17 poses the
+original has 9,785 opaque samples. Fourteen complete 64 by 64 index maps
+match, including the landing and both ground shots. The remaining
+differences are in the authored helmet and chest pieces.
+
+| Airborne image | Extra opaque samples | Different index at an opaque sample |
+| --- | ---: | ---: |
+| 95 | 3 | 0 |
+| 96 | 2 | 0 |
+| 98 | 0 | 12 |
+
+The independent recording test retains both the digest of all 17
+reference poses and the digest for the 14 matching ones. The latter is
+also required of the packaged render. The color checks still cover all 17
+poses. The upper-body differences above are not included in the geometry
+claim. No pixel replacements are applied to either input.
+
 Run `linux_x2_air_shot.py` with `normal` and `paused` in two fresh
 private directories. Supply `--movie`, `--rom`, `--cx4` and `--emulator`.
 Run `compare` on the normal directory with `--paused` set to the second.
