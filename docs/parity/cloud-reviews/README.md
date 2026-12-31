@@ -17,6 +17,13 @@ before applying an earlier finding to the current game.
 The Windows task owns [engine feedback](engine-feedback.md). Cloud records
 the last revision read and answers in [engine replies](engine-replies.md).
 
+For the December 31 X2 reports, compare the [two camera transitions](b400-b401-rematch-camera.md)
+and [Start during the rematch](b403-rematch-pause.md). Follow the
+[hub explosions](b405-sigma-hub.md) through the [departure](b406-sigma-departure.md).
+At the last stage, keep [Zero's projection](b407-zero-sigma-order.md),
+[the receiver](b408-zero-receiver.md) and the [floor explosions](b409-zero-floor-bursts.md)
+as separate checks.
+
 The [59 additional contact rectangles](../native-contact-followup/README.md)
 span all three games. For X2, keep the record type when resolving
 the [first fragment reads](../native-x2-fragment-reads/README.md).

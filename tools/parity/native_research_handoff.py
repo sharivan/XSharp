@@ -436,6 +436,23 @@ dos três jogos e as [leituras de fragmentos de X2](../native-x2-fragment-reads/
 
 O [adendo de 31 de dezembro](field-addendum-2026-12-31.md)
 reúne B400 a B409 e as novas verificações de B220, B227 e B275.
+Na [câmera das revanches](b400-b401-rematch-camera.md), liberar
+a subida da sala central em t32 e atualizar os dois limites e o
+foco de Ostrich em t482. Na [pausa](b403-rematch-pause.md), ler
+Start antes dos atores e testar a borda depois. O bloqueio em
+$0A46 não impede a entrada. Separar as esperas de 30 e 49 quadros.
+
+Na [sala dos oito chefes](b405-sigma-hub.md), manter o relógio das
+explosões durante a fala e a saída. Na [partida](b406-sigma-departure.md),
+a etapa $0C dispensa a comemoração. O controle de saída termina
+na visita 65. Falta conferir a continuação automática da campanha.
+
+Na primeira fala de Zero, manter a [ordem de projeção](b407-zero-sigma-order.md)
+em todos os 130 pontos da sobreposição. Durante o combate, comparar
+o [comando emitido](b408-zero-receiver.md) inclusive no caso sem mudança
+de HP. Na [abertura do piso](b409-zero-floor-bursts.md), separar as oito
+explosões inferiores das quatro superiores e preservar o tremor.
+
 São dez novos IDs além dos 430 históricos. As linhas e os rótulos do registro
 permanecem iguais desde a atualização de 15 resultados. Das 12 mudanças entre `79557df3a` e `ce0f310a6`, dez
 colocaram o link antes do resultado. Os rótulos não medem compreensão

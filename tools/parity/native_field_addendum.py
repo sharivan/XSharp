@@ -45,7 +45,24 @@ TRIAGE = {
     "B275": ("Descent to Sigma", "Scene handoff", NATIVE+"x2-shared-29c224.md",
              "Determine the display writes during the fall and their restoration at the lower arena. Keep B409 separate."),
 }
-STUDIES = {}
+STUDIES = {
+    "B400": ("Return camera", "b400-b401-rematch-camera.md",
+             "Supply both upper limits at t32. Compare Y on t87 and later visits and check costs with either write missing."),
+    "B401": ("Arena camera", "b400-b401-rematch-camera.md",
+             "Check the six writes before tracking on t482 and compare X through t511."),
+    "B403": ("Start during the rematch", "b403-rematch-pause.md",
+             "Compare an edge sampled before the 30 or 49 display wait with a pulse entirely inside it. Repeat for other bosses."),
+    "B405": ("Hub explosion clock", "b405-sigma-hub.md",
+             "Keep the 46 early bursts and 33 during departure. Vary the time spent reading before comparing the count."),
+    "B406": ("Departure and selection", "b406-sigma-departure.md",
+             "Compare visit 65 with the normal celebration disabled. Follow the automatic transition separately."),
+    "B407": ("Projection order", "b407-zero-sigma-order.md",
+             "Compare the first speech at the 130 common opaque points. The second speech lacks overlap."),
+    "B408": ("Hit command", "b408-zero-receiver.md",
+             "Compare the command for a surviving hit and the zero-value recovery case. Keep lethal and reflected hits separate."),
+    "B409": ("Burst groups", "b409-zero-floor-bursts.md",
+             "Measure eight lower and four upper bursts. With the prior-change flag keep the eight lower bursts and tremor."),
+}
 
 
 def parse(text):

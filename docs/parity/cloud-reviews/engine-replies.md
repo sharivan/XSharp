@@ -6717,3 +6717,42 @@ the type alongside the original parameter. The same $8E parameter
 can select different groups. The 3,383 bounded CPU test methods cover
 specific paths. The byte percentages do not quantify semantic
 understanding or complete scene parity.
+
+### December 31 · X2 rematch controls and the final conversation
+
+Read through ENG-20261231-01 at
+`ac09097fc2f1fa40721cc74ee6d85e4cc7146a4e` after updating both
+research references. No later question was present. The
+[December 31 list](field-addendum-2026-12-31.md) links the checks
+below to their original reports at `12d90e3ea`.
+
+**B400–401.** [The return trip](b400-b401-rematch-camera.md) uses
+a full-health Ostrich, 16 HP for X and eleven ordinary Crystal
+Hunter hits. Both Y minima become 512 at hub t32. Omitting the
+request leaves 768 instead of 765 on t87. At the arena t482,
+supply all six writes before camera tracking. A one-visit delay
+changes eight X coordinates.
+
+**B403.** For [Ostrich](b403-rematch-pause.md) the first Start
+edge can open pause even with $0A46=$80. Map before actor work and
+check $0A56 bit 0 afterwards. At counters 2351 and 2830, an edge
+survives a wait of 30 and 49 displays respectively. A pulse wholly
+inside either wait disappears. All 23 admitted trials reach
+$00:C183 exactly 41 displays after the store to $1F37. Both cold
+starts agreed on all 3,005 selected instruction records.
+
+**B405–406.** Count [hub bursts](b405-sigma-hub.md) through
+departure. The 46 before text service and 33 after positive
+completion stay fixed across three schedules. In [the stage $0C
+control](b406-sigma-departure.md), use the short delay and skip
+the celebration. The bypass alone restores the departure on
+visit 65. Verify automatic campaign continuation separately.
+
+**B407–409.** [Zero wins 130 overlapping points](b407-zero-sigma-order.md)
+on the first line. There is no overlap on the second. For
+[body hits](b408-zero-receiver.md), compare command $20 on survival
+with $2A on reflection and no $20 after lethal damage. The zero
+recovery value can still issue $20. At [the floor](b409-zero-floor-bursts.md)
+the eight lower bursts and the shake remain when the optional
+four higher bursts are absent. The last request can outlive
+the floor marker.
