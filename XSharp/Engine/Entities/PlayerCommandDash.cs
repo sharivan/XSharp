@@ -128,7 +128,7 @@ public partial class Player
             // Keep its incoming velocity and suppress the unused dash cue.
             SetState(PlayerState.PRE_DASH, 0);
             if (!release)
-                PlaySound("X Dash");
+                PlayGroundDashSound();
         }
         else
         {

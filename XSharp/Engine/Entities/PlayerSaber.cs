@@ -71,7 +71,11 @@ public partial class Player
             if (PressingLWeaponSwitch && PressingRWeaponSwitch)
                 Engine.TrySelectWeaponFromShoulder(null);
             else
+            {
+                string previous = Engine.SelectedSpecialWeapon?.Id;
                 Engine.CycleSpecialWeapon(PressedLWeaponSwitch ? -1 : 1);
+                PlayShoulderSound(previous);
+            }
         }
     }
 
