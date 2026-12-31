@@ -198,6 +198,9 @@ public sealed partial class X3TaskClockCaptureTests
                         if (now.Age == 1) Select(page, 0x20, 3);
                         else if (!held && (Material.Value(now.Motion.X >> 8, now.Motion.Y >> 8) & 15) == 0) Tick(page);
                         break;
+                    case BigHealthRecover:
+                        if (now.Age == 1) Select(page, 0x12, 1);
+                        break;
                     case SmallHealthRecover:
                         // The dropping row has no tick until support.
                         if (now.Age == 1) Select(page, 0x12, 3);
