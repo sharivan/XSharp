@@ -24,7 +24,8 @@ public sealed partial class DopplerSigma : CapSigma, IPlayerControlSource, IMovi
     internal const string KaiserSheet = "X3.DopplerKaiser";
     private const int CapLength = 0x161, KaiserLength = 0x176, Columns = 38;
     private const int ShotTable = CapLength + Columns + 249;
-    private const int BackgroundBank = KaiserLength + Columns + 142 + 177;
+    private const int MissileBank = KaiserLength + Columns + 142 + 177;
+    private const int BackgroundBank = MissileBank + Columns;
     private const int CapSize = ShotTable + 0x20B;
     private const int KaiserSize = BackgroundBank + 32 + 120 * 32 + 2048;
     internal const string BackgroundSheet = "X3.DopplerKaiser.BG2";
@@ -100,6 +101,7 @@ public sealed partial class DopplerSigma : CapSigma, IPlayerControlSource, IMovi
         return single ? bytes[0] : BinaryPrimitives.ReadUInt16LittleEndian(bytes);
     }
 
+    internal static byte MissileDamage(byte column) => kaiser[MissileBank + column];
     internal static byte ShotByte(int address) => cap[ShotTable + address - 0xF0DF];
 
     protected override void OnCreate()

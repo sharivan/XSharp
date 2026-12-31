@@ -565,6 +565,8 @@
                 }
                 else
                 {
+                    // Both $2C/06 and $2C/08 use receiver 02.
+                    data.Write(rom, offset(0x06E4A5 + word(0x06E4A9)), 38);
                     // $05:995F sets $DA. The BG2 page replaces the old
                     // tilemap at $5800 while the stage 13 tiles stay put.
                     int room = 0x060000 | word(0x06F3C3 + 4 + 2 * 13);
@@ -2144,7 +2146,7 @@
                 : Game == "Bit" ? "E1F70FAB666DFAD0818A3198BF37C52297290FCD35F35D2326A838249A7516DB"
                 : Game == "DoctorDoppler" ? "2CAE4073E4AB431752B6E12AF6F6559DF1A3D6553431E3962154345E84CD6955"
                 : Game == "DopplerSigma" ? "779DA69DEF0F105B70ACD7F0F934B12B6A8AEB0A570BB5B89B6CAC72B5A201A6"
-                : Game == "DopplerKaiser" ? "1738F1960D5FC75C33773722F7C1CE59A76080E3C3DA50F726505DA5A9D1EC1A"
+                : Game == "DopplerKaiser" ? "0D95D8B39A1E3C91BB4DB667233B857C9724785CDD524A9911A59B28DA252581"
                 : Game == "DopplerVirus" ? "E9351FBBA2AE6B8BD6EE6C27F681FD68B996FC53A1BE259E5FC55AED60473247"
                 : Game == "DopplerRise" ? "0376D382D32522CD5DCEA28E32D09986DE0FF9741C1E35C7BF5C3CF451FD1A26"
                 : Game == "DopplerHatch" ? "4D9FF0E7460013CCF2C8348D505E562A53C2547F65F879DF95EA284CC79BEC6F"

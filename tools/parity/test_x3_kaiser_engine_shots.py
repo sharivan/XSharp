@@ -112,6 +112,97 @@ class Launch(unittest.TestCase):
                     vx, vy = (228, -457) if j % 2 == 0 else (124, -496)
                     self.assertEqual(motion(p, slot), (x*256+120+j+vx*(t-238), y*256+204+j+vy*(t-238), vx, vy))
 
+    @staticmethod
+    def weapon(p, slot, column):
+        # Use a stationary overlapping rectangle with the requested column.
+        # No other weapon record is active in this isolated room control.
+        for a, value in ((0x10D8, 0x0201), (0x10DD, p.word(slot+5)),
+                         (0x10E0, p.word(slot+8)), (0x10F2, 0x600), (0x10F8, 0xB7FB)):
+            p.put(a, value, 2)
+        p.put(0x10E9, 0x44)
+        p.put(0x10E2, column)
+        p.put(0x1108, 0)
+
+    @staticmethod
+    def dispatch(p, slot, tick):
+        p.d, p.db = slot, 6
+        p.put(0x09CB, 827+tick)
+        p.put(0x09CC, 827+tick)
+        p.run(0x04E3B3, limit=9000)
+
+    def test_both_missiles_use_receiver_two_before_player_contact(self):
+        import extract_x3_buster_damage as damage
+
+        row = bytes.fromhex(damage.extract(Path(ROM).read_bytes())["receiver02Hex"])
+        p = deepcopy(self.start)
+        for t in range(1, 240):
+            attacks.with_projectiles(p, 827+t)
+            if t not in (72, 239):
+                continue
+            slot, hp, fatal = (SHOT, 1, 0x04E8CD) if t == 72 else (0x13D8, 14, 0x04E929)
+            self.assertEqual((p.word(slot), p.byte(slot+40), p.byte(slot+39)), (0x0201, 2, hp))
+            for column, value in enumerate(row):
+                with self.subTest(slot=slot, column=column):
+                    q = deepcopy(p)
+                    self.weapon(q, slot, column)
+                    self.dispatch(q, slot, t+1)
+                    left = max(hp-value, 0)
+                    drill = column in (14, 23)
+                    state = 4 if not left else 10 if drill else 2
+                    self.assertEqual(q.word(slot), 1 + (state << 8))
+                    self.assertEqual(q.byte(slot+39), left + (128 if value else 0))
+                    self.assertEqual(0x04CF38 in q.trace, value > 0)
+                    self.assertEqual(0x04CB31 in q.trace, left > 0)
+                    for pc in (0x04CF5C, fatal, 0x04D6E0, 0x02D859):
+                        self.assertEqual(pc in q.trace, left == 0)
+                    if left == 0:
+                        self.dispatch(q, slot, t+2)
+                        self.assertEqual(q.word(slot), 0)
+                    elif drill:
+                        self.check_drill(q, slot, t+1, left)
+
+    def test_lethal_pellet_reaches_only_the_adjacent_overlapping_missile(self):
+        p = deepcopy(self.start)
+        for t in range(1, 240):
+            attacks.with_projectiles(p, 827+t)
+        slots = range(0x13D8, 0x14D8, 64)
+        for hp, offset in ((14, 0), (3, 0), (3, 1)):
+            with self.subTest(hp=hp, offset=offset):
+                q = deepcopy(p)
+                self.weapon(q, slots[0], 0)
+                q.put(0x10DD, 1912+offset, 2)
+                q.put(slots[0]+39, hp)
+                for index, slot in enumerate(slots):
+                    self.dispatch(q, slot, 240)
+                    if index == 0:
+                        self.assertEqual((q.word(0x10D8), q.byte(0x1108)),
+                                         (0x0601, 0) if hp == 3 else (0x0801, 1))
+                second = hp == 3 and offset == 0
+                self.assertEqual([q.byte(slot+39) & 127 for slot in slots],
+                                 [hp-3, 11 if second else 14, 14, 14])
+                self.assertEqual((q.word(0x10D8), q.byte(0x1108)),
+                                 (0x0801, 1) if hp == 14 or second else (0x0601, 0))
+
+    def check_drill(self, original, slot, hit, hp):
+        for selected, ticks in ((0, 17), (0x10, 16)):
+            q = deepcopy(original)
+            q.put(0x0A0B, selected)
+            self.assertEqual(q.byte(slot+48), 16)
+            for i in range(1, ticks+1):
+                q.put(0x10D8, 0, 2)
+                if i == 3:
+                    self.weapon(q, slot, 0)
+                self.dispatch(q, slot, hit+i)
+                self.assertIn(0x02DDF6, q.trace)
+                self.assertEqual(0x04CB74 in q.trace, selected == 0x10 and i < ticks)
+                self.assertEqual(q.byte(slot+39) & 127, hp)
+                self.assertEqual(q.word(slot), 0x0201 if i == ticks else 0x0A01)
+                self.assertEqual(motion(q, slot), (489928, 670830, 307, -409))
+                self.assertEqual(q.byte(slot+23) & 127, 32)
+            self.dispatch(q, slot, hit+ticks+1)
+            self.assertEqual(motion(q, slot)[:2], (490235, 670421))
+            self.assertEqual(q.byte(slot+23) & 127, 33)
+
     def test_half_turns_and_terminal_terrain_contacts(self):
         p = deepcopy(self.start)
         impacts = {305: (0x1418, 477120, 703264, 30), 306: (0x1458, 474714, 703428, 32),
