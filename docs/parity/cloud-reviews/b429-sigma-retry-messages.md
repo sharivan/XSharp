@@ -35,3 +35,30 @@ It does not play the lower shaft or the game-over menu. An uninterrupted
 recording from the defeat through the next entrance can check for a
 different signal during that interval. No Sigma-specific seen bit was
 introduced on this evidence.
+
+## Campaign retry policy
+
+B429 asks for one opening per form until X runs out of lives. This is a
+campaign rule. The bounded X3 USA run above emits both messages again.
+The two campaign flags are independent of `$1FB2`. Neither partial BK2
+playback nor a level-test session uses them. An XSharp recording retains
+the behavior of its campaign. Each flag is set on release to combat after
+a successful window reservation. A skipped window leaves the approach,
+shield, health fill, Kaiser reveal and exit conversation in place.
+
+`DopplerSigmaRetryTests` starts at the only checkpoint in stage 13
+(index 0). Both allocation modes use input through the opening passages,
+two ladders, the vertical shaft and the hatch. X reaches the first form
+with 6 HP in original slots and 5 HP in the dynamic pool. In each run,
+walking right into the boss costs a life. The second entry reaches Kaiser
+through one controlled lethal hit on the first form. A second player death
+leaves zero reserves. The final attempt repeats the same path. No room,
+player or actor position is assigned along the route.
+
+Before the campaign change, all three entrances showed message `$32`
+226 visits after entering the hatch and released control at 759. Both
+Kaiser arrivals showed `$33` at 839 after the controlled blow. The test
+now expects `$32` only on the first visit and `$33` only on the first
+arrival at Kaiser. `X3SigmaHistoryTests` checks session restore, the
+difference between spending the last reserve and dying without one,
+the old default state and the private-start marker.

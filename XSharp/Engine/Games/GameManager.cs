@@ -266,6 +266,13 @@ public sealed record NativeX1ReserveContext(ImmutableArray<string> SlotIds, X1Re
 /// <summary>Optional campaign data, owned by a game rather than the engine/player.</summary>
 public sealed class CampaignContext : SessionContext
 {
+    // The campaign remembers these two messages for one set of lives.
+    // X3 does not assign either message a bit in the native $1FB2 history.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool X3SigmaIntroduced { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool X3KaiserIntroduced { get; set; }
+
     /// <summary>Source-game Maverick stages1..8, distinct from authored level
     /// names. Fortress stages and minibosses cannot satisfy this inventory gate.</summary>
     public Dictionary<OriginalGame, HashSet<int>> DefeatedMavericks { get; set; } = new();
@@ -612,6 +619,27 @@ public class CampaignGameManager : GameManager
         get; init;
     }
     public CampaignGameManager(string id, IEnumerable<LevelDefinition> levels, string initialLevel) : base(id, levels, initialLevel) { }
+
+    // A BizHawk import follows the ROM's unconditional window requests.
+    // Keep native XSharp recordings on the same path as their campaign.
+    public bool HasSeenX3SigmaOpening(BaseEngine engine, bool kaiser) =>
+        engine.Demo.ImportedStart == null && (kaiser ? context.X3KaiserIntroduced : context.X3SigmaIntroduced);
+
+    public void CompleteX3SigmaOpening(BaseEngine engine, bool kaiser)
+    {
+        if (engine.Demo.ImportedStart != null) return;
+        if (kaiser) context.X3KaiserIntroduced = true;
+        else context.X3SigmaIntroduced = true;
+    }
+
+    public override void OnPlayerDeath(BaseEngine engine, Entities.Player player)
+    {
+        // Consuming the last reserve still grants another attempt.
+        if (player.Lives == Consts.MIN_LIVES && engine.Demo.ImportedStart == null)
+            context.X3SigmaIntroduced = context.X3KaiserIntroduced = false;
+        base.OnPlayerDeath(engine, player);
+    }
+
     public override bool CanExitLevel(BaseEngine engine)
     {
         if (string.IsNullOrWhiteSpace(StageSelectionLevelId) || engine.CurrentLevelDefinition == null)
