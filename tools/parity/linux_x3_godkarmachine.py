@@ -227,6 +227,19 @@ def check_fusion(root, first):
         radius = min(k, 15) + 2 * min(16, max(0, k - 15)) + 4 * max(0, k - 31)
         require(row(t)[0xd4d:0xd4f] == bytes((max(0, 176-radius), min(255, 176+radius))),
                 f"Window edges at {t}")
+    # $05:8E65 initializes the two actor rows. $02:E1FD visits $02:E016
+    # every eight ticks, moving each component toward its own saved value.
+    # The backdrop slot at $10 stays zero. OBJ and BG DMA lag WRAM by one.
+    bg = list(range(0x2022, 0x2100, 2))
+    obj = list(range(0x2180, 0x21c0, 2))
+    saved = {p: word(2542, p) for p in bg + obj}
+    for t in range(2278, 2543):
+        require(word(t, 0x2020) == 0, f"Backdrop slot changed at {t}")
+        threshold = min(31, 31 - (t - 2294) // 8)
+        for p in (bg if t < 2297 else bg + obj):
+            expected = sum(max(threshold, (saved[p] >> k) & 31) << k for k in (0, 5, 10))
+            require(word(t - 1, p - 0x1d00) == word(t, p) == expected,
+                    f"Restore at {t} CGRAM byte {p - 0x2000:03X}")
     for t in range(2612, 2678):
         require(row(t)[0xdff] & 127 == (t - 2612) // 2, f"HP fill at {t}")
     require(row(2678)[0xdff] == 32, "Incomplete fill")

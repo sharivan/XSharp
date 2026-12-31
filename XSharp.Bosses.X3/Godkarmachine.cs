@@ -11,7 +11,6 @@ using XSharp.Engine.Players;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
-using XSharp.Math.Geometry;
 
 namespace XSharp.Bosses.X3;
 
@@ -172,7 +171,7 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
         PlaceWithoutCollision(Room + (156, Control.Y));
         SetCurrentAnimationByName("Original", Control.Pose);
         Animating = false;
-        if (Control.Phase == FusionPhase.Reveal && (previous != Control.Phase || FadingControl.FadingLevel.X != Control.RevealWhite / 31f))
+        if (Control.Phase == FusionPhase.Reveal)
             SetRevealWhite(Control.RevealWhite);
         if (fill != Control.Fill)
         {
@@ -222,13 +221,13 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
     // the HUD untouched. Never apply the reveal to the entire screen.
     private void SetRevealWhite(int component)
     {
-        float intensity = component / 31f;
-        var level = new Vector4(intensity, intensity, intensity, 0);
+        // $02:E016 moves each component one step toward its own target.
+        // Starting at $7FFF this is max(target, 31 - steps), per channel.
+        byte minimum = (byte)((component << 3) | (component >> 2));
         var world = Engine.World;
-        world.ForegroundLayout.FadingControl.FadingColor = world.BackgroundLayout.FadingControl.FadingColor =
-            FadingControl.FadingColor = Color.White;
-        world.ForegroundLayout.FadingControl.FadingLevel = world.BackgroundLayout.FadingControl.FadingLevel =
-            FadingControl.FadingLevel = level;
+        world.ForegroundLayout.FadingControl.SetRgbMinimum(minimum);
+        world.BackgroundLayout.FadingControl.SetRgbMinimum(minimum);
+        FadingControl.SetRgbMinimum(minimum);
     }
 
     public override void Render(IRenderTarget target)

@@ -13,6 +13,7 @@ public enum FadingFlags
     RED = 2,
     GREEN = 4,
     BLUE = 8,
+    RGB_MINIMUM = 16,
 
     ALL = ALPHA | RED | GREEN | BLUE,
     COLORS = RED | GREEN | BLUE
@@ -25,6 +26,12 @@ public class FadingControl : ISerializable
         if (fading == null || fading.FadingLevel == Vector4.Zero)
             return color;
         var levels = fading.FadingLevel;
+        if ((fading.Flags & FadingFlags.RGB_MINIMUM) != 0)
+        {
+            byte minimum = (byte)(levels.X * 255f + 0.5f);
+            return new Color(System.Math.Max(color.R, minimum), System.Math.Max(color.G, minimum),
+                System.Math.Max(color.B, minimum), color.A);
+        }
         var target = fading.FadingColor;
         return new Color(Blend(color.R, target.R, levels.X), Blend(color.G, target.G, levels.Y),
             Blend(color.B, target.B, levels.Z), Blend(color.A, target.A, levels.W));
@@ -59,6 +66,21 @@ public class FadingControl : ISerializable
         get;
         set;
     } = Vector4.Zero;
+
+    /// <summary>Restore colors from white by lowering a shared minimum, preserving alpha.</summary>
+    public void SetRgbMinimum(byte minimum)
+    {
+        float value = minimum / 255f;
+        FadingColor = Color.White;
+        FadingLevel = new Vector4(value, value, value, 0);
+        Flags = minimum == 0 ? FadingFlags.COLORS : FadingFlags.COLORS | FadingFlags.RGB_MINIMUM;
+    }
+
+    // Reserve negative alpha in the shader constant and texture cache keys only.
+    // The serialized level stays in [0,1] and Start/Reset restore normal blending.
+    public Vector4 RenderLevel => (Flags & FadingFlags.RGB_MINIMUM) != 0
+        ? new Vector4(FadingLevel.X, FadingLevel.Y, FadingLevel.Z, -1)
+        : FadingLevel;
 
     public Color FadingColor
     {

@@ -23,6 +23,25 @@ warnings and zero Waterbox hash mismatches. The compared images come from
 the emulator video buffer. The extra upload observer in the paused fusion
 run has no counterpart in the first normal run. Both damage runs include it.
 
+## Component restoration
+
+At visit 2277 the convergence window hands off to a white background.
+`$05:8E65` copies the 32 destination OBJ colors to the saved table before
+writing white. `$02:E1FD` dispatches `$02:E016` every eighth logic tick.
+It moves each component one step toward its own destination. Starting from
+white this is `max(destination, 31 - steps)` per channel. The first step
+reaches CGRAM at 2302 and the last at 2542. Linear interpolation applied
+too much white to the brighter components.
+
+The native test checks both WRAM and the following CGRAM transfer for
+111 background entries from 2278–2542 and 32 OBJ entries from 2297–2542.
+All 37,287 words match, excluding the unchanged backdrop slot which is
+checked separately. The engine applies the minimum to BG1, BG2 and the
+boss for the 335 reveal visits. X and the HUD keep their normal colors.
+`SnesWindowColorTests` covers 256 input values at every minimum, alpha
+and reset. `GpuFadeTests` also switches between lookup tables with the
+same color and strength but different operations.
+
 ## Music
 
 At `$05:8F89` the requested command is `$22`. The upload routine
@@ -77,6 +96,6 @@ to a private folder containing `fusion/normal`, `fusion/paused`,
 `damage/normal` and `damage/paused`. With the packaged XSharp resources,
 `GodkarmachineTests` and `X3FusionStageTests` check controller timing,
 relative placement, palette increments, scene visibility, subsequent
-damage, hand returns and wall impacts. The XSharp reveal uses the renderer's
-shared fade level. Exact per-pixel correspondence to the original background
-palette restoration remains unverified.
+damage, hand returns and wall impacts. The measurements cover register
+values and selected scene behavior. They do not establish identical final
+pixels for all layers of the XSharp scene.

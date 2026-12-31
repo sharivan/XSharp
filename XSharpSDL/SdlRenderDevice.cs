@@ -300,7 +300,7 @@ public sealed class SdlRenderDevice : IDisposable
         // Submit the scene before changing the pass state. RenderFlush does not
         // read pixels or wait for completion, unlike RenderReadPixels.
         Check(SDL_RenderFlush(Renderer));
-        Vector4 fade = fading?.FadingLevel ?? Vector4.Zero;
+        Vector4 fade = fading?.RenderLevel ?? Vector4.Zero;
         Color color = fading?.FadingColor ?? Color.Transparent;
         if (lookupBrightness != brightness || lookupFade != fade || lookupColor != color || lookupWater != water)
         {

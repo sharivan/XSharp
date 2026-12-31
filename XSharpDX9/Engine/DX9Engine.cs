@@ -445,7 +445,7 @@ public partial class DX9Engine : BaseEngine
 
         if (fadingControl != null)
         {
-            shader.Function.ConstantTable.SetValue(Device, fadingLevelHandle, fadingControl.FadingLevel);
+            shader.Function.ConstantTable.SetValue(Device, fadingLevelHandle, fadingControl.RenderLevel);
             shader.Function.ConstantTable.SetValue(Device, fadingColorHandle, fadingControl.FadingColor.ToVector4());
         }
         else
@@ -554,7 +554,7 @@ public partial class DX9Engine : BaseEngine
 
         if (fadingControl != null)
         {
-            shader.Function.ConstantTable.SetValue(Device, fadingLevelHandle, fadingControl.FadingLevel);
+            shader.Function.ConstantTable.SetValue(Device, fadingLevelHandle, fadingControl.RenderLevel);
             shader.Function.ConstantTable.SetValue(Device, fadingColorHandle, fadingControl.FadingColor.ToVector4());
         }
         else
@@ -733,7 +733,7 @@ public partial class DX9Engine : BaseEngine
         if (fadingControl != null)
         {
             Device.PixelShader = PixelShader;
-            PixelShader.Function.ConstantTable.SetValue(Device, psFadingLevelHandle, fadingControl.FadingLevel);
+            PixelShader.Function.ConstantTable.SetValue(Device, psFadingLevelHandle, fadingControl.RenderLevel);
             PixelShader.Function.ConstantTable.SetValue(Device, psFadingColorHandle, fadingControl.FadingColor.ToVector4());
         }
         else
@@ -773,7 +773,7 @@ public partial class DX9Engine : BaseEngine
         if (fadingControl != null)
         {
             Device.PixelShader = PixelShader;
-            PixelShader.Function.ConstantTable.SetValue(Device, psFadingLevelHandle, fadingControl.FadingLevel);
+            PixelShader.Function.ConstantTable.SetValue(Device, psFadingLevelHandle, fadingControl.RenderLevel);
             PixelShader.Function.ConstantTable.SetValue(Device, psFadingColorHandle, fadingControl.FadingColor.ToVector4());
         }
         else
@@ -840,7 +840,7 @@ public partial class DX9Engine : BaseEngine
         if (fadingControl != null)
         {
             Device.PixelShader = PixelShader;
-            PixelShader.Function.ConstantTable.SetValue(Device, psFadingLevelHandle, fadingControl.FadingLevel);
+            PixelShader.Function.ConstantTable.SetValue(Device, psFadingLevelHandle, fadingControl.RenderLevel);
             PixelShader.Function.ConstantTable.SetValue(Device, psFadingColorHandle, fadingControl.FadingColor.ToVector4());
         }
         else
@@ -880,7 +880,7 @@ public partial class DX9Engine : BaseEngine
         // legacy fade constants here would overwrite the SNES brightness register.
         if (overrideShader == null)
         {
-            PixelShader.Function.ConstantTable.SetValue(Device, psFadingLevelHandle, FadingControl.FadingLevel);
+            PixelShader.Function.ConstantTable.SetValue(Device, psFadingLevelHandle, FadingControl.RenderLevel);
             PixelShader.Function.ConstantTable.SetValue(Device, psFadingColorHandle, FadingControl.FadingColor.ToVector4());
         }
 

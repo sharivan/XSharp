@@ -5,6 +5,37 @@ namespace XSharp.Tests;
 
 public sealed class SnesWindowColorTests
 {
+    [Fact]
+    public void MinimumChannelsSurviveEachLevelAndOrdinaryFadesCanReuseTheSameControl()
+    {
+        var floor = new XSharp.Engine.FadingControl();
+        for (int step = 31; step >= 0; step--)
+        {
+            byte threshold = (byte)((step << 3) | (step >> 2));
+            floor.SetRgbMinimum(threshold);
+            Assert.Equal(step == 0 ? 0f : -1f, floor.RenderLevel.W);
+            for (int value = 0; value < 256; value++)
+            {
+                var color = new XSharp.Graphics.Color((byte)value, (byte)(255 - value), (byte)151, (byte)value);
+                var result = XSharp.Engine.FadingControl.Apply(color, floor);
+                Assert.Equal(System.Math.Max(value, threshold), result.R);
+                Assert.Equal(System.Math.Max(255 - value, threshold), result.G);
+                Assert.Equal(System.Math.Max(151, (int)threshold), result.B);
+                Assert.Equal(color.A, result.A);
+            }
+        }
+
+        floor.SetRgbMinimum(132);
+        floor.Start(XSharp.Graphics.Color.White, 2, XSharp.Engine.FadingFlags.COLORS);
+        floor.SeekToPosition(new XSharp.Math.Geometry.Vector4(.5f, .5f, .5f, 0));
+        Assert.Equal(floor.FadingLevel, floor.RenderLevel);
+        var faded = XSharp.Engine.FadingControl.Apply(new XSharp.Graphics.Color(85, 221, 33, 127), floor);
+        Assert.Equal(new XSharp.Graphics.Color(170, 238, 144, 127), faded);
+        floor.SetRgbMinimum(247);
+        floor.Reset();
+        Assert.Equal(XSharp.Math.Geometry.Vector4.Zero, floor.RenderLevel);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

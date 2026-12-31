@@ -108,7 +108,33 @@ public sealed class X3FusionStageTests
         Assert.Equal(1f, game.World.ForegroundLayout.FadingControl.FadingLevel.X);
         Assert.Equal(1f, game.World.BackgroundLayout.FadingControl.FadingLevel.X);
         Assert.Equal(0f, player.FadingControl.FadingLevel.X);
-        for (int t = 0; t < 430 && !boss.Control.Fighting; t++) stage.Tick();
+        var sample = new XSharp.Graphics.Color(8, 96, 232, 127);
+        var channels = new[] { game.World.ForegroundLayout.FadingControl,
+            game.World.BackgroundLayout.FadingControl, boss.FadingControl };
+        for (int t = 0; t < 335; t++)
+        {
+            // First decrement 25 visits after the window hand-off, then every eight.
+            int minimum = t < 25 ? 31 : System.Math.Max(0, 30 - (t - 25) / 8);
+            Assert.Equal(FusionPhase.Reveal, boss.Control.Phase);
+            Assert.Equal(minimum, boss.Control.RevealWhite);
+            int rgb = (minimum << 3) | (minimum >> 2);
+            foreach (var control in channels)
+            {
+                var color = FadingControl.Apply(sample, control);
+                Assert.Equal(System.Math.Max(8, rgb), (int)color.R);
+                Assert.Equal(System.Math.Max(96, rgb), (int)color.G);
+                Assert.Equal(System.Math.Max(232, rgb), (int)color.B);
+                Assert.Equal(127, color.A);
+            }
+            Assert.Equal(sample, FadingControl.Apply(sample, player.FadingControl));
+            stage.Tick();
+        }
+        Assert.Equal(FusionPhase.Filling, boss.Control.Phase);
+        for (int t = 0; t < 66; t++)
+        {
+            Assert.Equal(t / 2, boss.Control.Fill);
+            stage.Tick();
+        }
         Assert.Equal(0f, game.World.ForegroundLayout.FadingControl.FadingLevel.X);
         Assert.Equal(0f, game.World.BackgroundLayout.FadingControl.FadingLevel.X);
         Assert.True(boss.Control.Fighting);

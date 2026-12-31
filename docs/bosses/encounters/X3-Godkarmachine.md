@@ -41,8 +41,9 @@ the lower door, advances dialogue through gameplay inputs, checks the HP
 cues and attack recovery, applies a controlled lethal hit and checks cleanup.
 `--press-disposer` covers the other route. These are logic tests.
 
-The generic dialogue HUD omits the original portrait and text command timing.
-The brightness ramp approximates the original per-channel palette transfer.
-The exact BG2/OBJ alignment, hand collisions, throw and damage timing,
-single-survivor routes and post-battle scene still need a live reference.
-No movie or rendered-frame parity is claimed.
+X3FusionStageTests exercises the native message HUD, input lock, stage music
+fade, convergence, color restoration, hit palette, hand returns and wave split.
+See [the two-officer measurements](../../parity/x3-godkarmachine-introduction.md).
+The exact BG2/OBJ alignment, hand collisions with X, captive throw timing,
+single-survivor routes and post-battle scene still need further comparison.
+No movie or complete rendered-frame parity is claimed.

@@ -42,6 +42,16 @@ public partial class RenderTests
                 SnesMasterBrightness.Apply(native, step);
                 Assert.Equal(native.Select(p => unchecked((int)p)), device.ReadPixels(32, 32));
             }
+            var floor = new FadingControl();
+            floor.SetRgbMinimum(132);
+            // Identical public strengths and colors, different lookup and upload keys.
+            var normal = new FadingControl { FadingLevel = floor.FadingLevel, FadingColor = floor.FadingColor };
+            foreach (var mode in new[] { normal, floor, normal })
+            {
+                device.Draw(source, Quad(Color.White), null, mode);
+                var pixels = original.Select(p => FadingControl.Apply(Color.FromBgra(p), mode).ToBgra()).ToArray();
+                Assert.Equal(pixels, device.ReadPixels(32, 32));
+            }
             Assert.Equal(reads, device.RenderTargetReadbackCount);
             Assert.Equal(converted, device.PixelConversionCount);
             device.Draw(source, Quad(Color.White));

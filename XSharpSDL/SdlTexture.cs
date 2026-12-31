@@ -231,7 +231,7 @@ public sealed unsafe class SdlTexture : ITexture, IRenderTarget
         ObjectDisposedException.ThrowIf(Pixels == IntPtr.Zero, this);
         if (locked)
             throw new InvalidOperationException("A locked texture cannot be rendered.");
-        var levels = fading?.FadingLevel ?? Vector4.Zero;
+        var levels = fading?.RenderLevel ?? Vector4.Zero;
         if (target && levels == Vector4.Zero)
             return handle;
         var sdlPalette = palette as SdlPalette;
