@@ -62,7 +62,11 @@ abaixo não habilitam nenhuma gravação em `verified-movies.json`.
   a retomada após a coleta, a carga ao pousar e a inversão do dash.
   No trecho de 492 a 917 foram conferidos 3.319 tempos e 23.004 bytes
   selecionados. O controle recebe dados do estado original e verifica
-  componentes da fase. Falta a comparação da OAM final e dos pixels.
+  componentes da fase. As 727 chamadas produziram 4.597 registros.
+  Com o carregamento correto dos atributos, desapareceram 1.485 diferenças
+  de prioridade e paleta e 14 de altura das faíscas. O endereço de origem
+  confirmou a ordem dos oito pares empatados. Restam a coordenada X, a
+  disposição na OAM final e a composição dos pixels.
 * **P02/P04 · Frost Shield.** A [retomada da pausa](p02-x3-pause-effects.md)
   e as [marcas da câmera](p02-x3-camera-markers.md) preservam os efeitos
   e as paletas. A [ordem de envio](p02-x3-sprite-submission.md) coincide
