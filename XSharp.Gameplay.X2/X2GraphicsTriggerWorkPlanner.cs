@@ -64,7 +64,10 @@ public static class X2GraphicsTriggerWorkPlanner
     }
 
     public static X2GraphicsTriggerVisit Visit(X2GraphicsTrigger actor, X2TriggerView view,
-        ReadOnlySpan<byte> bank02, ReadOnlySpan<byte> bank06)
+        ReadOnlySpan<byte> bank02, ReadOnlySpan<byte> bank06) => Visit(actor, view, bank02, bank06, null);
+
+    internal static X2GraphicsTriggerVisit Visit(X2GraphicsTrigger actor, X2TriggerView view,
+        ReadOnlySpan<byte> bank02, ReadOnlySpan<byte> bank06, X2GraphicsTransferQueue? queue)
     {
         if (actor.Id == 0x0B) return Checkpoint(actor, view);
         if (actor.Routine is not (0 or 2))
@@ -100,7 +103,7 @@ public static class X2GraphicsTriggerWorkPlanner
             else
             {
                 palette = selector;
-                clocks += PaletteCommand(bank06, view.Stage, selector);
+                clocks += PaletteCommand(bank06, view.Stage, selector, queue);
             }
         }
 
@@ -140,7 +143,8 @@ public static class X2GraphicsTriggerWorkPlanner
         return expired ? new(clocks + Clear(actor.Linked), true) : new(clocks + 18, false, axis);
     }
 
-    internal static int PaletteCommand(ReadOnlySpan<byte> bank, int stage, int selector)
+    internal static int PaletteCommand(ReadOnlySpan<byte> bank, int stage, int selector,
+        X2GraphicsTransferQueue? queue)
     {
         // $00:B1A8 uses DB=$06 and jumps past the alternate-stage selection.
         // Every three-byte descriptor copies 16 colours. The terminator
@@ -149,11 +153,18 @@ public static class X2GraphicsTriggerWorkPlanner
         int list = Word(bank, table + 2 * stage);
         int offset = table + Word(bank, table + list + 2 * selector);
         int clocks = 744 + 224;
-        while (Word(bank, offset) != 0xFFFF)
+        while (true)
         {
+            ushort source = Word(bank, offset);
+            if (source == 0xFFFF) break;
+            // $B21D..B22D copies a row from bank $05 into the $0300
+            // shadow. $B236 only requests the upload at the next NMI.
+            int index = Word(bank, offset + 2) & 0xFF;
+            queue?.Video?.StageColors(source, 2 * index, 16);
             clocks += 4284;
             offset += 3;
         }
+        queue?.RequestPalette();
         return clocks;
     }
 

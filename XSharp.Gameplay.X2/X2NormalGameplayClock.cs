@@ -659,12 +659,10 @@ public sealed partial class X2NormalGameplayClock
         for (int i = 0; i < triggers.Length; i++)
         {
             var visit = X2GraphicsTriggerWorkPlanner.Visit(triggers[i], view with { Checkpoint = Checkpoint },
-                image.Slice(2 * 0x8000, 0x8000), image.Slice(6 * 0x8000, 0x8000));
+                image.Slice(2 * 0x8000, 0x8000), image.Slice(6 * 0x8000, 0x8000), Loader.Queue);
             if (visit.CheckpointWrite is byte checkpoint) Checkpoint = checkpoint;
             if (visit.LoadSet is byte set)
                 Loader.Request(stage, set);
-            if (visit.Palette.HasValue)
-                Loader.Queue.RequestPalette();
             visits[i] = visit;
         }
         return visits;

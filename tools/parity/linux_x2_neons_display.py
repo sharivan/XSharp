@@ -22,7 +22,8 @@ class Series:
 
 NEONS = Series("Moth Stage (begin with neons).bk2", 917, "MN")
 BURNER = Series("Moth Stage (begin with burner).bk2", 797, "MB")
-MOVIES = {"neons": NEONS, "burner": BURNER}
+SLOPE = Series("Moth Stage (slope jumps).bk2", 568, "MS")
+MOVIES = {"neons": NEONS, "burner": BURNER, "slope": SLOPE}
 MODES = "normal", "paused-a"
 BLOCKS = {"VRAM": 65536, "CGRAM": 512, "OAM": 544, "low": 8192, "queues": 8192}
 # Keep the common callback names unchanged to verify both archived observers.
@@ -174,6 +175,46 @@ def command(image, w, rows):
     return project("X2", image, records, (u16(w, 0x1E5D), u16(w, 0x1E60)), w[0xE4])
 
 
+def check_fetch_limit(path, t, entries, rejected, registers):
+    """Compare the complete clipped lines and count colors lost to the 34-column limit."""
+    from linux_x2_pararoid_order import Plane, coverage, pixels, rgb5
+    from native_obj_order import mode1_winner
+
+    def read(name):
+        size = BLOCKS[name]
+        with (path / (name + ".bin")).open("rb") as stream:
+            stream.seek(size * t)
+            data = stream.read(size)
+            require(len(data) == size, f"Missing {name} at {t}")
+            return data
+
+    require(registers[0xB4] == 15, "Clipping control needs full brightness")
+    plane = Plane(registers, read("VRAM"), read("CGRAM"))
+    points, cut = coverage(entries, plane.vram, rejected)
+    changed = 0
+
+    def color(obj, layers):
+        flags = {k: bool(word & 0x2000) for k, (word, _) in layers.items()}
+        win = mode1_winner(9, None if not obj else entries[obj[0][0]], flags)
+        if win == "backdrop":
+            return plane.palette[0]
+        if win.startswith("OBJ"):
+            return plane.palette[obj[0][1]]
+        return layers[int(win[2])][1]
+
+    with pixels(path, t) as screen:
+        for y in rejected:
+            for x in range(256):
+                layers = plane.layers(x, y)
+                kept = points.get((x, y))
+                shown = color(kept, layers)
+                require(rgb5(screen.getpixel((x, y))) == shown, f"Clipped line differs at {t}: ({x},{y})")
+                lost = cut.get((x, y))
+                if lost and (not kept or lost[0][0] < kept[0][0]):
+                    changed += color(lost, layers) != shown
+    return changed
+
+
 def presentation(path, series=NEONS):
     """Follow actual submissions across the posted waits and compare accepted slots."""
     from linux_x2_pararoid_order import fetch_rows
@@ -193,8 +234,10 @@ def presentation(path, series=NEONS):
     image = (path / "source.sfc").read_bytes()
     oam, low = [(path / name).read_bytes() for name in ("OAM.bin", "low.bin")]
     require(len(oam) == (series.inputs+1)*544 and len(low) == (series.inputs+1)*8192, "Incomplete display stream")
-    last, scroll = oam[:544], low[0xB5:0xBD]
-    views = sha256(scroll+bytes([0]))
+    last, registers = oam[:544], low[:8192]
+    # $7E:232B loads $B4 into INIDISP. A suspended game may already be lit.
+    views = sha256(registers[0xB5:0xBD]+registers[0xB4:0xB5])
+    clipped = {}
     pending = None
     posted = players = submits = records = accepted = displayed = objects = tiles = 0
     with (path / "queues.bin").open("rb") as stream:
@@ -212,16 +255,17 @@ def presentation(path, series=NEONS):
                             all(e.y == 240 for e in entries[16+len(pending):]), f"Wrong OBJ at {t}")
                     displayed += 1
                     pending = None
-                p = 8192*(t-1)+0xB5
-                scroll = low[p:p+8]
+                registers = low[8192*(t-1):8192*t]
                 posted += 1
             else:
                 require(table == last, f"OAM changed on a denied post {t}")
             level = video_registers(ports[t], admitted)
-            views.update(scroll+bytes([level]))
+            views.update(registers[0xB5:0xBD]+bytes([level]))
             if level:
                 count, columns, rejected = fetch_rows(entries)
-                require(not rejected, f"OBJ fetch overflow at {t}")
+                if rejected:
+                    changed = check_fetch_limit(path, t, entries, rejected, registers)
+                    clipped[t] = rejected, changed
                 objects, tiles = max(objects, count), max(tiles, columns)
             if rows and rows[0][0] == 0xCEA4:
                 rows = rows[1:]
@@ -236,7 +280,7 @@ def presentation(path, series=NEONS):
         require(not stream.read(1) and pending is not None, "Unexplained queue tail")
     return dict(posts=posted, players=players, commands=submits, records=records,
                 parts=accepted, uploads=displayed, max_objects=objects, max_tiles=tiles,
-                oam=sha256(oam).hexdigest(), views=views.hexdigest())
+                oam=sha256(oam).hexdigest(), views=views.hexdigest(), **({"clipped": clipped} if clipped else {}))
 
 
 def analyze(folder, *, series=NEONS, write=False):

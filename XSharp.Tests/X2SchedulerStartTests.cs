@@ -79,14 +79,14 @@ public sealed class X2SchedulerStartTests
         Assert.Equal(ram[0xA41], game.Player.Arm.Direction69);
     }
 
-    internal static (BizHawkStart Start, DemoMovie Inputs) Read(string variant)
+    internal static (BizHawkStart Start, DemoMovie Inputs) Read(string variant, bool includeVideo = false)
     {
         string path = Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_MOVIES")!,
             $"Moth Stage ({variant}).bk2");
         var inputs = Bk2MovieFile.Read(path);
         using var movie = ZipFile.OpenRead(path);
         var start = BizHawkStart.TryRead("BSNESv115+", "637079014421563283CDED6AEAA0604597B2E33C",
-            movie.GetEntry("Core.bin.zst")!);
+            movie.GetEntry("Core.bin.zst")!, includeX2Video: includeVideo);
         Assert.NotNull(start);
         return (start, inputs);
     }

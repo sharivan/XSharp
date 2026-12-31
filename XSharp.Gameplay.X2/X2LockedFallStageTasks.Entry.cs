@@ -60,8 +60,7 @@ public sealed partial class X2LockedFallStageTasks
     {
         Faulted = true;
         int paletteWork = X2GraphicsTriggerWorkPlanner.PaletteCommand(image.Slice(6 * 0x8000, 0x8000),
-            stage, palette);
-        Gameplay.Loader.Queue.RequestPalette();
+            stage, palette, Gameplay.Loader.Queue);
         // Return through the long-call trampoline, then $D1D0..D1DE.
         // Each later slot is inactive. The last BCC falls through.
         const int afterHandler = 42 + 32 + 16 + 22 + 14 + 24 + 24 + 22;

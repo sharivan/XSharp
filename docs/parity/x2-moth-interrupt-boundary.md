@@ -2628,45 +2628,60 @@ corresponding packaged stage as in the earlier checks.
 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release -p:EnableWindowsTargeting=true --filter 'FullyQualifiedName~X2MothSlopeStartTests|FullyQualifiedName~X2GarakutaWorkTests|FullyQualifiedName~X2TeleportPlayerTests'
 ```
 
-**Open P01 video check.** No further gameplay deviation is known in
-this projection. The first unverified output is the display stream
-from the suspended state onward. At the next authorized measurement,
-reserve one isolated and muted BizHawk session, an unused private
-directory with at least 768 MiB free and the same emulator, movies,
-firmware and ROM variables as the Burner check. Use Python with
-Pillow installed for the image reader. The following single-movie
-invocation uses the existing observer without changing
-its command-line defaults. It has not yet been run for this route.
+### Slope jumps display and stage palette split
+
+The two isolated BizHawk 2.11 BSNESv115+ passes on the USA game agree
+on the starting display and all 568 inputs. One ran normally, the other
+paused and advanced one field at a time. Both ran muted at 100% with clock
+throttling, no fast-forward and no skipped images. Each logged a Waterbox
+hash warning on state load and two X11 BadMatch messages. The two runs
+agree on the five domain histories, PPU writes, scheduler observations,
+sprite queues and every 256 × 224 screen. The low WRAM stream also matches
+the earlier independent replay (SHA-256
+`37490f70940f29c7f1eff1839dcfe05ad5f9279a593c8cd7f88be2916d26ed24`).
+Keep the recordings, screenshots, state, logs and memory dumps private.
+
+The saved field is already bright. Use the saved $B4 value of 15 and
+both the displayed and pending OAM tables. On this route $7E:232B runs
+568 times. There are 568 commands, 4,186 records and 20,809 accepted
+parts. The first grant displays the saved pending table. Only 567 new
+commands can reach the screen before the recording ends.
+
+| First mismatch | Evidence | Change and guard |
+| --- | --- | --- |
+| Display 52, OAM $0040, $ED expected and $AE produced | On command 51 the shield at $0D58 precedes the ordinary hook at $10D8. $D8BC, $D8D1 and $D8E6 select $E9, $EA and $EB. | The replay builds the shield before the late weapon, the charged tip behind the dust and the links between the enemies and small supports. Hash the six counts plus the fixed count at $D36D and each owner, group, frame, flags and Y at $D42A in both CPU and managed tests. |
+| Display 359, CGRAM $0020, $00 expected and $44 produced | During visit 358, $08:C9A3 updates $033A and $08:C9B2 increments $A1. The $00:B224 loop then overwrites the row at $0320 and writes rows at $0340 and $0380. $B236 increments $A1 again. | Each three-byte descriptor under $06:9DD1 copies 16 colors from bank $05 to $0300 plus twice the destination index. Process overlapping rows in order, request the full grant at the terminator and wait for NMI before changing visible colors. Cover both directions, equality, overlaps and an empty list. |
+| Display 407, the observer rejected a 35th sprite column | Fields 407–414 and 420–427 reach 35 columns with at most 31 objects. The 34-column budget drops the right half of HUD slot zero at x=16. | Compare all 15,872 pixels on the 62 affected lines with the actual screens. Keeping the rejected column changes 428 colors. The line sets and color counts are checked per field. |
+
+The native CPU writes 13,536 horizontal and 28,544 vertical inline packet
+bytes. Of 567 following grants, 325 use neither palette flag, 157 the
+player flag, 73 only the full flag and 12 both. The managed test checks
+OAM, VRAM, CGRAM, camera and background scroll, brightness and the SHA-256
+of each RGB24 screen for all 569 displays. The index digest is
+`87fcc7f798e773687940fe38412657330d130a62cc965c9d67c17753526ef0c0`.
+Neons and Burner retain their original independent references.
+
+Use the same private inputs as Burner. With Pillow and a fresh directory
+outside Git, reserve at least 768 MiB for the pair. Skip the capture line
+if the pair is available. The index command verifies an existing index
+and only writes a missing one. Run the managed tests above with the
+three video variables set to compare individual outputs in addition to
+their aggregate hashes.
 
 ```sh
-(cd tools/parity && python -B - <<'PY'
-from os import environ
-from pathlib import Path
-import linux_x2_neons_display as observer
-
-series = observer.Series("Moth Stage (slope jumps).bk2", 568, "MS")
-folder = observer.private(Path(environ["XSHARP_TEST_X2_SLOPE_VIDEO"]))
-sources = ("EMUHAWK", "XSHARP_TEST_MOVIES", "XSHARP_TEST_ROM_X2", "XSHARP_TEST_CX4")
-observer.capture(folder, *(Path(environ[name]) for name in sources), series=series)
-observer.verify(folder, series)
-path = folder / "normal"
-index = observer.rgb24_index(path, series)
-assert len(index) == 569 * 32
-with (path / "slope-rgb24.sha256").open("xb") as output:
-    output.write(index)
-PY
-)
+export XSHARP_MUTE_AUDIO=1 XSHARP_TEST_AUDIO_DEVICE=0
+export XSHARP_TEST_X2_SLOPE_VIDEO="$PRIVATE/slope-display"
+python -B tools/parity/linux_x2_neons_display.py "$XSHARP_TEST_X2_SLOPE_VIDEO" --movie slope --capture \
+  --emulator "$EMUHAWK" --movies "$XSHARP_TEST_MOVIES" \
+  --rom "$XSHARP_TEST_ROM_X2" --cx4 "$XSHARP_TEST_CX4"
+python -B tools/parity/linux_x2_neons_display.py "$XSHARP_TEST_X2_SLOPE_VIDEO" --movie slope --index
+(cd tools/parity && python -B -m unittest test_linux_x2_neons_display.Presentation.test_slope_paired_displays_include_the_clipped_health_meter)
+(cd tools/parity && python3.14 -B -m unittest test_linux_x2_neons_display.Presentation.test_suspended_slope_shadow_and_both_vram_queues)
 ```
 
-Keep both runs private. The observer compares normal and paused
-playback, including memory and port logs. Check the initial screen
-and the 568 following images in order at 256 × 224 (8:7). Reuse
-the Neons and Burner memory and sprite pipeline with the live
-starting pages from this BK2. Check the first actual brightness
-and pending OAM submission before assuming the teleport fixtures'
-initial blank display. Compare VRAM, CGRAM, OAM, scroll, brightness
-and each native RGB24 hash, preserving the first differing display
-and register or address. PCM and the host GPU remain separate checks.
+The result covers this projection and the software display path. Checking
+all live actors, unprojected state, the host GPU and sound remains separate.
+The movie stays outside the whole-scene registry.
 
 ## Limits and reproduction
 

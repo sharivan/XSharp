@@ -20,6 +20,8 @@ class Presentation(unittest.TestCase):
         self.assertEqual(check.MODES, ("normal", "paused-a"))
         other = check.script(Path("/tmp/private-x2"), check.MODES[0], check.BURNER)
         self.assertEqual(other, text.replace("local LAST = 917", "local LAST = 797"))
+        slope = check.script(Path("/tmp/private-x2"), check.MODES[0], check.MOVIES["slope"])
+        self.assertEqual(slope, text.replace("local LAST = 917", "local LAST = 568"))
 
     def test_held_fields_only_receive_the_brightness_and_main_screen_masks(self):
         writes = [(0x2100, 128), (0x2100, 9), (0x212C, 23), (0x212D, 0)]
@@ -82,21 +84,81 @@ class Presentation(unittest.TestCase):
                          {0x2B: 64, 0x2C: 26, 0x2D: 130, 0x2E: 94, 0x7F: 9},
                          {(False, False): 373, (False, True): 161, (True, False): 62, (True, True): 12})
 
-    def compare_cpu(self, series, variable, expected, expected_banks, expected_grants):
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_SLOPE_VIDEO") and importlib.util.find_spec("PIL"),
+                         "Set XSHARP_TEST_X2_SLOPE_VIDEO with the private Slope captures and install Pillow")
+    def test_slope_paired_displays_include_the_clipped_health_meter(self):
+        folder = check.private(Path(os.environ["XSHARP_TEST_X2_SLOPE_VIDEO"]))
+        report = check.analyze(folder, series=check.SLOPE)
+        clipped = report.pop("clipped")
+        self.assertEqual(report, dict(
+            displays=569, posts=568, players=568, commands=568, records=4186, parts=20809,
+            uploads=567, max_objects=31, max_tiles=35,
+            rgb24="87fcc7f798e773687940fe38412657330d130a62cc965c9d67c17753526ef0c0",
+            oam="e4fe97bf6fe880594217a4930d8fad81f72e0cc9a07208ac3a7ef45ca08f70bc",
+            views="ee035ab6d58581b9df519a5791b26c2e38a5e6ddc9055439f20e692ba693ab21"))
+        # The 35th fetch on each affected line is the screen-right half
+        # of slot zero, at x=16. It may contain transparent pixels.
+        self.assertEqual(list(clipped), [*range(407, 415), *range(420, 428)])
+        for t, first, count, changed in zip(clipped,
+                [95, 93, 90, 88, *[87]*4, 90, *[89]*7],
+                [1, *[3]*7, *[5]*8], [5, 18, *[21]*6, 34, *[35]*7], strict=True):
+            rows, pixels = clipped[t]
+            self.assertEqual(rows, {y: {(0, 16)} for y in range(first, first+count)})
+            self.assertEqual(pixels, changed)
+
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_SLOPE_VIDEO") and importlib.util.find_spec("compression"),
+                         "Set XSHARP_TEST_X2_SLOPE_VIDEO and use Python with compression.zstd")
+    def test_suspended_slope_shadow_and_both_vram_queues(self):
+        self.compare_cpu(check.SLOPE, "XSHARP_TEST_X2_SLOPE_VIDEO",
+                         {0x08BE34: 83, 0x08BE4A: 81, 0x08C411: 5, 0x08C9B2: 86, 0x00AD86: 3,
+                          0x08BF8E: 4, 0x08BF9D: 4, 0x7E232B: 568},
+                         {0x2B: 5, 0x2C: 12, 0x2D: 206, 0x2E: 56, 0x7F: 8},
+                         {(False, False): 325, (False, True): 157, (True, False): 73, (True, True): 12},
+                         expected_inline={0x80: 13536, 0x81: 28544})
+
+    def compare_cpu(self, series, variable, expected, expected_banks, expected_grants, *, expected_inline=None):
         from collections import Counter
+        from hashlib import sha256
+        from struct import pack
         import native_x2_moth_full as route
 
         folder = check.private(Path(os.environ[variable]))
         path = folder / check.MODES[0]
         movie, image = path / "recording.bk2", path / "source.sfc"
         check.check_inputs(movie, image, path / "emulator/Firmware/SNES_cx4.rom", series)
-        cpu, *start = route.start(image.read_bytes(), movie, series.code)
+        boot = route.game.boot
+        if series == check.SLOPE:
+            # This state is already in gameplay, suspended in the scheduler
+            # load. There is no READY or teleport prefix to execute.
+            slope = route.slope
+            ref = slope.references()[slope.SLOPE]
+            archive = slope.rx.read_verified_state(movie, ref["movie_sha256"])
+            cpu, *start = slope.restore(image.read_bytes(), archive)
+            start.append(slope.pads(movie, series.inputs))
+            tracer = slope.SlopeTrace
+        else:
+            archive = boot.rx.read_state(movie, series.code)
+            cpu, *start = route.start(image.read_bytes(), movie, series.code)
+            tracer = route.Workers
         sites = Counter()
+        submissions = sha256()
 
-        class Trace(route.Workers):
+        class Trace(tracer):
             def append(self, pc):
                 if pc in expected:
                     sites[pc] += 1
+                # Match the managed list digest at the dispatcher and record
+                # the selected owner at each real packing call, before DMA.
+                if series == check.SLOPE:
+                    if pc == 0xD36D:
+                        counts = bytes(self.p.byte(0xE8+i) for i in range(6))
+                        fixed = sum(bool(self.p.byte(s) and self.p.byte(s+14)) for s in slope.FIXED)
+                        fixed += bool(self.p.byte(0x9E6))
+                        submissions.update(counts[:3] + bytes([fixed]) + counts[3:])
+                    elif pc == 0xD42A:
+                        s = self.p.x
+                        submissions.update(pack("<HBBBH", s, self.p.byte(s+22), self.p.byte(s+23) & 127,
+                                                self.p.byte(s+17), self.p.word(s+8)))
                 super().append(pc)
 
         cpu.trace = Trace(cpu, None)
@@ -106,8 +168,6 @@ class Presentation(unittest.TestCase):
         # The timing control reconstructs high-memory bookkeeping alone.
         # Restore the two resident map layouts and their cells from the
         # movie's initial state for the CPU's $B439/$B441 packet payloads.
-        boot = route.game.boot
-        archive = boot.rx.read_state(movie, series.code)
 
         def saved(offset, length):
             page = boot.rx.PAGE
@@ -172,7 +232,10 @@ class Presentation(unittest.TestCase):
             self.assertEqual(address, end)
         self.assertEqual(t, series.inputs)
         self.assertEqual(sites, expected)
-        self.assertEqual(inline, {0x80: 105*144, 0x81: 164*128})
+        if series == check.SLOPE:
+            self.assertEqual(submissions.hexdigest(),
+                             "48aef94aa5c9b22daf8557899e2de133ef71bf6687aef5d1c72198f56a01a1cd")
+        self.assertEqual(inline, expected_inline if expected_inline is not None else {0x80: 105*144, 0x81: 164*128})
         self.assertEqual(banks, expected_banks)
         self.assertEqual(grants, expected_grants)
 

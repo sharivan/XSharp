@@ -206,12 +206,18 @@ public sealed class X2MothSlopeStartTests
     [SlopeStart]
     public void TheSavedPlayerSelectsThreeWeaponsDashesAndJumpsUpTheSlope()
     {
-        var (start, inputs) = X2SchedulerStartTests.Read("slope jumps");
+        var (start, inputs) = X2SchedulerStartTests.Read("slope jumps", includeVideo: true);
         var ram = start.LowRam.Span;
         var image = BootstrapGraphicsSource.ReadImage();
         var terrain = X2LatePlayerWorkPlannerTests.StageForeground(1);
         var game = X2NormalGameplayClock.ResumePlayer(start, X2NormalPlayerAdmission.Pad(inputs[0]),
             [64, 128, 32, 8, 4, 1], out var entry);
+        // A suspended $8100 wait starts with a visible screen and empty
+        // transfer queues. The first interrupt reuses the resident OBJ table.
+        using var projection = new X2AirborneSearchTests.Presentation(start, image, 1,
+            X2AirborneSearchTests.Presentation.Slope);
+        game.Loader.Queue.Video = projection.Memory;
+        using var lists = new X2AirborneSearchTests.SpriteLists(projection);
         var pages = new X2AirborneSearchTests.ActorPages(ram[0x1FAD],
             ram[0x40] == 0 ? ram[0x1F18] : null, ram[0x98]);
         using var flightLog = new MemoryStream();
@@ -320,32 +326,42 @@ public sealed class X2MothSlopeStartTests
                     entrants.DiskFlightClocks == 0 ? [] : [entrants.DiskFlightClocks]);
             game.TrackCamera(bounds);
             ulong beforeSmall = occupied;
+            int bodies = entrants.Behind.Count;
             var supports = entrants.VisitSupports(game, image.AsSpan(0x2F * 32768, 32768));
 
+            // $D8BC writes the shield before the ordinary late weapon pass.
+            // The charged tip goes to $EA ($D8D1), behind all $E9 dust.
             int count = 0;
-            if (firing)
-                foreach (var tip in chain.Weapons) sprites[count++] = tip;
             if (entrants.ShieldSprite is { } shield) sprites[count++] = shield;
+            if (firing && !chain.State.Charged)
+                foreach (var tip in chain.Weapons) sprites[count++] = tip;
             int active = X2NormalStageTasks.VisitEffects(game, effects, fractions, ref occupied, handlers,
                 sprites, ref count, out int sparks);
             int front = count - sparks;
-            int extra = (particle.Submitted ? 1 : 0) + (entrants.DiskSprite.HasValue ? 1 : 0);
+            int charged = firing && chain.State.Charged ? chain.Weapons.Length : 0;
+            int extra = charged + (particle.Submitted ? 1 : 0) + (entrants.DiskSprite.HasValue ? 1 : 0);
             sprites.AsSpan(front, sparks).CopyTo(sprites.AsSpan(front + extra));
             count = front;
             if (particle.Submitted) sprites[count++] = particle.Sprite;
             if (entrants.DiskSprite is { } body) sprites[count++] = body;
+            if (charged != 0)
+                foreach (var tip in chain.Weapons) sprites[count++] = tip;
             count += sparks;
             int updates = palettes.Visit(game.Loader.Queue, image.AsSpan(5 * 32768, 32768),
                 image.AsSpan(6 * 32768, 32768), 1, (ushort)(game.Player.Motion.XRaw >> 8),
                 (ushort)(game.Player.Motion.YRaw >> 8), ram[0x9FF], beforeSmall, ref occupied, paletteWork);
             var placements = new X2TriggerPlacementBuffer(occupiedTriggers, entrants.Occupied, true,
                 occupied, palettes.Links);
-            ReadOnlySpan<X2Cx4SpriteRecord> behind = [.. chain.Links, .. entrants.Behind];
+            // $D8E6 appends the links between enemy and small-object visits.
+            ReadOnlySpan<X2Cx4SpriteRecord> behind =
+                [.. entrants.Behind.Take(bodies), .. chain.Links, .. entrants.Behind.Skip(bodies)];
+            ReadOnlySpan<byte> counts = [0, (byte)front, (byte)(count - front), (byte)behind.Length, 0, 0];
+            lists.Append(game, sprites.AsSpan(0, count), behind, counts, ram[0x9FF], ram[0x1FD1]);
             var end = game.CompleteDisplay(image, 1,
                 [.. paletteWork.AsSpan(0, updates), .. supports, .. handlers.AsSpan(0, active)], triggers.ToArray(),
                 ram[0x9FF], ram[0x1FD1], true, sprites.AsSpan(0, count), behind, true, true,
                 placements: placements, enemyLinks: entrants.Links,
-                priorityCounts: [0, (byte)front, (byte)(count - front), (byte)behind.Length, 0, 0],
+                priorityCounts: counts,
                 itemSlots: ram.Slice(0x1518, 768), audio: Pending());
             Assert.False(end.Discarded);
             retained = end.NmiEntry;
@@ -423,6 +439,8 @@ public sealed class X2MothSlopeStartTests
             }
         }
 
+        lists.Check(568, 4186, "48AEF94AA5C9B22DAF8557899E2DE133EF71BF6687AEF5D1C72198F56A01A1CD");
+        projection.Check();
         // test_x2_moth_saved_load regenerates the digests from the CPU.
         Assert.Equal(568 * 76, projected.Length);
         Assert.Equal(568 * 7 * 8, arrivals.Length);

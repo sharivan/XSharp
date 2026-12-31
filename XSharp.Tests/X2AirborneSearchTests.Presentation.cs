@@ -14,20 +14,44 @@ public sealed partial class X2AirborneSearchTests
     // granted post displays the previous command, including stale bytes.
     internal sealed class Presentation : IDisposable
     {
+        internal sealed record Reference(string DirectoryVariable, int Displays, int Commands, int Parts,
+            string Views, string Oam, string Vram, string Cgram, string Rgb24);
+
+        internal static readonly Reference Neons = new("XSHARP_TEST_X2_NEONS_VIDEO", 918, 892, 24984,
+            "35B24719E094B02103C9D161ECB1EB5C3913F0D619FED5B145A74167ADDF6D4F",
+            "6016A37A6296494B9DC3AC9B18264B35820C4A7ADD3C30D85398B92790A3EF2F",
+            "AFD066D7F0B6E09159628AB2040C46D1F0E3595822D4D59A547B2B28B7D01F13",
+            "67DC765EFE9D84F3FE8D52DECDDB8AC1DB9E448260781745B4C8ED290B99117E",
+            "CB6CC685B8C1A540836297F38C40BA288265E55718A321A183BDCA4E2488EED2");
+
+        internal static readonly Reference Burner = new("XSHARP_TEST_X2_BURNER_VIDEO", 798, 774, 21088,
+            "BEA4F6AB171A4AF71C0F72B1963101EE4414AB26D7B499A7304BC2340FE2F111",
+            "85184A374BD55508853782ECDB8C5A9A2C77231AFF83BDE959FA454DBB8B8912",
+            "7B17AFE1AE7B1AFF547F704319BC33FF128E61B3A68D583E7AEABB2782DFB4F5",
+            "D31A6A57C15F9FB4265B37008A570DE8C9D18438883CCD0767B792A4F7941916",
+            "621167209D3C4323D0F395E5558264BD37A7CAD732F1A967508E579A2CA28154");
+
+        internal static readonly Reference Slope = new("XSHARP_TEST_X2_SLOPE_VIDEO", 569, 568, 20809,
+            "EE035AB6D58581B9DF519A5791B26C2E38A5E6DDC9055439F20E692BA693AB21",
+            "E4FE97BF6FE880594217A4930D8FAD81F72E0CC9A07208AC3A7EF45CA08F70BC",
+            "CFE41E55D5CF3E971716AAF6AB1D0065A4920A050004C342683371D0FBCC89EC",
+            "29F7DB81621F8736FF8AA367F29D750CE9FFC0996ED40637F04E9E476DDDD46B",
+            "87FCC7F798E773687940FE38412657330D130A62CC965C9D67C17753526EF0C0");
+
         internal readonly record struct View(ushort X, ushort Y, ushort BackX, ushort BackY, byte Brightness);
         private readonly byte[] image, pending;
         private readonly byte[] visible = new byte[X2SpriteProjection.OamSize];
-        private readonly bool burner;
+        private readonly Reference reference;
         private readonly BinaryWriter views = new(new MemoryStream());
         private readonly Pixels video;
         internal X2Mode1VideoMemory Memory => video.Memory;
         private View current, next;
         private int displays, commands, parts;
 
-        internal Presentation(BizHawkStart start, byte[] image, int firstPost, bool burner)
+        internal Presentation(BizHawkStart start, byte[] image, int firstPost, Reference reference)
         {
             this.image = image;
-            this.burner = burner;
+            this.reference = reference;
             Assert.Equal(544, start.InitialX2Oam.Length);
             Assert.Equal(544, start.InitialX2PendingOam.Length);
             pending = start.InitialX2PendingOam.ToArray();
@@ -35,8 +59,8 @@ public sealed partial class X2AirborneSearchTests
             var ram = start.LowRam.Span;
             current = next = new((ushort)start.CameraX, (ushort)start.CameraY,
                 BinaryPrimitives.ReadUInt16LittleEndian(ram[0xB9..]),
-                BinaryPrimitives.ReadUInt16LittleEndian(ram[0xBB..]), 0);
-            video = new(start, image, current, burner);
+                BinaryPrimitives.ReadUInt16LittleEndian(ram[0xBB..]), ram[0xB4]);
+            video = new(start, image, current, reference);
             while (displays < firstPost) Hold();
         }
 
@@ -74,10 +98,9 @@ public sealed partial class X2AirborneSearchTests
 
         internal void Check()
         {
-            Assert.Equal(burner ? (798, 774, 21088) : (918, 892, 24984), (displays, commands, parts));
+            Assert.Equal((reference.Displays, reference.Commands, reference.Parts), (displays, commands, parts));
             video.Finish();
-            Assert.Equal(burner ? "BEA4F6AB171A4AF71C0F72B1963101EE4414AB26D7B499A7304BC2340FE2F111" :
-                "35B24719E094B02103C9D161ECB1EB5C3913F0D619FED5B145A74167ADDF6D4F",
+            Assert.Equal(reference.Views,
                 Convert.ToHexString(SHA256.HashData(((MemoryStream)views.BaseStream).ToArray())));
         }
 
@@ -98,19 +121,19 @@ public sealed partial class X2AirborneSearchTests
         private readonly int foreground, background;
         private Presentation.View previous;
         private readonly Control objects, tiles, colors, digests;
-        private readonly bool burner;
+        private readonly Presentation.Reference reference;
         private readonly uint[] pixels = new uint[X2Mode1Display.Width * X2Mode1Display.Height];
         private readonly byte[] rgb = new byte[X2Mode1Display.Width * X2Mode1Display.Height * 3];
         internal X2Mode1VideoMemory Memory { get; }
 
-        internal Pixels(BizHawkStart start, byte[] image, Presentation.View initial, bool burner,
+        internal Pixels(BizHawkStart start, byte[] image, Presentation.View initial, Presentation.Reference reference,
             [CallerFilePath] string source = "")
         {
-            this.burner = burner;
-            objects = new("normal/OAM.bin", 544, burner);
-            tiles = new("normal/VRAM.bin", 65536, burner);
-            colors = new("normal/CGRAM.bin", 512, burner);
-            digests = new("rgb24.sha256", 32, burner);
+            this.reference = reference;
+            objects = new("normal/OAM.bin", 544, reference);
+            tiles = new("normal/VRAM.bin", 65536, reference);
+            colors = new("normal/CGRAM.bin", 512, reference);
+            digests = new("rgb24.sha256", 32, reference);
             var ram = start.LowRam.Span;
             previous = initial;
             Memory = new(image, start.InitialX2Vram.Span, start.InitialX2Cgram.Span, ram.Slice(0x300, 512));
@@ -151,18 +174,10 @@ public sealed partial class X2AirborneSearchTests
 
         internal void Finish()
         {
-            if (burner)
-            {
-                objects.Verify("85184A374BD55508853782ECDB8C5A9A2C77231AFF83BDE959FA454DBB8B8912");
-                tiles.Verify("7B17AFE1AE7B1AFF547F704319BC33FF128E61B3A68D583E7AEABB2782DFB4F5");
-                colors.Verify("D31A6A57C15F9FB4265B37008A570DE8C9D18438883CCD0767B792A4F7941916");
-                digests.Verify("621167209D3C4323D0F395E5558264BD37A7CAD732F1A967508E579A2CA28154");
-                return;
-            }
-            objects.Verify("6016A37A6296494B9DC3AC9B18264B35820C4A7ADD3C30D85398B92790A3EF2F");
-            tiles.Verify("AFD066D7F0B6E09159628AB2040C46D1F0E3595822D4D59A547B2B28B7D01F13");
-            colors.Verify("67DC765EFE9D84F3FE8D52DECDDB8AC1DB9E448260781745B4C8ED290B99117E");
-            digests.Verify("CB6CC685B8C1A540836297F38C40BA288265E55718A321A183BDCA4E2488EED2");
+            objects.Verify(reference.Oam);
+            tiles.Verify(reference.Vram);
+            colors.Verify(reference.Cgram);
+            digests.Verify(reference.Rgb24);
         }
 
         public void Dispose()
@@ -173,7 +188,7 @@ public sealed partial class X2AirborneSearchTests
             digests.Dispose();
         }
 
-        private sealed class Control(string name, int size, bool burner) : IDisposable
+        private sealed class Control(string name, int size, Presentation.Reference reference) : IDisposable
         {
             private readonly IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
             private readonly byte[] expected = new byte[size];
@@ -183,11 +198,10 @@ public sealed partial class X2AirborneSearchTests
             {
                 Assert.Equal(size, data.Length);
                 hash.AppendData(data);
-                if (frame == 0 && Environment.GetEnvironmentVariable(burner ?
-                    "XSHARP_TEST_X2_BURNER_VIDEO" : "XSHARP_TEST_X2_NEONS_VIDEO") is { Length: > 0 } path)
+                if (frame == 0 && Environment.GetEnvironmentVariable(reference.DirectoryVariable) is { Length: > 0 } path)
                 {
                     stream = File.OpenRead(Path.Combine(path, name));
-                    Assert.Equal((burner ? 798 : 918) * size, stream.Length);
+                    Assert.Equal(reference.Displays * size, stream.Length);
                 }
                 if (stream == null) return;
                 stream.ReadExactly(expected);

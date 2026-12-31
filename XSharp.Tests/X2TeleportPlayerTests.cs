@@ -48,7 +48,8 @@ public sealed partial class X2TeleportPlayerTests
             cursor++;
         }
         var ready = new X2ReadyAdmission(incoming, (ushort)start.CameraY, ram[0x9FF], (byte)start.HealthCapacity);
-        using var projection = new X2AirborneSearchTests.Presentation(start, image, cursor, variant == "burner");
+        using var projection = new X2AirborneSearchTests.Presentation(start, image, cursor,
+            variant == "burner" ? X2AirborneSearchTests.Presentation.Burner : X2AirborneSearchTests.Presentation.Neons);
         ready.Loader.Queue.Video = projection.Memory;
         while (!ready.PlayerRequested)
         {

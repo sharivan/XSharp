@@ -125,6 +125,58 @@ public sealed class X2Mode1VideoMemoryTests
         Assert.Equal(0, queue.PlayerPaletteRequests);
     }
 
+    [Theory]
+    [InlineData(99, 2, 3)]
+    [InlineData(100, 0, 5)]
+    public void PaletteSplittersStageWholeRowsOnlyOnCrossing(ushort playerX, byte side, byte selector)
+    {
+        var image = new byte[0x38000];
+        var bank = image.AsSpan(0x30000);
+        const int root = 0x1DD1;
+        BinaryPrimitives.WriteUInt16LittleEndian(bank[(root + 2)..], 0x30);
+        BinaryPrimitives.WriteUInt16LittleEndian(bank[(root + 0x30 + 2 * selector)..], 0x70);
+        // Two consecutive three-byte descriptors. The third revisits
+        // the first row before the upload, leaving the second intact.
+        new byte[] { 0, 0x80, 0x10, 32, 0x80, 0x40, 64, 0x80, 0x10, 255, 255 }.CopyTo(bank[(root + 0x70)..]);
+        for (int i = 0; i < 96; i++) image[0x28000 + i] = (byte)(i + 1);
+        var video = Empty(image);
+        var queue = new X2GraphicsTransferQueue { Video = video };
+        var view = new X2TriggerView(1, playerX, 64, 0, 0);
+        var gate = new X2GraphicsTrigger(0x17, 0x35, 2, side, 100, 64, false);
+        var same = X2GraphicsTriggerWorkPlanner.Visit(gate, view, [], bank, queue);
+        Assert.Null(same.Palette);
+        Assert.False(queue.PalettePending);
+        gate = gate with { Side = (byte)(side ^ 2) };
+        var crossing = X2GraphicsTriggerWorkPlanner.Visit(gate, view, [], bank, queue);
+        Assert.Equal(selector, crossing.Palette);
+        Assert.Equal(X2GraphicsTriggerWorkPlanner.Visit(gate, view, [], bank), crossing);
+        Assert.True(queue.PalettePending);
+        Assert.False(video.Cgram.ContainsAnyExcept((byte)0));
+        queue.ServiceNormalNmi(new(), default, default);
+        Assert.False(queue.PalettePending);
+        byte[] expected = new byte[512];
+        image.AsSpan(0x28040, 32).CopyTo(expected.AsSpan(0x20));
+        image.AsSpan(0x28020, 32).CopyTo(expected.AsSpan(0x80));
+        Assert.True(video.Cgram.SequenceEqual(expected));
+    }
+
+    [Fact]
+    public void EmptyStagePaletteStillRequestsThePreviousShadow()
+    {
+        var bank = new byte[32768];
+        bank[0x1DD1] = 2;
+        bank[0x1DD3] = 4;
+        bank[0x1DD5] = bank[0x1DD6] = 255;
+        byte[] shadow = new byte[512];
+        shadow[77] = 88;
+        var video = new X2Mode1VideoMemory(default, new byte[65536], new byte[512], shadow);
+        var queue = new X2GraphicsTransferQueue { Video = video };
+        Assert.Equal(968, X2GraphicsTriggerWorkPlanner.PaletteCommand(bank, 0, 0, queue));
+        Assert.True(queue.PalettePending);
+        queue.ServiceNormalNmi(new(), default, default);
+        Assert.True(video.Cgram.SequenceEqual(shadow));
+    }
+
     [Fact]
     public void ObjectProgramBiasWrapsBeforeEachRowIndexIsAdded()
     {
