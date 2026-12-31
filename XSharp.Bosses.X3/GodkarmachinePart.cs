@@ -19,6 +19,15 @@ public sealed class GodkarmachinePart : Enemy
     private FusionPart part;
     private int selector = -1, timer;
     private Vector carrier;
+    private long initialized;
+    // The two $43 slots are ahead of $5D. The palm signals the punch
+    // on its wall visit and sees the fist's release on the next pass.
+    public override int ControllerPriority => part switch
+    {
+        FusionPart.Hook => -2,
+        FusionPart.Fist => -1,
+        _ => base.ControllerPriority
+    };
     internal bool Throwing { get; private set; }
     public bool Ready { get; private set; }
     public bool Returning { get; private set; }
@@ -69,8 +78,10 @@ public sealed class GodkarmachinePart : Enemy
         InitializeHealth(127);
         if (part is FusionPart.Hook or FusionPart.Fist)
         {
+            initialized = Engine.FrameCounter;
             timer = part == FusionPart.Hook ? 40 : 64;
-            Velocity = new(FixedSingle.FromSubpixels(-64), 0);
+            var retained = part == FusionPart.Hook ? owner?.Target?.PalmSlotY : owner?.Target?.FistSlotY;
+            Velocity = new(FixedSingle.FromSubpixels(-64), retained ?? FixedSingle.ZERO);
             Select(part == FusionPart.Hook ? 15 : 21);
         }
     }
@@ -147,14 +158,17 @@ public sealed class GodkarmachinePart : Enemy
                 else Select(c.Phase == FusionPhase.Fire ? 9 : 7);
                 break;
             default:
-                MoveHand(body);
+                // The initial $32:F329/$32:F369 visit only sets up the slot.
+                if (initialized != Engine.FrameCounter) MoveHand(body);
                 if (MarkedToRemove) return;
                 break;
         }
-        Visible = true;
-        SetCurrentAnimationByName("Original", animation.Frame);
-        Animating = false;
+        // $32:F417 advances the hand script before the new pose is submitted.
+        int previous = animation.Frame;
         animation.Advance(0x3F0000, Godkarmachine.Read);
+        Visible = true;
+        SetCurrentAnimationByName("Original", part == FusionPart.Cannon ? previous : animation.Frame);
+        Animating = false;
     }
 
     // $32:F451 probes the previous hand position. Capture owns the other
@@ -253,14 +267,15 @@ public sealed class GodkarmachinePart : Enemy
             next += (0, ((y + step) & 0xFF) - y);
         }
         PlaceWithoutCollision(next);
-        if (System.Math.Abs((next.X.Floor() & 0xFF) - (body.Origin.X.Floor() & 0xFF)) < 8)
-            Kill();
+        if (System.Math.Abs((next.X.Floor() & 0xFF) - (body.Origin.X.Floor() & 0xFF)) >= 8) return;
+        if (part == FusionPart.Hook) body.PalmSlotY = Velocity.Y;
+        else body.FistSlotY = Velocity.Y;
+        Kill();
     }
 
     private void Aim(Player player)
     {
-        int angle = NativeAim32.SelectX1((ushort)Origin.X.Floor(), (ushort)Origin.Y.Floor(),
-            (ushort)player.Origin.X.Floor(), (ushort)player.Origin.Y.Floor());
+        int angle = X3BossProjectiles.Aim(Origin, player.X3PursuitTarget);
         Velocity = X3BossProjectiles.DirectionVector(angle < 16 ? 24 : System.Math.Clamp(angle, 18, 30));
     }
 
@@ -377,7 +392,8 @@ public sealed class GodkarmachinePart : Enemy
         {
             case 15:
             case 21:
-                PlaceWithoutCollision(Origin + Velocity);
+                // $32:F432 and $32:F5C6 call the horizontal integrator.
+                PlaceWithoutCollision(Origin + (Velocity.X, 0));
                 if (--timer != 0) return;
                 Select(selector + 1);
                 if (selector == 22) Velocity = (-4, 0);

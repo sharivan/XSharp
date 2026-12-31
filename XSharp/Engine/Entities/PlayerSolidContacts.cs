@@ -1,3 +1,5 @@
+using XSharp.Math.Fixed.Geometry;
+
 namespace XSharp.Engine.Entities;
 
 public partial class Player
@@ -21,6 +23,14 @@ public partial class Player
     private Direction SolidWallJumpSide => CanUseSolidContacts ? solidWallJumpSide : Direction.NONE;
     private Direction PreviousHorizontalContact => originalWallContact |
         (CanUseSolidContacts ? solidContactSides & Direction.BOTH_HORIZONTAL : Direction.NONE);
+
+    // X3 $04:D308 reads $09DD during the actor pass. The wall probe
+    // at $00:D9F7 has not pushed X out of the wall yet.
+    public Vector X3PursuitTarget =>
+        Physics is MegaManX3PhysicsProfile && Engine.UpdatePlayerPhysicsBeforeActors &&
+        armMotionIntegrated && CheckCollisionWithWorld && !NoClip && resolvedWallContact != Direction.NONE
+            ? new(RequestedPhysicsOrigin.X, Origin.Y)
+            : Origin;
 
     /// <summary>Both horizontal contacts were present at the start of this update.</summary>
     public bool HadOpposingWallContacts =>

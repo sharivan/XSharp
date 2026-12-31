@@ -1,3 +1,4 @@
+using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
@@ -8,6 +9,19 @@ namespace XSharp.Bosses.X3;
 
 internal static class X3BossProjectiles
 {
+    // X3 $04:D308/D323 selects a direction from $06:B42C.
+    internal static int Aim(Vector origin, Vector target) => NativeAim32.Select(
+        (ushort) origin.X.Floor(), (ushort) origin.Y.Floor(), (ushort) target.X.Floor(), (ushort) target.Y.Floor(),
+        static index => Octants[index]);
+
+    private static ReadOnlySpan<byte> Octants =>
+    [
+        0, 1, 2, 3, 4, 0, 0, 0, 8, 7, 6, 5, 4, 0, 0, 0,
+        16, 15, 14, 13, 12, 0, 0, 0, 8, 9, 10, 11, 12, 0, 0, 0,
+        0, 31, 30, 29, 28, 0, 0, 0, 24, 25, 26, 27, 28, 0, 0, 0,
+        16, 17, 18, 19, 20, 0, 0, 0, 24, 23, 22, 21, 20, 0, 0, 0
+    ];
+
     internal static Vector DirectionVector(int angle) =>
         new(PressDisposerControl.Component(angle), -PressDisposerControl.Component(angle + 8));
 

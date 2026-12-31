@@ -100,6 +100,36 @@ packaged tests also start X high and low with contact disabled, exercise
 the two health outcomes and check a full round trip through player
 capture, the transition into falling and return to control.
 
+### Replaying the hand attacks
+
+`$05:9016` selects the attack on 2729. The wind-up begins one
+body visit later at `$05:9164`. Both hands have a setup visit before
+motion. The records reused from the two officers still contain the final
+vertical step of the arrival. The wind-up moves X only. Once in motion
+the palm updates before the fist and both update before the body.
+`$05:91B5` sees the completion bit from the first hand to dock. The
+second hand can still have a step to take, as happens on 3259 in **throw**.
+
+The shorter **aim** recording repeats **high** with CPU observations
+in the pursuit loop. On 2796–2800, `$04:D315` reads room X positions
+21, 20, 21, 21, 22. The wall correction leaves X at column 22 on all
+five visits. At `$04:D38F` the indices into `$06:B42C` alternate
+43, 42, 43, 42, 43. The corresponding screen speeds in 1/256 pixel
+units are (−818, −614) and (−914, −456). Using the final wall position
+for aiming loses the changes on 2797 and 2799.
+
+`HandsReplayTheDoorwayInputsThroughBothMissesAndTheTwoHealthOutcomes`
+starts at 2720 with the packaged room, contact enabled, the indicated
+health and a seed selecting this attack. It plays the inputs through
+2978 twice, 3149 and 3261, including the alternate Right inputs during
+the camera shake. `hand_fingerprint` reads the same 1,490 updates
+from the original. The SHA-256 inputs are signed little-endian 32-bit
+integers. Each visit includes X's position and HP, the boss position and
+pose, then each hand's pose, position and stored velocity, or −1 for
+an empty slot. Positions are relative to the room. All coordinates and
+velocities use 1/256 pixel units with Y positive downward. The check
+starts after the dialogue and does not establish full movie parity.
+
 ## Music
 
 At `$05:8F89` the requested command is `$22`. The upload routine
@@ -142,7 +172,7 @@ See [updating existing captures](../../AudioExtractor/README.md#regenerable-loca
 ## Reproduce
 
 Run `tools/parity/linux_x3_godkarmachine.py` on Linux. For each of
-`fusion`, `damage`, `grab`, `throw`, `miss` and `high`, run `normal` and `paused` with a separate
+`fusion`, `damage`, `grab`, `throw`, `miss`, `high` and `aim`, run `normal` and `paused` with a separate
 new output folder outside Git, `--emulator` pointing to EmuHawk.exe,
 `--rom` to the supplied USA image and `--cx4` to its firmware.
 Use `compare` with the normal folder and `--paused` with the paused
@@ -152,7 +182,9 @@ The optional test in `tools/parity/test_linux_x3_godkarmachine.py`
 checks the recorded image and domain hashes. Set `XSHARP_TEST_X3_FUSION`
 to a private folder containing `fusion/normal`, `fusion/paused`,
 `damage/normal` and `damage/paused`. Set `XSHARP_TEST_X3_HANDS` to the folder
-containing corresponding pairs for `grab`, `throw`, `miss` and `high`. With the packaged
+containing corresponding pairs for `grab`, `throw`, `miss` and `high`.
+Set `XSHARP_TEST_X3_AIM` to the parent of `aim/normal` and `aim/paused`.
+With the packaged
 XSharp resources, `GodkarmachineTests` and `X3FusionStageTests` check controller timing,
 relative placement, palette increments, scene visibility, subsequent
 damage, hand returns and wall impacts. The measurements cover register

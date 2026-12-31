@@ -28,6 +28,7 @@ public sealed class GodkarmachineControl
     public int FlashRadius { get; private set; }
     public int Fill { get; private set; }
     public int Pose => animation.Frame;
+    internal FixedSingle ArrivalStep => FixedSingle.FromSubpixels(-speed);
     public int ArrivalY => 160 + ((Timer & 1) == 0 ? -distance : distance);
     // $07:8D16/$8D8F stop at 24. The independent color pass at
     // $07:8BF1 still runs until both rows reach white.
@@ -88,7 +89,7 @@ public sealed class GodkarmachineControl
             case FusionPhase.Idle:
                 if (--Timer != 0) break;
                 if (player.X.Floor() >= 160) Enter(FusionPhase.Orbs, 30, 1);
-                else if ((random() & 1) != 0) Enter(FusionPhase.Hook, 0, 5);
+                else if ((random() & 1) != 0) Phase = FusionPhase.Hook;
                 else
                 {
                     volleys = 1 + (random() & 3);
@@ -137,7 +138,10 @@ public sealed class GodkarmachineControl
                 if (--Timer == 0) Idle();
                 break;
             case FusionPhase.Hook:
-                if (Fired()) { step = new(Grab: true); Phase = FusionPhase.Waiting; }
+                // $05:9016 only chooses the attack. $05:9164 starts
+                // the wind-up on the next body visit.
+                if (Timer == 0) Enter(FusionPhase.Hook, 1, 5);
+                else if (Fired()) { step = new(Grab: true); Phase = FusionPhase.Waiting; }
                 break;
             case FusionPhase.Waiting:
                 if (firstReady) Enter(FusionPhase.Punch, 0, 6);

@@ -146,6 +146,90 @@ public sealed class X3FusionStageTests
     }
 
     [Theory]
+    [InlineData("high", "C481A2C21D09FD7A403EE6C805E949FF4C57A66004C9ACF24588A62AB0472428")]
+    [InlineData("miss", "8B0A75B67DEC9E0422CFE0997479B8B3487BBAF4B39EEEBBFF4E4FE760C3CD74")]
+    [InlineData("throw", "408A92DC434F0F66154DA8EE7B03199485C5D6B4EB6B1628729A412B650072A4")]
+    [InlineData("grab", "713F0896E3E6FE0AE90F0FBF215583593054774B447A55DEA59AC0D37F7FA0FF")]
+    public void HandsReplayTheDoorwayInputsThroughBothMissesAndTheTwoHealthOutcomes(string trial, string digest)
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        var boss = EnterBattle(stage);
+        var game = stage.Game;
+        var x = game.Player;
+        game.PlayerGodMode = false;
+        game.HealthCapacity = x.Health = trial == "throw" ? 32 : 16;
+        game.RNG.UpdateSeed(1); // Choose the hand branch at the first attack.
+        var room = boss.Room;
+        using var bytes = new MemoryStream();
+        using var record = new BinaryWriter(bytes);
+        void Point(Vector position)
+        {
+            record.Write((position.X - room.X).RawValue >> 8);
+            record.Write((position.Y - room.Y).RawValue >> 8);
+        }
+        void Hand(GodkarmachinePart? part)
+        {
+            if (part is not { Alive: true, MarkedToRemove: false })
+            {
+                record.Write(-1);
+                return;
+            }
+            record.Write(part.CurrentAnimation.CurrentFrame);
+            Point(part.Origin);
+            record.Write(part.Velocity.X.RawValue >> 8);
+            record.Write(part.Velocity.Y.RawValue >> 8);
+        }
+
+        GodkarmachinePart? palm = null, fist = null;
+        int last = trial switch { "grab" => 3149, "throw" => 3261, _ => 2978 };
+        for (int t = 2720; t <= last; t++)
+        {
+            var keys = Keys.NONE;
+            if (trial == "high")
+            {
+                if (t is >= 2736 and < 2807) keys |= Keys.LEFT;
+                if (t is >= 2746 and < 2766 or >= 2775 and < 2795 or >= 2800 and < 2820) keys |= Keys.JUMP;
+            }
+            else
+            {
+                int start = trial == "miss" ? 2766 : 2770;
+                if (t >= start && t < start + 25) keys |= Keys.JUMP;
+                if (trial == "miss" && t is >= 2800 and < 2823) keys |= Keys.RIGHT;
+                // The reference holds Right outside the room. The impact shake
+                // briefly moves the camera off the room anchor on alternate visits.
+                if (trial == "throw" && t is >= 3156 and <= 3200 && (t & 1) == 0) keys |= Keys.RIGHT;
+            }
+            stage.Tick(keys);
+            foreach (var hand in game.Entities.OfType<GodkarmachinePart>().Where(h => h.Alive && !h.MarkedToRemove))
+            {
+                palm ??= hand;
+                if (palm != hand) fist ??= hand;
+            }
+            if (t is 2729 or 2730) Assert.Equal(t == 2729 ? 0 : 6, boss.Control.Pose);
+            if (t == 2742) Assert.Null(palm);
+            if (t == 2743) Assert.Equal(room + (140, 141), palm!.Origin);
+            if (t == 2783) Assert.Equal(room + (130, 141), palm!.Origin);
+            if (trial is "high" or "miss") Assert.Equal(16, x.Health.Floor());
+            if (trial == "high" && t is >= 2796 and <= 2800)
+            {
+                Assert.Equal(22, (x.Origin.X - room.X).Floor());
+                int target = t switch { 2797 => 20, 2800 => 22, _ => 21 };
+                Assert.Equal(target, (x.X3PursuitTarget.X - room.X).Floor());
+            }
+
+            Point(x.Origin);
+            record.Write(x.Health.Floor());
+            Point(boss.Origin);
+            record.Write(boss.Control.Pose);
+            Hand(palm);
+            Hand(fist);
+        }
+        Assert.NotNull(fist);
+        // linux_x3_godkarmachine.hand_fingerprint reads the two BSNES traces.
+        Assert.Equal(digest, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes.ToArray())));
+    }
+
+    [Theory]
     [InlineData(32)]
     [InlineData(16)]
     public void HookLiftsXIntoTheCeilingBeforeTheSecondHandArrives(int health)

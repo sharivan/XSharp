@@ -29,6 +29,8 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
     protected override byte? OriginalObjectQueue => 6;
     private int message;
     private bool guard, hitPalette;
+    internal FixedSingle PalmSlotY { get; set; }
+    internal FixedSingle FistSlotY { get; set; }
     public GodkarmachineControl Control { get; private set; } = new();
     public Vector Room { get; private set; }
     public override bool ControlsDoorIntroduction => true;
@@ -142,7 +144,8 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
             speaking: dialogue?.Target is { Spawning: true } or { Alive: true, MarkedToRemove: false },
             tracking: Active(left?.Target) || Active(right?.Target),
             firstReady: hook?.Target is { Ready: true },
-            returned: !Active(hook?.Target) && !Active(fist?.Target));
+            // Either hand can set bit 7 of $7FCD90 before $05:91B5.
+            returned: !Active(hook?.Target) || previous == FusionPhase.Returning && fist?.Target is { MarkedToRemove: true });
         if (previous != Control.Phase)
         {
             if (Control.Phase == FusionPhase.Dialogue && Engine.Entities.TryCreate<X3CapsuleDialogueHUD>(out dialogue))
@@ -183,6 +186,10 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource
         hitPalette = Invincible && (player.X3LogicCounter & 2) == 0;
         if (step.Start)
         {
+            // $05:98CA leaves its last step in +$1C. The two $43
+            // followers reuse the officers' records after the merge.
+            PalmSlotY = Control.ArrivalStep;
+            FistSlotY = message == 2 ? Control.ArrivalStep : FixedSingle.ZERO;
             HitResponse = HitResponse.ACCEPT;
             OnStartBattle();
         }

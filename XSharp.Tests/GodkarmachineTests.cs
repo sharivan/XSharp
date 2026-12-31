@@ -103,6 +103,9 @@ public sealed class GodkarmachineTests
         FusionStep Tick(bool ready = false, bool returned = false) =>
             c.Advance(new(159, 170), () => 1, Read, firstReady: ready, returned: returned);
         for (int i = 0; i < 10; i++) Tick();
+        Assert.Equal(FusionPhase.Hook, c.Phase);
+        Assert.Equal(0, c.Pose);
+        Assert.False(Tick().Grab);
         Assert.Equal(6, c.Pose);
         for (int i = 1; i <= 12; i++) Assert.Equal(i == 12, Tick().Grab);
         Assert.Equal(8, c.Pose);

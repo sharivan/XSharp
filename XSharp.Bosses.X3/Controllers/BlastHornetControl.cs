@@ -1,4 +1,3 @@
-using XSharp.Enemies.Common.Native;
 using XSharp.Math.Fixed;
 using Vector = XSharp.Math.Fixed.Geometry.Vector;
 
@@ -467,9 +466,7 @@ public sealed class BlastHornetControl
     // $04:D308/D323 with X3 octants at $06:B42C and components at $06:E18E.
     private int Aim(Vector target) => Aim(Origin, target);
 
-    public static int Aim(Vector origin, Vector target) => NativeAim32.Select(
-        (ushort) origin.X.Floor(), (ushort) origin.Y.Floor(), (ushort) target.X.Floor(), (ushort) target.Y.Floor(),
-        static index => Octants[index]);
+    public static int Aim(Vector origin, Vector target) => X3BossProjectiles.Aim(origin, target);
 
     private Vector AimVelocity(Vector target, int scale) => VelocityFor(Aim(target)) * scale;
 
@@ -483,14 +480,6 @@ public sealed class BlastHornetControl
         int value = quarter[step > 8 ? 16 - step : step];
         return (angle & 16) == 0 ? value : -value;
     }
-
-    private static ReadOnlySpan<byte> Octants =>
-    [
-        0, 1, 2, 3, 4, 0, 0, 0, 8, 7, 6, 5, 4, 0, 0, 0,
-        16, 15, 14, 13, 12, 0, 0, 0, 8, 9, 10, 11, 12, 0, 0, 0,
-        0, 31, 30, 29, 28, 0, 0, 0, 24, 25, 26, 27, 28, 0, 0, 0,
-        16, 17, 18, 19, 20, 0, 0, 0, 24, 23, 22, 21, 20, 0, 0, 0
-    ];
 
     // Integer coordinate paths indexed by $39:A160. X uses the whole byte,
     // Y repeats after 128 entries. The tables include asymmetric steps.
