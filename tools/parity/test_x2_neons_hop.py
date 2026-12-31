@@ -242,24 +242,79 @@ class ReploidHop(unittest.TestCase):
                 if acquired:
                     self.assertEqual(trial.byte(item.K + 19), cpu.byte(item.K + 19))
 
+    def test_heart_grant_edges_and_retirement(self):
+        # Reset through the extra life and reuse all other bytes, including +7.
+        q = item.start(self.image)
+        for _ in range(5):
+            item.call(q, item.LIFE)
+        item.collect(q, item.CONTACT[2])
+        item.call(q, item.LIFE)
+        q.put(item.K, 1)
+        for key, value in ((5, 1008), (8, 597), (10, 0x010B), (12, 0xFA4D)):
+            q.put(item.K + key, value, 2)
+        q.put(0x7EFA4D, 1)
+        q.put(0x1E5D, 738, 2)
+        item.inputs(q, 869, 668, 3, 26)
+        q.put(0x1FD3, 0xB6)
+
+        duplicate = item.ex.fork(q)
+        duplicate.put(0x1FD3, 0xB7)
+        self.assertEqual(item.call(duplicate, item.HEART), 492)
+        self.assertEqual((duplicate.byte(item.K), duplicate.byte(0x7EFA4D)), (0, 1))
+
+        for x, y, cost in ((688, 571, 1008), (689, 571, 1328), (1072, 571, 1328), (1073, 571, 1008),
+                           (738, 309, 1156), (738, 310, 1328), (738, 661, 1328), (738, 662, 1156)):
+            with self.subTest(camera=(x, y)):
+                off = item.ex.fork(q)
+                off.put(0x1E5D, x, 2)
+                off.put(0x1E60, y, 2)
+                self.assertEqual(item.call(off, item.HEART), 2640 if x == 738 else 2476)
+                self.assertEqual(item.call(off, item.HEART), cost)
+                self.assertEqual(off.byte(0x7EFA4D), int(cost == 1328))
+
+        self.assertEqual([item.call(q, item.HEART) for _ in range(4)], [3024, 1328, 3466, 12460])
+        self.assertEqual([q.byte(item.K + k) for k in (2, 7, 17, 19, 22, 24, 43)], [4, 74, 40, 10, 56, 112, 4])
+        for x, y, cost, hit in ((995, 591, 11008, False), (996, 591, 13426, True),
+                                (1020, 591, 13480, True), (1021, 591, 11062, False),
+                                (996, 577, 11750, False), (996, 578, 13426, True),
+                                (996, 622, 13480, True), (996, 623, 11804, False)):
+            with self.subTest(contact=(x, y)):
+                test = item.ex.fork(q)
+                item.inputs(test, x, y, 3, 26)
+                test.put(0x1FD1, 26)
+                self.assertEqual(item.call(test, item.HEART), cost)
+                self.assertEqual(test.byte(0x1FD3), 0xB7 if hit else 0xB6)
+                self.assertEqual([test.byte(k) for k in range(0x1F25, 0x1F2C)], [int(hit)] * 7)
+                self.assertEqual(0x8549 in test.trace, hit)
+
+        item.inputs(q, 996, 591, 3, 26)
+        q.put(0x1FD1, 32)
+        self.assertEqual(item.call(q, item.HEART), 11902)
+        self.assertEqual((q.byte(0x1FD3), q.byte(0x1F4F), q.byte(0x1F2B)), (0xB7, 6, 0))
+        self.assertNotIn(0x8549, q.trace)
+        self.assertEqual(item.call(q, item.HEART), 446)
+        self.assertEqual((q.byte(item.K), q.byte(0x1F4F), q.byte(0x7EFA4D)), (0, 0, 1))
+
     @unittest.skipUnless(MOVIE.is_file() and importlib.util.find_spec("compression"), "Needs the private BK2 and Python 3.14")
     def test_neons_prefix_is_inside_the_verified_release_stream(self):
         route = release.route
         self.assertEqual(route.full.live.digest(MOVIE).upper(), route.full.live.reference("MN")["movie_sha256"].upper())
         cpu, phase, pc, offset, pads = route.start(self.image, MOVIE, "MN")
-        cpu.last = 623
+        cpu.last = 685
         cpu.visits = {}
         cpu.floor_states = {}
         cpu.player_calls = []
         cpu.trace = WallTrace(cpu, None)
         rows = list(route.game.advance(cpu, phase, pc, offset, pads[:cpu.last-route.FIRST+1]))
         self.assertEqual(release.digest_rows(rows), release.read()["dispatch"])
-        self.assertEqual(cpu.floor_states, {t: 0 if 536 <= t < 558 or 583 <= t < 607 or t >= 617 else 8
+        self.assertEqual(cpu.floor_states, {t: 0 if 536 <= t < 558 or 583 <= t < 607 or 617 <= t < 644
+                                            or 660 <= t < 678 else 8
                                             for t in range(530, cpu.last + 1)})
         self.assertEqual(cpu.player_calls, [(537, 0x089BB5, 0x12), (540, 0x089AA3, 8),
                                             (562, 0x089AA3, 8), (573, 0x08BC4E, 2),
                                             (584, 0x089BB5, 0x12), (590, 0x089AA3, 8),
-                                            (613, 0x01DA7D, 0x1A), (617, 0x08998F, 9), (621, 0x089C81, 10)])
+                                            (613, 0x01DA7D, 0x1A), (617, 0x08998F, 9), (621, 0x089C81, 10),
+                                            (645, 0x08983B, 8), (661, 0x089BB5, 0x12), (664, 0x089AA3, 8)])
         digests = release.ex.digests(rows)
         for display, expected in disk.read()["dispatch"].items():
             self.assertEqual(digests[display], expected)
@@ -270,6 +325,11 @@ class ReploidHop(unittest.TestCase):
             if 612 <= row.phase.display <= 623:
                 self.assertEqual(row.low[0x1FB3], 2 if row.phase.display == 612 else 3)
                 self.assertEqual([row.low[item.K + k] for k in (7, 28, 29, 43)], [220, 146, 255, 4])
+            if 627 <= row.phase.display <= 685:
+                self.assertEqual([row.low[item.K + k] for k in (2, 7, 17, 22, 24, 28, 29, 43)],
+                                 [4, 74, 40, 56, 112, 201, 255, 4])
+            if row.phase.display == 685:
+                self.assertEqual(row.low[item.K + 19], 7)
             if row.phase.display in (595, 596):
                 self.assertEqual(int.from_bytes(row.low[0x1E70:0x1E72], "little"),
                                  2048 if row.phase.display == 595 else 768)

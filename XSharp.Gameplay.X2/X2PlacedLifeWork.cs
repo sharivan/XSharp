@@ -1,5 +1,6 @@
-using System.Buffers.Binary;
 using XSharp.Engine.Collision;
+
+using static XSharp.Gameplay.X2.X2ItemSlotWork;
 
 namespace XSharp.Gameplay.X2;
 
@@ -34,10 +35,7 @@ public readonly record struct X2PlacedLifeWork(int HandlerMasterCycles, X2Cx4Spr
         // coordinates and clears bit 7 of the draw gate before the JMP.
         Span<byte> item = stackalloc byte[48];
         slot.CopyTo(item);
-        ushort x = Word(item, 5), y = Word(item, 8);
-        Put(item, 0x22, x);
-        Put(item, 0x24, y);
-        item[14] &= 0x7F;
+        var (x, y) = Begin(item);
         // $D90E, $D913 and $DA89 select descriptor $E34D after dispatch.
         int clocks = 30 + 62 + 46 + 158 + 42 + 44;
         bool queued = false;
@@ -46,8 +44,7 @@ public readonly record struct X2PlacedLifeWork(int HandlerMasterCycles, X2Cx4Spr
         {
             // $01:DA68 jumps past the placement release to $00:DB5C.
             // Fraction, velocity and floor contact survive in this slot.
-            item[..4].Clear();
-            item.Slice(14, 2).Clear();
+            Release(item);
             clocks += 62 + 202;
         }
         else if (item[1] == 0 && item[2] == 0 && item[3] == 0)
@@ -139,29 +136,6 @@ public readonly record struct X2PlacedLifeWork(int HandlerMasterCycles, X2Cx4Spr
         };
     }
 
-    private static bool Submit(Span<byte> item, ushort cameraX, ushort cameraY, ref int clocks)
-    {
-        // $D859 tests the narrow viewport before reading the priority.
-        bool outsideX = unchecked((ushort)(Word(item, 5) - cameraX + 32)) >= 320;
-        bool outsideY = unchecked((ushort)(Word(item, 8) - cameraY + 16)) >= 256;
-        bool visible = !outsideX && !outsideY;
-        clocks += 62 + (outsideX ? 294 : outsideY ? 458 : 842);
-        item[14] = visible ? (byte)0x81 : (byte)0;
-        return visible;
-    }
-
-    private static void Fall(Span<byte> item, ref int clocks)
-    {
-        int vy = unchecked((short)Word(item, 28)) - 55;
-        if (Word(item, 26) != 0 || Word(item, 30) != 55 || vy is < -1280 or > -55)
-            throw new NotSupportedException("Expected ordinary X2 extra life descent before the speed cap.");
-        clocks += 62 + 1192; // $D919 applies gravity before integration.
-        Put(item, 28, vy);
-        int raw = item[7] - vy;
-        item[7] = (byte)raw;
-        Put(item, 8, Word(item, 8) + (raw >> 8));
-    }
-
     private static int Floor(Span<byte> item, Func<ushort, ushort, byte> readTile)
     {
         // $E352 center (+1,-2), half height 9. $CDE2 adds four pixels
@@ -222,18 +196,4 @@ public readonly record struct X2PlacedLifeWork(int HandlerMasterCycles, X2Cx4Spr
         updatedLives = (byte)System.Math.Min(count + 1, 9);
         return clocks + (supported ? 60 : 62) + (count switch { < 9 => 676, 9 => 70, _ => 134 }) + 46;
     }
-
-    private static void Animate(Span<byte> item, X2PlayerAnimationState state)
-    {
-        item[19] = state.Remaining;
-        item[15] = state.Flags;
-        item[23] = state.FrameFlags;
-        Put(item, 20, state.ScriptAddress);
-    }
-
-    private static ushort Word(ReadOnlySpan<byte> item, int offset) =>
-        BinaryPrimitives.ReadUInt16LittleEndian(item[offset..]);
-
-    private static void Put(Span<byte> item, int offset, int value) =>
-        BinaryPrimitives.WriteUInt16LittleEndian(item[offset..], unchecked((ushort)value));
 }

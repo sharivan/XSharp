@@ -1723,10 +1723,38 @@ $DC, vertical speed −110 and floor bit 2. The connected comparison
 now covers 1,056 timestamps and 7,128 selected bytes through
 placement. This does not include the first heart handler on 624.
 
+### Heart descent, dash effects and the second jump
+
+The first missing handler was the heart at 624. It reads resource
+$36 and the current stage priority, producing tile page $70 and
+attributes $28 in this run. The item keeps the old floor bit until
+the fourth visit, when $01:E3F6 consumes it before integrating the
+new velocity. The [five slot controls](../../XSharp.Tests/X2AirborneSearchTests.Heart.cs)
+compare twelve consecutive handler times per case. Removing the
+floor bit delays support by four visits with fraction $DC and by
+five with fraction zero. The raw final Y varies from 153,418 to
+153,530.
+
+At 624 a spark and dust coexist for the first time in this window.
+The stage check now submits the dust after the item in $E9 and
+the spark after the charge particle in $EA. Both submissions use
+the small pool order. Omitting command 8 from $08:983B on the jump
+at 645 made the next entry 386 clocks early with identical selected
+state. The [CPU check](../../tools/parity/test_x2_neons_hop.py)
+observes that call, the slide and the wall kick without playback.
+
+The connected input run now matches all 1,552 timestamps and 10,476
+selected bytes from 492 through 685. The heart still misses X by
+four pixels on that final visit. Isolated calls at $00:F603 confirm
+that the next contact keeps the sprite, sets the ownership bit and
+closes seven gates before the camera check. At full capacity the
+mask changes and removal follows without a pause. These contact
+controls do not establish the full interrupted dispatch.
+
 ## Limits and reproduction
 
 Complete the missing enemy and display intervals between arrival and
-the connected interrupt window. Continue the heart visits from 624. Compare
+the connected interrupt window. Continue from the heart contact at 686. Compare
 all invisible owners, layers, draw order and animations. Repeat with the
 Burner entrance, Gator, Sponge and Stag.
 Full scene verification and the unpaced host integration remain open.
