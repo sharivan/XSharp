@@ -70,6 +70,7 @@ public sealed partial class X3TaskClockCaptureTests
             var sweep = camera?.Sweep ?? restricted;
             Assert.NotNull(sweep);
             var before = previous;
+            SampleVacancies(before);
             ActiveWeapons = (byte)before.Keys.Count(page => page is >= 0x10D8 and < 0x1318);
             var after = Snapshot(game);
             previous = after;

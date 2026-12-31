@@ -472,6 +472,7 @@ public sealed partial class X3TaskClockCaptureTests
             var sweep = actors.Project(camera, row.Restricted, terrain, Joy(sample - 1), row.Memory, ram[0x9FF]);
             sweep = display.ProjectInput(sweep, game, Joy(sample - 1), bindings, row.Memory);
             sweep = display.ProjectPlayer(sweep, game, image, charge);
+            sweep = display.ProjectActions(sweep, game, actors, ram);
             sweep = display.ProjectPlayerDispatch(sweep, game, actors);
             if (camera != null) camera = camera with { Sweep = sweep };
             var restricted = row.Restricted == null ? null : sweep;
@@ -514,6 +515,8 @@ public sealed partial class X3TaskClockCaptureTests
         Assert.Equal((657, 8, 445840), (actors.FragmentTicks, actors.FragmentRetirements, actors.FragmentClocks));
         Assert.Equal((20, 10880), (actors.FixedRecoveryTicks, actors.FixedRecoveryClocks));
         Assert.Equal((51, 63618), (actors.ParticleVisits, actors.ParticleClocks));
+        Assert.Equal((2451786, 630818), (display.MovementClocks, display.TapClocks));
+        Assert.Equal((514, 197, 229, 99), (display.PrepareCalls, display.TapCalls, display.WalkCalls, display.DashCalls));
         Assert.Equal((2733656, 649300, 1821552), (display.PrepassClocks, display.ShoulderClocks, display.TailClocks));
         Assert.Equal((712, 1442, 2451310), (actors.PlatformVisits, actors.ProgramVisits, actors.EnvironmentClocks));
         Assert.Equal((712, 712), (actors.VehicleVisits, actors.AnchorVisits));

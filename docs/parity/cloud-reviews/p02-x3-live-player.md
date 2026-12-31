@@ -45,9 +45,33 @@ nibble with +A2 and +69 to produce $22. A weapon switch clears the
 high nibble through a different path, so the corresponding value on
 90 and 112 is $02 before the copy restores $62.
 
+## Movement and charge preparation
+
+A further 2,451,786 master clocks cover the 721 cleanup calls, 514
+ordinary preparations, 229 walking bodies and 99 rightward dash bodies.
+The 197 directional and early charge calls add 630,818 clocks. Together
+these inputs contribute 5,510 clocks on the final visit. The package
+uses the mapped high byte, the previous pose, the live transfer request
+and the free slots before the actor sweep.
+
+The directional window opens at 81, expires at 93 and allows ordinary
+preparation at 94. The left press under the recovery lock at 358 opens
+another twelve-step window. The transition at 359 skips the ordinary
+tap entry but still ages the timer. Ten visits in total follow the
+alternate setup on a button or recovery edge. Its remaining cost stays
+in the captured residual.
+
+The dash at 115 takes small slot 2 for dust. Its spark takes slot 3
+three visits later. The dash at 332 starts on a different logic phase.
+At 335 the two requests share one visit and must reserve slots 10 then
+11. The charge at 663 reaches counter 19 at 682. On the next visit
+the command cursor advances from 18 to 20, the latch from 8 to 9,
+and the first particle controller receives the newly reserved effect
+slot at $0B48.
+
 ## Scope
 
-Run `python -B -m unittest test_x3_live_dispatch test_x3_player_prepass test_x3_player_shoulders test_x3_player_tail test_x3_palette_program_work`
+Run `python -B -m unittest test_x3_live_dispatch test_x3_player_prepass test_x3_player_shoulders test_x3_player_tail test_x3_palette_program_work test_x3_player_taps test_x3_player_action_work`
 under `tools/parity` and the Release filters `X3FrostSubmissionOrderTests`
 and `X3TaskClockCaptureTests` with private inputs and muted output.
 CPU probes use the preceding WRAM window. The packaged stage starts

@@ -223,6 +223,51 @@ class LiveFrostDispatch(unittest.TestCase):
                 self.assertEqual((attributes, after), (tail["Entry"]["Flags11"], tail["After"]["Flags11"]))
                 self.assertEqual(clocks, sweep["Prepass"]["Other"] - guard["Other"])
 
+    def test_direction_window_ages_on_the_exit_from_recovery(self):
+        for n, window, mask, phase, tap, setup in (
+            (80, 0, 1, 0, False, False), (81, 12, 1, 2, True, False), (92, 1, 1, 2, True, False),
+            (93, 0, 1, 0, True, False), (94, 0, 1, 0, False, True), (350, 0, 1, 0, False, False),
+            (358, 12, 2, 2, True, False), (359, 11, 2, 2, False, False), (360, 10, 2, 2, True, False),
+        ):
+            with self.subTest(sample=n):
+                sweep = self.sweep(n)
+                self.assertEqual((tap, setup), ("Taps" in sweep, "Prepare" in sweep["Action"]))
+                state = self.scene.sample(n)
+                self.assertEqual((window, mask, phase), (state[0xA29], state[0xA2B], state[0xA2C]))
+                if tap:
+                    after = sweep["Taps"]["After"]
+                    self.assertEqual((window, mask, phase), (after["Window"], after["Mask"], after["Phase"]))
+
+    def test_dust_precedes_spark_when_both_are_requested_in_one_dash(self):
+        for n, start, logic, dust, spark, count in (
+            (115, True, 128, 2, None, 1), (118, False, 131, None, 3, 1),
+            (332, True, 89, None, None, 0), (335, False, 92, 10, 11, 1),
+        ):
+            with self.subTest(sample=n):
+                sweep = self.sweep(n)
+                dash = sweep["Action"]["Dash"]
+                self.assertEqual((start, logic, dust, spark, count),
+                                 (dash["Startup"], dash["Logic"], dash["FirstFree"],
+                                  dash.get("SparkFirstFree"), dash["After"]))
+                for slot, field in ((dust, "Dust"), (spark, "Sparks")):
+                    if slot is not None:
+                        born = [c["Page"] for c in sweep[field]["Calls"] if b64decode(c["Before"])[1] == 0]
+                        self.assertEqual([0x1818 + 32 * slot], born)
+
+    def test_threshold_writes_the_command_and_reserves_the_effect_before_the_particle_visit(self):
+        for n, level, timer in ((663, 2, 0), (682, 2, 19), (683, 4, 20)):
+            with self.subTest(sample=n):
+                taps = self.sweep(n)["Taps"]
+                self.assertEqual((level, timer), (taps["After"]["Level"], taps["After"]["Timer"]))
+                self.assertEqual(n == 683, "Threshold" in taps)
+        sweep = self.sweep(683)
+        event = sweep["Taps"]["Threshold"]
+        self.assertEqual((18, 20, 8, 9, 2, 0),
+                         tuple(event[k] for k in ("Cursor", "Next", "Latch", "LatchAfter", "Command", "FirstFree")))
+        self.assertEqual(0x0B48, sweep["Particles"]["Calls"][0]["Entry"]["Page"])
+        following = self.sweep(684)["Action"]["Prepare"]
+        self.assertEqual((4, 20), (following["Level"], following["Timer"]))
+
 
 if __name__ == "__main__":
     unittest.main()
