@@ -63,8 +63,7 @@ internal sealed class X3ZeroPresentation : Entity, IPlayerPoseEffect
             return;
         }
         if (Engine.Paused) return;
-        var cell = player.X3ZeroPose;
-        pose.Advance(cell.Image, cell.Selector, Read);
+        pose.Advance(player, Read);
     }
 
     PlayerPoseOverlay? IPlayerPoseEffect.GetPlayerPose(Player player) =>

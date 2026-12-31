@@ -1,3 +1,4 @@
+using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -28,9 +29,29 @@ public partial class Player
             if (TryGetNativeArmorPose(out var armor) && armor.Game == OriginalGame.X3)
                 return (armor.Image, null);
             if (NativeRecoilPresentation is { } recoil) return (recoil.Image, null);
+            if (OnLadder)
+            {
+                // $04:9E9D..9F6A. Requests keep the departing row until
+                // the new controller actually initializes its script.
+                if (ladderMountPhase == LadderMountPhase.INITIALIZE ||
+                    topLadderClimbPhase == TopLadderClimbPhase.INITIALIZE ||
+                    topLadderDescentPhase == TopLadderDescentPhase.INITIALIZE)
+                    return default;
+                if (PreLadderClimbing || ladderMountPhase == LadderMountPhase.INITIALIZE_LADDER)
+                    return (67, 0x76);
+                if (TopLadderClimbing) return (72, 0x77);
+                if (TopLadderDescending) return (73, 0x78);
+                if (Shooting) return (74, 0x29);
+                return (71, 0x79);
+            }
             if (HorizontalDashPresentation is { } dash)
             {
-                if (PostDashing && dashFrameCounter > 0) return (dash.Image, null);
+                // $04:8B75 supplies $5A to $A617 on the post-dash row.
+                // Firing expiry rebinds that row without consuming a tick.
+                if (dash.Sequence == "PostDashing" && x2PostDashAge is byte age &&
+                    age < dashFrameCounter - (PostDashing ? 0 : 1))
+                    return (28, 0x5A);
+                if (dash.Sequence is "PostDashing" or "ShootPostDashing") return (dash.Image, null);
                 return (dash.Image, (byte)(Shooting ? 0x16 : 0x66));
             }
             if (X3LandingPresentation is { } landing) return (landing.Image, null);
@@ -39,7 +60,13 @@ public partial class Player
             if (X3StandingShotPresentation is { } shot) return (shot.Image, null);
             if (AirPresentation is { } air)
             {
-                if (WallJumping) return (air.Image, null);
+                if (WallJumping)
+                {
+                    // $04:8926 returns at the third rising cell.
+                    if (GoingUp && wallJumpFrameCounter == Physics.WallJumpDuration + 1)
+                        return (air.Image, (byte)(Shooting ? 0x03 : 0x53));
+                    return (air.Image, null);
+                }
                 return (air.Image, (byte)((Shooting ? 0 : 0x50) + (Falling ? 5 : 1)));
             }
             if (WalkingPresentationTicks.HasValue) return ((byte)((Shooting ? 13 : 3) + x1WalkGunFrame), null);
@@ -66,9 +93,44 @@ public partial class Player
     {
         PlayingX3Zero = zero;
         var profile = Engine.PlayerPhysics;
-        if (zero && profile is not MegaManX3PhysicsProfile)
-            profile = Players.PlayerProfile.X3.Physics;
+        if (zero)
+        {
+            // $04:9E9D..A008. Only replace the temporary controller.
+            // The incoming pilot keeps its own ladder timing and inputs.
+            if (profile is not MegaManX3PhysicsProfile)
+                profile = Players.PlayerProfile.X3.Physics;
+            profile = profile with
+            {
+                UseOriginalLadderTiming = true,
+                LadderMountDuration = 7,
+                LadderMovementInputLatency = 0,
+                LadderDescentInputLatency = 0,
+                TopLadderDescendOffset = 24,
+                DeferTopLadderContact = true,
+                // $04:C185 extends the probe six pixels. The managed
+                // collider includes its standing contact pixel already.
+                WallSlideFloorSnapDistance = 5
+            };
+        }
         if (Physics != profile) CapturePhysics(profile);
+    }
+
+    // $04:9FE8..9FF5 tests the point at Y+16, even though the
+    // pilot's normal feet are eight pixels lower. $04:A6EA requests
+    // idle and the floor correction preserves the fractional byte.
+    private bool FinishX3ZeroLadder()
+    {
+        if (!PlayingX3Zero || !OnLadderOnly || PressedJump || !CheckCollisionWithWorld)
+            return false;
+        int y = Origin.Y.Floor();
+        int row = (y + 16) >> 4;
+        var map = Engine.World.ForegroundLayout.GetMapAtCell(row, Origin.X.Floor() >> 4);
+        if (map?.CollisionData != CollisionData.SOLID)
+            return false;
+        Origin += (0, (row << 4) - X3ZeroWorldBox.Bottom.Floor() - 1 - y);
+        SetStandState();
+        skipIdleTransitionMotion = true;
+        return true;
     }
 
     private bool OwnsX3Intro(Entity owner) =>

@@ -736,8 +736,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         Engine.PlayerProfile.UsesLegacyVisualProjection;
 
     // Attachments that were placed relative to the wall must not turn again
-    // when the X2 controller publishes the second cell's facing.
-    internal Direction WallSideOrFacing => WallSliding && UsesX2SlideFacing ? stateDirection : Direction;
+    // when X2 or the temporary pilot publishes the second cell's facing.
+    internal Direction WallSideOrFacing => WallSliding && (UsesX2SlideFacing || PlayingX3Zero) ? stateDirection : Direction;
 
     private Direction NextX23WallFacing(Direction wall) =>
         wallSlideFrameCounter < 5 ? wall : wall.Oposite();
@@ -960,7 +960,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     public bool PressingNoLeftRight => !InputLocked && !PressingLeft && !PressingRight;
 
-    private int HorizontalInputLatency => Landed &&
+    private int HorizontalInputLatency => PlayingX3Zero && OnLadderOnly ? 0 : Landed &&
         (Physics.UseOriginalWalkingStartTiming && Standing ||
          Physics.UseOriginalWalkingStopTiming && Walking || Physics.UseOriginalLandingTiming && Landing) ? 0 :
         Physics.AirMovementInputLatency.HasValue && !Landed && !OnLadder
@@ -978,7 +978,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     public bool PressedRight => !WasPressingRight && PressingRight;
 
-    private int VerticalInputLatency => OnLadderOnly && Physics.LadderMovementInputLatency.HasValue
+    private int VerticalInputLatency => (OnLadderOnly || PlayingX3Zero && Standing) && Physics.LadderMovementInputLatency.HasValue
         ? Physics.LadderMovementInputLatency.Value : Physics.MovementInputLatency;
 
     private int DownInputLatency => OnLadderOnly ? VerticalInputLatency :
@@ -1901,7 +1901,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         base.OnDeath();
     }
 
-    private void TryMoveLeft(bool standOnly = false, bool startWithNullHorizontalSpeed = false)
+    private void TryMoveLeft(bool standOnly = false, bool startWithNullHorizontalSpeed = false,
+        bool? idleProbeBlocked = null)
     {
         if (CrossingBossDoor || teleporting || TakingDamage || Dying)
             return;
@@ -1924,7 +1925,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         bool originalAirControl = Physics.UseOriginalWallSlideTiming && !Landed && !OnLadder;
         bool originalWalkingContact = Physics.UseOriginalWalkingStopTiming && Landed &&
             (Walking || Physics.UseOriginalLandingTiming && Landing);
-        bool blocked = originalWalkingContact ? (PreviousHorizontalContact & Direction.LEFT) != 0 : BlockedLeft;
+        bool blocked = idleProbeBlocked ??
+            (originalWalkingContact ? (PreviousHorizontalContact & Direction.LEFT) != 0 : BlockedLeft);
         Velocity = !startWithNullHorizontalSpeed && !standOnly && (!blocked || WasPressingLeft || originalAirControl) ? (-baseHSpeed, Velocity.Y) : (0, Velocity.Y);
 
         if (Landed)
@@ -1977,7 +1979,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
     }
 
-    private void TryMoveRight(bool standOnly = false, bool startWithNullHorizontalSpeed = false)
+    private void TryMoveRight(bool standOnly = false, bool startWithNullHorizontalSpeed = false,
+        bool? idleProbeBlocked = null)
     {
         if (CrossingBossDoor || teleporting || TakingDamage || Dying)
             return;
@@ -2000,7 +2003,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         bool originalAirControl = Physics.UseOriginalWallSlideTiming && !Landed && !OnLadder;
         bool originalWalkingContact = Physics.UseOriginalWalkingStopTiming && Landed &&
             (Walking || Physics.UseOriginalLandingTiming && Landing);
-        bool blocked = originalWalkingContact ? (PreviousHorizontalContact & Direction.RIGHT) != 0 : BlockedRight;
+        bool blocked = idleProbeBlocked ??
+            (originalWalkingContact ? (PreviousHorizontalContact & Direction.RIGHT) != 0 : BlockedRight);
         Velocity = !startWithNullHorizontalSpeed && !standOnly && (!blocked || WasPressingRight || originalAirControl) ? (baseHSpeed, Velocity.Y) : (0, Velocity.Y);
 
         if (Landed)
@@ -2159,7 +2163,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // A side stop retains the walking row and clears +$4F. $04:82D0
         // sets up idle before $82F8 can test support on the next visit.
         bool x3IdleFromWalk = x1RequestImage is >= 3 and <= 0x16 &&
-            WalkingResumeUpdatesRemaining == 0 && UsesX3GroundPresentation;
+            WalkingResumeUpdatesRemaining == 0 && UsesX3GroundPresentation ||
+            PlayingX3Zero && x1RequestImage is 0x51 or >= 0x27 and <= 0x29 or >= 0x2C and <= 0x2E;
         // $04:82D0 also consumes the landing request before $82F8 can steer.
         bool x3IdleFromLanding = x1RequestImage is 0x1D or 0x26 && UsesX3LandingPresentation;
         bool initializeX3Idle = !Engine.Paused && Standing && x3WalkIdlePending &&
@@ -2487,8 +2492,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             // $04:8422..842C uses this update's held directions against
             // the previous side contacts. Jump and weapon input already ran.
             // A matching side requests idle before $842F tests the floor.
-            if (UsesX3GroundPresentation && WalkingOnly && Physics.UseOriginalWalkingStopTiming &&
-                !InputLocked && !Engine.Paused &&
+            // $04:83B6..83BE has the same exit on the pre-walk row.
+            if (UsesX3GroundPresentation && (WalkingOnly || PlayingX3Zero && PreWalking) &&
+                Physics.UseOriginalWalkingStopTiming && !InputLocked && !Engine.Paused &&
                 (Keys.HasLeft() && (PreviousHorizontalContact & Direction.LEFT) != 0 ||
                  Keys.HasRight() && (PreviousHorizontalContact & Direction.RIGHT) != 0))
             {
@@ -2527,6 +2533,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         bool originalIdleLadderControl = Standing;
         bool originalIdleWalkingRequest = Physics.UseOriginalWalkingStartTiming && Standing && Landed;
         bool idleTurnBlockedByPreviousFacing = false;
+        bool? zeroIdleProbe = null;
         bool delayWalkingRequestAfterTurn = !Engine.Paused && idleWallTurnPending;
         if (!Engine.Paused)
             idleWallTurnPending = false;
@@ -2617,7 +2624,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             // X2 $08:96F8 and the button dash path at $9CCC both
             // request jump before $96FB decrements +$4F or $9701
             // turns X. $9834 reads direction on the first moving ascent.
-            bool jumpBeforeIdleTurn = (Physics is StrictMegaManXPhysicsProfile ||
+            // $04:831F also returns before $04:8328 turns the pilot.
+            bool jumpBeforeIdleTurn = (PlayingX3Zero || Physics is StrictMegaManXPhysicsProfile ||
                 Physics is MegaManX2PhysicsProfile { UseOriginalDashStopTiming: true } && !commandDashStarted) &&
                 Standing && PressedJump && Landed && !roofBlocksJump && !BlockedUp;
             if (Physics.UseOriginalWalkingResumeTiming && Standing && WalkingResumeUpdatesRemaining > 0 &&
@@ -2719,6 +2727,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                     // X2 idle control updates facing from current hardware input
                     // before the gun request, even while movement entry is stationary.
                     bool oldFacingBlocked = lastDirection == Direction.LEFT ? BlockedLeft : BlockedRight;
+                    // $04:8328 updates the requested heading, but $C9E3 probes
+                    // the old +$11, including a turn toward a nearby wall.
+                    if (PlayingX3Zero)
+                        zeroIdleProbe = oldFacingBlocked;
                     if (Keys.HasLeft())
                         Direction = Direction.LEFT;
                     else if (Keys.HasRight())
@@ -2821,7 +2833,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                         : frameCounter - lastMovingFrame > Physics.WalkingSpeedPreservationFrames)
                                         ? Physics.PreWalkingSpeed : Landing && Physics is StrictMegaManXPhysicsProfile
                                             ? GetDirectionalWalkingSpeed(-1) : Physics.WalkingSpeed;
-                                    TryMoveLeft(mirrored);
+                                    TryMoveLeft(mirrored, idleProbeBlocked: zeroIdleProbe);
                                     if ((delayWalkingRequestAfterTurn || originalIdleWalkingRequest) && Walking)
                                     {
                                         Velocity = Vector.NULL_VECTOR;
@@ -2830,7 +2842,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                             CurrentAnimation?.Stop();
                                     }
                                 }
-                                else if (WalkingLeftOnly && Landed)
+                                else if (Landed && (WalkingLeftOnly || PlayingX3Zero && PreWalking &&
+                                    (!PressedJump || BlockedUp) && (PreviousHorizontalContact & Direction.LEFT) != 0))
                                 {
                                     baseHSpeed = GetWalkingSpeed();
                                     TryMoveLeft();
@@ -2875,7 +2888,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                         : frameCounter - lastMovingFrame > Physics.WalkingSpeedPreservationFrames)
                                         ? Physics.PreWalkingSpeed : Landing && Physics is StrictMegaManXPhysicsProfile
                                             ? GetDirectionalWalkingSpeed(1) : Physics.WalkingSpeed;
-                                    TryMoveRight(mirrored);
+                                    TryMoveRight(mirrored, idleProbeBlocked: zeroIdleProbe);
                                     if ((delayWalkingRequestAfterTurn || originalIdleWalkingRequest) && Walking)
                                     {
                                         Velocity = Vector.NULL_VECTOR;
@@ -2884,7 +2897,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                             CurrentAnimation?.Stop();
                                     }
                                 }
-                                else if (WalkingRightOnly && Landed)
+                                else if (Landed && (WalkingRightOnly || PlayingX3Zero && PreWalking &&
+                                    (!PressedJump || BlockedUp) && (PreviousHorizontalContact & Direction.RIGHT) != 0))
                                 {
                                     baseHSpeed = GetWalkingSpeed();
                                     TryMoveRight();
@@ -2957,7 +2971,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 if (!Shooting)
                                 {
                                     Box ladderCollisionBox = Physics.UseOriginalLadderTiming
-                                        ? new Box(Origin.RoundToFloor() + WORLD_OFFSET, 1, 1)
+                                        ? new Box(Origin.RoundToFloor() + LadderProbeOffset, 1, 1)
                                         : Hitbox.ClipTop(HITBOX.Height - 5);
                                     CollisionFlags flags = Engine.World.GetCollisionFlags(ladderCollisionBox, CollisionFlags.NONE, CheckCollisionWithWorld, CheckCollisionWithSolidSprites, this);
                                     if (flags.HasFlag(CollisionFlags.TOP_LADDER))
@@ -2983,7 +2997,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                     }
                                     else if (!TopLadderClimbing && !TopLadderDescending)
                                     {
-                                        if (X2LadderAscentBlocked())
+                                        if (LadderAscentBlocked())
                                         {
                                             Velocity = Vector.NULL_VECTOR;
                                             CurrentAnimation?.Stop();
@@ -3016,7 +3030,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 if (!Shooting)
                                 {
                                     SpriteCollider collider = WorldCollider;
-                                    if (collider.Landed)
+                                    if (collider.Landed && !PlayingX3Zero)
                                     {
                                         if (!Standing)
                                             SetState(PlayerState.LAND, 0);
@@ -3767,6 +3781,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         return true;
     }
 
+    // $04:B723 and $04:9FBD measure from Y+4 for the taller pilot.
+    private Vector LadderProbeOffset => !Physics.UseOriginalLadderTiming ? Vector.NULL_VECTOR :
+        PlayingX3Zero ? WORLD_OFFSET + (0, 4) : WORLD_OFFSET;
+
     private bool TryGetLadderMountOrigin(out Vector mountOrigin)
     {
         // X2 USA $08:C418..C43D tests the actor's integer Y at X, X+8, then X-8.
@@ -3774,7 +3792,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // A lower hitbox overlapping the top must not attach an actor whose anchor is already above it.
         foreach (int offset in new[] { 0, 8, -8 })
         {
-            var probe = new Box(Origin.RoundToFloor() + (offset, 0) + (Physics.UseOriginalLadderTiming ? WORLD_OFFSET : Vector.NULL_VECTOR), 1, 1);
+            var probe = new Box(Origin.RoundToFloor() + (offset, 0) + LadderProbeOffset, 1, 1);
             foreach (var placement in Engine.World.GetCollisionPlacements(probe, CollisionFlags.NONE,
                          CheckCollisionWithWorld, CheckCollisionWithSolidSprites, this))
             {
@@ -3794,9 +3812,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     // $08:B32E..B34D samples the live map before applying upward
     // speed. $B399 holds the pose when the step was suppressed. The
     // top-rung transition and jump release have their own tests.
-    private bool X2LadderAscentBlocked()
+    // X3 $04:9F89 uses the same Y-22 probe.
+    private bool LadderAscentBlocked()
     {
-        if (Physics is not MegaManX2PhysicsProfile || !CheckCollisionWithWorld || NoClip)
+        if (Physics is not MegaManX2PhysicsProfile && !PlayingX3Zero || !CheckCollisionWithWorld || NoClip)
             return false;
         int row = (Origin.Y.Floor() - 22) >> 4;
         var map = Engine.World.ForegroundLayout.GetMapAtCell(row, Origin.X.Floor() >> 4);
@@ -3807,8 +3826,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         // The descent controller aligns X within its current map cell. A top
         // rung touched only by the side of the foot box cannot be that cell.
+        // $04:8349 uses Y+28 to find the top when Zero presses Down.
         var floor = WorldCollider.DownCollider.RoundOriginToFloor();
-        var probe = new Box(Origin.X.Floor(), floor.Bottom, STEP_SIZE, STEP_SIZE);
+        var probe = PlayingX3Zero
+            ? new Box(Origin.RoundToFloor() + (0, 28) + WORLD_OFFSET, 1, 1)
+            : new Box(Origin.X.Floor(), floor.Bottom, STEP_SIZE, STEP_SIZE);
         return Engine.World.GetCollisionFlags(probe, CollisionFlags.NONE, CheckCollisionWithWorld, false, this).IsTopLadder();
     }
 
@@ -3816,8 +3838,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         if (Engine.Paused || NoClip || !(OnLadderOnly || PreLadderClimbing))
             return false;
+        if (FinishX3ZeroLadder())
+            return true;
         // Native point probes address unshifted level pixels; terrain is offset in the engine.
-        var probe = new Box(Origin.RoundToFloor() + (Physics.UseOriginalLadderTiming ? WORLD_OFFSET : Vector.NULL_VECTOR), 1, 1);
+        var probe = new Box(Origin.RoundToFloor() + LadderProbeOffset, 1, 1);
         if (Engine.World.GetCollisionFlags(probe, CollisionFlags.NONE,
                 CheckCollisionWithWorld, CheckCollisionWithSolidSprites, this).IsLadder())
             return false;
@@ -4623,7 +4647,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         bool towardLeft = stateDirection == Direction.LEFT;
         // $08:9BEA advances the wall script. $9BED..9C01 publishes the
         // new facing before checking floor or side contact. +$4E stays put.
-        if (UsesX2SlideFacing)
+        // $04:89A6..89BA performs the same XOR from the saved wall.
+        if (UsesX2SlideFacing || PlayingX3Zero)
             Direction = NextX23WallFacing(stateDirection);
         if (Landed)
         {
@@ -4637,6 +4662,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                     baseHSpeed = Physics.WalkingSpeed;
             }
             SetStandState(0, false);
+            if (PlayingX3Zero) x3WalkIdlePending = true;
             skipIdleTransitionMotion = true;
             return;
         }
@@ -4825,6 +4851,15 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (sceneControlPrepared)
         {
             CompleteSceneMotion();
+            return;
+        }
+        // $04:9FFC integrates the ladder velocity after its point probes.
+        // A full standing sweep would stop Zero before Y+16 reaches the floor.
+        if (PlayingX3Zero && OnLadderOnly && !NoClip && !skipLadderMountMotion)
+        {
+            ResetExternalVelocity();
+            if (!Shooting)
+                Origin += Velocity.YVector;
             return;
         }
         // X2 $08:A60A integrates before $08:C31D reopens the floor probe.

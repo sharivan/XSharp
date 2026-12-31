@@ -112,7 +112,7 @@ public partial class Player
         {
             // A collision can also request idle during the movement pass.
             // Bind the new row on the next dispatch, as on a side stop.
-            if (UsesX3GroundPresentation && WalkingOnly && next == PlayerState.STAND)
+            if (UsesX3GroundPresentation && (WalkingOnly || PlayingX3Zero && PreWalking) && next == PlayerState.STAND)
                 x3WalkIdlePending = true;
             x1RequestImage = held.Image;
             x2MovementRequestTicks = held.Ticks;
@@ -131,7 +131,7 @@ public partial class Player
         // $08:9C29 also exits after the slide tick. Keep this separate
         // from a ground request, which would suppress the +$50 decrement.
         if (WallSliding && (next == PlayerState.FALL ||
-            next == PlayerState.STAND && UsesX2SlideFacing && UsesX2BaseCharge && Landed &&
+            next == PlayerState.STAND && (PlayingX3Zero || UsesX2SlideFacing && UsesX2BaseCharge) && Landed &&
             !IsCaptured && !EncounterHeld && !ScriptedWalking))
         {
             int age = wallSlideFrameCounter + 1;
