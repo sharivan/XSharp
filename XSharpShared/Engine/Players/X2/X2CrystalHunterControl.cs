@@ -81,7 +81,15 @@ public sealed class X2CrystalHunterControl
             else Retire();
             return;
         }
-        if(!Visible&&Phase!=CrystalHunterPhase.Capture){Retire();return;}
+        // $01:8DD6 calls $8EFC before checking the previous draw flag.
+        // A settled crystal still advances the timer and animation on
+        // the release visit. Flight uses its own early visibility test.
+        bool retiringSettled = !Visible && Phase == CrystalHunterPhase.Settled;
+        if (!Visible && Phase != CrystalHunterPhase.Capture && !retiringSettled)
+        {
+            Retire();
+            return;
+        }
         bool wasSolid=Solid;
         switch(Phase)
         {
@@ -114,6 +122,11 @@ public sealed class X2CrystalHunterControl
             case CrystalHunterPhase.Settled:
                 if(expiry!=0 && --expiry==0)Shatter();
                 animation.Advance();break;
+        }
+        if (retiringSettled)
+        {
+            Retire();
+            return;
         }
         if(wasSolid && Solid && dashContact)Shatter();
         Visible=unchecked((ushort)((x>>8)-cameraX+32))<320 && unchecked((ushort)((y>>8)-cameraY+16))<256;

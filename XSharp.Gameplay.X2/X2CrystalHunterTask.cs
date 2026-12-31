@@ -32,6 +32,7 @@ internal sealed class X2CrystalHunterTask
     private Vector contact;
     private Vector? pendingCapture;
     internal int? TargetSlot { get; private set; }
+    internal int? ReleasedBodySlot { get; private set; }
     internal X2ImpactSparkTask? CreatedImpact { get; private set; }
     internal X2ArmFlightActor? Weapon { get; private set; }
     internal X2Cx4SpriteRecord? Sprite => Weapon is { Submitted: true } shot ? shot.Sprite : null;
@@ -59,6 +60,7 @@ internal sealed class X2CrystalHunterTask
         var player = work.Player;
         var before = control.Snapshot;
         Weapon = null;
+        ReleasedBodySlot = null;
         CreatedImpact = null;
         Cue = null;
         ActorContact = 0;
@@ -112,11 +114,21 @@ internal sealed class X2CrystalHunterTask
         }
         else if (before.Phase == CrystalHunterPhase.Settled)
         {
-            if (!before.Visible)
-                throw new NotSupportedException("A hidden X2 crystal needs the body and placement release.");
             control.Step(terrain, cameraX, cameraY);
             HandlerMasterCycles = Support((ushort)(before.X >> 8), (ushort)(before.Y >> 8),
                 terrain.Right, ref player, out byte hit);
+            if (!control.Alive)
+            {
+                // $01:8DE3 clears the linked enemy and its placement before
+                // $DB67 returns the weapon slot. No graphics visit follows.
+                ReleasedBodySlot = TargetSlot ?? throw new InvalidOperationException(
+                    "Expected a placed captive in the X2 crystal.");
+                TargetSlot = null;
+                HandlerMasterCycles -= 316;
+                if (before.Remaining == 1)
+                    HandlerMasterCycles += 574 + (before.Script == 0xBA9D ? 108 : 0);
+                return player;
+            }
             ActorContact = hit;
         }
         else
@@ -149,7 +161,7 @@ internal sealed class X2CrystalHunterTask
                 // $C673 loads the next record. $C9B8 also visits an
                 // empty transfer list when the new frame is resident.
                 if (!attach && !formed)
-                    HandlerMasterCycles += 574 + (before.Script == 0xBA7B ? 108 : 0);
+                    HandlerMasterCycles += 574 + (before.Script is 0xBA7B or 0xBA9D ? 108 : 0);
                 HandlerMasterCycles += update.Transfers.Count == 0 ? 712 : 694 + 1060 * update.Transfers.Count;
             }
         }

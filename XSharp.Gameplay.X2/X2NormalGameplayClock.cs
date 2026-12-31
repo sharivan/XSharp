@@ -295,7 +295,13 @@ public sealed partial class X2NormalGameplayClock
     public X2LatePlayerWork ResolveChargingPlayer(byte floorState2F, byte skip64,
         Func<ushort, ushort, byte> readTile, X2ChargeParticleTask particle,
         SnesBusterChargeControl.State charge, byte health, bool arms, ReadOnlySpan<int> pool0D18,
-        ReadOnlySpan<int> pool10D8 = default)
+        ReadOnlySpan<int> pool10D8 = default) =>
+        ResolveChargingPlayer(floorState2F, skip64, readTile, particle, charge, health, arms, pool0D18, pool10D8, []);
+
+    internal X2LatePlayerWork ResolveChargingPlayer(byte floorState2F, byte skip64,
+        Func<ushort, ushort, byte> readTile, X2ChargeParticleTask particle,
+        SnesBusterChargeControl.State charge, byte health, bool arms, ReadOnlySpan<int> pool0D18,
+        ReadOnlySpan<int> pool10D8, ReadOnlySpan<int> pool1518)
     {
         ArgumentNullException.ThrowIfNull(particle);
         if (Phase != X2NormalGameplayPhase.Terrain)
@@ -305,7 +311,15 @@ public sealed partial class X2NormalGameplayClock
         Player = Player with { Arm = Player.Arm with { TriggerA5 = trigger } };
         return ResolvePlayer(floorState2F, skip64, readTile, pool10D8: pool10D8,
             pool0B48: particle.HandlerMasterCycles == 0 ? [] : [particle.HandlerMasterCycles],
-            pool0D18: pool0D18);
+            pool0D18: pool0D18, pool1518: pool1518);
+    }
+
+    // $29:D298 updates the player's gravity for the next movement visit.
+    internal void SetFieldGravity(byte gravity)
+    {
+        if (Phase != X2NormalGameplayPhase.Actors || gravity is not (32 or 64 or 128))
+            throw new InvalidOperationException("Expected a magnetic field gravity in the X2 actor pass.");
+        Player = Player with { Motion = Player.Motion with { GravityY = gravity } };
     }
 
     /// <summary>

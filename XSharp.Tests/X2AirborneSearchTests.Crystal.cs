@@ -80,6 +80,56 @@ public sealed partial class X2AirborneSearchTests
         Assert.Equal(10546, target.CrystalScan(true, shot, 0, 16, out _));
     }
 
+    private sealed class DryFloor : IX2CrystalHunterTerrain
+    {
+        public X2CrystalContact Probe(XSharp.Math.Fixed.Geometry.Vector origin) => new(origin, 4);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(4)]
+    [InlineData(65)]
+    [InlineData(106)]
+    public void HiddenSettledCrystalAdvancesThroughTheLastDispatchBeforeRetirement(int updates)
+    {
+        var floor = new DryFloor();
+        var visible = new X2CrystalHunterControl();
+        var hidden = new X2CrystalHunterControl();
+        foreach (var shot in new[] { visible, hidden })
+        {
+            shot.Begin((100, 100), true);
+            shot.Capture((100, 100));
+            for (int i = 0; i < 50 && shot.Phase == CrystalHunterPhase.Capture; i++) shot.Step(floor, 0, 0);
+            Assert.Equal(CrystalHunterPhase.Settled, shot.Phase);
+            for (int i = 0; i < updates; i++) shot.Step(floor, 0, 0);
+        }
+
+        visible.Step(floor, 0, 0);
+        hidden.Step(floor, 1000, 0);
+        Assert.Equal(visible.Snapshot with { Visible = false }, hidden.Snapshot);
+        visible.Step(floor, 0, 0);
+        hidden.Step(floor, 0, 0);
+        var retired = visible.Snapshot with { Phase = CrystalHunterPhase.Retired, Alive = false, Visible = false };
+        Assert.Equal(retired, hidden.Snapshot);
+        Assert.Null(hidden.SoundRequested);
+        hidden.Step(floor, 0, 0);
+        Assert.Equal(retired, hidden.Snapshot);
+    }
+
+    [Fact]
+    public void AnOffscreenCrystalInFlightSkipsMovementAndAnimationOnRelease()
+    {
+        var floor = new DryFloor();
+        var shot = new X2CrystalHunterControl();
+        shot.Begin((100, 100), true);
+        shot.Step(floor, 1000, 0);
+        var prior = shot.Snapshot;
+        Assert.False(prior.Visible);
+        shot.Step(floor, 0, 0);
+        Assert.Equal(prior with { Phase = CrystalHunterPhase.Retired, Alive = false }, shot.Snapshot);
+    }
+
     [Fact]
     public void CrystalFormationTestsTheCenterAndBothTileBoundaries()
     {
