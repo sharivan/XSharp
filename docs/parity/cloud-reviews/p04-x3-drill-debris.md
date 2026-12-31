@@ -36,3 +36,32 @@ selected player, camera and RNG metrics stay equal over 2,036 states.
 The separate Frost Shield control still agrees on 12,927 order pairs
 and 7,914 observations through 733. Its unassisted divergence remains
 at 734. Armor state, the projectile at 1485 and RGB remain separate.
+
+## Order within a single list
+
+The [live order test](../../../tools/parity/test_x3_drill_live_order.py)
+uses the normal movie checker to verify the BK2, every input, the
+unassisted trace and the recording. Set `XSHARP_TEST_X3_TORNADO_TRACE`
+to the private JSONL or JSONL.GZ from `PackagedMovieTraceTests` for
+this one movie, along with the usual movie, capture and ROM paths.
+Run `python -B -m unittest test_x3_drill_live_order` in `tools/parity`.
+
+For each of the 2,035 inputs, the US X3 CPU replay checks low WRAM
+and supplies six transient list orders to a second actor comparison.
+Only the list positions come from the probe. It observes 7,224 entries
+in total. The charged slot `$10D8` appears twice on 784 and 1820. The
+test verifies these repetitions and leaves their indices ambiguous.
+No tied pair depends on either duplicate. Both reports agree on every
+field outside the same-layer comparison.
+
+| Trace | Equal | Different | Unavailable | First difference |
+| --- | ---: | ---: | ---: | --- |
+| Before, end of task | 12,441 | 1 | 3,690 | 1508 |
+| Before, live lists | 15,388 | 744 | 0 | 467 |
+| After, end of task | 12,442 | 0 | 3,690 | — |
+| After, live lists | 16,132 | 0 | 0 | — |
+
+At 467 both ordinary drills share selector 2. The list submits
+`$10D8` before `$1118`. The first slot now draws in front. The extra
+evidence resolves the order of the mapped pairs only. Unsupported
+selectors and actual pixels still require their own observations.
