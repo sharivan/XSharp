@@ -1300,10 +1300,53 @@ unmodeled contacts and whole-scene comparisons remain open.
 XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2AirborneBurnerTests|FullyQualifiedName~X2TeleportPlayerTests'
 ```
 
+## Retiring the first two fragments after the blocked passes
+
+The continuous Neons test now finishes displays 492–496 (admissions
+302–306). The previous test stopped on 492 after the player call.
+Continuing the six ordinary debris updates failed on 493. Two slots
+return from $01:F10C with carry set. Both fragments have integer Y 976
+before motion, against a newly tracked camera Y of 684. The X coordinates
+685 and 754 still lie inside the horizontal window.
+
+For an unlinked $2B, $01:F10A increments the counter before $00:D813
+checks the old position. X outside −64 through 319 exits first. Otherwise
+the Y limits are −64 through 287. $00:DB5C clears words +$00, +$02 and
++$0E. Velocity, fractions and animation remain in place. The horizontal
+exit takes 966 clocks and the vertical one takes 1,114, including the
+104 already charged by the small-object scanner. The counter advanced
+from 46 to 47 in $1898 and $18B8. Both handlers ran once on 493, with
+neither called again during this interval. The other four kept moving.
+
+The player test now carries the live small-slot mask through this scan.
+It keeps the original 70 clock checks and the 475–492 player comparison.
+It also checks eight pre-instruction observations per added call at
+$CE75, $CEA8, $CF26, $CF2F, $CF49, $DC50, $D25A and $812B. A separate
+digest covers the action, 16.8 position, velocities, animation, facing,
+buster fields, both camera pairs, random seed, logic counter and the
+40-bit occupancy mask (50 bytes per call, including zero extension).
+The task-clock test recomputes both digests from the original files
+independently. The engine receives neither recorded times nor memory
+at this boundary.
+
+| Private Neons observation | SHA-256 |
+| --- | --- |
+| `tasks.csv` | `88d06d1f7af43db452e826c5fab7d43e8f8416c8c5de97baab61bb5b17d90851` |
+| `scene-memory.bin` | `7c11c018afe607df15fea33a159329247e50087ddaad32d956e8bc913aa37d80` |
+| `neons.states.gz` | `9bc65beb3a278d53cbd6af6a00b94a7f30195e9048076370e19b21d0dfa7fa6f` |
+
+Use the same X2 task root and inputs as above. The two boundary tests
+also check signed offsets that wrap through zero.
+
+```sh
+(cd tools/parity && python -B -m unittest test_x2_reploid_burst_clock test_x2_stage_task_clock test_x2_moth_approach)
+XSHARP_MUTE_AUDIO=1 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2AirborneSearchTests|FullyQualifiedName~X2TeleportPlayerTests'
+```
+
 ## Limits and reproduction
 
 Complete the missing enemy and display intervals between arrival and
-the connected interrupt window. Extend the checks past 492 and compare
+the connected interrupt window. Extend the checks past 496 and compare
 all invisible owners, layers, draw order and animations. Repeat with the
 Burner entrance, Gator, Sponge and Stag.
 Full scene verification and the unpaced host integration remain open.

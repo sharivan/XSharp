@@ -62,3 +62,25 @@ class BurstClock(unittest.TestCase):
                 for i, slot in enumerate(free):
                     self.assertEqual(0x2B, p.byte(0x1822 + slot*32))
                     self.assertEqual(0x99 - i, p.byte(0x1823 + slot*32))
+
+    def test_unlinked_fragment_checks_the_old_position_before_moving(self):
+        slot = 0x1898
+        for dx, dy, work in ((-65, 0, 966), (-64, -65, 1114), (-64, -64, 2804),
+                             (-64, 287, 2804), (319, 287, 2804), (320, -65, 966),
+                             (0, 288, 1114), (320, 0, 966)):
+            with self.subTest(dx=dx, dy=dy):
+                p = Probe(self.image, db=6, d=slot)
+                p.trace = PlayerTrace(p)
+                # Running $2B, even slot, no parent. Test wrap on the negative edges.
+                for off, value in ((0, 0x101), (2, 0x1234), (5, dx & 65535), (8, dy & 65535),
+                                   (10, 0x2B), (14, 0x8000), (16, 0x2B2E), (18, 0x202),
+                                   (20, 0xAE40), (22, 0x960D), (26, 0x80), (28, 0xF960), (30, 0x30)):
+                    p.put(slot + off, value, 2)
+                p.run(0x01F068, limit=500)
+                self.assertEqual(work, 62 + sum(clocks(p)) + 42)
+                self.assertEqual(47, p.byte(slot + 16))
+                live = work == 2804
+                self.assertEqual((0x101, 0x1234, 0x8000) if live else (0, 0, 0),
+                                 tuple(p.word(slot + off) for off in (0, 2, 14)))
+                self.assertEqual((128, 208, 0xF930) if live else (0, 0, 0xF960),
+                                 (p.byte(slot + 4), p.byte(slot + 7), p.word(slot + 28)))

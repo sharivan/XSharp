@@ -7,6 +7,25 @@ public sealed partial class X2AirborneSearchTests
 {
     private const ulong SmallPool = (1UL << 40) - 1;
 
+    [Theory]
+    [InlineData(-65, 0, 966)]
+    [InlineData(-64, -65, 1114)]
+    [InlineData(-64, -64, null)]
+    [InlineData(-64, 287, null)]
+    [InlineData(319, 287, null)]
+    [InlineData(320, -65, 966)]
+    [InlineData(0, 288, 1114)]
+    [InlineData(320, 0, 966)]
+    public void UnlinkedFragmentLeavesBeforeMovingOrDrawing(int dx, int dy, int? clocks)
+    {
+        foreach (ushort camera in new ushort[] { 0, 600, 0xFFF0 })
+        {
+            var x = unchecked((ushort)(camera + dx));
+            var y = unchecked((ushort)(camera + dy));
+            Assert.Equal(clocks, X2ReploidWork.FragmentRetirement(x, y, camera, camera) + 104);
+        }
+    }
+
     [Fact]
     public void FlashReservesOneSlotAndKeepsThePositionedCueEvenAtCapacity()
     {

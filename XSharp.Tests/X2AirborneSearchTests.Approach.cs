@@ -147,7 +147,7 @@ public sealed partial class X2AirborneSearchTests
         }
 
         internal int[] Enemies(X2ArmFlightWork flight, ushort cx, ushort cy, ReadOnlySpan<byte> bank,
-            List<X2Cx4SpriteRecord> before, List<X2Cx4SpriteRecord> after, byte[] queues, int[] row)
+            List<X2Cx4SpriteRecord> before, List<X2Cx4SpriteRecord> after, byte[] queues, int[]? row)
         {
             int playerX = flight.Player.Motion.XRaw >> 8;
             DiskBoy(playerX);
@@ -170,25 +170,45 @@ public sealed partial class X2AirborneSearchTests
                 after.Insert(queues[3], sprite);
                 queues[3]++;
             }
-            Assert.Equal(row[13..20], new int[] { owner.BodyMasterCycles, owner.ShieldMasterCycles,
-                waiting.HandlerMasterCycles, script.ScriptAddress, script.Remaining, script.Frame | 128, script.Flags });
+            if (row is not null)
+                Assert.Equal(row[13..20], new int[] { owner.BodyMasterCycles, owner.ShieldMasterCycles,
+                    waiting.HandlerMasterCycles, script.ScriptAddress, script.Remaining, script.Frame | 128, script.Flags });
             Assert.Equal(waiting.Animation, new(script.Remaining, script.Flags,
                 (byte)(script.Frame | 128), (ushort)script.ScriptAddress));
             return [owner.BodyMasterCycles, waiting.HandlerMasterCycles, owner.ShieldMasterCycles];
         }
 
         internal int[] Fragments(ushort cx, ushort cy, ReadOnlySpan<byte> bank, List<X2Cx4SpriteRecord> before,
-            byte[] queues, int visit, int[][] expected, ushort first)
+            byte[] queues, int visit, int[][] expected, ushort first, ref ulong occupied)
         {
             int[] handlers = new int[fragments.Length];
-            for (int i = 0; i < handlers.Length; i++)
+            int count = 0;
+            for (int i = 0; i < fragments.Length; i++)
             {
+                ushort slot = (ushort)(first + i * 32);
+                ulong mask = 1UL << ((slot - 0x1818) / 32);
+                if ((occupied & mask) == 0)
+                {
+                    Assert.True(visit * fragments.Length >= expected.Length);
+                    continue;
+                }
                 var piece = fragments[i];
+                int? release = X2ReploidWork.FragmentRetirement((ushort)piece.Origin.X.Floor(),
+                    (ushort)piece.Origin.Y.Floor(), cx, cy);
+                if (release is int retirement)
+                {
+                    Assert.True(visit * fragments.Length >= expected.Length);
+                    var previous = (piece.Origin, piece.VelocityX, piece.VelocityY);
+                    Assert.False(piece.Step(cx, cy));
+                    Assert.Equal(previous, (piece.Origin, piece.VelocityX, piece.VelocityY));
+                    handlers[count++] = retirement;
+                    occupied &= ~mask;
+                    continue;
+                }
                 var anim = piece.Animation;
                 var pose = new X2PlayerAnimationState(anim.Remaining, anim.Flags,
                     (byte)(anim.Frame | 128), anim.ScriptAddress);
                 Assert.True(piece.Step(cx, cy));
-                ushort slot = (ushort)(first + i * 32);
                 int x = piece.Origin.X.RawValue >> 8, y = piece.Origin.Y.RawValue >> 8;
                 var work = X2ReploidWork.Fragment(slot, piece.Counter, x, y, piece.VelocityX,
                     piece.VelocityY, false, cx, cy, pose, bank);
@@ -198,14 +218,16 @@ public sealed partial class X2AirborneSearchTests
                     queues[2]++;
                     before.Add(sprite);
                 }
-                handlers[i] = work.HandlerMasterCycles;
+                handlers[count++] = work.HandlerMasterCycles;
                 Assert.Equal(new X2PlayerAnimationState(anim.Remaining, anim.Flags,
                     (byte)(anim.Frame | 128), anim.ScriptAddress), work.Animation);
-                Assert.Equal(expected[visit * 6 + i], new int[] { visit + 48, slot, handlers[i],
-                    piece.Counter, x, y, piece.VelocityX, piece.VelocityY, anim.ScriptAddress, anim.Remaining,
-                    anim.Frame | 128, anim.Flags, work.Sprite.HasValue ? 1 : 0 });
+                int reference = visit * fragments.Length + i;
+                if (reference < expected.Length)
+                    Assert.Equal(expected[reference], new int[] { visit + 48, slot, work.HandlerMasterCycles,
+                        piece.Counter, x, y, piece.VelocityX, piece.VelocityY, anim.ScriptAddress, anim.Remaining,
+                        anim.Frame | 128, anim.Flags, work.Sprite.HasValue ? 1 : 0 });
             }
-            return handlers;
+            return handlers[..count];
         }
     }
 
@@ -300,6 +322,8 @@ public sealed partial class X2AirborneSearchTests
         Assert.Equal(6 * rows.Length, pieces.Length);
 
         using var arrivals = new BinaryWriter(new MemoryStream());
+        using var clocks = new BinaryWriter(new MemoryStream());
+        using var state = new BinaryWriter(new MemoryStream());
         var observed = new List<int[]> { Snapshot(game.Player, true) };
         var waits = new List<int>();
         X2NmiAudioState audio = default;
@@ -307,7 +331,8 @@ public sealed partial class X2AirborneSearchTests
         int admitted = 0;
         if (inputs != null) Assert.Equal(475, cursor);
         ushort Pad() => inputs == null ? (ushort)0xC100 : X2NormalPlayerAdmission.Pad(inputs[cursor++]);
-        for (int display = 1; display <= 16; display++)
+        int continuation = inputs is null ? 0 : 5;
+        for (int display = 1; display <= 16 + continuation; display++)
         {
             // The cartridge reference is only an assertion. Drive each
             // caller from the previous visit and the held input alone.
@@ -320,8 +345,8 @@ public sealed partial class X2AirborneSearchTests
                 continue;
             }
             int index = admitted++;
-            var row = rows[index];
-            if (stored)
+            var row = index < rows.Length ? rows[index] : null;
+            if (stored && row is not null)
             {
                 var control = charge![index];
                 Assert.Equal(row[0], control[0]);
@@ -338,11 +363,15 @@ public sealed partial class X2AirborneSearchTests
             if (stored)
                 audio = work.Display.NotifyStoredShot ? new(true, true, 7) :
                     work.Launch.HasValue ? new(true, true, work.Launch.Value.Sound) : default;
-            Assert.Equal(row[3], game.Seed);
-            var dispatch = new SnesNtscCpuClock(timeline.MasterCycles, timeline.HorizontalMasterCycles,
-                timeline.Scanline, timeline.OddField);
-            dispatch.AdvanceCpuWork(row[2] + X2MainActorWorkPlanner.NormalEntryMasterCycles);
-            Assert.Equal(dispatch.MasterCycles, clock.MasterCycles);
+            long dispatched = clock.MasterCycles;
+            if (row is not null)
+            {
+                Assert.Equal(row[3], game.Seed);
+                var dispatch = new SnesNtscCpuClock(timeline.MasterCycles, timeline.HorizontalMasterCycles,
+                    timeline.Scanline, timeline.OddField);
+                dispatch.AdvanceCpuWork(row[2] + X2MainActorWorkPlanner.NormalEntryMasterCycles);
+                Assert.Equal(dispatch.MasterCycles, clock.MasterCycles);
+            }
             var counts = work.PriorityCounts.ToArray();
             var before = work.BeforePlayer.ToArray().ToList();
             var after = work.AfterPlayer.ToArray().ToList();
@@ -360,8 +389,11 @@ public sealed partial class X2AirborneSearchTests
             }
             var enemies = encounter.Enemies(work, game.CameraX, game.CameraY, bank, before, after, counts, row);
             game.ResolvePlayer(8, 0, Tile, work.WeaponHandlers, work.EffectHandlers, pool1518: handlers, pool0D18: enemies);
+            long resolved = clock.MasterCycles;
             game.TrackCamera(bounds);
-            var small = encounter.Fragments(game.CameraX, game.CameraY, bank, before, counts, index, pieces, firstFragment);
+            long tracked = clock.MasterCycles;
+            var small = encounter.Fragments(game.CameraX, game.CameraY, bank, before, counts, index,
+                pieces, firstFragment, ref occupied);
             int marker = X2SmallObjectWorkPlanner.ItemTracerMarker(816, 768, game.CameraX, game.CameraY, true, out bool retired);
             Assert.False(retired);
             int[] handlersAfterTracking = [marker, .. small];
@@ -371,10 +403,11 @@ public sealed partial class X2AirborneSearchTests
                     image.AsSpan(6 * 32768, 32768), 1, (ushort)(game.Player.Motion.XRaw >> 8),
                     (ushort)(game.Player.Motion.YRaw >> 8), life);
                 handlersAfterTracking = [update.IntrinsicMasterCycles, .. handlersAfterTracking];
-                Assert.Equal(row[27..31], new int[] { update.IntrinsicMasterCycles, palette.Instruction,
-                    palette.Remaining, update.Posted ? 1 : 0 });
+                if (row is not null)
+                    Assert.Equal(row[27..31], new int[] { update.IntrinsicMasterCycles, palette.Instruction,
+                        palette.Remaining, update.Posted ? 1 : 0 });
             }
-            if (charge is not null)
+            if (charge is not null && row is not null)
             {
                 var arm = game.Player.Arm;
                 Assert.Equal(charge[index][4..], new int[] { game.LogicCounter, game.Player.Timers.Sequence,
@@ -384,7 +417,8 @@ public sealed partial class X2AirborneSearchTests
             var placements = new X2TriggerPlacementBuffer((ushort)((1 << triggers.Length) - 1));
             // Capture the two pending queues before the normal NMI can
             // drain them. Palette state has its own comparison above.
-            Assert.Equal(uploads[index], Uploads(index + 48, loader.Queue, game.Tiles));
+            if (row is not null)
+                Assert.Equal(uploads[index], Uploads(index + 48, loader.Queue, game.Tiles));
             var result = game.CompleteDisplay(image, 1, handlersAfterTracking, triggers, life, life, true, before.ToArray(), after.ToArray(),
                 true, true, audio: audio, placements: placements, priorityCounts: counts, itemSlots: items);
             Assert.Equal(triggers.Length, result.Triggers.Count);
@@ -405,6 +439,23 @@ public sealed partial class X2AirborneSearchTests
             }
             else
                 Assert.Empty(placements.Added);
+
+            if (row is null)
+            {
+                Assert.Null(result.BlockedNmi);
+                if (index == rows.Length)
+                    observed.Add(Snapshot(game.Player, true));
+                clocks.Write(timeline.MasterCycles);
+                clocks.Write(dispatched);
+                clocks.Write(resolved);
+                clocks.Write(tracked);
+                clocks.Write(result.ArmorEntry);
+                clocks.Write(result.EventScanEntry);
+                clocks.Write(result.HudEntry);
+                clocks.Write(result.SlotAcknowledgement);
+                WriteState(state, game, occupied);
+                continue;
+            }
 
             Assert.Equal(unchecked((byte)(row[0] + (stored ? 127 : entryPalette ? 240 : 34))), game.LogicCounter);
             Assert.Equal(row[4..9], new int[] { game.Player.Descriptor20, game.Player.Shot.Charge57,
@@ -466,8 +517,10 @@ public sealed partial class X2AirborneSearchTests
             else
                 Assert.Equal(timeline.MasterCycles, result.HudEntry);
             observed.Add(Snapshot(game.Player, true));
+            if (index == rows.Length - 1)
+                Assert.Equal((12, 0x36), (loader.LoadSet, (int)loader.Resource));
         }
-        Assert.Equal(14, admitted);
+        Assert.Equal(rows.Length + continuation, admitted);
         if (stored)
         {
             // BSNES pre-instruction clock digest, five Int64 values per
@@ -477,11 +530,25 @@ public sealed partial class X2AirborneSearchTests
                 Convert.ToHexString(SHA256.HashData(arrivals.BaseStream)));
         }
         Assert.Equal(new[] { 9, 16 }, waits);
-        Assert.Equal((12, 0x36), (loader.LoadSet, (int)loader.Resource));
-        Assert.NotNull(game.BeginDisplay(Pad()));
-        // One more player admission. Stop before advancing the weapon pool.
-        var next = game.DispatchPlayer(occupied, Tile, weaponSlots: task.WeaponMask);
-        observed.Add(Snapshot(next.Player, true));
+        if (inputs is null)
+        {
+            Assert.NotNull(game.BeginDisplay(Pad()));
+            // One more player admission. Stop before advancing the weapon pool.
+            var next = game.DispatchPlayer(occupied, Tile, weaponSlots: task.WeaponMask);
+            observed.Add(Snapshot(next.Player, true));
+        }
+        else
+        {
+            // Independent BSNES observations. Compare each of the eight
+            // dispatch boundaries and 50 selected state bytes per update.
+            Assert.Equal(496, cursor);
+            clocks.BaseStream.Position = 0;
+            state.BaseStream.Position = 0;
+            Assert.Equal("4EC76DD105A70A0CB784EBCDC86FF852D9D247865AC1AF7000F5EA95FC7EA9FE",
+                Convert.ToHexString(SHA256.HashData(clocks.BaseStream)));
+            Assert.Equal("3B42B46730811D8E284A38E48FDC0C436CA5EB5C2A1B957306F11236E6DBBD9A",
+                Convert.ToHexString(SHA256.HashData(state.BaseStream)));
+        }
         var reference = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor", "neons.csv"))
             .Skip(1).Select(line => line.Split(',')).Where(f => f[0] == "x2" && f[1] == "474" &&
                 int.Parse(f[2], CultureInfo.InvariantCulture) is >= 475 and <= 492).ToArray();
@@ -492,6 +559,38 @@ public sealed partial class X2AirborneSearchTests
             Assert.Equal("...R..YB....", row[3]);
             Assert.Equal(475 + i, int.Parse(row[2], CultureInfo.InvariantCulture));
             Assert.Equal(row.Skip(4).Select(n => int.Parse(n, CultureInfo.InvariantCulture)), observed[i]);
+        }
+
+        static void WriteState(BinaryWriter writer, X2NormalGameplayClock game, ulong slots)
+        {
+            var p = game.Player;
+            writer.Write(p.Mode);
+            writer.Write(p.Substate);
+            writer.Write(p.Motion.XRaw);
+            writer.Write(p.Motion.YRaw);
+            writer.Write(p.Motion.VelocityX);
+            writer.Write(p.Motion.VelocityY);
+            writer.Write(p.Motion.AirSpeed);
+            writer.Write(p.Descriptor20);
+            writer.Write(p.Flags11);
+            writer.Write(p.Animation.ScriptAddress);
+            writer.Write(p.Animation.Remaining);
+            writer.Write(p.Animation.Flags);
+            writer.Write(p.Animation.FrameFlags);
+            writer.Write(p.CachedFrame);
+            writer.Write(p.Shot.Timer50);
+            writer.Write(p.Shot.Charge57);
+            writer.Write(p.Shot.ChargeMode58);
+            writer.Write(p.Shot.Active35);
+            writer.Write(p.Arm.Stock8F);
+            writer.Write(p.Arm.TriggerA5);
+            writer.Write(game.CameraX);
+            writer.Write(game.CameraY);
+            writer.Write(game.BackgroundX);
+            writer.Write(game.BackgroundY);
+            writer.Write(game.Seed);
+            writer.Write(game.LogicCounter);
+            writer.Write(slots);
         }
 
         static string Uploads(int visit, X2GraphicsTransferQueue queue, X2CameraTileQueue tiles)

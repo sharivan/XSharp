@@ -1,5 +1,8 @@
-"""Control the stored-field edge and clock checks without any private files."""
+"""Check the scheduler edge rules and optional private task comparisons."""
 import csv
+import hashlib
+import os
+import struct
 from pathlib import Path
 import tempfile
 import unittest
@@ -79,6 +82,40 @@ class TaskObservation(unittest.TestCase):
                     task.check_lists(path, events)
             path.write_bytes(bytes(16384))
             task.check_lists(path, events)
+
+
+@unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_TASKS"), "Requires the X2 task observations")
+class MothTaskClock(unittest.TestCase):
+    def test_first_removals_after_the_second_shot(self):
+        folder = Path(os.environ["XSHARP_TEST_X2_TASKS"], "Moth Stage (begin with neons)")
+        memory = (folder / "scene-memory.bin").read_bytes()
+        self.assertEqual(918 * 8192, len(memory))
+        sites = (0xCE75, 0xCEA8, 0xCF26, 0xCF2F, 0xCF49, 0xDC50, 0xD25A, 0x812B)
+        visits = range(492, 497)
+        observed = [(n, pc, tick) for n, pc, tick, *_ in task.read_events(folder / "tasks.csv", 917)
+                    if n in visits and pc in sites]
+        self.assertEqual([(n, pc) for n in visits for pc in sites],
+                         [(n, pc) for n, pc, _ in observed])
+        clocks = b"".join(struct.pack("<Q", tick) for _, _, tick in observed)
+        self.assertEqual("4ec76dd105a70a0cb784ebcdc86ff852d9d247865ac1af7000f5ea95fc7ea9fe",
+                         hashlib.sha256(clocks).hexdigest())
+
+        # Independent layout for WriteState in X2AirborneSearchTests.Approach.
+        state = bytearray()
+        for n in visits:
+            b = memory[n*8192:(n+1)*8192]
+            p = b[0x9D8:0xA98]
+            slots = sum(bool(b[0x1818 + 32*i]) << i for i in range(40))
+            self.assertEqual(0xFF if n == 492 else 0xCF, slots)
+            state.extend(p[2:4] + p[4:7] + b"\0" + p[7:10] + b"\0" + p[26:30] + p[0x5C:0x5E])
+            state.extend(p[0x20:0x22] + p[17:18] + p[20:22])
+            state.extend(p[a] for a in (19, 15, 23, 0xA4, 0x50, 0x57, 0x58, 0x35, 0x8F, 0xA5))
+            for a in (0x1E5D, 0x1E60, 0x1E9D, 0x1EA0, 0x9D6):
+                state.extend(b[a:a+2])
+            state.extend(struct.pack("<BQ", b[0x9CC], slots))
+        self.assertEqual(50 * len(visits), len(state))
+        self.assertEqual("3b42b46730811d8e284a38e48fdc0c436ca5eb5c2a1b957306f11236e6dbbd9a",
+                         hashlib.sha256(state).hexdigest())
 
 
 if __name__ == "__main__":

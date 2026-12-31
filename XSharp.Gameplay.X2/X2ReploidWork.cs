@@ -20,6 +20,22 @@ public readonly partial record struct X2ReploidWork(int HandlerMasterCycles, X2P
     }
 
     /// <summary>
+    /// $01:F10C checks an unlinked $2B fragment at its old position and
+    /// the new camera after incrementing +$10. An early exit clears the
+    /// slot before motion or drawing. The caller removes the slot from
+    /// subsequent scans. The $F7AE trampoline is charged by ScanNormal.
+    /// </summary>
+    public static int? FragmentRetirement(ushort x, ushort y, ushort cameraX, ushort cameraY)
+    {
+        // $D813 exits before reading Y when X is out of range.
+        if (unchecked((ushort)(x - cameraX + 64)) >= 384)
+            return 966 - 104;
+        if (unchecked((ushort)(y - cameraY + 64)) >= 352)
+            return 1114 - 104;
+        return null;
+    }
+
+    /// <summary>
     /// Small actor $2B in ordinary flight. Position and velocities are
     /// post-motion. The counter at +$10 has already advanced. Return
     /// intrinsic clocks for ScanNormal, excluding the $F7AE trampoline.
