@@ -2,9 +2,12 @@ namespace XSharp.Engine.Entities;
 
 public partial class Player
 {
+    // The Intro temporarily installs Zero's X3 controller without
+    // replacing the selected pilot's profile. Its recoil and recovery
+    // still run on $04:8664 and $04:868D during that interval.
     private bool UsesX3GroundPresentation =>
-        Physics is MegaManX3PhysicsProfile && Engine.PlayerProfile.SourceGame == Content.OriginalGame.X3 &&
-        Engine.PlayerProfile.UsesLegacyVisualProjection;
+        Physics is MegaManX3PhysicsProfile && (PlayingX3Zero ||
+            Engine.PlayerProfile.SourceGame == Content.OriginalGame.X3 && Engine.PlayerProfile.UsesLegacyVisualProjection);
 
     // $04:A1EF binds the ordinary walk script on the turn. The scene
     // owner replaces the input dispatcher and must drive this clock too.

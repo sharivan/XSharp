@@ -45,7 +45,10 @@ public partial class Player
             if (WalkingPresentationTicks.HasValue) return ((byte)((Shooting ? 13 : 3) + x1WalkGunFrame), null);
             if (X3PreWalkTicks.HasValue) return (81, null);
             if (Standing && CurrentAnimation != null && IdleRequestCell(false) is { } idle) return (idle.Image, null);
-            return Falling ? ((byte)25, (byte)0x55) : default;
+            if (Falling) return (25, 0x55);
+            // Selector zero binds $4A's firing script. An unbound pose
+            // must keep its selector null, including transient requests.
+            return default;
         }
     }
 
