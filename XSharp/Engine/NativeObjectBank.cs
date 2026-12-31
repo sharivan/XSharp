@@ -139,6 +139,12 @@ public abstract partial class BaseEngine
             if (directory.Length - directory.Position != scriptLength)
                 throw new InvalidDataException($"Unexpected animation bank size in {path}.");
             if (GetSpriteSheetByName(sheetNames[i]) != null) continue;
+            // The X3 equipment page consumes unmirrored pose 0 of group $4A.
+            if (sheetNames[i] == XSharp.Engine.Entities.Player.X3ZeroBodySheet)
+            {
+                var pose = group.Frames[0];
+                zeroMenuPose = pose with { Pixels = (int[])pose.Pixels.Clone() };
+            }
             var sheet = CreateSpriteSheet(sheetNames[i], true, true);
             if (i < indexedSheetCount)
                 sheet.CurrentPalette = PrecacheObjectPalette(sheetNames[i], palettes[i]);
