@@ -63,7 +63,7 @@ public sealed partial class DopplerSigmaLayerTests
         var body = CapturedFight(stage, 3);
         RestoreLiftSlots(game);
         var expected = Read<ContactReference>("trails");
-        for (int t = 1; t < 184; t++) stage.Tick(WallRoute(t, 20));
+        for (int t = 1; t < 182; t++) stage.Tick(WallRoute(t, 20));
         var shot = Assert.Single(game.Entities.OfType<DopplerSigmaShot>(), s => s.Alive && s.Kind == 6);
         var missile = shot.SpriteSheet.GetFrameSequence("Original")[29].Texture;
         var burst = game.GetSpriteSheetByName("X3DefeatEffects").GetFrameSequence("Explosion");
@@ -74,7 +74,7 @@ public sealed partial class DopplerSigmaLayerTests
         var trail = Enumerable.Range(0, trailArt.FrameCount).Select(i => trailArt.GetFrame(i).Texture).ToHashSet();
         using var coverage = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         using var colors = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        int visit = 184;
+        int visit = 182;
         foreach (var span in expected.Windows)
         {
             Assert.Equal(visit, span.First);

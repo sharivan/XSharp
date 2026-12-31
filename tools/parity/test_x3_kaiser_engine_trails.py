@@ -135,7 +135,7 @@ def trail_windows(scene, small):
     windows = []
     visible, overlaps = Counter(), Counter()
     emitted = {}
-    for first, last in ((184, 185), (186, 188), (189, 190), (191, 192), (193, 212), (213, 216), (217, 218), (219, 225)):
+    for first, last in ((182, 183), (184, 185), (186, 188), (189, 190), (191, 192), (193, 212), (213, 216), (217, 218), (219, 225)):
         coverage, colors = sha256(), sha256()
         for t in range(first, last+1):
             n = origin+t+1+(t >= 191)
@@ -147,7 +147,7 @@ def trail_windows(scene, small):
                     continue
                 live.require((a.queue, a.attr) == planes[labels[a.owner]], f"Changed list or palette at {t}")
                 if a.owner == redirect.HERO:
-                    pose = 26 if t == 184 else 35 if t == 185 else 36 if t <= 190 else 27 if t <= 218 else 0
+                    pose = 26 if t <= 184 else 35 if t == 185 else 36 if t <= 190 else 27 if t <= 218 else 0
                     live.require(a.pose & 127 == pose, f"Different player pose at {t}")
                     continue
                 row = record(small, c.start, a.owner)
@@ -168,8 +168,8 @@ def trail_windows(scene, small):
                 live.require(scene.active(n+1) == (c, dma) and physical(scene, n+1) == (mask, ink, counts, hidden),
                              "Changed held display")
         windows.append(dict(first=first, last=last, coverage=coverage.hexdigest().upper(), colors=colors.hexdigest().upper()))
-    live.require(visible == Counter(player=20949, buster=13120, impact=6793, BG2H=5787, BG1H=4922,
-                                    trail=1482, missile=1316), f"Changed physical coverage: {visible}")
+    live.require(visible == Counter(player=21829, buster=13120, impact=6793, BG2H=5787, BG1H=4922,
+                                    trail=1482, missile=1692, other=6), f"Changed physical coverage: {visible}")
     live.require(overlaps == Counter({("player", "buster"): 496, ("trail", "buster"): 348, ("player", "impact"): 138}),
                  f"Changed OAM overlap: {overlaps}")
     births = [(0x1898, 248, 88), (0x18D8, 120, 208), (0x18F8, 24, 64), (0x1918, 184, 64),

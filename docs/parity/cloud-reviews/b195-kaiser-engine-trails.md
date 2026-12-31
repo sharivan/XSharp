@@ -49,6 +49,32 @@ requests remain outside this check. The shortened entry does not
 demonstrate an automatic replay of Cap's previous slot history.
 The first checks cover object order.
 
+## Charge on the return to idle
+
+The [release control](../../../tools/parity/test_x3_kaiser_release_charge.py)
+repeats the original room from the combat boundary at display 6398. The
+CPU reaches $04:8207 in action $0866 with a pending request at $0A7B.
+Charge starts before $04:8213 consumes the request. At $04:82F4 the
+action is $0200. Either a held or a fresh fire button leaves the
+counter at 0 and the phase at 2 on t1. Neither creates a pellet.
+With no button down the counter and phase both stay at 0. The next
+visit increments the held counter to 1.
+
+For all 185 visits the CPU checks input, counter, phase, palette timer
+and level against the lift recording. The clock reaches 20 on t21
+and 80 on t81. CGRAM $91 alternates between $7BDE and $7FFF from t25.
+The last highlight covers t181 and t182. On t183 the white is $7BDE.
+The shot gets its slot on t185 with the old counter 183.
+
+The [packaged control](../../../XSharp.Tests/DopplerSigmaReleaseChargeTests.cs)
+previously found phase 0 on t1 and a counter of 182 at release.
+The last highlight covered t182 and t183, with 420 incorrect colors
+on t183. Both package variants failed the combined t182..183 color
+digest while retaining coverage. The on-foot release now dispatches
+the unmodified X3 buster clock with firing disabled on that visit.
+The guard leaves upgraded arms, stored shots, other games and
+custom timing profiles alone.
+
 ## Physical display and fall poses
 
 The [lift observer](../../../tools/parity/test_x3_kaiser_engine_trails.py)
@@ -63,23 +89,24 @@ two X11 BadMatch messages and zero Waterbox hash mismatches.
 
 The producer at 6588 first appears on display 6589. Display 6590 keeps
 the preceding DMA and 6591 shows the next producer. The physical check
-retains that extra display. The stage comparison uses 42 logical visits
-from t184 through t225, counting the held image once. It uses the current
+retains that extra display. The stage comparison uses 44 logical visits
+from t182 through t225, counting the held image once. It uses the current
 world camera position, including the vertical shake.
 
 | Physical winner | Opaque positions |
 | --- | ---: |
-| X | 20,949 |
+| X | 21,829 |
 | Charged shot | 13,120 |
-| Missile | 1,316 |
+| Missile | 1,692 |
 | Impact | 6,793 |
 | Trail | 1,482 |
 | BG2 high | 5,787 |
 | BG1 high | 4,922 |
+| Other objects | 6 |
 
 The native calculation resolves OAM first. The shot wins 496 positions
 over X and 348 over its trails. The impact covers 138 additional points
-of X. The display test checks all 54,369 selected positions against the
+of X. The display test checks all 55,631 selected positions against the
 captured RGB values, including the BG winners. It also checks OAM
 packing, line budgets, queues, attributes, the X3 player tile transfers
 and the first fractional position of every trail.
@@ -105,11 +132,12 @@ and preserves the wait controller and the player's health.
 
 The stage hashes cover the selected objects before BG occlusion. A
 comparison of the final stage against the two physical high map planes
-is still outstanding. The last charge blink on t183 precedes this range.
+is still outstanding. The early pair includes both t182 and t183.
 
 To repeat, set XSHARP_TEST_ROM_X3 and point XSHARP_TEST_KAISER_TRAILS
 at the private normal and paused lift directories' parent. From
 tools/parity, run the observer with --write to regenerate the compact
 [projection](b195-kaiser-engine-trails.json), or without flags to
 compare it. The independent admission test uses XSHARP_TEST_KAISER_LIVE
-from the earlier room study.
+from the earlier room study. Run the charge check via
+`python -B -m unittest test_x3_kaiser_release_charge`.

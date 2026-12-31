@@ -61,6 +61,7 @@ public sealed class X3PlayerApproachControl
         {
             step = Step.Inactive;
             pilot = null;
+            player.PrimeX3ApproachCharge();
             player.RestartIdleAfterX3Wait();
             return new(Vector.NULL_VECTOR, Vector.NULL_VECTOR, PlayerState.STAND, ResetMovement: true);
         }

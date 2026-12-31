@@ -96,7 +96,21 @@ public partial class Player
 
     private bool UsesX2CampaignBuster => UsesX2BaseCharge || UsesX2ArmInterruptions;
 
-    private void UpdateNativeBusterInput()
+    // X3 $04:8207 advances charge before $04:8213 consumes the request
+    // to leave $66. $04:82F4 restarts idle without admitting a pellet.
+    internal void PrimeX3ApproachCharge()
+    {
+        if (PressingShot && !PlayingX3Zero && Engine.CurrentGame == OriginalGame.X3 &&
+            Engine.PlayerProfile.SourceGame == OriginalGame.X3 && Physics is MegaManX3PhysicsProfile &&
+            Engine.PlayerArmorEquipment.Arms == null && Engine.SelectedSpecialWeapon == null &&
+            Engine.PlayerBuster is MegaManX3BusterProfile
+                { SourceGame: OriginalGame.X3, MinimumChargeFrames: 20, FullChargeFrames: 80 } &&
+            NativeBusterChargeState is { Phase: 0, FirstStored: 0, SecondStored: 0, SaberStored: 0 } &&
+            !NativeArmFiring.Active)
+            UpdateNativeBusterInput(allowShot: false);
+    }
+
+    private void UpdateNativeBusterInput(bool allowShot = true)
     {
         // X3 US $04:AB4A returns for the entire $22 teleport, including
         // its landing animation. Holding fire starts charging after control resumes.
@@ -114,7 +128,8 @@ public partial class Player
         bool recoil = AdvancesX3RecoilCharge || AdvancesX2RecoilCharge;
         bool held = AdvancesX2CaptureCharge;
         bool stored = NativeBusterChargeState.Phase is 8 or 10;
-        bool canFire = !held && !restoring && !TakingDamage && !InputLocked && !spawning && shots < Engine.PlayerBuster.MaximumShots &&
+        bool canFire = allowShot && !held && !restoring && !TakingDamage && !InputLocked && !spawning &&
+            shots < Engine.PlayerBuster.MaximumShots &&
             Engine.CanEmitPlayerWeaponFamily(this, "buster") &&
             !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending;
         byte previousPhase = NativeCharge.Snapshot.Phase;
