@@ -5216,7 +5216,18 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
 
         if (Health > 0 && Health - damage <= 0)
+        {
+            // X3 $04:CE17 queues death without clearing +1A/+1C. Preserve
+            // the actor-pass registers separately from the frozen body.
+            if (Physics is MegaManX3PhysicsProfile && Engine.UpdatePlayerPhysicsBeforeActors &&
+                Engine.CurrentGame == Content.OriginalGame.X3 && Engine.PlayerProfile.SourceGame == Content.OriginalGame.X3 &&
+                attacker is Enemies.Enemy { OwnsPlayerCollisionPass: true } &&
+                attacker is not INativeRecoilContact { RecoilGame: not Content.OriginalGame.X3 } &&
+                MountedVehicle == null && !IsCaptured && ForcedState == PlayerState.NONE)
+                defeatControllerSpeed = incoming;
+
             Velocity = Vector.NULL_VECTOR;
+        }
 
         return true;
     }
