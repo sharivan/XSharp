@@ -24,6 +24,7 @@ public class PlayerHealthHUD : HealthHUD
 
     private void ReadPlayerHealth()
     {
+        Image = Engine.Player?.PlayingX3Zero == true ? HUDImage.ZERO : HUDImage.X;
         Capacity = Engine.HealthCapacity;
         // X2 restores life before the player is admitted to the stage.
         Value = Engine.ReadyHUD is { Alive: true, ShowsX2StartingLife: true }

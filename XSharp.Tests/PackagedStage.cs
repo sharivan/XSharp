@@ -1,4 +1,6 @@
 using System.Reflection;
+using System.Security.Cryptography;
+using System.Text.Json;
 using Moq;
 using Moq.Protected;
 using XSharp.Engine;
@@ -97,6 +99,35 @@ internal sealed class PackagedStage : IDisposable
     private readonly HashSet<OriginalGame> mountedGames = [];
     internal Func<string, bool>? IncludeStageObject { get; init; }
     internal bool IncludePlayerBanks { get; init; }
+
+    // Exercise the real schema-3 lookup and command dispatch without audio
+    // assets. PackagedStage supplies the silent decoder and muted channels.
+    internal void MountX3Music(params byte[] commands)
+    {
+        const string root = "Sounds/Native/X3/Music/";
+        var assembly = new Mock<Assembly>();
+        assembly.Setup(a => a.GetName()).Returns(new AssemblyName("PackagedX3MusicTest"));
+        var names = new List<string>();
+        void Add(string file, byte[] bytes)
+        {
+            names.Add(root + file);
+            assembly.Setup(a => a.GetManifestResourceStream(root + file)).Returns(() => new MemoryStream(bytes));
+        }
+        var entries = commands.Select(id =>
+        {
+            string file = $"x3-music-{id:X2}.flac";
+            byte[] stub = [id];
+            Add(file, stub);
+            return new
+            {
+                id, file, sampleRate = 32000, audioFrames = 180 * 32000, lossless = false,
+                sha256 = Convert.ToHexString(SHA256.HashData(stub)), pcmSha256 = ""
+            };
+        }).ToArray();
+        Add("manifest.json", JsonSerializer.SerializeToUtf8Bytes(new { schema = 3, entries }));
+        assembly.Setup(a => a.GetManifestResourceNames()).Returns(names.ToArray());
+        Game.RegisterAssetAssembly(assembly.Object);
+    }
 
     internal void MountData(OriginalGame game)
     {

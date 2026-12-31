@@ -20,7 +20,10 @@ internal sealed class X3MacCaptureControl
     internal const int HeroScripts = 0x3FCB64;
     internal const int CapturedScripts = 0x3FD09E;
     private NativeSpriteAnimation animation = new();
+    private NativeSpriteAnimation shock = new();
     private int flashClock;
+    internal int ShockImage => shock.Frame;
+    internal int BeamAge { get; private set; }
     private bool movingLeft;
     internal Step Phase { get; private set; }
     internal int Timer { get; private set; }
@@ -52,6 +55,10 @@ internal sealed class X3MacCaptureControl
         int oldGroup = Group;
         RetireShot = StartMessage = Wake = OpenCeiling = StartEntry = LoadObjects = LoadBackground = false;
         if (Completed) return;
+        // $3F:DFB8 ticks on hidden visits as well. $3F:E040 switches
+        // back to the normal hanging sequence on the attachment visit.
+        if (Phase is >= Step.Delay and <= Step.Wait) shock.Advance(0x3F0000, read);
+        if (ShowBeam) BeamAge++;
         switch (Phase)
         {
             case Step.Start:
@@ -65,6 +72,7 @@ internal sealed class X3MacCaptureControl
             case Step.Catch:
                 if (shot?.Overlaps(Origin) != true) break;
                 RetireShot = true;
+                shock.Set(X3MacEntranceControl.Scripts, 8, read);
                 Phase = Step.Delay;
                 Timer = 120;
                 Group = 0x33;
@@ -98,6 +106,7 @@ internal sealed class X3MacCaptureControl
                 if (--Timer != 0) break;
                 Phase = Step.Bind;
                 Bound = true;
+                BeamAge = 0;
                 Timer = 120;
                 break;
             case Step.Bind:

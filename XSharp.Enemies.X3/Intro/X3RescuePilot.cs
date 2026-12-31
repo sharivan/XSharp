@@ -78,9 +78,8 @@ internal sealed class X3RescuePilot : Sprite
         int frame;
         if (role == Role.Hook)
         {
-            ReadOnlySpan<byte> cells = [0, 4, 1, 5, 2, 6, 3, 7];
             Origin = scene.Anchor;
-            Pose = frame = cells[(int)(scene.FrameCounter / 2 % cells.Length)];
+            Pose = frame = Hangerter.HangerImage((int)(scene.FrameCounter % 16));
             Visible = X3ProjectileSlots.InDrawWindow(Origin);
         }
         else if (scene.Fixed is { Retired: false } actor)

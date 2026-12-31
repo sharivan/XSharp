@@ -152,7 +152,7 @@ public sealed class X3MacCharacterTests
         Assert.Equal(EntryAtlas, Hash(Pixels(game, true)));
         var baseline = Scene(game);
         Assert.Equal(EntryRoom, Hash(baseline));
-        Admit(game, 4288, 1536, 1024, 256, mac.ProximitySpawnOrigin.X.Floor(), 4352, 1711);
+        Admit(game, 4288, 1536, 1344, 224, mac.ProximitySpawnOrigin.X.Floor(), 4352, 1711);
         int start = -1, sent = -1;
         for (int t = 0; t < 2150 && !mac.Body.Completed; t++)
         {
@@ -167,7 +167,9 @@ public sealed class X3MacCharacterTests
                 Assert.Equal(-1, sent);
                 sent = t;
                 Assert.True(start >= 0);
-                Assert.Equal(start + 3, sent);
+                // $90 reserves 17 display intervals before the three
+                // object-reader grants measured in isolation.
+                Assert.Equal(start + 20, sent);
                 Assert.Equal(1, game.BackgroundTile);
                 Assert.Equal(ResidentAtlas, Hash(Pixels(game)));
                 Assert.Equal(ResidentAtlas, Hash(Pixels(game, true)));

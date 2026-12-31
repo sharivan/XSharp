@@ -12,8 +12,8 @@ internal sealed class X3MacCaptive : Sprite
     private static readonly int[] Standing = [0, 1, 2, 51, 52];
     private static readonly int[] Trapped = [0, 1, 3, 4, 5, 42, 43];
     public override bool UpdateAfterCamera => true;
-    public override byte? OriginalObjectPriority => 3;
-    public override byte? OriginalObjectPalette => 0;
+    public override byte? OriginalObjectPriority => 2;
+    public override byte? OriginalObjectPalette => 1;
     protected override byte? OriginalObjectQueue => 4;
     internal ushort Address => 0x0CC8;
 

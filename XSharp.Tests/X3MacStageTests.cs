@@ -1,4 +1,6 @@
 using XSharp.Engine;
+using XSharp.Engine.Entities.HUD;
+using XSharp.Engine.Sound;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Players;
@@ -162,11 +164,27 @@ public sealed class X3MacStageTests
 
     private static void Capture(PlayerProfile? profile)
     {
-        using var stage = new PackagedStage(true, nativeCameraBounds: true) { ProfileOverride = profile };
-        Arrival(stage);
+        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true) { ProfileOverride = profile };
+        var commands = new List<byte>();
+        if (profile == null) stage.MountX3Music(0x12, 0x31);
         var engine = stage.Game;
+        engine.NativeMusicRequested += (source, command) =>
+        {
+            Assert.Equal(OriginalGame.X3, source);
+            commands.Add(command);
+        };
+        Arrival(stage);
+        var music = engine.GetSoundChannelByIndex(3);
+        if (profile == null)
+        {
+            Assert.True(music.Playing);
+            Assert.Contains("Native/X3/Music/12", music.Stream.Source.Names);
+        }
+        commands.Clear();
         var player = engine.Player;
-        var bounds = new Box(4288, 1536, 1024, 256);
+        // The intact route writes both vertical limits to $0600.
+        // The four-pixel steps of the hanger start at camera + (256,64).
+        var bounds = new Box(4288, 1536, 5376 - 4288 + engine.Camera.Width, engine.Camera.Height);
         var controller = Assert.Single(engine.Entities.OfType<X3CameraBoundsController>());
         Assert.Equal(player, engine.Camera.FocusOn);
         controller.OnCameraConstraintsRequested(bounds);
@@ -192,6 +210,10 @@ public sealed class X3MacStageTests
         var previous = "";
         int t = -1;
         int caught = -1, entry = -1;
+        int device = -1, attached = -1, away = -1, fade = -1, sparks = 0;
+        int[] holderFrames = [0, 4, 1, 5, 2, 6, 3, 7];
+        var envelope = new NativeMusicFadeControl();
+        FixedSingle startFraction = 0;
         bool launch = false;
         for (int i = 0; i < 2000; i++)
         {
@@ -210,9 +232,104 @@ public sealed class X3MacStageTests
                 var projectile = Assert.Single(engine.Entities.OfType<X3MacProjectile>());
                 Assert.InRange((int)projectile.CameraEventSlotAddress, 0x1318, 0x14D8);
             }
-            if (actor.Fixed?.RetireShot == true) caught = t;
-            if (actor.Fixed?.StartEntry == true) entry = t;
+            if (actor.Fixed?.RetireShot == true)
+            {
+                Assert.Equal(new Vector(4384, 1536), engine.WorldCameraLeftTop);
+                caught = t;
+            }
+            if (actor.Fixed?.StartEntry == true)
+            {
+                entry = t;
+                startFraction = player.Origin.Y - player.Origin.Y.Floor();
+                Assert.Equal((4464, 1520), (player.Origin.X.Floor(), player.Origin.Y.Floor()));
+                Assert.Equal(Direction.RIGHT, player.Direction);
+            }
+            if (entry >= 0)
+            {
+                int age = t - entry;
+                if (age < 42)
+                {
+                    var expected = 1520 + FixedSingle.FromSubpixels(Enumerable.Range(1, age).Sum(i => 64 * System.Math.Min(i, 23)));
+                    Assert.Equal(expected + startFraction, player.Origin.Y);
+                    Assert.Equal(FixedSingle.FromSubpixels(System.Math.Min(age, 22) * 64), player.Velocity.Y);
+                    Assert.False(player.Landed);
+                }
+                else
+                {
+                    Assert.Equal(1703, player.Origin.Y.Floor());
+                    Assert.True(player.Landed);
+                }
+            }
+            if (actor.Fixed is { } fixedActor)
+            {
+                bool active = fixedActor is { Bound: true, StartEntry: false } && !player.PlayingX3Zero;
+                Assert.Equal(active, !engine.HP.Visible);
+                if (fixedActor.Visible)
+                {
+                    var pilot = Assert.Single(engine.Entities.OfType<X3MacCaptive>(), s => s.Visible);
+                    Assert.Equal(fixedActor.Origin, pilot.Origin);
+                    Assert.Equal(Direction.RIGHT, pilot.Direction);
+                    Assert.Equal(Direction.RIGHT, pilot.DefaultDirection);
+                    Assert.Equal((byte?)1, pilot.OriginalObjectPalette);
+                    Assert.Equal((byte?)2, pilot.OriginalObjectPriority);
+                }
+                if (fixedActor.ShowBeam)
+                {
+                    if (device < 0) device = t;
+                    if (fixedActor.Bound && attached < 0) attached = t;
+                    var carrier = Assert.Single(engine.Entities.OfType<Sprite>(), s => s.Alive &&
+                        s.SpriteSheetName == Hangerter.Data.Key && s.Origin == fixedActor.Beam);
+                    Assert.Equal((byte?)7, carrier.OriginalObjectPalette);
+                    Assert.Equal((byte?)2, carrier.OriginalObjectPriority);
+                    var age = t - (attached < 0 ? device : attached);
+                    int cell = attached < 0 ? 6 + age / 2 % 2 : holderFrames[age / 2 % 8];
+                    Assert.Equal(cell, carrier.CurrentAnimation.CurrentFrame);
+                    if (age > 1 && age < 80) Assert.True(carrier.Visible);
+                    if (fixedActor.Phase is X3MacCaptureControl.Step.Lift or X3MacCaptureControl.Step.Carry &&
+                        t > attached + 120)
+                        Assert.Equal(fixedActor.Origin - new Vector(0, 32), carrier.Origin);
+                }
+                if (fixedActor is { Bound: false, Flash: true, RetireShot: false } && caught >= 0)
+                {
+                    var shock = Assert.Single(engine.Entities.OfType<Sprite>(), s => s.Alive && s.Visible &&
+                        s.SpriteSheetName == Mac.ProjectileSheet && s.Origin == fixedActor.Origin);
+                    Assert.Equal(16 + (t - caught) / 3 % 3, shock.CurrentAnimation.CurrentFrame);
+                    Assert.Equal((byte?)5, shock.OriginalObjectPalette);
+                    sparks++;
+                }
+                if (fixedActor.Wake) away = t;
+            }
+            if (actor.Body.Phase == X3MacEntranceControl.Stage.WaitForRelease && fade < 0)
+            {
+                fade = t;
+                Assert.Equal(35, fade - away);
+                envelope.Submit(0xF6, 1, delay: 2);
+            }
+            if (profile == null && fade >= 0 && !actor.Body.Completed)
+            {
+                if (t > fade) envelope.Advance();
+                Assert.Equal(envelope.EffectiveLevel != 0, music.Playing);
+                if (music.Playing) Assert.Equal(envelope.Gain, ((IStageMusicEffect)actor).StageMusicGain);
+            }
+            if (!actor.Body.Completed) Assert.Empty(commands);
             if (actor.Body.Completed) break;
+        }
+        Assert.True(sparks > 0);
+        Assert.DoesNotContain(engine.Entities.OfType<X3MacCaptureEffect>(), fx => fx.Alive);
+        Assert.True(engine.HP.Visible);
+        Assert.True(device > caught);
+        Assert.Equal(139, attached - device);
+        Assert.Equal(370, away - device);
+        Assert.Equal(340, entry - away);
+        Assert.Equal(82, t - entry);
+        Assert.Equal(5376, controller.RequestedBounds.MaxX);
+        Assert.Equal(new byte[] { 0x31 }, commands);
+        Assert.Equal(HUDImage.ZERO, engine.HP.Image);
+        Assert.Equal(Direction.RIGHT, player.Direction);
+        if (profile == null)
+        {
+            Assert.True(music.Playing);
+            Assert.Contains("Native/X3/Music/31", music.Stream.Source.Names);
         }
         Assert.True(launch);
         Assert.True(caught > 0);

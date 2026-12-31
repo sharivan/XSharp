@@ -14,6 +14,9 @@ map layers in the capture sequence. In two direct stage tests, X3 and a
 visiting X1, the capture owner raised `LoadBackground` three visits after
 `LoadObjects`. The engine still selected bank 0 on that visit. Both
 tests failed before the new request and resources were added.
+The [paired capture of the handoff](b442-b444-mac-handoff.md)
+subsequently identified 17 preceding resource visits in the active
+stage. The direct tests now include this delay before the same request.
 
 ## Native and packaged observations
 

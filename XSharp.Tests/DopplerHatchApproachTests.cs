@@ -1,7 +1,3 @@
-using System.Reflection;
-using System.Security.Cryptography;
-using System.Text.Json;
-using Moq;
 using XSharp.Engine.Sound;
 using XSharp.Bosses.X3;
 using XSharp.Engine;
@@ -16,35 +12,6 @@ namespace XSharp.Tests;
 [Collection("Engine singleton")]
 public sealed class DopplerHatchApproachTests
 {
-    // Exercise the real schema-3 lookup and command dispatch without audio
-    // assets. PackagedStage supplies the silent decoder and muted channels.
-    private static void MountMusic(BaseEngine engine)
-    {
-        const string root = "Sounds/Native/X3/Music/";
-        var assembly = new Mock<Assembly>();
-        assembly.Setup(a => a.GetName()).Returns(new AssemblyName("SigmaMusicTest"));
-        var names = new List<string>();
-        void Add(string file, byte[] bytes)
-        {
-            names.Add(root + file);
-            assembly.Setup(a => a.GetManifestResourceStream(root + file)).Returns(() => new MemoryStream(bytes));
-        }
-        var entries = new byte[] { 0x1B, 0x2D, 0x2E }.Select(id =>
-        {
-            string file = $"x3-music-{id:X2}.flac";
-            byte[] stub = [id];
-            Add(file, stub);
-            return new
-            {
-                id, file, sampleRate = 32000, audioFrames = 180 * 32000, lossless = false,
-                sha256 = Convert.ToHexString(SHA256.HashData(stub)), pcmSha256 = ""
-            };
-        }).ToArray();
-        Add("manifest.json", JsonSerializer.SerializeToUtf8Bytes(new { schema = 3, entries }));
-        assembly.Setup(a => a.GetManifestResourceNames()).Returns(names.ToArray());
-        engine.RegisterAssetAssembly(assembly.Object);
-    }
-
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -121,7 +88,7 @@ public sealed class DopplerHatchApproachTests
     {
         using var stage = new PackagedStage(true, nativeCameraBounds: true);
         var game = stage.Game;
-        MountMusic(game);
+        stage.MountX3Music(0x1B, 0x2D, 0x2E);
         stage.LoadX3(13, 0, levelTest: true);
         for (int i = 0; i < 400 && game.Player is not { Alive: true, PlayerSpawning: false, InputLocked: false }; i++)
             stage.Tick();
@@ -148,7 +115,7 @@ public sealed class DopplerHatchApproachTests
     {
         using var stage = new PackagedStage(originalSlots, nativeCameraBounds: true);
         var game = stage.Game;
-        MountMusic(game);
+        stage.MountX3Music(0x1B, 0x2D, 0x2E);
         var commands = new List<byte>();
         game.NativeMusicRequested += (source, id) =>
         {

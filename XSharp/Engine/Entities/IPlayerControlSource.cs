@@ -23,5 +23,6 @@ public readonly record struct PlayerControlFrame(Vector Velocity, Vector Motion,
 {
     /// <summary>The scene keeps the standing image fixed instead of running idle animation.</summary>
     public bool HoldStandingCell { get; init; }
-    internal bool ProbeFromSupport { get; init; }
+    /// <summary>Allow the native extended foot probe for this scripted fall.</summary>
+    public bool ProbeFromSupport { get; init; }
 }

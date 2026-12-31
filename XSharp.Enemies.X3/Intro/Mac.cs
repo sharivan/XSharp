@@ -13,7 +13,7 @@ namespace XSharp.Enemies.X3;
 /// <summary>X3 stage 00, $62/00. The ordinary actor runs after the player.
 /// Its fixed companion is updated by the player control source, before
 /// the regular actors and projectile sweep.</summary>
-public sealed class Mac : Sprite, IPlayerControlSource
+public sealed class Mac : Sprite, IPlayerControlSource, IStageMusicEffect
 {
     internal const string Sheet = "X3.Intro.Mac", ProjectileSheet = Sheet + ".Shot";
     internal const string CapturedSheet = Sheet + ".Captured";
@@ -26,6 +26,10 @@ public sealed class Mac : Sprite, IPlayerControlSource
     private EntityReference<Player>? participant;
     private X3MacCaptureControl? capture;
     private int objectWork;
+    private X3DoorMusicFade? departureFade;
+    private bool hidHealth;
+    float IStageMusicEffect.StageMusicGain => departureFade?.Gain(Engine) ?? 1;
+    void IStageMusicEffect.AdvanceAudioFrame() => departureFade?.Advance(Engine);
     private bool controlling, previousInvincibility, previousVisibility;
     private Box previousBounds;
     private bool movedCamera;
@@ -46,10 +50,16 @@ public sealed class Mac : Sprite, IPlayerControlSource
         var bank = Engine.PrecacheObjectBank("Objects/X3/Mac.bin", [Sheet, ProjectileSheet],
             127, 22, 185 + 54 + 211 + 249 + 142 + 162, 0, 128, 2, 128, assembly);
         var hero = Engine.PrecacheObjectBank("Objects/X3/CapturedX.bin", [CapturedSheet],
-            0, 13, 0x3FD1E9 - X3MacCaptureControl.HeroScripts, 64, 96, 1, 128, assembly);
+            0, 13, 0x3FD1E9 - X3MacCaptureControl.HeroScripts, 64, 96, 1, 128, assembly, mirrorHorizontally: true);
         Banks.AddOrUpdate(Engine, bank);
         Heroes.AddOrUpdate(Engine, hero);
-        if (bank.Length != 0) Engine.PrecacheEntityAssets<X3CapsuleDialogueHUD>();
+        if (bank.Length != 0)
+        {
+            Engine.PrecacheEntityAssets<X3CapsuleDialogueHUD>();
+            Engine.PrecacheNativeMusic(OriginalGame.X3, 0x31);
+            Engine.CallPrecacheAction<Hangerter>();
+        }
+        Engine.PrecacheEntityAssets<X3MacCaptureEffect>();
         Engine.PrecacheEntityAssets<X3MacProjectile>();
         Engine.PrecacheEntityAssets<X3MacCaptive>();
         Engine.CallPrecacheAction<FallingCeiling>();
@@ -93,6 +103,8 @@ public sealed class Mac : Sprite, IPlayerControlSource
         shot = null;
         entering = controlling = movedCamera = false;
         objectWork = fallSpeed = 0;
+        departureFade = null;
+        hidHealth = false;
     }
 
     protected override Box GetHitbox() => Box.EMPTY_BOX;
@@ -145,6 +157,7 @@ public sealed class Mac : Sprite, IPlayerControlSource
             approach is { Phase: X3MacEntranceControl.Stage.Aim, Timer: 1 })
             PinCamera();
         var voice = window?.Target?.DialogueSignals ?? default;
+        bool departing = approach.Phase == X3MacEntranceControl.Stage.Depart;
         approach.Advance(Printing, voice is { Visible: true, Mouth: 0 }, true,
             capture?.Wake == true, capture is not { Completed: true }, Read);
         Origin = approach.Origin;
@@ -160,7 +173,14 @@ public sealed class Mac : Sprite, IPlayerControlSource
             var held = Engine.Entities.Create<X3MacCaptive>().Target;
             held.Start(this);
         }
+        if (departing && approach.Phase == X3MacEntranceControl.Stage.WaitForRelease)
+        {
+            // The departure sends F6/01 and F1 as Mac leaves the display.
+            departureFade = new(Engine);
+            Engine.StopNativeEffectVoices();
+        }
         if (!approach.Completed) return;
+        if (Consts.ENABLE_OST) Engine.PlayNativeMusic(OriginalGame.X3, 0x31);
         Release(false);
         Unplace();
         Kill();
@@ -183,8 +203,15 @@ public sealed class Mac : Sprite, IPlayerControlSource
         movedCamera = true;
     }
 
+    private void RestoreHealthMeter()
+    {
+        if (hidHealth && Engine.HP is { } meter) meter.Visible = true;
+        hidHealth = false;
+    }
+
     private void Release(bool cancelled)
     {
+        RestoreHealthMeter();
         if (movedCamera)
         {
             // $08:B967 restores only the far horizontal edge on success.
@@ -220,7 +247,15 @@ public sealed class Mac : Sprite, IPlayerControlSource
     PlayerControlFrame IPlayerControlSource.AdvancePlayerControl(Player player)
     {
         if (capture == null) return walk.Advance(player);
+        bool hadBeam = capture.ShowBeam, wasBound = capture.Bound;
         capture.Advance(player.Origin, Engine.WorldCameraLeftTop, Shot, Printing, objectWork > 0, player.Landed, Read);
+        if (capture.RetireShot) X3MacCaptureEffect.Request(this, X3MacCaptureEffect.Role.Shock);
+        if (!hadBeam && capture.ShowBeam) X3MacCaptureEffect.Request(this, X3MacCaptureEffect.Role.Holder);
+        if (!wasBound && capture.Bound && Engine.HP is { Visible: true } meter)
+        {
+            hidHealth = true;
+            meter.Visible = false;
+        }
         if (capture.StartMessage) window = Speak(0x31);
         if (window?.Target is { } hud) hud.ResourceBusy = capture.RequestsTiles;
         if (capture.OpenCeiling)
@@ -230,6 +265,7 @@ public sealed class Mac : Sprite, IPlayerControlSource
         }
         if (capture.StartEntry)
         {
+            RestoreHealthMeter();
             entering = player.TryEnterX3IntroZero(this, (0x1170, 0x05E0));
             if (!entering)
             {
@@ -237,10 +273,17 @@ public sealed class Mac : Sprite, IPlayerControlSource
                 Kill();
                 return new(Vector.NULL_VECTOR, Vector.NULL_VECTOR, PlayerState.STAND, true);
             }
+            // $04:B59D performs one 16-pixel step when the new
+            // centre is more than a tile above the top of the camera.
+            if (player.Origin.Y.Floor() + 16 < Engine.WorldCameraLeftTop.Y.Floor())
+                player.Origin += (0, 16);
+            player.Direction = Direction.RIGHT;
             player.CanGoOutOfCameraBounds = true;
             Engine.Entities.Create<X3ZeroPresentation>().Target.Start(player);
         }
-        if (capture.LoadObjects) objectWork = 3;
+        // With the full display dispatcher, the $90 transfer ($81)
+        // takes precedence for 17 visits. The $40 job then uses three.
+        if (capture.LoadObjects) objectWork = 17 + 3;
         if (capture.LoadBackground) Engine.RequestX3MacCharacters();
         if (objectWork > 0) objectWork--;
         player.Visible = entering;
@@ -249,11 +292,16 @@ public sealed class Mac : Sprite, IPlayerControlSource
 
         if (capture.StartEntry || !player.Landed)
         {
-            if (!capture.StartEntry)
-                fallSpeed = System.Math.Min(fallSpeed + 64, 6 * 256);
+            // The scripted fall integrates $40 before limiting the stored
+            // speed to $580. A terminal step therefore moves $5C0.
+            var distance = capture.StartEntry ? 0 : fallSpeed + 64;
+            fallSpeed = System.Math.Min(distance, 0x580);
             var speed = new Vector(0, FixedSingle.FromSubpixels(fallSpeed));
-            return new(speed, speed, PlayerState.FALL, capture.StartEntry, capture.StartEntry ? 0 : -1);
+            var motion = new Vector(0, FixedSingle.FromSubpixels(distance));
+            return new(speed, motion, PlayerState.FALL, capture.StartEntry, capture.StartEntry ? 0 : -1)
+                { ProbeFromSupport = !capture.StartEntry };
         }
-        return new(Vector.NULL_VECTOR, Vector.NULL_VECTOR, PlayerState.STAND, false, capture.Completed ? 0 : -1);
+        var heldVelocity = capture.Completed ? Vector.NULL_VECTOR : new Vector(0, FixedSingle.FromSubpixels(fallSpeed));
+        return new(heldVelocity, Vector.NULL_VECTOR, PlayerState.STAND, false, capture.Completed ? 0 : -1);
     }
 }

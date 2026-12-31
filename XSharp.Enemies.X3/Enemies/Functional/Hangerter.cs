@@ -117,11 +117,16 @@ public sealed class Hangerter : ContentEnemy
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
         X3EnemyDamage.TryReceiver02(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
 
-    private void ShowHangerFrame()
+    internal static int HangerImage(int age)
     {
         // Selector zero of $3F:E006 alternates the two four-pose groups.
         ReadOnlySpan<byte> frames = [0, 4, 1, 5, 2, 6, 3, 7];
-        SetCurrentAnimationByName("Original", frames[age / 2 % frames.Length]);
+        return frames[age / 2 % frames.Length];
+    }
+
+    private void ShowHangerFrame()
+    {
+        SetCurrentAnimationByName("Original", HangerImage(age));
         Animating = false;
     }
 

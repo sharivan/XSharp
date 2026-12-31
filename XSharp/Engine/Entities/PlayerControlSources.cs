@@ -99,9 +99,14 @@ public partial class Player
         // adds six to the foot offset. The down collider already includes
         // the first pixel. A fresh wait entered in mid-jump has no extension.
         if (sceneProbeFromSupport && sceneControlPose == PlayerState.FALL &&
-            Physics is MegaManX2PhysicsProfile && !HasSolidContact(Direction.DOWN) &&
-            !(CheckCollisionWithSolidSprites && SpriteCollider.Landed))
-            ResolveExtendedFloorSnap(Physics.WallSlideFloorSnapDistance - 1);
+            !HasSolidContact(Direction.DOWN) && !(CheckCollisionWithSolidSprites && SpriteCollider.Landed))
+        {
+            if (Physics is MegaManX2PhysicsProfile)
+                ResolveExtendedFloorSnap(Physics.WallSlideFloorSnapDistance - 1);
+            else if (PlayingX3Zero && Physics is MegaManX3PhysicsProfile)
+                // $04:C0F7 visits Zero's extended foot probe during his scripted arrival.
+                ResolveExtendedFloorSnap(5);
+        }
         // X2 $08:9499 still visits the water controller after a scripted
         // player dispatch, including a stationary gate wait.
         if (Physics is MegaManX2PhysicsProfile && Engine.CurrentGame == Content.OriginalGame.X2)
