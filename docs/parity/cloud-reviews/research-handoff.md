@@ -164,6 +164,12 @@ estados iniciais delimitados.
   toca o chefe. Os [seis subtipos de estilhaço](../native-code/x1/x1-pool-f3cf-22.md)
   escolhem três poses. No aeroporto, verificar [o retorno das plataformas](b310-airport-returns.md)
   e a ordem dos eventos no [embarque](b314-airport-scene.md).
+- **B321–323.** Nos [dois encontros com Spark Mandrill](b321-mandrill-profile.md),
+  separar o escurecimento seletivo da ROM da mistura com branco da
+  engine. As duas centelhas seguem a trajetória e a animação, mas
+  pedem a paleta do corpo. Conferir OBJ 6. Na derrota, registrar a
+  física do jogador no momento da morte. Com a opção estrita, o corpo
+  sai em u374. Com a comum, a imagem 3 continua visível.
 - **B343.** Contar a partir da primeira ordem verde de Rangda.
   A [janela de dano](b343-rangda-window.md) é de 29 a 103 em ambos
   os olhos. A engine aceita de 27 a 101. Somar duas visitas à abertura
@@ -371,6 +377,10 @@ estados iniciais delimitados.
   equipados custa 968 ciclos em vez de 900. Conferir os 19 campos em
   separado. Usar o seletor nas trocas 377, 379 e 395. O primeiro
   disparo comum em 401 ainda esbarra na condição do segundo tiro.
+- **P01, Crystal Hunter comum.** No [trecho de Burner](p01-burner-crystal.md),
+  distinguir o escudo em 402 do corpo em 419. A chamada de posição
+  custa 842 ciclos com índices de 16 bits. Em 506 o slot desativado
+  guarda 39 na ROM e 40 na engine, sem efeito visual confirmado.
 - **P01, Moth.** Reproduzir os [23 primeiros pedidos](p01-moth-boot.md),
   o [fim de READY](p01-moth-ready.md) e a [troca de arma em 189](p01-moth-switch.md).
   A [previsão até 495](p01-moth-gameplay.md) encontra as duas atualizações
@@ -484,6 +494,11 @@ estados iniciais delimitados.
   8.054 ciclos em 732, 733 e 735. Na corrida, somam 7.512 em 789
   e 7.576 em 828. Contabilizar uma só vez a paleta, o movimento,
   a animação, o pedido de pose e a transferência.
+- **P02, carga armazenada.** A [troca para Tornado Fang](p02-frost-stock.md)
+  em 996 aceita a arma sem energia, mas bloqueia a criação do projétil.
+  A volta ao Buster em 997 conserva as duas cargas. Os oito campos
+  coincidem no controle compilado dessas duas trocas. Os desvios do
+  seletor e do segundo marcador só apareceram nos testes alterados.
 - **P02, Frost Shield.** Nos controles da versão `999a448e`,
   continuar a [atualização dos fragmentos durante a recuperação](../native-x3-frost-freeze/README.md)
   reduziu as diferenças de ocupação ou posição de 1.252 para 306.

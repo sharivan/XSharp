@@ -201,6 +201,9 @@ comparisons with the managed implementation.
   against the foreground and body, then follow the [214 effects in the two defeat runs](b320-slimer-collapse.md).
 - **B321–323, X1.** Compare [Spark Mandrill in both rooms](b321-mandrill-planes.md).
   Check OBJ row 6 for sparks and image 5 for the defeat hold.
+- **B321–323, X1.** The [compiled room controls](b321-mandrill-profile.md)
+  isolate the fade, the spark palette request and the physics profile
+  captured at the lethal hit. Compare both rooms through u374.
 - **B343, X1.** The [six defeat orders](b343-rangda-orders.md)
   separate a destroyed nose from one returning to its socket.
   Check the remaining eye and both walls before restarting the cycle.
@@ -245,6 +248,9 @@ comparisons with the managed implementation.
 - **P01, X2.** The [Burner recovery](p01-burner-recovery.md) needs
   68 additional clocks per idle charge check on 368–400. Verify the
   three changes of weapon separately before following the shot on 401.
+- **P01, X2.** The [ordinary Crystal Hunter shot](p01-burner-crystal.md)
+  reaches different receivers on 402 and 419. Check the extra four
+  stack bytes on the latter request and the inactive counter on 506.
 - **P01, X2.** Start with the [receiver clock from the saved state](p01-moth-receiver.md)
   and [the two mode changes](p01-moth-modes.md). Compare
   [the interrupted transfer](p01-moth-transfer.md) against both,
@@ -279,6 +285,9 @@ comparisons with the managed implementation.
 - **P02, X3.** [Five intervals](p02-frost-residual.md) account for
   the other 8,054 clocks on 733. Compare the two grounded dashes
   on 789 and 828 to identify the extra 64 clocks in the dust check.
+- **P02, X3.** Keep [Fang ownership and energy](p02-frost-stock.md)
+  separate on 996. Check both stock markers on 997 before the next
+  blink. The two altered charge transfers have their own controls.
 - **P02, X3.** Start with [the saved opcode and pause exit](p02-frost-origin.md)
   for channel 7, the first three vectors and the first six player calls.
   [The continuous run through 835](p02-frost-carry.md) predicts

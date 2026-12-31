@@ -6298,3 +6298,35 @@ repositories. No newer question was present.
   adding 68 on 368–400. Apply the separate selector costs on 377,
   379 and 395. On 401 check admission of the ordinary Crystal Hunter
   shot. These comparisons isolate the player from the stage clock.
+
+### December 31 · Mandrill, ordinary Crystal Hunter and two stocked transfers
+
+Read through ENG-20261229-16 at
+`7f2931e7bfb7459d1adffbbbc2ac0300201acf35` after refreshing both
+repositories. The [Kaiser scroll and priority checks](b195-kaiser-clock.md)
+remain the latest verified combat comparison. The defeat run is
+still open. No newer question was present.
+
+* **[B321–323, X1](b321-mandrill-profile.md).** At t61 the level
+  calculation applied to gray 128 yields BG 0 and OBJ 128. The
+  compiled blend gives 255. Both moving sparks request the body
+  palette. Compare their actual OBJ 6 against the sheet registration
+  at OBJ 4. In the defeat sequence log the captured player physics.
+  Under the strict profile the body leaves on u374. Under the other
+  profile image 3 is still visible. These are actor and palette
+  controls before final rendering.
+* **[P01, X2](p01-burner-crystal.md).** Split the hit on the shield
+  at 402 from the body at 419. The call at `08:DB0D` preserves
+  16-bit indexes. PHX, PHY, PLY and PLX each cost eight extra clocks.
+  A width parameter explains 842 against 810 here. Keep the current
+  costs for the seven checked byte-index requests. The deactivated
+  slot on 506 retains 39 on the SNES and 40 in the control.
+* **[P02, X3](p02-frost-stock.md).** Check 996 with $1FCA=$40.
+  The next weapon is available but has no whole energy units.
+  Selection and the following two calls take 19,952 clocks. Both
+  shoulders on 997 return to Buster in 12,984 including both checks.
+  The compiled helper agrees on all eight charge fields on both
+  changes. Changing both shoulder bytes on 996 gives +$82=$04 on
+  the SNES and $06 in the helper. Clearing only +$8E instead leaves
+  different +$5B, +$5A and +$8F. Both differences require modified
+  control inputs here.
