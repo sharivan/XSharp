@@ -13,6 +13,41 @@ class WindowVisits(unittest.TestCase):
         cls.image = w.asm.load_game("X3")
         cls.expected = json.loads((w.DEST/"windows.json").read_text(encoding="utf-8"))
 
+    def test_laser_samples_height_before_charging_and_keeps_the_backdrop_through_cleanup(self):
+        from native_cx4_bridge import cpu
+
+        for start, moved, charging, firing in ((95, 96, 10, 9), (96, 95, 14, 15)):
+            with self.subTest(start=start):
+                p = cpu("X3", self.image, w.HAZARD)
+                for addr, value in ((0x1E5D, 0x700), (0x1E60, 0xA00), (0x09DD, 0x771),
+                                    (0x09E0, 0xA00 + start), (0x300, 0x4321)):
+                    p.put(addr, value, 2)
+                for addr, value in ((w.HAZARD, 65), (w.HAZARD + 10, 45),
+                                    (w.PARENT, 1), (w.PARENT + 10, 95), (0x09FF, 63)):
+                    p.put(addr, value)
+                sounds = []
+
+                def request(probe):
+                    sounds.append((t, probe.trace[-2], probe.a & 255))
+
+                with w.Window(self.image).attach(p) as device:
+                    for t in range(-2, 328):
+                        p.put(0x09CC, t & 255)
+                        if t == 1:
+                            p.put(0x09E0, 0xA00 + moved, 2)
+                        if t >= 0:
+                            p.d = w.PARENT
+                            p.run(0x059D4C, hooks={0x01802B: request})
+                            self.assertEqual(p.byte(0x0D09), charging if t < 61 else firing)
+                        p.d = w.HAZARD
+                        p.run(0x058B2E, hooks={0x01802B: request}, limit=3000)
+                        if t == -2:
+                            self.assertIn(0x058B78, p.trace)
+                        self.assertEqual(p.word(0x300), 0x7210)
+                        self.assertEqual(p.byte(0x1F58), 0 if t < 61 else 1 if t < 327 else 129)
+                    self.assertEqual(len(device.commands), 265)
+                self.assertEqual(sounds, [(0, 0x059D6E, 0x73), (61, 0x059D90, 0x72)])
+
     def test_first_odd_copy_preserves_the_unwritten_right_pointer_through_nmi(self):
         rows = w.sweep(self.image)
         self.assertEqual(w.digest_sweep(rows), self.expected["intro"])
