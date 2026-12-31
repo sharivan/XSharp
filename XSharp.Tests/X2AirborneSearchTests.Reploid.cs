@@ -1,5 +1,9 @@
 using System.Security.Cryptography;
+using XSharp.Enemies.X2;
+using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Gameplay.X2;
+using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -127,6 +131,57 @@ public sealed partial class X2AirborneSearchTests
         Assert.Equal(943, y >> 8);
         writer.Write(X2ReploidWork.Retire(linked: true));
         Assert.Equal("8F07C3D2142B88B6F033309D98CA9CCE93EE4E0ED620D7F735DABC0EE29A56CA",
+            Convert.ToHexString(SHA256.HashData(report.ToArray())));
+    }
+
+    [CartridgeFact]
+    public void ReploidWaitsForTheLandingMarkerAndTurnsOnTheFollowingVisit()
+    {
+        var bank = BootstrapGraphicsSource.ReadImage().AsSpan(0x2F * 32768, 32768);
+        var initial = X2AirborneBusterWorkTests.Load(X2AirborneBusterWorkTests.Initial()).Player;
+        using var report = new MemoryStream();
+        using var writer = new BinaryWriter(report);
+        foreach (int playerX in new[] { 302, 373, 374, 467 })
+        {
+            var player = initial with
+            {
+                Flags11 = 0x62, Descriptor20 = 0xA153,
+                Motion = initial.Motion with { XRaw = playerX << 8, YRaw = 806 << 8 }
+            };
+            static CollisionData Floor(Vector at) => at.Y >= 960 ? (CollisionData)0x3B : 0;
+            var actor = new HangedReploidMotion((373, 872));
+            for (int visit = 2; visit <= 97; visit++)
+                Assert.Equal(0, actor.Advance(visit < 14 ? 228 : visit < 16 ? 330 : visit < 40 ? 365 : playerX, Floor));
+            Assert.Equal(4, actor.State);
+            Assert.Equal(4, actor.Step);
+            X2PlayerAnimationState Pose() => new(actor.Animation.Remaining, actor.Animation.Flags,
+                (byte)(actor.Animation.Frame | 128), (ushort)actor.Animation.ScriptAddress);
+            Assert.Equal(new X2PlayerAnimationState(1, 0, 128, 0xADC0), Pose());
+            for (int i = 0; i < 17; i++)
+            {
+                var work = X2ReploidWork.PrepareHop(actor.Step, (ushort)actor.Origin.X.Floor(),
+                    (ushort)actor.Origin.Y.Floor(), actor.Facing == Direction.RIGHT, true, 196, 760, Pose(),
+                    bank, player, [], out byte step, out bool right);
+                Assert.Equal(0, actor.Advance(playerX, Floor));
+                Assert.Equal((step, right, work.Animation), (actor.Step, actor.Facing == Direction.RIGHT, Pose()));
+                var pose = work.Animation;
+                Assert.True(work.Sprite.HasValue);
+                Assert.Equal(i == 0 ? 4 : i == 1 ? 6 : 8, step);
+                Assert.Equal(i >= 2 && playerX >= 374, right);
+                writer.Write(work.HandlerMasterCycles);
+                writer.Write((ushort)actor.Origin.X.Floor());
+                writer.Write((ushort)actor.Origin.Y.Floor());
+                writer.Write(step);
+                writer.Write((byte)(right ? 64 : 0));
+                writer.Write((short)(actor.Velocity.X.RawValue >> 8));
+                writer.Write((short)(-actor.Velocity.Y.RawValue >> 8));
+                writer.Write(pose.Remaining);
+                writer.Write(pose.ScriptAddress);
+                writer.Write(pose.Flags);
+                writer.Write(pose.FrameFlags);
+            }
+        }
+        Assert.Equal("95413AD49C0CCFBD3D574D55BA2C6E5088EAF6FF5E28C5ECBDAC64BD9B5571FA",
             Convert.ToHexString(SHA256.HashData(report.ToArray())));
     }
 }

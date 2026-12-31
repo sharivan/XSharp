@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Globalization;
+using System.Security.Cryptography;
 using XSharp.Engine.Parity;
 using XSharp.Gameplay.X2;
 using XSharp.Serialization;
@@ -72,6 +73,62 @@ public sealed class X2AirborneBusterTaskTests
             Assert.Equal(side * 2048, core.VelocityX);
             Assert.Equal(costs[visit - 31], core.HandlerMasterCycles);
         }
+    }
+
+    [Theory]
+    [InlineData(false, false, 37, "B88A7C799CDD6D78739FC54FA905F8C7A5D1DCEAD3F58DB8D65871C59252AC67")]
+    [InlineData(false, true, 56, "D1D0B5DB8E1C7BE1F8491E3C81DEBEBF3055CD140F7569761D96DFB29BF1B9B6")]
+    [InlineData(true, false, 36, "69EA8AD18E191F4E40984FB6D6976B43FBB160FC29AB819EE88FAC3796186749")]
+    [InlineData(true, true, 53, "6B644307E7E27E6731134E0E2BE2BCF65FF2F937FF1F40744FFA935A14BF2498")]
+    public void LosingTheCoreAndDrainingTheTrailsUseSeparateVisits(
+        bool left, bool vertical, int length, string expected)
+    {
+        var ram = Memory(left: left);
+        ram[P + 0x50] = 0xFF;
+        var task = new X2AirborneBusterTask(ram);
+        var player = X2AirborneBusterWorkTests.Load(ram).Player;
+        var bank = X2PlayerGraphicsData.Bank05;
+        ushort cx = 576, cy = 705;
+        for (int visit = 0; visit < 32; visit++)
+        {
+            var dispatch = X2PlayerDispatchWorkPlanner.MeasureNormal(player,
+                new((ushort)(left ? 0xC200 : 0xC100), 0, (byte)(82 + visit), 0, WeaponSlots: task.WeaponMask), Dry);
+            var work = task.Visit(dispatch, cx, cy, new(), bank);
+            player = work.Player;
+            if (visit < 7) continue;
+            var core = work.Weapons[0];
+            cx = (ushort)((core.XRaw >> 8) - 128);
+            if (visit != 31) continue;
+            if (vertical) cy = (ushort)((core.YRaw >> 8) + 17);
+            else cx = (ushort)((core.XRaw >> 8) + (left ? 38 : -279));
+        }
+
+        // Compare every handler, including the visit clearing its slot.
+        // The CPU control calls the pools alone after changing the camera.
+        using var stream = new MemoryStream();
+        using var writer = new BinaryWriter(stream);
+        void Row(params int[] values)
+        {
+            foreach (int v in values) writer.Write(v);
+        }
+        for (int i = 0; i < length; i++)
+        {
+            var work = task.Visit(new(0, player, 0, null, null, []), cx, cy, new(), bank);
+            player = work.Player;
+            Row(i, task.WeaponMask, player.Shot.Active35, player.Arm.Charged7D, work.Actors.Length);
+            var next = new int[6];
+            foreach (var actor in work.Actors)
+            {
+                int q = actor.Priority;
+                Row(actor.Address, actor.HandlerMasterCycles, actor.Released ? 0 : 1, q, q < 0 ? -1 : next[q]++);
+                if (actor.Released) continue;
+                Row(actor.XRaw, actor.YRaw, unchecked((ushort)actor.VelocityX), unchecked((ushort)actor.VelocityY),
+                    actor.Variant, actor.Link, actor.Selector, actor.Remaining, actor.Image, actor.Flags);
+            }
+            if (i is 1 or 4 or 9) task = Restore(task);
+        }
+        Assert.Equal((0, 0, 0), ((int)task.WeaponMask, (int)player.Shot.Active35, (int)player.Arm.Charged7D));
+        Assert.Equal(expected, Convert.ToHexString(SHA256.HashData(stream.ToArray())));
     }
 
     [Fact]

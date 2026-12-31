@@ -1453,16 +1453,43 @@ submission. In Neons the prior submission survives the hop. The
 shield therefore tests all three airborne shots on its first return,
 and joins queue $E9 before the body in $EA.
 
-Through admission 324, the 492–514 comparison now includes 184
-absolute times and 1,242 selected state bytes. Both new visits match
-all eight timestamps. At 515 the surviving Hanged Reploid reads the
-end of its landing animation. Its next state is still outside this
-comparison.
+### End of landing, shot retirement and magnetic field
+
+The linked [entrance](../../XSharp.Tests/X2AirborneSearchTests.Approach.cs)
+now reaches display 524. Across displays 492–524 the two independent
+checks cover 264 absolute dispatch times and 1,782 selected state
+bytes. The player, shot pools, enemies and small actors advance from
+the entrance without resetting the clock or supplying phase hints.
+
+* The surviving Hanged Reploid sees the landing marker at 515.
+  $01:BFAE selects step 6. On the next visit $01:BFCA compares
+  the integer player and body X positions, turns on equality or
+  above, and sets the horizontal speed to ±384 and the upward speed
+  to 512 subpixels. The actor stays at the same position during
+  preparation. The [CPU comparison](../../tools/parity/test_x2_reploid_entrance_work.py)
+  includes 68 visits spanning both headings and equality.
+* The first satellite misses the display queue at 517. $00:D859
+  takes 294 clocks for an X miss and 458 for a Y miss versus 842
+  for a submission. The following handler changes routine. $2A:C402
+  posts the trail terminator on a separate visit, then advances
+  the cursor while the satellite holds its slot. The core retires
+  at 521. The remaining satellite takes the horizontal speed without
+  advancing on that visit. [Four independent exits](../../tools/parity/test_x2_arm_flight_work.py)
+  compare every handler, live slot and draw queue through the last
+  release, including saves during the drain.
+* The search posts small object $1B at 517 in the free slot $1878.
+  On its first visit the header scan counts four other occupied
+  slots. At 519 X is above the allowed interval. $29:D25A tests
+  player coordinates, $29:D2DA requests the neutral palette and
+  $00:DB4B retires the field. The [range controls](../../tools/parity/test_x2_magnetic_field_work.py)
+  cover the four stage rows and duplicate ownership. The scheduling
+  model handles the request only. Palette contents, in-range
+  emission and gravity changes remain outside this check.
 
 ## Limits and reproduction
 
 Complete the missing enemy and display intervals between arrival and
-the connected interrupt window. Extend the checks past 514 and compare
+the connected interrupt window. Continue from the air dash exit at 525 and compare
 all invisible owners, layers, draw order and animations. Repeat with the
 Burner entrance, Gator, Sponge and Stag.
 Full scene verification and the unpaced host integration remain open.
@@ -1482,5 +1509,5 @@ image configured. No movie file is required for the synthetic tests.
 ```sh
 export XSHARP_MUTE_AUDIO=1 XSHARP_TEST_AUDIO_DEVICE=0
 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release --filter 'FullyQualifiedName~X2PortAdmission|FullyQualifiedName~X2PendingPortBlock|FullyQualifiedName~BsnesCx4Clock|FullyQualifiedName~X2PortInterruptClock|FullyQualifiedName~X2CameraColumnInterrupt|FullyQualifiedName~X2Sprite|FullyQualifiedName~X2TaskYieldInterrupt|FullyQualifiedName~X2PostedSpriteTask|FullyQualifiedName~X2ArmorAdmission|FullyQualifiedName~X2Moth|FullyQualifiedName~X2StoredArm|FullyQualifiedName~X2PlacedLife|FullyQualifiedName~X2AirborneBuster|FullyQualifiedName~X2FirstArmBuster|FullyQualifiedName~X2GroundEntry|FullyQualifiedName~X2AirborneSearch|FullyQualifiedName~X2PurpleTrail|FullyQualifiedName~DiskBoy|FullyQualifiedName~X2Scriver|FullyQualifiedName~X2ObjectSlotInterrupt|FullyQualifiedName~X2SmallObjectWorkPlanner'
-(cd tools/parity && python -B -m unittest test_x2_spawn_dispatch test_x2_airborne_search test_x2_disk_boy_ascent test_x2_moth_approach test_x2_airborne_buster_work test_x2_first_arm_flight test_x2_arm_flight_work test_x2_moth_interrupt_reference)
+(cd tools/parity && python -B -m unittest test_x2_spawn_dispatch test_x2_airborne_search test_x2_disk_boy_ascent test_x2_magnetic_field_work test_x2_reploid_entrance_work test_x2_stage_task_clock test_x2_moth_approach test_x2_airborne_buster_work test_x2_first_arm_flight test_x2_arm_flight_work test_x2_moth_interrupt_reference)
 ```

@@ -79,6 +79,34 @@ def motion_receipt(image):
     return sha256(report).hexdigest().upper()
 
 
+def hop_receipt(image):
+    report = bytearray()
+    for player_x in (302, 373, 374, 467):
+        p = spawn(image)
+        for i in range(1, 115):
+            if i == 14:
+                p.put(0x9DD, 330, 2)
+            if i == 16:
+                p.put(0x9DD, 365, 2)
+            if i == 40:
+                p.put(0x9DD, player_x, 2)
+            cost = handler(p)
+            if p.word(BODY + 54):
+                handler(p, True)
+            if i < 97:
+                continue
+            if i == 97:
+                assert (p.word(BODY + 2), p.word(BODY + 5), p.word(BODY + 8)) == (0x404, 374, 943)
+                assert p.byte(BODY + 19) == 1 and p.word(BODY + 20) == 0xADC0
+                continue
+            assert p.byte(BODY + 2) == 4 and p.byte(0xEB) == 1
+            report.extend(struct.pack('<iHHBBHHBHBB', cost, p.word(BODY + 5), p.word(BODY + 8),
+                                      p.byte(BODY + 3), p.byte(BODY + 17) & 64, p.word(BODY + 26),
+                                      p.word(BODY + 28), p.byte(BODY + 19), p.word(BODY + 20),
+                                      p.byte(BODY + 15), p.byte(BODY + 23)))
+    return sha256(report).hexdigest().upper()
+
+
 @unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X2"), "Set XSHARP_TEST_ROM_X2 to the X2 USA image.")
 class ReploidEntranceWork(unittest.TestCase):
     @classmethod
@@ -97,6 +125,10 @@ class ReploidEntranceWork(unittest.TestCase):
                     p.put(FIRST + 32, 0)
                     self.assertEqual(4862, handler(p))
                     self.assertEqual(15, p.byte(BODY + 19))
+
+    def test_bfae_marker_then_bfca_unsigned_turn_and_first_crouch(self):
+        self.assertEqual("95413AD49C0CCFBD3D574D55BA2C6E5088EAF6FF5E28C5ECBDAC64BD9B5571FA",
+                         hop_receipt(self.image))
 
     def test_be9a_before_ed28_then_bf8c_through_db4b(self):
         self.assertEqual("8F07C3D2142B88B6F033309D98CA9CCE93EE4E0ED620D7F735DABC0EE29A56CA",

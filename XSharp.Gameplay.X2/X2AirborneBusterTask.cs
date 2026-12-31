@@ -11,6 +11,8 @@ public readonly record struct X2ArmFlightActor(ushort Address, byte Variant, ush
 {
     public int Priority => Submitted ? (Selector >> 1) + 1 : -1;
     public byte Group { get; init; } = 0x54;
+    /// <summary>This visit freed the slot before the enemy scan.</summary>
+    public bool Released { get; init; }
     public bool InhibitContact { get; init; }
     /// <summary>Live integer receiver test for the primary shot, before the enemy pass.</summary>
     public XSharp.Math.Fixed.Geometry.Box? PrimaryHitbox { get; init; }
@@ -66,7 +68,7 @@ public sealed class X2ArmFlightWork
 /// X2 USA $00:F968 for the first stored shot, or $00:F9DB and $00:FA19 for the second.
 /// The two input pools are initial reservations. Other owners keep their
 /// slots and their handlers remain the host's responsibility. Start before
-/// $08:B05F or $08:B078. Impact and second-shot retirement remain separate.
+/// $08:B05F or $08:B078. Impact and reflection require separate notification.
 /// </summary>
 [Serializable]
 public sealed partial class X2AirborneBusterTask
@@ -142,10 +144,13 @@ public sealed partial class X2AirborneBusterTask
             };
         }
 
-        var actors = new X2ArmFlightActor[partCount + followerCount];
-        for (int i = 0; i < partCount; i++)
+        // A release counts as a handler on this pass. Keep physical slot
+        // order even when a satellite outlives its core or its sibling.
+        int visited = partCount, cursor = 0;
+        var actors = new X2ArmFlightActor[visited + followerCount];
+        for (int i = 0; i < parts.Length; i++)
         {
-            var part = parts[i];
+            if (parts[i] is not { Alive: true } part) continue;
             var before = part.OriginalState;
             if (!launch)
             {
@@ -153,9 +158,19 @@ public sealed partial class X2AirborneBusterTask
                 part.Step(cameraX, cameraY, parts[0], histories[i]);
                 handlers[i] = Movement(before, previousX, part);
             }
-            if (!part.Visible || part.OriginalState is not { Routine: 2, State: 0 })
-                throw new NotSupportedException("The X2 arm shot left ordinary visible flight.");
             var state = part.OriginalState;
+            if (!part.Alive)
+            {
+                weapons.Release(i, part.Origin);
+                partCount--;
+                player = player with
+                {
+                    Shot = player.Shot with { Active35 = checked((byte)(player.Shot.Active35 - 1)) },
+                    Arm = player.Arm with { Charged7D = (byte)partCount }
+                };
+            }
+            else if (state.Routine == 2 && !part.Visible)
+                handlers[i] -= DrawingReduction(part.Origin.X.Floor(), cameraX);
             // Variant two skips $C391, retaining bit 7. Variant one posts
             // the satellite tiles once. Only the core advances its script.
             if ((launch && state.Variant != 2) || before.AnimationScript != state.AnimationScript)
@@ -166,15 +181,19 @@ public sealed partial class X2AirborneBusterTask
                     throw new NotSupportedException("Unexpected transfer list for X2 sheet $54.");
                 queue.Append(update.Transfers);
             }
-            actors[i] = new(slots[i].Address, state.Variant, i == 0 ? (ushort)0 : slots[0].Address,
+            actors[cursor++] = new(slots[i].Address, state.Variant, i == 0 ? (ushort)0 : slots[0].Address,
                 (part.Origin.X.RawValue >> 8) & 0xFFFFFF, (part.Origin.Y.RawValue >> 8) & 0xFFFFFF,
                 (short)(part.Velocity.X.RawValue >> 8), (short)(-part.Velocity.Y.RawValue >> 8),
                 state.RenderClass, state.AnimationRemaining,
-                (byte)(state.AnimationFrame | (state.Variant == 2 ? 128 : 0)), flags, handlers[i], true);
+                (byte)(state.AnimationFrame | (state.Variant == 2 ? 128 : 0)), flags, handlers[i], part.Visible)
+            {
+                Released = !part.Alive
+            };
         }
-        for (int i = 0; i < followerCount; i++)
-            actors[partCount + i] = ReadFollower(followers[i], launch, cameraX, cameraY);
-        return new(player, actors, partCount) { Display = dispatch.ArmDisplay, Launch = dispatch.ArmRequest };
+        for (int i = 0; i < followers.Length; i++)
+            if (followers[i].Slot.Address != 0)
+                actors[cursor++] = ReadFollower(i, launch, cameraX, cameraY);
+        return new(player, actors, visited) { Display = dispatch.ArmDisplay, Launch = dispatch.ArmRequest };
     }
 
     private void Launch(X2PlayerDispatchState player, X2ArmDispatchRequest request, ushort cameraX,
@@ -227,6 +246,13 @@ public sealed partial class X2AirborneBusterTask
     {
         var after = part.OriginalState;
         var velocity = part.Velocity;
+        // $C28D and $C39F test the *previous* visibility. An invisible
+        // moving visit is followed by a separate transition to routine 10.
+        if (!part.Alive) return before.Variant == 0 ? 596 : 816;
+        if (before.Routine == 10) return before.State == 0 ? 684 : 502;
+        if (after.Routine == 10) return before.Variant == 0 ? 368 : 416;
+        if (after.Routine != 2)
+            throw new NotSupportedException("Expected ordinary flight or camera retirement.");
         if (before.Variant == 0)
         {
             // $C287 applies the increment to motion before capping the
@@ -239,25 +265,42 @@ public sealed partial class X2AirborneBusterTask
                 clocks += 3388 + ((before.AnimationFlags & 128) != 0 ? 108 : 0);
             return X2MainActorWorkPlanner.LongHandler(clocks);
         }
+        // Losing the parent sets the horizontal speed and publishes
+        // the same position. Only later visits reach $C3DE / $D9E3.
+        if (after.State == 2)
+            return before.State == 0 ? (velocity.X < 0 ? 2468 : 2450)
+                : (velocity.X < 0 ? 2418 : 2412);
         // $C432 wraps the pattern when it reads duration zero. $D9AF
         // takes separate signed paths for X and the stored upward Y.
         return X2MainActorWorkPlanner.LongHandler(3908 + (after.PatternIndex < before.PatternIndex ? 130 : 0) +
             (velocity.X < 0 ? 8 : 0) + (velocity.Y > 0 ? 40 : 0));
     }
 
-    private X2ArmFlightActor ReadFollower(Follower effect, bool launch, ushort cameraX, ushort cameraY)
+    // $00:D859 short-circuits at X (294) or Y (458) instead of queuing (842).
+    private static int DrawingReduction(int x, ushort cameraX) =>
+        unchecked((ushort)(x - cameraX + 32)) >= 320 ? 548 : 384;
+
+    private X2ArmFlightActor ReadFollower(int index, bool launch, ushort cameraX, ushort cameraY)
     {
+        var effect = followers[index];
         var point = histories[effect.Parent].Read(parts[effect.Parent].OriginalState.TrailIndex, effect.Ordinal);
-        bool visible = point != X2ArmTrailPoint.Empty;
-        if (visible && (unchecked((ushort)(point.X - cameraX + 32)) >= 320 ||
-                        unchecked((ushort)(point.Y - cameraY + 16)) >= 256))
-            throw new NotSupportedException("The X2 history point has left the viewport.");
+        if (point.Terminal)
+        {
+            // $01:855B..$00:DB5C. Each reader waits for its own end marker.
+            effects.Release(index, effect.Slot.ApplyFractions(default));
+            followers[index] = default;
+            followerCount--;
+            return new() { Address = effect.Slot.Address, HandlerMasterCycles = 880, Released = true };
+        }
+        bool visible = unchecked((ushort)(point.X - cameraX + 32)) < 320 &&
+            unchecked((ushort)(point.Y - cameraY + 16)) < 256;
         // $01:8539 selects the sequence only on initialization. Later
         // visits read a point and publish the same frame without advancing.
         var slot = effect.Slot;
         return new(slot.Address, effect.Ordinal, slots[effect.Parent].Address,
             (point.X << 8) | slot.FractionX, (point.Y << 8) | slot.FractionY, 0, 0,
             point.RenderClass, 16, (byte)(effect.Ordinal == 0 ? 0x81 : 0x80), flags,
-            X2MainActorWorkPlanner.LongHandler(1192 + (launch ? 1386 : 0) + (visible ? 548 : 0)), visible);
+            X2MainActorWorkPlanner.LongHandler(1740 + (launch ? 1386 : 0) -
+                (visible ? 0 : DrawingReduction(point.X, cameraX))), visible);
     }
 }

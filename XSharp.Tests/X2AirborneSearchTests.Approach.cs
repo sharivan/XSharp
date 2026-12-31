@@ -15,6 +15,45 @@ namespace XSharp.Tests;
 
 public sealed partial class X2AirborneSearchTests
 {
+    [CartridgeFact]
+    public void FieldsCountOtherLiveOwnersAndRetireAtThePlayerMargin()
+    {
+        var bank = BootstrapGraphicsSource.ReadImage().AsSpan(6 * 32768, 32768);
+        var queue = new X2GraphicsTransferQueue();
+        foreach (var (otherFields, clocks) in new[] { (1UL, 8964), (3UL, 9156) })
+        {
+            var duplicate = new X2MagneticFieldTask(3, 0, 896, 928, 0xFA3E);
+            Assert.Equal(clocks, X2MainActorWorkPlanner.LongHandler(
+                duplicate.Visit(15, 8 | otherFields, 772, 788, bank, queue)));
+            Assert.True(duplicate.Retired);
+            Assert.False(queue.PalettePending);
+        }
+
+        for (byte id = 0; id < 4; id++)
+        {
+            var row = bank.Slice(0x69D9 + 9 * id, 9);
+            int left = BinaryPrimitives.ReadUInt16LittleEndian(row[1..]) - 192;
+            int right = BinaryPrimitives.ReadUInt16LittleEndian(row[3..]) + 192;
+            int top = BinaryPrimitives.ReadUInt16LittleEndian(row[5..]);
+            int bottom = BinaryPrimitives.ReadUInt16LittleEndian(row[7..]);
+            foreach (var (x, y, cost) in new[] { (left - 1, top, 2154), (right, top, 2240),
+                (left, top - 1, 2342), (right - 1, bottom, 2404) })
+            {
+                queue = new();
+                var field = new X2MagneticFieldTask(3, id, 896, 928, 0xFA3E);
+                Assert.Equal(8864, X2MainActorWorkPlanner.LongHandler(field.Visit(15, 8, 0, 0, bank, queue)));
+                Assert.Equal((2, id == 0 ? 0 : 4, 10, 1), ((int)field.Routine, (int)field.Mode,
+                    (int)field.Remaining, (int)field.EmissionDelay));
+                Assert.False(queue.PalettePending);
+                Assert.Equal(cost, X2MainActorWorkPlanner.LongHandler(
+                    field.Visit(15, 8, (ushort)x, (ushort)y, bank, queue)));
+                Assert.True(queue.PalettePending);
+                Assert.True(field.Retired);
+                Assert.Equal(0, field.Routine);
+            }
+        }
+    }
+
     internal sealed class Approach
     {
         internal readonly HangedReploidMotion Surviving = new((643, 880));
@@ -225,13 +264,17 @@ public sealed partial class X2AirborneSearchTests
             before.Add(owner.Sprite!.Value);
             queues[2]++;
             var script = Surviving.Animation;
-            Assert.Equal((4, 4), ((int)Surviving.State, (int)Surviving.Step));
+            Assert.Equal(4, Surviving.State);
             var pose = new X2PlayerAnimationState(script.Remaining, script.Flags,
                 (byte)(script.Frame | 128), (ushort)script.ScriptAddress);
-            var waiting = X2ReploidWork.Landing((ushort)Surviving.Origin.X.Floor(),
-                (ushort)Surviving.Origin.Y.Floor(), false, visible, cx, cy, pose, bank,
-                flight.Player, flight.Weapons);
-            Surviving.Advance(playerX, Material);
+            var origin = Surviving.Origin;
+            var waiting = X2ReploidWork.PrepareHop(Surviving.Step, (ushort)origin.X.Floor(),
+                (ushort)origin.Y.Floor(), Surviving.Facing == Direction.RIGHT, visible, cx, cy, pose, bank,
+                flight.Player, flight.Weapons, out byte step, out bool right);
+            Assert.Equal(0, Surviving.Advance(playerX, Material));
+            Assert.Equal((origin, step, right), (Surviving.Origin, Surviving.Step, Surviving.Facing == Direction.RIGHT));
+            Assert.Equal(step == 8 ? (right ? 384 : -384, -512) : (0, 0),
+                (Surviving.Velocity.X.RawValue >> 8, Surviving.Velocity.Y.RawValue >> 8));
             visible = waiting.Sprite.HasValue;
             if (waiting.Sprite is { } sprite)
             {
@@ -402,8 +445,9 @@ public sealed partial class X2AirborneSearchTests
         ushort Pad() => inputs == null ? (ushort)0xC100 : X2NormalPlayerAdmission.Pad(inputs[cursor++]);
         var effects = new X2NormalStageTasks.DashEffect?[40];
         var fractionsY = new byte[40];
-        ulong sparkSlots = 0;
-        int continuation = inputs is null ? 0 : 23;
+        ulong sparkSlots = 0, fieldSlots = 0;
+        X2MagneticFieldTask? field = null;
+        int continuation = inputs is null ? 0 : 33;
         for (int display = 1; display <= 16 + continuation; display++)
         {
             // The cartridge reference is only an assertion. Drive each
@@ -431,9 +475,9 @@ public sealed partial class X2AirborneSearchTests
             }
             var timeline = new SnesNtscCpuClock(clock.MasterCycles, clock.HorizontalMasterCycles,
                 clock.Scanline, clock.OddField);
-            var work = game.DispatchAirborneBuster(task, occupied | sparkSlots, Tile, out var move);
+            var work = game.DispatchAirborneBuster(task, occupied | sparkSlots | fieldSlots, Tile, out var move);
             X2NormalStageTasks.AllocateEffects(prior.Player, move, effects, fractionsY);
-            sparkSlots = move.SmallSlots & ~occupied;
+            sparkSlots = move.SmallSlots & ~(occupied | fieldSlots);
             if (stored)
                 audio = work.Display.NotifyStoredShot ? new(true, true, 7) :
                     work.Launch.HasValue ? new(true, true, work.Launch.Value.Sound) :
@@ -486,11 +530,25 @@ public sealed partial class X2AirborneSearchTests
                 counts[2]++;
                 before.Add(draws[0]);
             }
+            int fieldWork = 0;
+            if (field is not null)
+            {
+                fieldWork = field.Visit(occupied | sparkSlots | fieldSlots, fieldSlots,
+                    (ushort)(game.Player.Motion.XRaw >> 8), (ushort)(game.Player.Motion.YRaw >> 8),
+                    image.AsSpan(6 * 32768, 32768), loader.Queue);
+                if (field.Retired)
+                {
+                    field = null;
+                    fieldSlots = 0;
+                }
+            }
             var small = encounter.Fragments(game.CameraX, game.CameraY, bank, before, counts, index,
                 pieces, firstFragment, ref occupied, fractionsY);
             int marker = X2SmallObjectWorkPlanner.ItemTracerMarker(816, 768, game.CameraX, game.CameraY, true, out bool retired);
             Assert.False(retired);
-            int[] handlersAfterTracking = [marker, .. sparks.AsSpan(0, sparksVisited), .. small];
+            int[] handlersAfterTracking = fieldWork == 0
+                ? [marker, .. sparks.AsSpan(0, sparksVisited), .. small]
+                : [marker, .. sparks.AsSpan(0, sparksVisited), fieldWork, .. small];
             if (palette is not null)
             {
                 var update = palette.Visit(loader.Queue, image.AsSpan(5 * 32768, 32768),
@@ -508,7 +566,11 @@ public sealed partial class X2AirborneSearchTests
                     game.Player.Timers.SequenceTime, arm.PaletteTimer5B, arm.PaletteCountdown5A, arm.PaletteSelector82,
                     arm.Stock8F, loader.Queue.PalettePending ? 1 : 0, loader.Queue.PlayerPaletteRequests, audio.Command });
             }
-            var placements = new X2TriggerPlacementBuffer((ushort)((1 << triggers.Length) - 1));
+            var placements = new X2TriggerPlacementBuffer((ushort)((1 << triggers.Length) - 1), null, false,
+                occupied | sparkSlots | fieldSlots, field is null ? [] : [field.PlacementAddress])
+            {
+                CollectMagneticFields = true
+            };
             // Capture the two pending queues before the normal NMI can
             // drain them. Palette state has its own comparison above.
             if (row is not null)
@@ -522,6 +584,12 @@ public sealed partial class X2AirborneSearchTests
                 Assert.False(visit.Retired);
                 Assert.Equal(0, visit.BoundWrites);
                 triggers[i] = visit.Retain(triggers[i]);
+            }
+            if (placements.Fields.Count != 0)
+            {
+                Assert.Null(field);
+                field = Assert.Single(placements.Fields);
+                fieldSlots = 1UL << field.Slot;
             }
             if (!placements.ItemSlots.IsEmpty)
             {
@@ -547,7 +615,7 @@ public sealed partial class X2AirborneSearchTests
                 clocks.Write(result.EventScanEntry);
                 clocks.Write(result.HudEntry);
                 clocks.Write(result.SlotAcknowledgement);
-                WriteState(state, game, occupied | sparkSlots);
+                WriteState(state, game, occupied | sparkSlots | fieldSlots);
                 continue;
             }
 
@@ -635,12 +703,12 @@ public sealed partial class X2AirborneSearchTests
         {
             // Independent BSNES observations. Compare each of the eight
             // dispatch boundaries and 54 selected state bytes per update.
-            Assert.Equal(514, cursor);
+            Assert.Equal(524, cursor);
             clocks.BaseStream.Position = 0;
             state.BaseStream.Position = 0;
-            Assert.Equal("4BB48E50BF48C7BB39F2056B5FE8BF0A3834A8AB5B3A396C4A9A8A6185DA0514",
+            Assert.Equal("166B7F7756C797CFEF395D5B29A8FD363ED39B487C71D67AB54910DF2D0BBE0A",
                 Convert.ToHexString(SHA256.HashData(clocks.BaseStream)));
-            Assert.Equal("F34CDC9189CB5012AE35BC3FF7C541396910E9136FDCF08756C9D69CB6747AB7",
+            Assert.Equal("B71588C2E092F6A5CEF35FB28CD9EF96B2FEB63F4548DB434F77ECDC91C98554",
                 Convert.ToHexString(SHA256.HashData(state.BaseStream)));
         }
         var reference = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor", "neons.csv"))

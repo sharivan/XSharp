@@ -49,8 +49,11 @@ internal readonly record struct X2ContactBox(ushort X, ushort Y, int OffsetX, in
                 clocks += weapon.InhibitContact ? 54 : 132 + Miss(new(x, y, 0, 4, 20, 20, right));
                 continue;
             }
-            if (weapon.Group == 0x54 && weapon.Submitted)
+            if (weapon.Group == 0x54)
             {
+                // $08:D7AC reads the occupied word, not the Cx4 drawing
+                // queue. Even a satellite draining its tail is still live.
+                if (weapon.Released) continue;
                 bool core = weapon.Variant == 0;
                 // $06:BA4D and $06:BA51.
                 clocks += 132 + Miss(new(x, y, core ? -2 : 0, 0, core ? 15 : 8, core ? 18 : 8, right));

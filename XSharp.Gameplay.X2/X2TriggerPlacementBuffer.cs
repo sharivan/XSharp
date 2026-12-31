@@ -43,6 +43,7 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
     private List<X2ScriverTask>? enemies;
     private List<X2PendingEnemy>? pending;
     private List<X2TracerPlacement>? markers;
+    private List<X2MagneticFieldTask>? fields;
     private List<X2PalettePlacement>? palettes;
     private List<X2ObserverPlacement>? observers;
     private byte[]? items;
@@ -73,6 +74,9 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
     public IReadOnlyList<X2ObserverPlacement> Observers =>
         observers is null ? Array.Empty<X2ObserverPlacement>() : observers;
 
+    public bool CollectMagneticFields { get; init; }
+    public IReadOnlyList<X2MagneticFieldTask> Fields => fields is null ? Array.Empty<X2MagneticFieldTask>() : fields;
+
     public ushort OccupiedSlots { get; private set; } = occupiedSlots;
     public IReadOnlyList<X2GraphicsTrigger> Added => added is null ? Array.Empty<X2GraphicsTrigger>() : added;
 
@@ -91,6 +95,10 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
         if (added != null)
             foreach (var actor in added)
                 if (actor.PlacementAddress == address)
+                    return true;
+        if (fields != null)
+            foreach (var field in fields)
+                if (field.PlacementAddress == address)
                     return true;
         if (markers != null)
             foreach (var marker in markers)
@@ -128,7 +136,8 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
         else if (type == 1)
         {
             bool observer = queuePendingEnemies && bank[pos + 3] == 0x21 && bank[pos + 4] == 0;
-            if (!OccupiedSmall.HasValue || !observer && (bank[pos + 3], bank[pos + 4]) is not ((0x3B, 0) or (0x33, 0x20)))
+            bool magnetic = CollectMagneticFields && bank[pos + 3] == 0x1B && bank[pos + 4] < 4;
+            if (!OccupiedSmall.HasValue || !observer && !magnetic && (bank[pos + 3], bank[pos + 4]) is not ((0x3B, 0) or (0x33, 0x20)))
                 throw new NotSupportedException("Expected a supported X2 small placement and its slot mask.");
         }
         else if (type != 2 && (type != 3 || !OccupiedEnemies.HasValue))
@@ -174,7 +183,9 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
             else if (type == 1)
             {
                 OccupiedSmall = occupied;
-                if (id == 0x21)
+                if (id == 0x1B)
+                    (fields ??= []).Add(new(slot, bank[pos + 4], x, y, address));
+                else if (id == 0x21)
                     (observers ??= []).Add(new(slot, x, y, address));
                 else if (id == 0x33)
                     (palettes ??= []).Add(new(slot, bank[pos + 4], x, y, address));
@@ -201,5 +212,69 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
         // The last BCC falls through and $DD55 takes the opposite branch.
         (allocations ??= []).Add(new(hit, type, capacity, false));
         return clocks + 82 + 50;
+    }
+}
+
+/// <summary>
+/// Small object $1B through its first range check. This work covers a
+/// competing owner or an early exit, before gravity and debris start.
+/// $29:D2DA posts the shared palette request. As for $33, the palette
+/// bytes themselves are outside the scheduling model.
+/// </summary>
+[XSharp.Serialization.Serializable]
+public sealed class X2MagneticFieldTask(byte slot, byte subtype, ushort x, ushort y, ushort placementAddress)
+{
+    public byte Slot { get; } = slot;
+    public byte Subtype { get; } = subtype;
+    public ushort X { get; } = x;
+    public ushort Y { get; } = y;
+    public ushort PlacementAddress { get; } = placementAddress;
+    public bool Retired { get; private set; }
+    public byte Routine { get; private set; }
+    public byte Mode { get; private set; }
+    public ushort Remaining { get; private set; }
+    public byte EmissionDelay { get; private set; }
+
+    /// <summary>Both masks include the owner. The returned cycles exclude
+    /// $F75E/RTS, already charged by ScanNormal.</summary>
+    public int Visit(ulong occupied, ulong fields, ushort playerX, ushort playerY,
+        ReadOnlySpan<byte> bank06, X2GraphicsTransferQueue queue)
+    {
+        if (Retired || Slot >= 40 || occupied >> 40 != 0 || (fields & ~occupied) != 0 ||
+            (fields & (1UL << Slot)) == 0 || PlacementAddress == 0)
+            throw new InvalidOperationException("Expected a linked magnetic field in the live small pool.");
+        if (bank06.Length != 0x8000 || Subtype >= 4)
+            throw new ArgumentException("Expected X2 bank $06 and a stage-one field selector.");
+
+        var table = bank06.Slice(0x69D9 + 9 * Subtype, 9);
+        if (Routine == 0)
+        {
+            // $08:DEB4 always scans 40 words. D matches without incrementing Y.
+            int others = System.Numerics.BitOperations.PopCount(occupied) - 1;
+            int peers = System.Numerics.BitOperations.PopCount(fields) - 1;
+            int work = 8376 + 128 * others;
+            if (peers != 0)
+            {
+                Retired = true;
+                return work + 192 * peers - 92; // $29:CFEE -> $00:DB4B
+            }
+            Routine = 2;
+            Mode = table[0];
+            Remaining = 10;
+            EmissionDelay = 1;
+            return work;
+        }
+
+        // $29:D25A compares player coordinates, not the camera or the
+        // placement position. Each short circuit skips the later reads.
+        int exit = unchecked((ushort)(playerX + 192)) < BinaryPrimitives.ReadUInt16LittleEndian(table[1..]) ? 2050 :
+            unchecked((ushort)(playerX - 192)) >= BinaryPrimitives.ReadUInt16LittleEndian(table[3..]) ? 2136 :
+            playerY < BinaryPrimitives.ReadUInt16LittleEndian(table[5..]) ? 2238 :
+            playerY >= BinaryPrimitives.ReadUInt16LittleEndian(table[7..]) ? 2300 :
+            throw new NotSupportedException("An in-range X2 field requires the gravity and emission tasks.");
+        queue.RequestPalette();
+        Routine = Mode = 0;
+        Retired = true;
+        return exit;
     }
 }

@@ -4,8 +4,10 @@ Observe only admitted calls. The constant test viewport keeps the orbits
 in range while the player and both pools run unassisted. There is no NMI.
 """
 
+from hashlib import sha256
 import os
 from pathlib import Path
+import struct
 import unittest
 
 from annotated_routines import load_game
@@ -86,6 +88,42 @@ def samples(image):
                        p.byte(a + 18), p.byte(a + 19), p.byte(a + 23), p.byte(a + 17),
                        *order.get(a, (-1, -1)))
                 yield ",".join(map(str, row))
+
+
+def drain(image, left, vertical):
+    """Follow both pools through the last $C402. No player writes after setup."""
+    p = start(image, left=left)
+    p.put(PLAYER + 0x50, 255)
+    for visit, _, _, _ in visits(p, 32):
+        if visit >= 7:
+            p.put(0x1E5D, p.word(WEAPON + 5) - 128, 2)
+    if vertical:
+        p.put(0x1E60, p.word(WEAPON + 8) + 17, 2)
+    else:
+        p.put(0x1E5D, p.word(WEAPON + 5) + (38 if left else -279), 2)
+
+    receipt = sha256()
+    for i in range(72):
+        # Read owners first so a release still accounts for the handler.
+        actors = slots(p, WEAPON, 64, 9) + slots(p, EFFECT, 32, 12)
+        if not actors:
+            return i, receipt.hexdigest().upper()
+        empty_queues(p)
+        charges = flight(p)
+        order = {p.word(0x700 + q * 64 + k * 2): (q, k)
+                 for q in range(6) for k in range(p.byte(0xE8 + q))}
+        mask = sum(1 << ((a - WEAPON) // 64) for a in slots(p, WEAPON, 64, 9))
+        receipt.update(struct.pack('<5i', i, mask, p.byte(PLAYER + 0x35), p.byte(PLAYER + 0x7D), len(actors)))
+        for a, cycles in zip(actors, charges, strict=True):
+            receipt.update(struct.pack('<5i', a, cycles, int(bool(p.byte(a))), *order.get(a, (-1, -1))))
+            if not p.byte(a):
+                continue
+            x = p.word(a + 5) * 256 + p.byte(a + 4)
+            y = p.word(a + 8) * 256 + p.byte(a + 7)
+            vx, vy = (p.word(a + 26), p.word(a + 28)) if a >= WEAPON else (0, 0)
+            receipt.update(struct.pack('<10i', x, y, vx, vy, p.byte(a + 11), p.word(a + 12),
+                                       p.byte(a + 18), p.byte(a + 19), p.byte(a + 23), p.byte(a + 17)))
+    raise AssertionError("Satellite failed to drain")
 
 
 @unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X2"), "Requires the X2 USA image")
@@ -195,6 +233,16 @@ class ArmFlight(unittest.TestCase):
                                  40 + 8 * ((routine == 4) + max(0, age - 1)))
                 self.assertEqual(slots(p, EFFECT, 32, 6), [
                     EFFECT + i * 32 for i in range(6) if i >= 3 or age < 5 - i])
+
+    def test_camera_exit_keeps_satellite_occupancy_until_its_own_deadline(self):
+        for left, vertical, length, digest in (
+            (False, False, 37, "B88A7C799CDD6D78739FC54FA905F8C7A5D1DCEAD3F58DB8D65871C59252AC67"),
+            (False, True, 56, "D1D0B5DB8E1C7BE1F8491E3C81DEBEBF3055CD140F7569761D96DFB29BF1B9B6"),
+            (True, False, 36, "69EA8AD18E191F4E40984FB6D6976B43FBB160FC29AB819EE88FAC3796186749"),
+            (True, True, 53, "6B644307E7E27E6731134E0E2BE2BCF65FF2F937FF1F40744FFA935A14BF2498"),
+        ):
+            with self.subTest(left=left, vertical=vertical):
+                self.assertEqual(drain(self.image, left, vertical), (length, digest))
 
     def test_the_count_at_7d_controls_the_early_return_at_bbd9(self):
         for charged, active in ((0, 1), (0, 3), (1, 1), (2, 2), (3, 3)):

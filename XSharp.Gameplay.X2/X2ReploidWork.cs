@@ -12,11 +12,42 @@ public readonly partial record struct X2ReploidWork(int HandlerMasterCycles, X2P
     /// </summary>
     public static X2ReploidWork Landing(ushort x, ushort y, bool right, bool wasVisible,
         ushort cameraX, ushort cameraY, X2PlayerAnimationState pose, ReadOnlySpan<byte> bank2F,
-        X2PlayerDispatchState player, ReadOnlySpan<X2ArmFlightActor> weapons)
+        X2PlayerDispatchState player, ReadOnlySpan<X2ArmFlightActor> weapons) =>
+        PrepareHop(4, x, y, right, wasVisible, cameraX, cameraY, pose, bank2F, player, weapons, out _, out _);
+
+    // $01:BFAE..C000 dispatches on the incoming step and marker. The
+    // last landing visit schedules the turn without executing it yet.
+    internal static X2ReploidWork PrepareHop(byte step, ushort x, ushort y, bool right, bool wasVisible,
+        ushort cameraX, ushort cameraY, X2PlayerAnimationState pose, ReadOnlySpan<byte> bank2F,
+        X2PlayerDispatchState player, ReadOnlySpan<X2ArmFlightActor> weapons, out byte nextStep, out bool facingRight)
     {
-        if ((pose.Flags & 128) != 0)
-            throw new NotSupportedException("A finished landing selects Hanged Reploid's next action.");
-        return Released(754, x, y, right, wasVisible, cameraX, cameraY, pose, bank2F, player, weapons);
+        nextStep = step;
+        facingRight = right;
+        int clocks = 754;
+        switch (step)
+        {
+            case 4:
+                if ((pose.Flags & 128) != 0)
+                {
+                    clocks += 52;
+                    nextStep = 6;
+                }
+                break;
+            case 6:
+                // $BFCA compares unsigned integer X. Equality reverses the
+                // initial negative speed and enables the horizontal flip.
+                facingRight = (player.Motion.XRaw >> 8) >= x;
+                clocks = 666 + 622 + (facingRight ? 190 : 0) + 62;
+                pose = X2ActorAnimationWork.Set(bank2F, 0x0D, 4, ref clocks);
+                clocks += 88;
+                nextStep = 8;
+                break;
+            case 8 when (pose.Flags & 128) == 0:
+                break;
+            default:
+                throw new NotSupportedException("Expected a stationary Reploid before the jump cue.");
+        }
+        return Released(clocks, x, y, facingRight, wasVisible, cameraX, cameraY, pose, bank2F, player, weapons);
     }
 
     /// <summary>
