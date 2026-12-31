@@ -1,5 +1,28 @@
 # Engenharia reversa de Mega Man X, X2 e X3 para SNES
 
+## Tarefa Cloud já iniciada
+
+Em 31/12/2026 houve nova passagem de trabalho entre contas. **Antes de
+retomar a meta da trilogia, consulte a nota atual da implementação em
+`origin/master`.** Ela preserva os casos B e P, o resultado por lote,
+os testes que reproduzem os desvios e o próximo passo. A cópia no disco
+pode anteceder as correções do motor.
+
+```sh
+git status -sb
+git fetch --no-tags origin master:refs/remotes/origin/master
+# No clone do XSharp
+git show origin/master:docs/parity/cloud-reviews/RETOMADA.md
+# No clone do HunterBaseStudio, use o caminho do espelho
+git show origin/master:docs/research/xsharp/parity/cloud-reviews/RETOMADA.md
+```
+
+Para investigação da CPU, use `research/snes-trilogy-native-routines`.
+Para alterações do motor, use uma árvore de trabalho separada baseada
+na entrega atual. A solicitação ENG-20261231-01 já foi atendida.
+Preserve as alterações locais e confira as [respostas](engine-replies.md)
+antes de repetir uma análise. Os registros abaixo são históricos.
+
 ## Ponto de retomada
 
 A pesquisa foi retomada em 31 de dezembro de 2026 a partir de 1.873 fichas
