@@ -12,6 +12,9 @@ import native_research_handoff as h
 class Handoff(unittest.TestCase):
     def test_every_review_has_a_link_to_its_open_questions(self):
         data = h.documents()
+        for root in ("docs", "docs/research/xsharp"):
+            self.assertIn(f"git show origin/master:{root}/parity/cloud-reviews/RETOMADA.md",
+                          data["research-handoff.md"])
         self.assertEqual(data["engine-checks.md"].count("](engine-findings.md#"), 59)
         self.assertEqual(data["engine-checks.md"].count(" | Sem menção | "), 3)
         self.assertEqual(data["engine-checks.md"].count(" | Em verificação | "), 2)
