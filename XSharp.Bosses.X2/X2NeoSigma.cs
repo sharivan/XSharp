@@ -4,8 +4,10 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.HUD;
+using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Levels;
 using XSharp.Graphics;
 using XSharp.Math.Fixed.Geometry;
 using Phase = XSharp.Bosses.X2.X2NeoSigmaControl.Phase;
@@ -17,7 +19,9 @@ namespace XSharp.Bosses.X2;
 public sealed class X2NeoSigma : X2HunterBody, IPlayerControlSource, IMovieActorState, IX2FlashSource
 {
     private const string SceneColors = "Objects/X2/X2FinalColors.bin";
-    private static readonly ConditionalWeakTable<BaseEngine, Color[]> palettes = new();
+    private const string ShaftColors = "Objects/X2/X2ShaftColors.bin";
+    private sealed record Lighting(Color[] Arena, Box Bounds, PaletteAnimationData? Shaft);
+    private static readonly ConditionalWeakTable<BaseEngine, Lighting> palettes = new();
     private EntityReference<X2CapsuleDialogueHUD>? dialogue;
     private int walk, speed;
     public X2NeoSigmaControl Control { get; private set; } = new();
@@ -42,6 +46,7 @@ public sealed class X2NeoSigma : X2HunterBody, IPlayerControlSource, IMovieActor
         Engine.PrecacheEntityAssets<X2SigmaVirus>();
         Engine.PrecacheEntityAssets<X2NeoSigmaShot>();
         Engine.PrecacheEntityAssets<X2NeoSigmaWeapon>();
+        Engine.PrecacheEntityAssets<PaletteAnimation>();
         Engine.PrecacheEntityAssets<X2CapsuleDialogueHUD>();
         X2FinalAudio.Precache(Engine);
         Engine.PrecacheNativeMusic(OriginalGame.X2, 0x2D);
@@ -58,12 +63,39 @@ public sealed class X2NeoSigma : X2HunterBody, IPlayerControlSource, IMovieActor
                 (byte)((word >> 10 & 31) << 3), (byte)((i & 15) == 0 ? 0 : 255));
         }
         if (stream.ReadByte() != -1) throw new InvalidDataException("Unexpected X2 final room colors.");
-        palettes.Add(Engine, colors);
+        palettes.Add(Engine, ReadLighting(colors));
     }
 
-    private static void Light(int step)
+    private static Lighting ReadLighting(Color[] arena)
     {
-        if (!palettes.TryGetValue(Engine, out var colors)) return;
+        using var stream = Engine.AssetExistsForPrecache(ShaftColors) ? Engine.OpenAssetForPrecache(ShaftColors)
+            : typeof(X2NeoSigma).Assembly.GetManifestResourceStream(ShaftColors);
+        if (stream == null) return new(arena, default, null);
+
+        using var reader = new BinaryReader(stream);
+        int left = reader.ReadUInt16(), right = reader.ReadUInt16();
+        int top = reader.ReadUInt16(), bottom = reader.ReadUInt16();
+        var shaft = new PaletteAnimationData { FirstColor = 96, LoopFrame = 4, Frames = new PaletteAnimationFrame[5] };
+        for (int i = 0; i < shaft.Frames.Length; i++)
+        {
+            var frame = shaft.Frames[i] = new() { Duration = reader.ReadByte(), Colors = new ushort[16] };
+            for (int j = 0; j < frame.Colors.Length; j++) frame.Colors[j] = reader.ReadUInt16();
+        }
+        if (right <= left || bottom <= top || stream.ReadByte() != -1)
+            throw new InvalidDataException("Unexpected X2 shaft palette program.");
+        shaft.Validate();
+        return new(arena, new Box(left, top, right - left, bottom - top), shaft);
+    }
+
+    private static void Light(int step, bool enteringShaft)
+    {
+        if (!palettes.TryGetValue(Engine, out var lighting)) return;
+        // $2A:DF96 attempts the small allocation once. $2A:DFB9 still
+        // initializes the arena bands when the pool is full.
+        if (enteringShaft && lighting.Shaft != null)
+            PaletteAnimation.LaunchX2SmallProgram("animations/palette-3B.json",
+                lighting.Shaft, new Vector(3712, 3328), lighting.Bounds);
+        var colors = lighting.Arena;
         void Apply(Palette palette)
         {
             if (palette == null || palette.Capacity < 96) return;
@@ -139,7 +171,7 @@ public sealed class X2NeoSigma : X2HunterBody, IPlayerControlSource, IMovieActor
             }
             Engine.NotifyX2ObjectGraphicsRequest(15);
         }
-        if (result.ColorStep is int band) Light(band);
+        if (result.ColorStep is int band) Light(band, previous == Phase.Darken);
         if (result.Seal)
         {
             X2BossRoom.SetRoom(new Box(3584, 3328, 256, 224));

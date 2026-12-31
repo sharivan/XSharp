@@ -1294,6 +1294,21 @@
                 }
                 data.Write(rom, offset(animations + word(animations)), 42);
             }
+            else if (Game == "X2ShaftColors")
+            {
+                // Stage 5, dynamic small actor $33/$3B. Carry its player
+                // rectangle and follow the five records in bank $05.
+                int program = 0x050000 | word(0x058076);
+                if (word(program) != 0x10C0 || rom[offset(program + 17)] != 0 || word(program + 18) != 0xFFFC)
+                    throw new InvalidDataException("Unexpected X2 shaft palette range or loop.");
+                data.Write(rom, offset(0x06F033), 8);
+                for (int i = 0; i < 5; i++)
+                {
+                    int row = program + 2 + 3 * i;
+                    data.WriteByte(rom[offset(row)]);
+                    data.Write(rom, offset(0x050000 | word(row + 1)), 32);
+                }
+            }
             else if (Game == "X2FinalColors")
             {
                 // $2A:E6DE selects the same byte offset in two sets of five CGRAM rows.
@@ -2102,6 +2117,7 @@
                 : Game == "X2FinalDebris" ? "8CB4C1B0507F081F8E7B62B1BBD6F3817DDEEE63C7513BFA4C1A7264B80DCFBB"
                 : Game == "X2VirusOrb" ? "B31CC8F2B112D104CD9B7A9BD95D0F8A5747BC7196EC63E37F44C3CE94BC789C"
                 : Game == "X2NeoSigma" ? "6F0495E1183C41F749D6C4BBCE351CC51F79C68997194179AD26B254A736647C"
+                : Game == "X2ShaftColors" ? "693D952319847CC21340FECBC5ADC2C680272EB633A61B4F2CF938BD6D80D5BC"
                 : Game == "X2FinalColors" ? "990229C52B142090834D69D90F25D1245CC87DD476332468C05D29EAD40C9220"
                 : Game == "X2FinalDialogue" ? "694E303412831618EF37B22FDD191C391FA41E1B2FD38ACC44EBC2ECEA7ED48A"
                 : Game == "SergesBody" ? "FAD6F0B30F55A481EEA190014B9C6B87F9095B5CF4A4B840DCBE6FC8AF36F535"
@@ -2234,7 +2250,7 @@
     <StageEffectGame Update="StagVent" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="OstrichPilot" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="OstrichSand" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
-    <StageEffectGame Update="AgileBody;AgileBlade;SergesBody;X2FinalZero;X2FinalDebris;X2NeoSigma;X2FinalColors;X2VirusHead;X2VirusJaw;X2VirusColors;X2VirusOrb;X2FinalDialogue" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="AgileBody;AgileBlade;SergesBody;X2FinalZero;X2FinalDebris;X2NeoSigma;X2FinalColors;X2ShaftColors;X2VirusHead;X2VirusJaw;X2VirusColors;X2VirusOrb;X2FinalDialogue" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="Violen;ViolenVolley" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="GatorOil" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="CrashRoaderPalette" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
