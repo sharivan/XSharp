@@ -46,6 +46,7 @@ class FusionCapture(unittest.TestCase):
                 self.assertEqual(8, len(live.check_audio(paused)["activeCursorUpdates"]))
                 if trial == "fusion":
                     self.assertEqual(335, live.check_fusion(normal, bounds[0])["reveal"])
+                    self.assertEqual([2782, 3008, 3103], live.check_waves(normal, bounds[0]))
                 else:
                     self.assertEqual([2881, 2953], live.check_damage(normal, bounds[0])["hits"])
 

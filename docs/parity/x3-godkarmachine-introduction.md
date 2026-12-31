@@ -42,6 +42,18 @@ boss for the 335 reveal visits. X and the HUD keep their normal colors.
 and reset. `GpuFadeTests` also switches between lookup tables with the
 same color and strength but different operations.
 
+## Split wave
+
+The first trial has three dispatches at `$08:9B39` (2782, 3008 and 3103).
+The leading edge hits the wall with the center 32 pixels from the left and
+138 from the top. The parent spends four active visits on the impact.
+The third wave skips one dispatch during hit stop. At `$08:9B58` and
+`$08:9B6B` the parent in slot `$1358` admits the downward wave first,
+then the upward wave. Both later slots run `$08:9B79` *on that visit*
+and show pose 152, with the vertical flip bit set only on the first child.
+The next dispatch at `$08:9B94` moves them four pixels each. They reach
+Y 183 and 24 on their 11th and 29th movement visits respectively.
+
 ## Music
 
 At `$05:8F89` the requested command is `$22`. The upload routine

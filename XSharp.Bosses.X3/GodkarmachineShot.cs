@@ -20,6 +20,11 @@ public sealed class GodkarmachineShot : Enemy, INativeProjectileContact
     private FusionShot kind;
     private int age, angle;
     private bool dissipating;
+    private bool visitOnSplit;
+
+    // $00:DC59 scans projectile slots in ascending order. $08:9C6C
+    // installs state $04, so a later slot runs $08:9B79 immediately.
+    public override bool InitializeInCurrentUpdate => visitOnSplit;
     public override OriginalGame SoundGame => OriginalGame.X3;
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 0x1D;
@@ -32,11 +37,13 @@ public sealed class GodkarmachineShot : Enemy, INativeProjectileContact
     [Precache]
     internal static void Precache() { }
 
-    internal static EntityReference<GodkarmachineShot>? Fire(Godkarmachine body, FusionShot kind, Vector origin)
+    internal static EntityReference<GodkarmachineShot>? Fire(Godkarmachine body, FusionShot kind, Vector origin, ushort parentSlot = 0)
     {
         if (!X3BossProjectiles.TryCreate(origin, out GodkarmachineShot shot)) return null;
         shot.owner = Engine.Entities.GetReferenceTo(body);
         shot.kind = kind;
+        shot.visitOnSplit = kind is FusionShot.Up or FusionShot.Down &&
+            (parentSlot == 0 || shot.CameraEventSlotAddress > parentSlot);
         shot.Spawn();
         return Engine.Entities.GetReferenceTo(shot);
     }
@@ -70,6 +77,17 @@ public sealed class GodkarmachineShot : Enemy, INativeProjectileContact
             _ => (-4, 0)
         };
         Select(kind switch { FusionShot.Wave => 10, FusionShot.Up or FusionShot.Down => 12, _ => 11 });
+    }
+
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        if (!visitOnSplit) return;
+        // The first visit selects $0C and tests contact without movement.
+        // Only the next dispatch reaches $08:9B94.
+        age = 1;
+        CheckContact();
+        PresentShot();
     }
 
     private void Select(int selector)
@@ -110,8 +128,8 @@ public sealed class GodkarmachineShot : Enemy, INativeProjectileContact
                 {
                     // $08:9B4A copies -$400 to native Y first (down).
                     // Each attempt owns a slot, so the order matters.
-                    Fire(body, FusionShot.Down, Origin);
-                    Fire(body, FusionShot.Up, Origin);
+                    Fire(body, FusionShot.Down, Origin, CameraEventSlotAddress);
+                    Fire(body, FusionShot.Up, Origin, CameraEventSlotAddress);
                     body.Cue(0x4E);
                 }
                 Kill();
@@ -151,12 +169,21 @@ public sealed class GodkarmachineShot : Enemy, INativeProjectileContact
                     Select(11);
                 }
             }
-            if (!dissipating && !CheckFirstX3Weapon())
-            {
-                var victim = player.MountedVehicle ?? player;
-                if (X3BusterControl.Intersects(Hitbox, victim.Hitbox)) Hurt(victim, ContactDamage);
-            }
+            if (!dissipating) CheckContact();
         }
+        PresentShot();
+    }
+
+    private void CheckContact()
+    {
+        if (CheckFirstX3Weapon()) return;
+        var player = Engine.Player;
+        var victim = player.MountedVehicle ?? player;
+        if (X3BusterControl.Intersects(Hitbox, victim.Hitbox)) Hurt(victim, ContactDamage);
+    }
+
+    private void PresentShot()
+    {
         animation.Advance(0x3F0000, Godkarmachine.Read);
         SetCurrentAnimationByName("Original", animation.Frame);
         CurrentAnimation.Flipped = kind == FusionShot.Down;

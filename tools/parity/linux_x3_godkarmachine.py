@@ -246,6 +246,53 @@ def check_fusion(root, first):
     return dict(merge=30, convergence=24, window=65, reveal=335, fill=66)
 
 
+def check_waves(root, first):
+    """Use dispatch counts, as a hit stop can span multiple video frames."""
+    low = (root / "low.bin").read_bytes()
+    calls = list(csv.DictReader((root / "calls.csv").read_text().splitlines()))
+
+    def steps(pc, slot=None):
+        return [(int(r["n"]), int(r["d"])) for r in calls if int(r["pc"]) == pc and
+                (slot is None or int(r["d"]) == slot)]
+
+    def state(n, d):
+        p = 9248 * (n - first) + d
+        return low[p:p + 0x40]
+
+    def position(data):
+        return (int.from_bytes(data[4:7], "little") - (5632 << 8),
+                int.from_bytes(data[7:10], "little") - (1792 << 8))
+
+    impacts = steps(0x089b39)
+    require(len(impacts) == 3, "Expected three complete waves")
+    for t, slot in impacts:
+        visits = [n for n, _ in steps(0x089a28, slot) if n >= t][:5]
+        split = visits[-1]
+        require((split, slot) in steps(0x089b58) and (split, slot) in steps(0x089b6b),
+                f"Split timing at {t}")
+        for n, image in zip(visits, (149, 150, 150, 151, 151), strict=True):
+            wave = state(n, slot)
+            require(position(wave) == (32 << 8, 138 << 8) and wave[0x17] == image,
+                    f"Wall impact pose at {n}")
+        children = [d for n, d in steps(0x089b79) if n == split]
+        for child, dy, length, end in zip(children, (4, -4), (11, 29), (183, 24), strict=True):
+            data = state(split, child)
+            require(position(data) == (32 << 8, 138 << 8) and data[0x17] == 152,
+                    f"Split origin at {split}")
+            require(data[0x11] == (0xbb if dy > 0 else 0x3b) and
+                    int.from_bytes(data[0x1a:0x1c], "little") == 0 and
+                    int.from_bytes(data[0x1c:0x1e], "little", signed=True) == -dy * 256,
+                    f"Split orientation and velocity at {split}")
+            travel = [n for n, _ in steps(0x089b94, child) if split < n <= split + 52]
+            require(len(travel) == length, f"Split length at {split}")
+            for i, n in enumerate(travel, 1):
+                data = state(n, child)
+                y = end if i == length else 138 + dy * i
+                require(position(data) == (32 << 8, y << 8) and data[3] == (8 if i == length else 6),
+                        f"Vertical motion at {n}")
+    return [t for t, _ in impacts]
+
+
 def check_damage(root, first):
     from PIL import Image
     low = (root/"low.bin").read_bytes()
@@ -317,6 +364,7 @@ def main():
         report = compare(root, other, first, last)
         if args.trial == "fusion":
             report["timing"] = check_fusion(root, first)
+            report["wallImpacts"] = check_waves(root, first)
         else:
             report["damage"] = check_damage(root, first)
         report["audio"] = check_audio(other)

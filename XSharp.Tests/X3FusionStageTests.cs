@@ -194,11 +194,57 @@ public sealed class X3FusionStageTests
     }
 
     [Theory]
-    [InlineData(78)]
-    [InlineData(175)]
-    public void WallSplitKeepsBothWavesAlongTheWallUntilFloorAndCeiling(int playerY)
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SplitReusesAnEarlierSlotOnTheNextPassAndKeepsDownFirstWhenShortOnSpace(bool onlyOne)
     {
         using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        var boss = EnterBattle(stage);
+        var game = stage.Game;
+        game.PlayerGodMode = true;
+        game.Player.NoClip = true;
+        game.Player.Origin = boss.Room + (48, 175);
+        var pool = SnesObjectPoolController.X3EnemyProjectiles(game).Pool;
+        Assert.True(pool.TryAllocate(5000, out var previous));
+        game.RNG.UpdateSeed(0);
+        GodkarmachineShot[] Shots() => game.Entities.OfType<GodkarmachineShot>()
+            .Where(s => (s.Alive || s.Spawning) && !s.MarkedToRemove)
+            .OrderBy(s => s.CameraEventSlotAddress).ToArray();
+        for (int t = 0; t < 180 && !Shots().Any(s => s.HitResponse == HitResponse.IGNORE); t++) stage.Tick();
+        var wave = Assert.Single(Shots());
+        Assert.True(previous.Address < wave.CameraEventSlotAddress);
+        var origin = wave.Origin;
+        if (onlyOne)
+            for (int i = 0; i < 6; i++) Assert.True(pool.TryAllocate(5001 + i, out _));
+        pool.Release(5000, Vector.NULL_VECTOR);
+        for (int t = 0; t < 4; t++) stage.Tick();
+        var pair = Shots();
+        Assert.Equal(onlyOne ? 1 : 2, pair.Length);
+        Assert.Equal(previous.Address, pair[0].CameraEventSlotAddress);
+        Assert.True(pair[0].Spawning);
+        if (!onlyOne)
+        {
+            Assert.True(pair[1].Alive);
+            Assert.Equal(origin, pair[1].Origin);
+            Assert.Equal(new Vector(0, -4), pair[1].Velocity);
+        }
+        stage.Tick();
+        Assert.True(pair[0].Alive);
+        Assert.Equal(origin, pair[0].Origin);
+        Assert.Equal(new Vector(0, 4), pair[0].Velocity);
+        Assert.True(pair[0].CurrentAnimation.Flipped);
+        if (!onlyOne) Assert.Equal(origin - (0, 4), pair[1].Origin);
+        stage.Tick();
+        Assert.Equal(origin + (0, 4), pair[0].Origin);
+    }
+
+    [Theory]
+    [InlineData(78, true)]
+    [InlineData(175, true)]
+    [InlineData(175, false)]
+    public void WallSplitKeepsBothWavesAlongTheWallUntilFloorAndCeiling(int playerY, bool limited)
+    {
+        using var stage = new PackagedStage(limited, nativeCameraBounds: true);
         var boss = EnterBattle(stage);
         var game = stage.Game;
         game.PlayerGodMode = true;
@@ -213,7 +259,11 @@ public sealed class X3FusionStageTests
         Assert.Equal(32, (impact - boss.Room).X.Floor());
         Assert.Equal(playerY < 138, (impact - boss.Room).Y.Floor() < 138);
         Assert.Equal(HitResponse.IGNORE, wave.HitResponse);
-        for (int t = 0; t < 16 && Shots().Length != 2; t++) stage.Tick();
+        for (int t = 1; t <= 4; t++)
+        {
+            stage.Tick();
+            if (t < 4) Assert.Same(wave, Assert.Single(Shots()));
+        }
         var pair = Shots().OrderBy(s => s.Velocity.Y.Floor()).ToArray();
         Assert.Equal(2, pair.Length);
         Assert.All(pair, shot => Assert.Equal(impact, shot.Origin));
@@ -222,27 +272,30 @@ public sealed class X3FusionStageTests
         Assert.Equal(new Vector(0, 4), pair[1].Velocity);
         Assert.False(pair[0].CurrentAnimation.Flipped);
         Assert.True(pair[1].CurrentAnimation.Flipped);
-        for (int n = 0; n < 6; n++)
+        var ends = new Dictionary<GodkarmachineShot, int>(ReferenceEqualityComparer.Instance);
+        for (int n = 1; n <= 52 && Shots().Length != 0; n++)
         {
-            var top = pair[0].Origin;
-            var bottom = pair[1].Origin;
-            Assert.Equal(impact.X, top.X);
-            Assert.Equal(impact.X, bottom.X);
-            Assert.True(top.Y <= impact.Y && bottom.Y >= impact.Y);
             stage.Tick();
-            Assert.Equal(top - (0, 4), pair[0].Origin);
-            Assert.Equal(bottom + (0, 4), pair[1].Origin);
-        }
-        var ends = new HashSet<int>();
-        for (int n = 0; n < 52 && Shots().Length != 0; n++)
-        {
             foreach (var shot in Shots())
-                if (shot.HitResponse == HitResponse.IGNORE) ends.Add((shot.Origin - boss.Room).Y.Floor());
-            stage.Tick();
+            {
+                Assert.Equal(impact.X, shot.Origin.X);
+                var sign = shot == pair[0] ? -1 : 1;
+                if (shot.HitResponse == HitResponse.IGNORE)
+                {
+                    ends.TryAdd(shot, n);
+                    Assert.Equal(boss.Room.Y + (sign < 0 ? 24 : 183), shot.Origin.Y);
+                    Assert.InRange(n - ends[shot], 0, 3);
+                }
+                else Assert.Equal(impact + (0, sign * 4 * n), shot.Origin);
+            }
         }
         Assert.Equal(2, ends.Count);
-        Assert.InRange(ends.Min(), 8, 48);
-        Assert.InRange(ends.Max(), 175, 191);
+        if (playerY == 175)
+        {
+            Assert.Equal(138, (impact - boss.Room).Y.Floor());
+            Assert.Equal(11, ends[pair[1]]);
+            Assert.Equal(29, ends[pair[0]]);
+        }
         Assert.Empty(Shots());
     }
 }
