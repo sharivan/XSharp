@@ -9,7 +9,9 @@ from test_x3_catfish_managed_frost_freeze import active
 from test_x3_frost_spark_action import LATER, SITE
 
 
-SWITCHES = {CONTROL: (False, False), VISIT: (True, False), OWNER: (False, True), COMBINED: (True, True)}
+# All four controls now have the production recovery predicate. OWNER and
+# COMBINED additionally force the same removal in the diagnostic host.
+VISITS = {CONTROL: False, VISIT: True, OWNER: False, COMBINED: True}
 
 
 def occupied(record):
@@ -25,24 +27,20 @@ class ManagedSpark(unittest.TestCase):
 
     def test_retained_movement_predicate_through_the_resumed_update(self):
         for name, trial in self.runs.items():
-            visit, owner = SWITCHES[name]
+            visit = VISITS[name]
             for first, resumed in ((349, 358), (763, 768)):
                 for t in range(first, resumed + 1):
                     f = trial[t]
                     self.assertEqual((f.frozen, f.held, f.dashing), (t != resumed, t != first, True), (name, t))
             self.assertEqual(trial[349].slots[SITE], (SPARK, 14 if visit else 13))
             self.assertEqual(trial[763].slots[SITE], (SPARK, 2 if visit else 1))
-            if owner:
-                self.assertNotIn(SITE, trial[768].slots)
-            else:
-                self.assertEqual(trial[768].slots[SITE], (SPARK, 7 if visit else 2))
+            for t in (350, 764):
+                self.assertEqual(SITE in trial[t].slots, not visit, (name, t))
+            self.assertNotIn(SITE, trial[358].slots)
+            self.assertNotIn(SITE, trial[768].slots)
 
     def test_three_independent_slot_sets(self):
-        for name, expected_spark, expected_dust, expected_ice in (
-                (CONTROL, [*range(350, 359), *range(764, 783)], list(range(770, 813)), list(range(787, 848))),
-                (VISIT, list(range(764, 776)), [*range(770, 779), *range(804, 813)], []),
-                (OWNER, [*range(350, 358), *range(764, 768)], [], []),
-                (COMBINED, [], [], [])):
+        for name, visit in VISITS.items():
             spark, dust, ice = [], [], []
             for t in range(BEGIN, LIMIT + 1):
                 r = self.scene.sample(t)
@@ -54,11 +52,12 @@ class ManagedSpark(unittest.TestCase):
                         changes.append(t)
                 if trial.pieces != active(r):
                     ice.append(t)
-            self.assertEqual((spark, dust, ice), (expected_spark, expected_dust, expected_ice), name)
+            expected = [] if visit else [*range(350, 358), *range(764, 768)]
+            self.assertEqual((spark, dust, ice), (expected, [], []), name)
 
     def test_the_corresponding_cpu_paths_explain_both_early_holds(self):
-        for name, (visit, owner) in SWITCHES.items():
-            rows = spark_run(ROOT, visit=visit, owner=owner)
+        for name, visit in VISITS.items():
+            rows = spark_run(ROOT, visit=visit, owner=True)
             for t, cpu in rows.items():
                 if t <= LIMIT:
                     trial = self.runs[name][t]
@@ -79,15 +78,21 @@ class ManagedSpark(unittest.TestCase):
             self.assertEqual((projected.get(0x18F8), projected.get(0x1918)), (spark, DUST), t)
             self.assertEqual(sorted(native.values()), sorted(projected.values()), t)
 
-    def test_reuse_of_the_slot_that_the_extra_spark_diverts_to_dust(self):
+    def test_resumed_action_keeps_the_slot_and_its_fraction_through_reuse(self):
         first, second = self.runs[CONTROL], self.runs[COMBINED]
-        self.assertEqual(first[779].slots[LATER], (DUST, 0))
-        self.assertEqual(first[812].slots[LATER], (DUST, 24))
-        self.assertNotIn(LATER, first[813].slots)
-        self.assertIn(SITE, first[787].pieces)
-        self.assertIn(LATER, second[787].pieces)
-        self.assertEqual(second[787].pieces[LATER][1] & 255, 64)
-        self.assertEqual(second[847].pieces[LATER][1] & 255, 160)
+        # Suppressing the action check on the CPU still diverts this slot
+        # to dust. With the actual check, skipping the held effect pass
+        # affects only the visible lifetime of the spark in these windows.
+        shifted = spark_run(ROOT, visit=False, owner=False)
+        self.assertEqual(dash_slots(shifted[779].ram).get(LATER), DUST)
+        self.assertIn(SITE, active(shifted[787].ram))
+        self.assertNotIn(LATER, active(shifted[787].ram))
+        for trial in self.runs.values():
+            self.assertNotIn(LATER, trial[779].slots)
+            self.assertNotIn(SITE, trial[787].pieces)
+            self.assertIn(LATER, trial[787].pieces)
+            self.assertEqual(trial[787].pieces[LATER][1] & 255, 64)
+            self.assertEqual(trial[847].pieces[LATER][1] & 255, 160)
         for t in range(848, 2059):
             self.assertEqual(self.scene.sample(t)[LATER], 0, t)
             self.assertEqual(self.scene.sample(t)[LATER + 7], 160, t)
@@ -95,8 +100,6 @@ class ManagedSpark(unittest.TestCase):
             r = self.scene.sample(t)
             self.assertEqual(second[t].pieces, active(r), t)
             self.assertEqual(first[t].main, second[t].main, t)
-            self.assertEqual(first[t].pieces.keys(), second[t].pieces.keys(), t)
-            x, y = second[t].pieces[LATER]
-            self.assertEqual(first[t].pieces[LATER], [x, y - 32], t)
+            self.assertEqual(first[t].pieces, second[t].pieces, t)
         self.assertNotIn(LATER, second[REUSE + 1].pieces)
-        self.assertEqual([trial[2059].pieces[LATER][1] & 255 for trial in (first, second)], [128, 160])
+        self.assertEqual([trial[2059].pieces[LATER][1] & 255 for trial in (first, second)], [160, 160])

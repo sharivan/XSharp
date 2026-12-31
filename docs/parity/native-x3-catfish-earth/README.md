@@ -1,5 +1,17 @@
 # P04 • Earth Commander and the last position of a retiring arc
 
+## Current controller check
+
+The unmodified arc now retains its final position. The test checks
+that explicitly applying the old correction has no effect. Omitting
+the carry still changes both $1358 and $1398 at 1882, 1980 and
+1981, so the comparison exercises reuse of the same physical slots.
+The live angular sweep is checked separately from the inactive
+contents of +$36. The isolated firing timer still gives 15 instead
+of 16 at 784 and 1820.
+
+## Earlier investigation
+
 The six X3 recordings in the field report include a complete Tornado
 Fang route. The historical reader matched all 1,057 moving enemy
 records and 1,470 projectile records on this route. A finer comparison
@@ -105,12 +117,12 @@ The test keeps these differences in all three runs.
 
 Set `XSHARP_TEST_ROM_X3` to the pinned X3 USA image. For the managed
 test set `XSHARP_TEST_X3_CAPTURES` to the directory of private recordings
-and `XSHARP_TEST_X3_EARTH_MANAGED` to a trusted .NET 9 build of `999a448e`
+and `XSHARP_TEST_X3_EARTH_MANAGED` to a trusted current .NET 9 build
 with XSharp.Tests, XSharp.Enemies.Common and XSharp.Enemies.X3. The
 enemy assembly needs Crablaster and Earth Commander metadata and the
 Crablaster animation table under their usual resource names.
 
-The isolated local build compiled unchanged enemy source with the
+The historical local build compiled unchanged enemy source with the
 logical indices, timings and collision geometry. It had a zero palette
 and empty one-pixel entries for all 34 Crablaster and 32 Earth Commander
 frames. The control drives the production player and selected

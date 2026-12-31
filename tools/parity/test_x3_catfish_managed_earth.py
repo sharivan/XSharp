@@ -82,42 +82,26 @@ class CatfishEarth(unittest.TestCase):
             *interval(1476, 1533, 0x0DD8, 16, 15), (1534, 0x0DD8, 16, 0),
             *interval(1712, 1770, 0x0D58, 0, 1), *interval(1834, 1879, 0x0D58, 16, 17), (1880, 0x0D58, 16, 0),
         ])
-        self.assertEqual(changes.pop((17, 12)), [(1538, 0x0E18, 6, 0)])
-        # Direction is separate from the lateral spark's signed velocity.
-        self.assertEqual(changes.pop((9, 6)), sorted([
-            *interval(1365, 1434, 0x1398, 1, 0), *interval(1365, 1461, 0x13D8, 1, 0),
-            *interval(1485, 1516, 0x1318, 1, 0),
-        ]))
-        self.assertEqual(changes.pop((4, 9)), [
-            (1535, 0x1318, 6, 5), (1535, 0x1398, 6, 5), (1536, 0x13D8, 5, 4),
-            (1536, 0x1418, 5, 4), (1882, 0x1358, 5, 4), (1882, 0x1398, 5, 4),
-        ])
-        self.assertEqual(changes.pop((4, 6)), [
-            (1536, 0x13D8, 1, 0), (1536, 0x1418, 0, 1), (1882, 0x1358, 0, 1), (1882, 0x1398, 1, 0),
-        ])
+        # Every lethal action, spark orientation, arc timer and facing
+        # must match native() directly, including the retiring visits.
         self.assertEqual(dict(changes), {})
 
     def test_last_projection_and_subpixel_carry_reach_the_next_reservation(self):
-        patched, carry = {}, []
+        carry = []
         for t, main in self.main.items():
             corrected = self.final[t]
             truncated = self.no_carry[t]
-            for other in (main, truncated):
-                self.assertEqual(other[:2], corrected[:2], t)
-                self.assertEqual(other[2].keys(), corrected[2].keys(), t)
+            self.assertEqual(main, corrected, t)
+            self.assertEqual(truncated[:2], corrected[:2], t)
+            self.assertEqual(truncated[2].keys(), corrected[2].keys(), t)
             for m in sorted(corrected[2]):
-                a, b, c = (series[2][m] for series in (main, corrected, truncated))
-                if a != b:
-                    self.assertEqual(a[:2] + a[4:], b[:2] + b[4:], (t, m))
-                    self.assertEqual(a[0], 4)
-                    self.assertEqual((a[2] >> 8, a[3] >> 8), (b[2] >> 8, b[3] >> 8))
-                    patched[t, m] = tuple(v & 255 for v in (*a[2:4], *b[2:4]))
+                b, c = corrected[2][m], truncated[2][m]
                 if b != c:
                     self.assertEqual(c, [*b[:2], b[2] - 1, *b[3:]], (t, m))
                     carry.append((t, m))
-        self.assertEqual(patched, {
-            **{(t, 0x1418): (0, 176, 25, 151) for t in (1536, 1793, 1794)},
-            **{(t, 0x1358): (231, 7, 232, 7) for t in (1882, 1980, 1981)},
-            **{(t, 0x1398): (96, 192, 232, 7) for t in (1882, 1980, 1981)},
-        })
+        for slot, times, fractions in ((0x1418, (1536, 1793, 1794), (25, 151)),
+                                       (0x1358, (1882, 1980, 1981), (232, 7)),
+                                       (0x1398, (1882, 1980, 1981), (232, 7))):
+            for t in times:
+                self.assertEqual(tuple(v & 255 for v in self.main[t][2][slot][2:4]), fractions, (t, slot))
         self.assertEqual(carry, [(t, m) for t in (1882, 1980, 1981) for m in (0x1358, 0x1398)])

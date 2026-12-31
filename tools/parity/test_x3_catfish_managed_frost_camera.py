@@ -4,11 +4,11 @@ import unittest
 
 from native_x3_catfish_replay import vectors
 from native_x3_catfish_scenes import FROST, load_scene, word
-from native_x3_frost_detached_damage import FIRST, LAST, outcome
+from native_x3_frost_detached_damage import FIRST, LAST
 from native_x3_frost_fragment_probe import AVAILABLE, MOTION, OLD, ROOT, camera_run
-from test_x3_catfish_managed_frost_charged import drops, occupancy, stock
+from test_x3_catfish_managed_frost_charged import BEGIN, drops, occupancy, stock
 from test_x3_catfish_managed_frost_earth import point
-from test_x3_frost_fragment_camera import CAMERA, EDGE, FRAGMENT
+from test_x3_frost_fragment_camera import CAMERA
 
 
 @unittest.skipUnless(AVAILABLE, "Requires X3 USA, private Frost Shield, initial WRAM and enemy metadata")
@@ -16,30 +16,34 @@ class FrostCamera(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.scene = load_scene(ROOT, FROST)
-        _, cls.shifted = outcome(ROOT, change_column=True)
         cls.current = camera_run(MOTION)
         cls.old = camera_run(OLD)
 
-    def frame(self, t):
-        return self.shifted[t - FIRST] if t >= FIRST else self.scene.sample(t)
-
-    def test_current_camera_retires_the_edge_fragment_at_the_same_position(self):
-        expected = point(self.frame(EDGE - 1), FRAGMENT)
+    def test_current_camera_retires_the_first_edge_piece_one_visit_earlier(self):
+        # These two controls skip fragment visits during recovery. On this
+        # path the first different retirement is at 782. The later edge at
+        # 5106 belongs only to the CPU control with a changed damage column.
+        slot = 0x1858
+        for t in range(BEGIN, 782):
+            self.assertEqual([(p[0], *p[3:]) for p in self.current[t].fragments],
+                             [(p[0], *p[3:]) for p in self.old[t].fragments], t)
         for trial, offset in ((self.current, 0), (self.old, 1)):
-            (piece,) = trial[EDGE].fragments
-            m, x, y, active, left, top, remains, moved_x, moved_y = piece
-            self.assertEqual((m, x, y, active), (FRAGMENT, 431 + 3 * offset, 128, 1))
-            self.assertEqual([left, top], expected)
+            piece, = (p for p in trial[782].fragments if p[0] == slot)
+            _, camera, y, active, left, top, remains, end_x, end_y = piece
+            self.assertEqual((camera, y, active), (573 - 3 * offset, 128, 1))
+            self.assertEqual((left, top), (129920, 72024))
+            self.assertEqual((left >> 8) - camera, -66 + 3 * offset)
             self.assertEqual(remains, offset)
-            self.assertEqual([len(trial[t].main[3]) for t in range(EDGE, EDGE + 4)],
-                             [2] * (2 + offset) + [0] * (2 - offset))
-            self.assertEqual(trial[5294].main[1][5], 184 - offset)
-        self.assertEqual(self.scene.sample(5294)[0x0A2F], 201)
+            self.assertEqual((end_x, end_y), (left - 640 * offset, top + 1296 * offset))
+            self.assertEqual([p[6] for p in trial[783].fragments if p[0] == slot], [0] * offset)
+            self.assertFalse(trial[5106].fragments)
+            self.assertEqual(trial[5294].main[1][5], self.scene.sample(5294)[0x0A2F])
 
-    def test_from_the_column_change_through_the_final_charge(self):
+    def test_from_the_detached_hit_through_the_final_charge(self):
         base = self.scene.sample(0)
         player_delta = defaultdict(list)
-        for t, r in enumerate(self.shifted, FIRST):
+        for t in range(FIRST, LAST + 1):
+            r = self.scene.sample(t)
             _, player, actors, shields, items, rng, _, _, _ = self.current[t].main
             self.assertEqual(rng, word(r, 0x09D6), t)
             self.assertEqual({m: fields[:2] for m, fields in actors.items()}, occupancy(r), t)
@@ -56,13 +60,13 @@ class FrostCamera(unittest.TestCase):
     def test_camera_argument_movement_gate_and_retained_slots(self):
         scheduled = set(vectors(FROST)) - {828}
         for trial, before, live, visits, positions, slots in (
-                (self.current, False, 4940, 1309, 1252, 202),
-                (self.old, True, 4943, 1310, 1260, 203)):
+                (self.current, False, 4705, 1250, 1196, 202),
+                (self.old, True, 4708, 1250, 1196, 202)):
             counts = Counter()
             changed, address, amount, active = [], [], [], {}
             n = 0
             for t, visit in trial.items():
-                r = self.frame(t)
+                r = self.scene.sample(t)
                 if t in scheduled:
                     self.assertEqual(visit, trial[t - 1], t)
                 elif visit.late.frozen:
@@ -73,7 +77,7 @@ class FrostCamera(unittest.TestCase):
                     for m, x, y, exists, left, top, remains, end_x, end_y in visit.fragments:
                         counts[exists, remains] += 1
                         self.assertIn(m, range(0x1818, 0x1D18, 32))
-                        expected = word(self.frame(t - 1), 0x09DD) - 128 if before else word(r, CAMERA)
+                        expected = word(self.scene.sample(t - 1), 0x09DD) - 128 if before else word(r, CAMERA)
                         self.assertEqual((x, y), (expected - 1280, 128), t)
                         if exists:
                             inside = -64 <= (left >> 8) - x < 320 and -64 <= (top >> 8) - y < 288
@@ -89,8 +93,8 @@ class FrostCamera(unittest.TestCase):
                     address.append(t)
                 if len(expected) != len(active):
                     amount.append(t)
-            self.assertEqual(counts, {(0, 1): 76, (1, 1): live, (1, 0): 76})
-            self.assertEqual((n, len(changed), len(address), len(amount)), (visits, positions, slots, 67))
+            self.assertEqual(counts, {(0, 1): 72, (1, 1): live, (1, 0): 72})
+            self.assertEqual((n, len(changed), len(address), len(amount)), (visits, positions, slots, 66))
             self.assertEqual((changed[0], address[0], amount[0]), (349, 351, 351))
 
     def test_main_outputs_and_pose_readings_are_separate_from_fragment_records(self):
@@ -102,4 +106,4 @@ class FrostCamera(unittest.TestCase):
             for i, (a, b) in enumerate(zip(previous.main, visit.main, strict=True)):
                 if a != b:
                     changed[i].append(t)
-        self.assertEqual(changed, {1: list(range(5108, LAST + 1)), 3: [5107, 5108]})
+        self.assertEqual(changed, {})

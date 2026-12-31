@@ -1,5 +1,18 @@
 # P02 and P04 • The last Frost Shield piece and the camera
 
+## Current controller check
+
+The current comparison uses the unmodified damage result at 5032.
+The extra contact at 5106 belongs to the changed-column CPU trial
+only. The test compares the fragment slots against the recording
+through 5515 with both camera arguments. Without dispatch during
+recovery, the first different edge decision is at 782 for slot
+$1858. At integer X 507, camera 573 places it at −66 and the older
+570 at −63. The comparisons of the camera argument and the dispatch
+gate remain independent. See the [recovery experiment](../native-x3-frost-freeze/README.md).
+
+## Earlier investigation
+
 The previous [charged run](../native-x3-frost-charged/README.md)
 used the camera from the start of the player update for all effects.
 This accounts for one extra visit of the last ice piece and one fewer
@@ -100,6 +113,6 @@ python -B -m unittest -v test_x3_frost_fragment_camera test_x3_catfish_managed_f
 The CPU checks require `XSHARP_TEST_ROM_X3` and
 `XSHARP_TEST_X3_CAPTURES`. The [managed comparison](../../../tools/parity/test_x3_catfish_managed_frost_camera.py)
 also requires `XSHARP_TEST_X3_FROST_INITIAL_WRAM` and
-`XSHARP_TEST_X3_EARTH_MANAGED` with the isolated .NET 9 assembly
-directory and the earlier logical metadata. No screen, device
+`XSHARP_TEST_X3_EARTH_MANAGED` with the current .NET 9 assembly
+directory and the logical metadata. No screen, device
 timing or independent NMI phase is inferred here.

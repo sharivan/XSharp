@@ -1,5 +1,16 @@
 # P02 and P04 • The rotor, its two arcs and the next health drop
 
+## Current controller check
+
+The current receiver admits the rotor through its own `CanHit`
+test. Overriding that decision and applying the former correction
+give the same observed result as leaving both alone. The test also
+checks the original receiver order and its lower surviving slot,
+the subsequent cleanup, death and item order. The alternate CPU
+response and the reversed scan center remain negative controls.
+
+## Earlier investigation
+
 At Frost Shield 2972 the rotor intersects the charged parent in
 both comparisons. The [earlier CPU study](../native-x3-catfish-shield-contact/README.md)
 shows why the order matters. This experiment separates incoming

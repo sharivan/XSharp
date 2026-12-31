@@ -70,7 +70,7 @@ class DetachedChild(unittest.TestCase):
         packet, = (s for name, end, s in variants(image, cls.scene, start) if name == BOTH and end == LAST)
         directory = Path(B2).resolve(strict=True)
         records = [str(directory)] + [CONTROL + " " + packet.partition(" ")[2]] * 5
-        lines = iter(run_control(directory, instrument(), records, x3_enemies=True))
+        lines = iter(run_control(directory, "#define X3_B167\n" + instrument(), records, x3_enemies=True))
         cls.direct = [record(next(lines)) for _ in range(6)]
         cls.runs = [read_trial(lines, n) for n in range(1, 6)]
         if next(lines, None) is not None:

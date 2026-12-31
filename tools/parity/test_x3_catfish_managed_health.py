@@ -13,6 +13,7 @@ from test_x3_catfish_managed_arm import stock
 
 ROOT = os.environ.get("XSHARP_TEST_X3_CAPTURES")
 BIN = os.environ.get("XSHARP_TEST_X3_WALL_MANAGED")
+LEGACY = os.environ.get("XSHARP_TEST_X3_PICKUP_999A448E")
 ITEM = 0x1518
 STARTS = {BEGIN: (), CLIMB: (), HEART: (115,), NEONS: (),
           FROST: (350, 764, 3963, 4036, 4364), TORNADO: ()}
@@ -308,14 +309,21 @@ class Pickups(unittest.TestCase):
         self.assertEqual(walk, [(4344, 3, 1), (4369, 3, 1)])
         self.assertEqual(shields, [(3971, 16, 260), (3972, 16, 259), (4044, 25, 198), (4045, 25, 197)])
 
-    @unittest.skipUnless(BIN, "Requires a local .NET 9 build of the 999a448e tests")
+    @unittest.skipUnless(BIN, "Requires a current local .NET 9 test build")
     def test_player_hold_and_wake_with_the_walking_phase_control(self):
+        self.check_hold_and_wake(BIN, 6)
+
+    @unittest.skipUnless(LEGACY, "Requires the historical 999a448e test build")
+    def test_legacy_dry_shield_returns_to_routine_two_on_release(self):
+        self.check_hold_and_wake(LEGACY, 2)
+
+    def check_hold_and_wake(self, build, late_routine):
         from managed_clock_control import run_control
 
         runs = list(cases())
         inputs = [prepare(scene, run) for scene, run in runs]
         control = prepare(*runs[-1], omit=True)
-        directory = Path(BIN).resolve(strict=True)
+        directory = Path(build).resolve(strict=True)
         records = [str(directory)] + [record for _, _, record in inputs + [control]]
         lines = iter(run_control(directory, PROGRAM, records))
 
@@ -367,7 +375,8 @@ class Pickups(unittest.TestCase):
         self.assertEqual(frozen_labels, {"FALL": 89, "DASH": 23, "GOING_UP": 9, "WALK": 5})
         self.assertEqual(wake, [(204, "FALL"), (359, "POST_DASH"), (769, "DASH"),
                                 (3972, "DASH"), (4045, "FALL"), (4369, "WALK")])
-        self.assertEqual(late, [(3971, 2, 15, 16), (3972, 2, 16, 16), (4044, 2, 16, 25), (4045, 2, 16, 25)])
+        self.assertEqual(late, [(3971, late_routine, 15, 16), (3972, late_routine, 16, 16),
+                                (4044, late_routine, 16, 25), (4045, late_routine, 16, 25)])
         self.assertEqual([walking[t] for t in (4344, 4363, 4368, 4369)], [(3, 1), (10, 1), (10, 1), (11, 3)])
 
         # Run the same walking inputs again with the item and all five waits removed.

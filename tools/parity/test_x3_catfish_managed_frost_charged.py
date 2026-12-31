@@ -99,7 +99,7 @@ class FrostCharged(unittest.TestCase):
             self.assertEqual(delta.pop(1), [3276, 3277])
             self.assertEqual(delta.pop(5), [2837, 2903, 2973, 3018, 3139, 3191])
             self.assertEqual(delta.pop(8), visits((2923, 2923), (3041, 3165)))
-            self.assertEqual({k: len(v) for k, v in delta.items()}, {2: 103, 3: 91, 4: 110})
+            self.assertEqual({k: len(v) for k, v in delta.items()}, {2: 106, 3: 87, 4: 110})
             self.assertEqual([delta[k][0] for k in (2, 3, 4)], [2836, 2836, 2837])
             self.assertEqual((early[2836][2][BODY][4], late[2836][2][BODY][4], late[2837][2][BODY][4]),
                              (0, 12, 0))
@@ -142,14 +142,10 @@ class FrostCharged(unittest.TestCase):
         self.assertEqual(changed.pop(2), [3182])
         self.assertEqual(self.full[3182][1][1:3], [-35328, -131072])
         self.assertEqual(stock(self.scene.sample(3182), base)[1:3], [0, -152320])
-        self.assertEqual(changed.pop(14), visits((5057, 5108), (5463, 5470)))
-        self.assertEqual({i: (len(v), v[0]) for i, v in changed.items()}, {
-            5: (414, 5058), 6: (212, 5058), 7: (156, 5078), 8: (106, 5078),
-            9: (106, 5078), 10: (88, 5198), 11: (88, 5198)})
+        self.assertEqual(dict(changed), {})
 
     def test_shield_state_launch_position_and_weapon_column(self):
         totals, differences = Counter(), defaultdict(list)
-        extra = []
         for t, row in self.full.items():
             r, shields = self.scene.sample(t), row[3]
             slots = [m for m in WEAPONS if r[m] and r[m + 10] in (13, 22, 33)]
@@ -158,95 +154,43 @@ class FrostCharged(unittest.TestCase):
                 if shield[0] == 33:
                     # ID selected by INativeWeaponAttack, result of TryReceiver02
                     # and the same receiver's cell at the native child column.
-                    self.assertEqual(shield[8:], [22, 15, 9], t)
-            if len(shields) != len(slots):
-                self.assertFalse(slots, t)
-                self.assertEqual([a[0] for a in shields], [22, 33] if t < 5200 else [22])
-                extra.append(t)
-                continue
+                    self.assertEqual(shield[8:], [33, 9, 9], t)
             for m, shield in zip(slots, shields, strict=True):
                 timer = r[m + 58] if r[m + 10] == 13 else word(r, m + 58)
                 expected = [r[m + 10], r[m + 1], r[m + 2], *point(r, m), timer, r[m + 23] & 127, r[m + 19]]
                 for i, (a, b) in enumerate(zip(shield[:8], expected, strict=True)):
                     if a != b:
                         differences[m, i].append((t, a - b))
-        self.assertEqual(totals, {13: 3014, 22: 1739, 33: 243})
-        self.assertEqual(extra, visits((5057, 5108), (5463, 5470)))
+        self.assertEqual(totals, {13: 3014, 22: 1679, 33: 191})
         self.assertEqual(differences.pop((ICE, 5)), [(t, 2 - 186) for t in range(1426, 1496)])
-        self.assertEqual(differences.pop((HELD, 1)), [(t, -4) for t in visits((2837, 3165), (3935, 4116))])
-        self.assertEqual(differences.pop((ICE, 3)), [(t, 4 << 8) for t in range(3166, 3276)])
-        self.assertEqual(differences.pop((HELD, 2)), [(5056, -1), (5462, -1)])
-        self.assertEqual(differences.pop((ICE, 2)), [(5056, -1)])
         self.assertEqual({k: (len(v), v[0]) for k, v in differences.items()}, {
             (HELD, 3): (33, (3146, -256)), (HELD, 4): (31, (3146, -256))})
 
     def test_rotor_exit_enemy_pool_and_health_drop_order(self):
-        active, rng, item_count = [], [], []
         total = Counter()
         for t, row in self.full.items():
             r = self.scene.sample(t)
             actual = {m: v[:2] for m, v in row[2].items()}
-            expected = occupancy(r)
-            total.update(managed=len(actual), original=len(expected), items=len(row[4]))
-            if actual != expected:
-                active.append(t)
-            if row[5] != word(r, 0x09D6):
-                rng.append(t)
-            original = drops(r)
-            if len(row[4]) != len(original):
-                self.assertFalse(original, t)
-                self.assertEqual(row[4][0][:2], [ITEM, 0], t)
-                item_count.append(t)
-            else:
-                self.assertEqual(row[4], original, t)
-        self.assertEqual(total, dict(managed=13478, original=13625, items=914))
-        self.assertEqual(active, visits((2972, 2974), (4466, 4466), (5033, 5121)))
-        self.assertEqual(rng, list(range(FIRST, LAST + 1)))
-        self.assertEqual(item_count, visits((5033, 5129)))
+            self.assertEqual(actual, occupancy(r), t)
+            self.assertEqual(row[5], word(r, 0x09D6), t)
+            self.assertEqual(row[4], drops(r), t)
+            total.update(actors=len(actual), items=len(row[4]))
+        self.assertEqual(total, dict(actors=13625, items=817))
         rotor = self.full[2972][2]
-        native = occupancy(self.scene.sample(2972))
-        self.assertEqual((rotor[0x1318][:2], native.get(0x1318)), ([3, 1], None))
+        self.assertNotIn(0x1318, rotor)
         for m in (0x1418, 0x1458):
-            self.assertEqual((rotor.get(m), native[m]), (None, [4, 0]))
-        self.assertEqual((self.full[5032][2][BODY][4], self.scene.sample(5032)[BODY + 39] & 127), (0, 3))
-        self.assertEqual((self.full[5032][5], word(self.scene.sample(5032), 0x09D6)), (0x9786, 0x18CD))
-        # The incoming Earth Commander takes the earlier free body slot.
-        self.assertEqual(self.full[5059][2][BODY][:2], [6, 0])
-        self.assertEqual(occupancy(self.scene.sample(5059))[BODY + 64], [6, 0])
+            self.assertEqual(rotor[m][:2], [4, 0])
+        self.assertEqual((self.full[FIRST][2][BODY][4], self.full[FIRST][5]), (3, 0x18CD))
+        self.assertEqual(self.full[5059][2][BODY + 64][:2], [6, 0])
 
-    def test_one_damage_column_explains_all_remaining_rng_words_and_the_earlier_body_slot(self):
+    def test_detached_child_damage_uses_its_own_column(self):
+        # Change only the attack index at the first detached hit. The old
+        # held-column result must remain distinct from the production run.
         _, shifted = outcome(ROOT, change_column=True)
-        base, residual = self.scene.sample(0), defaultdict(list)
+        self.assertEqual(len(shifted), LAST - FIRST + 1)
         for t, r in enumerate(shifted, FIRST):
-            _, fields, actors, shields, items, rng, _, _, meters = self.full[t]
-            self.assertEqual(rng, word(r, 0x09D6), t)
-            self.assertEqual({m: v[:2] for m, v in actors.items()}, occupancy(r), t)
-            self.assertEqual(items, drops(r), t)
-            self.assertEqual(meters[:4], [v & 31 for v in r[0x1FB7:0x1FBB]], t)
-            for i, (a, b) in enumerate(zip(fields, stock(r, base), strict=True)):
-                if a != b:
-                    residual[i].append(t)
-            slots = [m for m in WEAPONS if r[m] and r[m + 10] in (13, 22, 33)]
-            if t == 5108:
-                self.assertFalse(slots)
-                self.assertEqual([v[:3] for v in shields], [[22, 10, 1], [33, 10, 1]])
-                continue
-            for m, record in zip(slots, shields, strict=True):
-                expected = [r[m + 10], r[m + 1], r[m + 2], *point(r, m), word(r, m + 58), r[m + 23] & 127, r[m + 19]]
-                for i, (a, b) in enumerate(zip(record[:8], expected, strict=True)):
-                    if a != b:
-                        residual[m, i].append(t)
-        self.assertEqual(residual.pop(14), [5108])
-        self.assertEqual(residual.pop(5), visits((5109, 5471)))
-        self.assertEqual(residual.pop(0), visits((5294, 5408)))
-        self.assertEqual(residual.pop(6), [5109, 5129, 5189, 5249])
-        self.assertEqual(residual.pop(7), [5129, 5189, 5249])
-        self.assertEqual(residual.pop(10), [5249])
-        self.assertEqual(residual.pop(11), [5249])
-        self.assertEqual(residual.pop((HELD, 2)), [5107])
-        self.assertEqual(residual.pop((ICE, 2)), [5107])
-        for index in (3, 4):
-            self.assertEqual(residual.pop((HELD, index)), [5295, 5339])
-        self.assertEqual({k: len(v) for k, v in residual.items()}, {8: 164, 9: 304})
-        self.assertEqual((self.full[5294][1][5], shifted[5294 - FIRST][0x0A2F], self.scene.sample(5294)[0x0A2F]),
-                         (183, 184, 201))
+            self.assertNotEqual(self.full[t][5], word(r, 0x09D6), t)
+        self.assertEqual(word(shifted[0], 0x09D6), 0x9786)
+        self.assertEqual(occupancy(shifted[5059 - FIRST])[BODY], [6, 0])
+        self.assertEqual((self.full[5294][1][5], shifted[5294 - FIRST][0x0A2F],
+                          self.scene.sample(5294)[0x0A2F]), (201, 184, 201))

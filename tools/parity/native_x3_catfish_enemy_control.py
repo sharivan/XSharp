@@ -279,8 +279,12 @@ while ((line = Console.ReadLine()) != null)
     }
     static bool Pending(Entity actor) => (actor.Alive || actor.Spawning) && !actor.MarkedToRemove;
 
-    static void Spawn(Sprite actor)
+    void Spawn(Sprite actor)
     {
+        // The probe owns the actor pass, including the order of first updates.
+        // Remove the pending entry just as InitializeLateSpawns does. Leaving
+        // it in this set lets the recovery pass spawn the same fragments again.
+        engine.spawnedEntities.Remove(actor);
         actor.CreateResources();
         actor.NotifySpawn();
         actor.PostSpawn();
@@ -324,6 +328,16 @@ while ((line = Console.ReadLine()) != null)
     for (int count = 0; count < 4; ++count)
         markers.Add((v[j++], (ushort)v[j++], (ushort)v[j++]));
     int mode = v[j++];
+    // Only the explicit arc controls compare a second projection. The
+    // stride and charge probes always consume the controller's own result.
+#if X3_B167
+    // The historical b278f85d receiver study used both projections.
+    bool projectArc = mode != 0;
+    bool reversePatrol = mode == 3;
+#else
+    bool projectArc = !stride && mode != 0;
+    bool reversePatrol = parts[0] == "stride" && mode == 1;
+#endif
     string previous = "";
     var retained = new Dictionary<int, (Vector origin, Vector velocity, bool right)>();
 
@@ -449,12 +463,12 @@ while ((line = Console.ReadLine()) != null)
         {
             bool visiting = shot is EarthCommanderArc test && test.Owner?.Target
                 is { Alive: true, MarkedToRemove: false, Retiring: false, Submitted: true };
-            if (mode != 0 && shot is EarthCommanderArc arc && arc.Owner?.Target is { Alive: true } owner)
+            if (projectArc && shot is EarthCommanderArc arc && arc.Owner?.Target is { Alive: true } owner)
                 retained[arc.Index] = (owner.Origin, owner.Velocity, owner.Direction == Direction.RIGHT);
             VisitReceiver(shot);
             // Only the outgoing coordinates change. The original Fang controls apply to
             // rotating arcs. The Frost controls also include ordinary arcs losing an owner.
-            if (mode != 0 && shot is EarthCommanderArc { Alive: true, MarkedToRemove: false } retiring
+            if (projectArc && shot is EarthCommanderArc { Alive: true, MarkedToRemove: false } retiring
                 && (frost ? !visiting : retiring.Rotating) && ByteField(retiring, "retiring") != 0)
             {
                 var old = retained[retiring.Index];
@@ -472,9 +486,9 @@ while ((line = Console.ReadLine()) != null)
             bool walking = body is Crablaster { Alive: true, ActionCode: 0 };
             var initial = body.Origin;
             VisitReceiver(body);
-            // Mode 3 reflects only an actual displacement, after the managed
-            // call. Collision and terrain decisions inside the call are untouched.
-            if (mode == 3 && walking && body.Alive && !body.MarkedToRemove && body.Origin.X != initial.X)
+            // Keep the old patrol direction as a negative control. The
+            // normal controller already applies the sign from the ROM.
+            if (reversePatrol && walking && body.Alive && !body.MarkedToRemove && body.Origin.X != initial.X)
                 body.Origin = new Vector(initial.X - (body.Origin.X - initial.X), body.Origin.Y);
         }
         var bands = scanner.Step((ushort)(player.Origin.X.Floor() - 128), 128);
@@ -670,6 +684,7 @@ while ((line = Console.ReadLine()) != null)
                 {
                     if (!trail.Alive && trail.Spawning)
                     {
+                        engine.spawnedEntities.Remove(trail);
                         trail.NotifySpawn();
                         trail.PostSpawn();
                     }

@@ -72,6 +72,13 @@ returns from routine 6 to 2 on the first step while both native
 samples retain 6 in each run. See the [air dash controls](../native-x3-catfish-managed-air/README.md)
 for the same mode difference.
 
+The current-build check uses `XSHARP_TEST_X3_WALL_MANAGED` in
+addition to the separate historical control. Since `3614f0cf2`,
+the dry shield stays in routine 6 on all four of these visits, as
+in the recordings. Both checks retain the countdown, firing-clock
+limits and walking-phase comparison. The older firing observations
+above still apply to this isolated fixture.
+
 ## Reproduction and limits
 
 ```sh
@@ -81,7 +88,8 @@ PYTHONPATH=tools/parity python3 -B -m unittest test_x3_catfish_managed_health
 Use the six private Catfish recordings and X3 USA for the CPU
 test. The optional player test needs the recordings and
 `XSHARP_TEST_X3_WALL_MANAGED` pointing at a trusted .NET 9 test
-build of `999a448e`. It calls the screen clock, the player and
+build of the current sources. Set `XSHARP_TEST_X3_PICKUP_999A448E`
+only for the separate historical comparison. The test calls the screen clock, the player and
 the two pickup APIs in the existing no-display fixture. The five
 non-walking cases supply the contact state after player motion. The walk
 begins earlier and receives the pickup at the observed contact.

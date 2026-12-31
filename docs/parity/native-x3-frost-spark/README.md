@@ -1,5 +1,17 @@
 # X3 P02. How the dash spark moves a Frost fragment
 
+## Current controller check
+
+Using the live recovery action and forcing that same owner now
+agree. Suppressing held effect visits changes the spark in the
+350–357 and 764–767 windows without displacing either dust or
+ice there. Both runs keep fraction 160 at 2059. The later swap
+of the dust and spark between $18F8 and $1918 at 3962 is still
+observable. The CPU trial that disables the action test remains
+a separate comparison.
+
+## Earlier investigation
+
 After the [held fragments](../native-x3-frost-freeze/README.md)
 advance, the first remaining ice mismatch is at 787. It begins with
 the lifetime of another effect. An occupied ground spark delays

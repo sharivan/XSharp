@@ -3,17 +3,15 @@
 From the paused Frost Shield starting state, the compared XSharp
 player and weapon fields agree at all 1,108 observations from 13
 through 1120. This includes 865 shield records and three health drops
-with 177 item records. The Earth Commander arc position difference
-first appears at 397. It reaches the Y coordinate of a new Crablaster
-spark at 1042. A separate displacement in X first appears in
-Crablaster's walk at 1120. Starting from X = 2128, the original CPU
-reaches X = 2126 and XSharp reaches X = 2130.
+with 177 item records. The controller projects the retiring arc at
+397 and preserves the outgoing fraction for the new spark at 1042.
+Crablaster steps from X = 2128 to 2126, retaining fraction 206.
 
 ## Inputs and scope
 
 The [actor control](../../../tools/parity/native_x3_catfish_enemy_control.py)
 is shared with [Tornado Fang](../native-x3-catfish-earth/README.md).
-It uses the gameplay types from `999a448e` in the private headless
+It uses the current gameplay types in the private headless
 host. The ROM supplies foreground cells and the four placements.
 The initial save supplies X, charge, energy, HP, object reservations,
 retained slot fields and the game RNG. The test verifies that the
@@ -72,36 +70,28 @@ collection. It also checks the recorded camera holds at 349–357 and
 
 ## Enemy and projectile differences
 
-Both runs have the same occupancy, IDs and activity as the recording
-over 1,701 observations of individual enemy or projectile slots.
+Both runs have the expected occupancy, IDs and activity over 1,701
+enemy and projectile observations. The one remaining field difference
+is the Earth Commander angle. Raw +$36 and the managed angle differ
+thirteen times, including eleven observations from 905 through 915.
 
-- Crablaster keeps managed action 04 when the original action clears
-  to 00 on lethal contact at 290, 720 and 786.
-- A retiring or absent owner leaves ten outgoing arc timers at
-  5 instead of 4. Six rotating arcs also miss their final facing change.
-  The managed angle and raw +$36 differ in thirteen observations.
-- In a second run, a test-only final projection changes the outgoing
-  position of an arc losing its owner. It uses the last managed owner
-  position and velocity, with the extra 1/256 pixel in X on a rotating
-  arc whose owner faces right. The first arc at $1358 and 397 gains
-  1/256 pixel in X and 32/256 in Y. The [CPU controls](../native-x3-frost-arc-return/README.md)
-  check the arithmetic and slot reuse separately.
-- The alternate write changes 15 arc X and 21 arc Y observations,
-  including later reservations. The new spark at $1318 inherits a Y
-  fraction of 222 instead of 158 at 1042. That quarter pixel affects
-  79 observations through 1120. Nineteen integer coordinates differ,
-  first at 1045, where the managed position is 1155 and the recording
-  gives 1156. The projection removes these differences while leaving
-  all player, shield, item and game RNG outputs unchanged.
-- At 1120 both managed runs advance Crablaster from 2128 to 2130 on
-  a two-pixel step. The original reaches 2126. Both sides retain the
-  low fraction 206. The [stride control](../native-x3-crab-walk/README.md)
-  isolates bit 6 of +$11, which is set on this step.
+The earlier comparison at `999a448e` differed on Crablaster's lethal
+action, the first two-pixel patrol step,
+outgoing arc timers and the facing of six rotating arcs. It needed a
+test-only projection to move the first outgoing arc at $1358 by
+1/256 pixel in X and 32/256 in Y at 397. Without that projection a
+new spark at $1318 inherited Y fraction 158 instead of 222 at 1042.
+The quarter pixel changed 79 positions through 1120, including
+nineteen integer coordinates. The [CPU controls](../native-x3-frost-arc-return/README.md)
+isolate the final ADC and slot reuse.
 
-The second run still has the listed action, facing, timer, inactive
-angle and patrol differences. This experiment changes only test
-instances. It does not change the game or establish a full replay
-of the rendering, sound, camera, small-effect bank or interrupt clock.
+The test now requires equality of the controller and the independent
+projection on every visit. It checks the first arc against the exact
+integer and fractional coordinates, then checks all 79 spark records
+against WRAM. It also requires the original lethal action and patrol
+direction on both paths. See the [stride control](../native-x3-frost-stride/README.md)
+for the negative patrol test, the shared spawn queue and the limits of
+these comparisons.
 
 ## Running the checks
 

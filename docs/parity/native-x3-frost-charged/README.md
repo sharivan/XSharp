@@ -1,5 +1,19 @@
 # P02 and P04 • Five charged casts and two detached children
 
+## Current controller check
+
+The current [managed comparison](../../../tools/parity/test_x3_catfish_managed_frost_charged.py)
+keeps the native stride and the detached child's own attack index.
+Through observation 5515 it checks 13,625 occupied actor records and
+817 item records against the recording. At 5032 the receiver has
+3 HP left and the random word is $18CD. The charge at 5294 is 201.
+The deliberate CPU substitution of the held attack column instead
+gives $9786 and 184. This alternative is a negative control only.
+The test still reports the isolated firing timer, held offsets and
+the two velocity components at 3182 separately.
+
+## Earlier investigation
+
 The [managed test](../../../tools/parity/test_x3_catfish_managed_frost_charged.py)
 starts at the initial pause and reaches observation 5515. With both
 weapon timing controls enabled, XSharp and the recording agree on

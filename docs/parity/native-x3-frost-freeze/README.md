@@ -1,5 +1,18 @@
 # X3 P02. Frost fragments during health recovery
 
+## Current controller check
+
+The current fixture removes the pending spawn before announcing
+an actor manually. Each fragment now starts once, including the four
+created just before recovery. Visiting effects through the hold
+matches the recorded fragment bank except for observations 3166–3257.
+Within that interval the comparison retains 92 differences at full
+precision and 83 at integer precision. Physical addresses differ from
+3191 through 3257. The count differs only at 3251. The alternative
+that skips the held visits remains a separate control.
+
+## Earlier investigation
+
 In the Frost Shield recording the first managed fragment diverges at
 349, well before the first lost post. The small effect dispatcher
 continues to visit the pieces under the health hold. The managed
@@ -85,5 +98,5 @@ camera control. With `XSHARP_TEST_ROM_X3` and `XSHARP_TEST_X3_CAPTURES`
 set, run `python -B -m unittest test_x3_frost_effect_dispatch` from
 `tools/parity`. Add `XSHARP_TEST_X3_FROST_INITIAL_WRAM` and
 `XSHARP_TEST_X3_EARTH_MANAGED` for `test_x3_catfish_managed_frost_freeze`
-against the same private `999a448e` build with .NET 9. No recorded
+against a current .NET 9 test build. No recorded
 memory, controller archive or game resources are included.

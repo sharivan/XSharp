@@ -11,14 +11,12 @@ from native_x3_frost_fragment_probe import AVAILABLE, ROOT
 from native_x3_frost_receivers import BODY, ROTOR, SHIELD
 from native_x3_frost_rotor_probe import HIGH, LOW, rotor_run
 from native_x3_frost_schedule import from_pause
-from test_x3_catfish_managed_frost_charged import BEGIN, LIMIT, ORIGINAL, differences, variants, visits
+from test_x3_catfish_managed_frost_charged import BEGIN, LIMIT, ORIGINAL, differences, variants
 from test_x3_catfish_managed_frost_stride import parse
 
 
 CONTROL, HIT, RESPONSE, BOTH = "rotor-control", "rotor-hit", "rotor-response", "rotor-both"
 MIRROR, FLIGHT = "rotor-mirror", "rotor-flight"
-MODES = {CONTROL: (False, False), HIT: (True, False), RESPONSE: (False, True),
-         BOTH: (True, True), MIRROR: (True, True), FLIGHT: (True, True)}
 
 
 def decode(output, name):
@@ -70,91 +68,85 @@ class RotorProfiles(unittest.TestCase):
         cls.arcs = {name: trial[2] for name, trial in profiles.items()}
         cls.scene = load_scene(ROOT, FROST)
 
-    def test_two_equal_geometry_checks_and_an_admitted_body(self):
-        for name, (hit, response) in MODES.items():
-            records = self.contacts[name]
-            rotor, scan = records[2972]
-            # Slot, weapon, base damage, row 3, intersection, CanHit,
-            # intersection after the visit, prior and actual HP, extra call,
-            # resulting HP, retirement and weapon routine before its late pass.
-            self.assertEqual(rotor[:9], (ROTOR, SHIELD, 5, 15, 1, 0, 1, 12, 12))
-            self.assertEqual(rotor[9:], (1, 0, 1, 6) if hit else (0, 12, 0, 2))
-            self.assertEqual(scan, (0, 3 if response else 0, 1, int(not response)))
-            body, = (r for r in records[2973] if r[0] == BODY)
-            self.assertEqual(body, (BODY, SHIELD, 5, 15, 1, 1, 1, 5, 0, 0, 0, 1, 6))
-            self.assertEqual(sum(r[9] for event in records.values() for r in event if r[0]), int(hit))
-            self.assertEqual(self.rows[name][2971][3][0][:3], [22, 2, 4])
-            self.assertEqual(self.rows[name][2972][3][0][:3], [22, 2, 4])
+    def test_rotor_and_body_receive_their_first_hits_without_an_extra_call(self):
+        # Slot, weapon, damage, row 3, overlap, admission, overlap after the
+        # visit, prior and actual HP, extra call, final HP, retirement, routine.
+        expected = {
+            2972: [(ROTOR, SHIELD, 5, 15, 1, 1, 1, 12, 0, 0, 0, 1, 6)],
+            2973: [(BODY, SHIELD, 5, 15, 1, 1, 1, 5, 0, 0, 0, 1, 6)]}
+        for name, records in self.contacts.items():
+            self.assertEqual(records, expected, name)
+            for t in range(2971, 2975):
+                self.assertEqual(self.rows[name][t][3][0][:3], [22, 6, 4], (name, t))
 
-    def test_receiver_and_late_response_separately(self):
-        for name, (hit, response) in MODES.items():
-            actors = self.rows[name][2972][2]
-            self.assertEqual(ROTOR in actors, not response)
-            self.assertEqual((LOW in actors, HIGH in actors), (hit, hit))
-            if hit:
-                self.assertEqual(actors[LOW], [4, 0, 188985, 67917])
-                self.assertEqual(actors[HIGH], actors[LOW])
-            self.assertEqual(actors[BODY][9], 5 if hit else 2)
-        for name, expected in ((CONTROL, ({ROTOR}, {ROTOR})), (HIT, ({ROTOR, LOW, HIGH}, {HIGH})),
-                               (RESPONSE, ({ROTOR, LOW}, {LOW})), (BOTH, ({HIGH}, {HIGH}))):
-            for t, slots in enumerate(expected, 2973):
-                self.assertEqual(set(self.rows[name][t][2]) & {ROTOR, LOW, HIGH}, slots)
-        for t, expected in enumerate(({LOW, HIGH}, {LOW}, set()), 2972):
-            r = self.scene.sample(t)
-            self.assertEqual({m for m in (ROTOR, LOW, HIGH) if r[m]}, expected)
-
-    def test_deltas_through_the_next_recovery(self):
-        current = self.rows[BOTH]
-        shared = ((2972, 2974), (2977, 3018), (3086, 3139))
-        self.assertEqual(differences(self.rows[CONTROL], current), {2: visits(*shared)})
-        self.assertEqual(differences(self.rows[RESPONSE], current), {
-            2: visits(*shared[:2], (3027, 3028), shared[2])})
-        self.assertEqual(differences(self.rows[HIT], current), {
-            2: visits((2972, 2973), (3027, 3028)), 5: visits((2973, 3277)),
-            4: visits((3019, 3044)), 8: visits((3041, 3165)), 3: visits((3252, 3277)),
-            1: visits((3253, 3277)), 0: visits((3265, 3277))})
+    def test_receiver_before_owner_and_cleanup_in_the_same_pass(self):
         for name, trial in self.rows.items():
-            lone_hit = name == HIT
-            self.assertEqual(trial[2973][5], 10125 if lone_hit else 25191)
-            self.assertEqual(trial[3019][4][0][:3], [0x1518, int(not lone_hit), 0])
-            self.assertEqual(trial[3041][8][0], 12 if lone_hit else 13)
-
-    def test_trial_with_different_late_response_also_changes_the_cpu_drop(self):
-        trial = self.rows[HIT]
-        zero = rotor_run(ROOT, hit=True, response=False)
-        for t, event in zero.items():
-            r = event.ram
-            self.assertEqual(trial[t][5], word(r, 0x09D6), t)
-            self.assertEqual(trial[t][8][0], r[0x1FB7] & 31, t)
+            actors = trial[2972][2]
+            self.assertNotIn(ROTOR, actors, name)
+            self.assertEqual(actors[LOW], [4, 0, 188985, 67917])
+            self.assertEqual(actors[HIGH], actors[LOW])
+            self.assertEqual(actors[BODY][9], 5)
+        for t in range(2971, 2975):
+            ram = self.scene.sample(t)
+            actors = self.rows[CONTROL][t][2]
             for m in (ROTOR, LOW, HIGH):
-                self.assertEqual(m in trial[t][2], bool(r[m]), (t, m))
-        for t in (3019, 3041):
-            self.assertEqual(trial[t][4][0][1], 1 - (zero[t].ram[0x1523] >> 1))
+                self.assertEqual(actors.get(m), native(ram, m) if ram[m] else None, (t, m))
+
+    def test_legacy_corrections_are_inert_through_the_next_recovery(self):
+        # The hooks in the shared diagnostic still run on historical builds.
+        # On the current engine CanHit admits the rotor without intervention.
+        current = self.rows[CONTROL]
+        for name in (HIT, RESPONSE, BOTH):
+            self.assertEqual(differences(self.rows[name], current), {}, name)
+            self.assertEqual(self.arcs[name], self.arcs[CONTROL])
+        for name, trial in self.rows.items():
+            self.assertEqual(trial[2973][5], 25191)
+            self.assertEqual(trial[3019][4][0][:3], [0x1518, 1, 0])
+            self.assertEqual(trial[3041][8][0], 13)
+            for t in range(2972, LIMIT + 1):
+                self.assertEqual(trial[t][5], word(self.scene.sample(t), 0x09D6), (name, t))
+
+    def test_zero_late_response_changes_the_native_drop_and_the_current_run_keeps_it(self):
+        current = self.rows[CONTROL]
+        admitted = rotor_run(ROOT, hit=True, response=True)
+        zero = rotor_run(ROOT, hit=True, response=False)
+        for t, event in admitted.items():
+            self.assertEqual(current[t][5], word(event.ram, 0x09D6), t)
+            for m in (ROTOR, LOW, HIGH):
+                self.assertEqual(m in current[t][2], bool(event.ram[m]), (t, m))
+        self.assertTrue(zero[2972].ram[ROTOR])
+        self.assertEqual(word(zero[2973].ram, 0x09D6), 10125)
+        self.assertNotEqual(current[2973][5], word(zero[2973].ram, 0x09D6))
+        self.assertNotEqual(current[3019][4][0][1], 1 - (zero[3019].ram[0x1523] >> 1))
+        self.assertEqual(zero[3041].ram[0x1FB7] & 31, 12)
 
     def test_scan_center_sign_is_distinct_from_receiver_admission(self):
-        lower = (-LOW, 1, 0, 738, 265, 706, 259, 738, 271, 713, 255, 733, 289, 3, 0, 0)
-        upper = (-HIGH, 0, 1, 738, 265, 738, 241, 762, 265, 713, 255, 733, 289, 3, 1, 0)
-        self.assertEqual(self.arcs[BOTH][2973], [lower, upper])
+        self.assertEqual(self.arcs[CONTROL][2973], [
+            (-LOW, 1, 0, 738, 265, 738, 259, 770, 271, 713, 255, 733, 289, 3, 0, 0),
+            (-HIGH, 0, 1, 738, 265, 714, 241, 738, 265, 713, 255, 733, 289, 3, 1, 0)])
+        self.assertEqual(self.arcs[CONTROL][2974], [
+            (-LOW, 1, 1, 738, 267, 706, 261, 738, 273, 716, 255, 736, 289, 3, 1, 1)])
         for name in (MIRROR, FLIGHT):
             self.assertEqual(self.arcs[name][2973], [
-                (-LOW, 1, 1, 738, 265, 738, 259, 770, 271, 713, 255, 733, 289, 3, 0, 0),
-                (-HIGH, 0, 0, 738, 265, 714, 241, 738, 265, 713, 255, 733, 289, 3, 1, 0)])
-            self.assertEqual(self.contacts[name], self.contacts[BOTH])
-            self.assertEqual(self.rows[name][2973][2][LOW], native(self.scene.sample(2973), LOW))
-            self.assertNotIn(HIGH, self.rows[name][2973][2])
+                (-LOW, 1, 1, 738, 265, 706, 259, 738, 271, 713, 255, 733, 289, 3, 0, 0),
+                (-HIGH, 0, 0, 738, 265, 738, 241, 762, 265, 713, 255, 733, 289, 3, 1, 0)])
+            self.assertIn(HIGH, self.rows[name][2973][2])
+            self.assertNotIn(LOW, self.rows[name][2973][2])
         self.assertEqual(self.arcs[MIRROR][2974], [
-            (-LOW, 1, 1, 738, 267, 738, 261, 770, 273, 716, 255, 736, 289, 3, 0, 1)])
+            (-HIGH, 0, 1, 738, 267, 714, 243, 738, 267, 716, 255, 736, 289, 3, 0, 1)])
         self.assertEqual(self.arcs[FLIGHT][2974], [
-            (-LOW, 1, 0, 738, 267, 706, 261, 738, 273, 716, 255, 736, 289, 3, 0, 1)])
-        self.assertIn(LOW, self.rows[MIRROR][2974][2])
-        self.assertNotIn(LOW, self.rows[FLIGHT][2974][2])
+            (-HIGH, 0, 0, 738, 267, 738, 243, 762, 267, 716, 255, 736, 289, 3, 0, 1)])
+        self.assertNotIn(HIGH, self.rows[MIRROR][2974][2])
+        self.assertIn(HIGH, self.rows[FLIGHT][2974][2])
 
     def test_last_projection_affects_the_next_use_of_the_same_physical_slot(self):
-        live = self.rows[FLIGHT]
-        self.assertEqual(differences(self.rows[MIRROR], live), {2: [2974]})
-        self.assertEqual(differences(self.rows[BOTH], live), {2: [2973, 2974, 3027, 3028]})
+        live = self.rows[CONTROL]
+        self.assertEqual(differences(self.rows[MIRROR], self.rows[FLIGHT]), {2: [2974]})
+        self.assertEqual(differences(self.rows[MIRROR], live), {2: [2973, 3027, 3028]})
+        self.assertEqual(differences(self.rows[FLIGHT], live), {2: [2973, 2974, 3027, 3028]})
         for t in (3027, 3028):
             expected = native(self.scene.sample(t), LOW)
             self.assertEqual(live[t][2][LOW], expected, t)
             self.assertEqual(expected[2:4], [164691, 68708])
-            self.assertEqual(self.rows[BOTH][t][2][LOW][2:4], [164665, 68685])
+            for name in (MIRROR, FLIGHT):
+                self.assertEqual(self.rows[name][t][2][LOW][2:4], [164665, 68685])

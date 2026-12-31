@@ -120,7 +120,7 @@ class ManagedTail(unittest.TestCase):
         packet, = (s for name, end, s in variants(image, cls.scene, start) if name == BOTH and end == LAST)
         directory = Path(B2).resolve(strict=True)
         records = [str(directory)] + [FROZEN + " " + packet.partition(" ")[2]] * 4
-        cls.states, cls.frozen = policies(run_control(directory, instrument(), records, x3_enemies=True))
+        cls.states, cls.frozen = policies(run_control(directory, "#define X3_B167\n" + instrument(), records, x3_enemies=True))
 
     def test_one_hold_controls_both_exit_dates(self):
         first = visits((349, 357))

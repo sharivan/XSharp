@@ -3,7 +3,7 @@ from collections import Counter
 import unittest
 
 from native_x3_catfish_scenes import FROST, load_scene, word
-from native_x3_frost_detached_damage import FIRST, LAST, outcome
+from native_x3_frost_detached_damage import LAST
 from native_x3_frost_effect_dispatch import SLOTS, dispatch
 from native_x3_frost_fragment_probe import AVAILABLE, FROZEN, MOTION, ROOT, camera_run
 from test_x3_catfish_managed_frost_earth import point
@@ -73,11 +73,10 @@ class FrostFreeze(unittest.TestCase):
                          [*range(349, 379), *range(721, 777)])
 
     def test_later_residuals_require_a_separate_slot_and_motion_check(self):
-        _, displaced = outcome(ROOT, change_column=True)
         rows, slots, amount, integer = [], [], [], []
         affected, original = 0, 0
         for t, current in self.after.items():
-            expected = active(self.scene.sample(t) if t < FIRST else displaced[t - FIRST])
+            expected = active(self.scene.sample(t))
             affected += current != self.before[t]
             original += self.before[t] != expected
             if current != expected:
@@ -88,7 +87,7 @@ class FrostFreeze(unittest.TestCase):
                 amount.append(t)
             if pixels(current) != pixels(expected):
                 integer.append(t)
-        self.assertEqual((LAST, affected, original, len(integer)), (5515, 1230, 1252, 196))
-        self.assertEqual(rows, [*range(787, 848), *range(2059, 2134), *range(3166, 3274), *range(5032, 5094)])
-        self.assertEqual(slots, [*range(787, 848), *range(3191, 3258), 5086])
-        self.assertEqual(amount, [3245, 3251, 5086])
+        self.assertEqual((LAST, affected, original, len(integer)), (5515, 1184, 1196, 83))
+        self.assertEqual(rows, list(range(3166, 3258)))
+        self.assertEqual(slots, list(range(3191, 3258)))
+        self.assertEqual(amount, [3251])

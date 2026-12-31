@@ -54,7 +54,7 @@ class FrostReceiverB2(unittest.TestCase):
         packet, = (s for name, end, s in variants(image, cls.scene, start) if name == BOTH and end == LAST)
         directory = Path(B2).resolve(strict=True)
         records = [str(directory), *(label + " " + packet.partition(" ")[2] for label in (CONTROL, FLIGHT))]
-        lines = iter(run_control(directory, PROGRAM, records, x3_enemies=True))
+        lines = iter(run_control(directory, "#define X3_B167\n" + PROGRAM, records, x3_enemies=True))
         cls.actual, cls.hits = parse_run(lines)
         cls.facing, cls.other = parse_run(lines)
         if next(lines, None) is not None:

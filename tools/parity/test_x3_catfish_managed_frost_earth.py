@@ -134,20 +134,10 @@ class FrostEarth(unittest.TestCase):
             (17, 0): 5, (17, 1): 208, (6, 0): 3, (6, 1): 404, (3, 0): 3, (3, 1): 401,
             (4, 0): 42, (4, 1): 290, (9, 0): 4, (9, 1): 341,
         })
-        self.assertEqual(changes.pop((17, 12)), [
-            (290, 0x0D58, 4, 0), (720, 0x0D58, 4, 0), (786, 0x0DD8, 4, 0),
-        ])
         self.assertEqual(changes.pop((6, 12)), [
             (839, 0x0D98, 17, 0), *((t, 0x0D58, 16, 17) for t in range(905, 916)), (916, 0x0D58, 16, 0),
         ])
-        self.assertEqual(changes.pop((4, 6)), [
-            (397, 0x1358, 0, 1), (397, 0x13D8, 1, 0), (841, 0x1418, 1, 0),
-            (841, 0x1458, 0, 1), (918, 0x13D8, 1, 0), (918, 0x1418, 0, 1),
-        ])
-        entries = ((397, 0x1358, 0x13D8), (840, 0x1398, 0x13D8), (841, 0x1418, 0x1458),
-                   (917, 0x1318, 0x1398), (918, 0x13D8, 0x1418))
-        self.assertEqual(changes.pop((4, 9)), [(t, m, 5, 4) for t, a, b in entries for m in (a, b)])
-        self.assertEqual(dict(changes), {(17, 2): [(1120, 0x0D58, 217806, 216782)]})
+        self.assertEqual(dict(changes), {})
 
     def test_first_patrol_step_is_independent_of_the_arc(self):
         m = 0x0D58
@@ -158,30 +148,18 @@ class FrostEarth(unittest.TestCase):
             for run in (self.main, self.final):
                 body = run[t][2][m]
                 self.assertEqual((body[0], body[2], body[6], body[9]),
-                                 (17, ((2128 + magnitude - LEFT) << 8) + 206, 1, remaining))
+                                 (17, ((x - LEFT) << 8) + 206, 1, remaining))
 
-    def test_projection_reaches_the_first_lateral_spark(self):
-        changed = defaultdict(list)
+    def test_controller_and_independent_final_projection_agree_through_the_first_spark(self):
+        # The controller now projects before it tests the owner's state.
+        # Re-applying the projection must change neither the arc nor its successor.
         for t, main in self.main.items():
-            fixed = self.final[t]
-            self.assertEqual(main[:2] + main[3:], fixed[:2] + fixed[3:], t)
-            self.assertEqual(main[2].keys(), fixed[2].keys(), t)
-            for m, a in main[2].items():
-                b = fixed[2][m]
-                self.assertEqual(a[:2] + a[4:], b[:2] + b[4:], (t, m))
-                for i in (2, 3):
-                    if a[i] != b[i]:
-                        changed[a[0], i].append((t, m, a[i], b[i]))
-        sparks = changed.pop((9, 3))
-        self.assertEqual([(t, m, y - z) for t, m, y, z in sparks],
-                         [(t, 0x1318, -64) for t in range(1042, 1121)])
-        self.assertEqual([t for t, _, y, z in sparks if y >> 8 != z >> 8], [
-            1045, 1047, 1052, 1057, 1062, 1067, 1069, 1074, 1079, 1084,
-            1086, 1089, 1091, 1096, 1101, 1106, 1108, 1113, 1118,
-        ])
-        self.assertEqual({k: len(a) for k, a in changed.items()}, {(4, 2): 15, (4, 3): 21})
-        self.assertEqual(changed[4, 2][0], (397, 0x1358, 184427, 184428))
-        self.assertEqual(changed[4, 3][0], (397, 0x1358, 54473, 54505))
+            self.assertEqual(main, self.final[t], t)
+        self.assertEqual(self.main[397][2][0x1358][2:4], [184428, 54505])
+        for t in range(1042, 1121):
+            r = self.scene.sample(t)
+            self.assertEqual(r[0x1318 + 10], 9, t)
+            self.assertEqual(self.main[t][2][0x1318], native(r, 0x1318), t)
 
 
 if __name__ == "__main__":

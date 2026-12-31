@@ -36,8 +36,8 @@ def controls(image, scene, r):
         pad = scene.pad(t)
         value = buttons(pad & ~0x0400) | (8 if pad & 0x0400 else 0)
         keys.append(value | (65536 if t in held else 0))
-    # Both runs retain the final Earth Commander arc projection. Only mode 3
-    # reflects the X displacement of each managed patrol step.
+    # Mode 3 uses the controller unchanged. Mode 1 reverses the patrol step
+    # for comparison. Neither run replaces the final arc coordinates.
     for mode, last in ((3, END), (1, CONTACT)):
         yield "stride " + " ".join(map(str, [*header, mode, *keys[:last - BEGIN + 1]]))
 
@@ -84,7 +84,7 @@ class FrostStride(unittest.TestCase):
         directory = Path(BIN).resolve(strict=True)
         inputs = [str(directory), *controls(image, cls.scene, cls.pause[-1])]
         rows = iter(run_control(directory, PROGRAM, inputs, x3_enemies=True))
-        cls.walk, cls.original = (
+        cls.walk, cls.reversed_patrol = (
             {t: parse(rows, t) for t in range(BEGIN, last + 1)} for last in (END, CONTACT))
         if next(rows, None) is not None:
             raise ValueError("Unexpected trailing response")
@@ -189,57 +189,41 @@ class FrostStride(unittest.TestCase):
         def span(first, last, m, a, b):
             return [(t, m, a, b) for t in range(first, last + 1)]
 
-        self.assertEqual(changes.pop((17, 12)), [
-            (290, 0x0D58, 4, 0), (720, 0x0D58, 4, 0), (786, 0x0DD8, 4, 0),
-            (1414, 0x0D58, 4, 0), (1569, 0x0DD8, 4, 0), (2253, 0x0DD8, 2, 0),
-        ])
         self.assertEqual(changes.pop((6, 12)), [
             (839, 0x0D98, 17, 0), *span(905, 915, 0x0D58, 16, 17), (916, 0x0D58, 16, 0),
             *span(1594, 1695, 0x0D58, 16, 17), *span(1815, 1916, 0x0D58, 16, 15),
             *span(2036, 2042, 0x0D58, 16, 17), *span(2043, 2054, 0x0D58, 16, 0),
             *span(2055, 2059, 0x0D58, 16, 1),
         ])
-        self.assertEqual(changes.pop((9, 6)), sorted([
-            *span(1396, 1492, 0x13D8, 1, 0), *span(1396, 1492, 0x1418, 1, 0),
-            *span(2099, 2195, 0x1318, 0, 1), *span(2099, 2162, 0x1358, 0, 1),
-        ]))
-        self.assertEqual(changes.pop((4, 6)), [
-            (397, 0x1358, 0, 1), (397, 0x13D8, 1, 0), (841, 0x1418, 1, 0),
-            (841, 0x1458, 0, 1), (918, 0x13D8, 1, 0), (918, 0x1418, 0, 1),
-        ])
-        entries = ((397, 0x1358, 0x13D8), (840, 0x1398, 0x13D8), (841, 0x1418, 0x1458),
-                   (917, 0x1318, 0x1398), (918, 0x13D8, 0x1418))
-        self.assertEqual(changes.pop((4, 9)), [
-            *((t, m, 5, 4) for t, a, b in entries for m in (a, b)),
-            (2059, 0x1318, 3, 2), (2059, 0x1358, 7, 6), (2059, 0x1398, 3, 2), (2059, 0x13D8, 7, 6),
-        ])
-        active = changes.pop((4, 2))
-        self.assertEqual([(t, m, x - y) for t, m, x, y in active],
-                         [(t, m, -1) for t in range(2045, 2059) for m in (0x1318, 0x1398)])
+        # The death action, arc direction, retirement counter, carry and
+        # subsequent spark direction now agree directly with WRAM.
         self.assertEqual(dict(changes), {})
 
     def test_the_patrol_sign_alone_advances_the_hit_and_changes_the_drop(self):
         unequal = defaultdict(list)
-        for t, original in self.original.items():
-            reflected = self.walk[t]
-            for i, (a, b) in enumerate(zip(original, reflected, strict=True)):
+        for t, reversed_row in self.reversed_patrol.items():
+            live = self.walk[t]
+            for i, (a, b) in enumerate(zip(reversed_row, live, strict=True)):
                 if a != b:
                     unequal[i].append(t)
             if 1120 <= t <= 1395:
-                a, b = (run[2][CRAB] for run in (original, reflected))
+                a, b = (run[2][CRAB] for run in (reversed_row, live))
                 self.assertEqual(a[2] + b[2], 2 * ((2128 - LEFT) * 256 + 206), t)
         self.assertEqual(dict(unequal), {
             2: list(range(1120, 1417)), 3: list(range(1395, 1417)),
             4: list(range(1396, 1417)), 5: list(range(1396, 1415)),
         })
-        for run, x, hit, large in ((self.original, 2152, 1395, 0), (self.walk, 2104, 1414, 1)):
+        for run, x in ((self.walk, 2126), (self.reversed_patrol, 2130)):
+            self.assertEqual(run[1119][2][CRAB][2], (2128 - LEFT) * 256 + 206)
+            self.assertEqual(run[1120][2][CRAB][2], (x - LEFT) * 256 + 206)
+        for run, x, hit, large in ((self.reversed_patrol, 2152, 1395, 0), (self.walk, 2104, 1414, 1)):
             body = run[hit][2][CRAB]
             self.assertEqual((body[2], body[4], body[15]), ((x - LEFT) * 256 + 206, 0, 1))
             self.assertEqual(run[hit][3][0][1], 6)
             self.assertEqual(run[hit + 1][4][0][:4], [ITEM, large, 0, (x - LEFT) * 256])
             self.assertNotIn(CRAB, run[hit + 1][2])
-        self.assertEqual((self.original[1396][5], self.walk[1396][5]), (17289, 59788))
-        self.assertEqual(self.original[1415][5], self.walk[1415][5])
+        self.assertEqual((self.reversed_patrol[1396][5], self.walk[1396][5]), (17289, 59788))
+        self.assertEqual(self.reversed_patrol[1415][5], self.walk[1415][5])
 
 
 if __name__ == "__main__":

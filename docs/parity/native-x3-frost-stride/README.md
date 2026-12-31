@@ -2,7 +2,7 @@
 
 The [managed comparison](../../../tools/parity/test_x3_catfish_managed_frost_stride.py)
 follows X3 USA Frost Shield to 2759, immediately before the first
-charged cast. The patrol sign change reproduces the timing and size
+charged cast. The current controller reproduces the timing and size
 of the fourth drop. A second difference crosses a weapon-slot reuse.
 A byte retained by an arm orbiter appears as a shield timer at 1426.
 
@@ -32,15 +32,15 @@ reservation there would push the next Crablaster into the wrong slot.
 
 ## A controlled change of sign
 
-Both paths in the shared host include the previously tested
+Both paths now keep the controller's own
 [final arc projection](../native-x3-frost-arc-return/README.md).
-One keeps XSharp's patrol sign through 1416. The other reflects the
-horizontal displacement of each walking Crablaster after its managed
-update. Collision and terrain checks inside that call are unchanged.
-The [independent CPU experiment](../native-x3-frost-turn/README.md)
+The comparison through 1416 reverses the horizontal displacement
+of each walking Crablaster after its managed update. Collision and
+terrain checks inside that call are unchanged. The full run uses
+the production patrol direction. The [independent CPU experiment](../native-x3-frost-turn/README.md)
 tests both the shift and forward probe decisions directly.
 
-| Observation | Existing patrol sign | Reflected step |
+| Observation | Reversed step | Controller |
 | --- | ---: | ---: |
 | First different X at 1120 | 2130 | 2126 |
 | X at 1394 | 2152 | 2104 |
@@ -52,7 +52,7 @@ tests both the shift and forward probe decisions directly.
 Actor outputs differ from 1120. Shield outputs differ from 1395 and
 item outputs from 1396 through the comparison end. Player fields
 and the arm shot agree between the runs. The game RNG differs for
-exactly nineteen observations. The reflected step gives the recorded
+exactly nineteen observations. The controller gives the recorded
 result, including the later two-unit reserve credit.
 
 ## Weapon and item lifetimes
@@ -81,23 +81,27 @@ reserve to 1, 3, 5 and 7 units. The three large reserve pickups stay
 in the pool during a four-update cue. The control checks the slot
 and meter without playing any sound.
 
-## Other differences and boundaries
+## Recovery and remaining differences
 
-Across 2,747 observations after pause, the reflected run agrees on
-the selected player fields, RNG and reserve units. All 6,795 enemy
-and projectile records have the expected slot, kind and activity.
-The test keeps these remaining differences visible.
+The headless host manually activates the selected actors in pool order.
+It now removes each pending entry before firing its spawn notifications.
+Otherwise the life pickup at 349 lets the recovery pass initialize the
+same four fragments twice. The extra eight draws at 350 leave $1462
+instead of the recorded $C4EE at $09D6. The test checks every game
+RNG word, the six pickups and all four reserve changes.
 
-- At 2045–2058 two active rotating arcs each have one less X subpixel
-  per visit. The final projection control only addresses outgoing
-  arcs. There are also fourteen different arc timer observations and
-  six facing differences.
-- Six Crablaster lethal visits retain the old managed action. The
-  direction field of lateral sparks differs in 355 observations.
-- For 241 Earth Commander observations the managed sweep angle differs
-  from raw +$36, which also stores support and inactive values. The
-  test compares death steps separately from the last live movement
-  phase.
+Across 2,747 observations after pause the selected player fields,
+RNG and reserve units agree. All 6,795 enemy and projectile records
+have the expected slot, kind and activity. The earlier differences
+in rotating arc position, direction, timers, Crablaster death action
+and lateral spark orientation have closed. The test compares those
+fields directly, including the carry on the two arcs at 2045–2058.
+
+The remaining actor differences are 241 observations of Earth
+Commander's managed sweep angle and raw +$36, which also stores
+support and inactive values. The test compares death steps separately
+from the last live movement phase. The seventy shield observations
+described above retain the slot-history difference.
 
 These are controlled gameplay measurements in a headless test stage.
 The host does not predict NMI timing, run the graphics pipeline,
@@ -115,4 +119,16 @@ WRAM dump. From `tools/parity`, run the three consumers of
 ```sh
 python3 -B -m unittest test_x3_catfish_managed_earth \
     test_x3_catfish_managed_frost_earth test_x3_catfish_managed_frost_stride
+```
+
+The [B167 receiver study](../cloud-reviews/b167-x3-frost-managed.md#reproduction)
+uses a separate build at `b278f85d`. Point
+`XSHARP_TEST_X3_EARTH_B2_MANAGED` at that build to run the four
+historical groups together. Only these groups enable `X3_B167` in the
+probe. They retain the old arc projection and patrol reversal. The
+current controller already applies those rules.
+
+```sh
+python3 -B -m unittest test_x3_b167_frost_managed test_x3_b167_earth \
+    test_x3_b167_tail test_x3_b167_child
 ```

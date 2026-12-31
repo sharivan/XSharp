@@ -108,7 +108,7 @@ class ManagedEarthLanding(unittest.TestCase):
         packet, = (s for name, end, s in variants(image, cls.scene, start) if name == BOTH and end == LAST)
         directory = Path(B2).resolve(strict=True)
         keys = packet.partition(" ")[2].rsplit(" ", LAST - END)[0]
-        lines = iter(run_control(directory, instrument(), [str(directory)] + [CONTROL + " " + keys] * 3,
+        lines = iter(run_control(directory, "#define X3_B167\n" + instrument(), [str(directory)] + [CONTROL + " " + keys] * 3,
                                  x3_enemies=True))
         cls.actual, cls.gated, cls.shifted = [read_trial(lines, n) for n in range(1, 4)]
         if next(lines, None) is not None:
