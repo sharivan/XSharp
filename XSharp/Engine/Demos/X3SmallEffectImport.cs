@@ -120,6 +120,7 @@ public abstract partial class BaseEngine
                 var effect = explosion.Target;
                 if (slots != null && !slots.TryRestoreUntilDeath(effect, address, row))
                     throw new InvalidOperationException("Explosion slot allocation changed during import.");
+                if (slots != null) effect.CameraEventSlotAddress = address;
                 effect.Origin = (Coordinate(row[4..]), Coordinate(row[7..]));
                 SpawnImportedActor(effect);
                 effect.RestoreMotion(age, row[14], row[17], (ram[0x1F5D] & 1) != 0);

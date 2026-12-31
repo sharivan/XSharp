@@ -90,7 +90,12 @@ public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget, IMovieA
         // $07:B6A1 initializes the volley timer and returns at $07:B6DE.
         // Only routine 02 ($07:B714) advances the timer and accepts shots.
         if (SpawnOnCameraColumn && ControllerAge == 1)
+        {
+            if (CameraEventSlotAddress != 0) Visible = false;
             return;
+        }
+        if (SpawnOnCameraColumn && CameraEventSlotAddress != 0 && ControllerAge == 2)
+            Visible = true;
         if (pendingDeath)
         {
             pendingDeath = false;

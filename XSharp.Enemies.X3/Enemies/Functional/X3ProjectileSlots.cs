@@ -27,7 +27,7 @@ internal static class X3ProjectileSlots
 
     // Body-launched projectiles with separate mode 0 and mode 4 handlers.
     // Neither handler performs the normal movement or animation update.
-    internal static bool BeginPass(Enemy shot, ushort slot, bool retiring)
+    internal static bool BeginPass(Enemy shot, ushort slot, bool retiring, bool allocatedAfterSweep = false)
     {
         if (retiring)
         {
@@ -35,12 +35,13 @@ internal static class X3ProjectileSlots
             return false;
         }
         if (slot == 0) return true;
-        if (shot.FrameCounter == 0)
+        int firstUpdate = allocatedAfterSweep ? 2 : 1;
+        if (shot.FrameCounter < firstUpdate)
         {
             shot.Visible = false;
             return false;
         }
-        if (shot.FrameCounter == 1) shot.Visible = true;
+        if (shot.FrameCounter == firstUpdate) shot.Visible = true;
         return true;
     }
 

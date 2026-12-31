@@ -38,6 +38,8 @@ public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, 
         }
     }
     internal override bool DelaysWeaponPassUntilAfterItems => Charged && !Detached;
+    protected override byte? OriginalObjectQueue => 0;
+    protected override int? ObjectSubmissionIndex => X3SubmissionOrder(NativeSlot.Address, Charged);
     public Direction InitialDirection { get; set; }
     public OriginalGame WeaponGame => OriginalGame.X3;
     public byte NativeWeaponIndex => !Charged ? (byte)0x0D : Detached ? (byte)0x21 : (byte)0x16;

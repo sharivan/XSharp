@@ -10,6 +10,8 @@ internal sealed class X3RecoilSpark : SpriteEffect
     private EntityReference<Player> owner;
     private int age;
 
+    protected override byte? OriginalObjectQueue => 2;
+    protected override int? ObjectSubmissionIndex => X3SubmissionOrder(CameraEventSlotAddress);
     public override bool InitializeInCurrentUpdate => true;
     public override bool UpdateAfterCamera => true;
     public override byte? OriginalObjectPalette => 1;

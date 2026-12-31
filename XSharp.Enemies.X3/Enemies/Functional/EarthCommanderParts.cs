@@ -215,7 +215,10 @@ public sealed class EarthCommanderRotor : EarthCommanderReceiver, INativeProject
 
     protected override void UpdateController()
     {
-        if (!X3ProjectileSlots.BeginPass(this, CameraEventSlotAddress, retiring)) return;
+        // A streamed body allocates its rotor at $07:9971 after that
+        // update's projectile sweep. Initialization consumes the next one.
+        bool allocatedAfterSweep = Owner?.Target is { StreamedBody: true };
+        if (!X3ProjectileSlots.BeginPass(this, CameraEventSlotAddress, retiring, allocatedAfterSweep)) return;
         if (pendingExplosion)
         {
             // $04:EBD2 queues the explosion one dispatch before releasing the record.

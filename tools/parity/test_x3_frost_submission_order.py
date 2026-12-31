@@ -1,0 +1,102 @@
+"""P02. Gameplay OBJ groups, address order and delayed rotor dispatch."""
+import os
+import unittest
+
+import annotated_routines as asm
+from native_x3_catfish_scheduler import TaskProbe, replay_tasks
+from native_x3_catfish_scenes import FROST, load_scene, word
+from native_x3_frost_schedule import FROST_VECTORS
+
+
+ROOT = os.environ.get("XSHARP_TEST_X3_CAPTURES")
+
+
+class Submissions(list):
+    def __init__(self, cpu):
+        super().__init__()
+        self.cpu = cpu
+        self.groups = ()
+        self.packed = []
+
+    def append(self, pc):
+        super().append(pc)
+        if pc == 0x038DAE:
+            self.memory = self.cpu.low()
+            self.groups = tuple(tuple(word(self.memory, 0x700 + 64 * group + 2 * n)
+                                      for n in range(self.memory[0xE8 + group])) for group in range(6))
+        if pc == 0x038F70:
+            self.packed.append(self.cpu.x)
+
+
+def observe(image, prior):
+    probe = TaskProbe(image, prior)
+    probe.trace = Submissions(probe)
+    return probe
+
+
+@unittest.skipUnless(ROOT and os.environ.get("XSHARP_TEST_ROM_X3"), "Requires US X3 and Frost Shield")
+class FrostOrder(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.image = asm.load_game("X3")
+        cls.scene = load_scene(ROOT, FROST)
+
+    def submit(self, sample):
+        (_, cpu), = replay_tasks(self.image, self.scene, sample, sample, FROST_VECTORS, prepare=observe)
+        trace = cpu.trace
+        self.assertEqual(len(trace.groups), 6)
+        self.assertEqual((word(trace.memory, 0xE4), trace.memory[0xE6]), (16, 4))
+        expected = []
+        for group, selector in zip(trace.groups, (0xFF, 0, 2, 4, 6, 8), strict=True):
+            if selector == 4:
+                expected.extend((0xB28, 0xAE8, 0x9D8))
+            for slot in group:
+                self.assertEqual(trace.memory[slot + 18], selector)
+                self.assertEqual((trace.memory[slot + 17] >> 4) & 3, 2)
+                expected.append(slot)
+        self.assertEqual(trace.packed, expected)
+        return trace
+
+    def test_same_plane_requires_both_queue_and_dispatch_order(self):
+        self.assertEqual(self.submit(119).groups[1:3], ((0x1858,), (0x1878,)))
+        self.assertEqual(self.submit(120).groups[1], (0x1858, 0x1898))
+        self.assertEqual(self.submit(292).groups[1:5], (
+            (0x10D8, 0x1518, 0x1858, 0x1898, 0x1958), (),
+            (0x1358, 0x1398, 0x0D98), (0x1318, 0x18D8, 0x1918)))
+        self.assertEqual(self.submit(336).groups[2], (0x1978,))
+        self.assertEqual(self.submit(583).groups[1], (0x10D8, 0x1118, 0x1858))
+        for t, active in ((722, 0x1858), (733, 0x1878)):
+            groups = self.submit(t).groups
+            self.assertEqual(groups[1], (0x10D8, 0x1118, 0x1518, active, active + 64, 0x1958))
+            self.assertEqual(groups[2], (0xB48,))
+            self.assertEqual(groups[3], (0xD98,))
+            self.assertEqual(groups[4], (0x1318, active + 128, active + 192))
+
+    def test_initialization_precedes_the_first_submission(self):
+        for t in (242, 691):
+            self.assertNotIn(0xD58, self.submit(t).packed)
+            self.assertIn(0xD58, self.submit(t + 1).packed)
+        for t in (264, 712):
+            first = self.submit(t)
+            self.assertNotIn(0xD98, first.packed)
+            self.assertNotIn(0x1318, first.packed)
+            setup = self.submit(t + 1)
+            self.assertIn(0xD98, setup.packed)
+            self.assertNotIn(0x1318, setup.packed)
+            rotor = self.submit(t + 2)
+            self.assertIn(0x1318, rotor.packed)
+            self.assertEqual(rotor.memory[0x1318 + 23] & 127, 4)
+
+    def test_released_dust_cannot_split_an_earlier_weapon_submission(self):
+        self.assertEqual(self.submit(572).groups[1], (0x1858, 0x1878, 0x18D8))
+        self.assertEqual(self.submit(573).groups[1], (0x10D8, 0x1858, 0x1878, 0x18D8))
+
+    def test_charged_pass_follows_the_pickup_and_intact_shell_uses_the_earlier_list(self):
+        self.assertEqual(self.submit(2839).groups[1][:2], (0x1518, 0x10D8))
+        self.assertEqual(self.submit(3166).groups[1], (0x1518, 0x1118, 0x18D8, 0x18F8))
+        for t, slots in ((5034, (0x1918,)), (5035, (0x18B8, 0x18F8, 0x1938))):
+            trace = self.submit(t)
+            self.assertEqual(trace.groups[2], slots)
+            self.assertEqual(trace.groups[4], (0xD58,))
+            for slot in slots:
+                self.assertIn(trace.memory[slot + 23] & 127, range(13, 17))
