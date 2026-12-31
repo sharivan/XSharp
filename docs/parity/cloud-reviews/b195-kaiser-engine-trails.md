@@ -130,9 +130,9 @@ existing wait image while closing. Both package variants pass coverage
 and color comparisons for t219..225. This applies to the render input
 and preserves the wait controller and the player's health.
 
-The stage hashes cover the selected objects before BG occlusion. A
-comparison of the final stage against the two physical high map planes
-is still outstanding. The early pair includes both t182 and t183.
+The original stage hashes cover the five selected object groups before
+BG occlusion. The [map comparison](b195-kaiser-engine-page.md) extends
+these checks to both high planes, including the early pair at t182..183.
 
 To repeat, set XSHARP_TEST_ROM_X3 and point XSHARP_TEST_KAISER_TRAILS
 at the private normal and paused lift directories' parent. From

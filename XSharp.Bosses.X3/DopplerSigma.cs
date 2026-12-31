@@ -88,6 +88,7 @@ public sealed partial class DopplerSigma : CapSigma, IPlayerControlSource, IMovi
             }
             Engine.PrecacheBackgroundPages(BackgroundSheet, kaiser[BackgroundBank..], 299, 120,
                 [map], 0, 0, indexed: true);
+            Engine.PrecacheX3HighPage(BackgroundSheet);
         }
         Engine.PrecacheEntityAssets<DopplerSigmaHull>();
         Engine.PrecacheEntityAssets<DopplerSigmaVirus>();

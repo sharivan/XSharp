@@ -4,6 +4,7 @@ using Moq;
 using XSharp.Bosses.X3;
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
 using XSharp.Graphics;
@@ -15,21 +16,22 @@ namespace XSharp.Tests;
 
 public sealed partial class DopplerSigmaLayerTests
 {
-    private static void DrawLiftObject(Vector camera, IInvocation draw, byte[] mask, byte[] ink)
+    private static void DrawLiftObject(Vector camera, IInvocation draw, byte[] mask, byte[] ink, byte[] priority, byte level)
     {
         var texture = Assert.IsType<LevelReaderTests.MemoryTexture>(draw.Arguments[0]);
         var palette = draw.Arguments[1] as Palette;
         var box = Assert.IsType<Box>(draw.Arguments[3]);
         var matrix = Assert.IsType<Matrix>(draw.Arguments[4]);
         Assert.Equal(palette == null ? Format.A8R8G8B8 : Format.L8, texture.Format);
-        Assert.Equal(1f, System.Math.Abs(matrix.M11));
-        Assert.Equal(1f, matrix.M22);
+        float scale = (float)BaseEngine.Engine.DrawScale;
+        Assert.Equal(scale, System.Math.Abs(matrix.M11));
+        Assert.Equal(scale, matrix.M22);
         Assert.Equal((0f, 0f, 0f), (matrix.M12, matrix.M21, matrix.M42));
         int left = (box.Left - camera.X).Floor(), top = (box.Top - camera.Y).Floor();
         for (int v = 0; v < texture.Height; v++)
         for (int u = 0; u < texture.Width; u++)
         {
-            int x = matrix.M11 < 0 ? (int)matrix.M41 - (left + u) - 1 : left + u;
+            int x = matrix.M11 < 0 ? (int)(matrix.M41 / scale) - (left + u) - 1 : left + u;
             int y = top + v;
             if ((uint)x >= 256 || (uint)y >= 224) continue;
             int bgr;
@@ -49,20 +51,31 @@ public sealed partial class DopplerSigmaLayerTests
             }
             int p = y * 256 + x;
             mask[p] = 1;
+            priority[p] = level;
             BinaryPrimitives.WriteUInt16LittleEndian(ink.AsSpan(2 * p), (ushort)(0x8000 | bgr));
         }
     }
 
     [FinalRoom]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void LiftShotComposesThePlayerAndAllFourObjectTypes(bool banks)
+    [InlineData(false, 1)]
+    [InlineData(true, 1)]
+    [InlineData(true, 4)]
+    public void LiftShotComposesThePlayerAndAllFourObjectTypes(bool banks, int scale)
     {
         using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true) { IncludePlayerBanks = banks };
         var game = stage.Game;
+        using var page = new LiftPageScan(game);
         var body = CapturedFight(stage, 3);
         RestoreLiftSlots(game);
-        var expected = Read<ContactReference>("trails");
+        game.DrawScale = scale;
+        game.StageSize = (256 * scale, 224 * scale);
+        // The abbreviated Cap fight also shortens the foreground cycle.
+        // Import the recorded $1838 cursor once, alongside the slot history.
+        var lights = Assert.Single(game.Entities.OfType<PaletteAnimation>(),
+            p => p.Alive && p.Program == "animations/palette-4B.json");
+        Assert.True(lights.MatchesClock(1, 3, 0x3A, 3));
+        lights.RestoreClock(1, 3, pending: false);
+        var expected = Read<LiftReference>("trails");
         for (int t = 1; t < 182; t++) stage.Tick(WallRoute(t, 20));
         var shot = Assert.Single(game.Entities.OfType<DopplerSigmaShot>(), s => s.Alive && s.Kind == 6);
         var missile = shot.SpriteSheet.GetFrameSequence("Original")[29].Texture;
@@ -81,13 +94,19 @@ public sealed partial class DopplerSigmaLayerTests
             for (; visit <= span.Last; visit++)
             {
                 if (visit == 190) body.Health = 1;
+                page.Begin();
                 stage.TickAndRender(WallRoute(visit, 20));
+                Assert.Equal(((1 + (visit + 3) / 6) % 3, 6 - (visit + 3) % 6),
+                    (lights.AnimationFrame, lights.Remaining));
                 // The room shakes during these visits. The screen-space
                 // comparison must keep the submitted world offset.
                 var pixels = new byte[256 * 224];
                 var ink = new byte[pixels.Length * 2];
                 var order = new List<char>();
-                foreach (var draw in Mock.Get(game).Invocations.Where(i => i.Method.Name == nameof(BaseEngine.RenderSprite)))
+                var priority = new byte[pixels.Length];
+                var calls = Mock.Get(game).Invocations.Where(i => i.Method.Name == nameof(BaseEngine.RenderSprite)).ToArray();
+                IInvocation? lastSelected = null;
+                foreach (var draw in calls)
                 {
                     object texture = draw.Arguments[0];
                     char tag = ReferenceEquals(texture, missile) ? 'M' : impact.Contains(texture) ? 'I' :
@@ -95,7 +114,8 @@ public sealed partial class DopplerSigmaLayerTests
                         ReferenceEquals(draw.Arguments[1], game.Player.Palette) ? 'X' : '-';
                     if (tag == '-') continue;
                     order.Add(tag);
-                    DrawLiftObject(game.WorldCameraLeftTop, draw, pixels, ink);
+                    DrawLiftObject(game.WorldCameraLeftTop, draw, pixels, ink, priority, tag == 'M' ? (byte)3 : (byte)2);
+                    lastSelected = draw;
                 }
                 int count = visit <= 218 ? System.Math.Clamp((visit - 185) / 4, 0, 8) : order.Count(c => c == 'T');
                 Assert.Equal((visit <= 190 ? "MX" : "X") + new string('T', count) +
@@ -103,10 +123,13 @@ public sealed partial class DopplerSigmaLayerTests
                     new string(order.ToArray()));
                 coverage.AppendData(pixels);
                 colors.AppendData(ink);
+                page.Append(game, calls, lastSelected!, priority, ink);
             }
             Assert.Equal(span.Coverage, Convert.ToHexString(coverage.GetHashAndReset()));
             string actual = Convert.ToHexString(colors.GetHashAndReset());
-            if (banks || span.Last <= 185 || span.First >= 219) Assert.Equal(span.Colors, actual);
+            bool exactColors = banks || span.Last <= 185 || span.First >= 219;
+            if (exactColors) Assert.Equal(span.Colors, actual);
+            page.Compare(span, exactColors);
         }
         Assert.Equal(226, visit);
     }
