@@ -25,6 +25,9 @@ public sealed partial class X2SigmaVirus : X2HunterBody, IPlayerControlSource, I
     protected override int Receiver => Control.Receiver;
     protected override int BodyHealth => Control.Health;
     protected override int? X2FinalPaletteTick => Control.PaletteTick;
+    // $2A:D6FB loads OBJ2 when the hold expires, before the wireframe
+    // disappears. The tile task only starts after the last dialogue.
+    protected override bool X2FinalEffectColors => Control.State == Phase.Defeat && Control.Action >= 4;
     protected override int BackgroundMosaicSize => Control.BackgroundMosaicSize;
     protected override byte ResolveResponse(int row, int column) => X2SigmaVirusControl.Response(row, column);
     protected override bool ApplyDamage(int amount) => Control.ReceiveAppliedDamage(amount);
@@ -155,7 +158,7 @@ public sealed partial class X2SigmaVirus : X2HunterBody, IPlayerControlSource, I
             if ((tick & cadence) != 0) return;
             int dx = (Engine.RNG.NextValue() & 63) - 32;
             int dy = (Engine.RNG.NextValue() & heightMask) + top;
-            Engine.SpawnSilentX2Explosion(PixelOrigin + (dx, dy));
+            EmitSilentDefeatBurst(PixelOrigin + (dx, dy));
         }
     }
 

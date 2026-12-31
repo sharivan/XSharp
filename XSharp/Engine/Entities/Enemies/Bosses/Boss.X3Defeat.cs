@@ -41,6 +41,7 @@ public abstract partial class Boss
     // passes through $02:E0EE, and negative +$34 selects the final caller.
     protected internal virtual X3DefeatSchedule X3Defeat => new(1 + 60 + 1);
     protected internal virtual bool UsesX3BackgroundPage => false;
+    protected internal virtual bool ForceX3BurstForeground => false;
     [XSharp.Serialization.NamedSnapshotOnly] private int x3BurstDelay;
     internal int X3DefeatPaletteTick => ExplodingFrameCounter - X3Defeat.PaletteVisit;
     private bool X3DefeatFinished => ExplodingFrameCounter + 1 >= X3Defeat.ExitVisit;

@@ -133,7 +133,7 @@ public sealed class X2FinalRouteTests
     [InlineData(false, true)]
     public void BothRoutesResolveTheTwoLowerEncounters(bool recovered, bool escape)
     {
-        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        using var stage = new PackagedStage(true, keepFrames: recovered, nativeCameraBounds: true);
         var game = stage.Game;
         var commands = new List<byte>();
         game.NativeMusicRequested += (g, command) => { if (g == OriginalGame.X2) commands.Add(command); };
@@ -582,6 +582,7 @@ public sealed class X2FinalRouteTests
         Assert.True(player.Shoryukening && player.Origin != held.Origin);
 
         bool lastMessage = false;
+        int sampled = 0;
         for (int t = 0; t < 2400 && !player.StageExitActive; t++)
         {
             foreach (var hud in game.Entities.OfType<X2CapsuleDialogueHUD>())
@@ -590,9 +591,17 @@ public sealed class X2FinalRouteTests
                 hud.InputOverride = Keys.START;
                 lastMessage = true;
             }
-            stage.Tick();
+            // $2A:D6FB loads $C8 well before the message and the tile fade.
+            if (recovered && (control.Action == 26 && control.Timer == 230 || control.PaletteTick == 154))
+            {
+                stage.TickAndRender(Keys.NONE);
+                DefeatArtBindingTests.CheckBlueBursts(game);
+                sampled++;
+            }
+            else stage.Tick();
             if (control.PaletteTick != null) Assert.True(lastMessage);
         }
+        if (recovered) Assert.Equal(2, sampled);
         Assert.True(lastMessage && player.StageExitActive);
         Assert.Equal(246, control.PaletteTick);
         Assert.Equal(new byte[] { 0x7B, 0x7B, 0x7B, 0x7B, 0x7C }, deathSounds);

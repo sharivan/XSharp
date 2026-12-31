@@ -4,6 +4,7 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Sound;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Enemies.Bosses;
 
@@ -103,7 +104,13 @@ public abstract partial class Boss
         PlayNativeSound(cue, "Boss explosion");
         int x = offsets[status] + (Engine.RNG.NextValue() & masks[status]);
         int y = offsets[status] + (Engine.RNG.NextValue() & masks[status]);
-        var burst = Engine.CreateSmallPoolEffect<BossDefeatExplosion>(Origin.RoundToFloor() + (x, y));
+        EmitSilentDefeatBurst(Origin.RoundToFloor() + (x, y));
+    }
+
+    // Sigma Virus also requests $02/$05, but owns its sound and random draws.
+    protected void EmitSilentDefeatBurst(Vector point)
+    {
+        var burst = Engine.CreateSmallPoolEffect<BossDefeatExplosion>(point);
         if (burst == null)
             return;
         burst.NativeSoundGame = SoundGame;

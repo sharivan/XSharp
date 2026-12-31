@@ -23,7 +23,7 @@ public sealed class DopplerSigmaStageTests
         }
     }
 
-    private static DopplerSigmaAscent BeginAscent(PackagedStage stage)
+    private static DopplerSigmaAscent BeginAscent(PackagedStage stage, bool render = false)
     {
         bool originalSlots = stage.Game.UseOriginalObjectSlots;
         stage.LoadX3(13, 0, levelTest: true);
@@ -80,6 +80,18 @@ public sealed class DopplerSigmaStageTests
         }
         else Assert.Equal(0, address);
 
+        void SampleDefeat(bool kaiser)
+        {
+            if (!render) return;
+            foreach (int count in new[] { 9, 154 })
+            {
+                for (int i = 0; i < 400 && body.DefeatPaletteTick < count; i++) stage.Tick(Keys.SHOT);
+                Assert.Equal(count, body.DefeatPaletteTick);
+                stage.TickAndRender(Keys.SHOT);
+                DefeatArtBindingTests.CheckBlueBursts(engine, kaiser);
+            }
+        }
+
         void WaitForCombat(bool kaiser)
         {
             for (int i = 0; i < 2200 && body.Alive && !body.Fighting; i++) stage.Tick(Keys.SHOT);
@@ -103,6 +115,7 @@ public sealed class DopplerSigmaStageTests
         Assert.Single(engine.Entities.OfType<DopplerSigmaShot>(), s => s.Kind == 0);
         player.Hurt(body, 32);
         Assert.True(body.Exploding);
+        SampleDefeat(false);
         WaitForCombat(true);
         Assert.Equal(0x5F, body.Selector);
         Assert.Same(body, Assert.Single(engine.Entities.OfType<DopplerSigma>()));
@@ -120,6 +133,7 @@ public sealed class DopplerSigmaStageTests
         Assert.Single(engine.Entities.OfType<DopplerSigmaWindow>(), w => w.Alive);
         player.Hurt(body, 32);
         Assert.True(body.Exploding);
+        SampleDefeat(true);
         for (int i = 0; i < 1600 && body.Alive; i++) stage.Tick(Keys.SHOT);
         Assert.False(body.Alive);
         Assert.False(OwnsSlot());
@@ -137,8 +151,8 @@ public sealed class DopplerSigmaStageTests
     [InlineData(false)]
     public void TheHatchAdmitsOneBodyAndBothFormsUseTheSameRoomAndEnemyRecord(bool originalSlots)
     {
-        using var stage = new PackagedStage(originalSlots, nativeCameraBounds: true);
-        var ascent = BeginAscent(stage);
+        using var stage = new PackagedStage(originalSlots, keepFrames: originalSlots, nativeCameraBounds: true);
+        var ascent = BeginAscent(stage, render: originalSlots);
         var engine = stage.Game;
         var player = engine.Player;
         int startHealth = player.Health.Floor();

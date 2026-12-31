@@ -12,6 +12,7 @@ public abstract partial class Boss
     // $2A:D766 starts $00:93A8 with $1F72 = FF after the last message.
     // This room has its own clock. It never starts the standard explosion.
     protected internal virtual int? X2FinalPaletteTick => null;
+    protected internal virtual bool X2FinalEffectColors => false;
     protected internal virtual int BackgroundMosaicSize => 1;
     protected static byte FinalPaletteStatus(int tick) => X2DefeatPalette.Status(tick, 0xFF);
     [XSharp.Serialization.NamedSnapshotOnly] private int x2Opening;

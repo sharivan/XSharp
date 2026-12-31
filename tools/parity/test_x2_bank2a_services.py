@@ -313,6 +313,29 @@ class X2Bank2AServices(unittest.TestCase):
                     self.assertEqual((p.word(slot + 5), p.word(slot + 8)), position)
                     self.assertEqual((p.word(slot + 10), p.byte(slot + 22)), (0x0502, 8))
 
+    def test_virus_hold_releases_the_blue_obj2_row_before_the_last_message(self):
+        p = self.probe(0xD18)
+        p.put(0xD1A, 2)
+        p.put(0xD51, 120)
+        p.put(0x8A4, 1)  # Skip the wireframe path.
+        normal = read(self.image, 0x05B220, 32)
+        blue = read(self.image, 0x05B9A0, 32)
+        for index, value in enumerate(normal):
+            p.put(0x440 + index, value)
+        for visit in range(1, 121):
+            p.run(0x2AD679, stop=(0x2AD68F,))
+            self.assertEqual(0x2AC0AE in p.trace, visit == 120)
+            self.assertEqual(span(p, 0x440, 32), normal if visit < 120 else blue)
+        self.assertEqual(p.byte(0xD1A), 4)
+        p.put(0xD1A, 24)
+        p.put(0x880, 1)
+        p.put(0x9CC, 4)
+        p.run(0x2AD679)
+        self.assertEqual((p.byte(0xD1A), p.trace.count(0x08E10B)), (26, 2))
+        for slot in (0x1818, 0x1838):
+            self.assertEqual((p.byte(slot + 10), p.byte(slot + 11), p.byte(slot + 22)), (2, 5, 8))
+        self.assertEqual(span(p, 0x440, 32), blue)
+
     def test_d8eb_last_scale_step_enables_bursts_on_same_visit(self):
         p = self.probe(0xD18)
         p.put(0xD1A, 0x18)

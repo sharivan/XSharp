@@ -1,3 +1,6 @@
+using Moq;
+using XSharp.Engine;
+using XSharp.Engine.Graphics;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
@@ -9,6 +12,28 @@ namespace XSharp.Tests;
 [Collection("Engine singleton")]
 public sealed class DefeatArtBindingTests
 {
+    internal static void CheckBlueBursts(BaseEngine host, bool foreground = false)
+    {
+        var bursts = host.Entities.OfType<BossDefeatExplosion>().Where(b => b.Alive && b.Visible).ToList();
+        Assert.NotEmpty(bursts);
+        Assert.All(bursts, b => Assert.Equal(foreground ? 1 : host.Player.Layer, b.Layer));
+        Assert.All(host.Entities.OfType<BossDefeatSmoke>().Where(s => s.Alive),
+            s => Assert.Equal(host.Player.Layer, s.Layer));
+
+        // Check the palette sent with the burst texture, not just the loaded bank.
+        var sequence = host.GetSpriteSheetByName(host.CurrentGame + "DefeatEffects").GetFrameSequence("Explosion");
+        var textures = Enumerable.Range(0, sequence.Count).Select(i => sequence[i].Texture).ToHashSet();
+        var calls = Mock.Get(host).Invocations.Where(call => call.Method.Name == nameof(BaseEngine.RenderSprite)
+            && call.Arguments[0] is ITexture image && textures.Contains(image)).ToList();
+        Assert.NotEmpty(calls);
+        foreach (var call in calls)
+        {
+            var palette = Assert.IsAssignableFrom<Palette>(call.Arguments[1]);
+            Assert.Equal(new Color(152, 232, 248, 255), palette.GetColor(2)); // $7FB3
+            Assert.Equal(new Color(16, 24, 248, 255), palette.GetColor(6)); // $7C62
+        }
+    }
+
     [Theory]
     [InlineData(OriginalGame.X2)]
     [InlineData(OriginalGame.X3)]

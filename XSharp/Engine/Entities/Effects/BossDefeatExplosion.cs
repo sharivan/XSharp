@@ -29,8 +29,9 @@ internal class BossDefeatExplosion : ExplosionEffect
     {
         base.OnSpawn();
         pendingForeground = false;
-        // $01:E695 / $01:F32D take the live player priority when +1 is zero.
-        Layer = Engine.Player?.Layer ?? Engine.NativePlayerLayer;
+        // $01:F322 tests the transition once, at initialization. Without
+        // it $01:F32D, like X2 $01:E695, takes the player's priority.
+        Layer = Engine.Boss is { ForceX3BurstForeground: true } ? 1 : Engine.Player?.Layer ?? Engine.NativePlayerLayer;
     }
 
     protected virtual int InitialAge => 0;

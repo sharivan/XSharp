@@ -268,8 +268,9 @@ public abstract partial class BaseEngine
         // X3 $00:96F6 uses the same CGRAM ranges and channel operations
         // as X2 $00:93A8. Snapshot only when the palette task actually starts.
         var boss = ActiveDefeatPalette(out var count);
-        usingDefeatEffects = boss != null && count >= 0;
-        if (!usingDefeatEffects || count > 520)
+        bool tintScene = boss != null && count >= 0;
+        usingDefeatEffects = tintScene || Boss is { Alive: true, MarkedToRemove: false, X2FinalEffectColors: true };
+        if (!tintScene || count > 520)
         {
             x2DefeatOwner = null;
             return;

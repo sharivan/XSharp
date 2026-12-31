@@ -49,6 +49,8 @@ public sealed partial class DopplerSigma : CapSigma, IPlayerControlSource, IMovi
     protected override int? DamageFlashTicks => flash;
     protected override bool AutomaticallyRetireOffscreen => false;
     protected override X3DefeatSchedule X3Defeat => Kaiser ? new(93, 30, true) : new(34);
+    // $05:9DE9 sets bit 0 of $1F5D before Kaiser's worker. Cap leaves it clear.
+    protected override bool ForceX3BurstForeground => Kaiser && Exploding;
     private static bool Ready => cap is { Length: CapSize }
         && kaiser is { Length: KaiserSize };
 
