@@ -211,16 +211,19 @@ public sealed partial class LadderGapPhysicsTests
 
     private void AdvanceBombReceivers(X3ParasiticBombWeapon bomb, params EarthCommander[] bodies)
     {
-        AdvanceDepartureParts(bomb);
+        // CompleteGameplaySpawns drains children created by OnSpawn
+        // before the first actor visit. Keep activation separate from the
+        // rotor-first collision pass, including on the admission visit.
+        static void Admit(Enemy target)
+        {
+            if (!target.Spawning || target.Alive) return;
+            target.CreateResources();
+            target.NotifySpawn();
+            target.PostSpawn();
+        }
         void Visit(Enemy target)
         {
             if (target.MarkedToRemove || !engine.CanUpdateGameplayEntity(target)) return;
-            if (target.Spawning && !target.Alive)
-            {
-                target.CreateResources();
-                target.NotifySpawn();
-                target.PostSpawn();
-            }
             target.SmallHealthDropOdd = target.SmallAmmoDropOdd = target.BigHealthDropOdd =
                 target.BigAmmoDropOdd = target.LifeUpDropOdd = 0;
             target.NothingDropOdd = 1;
@@ -228,9 +231,33 @@ public sealed partial class LadderGapPhysicsTests
             target.DoFrame();
             target.PostThink();
         }
-        foreach (var rotor in engine.Entities.OfType<EarthCommanderRotor>().OrderBy(r => r.CameraEventSlotAddress))
-            Visit(rotor);
+        foreach (var body in bodies) Admit(body);
+        var rotors = engine.Entities.OfType<EarthCommanderRotor>().OrderBy(r => r.CameraEventSlotAddress).ToArray();
+        foreach (var rotor in rotors) Admit(rotor);
+        AdvanceDepartureParts(bomb);
+        foreach (var rotor in rotors) Visit(rotor);
         foreach (var body in bodies) Visit(body);
+    }
+
+    [Fact]
+    public void ParasiticBombSeesTheBodyOneVisitBeforeItsRotor()
+    {
+        var bomb = FireBombForContact();
+        var body = PlaceBombReceiver(-14, -4);
+        var origin = bomb.PixelOrigin;
+        for (int t = 2; t <= 4; t++)
+        {
+            AdvanceBombReceivers(bomb, body);
+            var rotor = Assert.Single(engine.Entities.OfType<EarthCommanderRotor>());
+            Assert.True(rotor.Alive);
+            Assert.Equal(t >= 3, body.Submitted);
+            Assert.Equal(t >= 4, rotor.Submitted);
+            Assert.Equal(origin + (0, 2 - t), body.PixelOrigin);
+            Assert.Equal(body.PixelOrigin, rotor.PixelOrigin);
+            Assert.Equal(5, body.Health.Floor());
+            if (t >= 3) Assert.Equal(12, rotor.Health.Floor());
+        }
+        Assert.Same(body, bomb.Captive);
     }
 
     [Theory]
@@ -317,6 +344,66 @@ public sealed partial class LadderGapPhysicsTests
             Assert.True(bomb.CanHit(rotor));
             Assert.Equal(t == 32 ? 32 : 26, bomb.Hitbox.Width.Floor());
             Assert.Equal(t == 32 ? 0xB92F : 0xB925, slots.ReadRetainedWord(bomb.Index, 0x20));
+        }
+    }
+}
+
+[Collection("Engine singleton")]
+public sealed class X3BombAdmissionStageTests
+{
+    [MacRoomFact]
+    public void ParasiticBombHitsTheRotorImmediatelyAfterTheBodyCapturesIt()
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        X3MacStageTests.Arrival(stage);
+        var game = stage.Game;
+        game.Player.Invincible = true;
+        for (int i = 0; i < 10; i++) stage.Tick();
+        game.Player.Direction = Direction.LEFT;
+        Assert.True(game.TryUnlockWeapon(BaseEngine.ParasiticBombWeaponId));
+        Assert.True(game.TrySelectWeapon(BaseEngine.ParasiticBombWeaponId));
+        stage.Tick(Keys.SHOT);
+        var bomb = Assert.Single(game.Entities.OfType<X3ParasiticBombWeapon>());
+        var origin = bomb.PixelOrigin;
+        Assert.Equal(game.Player.PixelOrigin + (-14, -4), origin);
+
+        // Inject the camera event at the same relative position as the
+        // CPU control. The stage owns both spawn and collision sweeps.
+        var body = game.Entities.Create<EarthCommander>(new
+        {
+            Origin = origin,
+            SpawnOnCameraColumn = true
+        }).Target;
+        Assert.True(CameraEventSpawner.TryReserveX3Enemy(body));
+        body.Spawn();
+        for (int t = 2; t <= 4; t++)
+        {
+            stage.Tick();
+            var part = Assert.Single(game.Entities.OfType<EarthCommanderRotor>());
+            Assert.Equal(t >= 3, body.Submitted);
+            Assert.Equal(t >= 4, part.Submitted);
+            Assert.Equal(origin + (0, 2 - t), part.PixelOrigin);
+            Assert.Equal(t == 4, body.IsParasitized);
+        }
+        var rotor = Assert.Single(game.Entities.OfType<EarthCommanderRotor>());
+        Assert.Same(body, bomb.Captive);
+        Assert.Equal(12, rotor.Health.Floor());
+        int damage = 0;
+        rotor.TakeDamageEvent += (_, source, amount) =>
+        {
+            Assert.Same(bomb, source);
+            damage += amount.Floor();
+        };
+        stage.Tick();
+        Assert.Equal(30, bomb.NativeWeaponIndex);
+        Assert.Equal(15, damage);
+        Assert.Equal(0, rotor.Health.Floor());
+        Assert.Equal(5, body.Health.Floor());
+        for (int t = 6; t <= 10; t++)
+        {
+            stage.Tick();
+            Assert.Equal(t < 7, rotor.Alive);
+            Assert.Equal(t < 10, body.Alive);
         }
     }
 }
