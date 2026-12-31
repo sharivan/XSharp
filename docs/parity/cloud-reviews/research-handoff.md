@@ -138,6 +138,14 @@ estados iniciais delimitados.
 
 ### Mega Man X
 
+- **B306–308.** Depois do contra-ataque do Armadillo, a ROM
+  [pede a mesma pose duas vezes](b306-armadillo-clock.md). A espera
+  da IA coincide nos 24 casos com contra-ataque. No controle compilado
+  a duração da pose fica em 19 durante 31 visitas, enquanto na ROM
+  permanece em 20. Na fábrica, seguir [as duas variantes da saída](b307-factory-chute.md)
+  até a compressão. A [prensa](b308-factory-press.md) restaura Y
+  antes do desenho. Conferir o deslocamento de 48 pixels separado
+  do ajuste de seis pixels quando há um objeto elegível sob a prensa.
 - **B306 e B310–317.** Em [Armored Armadillo](b306-armadillo-guard.md),
   separar o disparo detectado na guarda daquele que efetivamente
   toca o chefe. Os [seis subtipos de estilhaço](../native-code/x1/x1-pool-f3cf-22.md)
@@ -308,6 +316,11 @@ estados iniciais delimitados.
   carrega uma base comum antes do seletor 2. Os oito grupos precedem
   as duas substituições. Comparar o resultado composto da primeira
   entrada com o do reinício e a ativação do checkpoint na morte.
+- **B202 e B205.** A [chuva na estufa](b205-storm-cost.md) ainda
+  está ativa quando a nova região pede tempo limpo. Comparar as
+  visitas 136 e 187 na mesma câmera. Medir no Windows a leitura e o
+  envio das superfícies, além da aplicação das cores nas duas camadas.
+  O ensaio de CPU com CF-0 também inclui o fundo preto.
 - **B90, Wire Sponge.** O [teste de admissão](../native-weather/admission.md)
   em `999a448e` localiza os quatro pedidos do orbe. Conferir primeiro
   a criação e depois os comandos de disparo, o seletor de clima e os
@@ -395,6 +408,10 @@ estados iniciais delimitados.
   da [página de BG2 do Kaiser](b195-kaiser-layers.md) e da
   [sobreposição das partes](b195-kaiser-occlusion.md). O controle
   em emulador para a primeira passagem não estabelece a segunda forma.
+- **B195.** No [tiro após o salto na parede](b195-kaiser-wall.md),
+  a soltura em 208 ainda tira dois pontos do corpo. Em 209 a peça
+  final reflete o disparo. Conferir o primeiro contato na engine
+  antes de investigar a prioridade visual.
 - **B355–362.** Na [abertura](b355-aircraft.md), distinguir os rastros
   dos impactos dos tiros. Na troca para Zero, exportar o banco 1 com
   os índices da [sala de Mac](b361-mac-room.md). A [entrada de Maoh](b362-maoh-room.md)

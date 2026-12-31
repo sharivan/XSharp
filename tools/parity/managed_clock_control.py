@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 from xml.sax.saxutils import quoteattr
 
 
-def run_control(directory, program, records, *, x2_gameplay=False, x2_bosses=False, moq=False,
+def run_control(directory, program, records, *, x1_bosses=False, x2_gameplay=False, x2_bosses=False, moq=False,
                 x1_enemies=False, x2_enemies=False, x3_enemies=False):
     """Compile a repository-provided control in a private temporary project. Exchange one line per record."""
     directory = Path(directory).expanduser().resolve(strict=True)
@@ -14,6 +14,8 @@ def run_control(directory, program, records, *, x2_gameplay=False, x2_bosses=Fal
     names = ("XSharpShared", "XSharp")
     if x2_gameplay:
         names += ("XSharp.Gameplay.X2",)
+    if x1_bosses:
+        names += ("XSharp.Bosses.X1",)
     if x2_bosses:
         names += ("XSharp.Bosses.X2",)
     if moq:
