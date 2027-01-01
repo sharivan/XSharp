@@ -104,6 +104,9 @@ public sealed class X3StageClockEvidenceTests
             1385, 1386, 1393, 1793, 1794, 1795, 1801, 1802, 4314, 4315, // Crablaster patrol pauses.
             2861, 2862, 2918, 2919, 2922, 3102, 3107, 4032, 4033, 4034, // Rising with the shield.
             4138, 4139, 4140, 4141, 4142, // Fragments still active as jump is released.
+            168, 573, 1295, 1925, 2134, 4212, // Ordinary shield setup with and without the initial upload.
+            5058, 5065, 5066, 5067, 5068, 5069, 5071, 5072, 5095, 5096, 5097, // Broken shell and attached discharge.
+            4759, 5105, 5110, 5115, 5119, 5120, 5121, 5122, // Patrol and the staggered exits of body and ring.
             286, 287, 322, 323, 562, 563, 4066, 4067, 4086, 4087, // Walk release, retained speed and idle setup.
             176, 459, 1281, 4515, 4765, // Stopping on entry and after a dash.
             326, 937, 1790, 4074, 4768, 4799, // Resume before the window expires.
@@ -221,11 +224,11 @@ public sealed class X3StageClockEvidenceTests
                 $"Task {task}, projected device {work.Device} exceeds {device.DeviceCycles}.");
         }
         Assert.Empty(measured);
-        Assert.True(transfers >= 5084, $"Only {transfers} consecutive upload budgets compared.");
+        Assert.True(transfers >= 5169, $"Only {transfers} consecutive upload budgets compared.");
         Assert.True(commandVisits >= 5481, $"Only {commandVisits} player command visits compared.");
         // Future projections can still have conservative estimates.
-        Assert.True(exactCpu >= 5105, $"Only {exactCpu} supported sweeps matched the CPU budget.");
-        Assert.True(exactDevice >= 5105, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
+        Assert.True(exactCpu >= 5190, $"Only {exactCpu} supported sweeps matched the CPU budget.");
+        Assert.True(exactDevice >= 5190, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
     }
 
     private static ushort Word(byte[] ram, int at) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(at));

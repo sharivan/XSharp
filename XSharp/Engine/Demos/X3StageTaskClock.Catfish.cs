@@ -258,6 +258,126 @@ internal sealed partial class X3StageTaskClock
             return true;
         }
 
+        // $07:B714 still checks the body against X after $B85A diverts
+        // the weapon scan to the ring. The shell is already gone here.
+        private bool BrokenCrab(ushort page, Actor old, Actor now)
+        {
+            if (old.Enemy.Phase != 2 || old.Health == 0 || old.Health != now.Health ||
+                old.Motion != now.Motion || now.Right != old.Right || !old.Visible ||
+                now.Owner is Sprite { UpsideDown: true }) return false;
+            if (!Check(page, old, X3WindowKind.Ordinary))
+            {
+                // $07:B714 exits before the tick and sets routine 04/02.
+                bodies += 458;
+                return !now.Visible && now.Enemy.Phase == 4;
+            }
+            if (!now.Visible || now.Enemy.Phase != 2) return false;
+
+            int work;
+            bool rebind = false;
+            if (old.Enemy.DischargeTicks is byte timer)
+            {
+                if (old.Image != 1 || now.Image != 1) return false;
+                switch (old.Enemy.Stage, now.Enemy.Stage)
+                {
+                    case (0 or 1 or 4, _) when timer > 1 && old.Enemy.Stage == now.Enemy.Stage &&
+                        now.Enemy.DischargeTicks == timer - 1:
+                        work = old.Enemy.Stage == 4 ? 1212 : 1290;
+                        break;
+                    case (0, 1) when timer == 1 && now.Enemy.DischargeTicks == 29:
+                        work = 1534;
+                        break;
+                    case (1, 4) when timer == 1 && now.Enemy.DischargeTicks == 29:
+                        // $07:B989 searches the projectile pool after its pass.
+                        byte occupied = ProjectileSlots(page, out _, out _);
+                        int index = System.Numerics.BitOperations.TrailingZeroCount(~(uint)occupied);
+                        if (index >= 8 || !after.Actors.TryGetValue((ushort)(0x1318 + 64 * index), out var ring) ||
+                            ring.Age != 0 || ring.Enemy is not { Family: 9, Stage: 4 } || ring.Enemy.Parent != page)
+                            return false;
+                        work = 2546 + 174 * index;
+                        break;
+                    case (4, 2) when timer == 1 && now.Enemy.PatrolPause == 0:
+                        work = 1578;
+                        break;
+                    default:
+                        return false;
+                }
+            }
+            else
+            {
+                if (old.Enemy.Stage != 2 || now.Enemy.Stage != 2) return false;
+                switch (old.Enemy.PatrolPause, now.Enemy.PatrolPause)
+                {
+                    case (0, 9) when old.Image == 1 && now.Image == 1:
+                        rebind = true;
+                        work = 2620;
+                        break;
+                    case (>= 2 and <= 9, > 0) when now.Enemy.PatrolPause == old.Enemy.PatrolPause - 1 &&
+                        old.Image == 1 && now.Image == 1:
+                        work = 1190;
+                        break;
+                    case (1, 0) when old.Image == 1 && now.Image == 21:
+                        sbyte x = (sbyte)(old.Right ? -24 : 24);
+                        if ((Material(old.X + x, old.Y + 9) & 3) != 0 || (Material(old.X + x, old.Y + 17) & 7) == 0)
+                            return false;
+                        Direct(x, 9);
+                        Direct(x, 17);
+                        rebind = true;
+                        work = 3626 + (old.Right ? 10 : 0);
+                        break;
+                    case (0, 0) when old.Image is >= 21 and <= 23 && now.Image is >= 21 and <= 23 &&
+                        !old.Enemy.PatrolShifted && !now.Enemy.PatrolShifted:
+                        work = 1308;
+                        break;
+                    default:
+                        return false;
+                }
+            }
+            Tick(page, old, now, rebind);
+            Submit(0x20, now.Image, now.Y, now.Right, false);
+            bodies += work;
+            var box = Box(now, Facing(now), 0xBDC3);
+            return (now.Enemy.Stage >= 2 || Scan(page, now, box)) && !TouchesPlayer(page, box);
+        }
+
+        // $04:F154 reads the body before the enemy pass. A suppressed
+        // draw at $F17A keeps +$0E bit zero for the next contact check.
+        private bool Ring(ushort page, Actor old, Actor now)
+        {
+            if (!before.Actors.TryGetValue(old.Enemy.Parent, out var parent) ||
+                parent.Enemy is not { Family: 0x11, Stage: 2 or 4 } ||
+                now.X != parent.X || now.Y != parent.Y || now.Health != 8 || now.Age != old.Age + 1 ||
+                now.Owner is Sprite { UpsideDown: true }) return false;
+            if (parent.Enemy.Phase == 4)
+            {
+                // $04:F196 defers the release until the next projectile pass.
+                bodies += 764;
+                return !now.Visible && now.Enemy.Phase == 4;
+            }
+            if (now.Enemy.Phase == 4) return false;
+            if (old.Age == 0)
+            {
+                bodies += 2218;
+                return !now.Visible && now.Image == 31;
+            }
+            if (old.Health != 8 || old.Image is not (30 or 31) || now.Image is not (30 or 31)) return false;
+            bool first = old.Age == 1;
+            var box = Box(now, Facing(now), 0xD203);
+            if (!first && TouchesPlayer(page, box) || !Scan(page, old with { Visible = !first }, box)) return false;
+            if (!old.RingStage.HasValue) return false;
+            bodies += (first ? 1578 : 1824) + (old.RingStage == parent.Enemy.Stage ? 0 : 24);
+            Tick(page, old, now);
+            if (old.Image == 30 && now.Image == 31) display += X3AnimationTick.LoopCycles(page);
+            if ((state[0x9CC] & 3) == 3)
+            {
+                bodies += 1338;
+                return !now.Visible && now.Image == 31;
+            }
+            if (Check(page, now, X3WindowKind.Ordinary) != now.Visible) return false;
+            if (now.Visible) Submit(0x20, now.Image, now.Y, now.Right, false);
+            return true;
+        }
+
         private bool IntactCrab(ushort page, Actor old, Actor now)
         {
             bool defeated = now.Enemy.Phase == 4;

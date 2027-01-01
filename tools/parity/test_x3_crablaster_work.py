@@ -98,6 +98,94 @@ class CrablasterWork(unittest.TestCase):
                 self.assertEqual(action == 0, 0x04B967 in trace)
                 self.assertNotIn(0x04BE4F, trace)
 
+    def broken_visit(self, page, entry, fields, terrain=None):
+        p = Probe(self.image, d=page, db=6)
+        for offset, value in fields.items():
+            p.put(page+offset if offset < 64 else offset, value)
+        for address, value in ((0x09DD, 16), (0x09E0, 64), (0x09F8, 0xB404)):
+            p.put(address, value, 2)
+        p.trace = trace = CameraTrace(p)
+        # Keep the wrapper. The two material lookups have independent costs.
+        hooks = {} if terrain is None else {0x04BE53: lambda q: setattr(q, "a", next(terrain))}
+        p.run(entry, hooks=hooks, limit=4500)
+        clocks = [cost(*op, dest) for op, dest in zip(trace.operations, trace[1:] + [p.pc])]
+        services = (trace.display.calls, trace.visibility.calls, trace.collisions.calls)
+        nested = sum(sum(clocks[a:b]) for calls in services for a, b, *_ in calls)
+        return p, sum(clocks)-nested, tuple(map(len, services))
+
+    def test_broken_body_stops_scanning_weapons_on_the_reservation_pass(self):
+        body = 0x0D58
+        for action, stage, timer, occupied, next_stage, work in (
+                (6, 0, 4, 0, 0, 1290), (6, 0, 1, 0, 1, 1534),
+                (6, 1, 1, 0, 4, 2546), (6, 1, 1, 1, 4, 2720), (6, 1, 1, 5, 4, 3416),
+                (6, 1, 1, 8, 4, 3142), (6, 4, 29, 0, 4, 1212), (6, 4, 1, 0, 2, 1578),
+                (0, 2, 0, 0, 2, 2620), (2, 2, 0, 0, 2, 1190)):
+            with self.subTest(action=action, stage=stage, timer=timer, occupied=occupied):
+                fields = {0: 1, 1: 2, 2: action, 5: 128, 8: 96, 10: 17, 14: 129, 15: 128,
+                          16: 45, 17: 45, 18: 6, 19: 251, 22: 32, 23: 129, 32: 195, 33: 189,
+                          39: 3, 54: 9, 55: timer, 56: stage, 58: 1, 59: int(stage >= 2)}
+                fields.update({0x1318+64*i: 1 for i in range(occupied)})
+                p, measured, services = self.broken_visit(body, 0x07B68F, fields)
+                self.assertEqual((work, (1, 1, 1 + (next_stage < 2))), (measured, services))
+                self.assertEqual(next_stage, p.byte(body+56))
+                self.assertEqual(next_stage >= 2, bool(p.byte(body+59)))
+                if stage == 1 and occupied < 8:
+                    slot = 0x1318+64*occupied
+                    self.assertEqual((9, 1, body), (p.byte(slot+10), p.byte(slot+11), p.word(slot+62)))
+
+    def test_attached_ring_keeps_the_contact_bit_after_a_suppressed_draw(self):
+        for routine, visible, clock, stage, parent, image, timer, expected, calls in (
+                (0, 0, 3, 1, 4, 0, 1, 2218, (0, 0, 0)),
+                (2, 0, 0, 1, 4, 31, 2, 1602, (1, 1, 1)),
+                (2, 129, 1, 4, 4, 31, 1, 1824, (1, 1, 2)),
+                (2, 129, 3, 4, 4, 30, 1, 3162, (1, 0, 2)),
+                (2, 1, 0, 4, 2, 31, 2, 1848, (1, 1, 2)),
+                (2, 129, 0, 2, 2, 31, 2, 1824, (1, 1, 2))):
+            with self.subTest(routine=routine, clock=clock, stage=stage, parent=parent):
+                slot = 0x1358
+                p, work, services = self.broken_visit(slot, 0x04F02E, {
+                    0: 65, 1: routine, 2: 2, 5: 128, 8: 96, 10: 9, 11: 1, 14: visible, 16: 45,
+                    17: 45, 18: 4, 19: timer, 20: 111 if image == 31 else 114, 21: 145, 22: 32,
+                    23: 128+image, 32: 3, 33: 210, 39: 8, 56: stage, 62: 88, 63: 13,
+                    0xD58: 1, 0xD59: 2, 0xD5D: 128, 0xD60: 96, 0xD58+56: parent, 0x9CC: clock})
+                self.assertEqual((expected, calls), (work, services))
+                self.assertEqual(30 if clock == 1 else 31, p.byte(slot+23) & 127)
+                if routine:
+                    self.assertEqual(parent, p.byte(slot+56))
+                    self.assertEqual(1, p.byte(slot+14) & 1)
+                    self.assertEqual(0xD203, p.word(slot+32))
+
+    def test_attached_ring_waits_for_the_body_to_leave_then_releases_one_pass_later(self):
+        body, ring = 0x0D58, 0x1358
+        p, work, calls = self.broken_visit(body, 0x07B68F, {
+            0: 1, 1: 2, 5: 33, 6: 1, 8: 96, 10: 17, 14: 129, 16: 45, 17: 45, 39: 3, 56: 2})
+        self.assertEqual((458, (0, 1, 0), 4, 2), (work, calls, p.byte(body+1), p.byte(body+2)))
+        for linked, expected in ((False, 672), (True, 820)):
+            p, work, calls = self.broken_visit(body, 0x07B68F, {
+                0: 1, 1: 4, 2: 2, 10: 17, 12: 88 if linked else 0, 13: 253 if linked else 0})
+            self.assertEqual((expected, (0, 0, 0), 0), (work, calls, p.byte(body)))
+        for phase, active, expected in ((2, 65, 764), (4, 0, 844)):
+            p, work, calls = self.broken_visit(ring, 0x04F02E, {
+                0: 65, 1: phase, 2: 2 if phase == 2 else 0, 10: 9, 11: 1, 39: 8, 56: 2, 61: 1,
+                62: 88, 63: 13, body: int(phase == 2), body+1: 4 if phase == 2 else 0})
+            self.assertEqual((expected, (0, 0, 0), active), (work, calls, p.byte(ring)))
+
+    def test_broken_patrol_reads_clearance_and_support_before_the_first_stride(self):
+        body = 0x0D58
+        for right in (False, True):
+            for moving in (False, True):
+                with self.subTest(right=right, moving=moving):
+                    terrain = iter((0, 0x3B))
+                    flags = 45 + 64 * right
+                    p, work, calls = self.broken_visit(body, 0x07B68F, {
+                        0: 1, 1: 2, 2: 0 if moving else 2, 5: 128, 8: 96, 10: 17, 14: 129,
+                        15: 0 if moving else 128, 16: flags, 17: flags, 18: 6, 19: 4, 22: 32,
+                        23: 21 if moving else 129, 32: 195, 33: 189, 39: 3, 54: int(not moving),
+                        56: 2, 58: 1, 59: 1}, terrain)
+                    self.assertEqual((1308 if moving else 3626 + 10 * right, (1, 1, 1)), (work, calls))
+                    self.assertEqual([0, 0x3B] if moving else [], list(terrain))
+                    self.assertEqual(21, p.byte(body+23) & 127)
+
     def test_each_success_reserves_a_word_and_emits_one_command(self):
         for bits, final, expected in ((0, 3, 8318), (1, 7, 8666), (2, 7, 8492), (3, 15, 9014),
                                       (0x55, 0x5F, 8840), (0x7E, 255, 9362), (0x7F, 255, 9200), (255, 255, 7820)):

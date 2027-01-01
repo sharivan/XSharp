@@ -249,6 +249,7 @@ internal sealed partial class X3StageTaskClock
         public byte? FormationPhase { get; init; }
         public bool WaitingForIce { get; init; }
         public SplitterTriggerDirection? MarkerSide { get; init; }
+        public byte? RingStage { get; init; }
         public byte? DryReceiverLock { get; init; }
 
         public static Actor Read(Entity entity, ushort limit = 0)
@@ -367,6 +368,11 @@ internal sealed partial class X3StageTaskClock
                     ushort limit = controller.StartAddress == 0x1818 ? controller.Pool.ReadRetainedWord(owner, 12) : (ushort)0;
                     var entity = game.Entities[owner];
                     var actor = Actor.Read(entity, limit);
+                    // $04:F0B5 sets +$38 to one. $F143 samples the previous
+                    // body stage, even when its own update advances it later.
+                    if (actor.Enemy is { Family: 9, Stage: 4 } && previous != null &&
+                        previous.Actors.TryGetValue(actor.Enemy.Parent, out var parent))
+                        actor = actor with { RingStage = actor.Age == 1 ? (byte)1 : parent.Enemy.Stage };
                     if (entity is X3BusterTrailEffect or X3ArmOrbTrail)
                         ArmTrails++;
                     if (entity is X3ArmOrbWeapon orb)

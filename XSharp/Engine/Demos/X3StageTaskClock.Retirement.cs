@@ -60,7 +60,13 @@ internal sealed partial class X3StageTaskClock
                 default:
                     if (old.Enemy is { Family: 9, Phase: 4 })
                     {
-                        bodies += X3CrablasterShotClock.Release;
+                        if (old.Enemy.Stage == 4)
+                        {
+                            // $04:F1E7, attached ring after the body has left.
+                            if (old.Visible || before.Actors.ContainsKey(old.Enemy.Parent)) return false;
+                            bodies += 844;
+                        }
+                        else bodies += X3CrablasterShotClock.Release;
                         return true;
                     }
                     if (old.Enemy is { Family: 3, Phase: 4 } && !old.Visible)

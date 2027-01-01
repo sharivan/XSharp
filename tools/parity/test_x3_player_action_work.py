@@ -270,6 +270,28 @@ class PlayerActionChecks(unittest.TestCase):
                         self.assertEqual(velocity & 0xFFFF, trace.cpu.word(0x09F2))
                         self.assertEqual((56 if release else 54) + 3 * carried, trace.cpu.byte(0x09EF) & 127)
 
+    def test_first_frost_press_reserves_slot_and_rebinds_before_the_tick(self):
+        for left in (False, True):
+            for dash, latch, resume, total in ((False, 0, 0, 7114), (False, 0, 1, 7152),
+                                              (True, 0, 0, 9238), (True, 16, 0, 9332)):
+                with self.subTest(left=left, dash=dash, latch=latch, resume=resume):
+                    trace, clocks, _ = self.visit({
+                        2: 32 if dash else 0, 3: 0 if dash else 2, 5: 40, 8: 40, 0x0F: 1,
+                        0x11: 34 if left else 98, 0x13: 4, 0x14: 0xBD, 0x15: 0xCE,
+                        0x17: 56 if dash else 0, 0x1A: 0, 0x1B: 0, 0x37: 64, 0x3B: 64,
+                        0x4F: resume, 0x50: 255, 0x55: latch, 0x57: 0, 0x58: 0, 0x67: 2,
+                        0x69: 0 if left else 64, 0x6F: 0x50, 0x75: 6, 0x1FC8: 0x5C})
+                    palette, charge, begin, end = (trace.index(pc) for pc in
+                        (0x04AF13, 0x04AB6A, 0x048241, 0x048244))
+                    self.assertEqual(3262, sum(clocks[:palette]) + sum(clocks[charge:begin+1]))
+                    self.assertEqual(total, sum(clocks[begin+1:end]))
+                    self.assertEqual(1 + dash, trace.count(0x04B8F4))
+                    self.assertEqual(bool(latch), 0x04A513 in trace)
+                    self.assertEqual((1, 13, 0xDB, 15, 2), tuple(trace.cpu.byte(a) for a in
+                                     (0x10D8, 0x10E2, 0x1FC8, 0xA28, 0xA30)))
+                    self.assertEqual(57 if dash else 49, trace.cpu.byte(0x9EF) & 127)
+                    self.assertEqual(1 if dash else 4, trace.cpu.byte(0x9EB))
+
     def test_ground_recovery_timeout_and_steering_precede_fire_and_tick(self):
         for left in (False, True):
             for firing in (False, True):

@@ -48,6 +48,7 @@ internal sealed partial class X3StageTaskClock
         Box(0xC0A9, -4, 12, 19, 12);
         Box(0xC1C8, 0, 0, 32, 8);
         Box(0xD1F9, 0, 0, 8, 8);
+        Box(0xD203, 0, 0, 33, 17);
         Box(0xD231, 0, 0, 8, 4);
         Box(0xD236, 0, 0, 8, 4);
         Box(0xC5D4, 0, 0, 32, 16);

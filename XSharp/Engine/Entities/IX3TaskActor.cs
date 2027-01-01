@@ -16,7 +16,9 @@ public readonly record struct X3TaskActor(byte Family, byte Phase = 0, int Volle
     public bool ArcMirrored { get; init; }
     // A rotating arc can outlive the commander's slot by one pass.
     public (short Vx, short Vy)? ReleasedArcVelocity { get; init; }
-    // Intact Crablaster patrol. Zero denotes a stride, 1..9 the
+    // +$37 counts down separately from the volley after the shell breaks.
+    public byte? DischargeTicks { get; init; }
+    // Crablaster patrol. Zero denotes a stride, 1..9 the
     // stationary countdown and null a different dispatch.
     public byte? PatrolPause { get; init; }
     // +$35 prevents a second displacement in the same patrol cell.

@@ -15,12 +15,13 @@ namespace XSharp.Enemies.X3;
 /// <summary>X3 USA $07:B68F..B9C4. The ring is a separate damage receiver.</summary>
 public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget, IMovieActorState, IX3DrillReceiver, IX3TaskActor
 {
-    X3TaskActor IX3TaskActor.Visit => new(0x11, (byte)(pendingDeath ? 4 : 2),
+    X3TaskActor IX3TaskActor.Visit => new(0x11, (byte)(pendingDeath || retiring ? 4 : 2),
         phase == Phase.Volley ? timer : 0, Stage: pendingDeath ? dropRow : (byte)stage)
     {
         PatrolShifted = shifted,
         // A queued defeat still has the patrol result from this visit.
-        PatrolPause = retiring || ShellBroken || DrillTicks != 0 ? null :
+        DischargeTicks = !retiring && phase == Phase.Discharge && DrillTicks == 0 ? (byte)timer : null,
+        PatrolPause = retiring || DrillTicks != 0 ? null :
             phase == Phase.Rest ? (byte)rest : phase == Phase.Walk ? (byte)0 : null
     };
 
@@ -362,7 +363,7 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
 {
     // The active spark counts down +$3C before the separate 48-tick
     // blink phase. A terrain stop leaves routine four for one more pass.
-    X3TaskActor IX3TaskActor.Visit => new(9, (byte)(Side != 0 && retiring ? 4 : 0),
+    X3TaskActor IX3TaskActor.Visit => new(9, (byte)(retiring ? 4 : 0),
         Side != 0 && drillTicks == 0 && !retiring && lifetime > 48 ? lifetime - 48 : 0,
         Owner?.Target?.BodyPage ?? 0, (byte)(Side == 0 ? 4 : (Side > 0 ? 1 : 0) + (UpsideDown ? 2 : 0)));
     object IMovieActorState.DescribeMovieActor() => new

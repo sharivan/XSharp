@@ -13,6 +13,19 @@ internal readonly record struct X3FrostWindupVisit(int CpuMasterCycles, byte Res
 /// and the visibility check have their own clocks.</summary>
 internal readonly record struct X3FrostWindupClock(ushort Page, byte Resident, byte Cursor, byte Queue)
 {
+    // $04:A407..A4C9 on the first free slot, including the new
+    // firing strip. $A511 tests the dash latch even for special weapons.
+    // The two callers replace different short paths in the action clock.
+    internal static int FireCycles(bool recovering) =>
+        5728 + (recovering ? 56 + 94 : 100);
+
+    internal const int InitialUploadCycles = 1852;
+
+    private static int Start(bool right) => 2988 + (right ? 64 : 0);
+
+    internal static int Anchored(bool right, bool negativeX, bool negativeY) =>
+        Start(right) + 598 + (negativeX ? 18 : 0) + (negativeY ? 18 : 0) + (right ? 32 : 0);
+
     // $01:A702..A72D. The second request also clears the hit gate.
     internal static int UploadCycles(int pending) => pending switch
     {
@@ -59,7 +72,7 @@ internal readonly record struct X3FrostWindupClock(ushort Page, byte Resident, b
                 resident = 1;
                 shot[56] = 1;
                 cursor = unchecked((byte)(cursor + 8));
-                clocks += 1852;
+                clocks += InitialUploadCycles;
             }
         }
         else
@@ -130,13 +143,12 @@ internal readonly record struct X3FrostWindupClock(ushort Page, byte Resident, b
 
         // $01:8B99. A missing anchor keeps the slot's old position.
         // Both signs and all three right-facing negations affect timing.
-        int clocks = 2988 + (right ? 64 : 0);
         int pair = bank39[0x1000 + (origin.Pose & 127)];
-        if (pair == 0) return clocks;
+        if (pair == 0) return Start(right);
         int y = unchecked((sbyte)bank39[0x1064 + pair]);
         int x = unchecked((sbyte)bank39[0x1065 + pair]);
         Put(shot, 5, origin.X + (right ? -x : x));
         Put(shot, 8, origin.Y + y);
-        return clocks + 598 + (x < 0 ? 18 : 0) + (y < 0 ? 18 : 0) + (right ? 32 : 0);
+        return Anchored(right, x < 0, y < 0);
     }
 }

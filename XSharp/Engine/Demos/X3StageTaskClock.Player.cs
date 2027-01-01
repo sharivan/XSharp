@@ -41,6 +41,14 @@ internal sealed partial class X3StageTaskClock
             bool stopOnEntry = walkStop && old.Image is 81 or 57 && now.Image is 3 or 13;
             bool armRecovery = before.IdleOrbit && old.Image is 84 or 85;
             bool armedIdle = idle && old.Image is 49 or 50;
+            bool launch = (input.Pressed & 0x4000) != 0;
+            if (launch && (before.Selection != 14 || before.Shooting || !after.Shooting ||
+                charge.Phase != 0 || after.Charge.Phase != 2 || before.Command.Remaining != 0 ||
+                before.Actors.ContainsKey(0x10D8) ||
+                !after.Actors.TryGetValue(0x10D8, out var shot) || shot.Owner is not X3FrostShieldWeapon { Charged: false } ||
+                (before.Movement, after.Movement, old.Image, now.Image) is not
+                    ((PlayerState.STAND, PlayerState.STAND, 0, 49) or
+                     (PlayerState.POST_DASH, PlayerState.POST_DASH, 56, 57)))) return false;
             if (walkStop || idleSetup)
             {
                 if (old.Right != now.Right || (old.Motion with { Vx = now.Motion.Vx }) != now.Motion ||
@@ -69,7 +77,7 @@ internal sealed partial class X3StageTaskClock
                 }
                 // +$7D can still hold one or two slots after +$50 expires.
                 // $AB6A skips charging, but $A617 ticks the neutral strip.
-                else if (!armRecovery && (old.Image is < 0 or > 2 || now.Image is < 0 or > 2 ||
+                else if (!armRecovery && !launch && (old.Image is < 0 or > 2 || now.Image is < 0 or > 2 ||
                     !walkRequest && carried && !before.Actors.Values.Any(a => a.Carried && a.WaitingForIce))) return false;
             }
             bool enterFall = before.Movement is PlayerState.JUMP or PlayerState.GOING_UP &&
@@ -170,7 +178,7 @@ internal sealed partial class X3StageTaskClock
             if (x.PlayingX3Zero || x.MountedVehicle != null || x.Underwater || x.InputLocked ||
                 (!airborne || firstRise || takeoff) && Material(old.X, old.Y + 17) != 0x3B ||
                 needsDirection && (input.Held & 0x300) != (now.Right ? 0x100 : 0x200) ||
-                (input.Pressed & (before.IdleOrbit ? 0xC000 : 0xC030)) != (takeoff ? 0x8000 : 0))
+                (input.Pressed & (before.IdleOrbit ? 0xC000 : 0xC030)) != (takeoff ? 0x8000 : launch ? 0x4000 : 0))
                 return false;
             target = Box(now, facing, box);
             var startMotion = old.Motion with
@@ -235,7 +243,7 @@ internal sealed partial class X3StageTaskClock
                 (input.Pressed & 0x4B80) == Joy(after.Command.Direction);
             if (!start && !carried && (charge.Phase == 2 && (!fire || charge.Counter <= 19) ||
                 charge.Phase == 0 && fire && after.Charge.Phase == 2) &&
-                ((input.Pressed & 0x4B80) == 0 || firstTap))
+                ((input.Pressed & 0x4B80) == 0 || firstTap || launch))
             {
                 byte window = before.Command.Remaining;
                 var tap = new X3PlayerTapClock(window, (byte)(Joy(before.Command.Direction) >> 8),
@@ -276,6 +284,18 @@ internal sealed partial class X3StageTaskClock
                     movement += X3PlayerActionClock.PrepareCarried(start);
                 else if (!carried && phase == after.Charge.Phase && counter == after.Charge.Counter)
                     movement += setup;
+            }
+            if (launch)
+            {
+                // $A4C2 installs the firing strip before the common tick.
+                // Only the dash entry also resets the armor followers.
+                movement += X3FrostWindupClock.FireCycles(recover);
+                if (idle)
+                {
+                    movement += X3PlayerIdleClock.Continuing(before.WalkingResume != 0, true);
+                    display += X3AnimationTick.MinimumCycles(PlayerPage, false);
+                    return DisplayPlayer(old, now);
+                }
             }
             if (takeoff)
             {
@@ -494,7 +514,7 @@ internal sealed partial class X3StageTaskClock
                     movement += X3MovementSparkClock.GroundRequest(spark, dust);
             }
 
-            if (recover) return RecoverGroundDash(old, now, steering);
+            if (recover) return RecoverGroundDash(old, now, steering, launch);
             if (release) return DisplayPlayer(old, now);
 
             // D041/D044 and D071/D074 are neighboring one-tick cells
@@ -520,12 +540,12 @@ internal sealed partial class X3StageTaskClock
             return DisplayPlayer(old, now);
         }
 
-        private bool RecoverGroundDash(Actor old, Actor now, bool steering)
+        private bool RecoverGroundDash(Actor old, Actor now, bool steering, bool launch)
         {
             // $04:8B30 installs the recovery strip before decrementing
             // +$4E. Velocity survives this entire action without moving X.
             bool first = old.Image is 56 or 59;
-            if (now.Image is not (54 or 57) || now.Image != old.Image - (first ? 2 : 0)) return false;
+            if (now.Image is not (54 or 57) || !launch && now.Image != old.Image - (first ? 2 : 0)) return false;
             if (first)
             {
                 rebindArmor = true;

@@ -61,7 +61,11 @@ internal sealed partial class X3StageTaskClock
         },
         0x9E => pose switch { 2 => 7, 3 => 10, 4 => 8, >= 12 and <= 15 => 1, _ => 0 },
         0x3A when pose is 7 or 8 => 1,
-        0x20 => pose switch { 0 or (>= 2 and <= 9) => 22, >= 17 and <= 20 => 2, 11 or 12 or 33 => 1, _ => 0 },
+        0x20 => pose switch
+        {
+            0 or (>= 2 and <= 9) => 22, 1 or 21 or 22 or 23 => 18, 30 => 10, 31 => 20,
+            >= 17 and <= 20 => 2, (>= 11 and <= 16) or 33 => 1, _ => 0
+        },
         0x41 when pose == 1 => 4,
         0x2A when pose == 1 => 20,
         0x2A when pose is 19 or 20 => 3,
@@ -241,6 +245,14 @@ internal sealed partial class X3StageTaskClock
             (0x10, 51) => Row(-12, 2) + Row(-4) + Row(-4, 1, 16),
             (0x10, 52 or 53) => Row(-16, 1, 16) + Row(-4, 2) + Row(0, 1, 16),
             (0x20, 0) => Row(-18, 2) + Row(-10, 6) + Row(-2, 2, 16) + Row(1, 4) + Row(4, 4) + Row(8, 4),
+            (0x20, 1) => Row(-10, 4) + Row(-2, 2, 16) + Row(1, 4) + Row(4, 4) + Row(8, 4),
+            (0x20, 21) => Row(-10, 4) + Row(-2, 2, 16) + Row(-1) + Row(1, 4) + Row(4, 3) + Row(5, 2) + Row(8, 2),
+            (0x20, 22) => Row(-10, 4) + Row(-2, 2, 16) + Row(0, 2) + Row(1, 2) + Row(2) + Row(4, 5) + Row(8, 2),
+            (0x20, 23) => Row(-10, 4) + Row(-2, 2, 16) + Row(1, 2) + Row(2, 2) + Row(3)
+                + Row(4, 2) + Row(5) + Row(6, 2) + Row(8, 2),
+            (0x20, 30) => Row(-16, 2) + Row(-16, 2, 16) + Row(-8, 2) + Row(0, 4, 16),
+            (0x20, 31) => Row(-24, 4) + Row(-16, 2) + Row(-16, 2, 16) + Row(-8, 4)
+                + Row(0, 2) + Row(0, 4, 16) + Row(8, 2),
             (0x20, 2) => Row(-18, 2) + Row(-10, 6) + Row(-2, 2, 16)
                 + Row(-1) + Row(1, 4) + Row(4, 3) + Row(5, 2) + Row(8, 2),
             (0x20, 3) => Row(-18, 2) + Row(-10, 6) + Row(-2, 2, 16)
@@ -255,6 +267,9 @@ internal sealed partial class X3StageTaskClock
                 + Row(0) + Row(1, 2) + Row(2, 2) + Row(4, 3) + Row(6, 2) + Row(8, 2),
             (0x20, 9) => Row(-17, 2) + Row(-9, 6) + Row(-1, 2, 16)
                 + Row(-1) + Row(0) + Row(1, 3) + Row(4, 5) + Row(8, 2),
+            (0x20, 13 or 16) => Row(-5),
+            (0x20, 14) => Row(-2),
+            (0x20, 15) => Row(-3),
             (0x20, 17) => Row(-3, 2),
             (9, 9 or 11) => Row(-7, 1, 16),
             (9, 10 or 12) => Row(-8, 1, 16),

@@ -79,7 +79,14 @@ class FrostWindup(unittest.TestCase):
                 p.run(start, stop=(0x9987,), limit=20000)
                 p.trace = trace = CameraTrace(p)
                 p.run(0x9987, stop=(0x9C54,), limit=45000)
-                data = trace.sweep(clocks(trace, p))
+                work = clocks(trace, p)
+                data = trace.sweep(work)
+                if n in (168, 573):
+                    # The windup subtotal excludes the terrain query at the muzzle.
+                    at = trace.index(0x01A6B6)
+                    start, direct, x, y = next(row for row in trace.terrain if row[0] > at)
+                    self.assertEqual((0x04BE53, True, 0, 0), (trace[start], direct, x, y))
+                    self.assertEqual(2268, sum(work[start:trace.index(0x04BE52, start)]))
                 for begin, end, *_ in trace.frost.calls:
                     self.assertEqual(trace[begin-1]+4, trace[end])
                 if expected is None:

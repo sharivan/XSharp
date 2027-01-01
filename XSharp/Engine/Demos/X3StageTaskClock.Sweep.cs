@@ -136,7 +136,12 @@ internal sealed partial class X3StageTaskClock
             if (had && old.Owner is BigHealthRecover { X3LaunchedHealth: true } && old.Support < 0)
                 return ReserveDelay(page, old, now, has);
             if (!has && old.Enemy is { Family: 0x11, Phase: 4 })
-                return BreakShell(old);
+            {
+                if (old.Health == 0) return BreakShell(old);
+                // $07:B812 goes straight to $02:D917 for a window exit.
+                bodies += old.Owner.UseX3CameraEventSlot ? 820 : 672;
+                return !old.Visible;
+            }
             if (!has) return Retire(page, old);
             switch (now.Owner)
             {
@@ -184,7 +189,7 @@ internal sealed partial class X3StageTaskClock
                         return had && DetachedIce(page, old, now);
                     shots[(page - 0x10D8) / 64] = new(shot.NativeWeaponIndex, now.Flight.Disabled,
                         Box(now, (byte)(now.Right ? 0x66 : 0x26), shot.FlightBox));
-                    return had && Shield(page, old, now, shot.AnimationCue);
+                    return had ? Shield(page, old, now, shot.AnimationCue) : LaunchShield(page, now);
                 case ChargingEffect effect:
                     var x = game.Player;
                     var charge = after.Charge;
@@ -476,6 +481,25 @@ internal sealed partial class X3StageTaskClock
             return true;
         }
 
+        private bool LaunchShield(ushort page, Actor now)
+        {
+            var player = after.Actors[PlayerPage];
+            if (page != 0x10D8 || (input.Pressed & 0x4000) == 0 || now.Right != player.Right ||
+                now.Flight is not { Routine: 2, Phase: 0, Variant: 0, Disabled: 4, Remaining: 2 } ||
+                !X3BusterControl.TryGunOrigin(default, (byte)player.Image, false, out var gun) ||
+                now.X != player.X + (now.Right ? -gun.X : gun.X) || now.Y != player.Y + gun.Y)
+                return false;
+            // $01:A6B6 reads material at the muzzle before installing the strip.
+            Direct(0, 0);
+            // $01:A683 uses the unmirrored signs before reflecting X.
+            bodies += X3FrostWindupClock.Anchored(now.Right, gun.X < 0, gun.Y < 0);
+            display += X3AnimationStart.BaseCycles;
+            if (now.GraphicsRequest == 0x66 && now.Flight.Upload == 1)
+                bodies += X3FrostWindupClock.InitialUploadCycles;
+            else if (now.GraphicsRequest.HasValue || now.Flight.Upload != -1) return false;
+            return Draw(page, now, now);
+        }
+
         private bool Windup(ushort page, Actor old, Actor now, (byte Flags, bool Queued) cue)
         {
             var s = old.Flight;
@@ -738,7 +762,7 @@ internal sealed partial class X3StageTaskClock
             switch (old.Enemy.Family)
             {
                 case 9:
-                    return Spark(page, old, now);
+                    return old.Enemy.Stage == 4 ? Ring(page, old, now) : Spark(page, old, now);
                 case 0x0B:
                     return Missile(page, old, now, side);
                 case 0x11:
@@ -751,7 +775,7 @@ internal sealed partial class X3StageTaskClock
                         display += X3AnimationStart.BaseCycles;
                         return true;
                     }
-                    return IntactCrab(page, old, now);
+                    return old.Health < 5 ? BrokenCrab(page, old, now) : IntactCrab(page, old, now);
                 case 0x18:
                     return Gunner(page, old, now);
                 case 3:
