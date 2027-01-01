@@ -50,6 +50,24 @@ public sealed partial class LadderGapPhysicsTests
         Assert.False(pool.HasFree);
     }
 
+    private static void FormDryShield(X3FrostShieldWeapon shield, Action advance, bool firstInterception)
+    {
+        // +$30 starts at zero in these slots and increments at allocation.
+        // Phase four keeps it until $01:BC27 in the first late scan.
+        for (int i = 0; i < 43; i++) advance();
+        Assert.Equal(4, shield.TraceController!.Value.Phase);
+        Assert.Equal(360, shield.TraceController!.Value.Timer);
+        Assert.Equal((byte)1, shield.DryReceiverLock);
+        Assert.True(shield.Damage == 0);
+        if (!firstInterception) return;
+
+        advance();
+        Assert.Equal(4, shield.TraceController!.Value.Phase);
+        Assert.Equal(359, shield.TraceController!.Value.Timer);
+        Assert.Equal((byte)0, shield.DryReceiverLock);
+        Assert.True(shield.Damage > 0);
+    }
+
     private (X3FrostShieldWeapon shield, Action advance) FormShield(bool right)
     {
         var player = PrepareFrostShield();
@@ -63,8 +81,7 @@ public sealed partial class LadderGapPhysicsTests
         typeof(X3FrostShieldWeapon).GetField("initializedFrame", flags)!.SetValue(shield, -1L);
         var think = typeof(X3FrostShieldWeapon).GetMethod("OnThink", flags)!;
         void Advance() => think.Invoke(shield, null);
-        for (int i = 0; i < 43; i++) Advance();
-        Assert.True(shield.Damage > 0);
+        FormDryShield(shield, Advance, firstInterception: false);
         return (shield, Advance);
     }
 
@@ -84,7 +101,9 @@ public sealed partial class LadderGapPhysicsTests
         typeof(X3FrostShieldWeapon).GetField("initializedFrame", flags)!.SetValue(shot, -1L);
         var think = typeof(X3FrostShieldWeapon).GetMethod("OnThink", flags)!;
         void Advance() => think.Invoke(shot, null);
-        for (int i = 0; i < (charged ? 43 : 4); i++) Advance();
+        if (charged) FormDryShield(shot, Advance, firstInterception: true);
+        else
+            for (int i = 0; i < 4; i++) Advance();
         Assert.True(shot.Damage > 0);
         shot.Origin = (115.75, 91.5);
         // Drive the receiver latch directly. This host has no audio output.
@@ -155,6 +174,7 @@ public sealed partial class LadderGapPhysicsTests
         Assert.False(shield.CanHit(earlier));
         Assert.False(shield.CanHit(later));
         advance();
+        Assert.True(shield.Damage > 0);
         Assert.Equal(removed == 1, earlier.MarkedToRemove);
         Assert.Equal(removed == 5, later.MarkedToRemove);
     }

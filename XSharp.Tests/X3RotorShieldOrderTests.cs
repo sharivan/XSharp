@@ -54,11 +54,16 @@ public partial class CommonEnemyIntegrationTests
         static X3FrostShieldControl.Terrain Air(Vector requested, Box _) => new(requested, 0);
         shield.Begin((126.25, 94.5), true);
         for (int i = 0; i < 44; i++) shield.Step(input, Air);
-        Assert.True(shield.CanDamage);
+        Assert.Equal(360, shield.Timer);
+        Assert.Equal(1, shield.ReceiverLock);
+        Assert.False(shield.CanDamage);
         rotor.Origin = shield.Origin + (dx, dy);
         var projectile = (IEnemyProjectile)rotor;
         byte response = projectile.ShieldResponse ?? (byte)rotor.ContactDamage.Floor();
         shield.Step(input, Air, [new(rotor.Hitbox, response, projectile.ExcludeFromShieldScan)]);
+        Assert.Equal(359, shield.Timer);
+        Assert.Equal(0, shield.ReceiverLock);
+        Assert.True(shield.CanDamage);
         Assert.Equal(intercept ? 0 : -1, shield.InterceptedSlot);
         Assert.Equal(3, response);
         if (intercept)
@@ -121,7 +126,9 @@ public partial class CommonEnemyIntegrationTests
         var input = new X3ChargedFrostShieldControl.Input((100, 100), 13, true, 0, 0, 0);
         static X3FrostShieldControl.Terrain Air(Vector requested, Box _) => new(requested, 0);
         shield.Begin((126.25, 94.5), true);
-        for (int i = 0; i < 44; i++) shield.Step(input, Air);
+        // The receiver pass can hit only after the first late scan clears +$30.
+        for (int i = 0; i < 45; i++) shield.Step(input, Air);
+        Assert.True(shield.CanDamage);
         weapon.Origin = shield.Origin;
         weapon.Direction = Direction.RIGHT;
         weapon.Damage = weapon.BaseDamage;
@@ -164,7 +171,8 @@ public partial class CommonEnemyIntegrationTests
         var input = new X3ChargedFrostShieldControl.Input((100, 100), 13, true, 0, 0, 0);
         static X3FrostShieldControl.Terrain Air(Vector requested, Box _) => new(requested, 0);
         shield.Begin((126.25, 94.5), true);
-        for (int i = 0; i < 44; i++) shield.Step(input, Air);
+        for (int i = 0; i < 45; i++) shield.Step(input, Air);
+        Assert.True(shield.CanDamage);
         int remaining = shield.Timer;
         shield.Contact();
         while (remaining > (loseSocket ? 124 : 1))

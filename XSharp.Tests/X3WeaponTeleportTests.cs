@@ -111,36 +111,42 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public void X3TeleportRetiresHeldFrostShieldThroughItsRemovalRoutine(bool formed, bool victory)
-        => CheckFrostShieldRelease(formed, player =>
+    [InlineData(false, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(true, false, false)]
+    [InlineData(true, true, false)]
+    [InlineData(true, false, true)]
+    [InlineData(true, true, true)]
+    public void X3TeleportRetiresHeldFrostShieldThroughItsRemovalRoutine(
+        bool formed, bool victory, bool firstInterception)
+        => CheckFrostShieldRelease(formed, firstInterception, player =>
         {
             player.StartTeleporting(victory);
             player.Tick(Keys.NONE);
         });
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public void FrostShieldControlTransferRetiresTheShieldThroughItsRemovalRoutine(bool formed, bool boardVehicle)
-        => CheckFrostShieldRelease(formed, player => TransferWeaponControl(player, boardVehicle));
+    [InlineData(false, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(true, false, false)]
+    [InlineData(true, true, false)]
+    [InlineData(true, false, true)]
+    [InlineData(true, true, true)]
+    public void FrostShieldControlTransferRetiresTheShieldThroughItsRemovalRoutine(
+        bool formed, bool boardVehicle, bool firstInterception)
+        => CheckFrostShieldRelease(formed, firstInterception,
+            player => TransferWeaponControl(player, boardVehicle));
 
-    private void CheckFrostShieldRelease(bool formed, Action<Probe> interrupt)
+    private void CheckFrostShieldRelease(bool formed, bool firstInterception, Action<Probe> interrupt)
     {
         var player = PrepareX3Teleport(1);
         // No free effect slots, so no ice fragments can prolong retirement.
         var effects = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
         for (int i = 0; i < 40; i++) Assert.True(effects.TryAllocate(2000 + i, out _));
         var (shield, advance) = StartHeldShield(player);
-        if (formed)
-            for (int i = 0; i < 43; i++) advance();
+        if (formed) FormDryShield(shield, advance, firstInterception);
         var pool = engine.X3WeaponPool().Pool;
-        Assert.Equal(formed, shield.Damage > 0);
+        Assert.Equal(formed && firstInterception, shield.Damage > 0);
         Assert.True(engine.HasPlayerFiringPoseSource(player));
         Assert.True(pool.TryGetOwnedSlot(shield.Index, out _));
 
@@ -179,8 +185,10 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(10, charge.Routine);
     }
 
-    [Fact]
-    public void X3TeleportHoldsFrostShieldSlotUntilTheLastFragmentRetires()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X3TeleportHoldsFrostShieldSlotUntilTheLastFragmentRetires(bool firstInterception)
     {
         var player = PrepareX3Teleport(1);
         var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine)
@@ -188,8 +196,7 @@ public sealed partial class LadderGapPhysicsTests
         var type = typeof(X3FrostFragment);
         actions[type.AssemblyQualifiedName!] = new(type) { Called = true };
         var (shield, advance) = StartHeldShield(player);
-        for (int i = 0; i < 43; i++) advance();
-        Assert.True(shield.Damage > 0);
+        FormDryShield(shield, advance, firstInterception);
         player.StartTeleporting(false);
         advance();
         var pieces = engine.Entities.OfType<X3FrostFragment>().ToArray();

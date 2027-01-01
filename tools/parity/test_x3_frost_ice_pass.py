@@ -200,3 +200,30 @@ class IcePass(unittest.TestCase):
                         self.assertEqual((1, 4, 0), tuple(trace.count(pc) for pc in (0x04CC0E, 0x02D9A8, 0x02D636)))
                         self.assertEqual(min(4, 40-used), p.byte(0x0A82))
                         self.assertEqual(after_scan if page == ARM else aligned, sum(clocks[start:]))
+
+    def test_the_first_interception_and_the_socket_loss_after_formation(self):
+        from test_x3_frost_scan import SHOT, _slot
+
+        p = charged(self.image)
+        for t in range(45):
+            tick(p, t)
+            if t not in (0, 42, 43, 44):
+                continue
+            with self.subTest(age=t):
+                phase = {0: 0, 42: 2, 43: 4, 44: 4}[t]
+                self.assertEqual((2, phase, int(t < 44), 360 if t < 44 else 359),
+                                 (p.byte(ARM+1), p.byte(ARM+2), p.byte(ARM+48), p.word(ARM+58)))
+                q = deepcopy(p)
+                _slot(q, SHOT, q.word(ARM+5), q.word(ARM+8), 0xD1F9)
+                tick(q, t + 1, walker_only=True)
+                self.assertEqual(int(t < 43), q.byte(SHOT))
+                self.assertEqual(int(t >= 43), q.trace.count(0x01BC27))
+                self.assertEqual(int(t >= 43), q.trace.count(0x04CC0E))
+                if t >= 43:
+                    self.assertLess(q.trace.index(0x01BC27), q.trace.index(0x04CC0E))
+
+                q = deepcopy(p)
+                q.put(0x09EF, 23)  # This pose has no muzzle.
+                tick(q, t + 1, walker_only=True)
+                self.assertEqual((10, 0 if t == 0 else 4), (q.word(ARM+1), q.byte(0x0A82)))
+                self.assertEqual(int(t >= 43), q.trace.count(0x04CC0E))
