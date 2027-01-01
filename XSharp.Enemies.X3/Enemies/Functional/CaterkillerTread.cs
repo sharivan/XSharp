@@ -10,8 +10,11 @@ public sealed partial class Caterkiller
 {
     // $07:A576 allocates a single $27 record. The existing body already
     // advances and draws the belt, so only the small-pool work is separate.
-    internal sealed class TreadRecord : Entity, IMovieActorState
+    internal sealed class TreadRecord : Entity, IMovieActorState, IX3TaskActor
     {
+        X3TaskActor IX3TaskActor.Visit => new(0x27, (byte)Command, Image,
+            Body?.CameraEventSlotAddress ?? 0, (byte)(Submitted ? 1 : 0));
+
         private EntityReference<Caterkiller> owner;
         private Caterkiller Body => owner;
         internal int Mode { get; private set; }

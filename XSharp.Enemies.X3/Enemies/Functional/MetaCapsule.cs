@@ -13,8 +13,17 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X3;
 
 /// <summary>X3 $07:C064..C2FB. Opening is latched. Only the single-use mount closes again.</summary>
-public sealed class MetaCapsule : ContentEnemy
+public sealed class MetaCapsule : ContentEnemy, IX3TaskActor
 {
+    internal ushort TaskSlot => CameraEventSlotAddress;
+    X3TaskActor IX3TaskActor.Visit => new(0x16, phase switch
+    {
+        Phase.Extending => 2,
+        Phase.Firing => 3,
+        Phase.Holding => 4,
+        _ => 255
+    }, phase == Phase.Holding ? hold : elapsed);
+
     public static EnemyDefinition Data { get; } = new(typeof(MetaCapsule),
         new(EnemyMotion.Stationary, EnemyAttack.Aimed, EnemyDefense.ShieldWhenIdle,
             Health: 5, Damage: 2, Speed: 0, Range: 112, ShotSpeed: 2), nativeAnimation: true)

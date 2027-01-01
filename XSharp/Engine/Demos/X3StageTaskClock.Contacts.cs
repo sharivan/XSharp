@@ -34,6 +34,11 @@ internal sealed partial class X3StageTaskClock
             Box(address, 0, 0, radius, radius);
             Box(address + 5, 0, 0, radius, radius, 1);
         }
+        X3BusterAnimationData.ArmOrbHitboxes.AsSpan().CopyTo(result.AsSpan(0xBB1A - 0x8000));
+        Box(0xBD1B, 0, 0, 12, 18);
+        Box(0xC079, 0, 2, 12, 9);
+        Box(0xD211, 1, 1, 8, 8);
+        Box(0xD216, 1, 1, 6, 6, 4);
         Box(0xBCD3, 0, 0, 8, 8);
         Box(0xBDC3, 0, 2, 23, 14);
         Box(0xC095, -3, -6, 12, 8);

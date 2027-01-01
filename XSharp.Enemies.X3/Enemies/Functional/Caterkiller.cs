@@ -14,8 +14,11 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X3;
 
 /// <summary>X3 USA $07:A2A3. The body and its moving tread share one engine sprite.</summary>
-public sealed partial class Caterkiller : ContentEnemy, IX3WeaponTarget
+public sealed partial class Caterkiller : ContentEnemy, IX3WeaponTarget, IX3TaskActor
 {
+    X3TaskActor IX3TaskActor.Visit => new(0x0B,
+        (byte)(action == Action.Descend && exit == Exit.None && tread == Tread.Stopped ? 0 : 255), RemainingTicks);
+
     public static EnemyDefinition Data { get; } = new(typeof(Caterkiller),
         new(EnemyMotion.Crawl, EnemyAttack.Returning, Health: 5, Damage: 2, Speed: 0.75), nativeAnimation: true)
     {
@@ -371,8 +374,12 @@ public sealed partial class Caterkiller : ContentEnemy, IX3WeaponTarget
     }
 }
 
-public sealed class CaterkillerFragment : X3ShatterPiece
+public sealed class CaterkillerFragment : X3ShatterPiece, IX3TaskActor
 {
+    X3TaskActor IX3TaskActor.Visit => new(0x2B, Stage: 0x1F);
+    protected override byte? OriginalObjectQueue => 2;
+    protected override int? ObjectSubmissionIndex => X3SubmissionOrder(ShatterSlot);
+
     [Precache]
     internal static void Precache() { }
 

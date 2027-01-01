@@ -16,6 +16,7 @@ internal sealed class X3ArmOrbTrail : Entity, IMovieActorState
 
     internal X3ArmOrbWeapon Producer => producer;
     internal int Subtype { get; private set; }
+    internal byte Selector => selector;
     internal bool Submitted { get; private set; }
 
     public override bool InitializeInCurrentUpdate => true;

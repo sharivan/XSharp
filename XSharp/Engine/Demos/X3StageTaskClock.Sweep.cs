@@ -24,6 +24,7 @@ internal sealed partial class X3StageTaskClock
         private readonly bool opening;
         private ulong small;
         private byte iceCount;
+        private bool rebindArmor;
         private int pools, wrappers, display, motion, visibility, collisions, terrain, bodies;
         private int prepass, shoulders, movement, tail, post, services;
         public int Front => decode + camera + pools + wrappers + display + motion + visibility + collisions + terrain +
@@ -43,7 +44,7 @@ internal sealed partial class X3StageTaskClock
 
         public bool Measure()
         {
-            if (!(opening ? Air() : Player())) return false;
+            if (!(opening || before.Orbs != 0 ? Air() : Player())) return false;
             services = X3SweepServiceClock.EmptyVehicle(0) + X3SweepServiceClock.ApplyScrollAnchor(state);
             foreach (var (page, actor) in before.Actors)
             {
@@ -83,7 +84,8 @@ internal sealed partial class X3StageTaskClock
                 state[page] = 1;
                 state[page + 14] = (byte)(part.Submitted ? 1 : 0);
                 wrappers += new X3ActorWrapperClock(7, part.Dispatch).ActiveCpuMasterCycles;
-                bodies += new X3ArmorFollowerClock(part.Address, part.Initialization).CpuMasterCycles;
+                byte initialization = rebindArmor ? (byte)0 : part.Initialization;
+                bodies += new X3ArmorFollowerClock(part.Address, initialization).CpuMasterCycles;
                 if (!part.Submitted) continue;
                 if (part.Pose.Image is not byte image) return false;
                 Submit(part.Sheet, image, part.Pose.Y, (part.Pose.Attributes & 64) != 0, (part.Pose.Attributes & 128) != 0);
@@ -120,9 +122,17 @@ internal sealed partial class X3StageTaskClock
                         var service = new X3PaletteProgramClock(page, player.X, player.Y, player.Health,
                             (ushort)rect.Left.Floor(), (ushort)rect.Right.Floor(), (ushort)rect.Top.Floor(),
                             (ushort)rect.Bottom.Floor(), (byte)program.CurrentColorCount);
-                        bodies += service.MinimumCycles((byte)old.Support, out _);
+                        bodies += service.MinimumCycles((byte)old.Support, out bool active);
+                        // The short slots are all unaligned. A palette
+                        // loop reads an extra relative displacement.
+                        if (active && old.Support == 1 && now.Image <= old.Image)
+                            bodies += 196 + 4 * 6;
                     }
                     return true;
+                case X3ArmOrbWeapon:
+                    return had && ArmOrb(page, old, now);
+                case X3ArmOrbTrail reader:
+                    return had && Trail(page, now, reader);
                 case X3FrostShieldWeapon shot:
                     if (now.Carried)
                         return had && Carry(page, old, now);
@@ -174,6 +184,14 @@ internal sealed partial class X3StageTaskClock
                     return true;
                 case IX3TaskActor when now.Enemy is { Family: 0x10, Phase: 16 }:
                     return Exhaust(page, old, now, had);
+                case IX3TaskActor when now.Enemy.Family == 0x16:
+                    return had && Capsule(page, old, now);
+                case IX3TaskActor when now.Enemy.Family == 0x0A:
+                    return had && CapsuleShot(page, old, now);
+                case IX3TaskActor when now.Enemy.Family == 0x0B && page < 0x10D8:
+                    return had && Caterpillar(page, old, now);
+                case IX3TaskActor when now.Enemy.Family == 0x27:
+                    return had && Tread(page, now);
                 case IX3TaskActor:
                     return had && Enemy(page, old, now);
                 default:
@@ -218,6 +236,9 @@ internal sealed partial class X3StageTaskClock
             }
             Move(page, old.Motion, X3MotionKind.SubtractBoth, ay: 48);
             Tick(page, old, now);
+            if (now.Enemy is { Family: 0x2B, Stage: 0x1F } && (now.Age & 15) == 0)
+                display += X3AnimationTick.MinimumCycles(page, true) - X3AnimationTick.MinimumCycles(page, false)
+                    + X3AnimationTick.LoopCycles(page);
             var gate = new X3EffectDisplayGate(page, (byte)((page - 0x1818) & 32), (byte)now.Age);
             display += gate.CpuMasterCycles;
             if (gate.Submitted) Draw(page, now, now);

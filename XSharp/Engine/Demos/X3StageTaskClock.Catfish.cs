@@ -49,10 +49,12 @@ internal sealed partial class X3StageTaskClock
         Set(state, 0x1EA0, before.Top + Word(state, 0x1EA4));
     }
 
-    private bool EligibleAir()
+    private bool EligibleAir(bool orbit)
     {
-        if (before.Frozen || before.Effective == null || before.Requested == null ||
-            before.Movement != after.Movement || after.Movement is not (PlayerState.FALL or PlayerState.GOING_UP or PlayerState.WALL_JUMP) ||
+        if (before.Frozen || opening && (before.Effective == null || before.Requested == null) ||
+            orbit && (after.Orbs != before.Orbs || after.Selection != 0) ||
+            before.Movement != after.Movement && !(orbit && before.Movement == PlayerState.GOING_UP && after.Movement == PlayerState.FALL) ||
+            after.Movement is not (PlayerState.FALL or PlayerState.GOING_UP or PlayerState.WALL_JUMP) ||
             before.Selection != after.Selection || game.Player.X3Followers == null ||
             !before.Actors.TryGetValue(PlayerPage, out var old) || !after.Actors.TryGetValue(PlayerPage, out var now) ||
             !old.Visible || !now.Visible || now.Image >= 128 || old.Image >= 128 || old.Health != now.Health ||
@@ -60,7 +62,7 @@ internal sealed partial class X3StageTaskClock
             return false;
         foreach (var (slot, actor) in after.Actors)
         {
-            if (slot is >= 0x10D8 and < 0x1318 ||
+            if (slot is >= 0x10D8 and < 0x1318 && actor.Owner is not X3ArmOrbWeapon ||
                 before.Actors.TryGetValue(slot, out var prior) && actor.Owner != prior.Owner)
                 return false;
         }
@@ -75,6 +77,7 @@ internal sealed partial class X3StageTaskClock
             var old = before.Actors[PlayerPage];
             var now = after.Actors[PlayerPage];
             bool jump = after.Movement == PlayerState.GOING_UP;
+            bool release = before.Movement == PlayerState.GOING_UP && !jump;
             bool kick = after.Movement == PlayerState.WALL_JUMP;
             byte action = (byte)(kick ? 0x10 : jump ? 6 : 8);
             // $04:8837 sees the impulse countdown before DEC. Exclude
@@ -93,9 +96,22 @@ internal sealed partial class X3StageTaskClock
             byte facing = (byte)(now.Right ? 0x62 : 0x22);
             const ushort descriptor = 0xB404;
             target = Box(now, facing, descriptor);
+            if (release && (old.Motion.Vy <= 0 || now.Motion.Vy != -64 || (input.Held & 0x8000) != 0 ||
+                (input.Previous & 0x8000) == 0 || old.Image != 25 || now.Image != 25)) return false;
             var entry = new X3AirActionClock(action, (byte)(input.Held >> 8 & 3), timer, (ushort)System.Math.Abs((int)old.Motion.Vx),
-                old.Motion.Vx, old.Motion.Vy, -1408, 0);
+                old.Motion.Vx, release ? (short)0 : old.Motion.Vy, -1408, 0);
             var (vx, vy, _) = entry.Advance(out int body);
+            if (release)
+            {
+                // $04:84B0 cancels the rise and installs the fall script.
+                // $8508 steers again, bypassing the second indexed JMP.
+                // $04:A680..A686 clear +01 before the equipment pass.
+                rebindArmor = true;
+                int turn = entry.Direction switch { 0 => 330, 1 => 522, _ => 500 };
+                int cancel = 52 + 62 + 46 + 38 + 46 + 60 + 42 + 46 + 42 + 24;
+                int enter = 76 + 46 + 74 + 232 + 238 + 42 + 108 + 46 + 490 + 42 + 22 + 60 + 46;
+                body += 394 + turn + cancel + enter + 30 + 62 + 1178 + 42 - 76;
+            }
             var step = Move(PlayerPage, old.Motion with { Vx = vx, Vy = vy }, X3MotionKind.SubtractBoth, ay: 64);
             // $04:C529 adds reach only when the airborne flag is clear.
             byte airborne = x.AirborneForEnemyReaction ? action : (byte)0;
@@ -105,15 +121,32 @@ internal sealed partial class X3StageTaskClock
             Direct(0, -8);
             prepass = X3PlayerPrepassClock.Ordinary(new(old.Motion.Vx, facing, 0, 0, 0, 0, 0, 0, 0, old.Y, 64,
                 0, 0, 0, input.Held, input.Pressed, 0, 0), out var pre);
-            var guard = new X3PlayerShoulderClock(action, after.Selection, 0, (byte)(input.Held >> 8),
-                (byte)input.Pressed, 0, 0, 0, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            var guard = new X3PlayerShoulderClock(release ? (byte)6 : action, after.Selection, before.Orbs, (byte)(input.Held >> 8),
+                (byte)input.Pressed, 0, before.Charge.PaletteLevel, 0, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
             shoulders = guard.Selection(out _) + guard.Cursor() + guard.Fang();
             var finish = new X3PlayerTailClock(action, 0, pre.Index65, facing, 64, 0x20, 64, (byte)now.Image, 0x45);
             tail = finish.BeforePose() + finish.Return(out _);
             X3SweepServiceClock.FinishPlayer(0, now.Y, Word(state, 0x1E6A), out post);
-            movement = body + X3PlayerActionClock.Prepare(0, 0, out _, out _, false) +
-                X3PlayerActionClock.Cleanup(0, out _);
-            Tick(PlayerPage, old, now);
+            // $04:AB6A tests the occupied weapon slots after $AF13.
+            // With an active arm core it branches directly to the RTS.
+            int prepare = before.Orbs == 0 ? X3PlayerActionClock.Prepare(0, 0, out _, out _, false)
+                : 670 + 342 + 234 + 158 + 206 + 248 + 3 * 46 + 266 + 142 + 30 + 22 + 42;
+            if (before.Orbs != 0)
+            {
+                if ((input.Pressed & 0xB00) != 0) return false;
+                // $04:A8ED checks the previous direction then counts
+                // down at $A938. Expiration also clears the parser.
+                if (before.Command.Remaining != 0)
+                {
+                    if (before.Command.Remaining != after.Command.Remaining + 1) return false;
+                    prepare += 30 + 30 + 22 + 44 + 22 - (30 + 16 + 22);
+                    if (after.Command.Remaining == 0) prepare += 30 - 6;
+                }
+            }
+            movement = body + prepare + X3PlayerActionClock.Cleanup(0, out _);
+            if (jump && before.Ticks == 1 && after.Ticks == 4 && old.Image == 25 && now.Image == 25)
+                display += X3AnimationTick.MinimumCycles(PlayerPage, true) + X3AnimationTick.LoopCycles(PlayerPage);
+            else Tick(PlayerPage, old, now);
             return DisplayPlayer(old, now);
         }
 

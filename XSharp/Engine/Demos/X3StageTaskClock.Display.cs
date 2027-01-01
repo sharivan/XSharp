@@ -39,6 +39,12 @@ internal sealed partial class X3StageTaskClock
             0 or 1 or 3 or 30 or 31 => 9, 2 or 4 or 15 or 16 => 4, 5 or 8 => 3,
             6 or 7 or 13 or 14 => 2, _ => 0
         },
+        0x1F => pose switch { 5 => 6, 6 => 11, 22 => 2, 23 or 24 or 26 => 1, _ => 0 },
+        0x2B => pose switch
+        {
+            12 => 14, 13 => 11, 14 or 15 or 16 => 7, 17 => 8, 20 => 4, 21 or 22 => 1, _ => 0
+        },
+        0x3A when pose is 7 or 8 => 1,
         0x20 => pose switch { 0 => 22, >= 17 and <= 20 => 2, 33 => 1, _ => 0 },
         0x41 when pose == 1 => 4,
         0x2A when pose == 1 => 20,
@@ -69,6 +75,21 @@ internal sealed partial class X3StageTaskClock
 
         return (sheet, pose) switch
         {
+            (0x1F, 5) => Row(-20) + Row(-12) + Row(-8) + Row(0) + Row(4) + Row(12),
+            (0x1F, 6) => Row(-19, 2) + Row(-11) + Row(-11, 1, 16) + Row(-4, 1, 16)
+                + Row(-3, 3) + Row(4) + Row(12, 2),
+            (0x1F, 22) => Row(5) + Row(13),
+            (0x1F, 23) => Row(-19),
+            (0x1F, 24) => Row(4),
+            (0x1F, 26) => Row(-3),
+            (0x2B, 12) => Row(-6, 3) + Row(-5, 2, 16) + Row(0) + Row(2, 4) + Row(8, 4),
+            (0x2B, 13) => Row(-6) + Row(-5, 2, 16) + Row(2, 4) + Row(8, 4),
+            (0x2B, >= 14 and <= 16) => Row(-8 - 2 * (pose - 14)) + Row(-6, 2, 16) + Row(8, 4),
+            (0x2B, 17) => Row(-14) + Row(-10) + Row(-6, 2, 16) + Row(8, 4),
+            (0x2B, 20) => Row(-7, 2) + Row(1, 2),
+            (0x2B, 21 or 22) => Row(-7, 1, 16),
+            (0x3A, 7) => Row(-8, 1, 16),
+            (0x3A, 8) => Row(-4),
             (0x39, 0) => Row(20, 2) + Row(28, 2),
             (0x39, 1) => Row(20, 2) + Row(26, 2) + Row(28, 2) + Row(34, 2) + Row(36, 2),
             (0x39, 2) => Row(28, 2) + Row(36, 2, 16),
@@ -133,6 +154,9 @@ internal sealed partial class X3StageTaskClock
                     break;
                 case X3GroundDashSpark spark:
                     sheet = spark.Sheet;
+                    break;
+                case IX3TaskActor when actor.Enemy is { Family: 0x2B, Stage: 0x1F }:
+                    sheet = 0x1F;
                     break;
                 case X3SmallExplosionEffect:
                     sheet = 8;

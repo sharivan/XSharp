@@ -12,8 +12,12 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X3;
 
 /// <summary>X3 projectile $0A, $04:F242..F62A. A suspended spark splits on its first terrain impact.</summary>
-public sealed class MetaCapsuleShot : ContentEnemy, INativeProjectileContact
+public sealed class MetaCapsuleShot : ContentEnemy, INativeProjectileContact, IX3TaskActor
 {
+    X3TaskActor IX3TaskActor.Visit => new(0x0A,
+        (byte)(retiring || initializeNextPass ? 255 : motion == Motion.Free ? 0 : motion == Motion.Suspended ? 6 : 2),
+        Remaining, Owner?.Target?.TaskSlot ?? 0);
+
     public override EnemyDefinition Definition => MetaCapsule.Data;
     public override bool UsesGenericController => false;
     // $04:F268 sets the selector during initialization.

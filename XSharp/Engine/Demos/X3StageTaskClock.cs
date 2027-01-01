@@ -24,6 +24,7 @@ internal sealed partial class X3StageTaskClock
 {
     private readonly BaseEngine game;
     private readonly ReadOnlyMemory<byte> bindings;
+    private readonly byte armMeter;
     private readonly byte[] state = new byte[8192];
     private long edge;
     private bool started, retired;
@@ -57,6 +58,7 @@ internal sealed partial class X3StageTaskClock
         bindings = start.InitialX3ControlBindings;
         edge = cycles;
         var ram = start.LowRam.Span;
+        armMeter = ram[0x1F23];
         previousX = Word(ram, 0x9DD);
         previousY = Word(ram, 0x9E0);
         ram[0x1E58..0x1ED8].CopyTo(state.AsSpan(0x1E58));
@@ -132,7 +134,8 @@ internal sealed partial class X3StageTaskClock
         Set(state, 0x9FA, previousX);
         Set(state, 0x9FC, previousY);
         (previousX, previousY) = (body.X, body.Y);
-        if (opening && !EligibleAir()) return false;
+        bool orbit = before.Orbs != 0;
+        if (opening && !EligibleAir(orbit)) return false;
         int camera;
         try
         {
@@ -152,7 +155,7 @@ internal sealed partial class X3StageTaskClock
         }
         // Only the last completed task could have requested these DMA
         // transfers. The current producer contributes to the next post.
-        if (!opening && !Eligible()) return false;
+        if (!opening && !(orbit ? EligibleAir(true) : Eligible())) return false;
         var uploads = PoseUploads(before.Upload);
         state[0xA4] = (byte)(8 * uploads.Length);
         for (int index = 0; index < uploads.Length; index++)
@@ -161,7 +164,8 @@ internal sealed partial class X3StageTaskClock
         state[0x9CC] = player.X3LogicCounter;
         state[0x1FD2] = (byte)game.HealthCapacity.Floor();
         state[0xA0B] = after.Selection;
-        state[0x1F23] = (byte)(after.Selection == 0 ? 6 : 0);
+        // A hidden arm meter still clears its eight entries at $03:92AB.
+        state[0x1F23] = (byte)(after.Selection != 0 ? 0 : armMeter == 4 ? 4 : 6);
         if (game.SelectedSpecialWeapon is { } weapon)
             state[0x1FBA + after.Selection] = (byte)(64 | (game.GetWeaponEnergy(weapon.Id) >> 8));
         state.AsSpan(0xE8, 6).Clear();
@@ -196,6 +200,7 @@ internal sealed partial class X3StageTaskClock
         public ushort X => (ushort)(Motion.X >> 8);
         public ushort Y => (ushort)(Motion.Y >> 8);
         public X3LiftWaitClock? Deck { get; init; }
+        public X3ArmOrbState Orb { get; init; }
         public bool Fragment => Owner is X3FrostFragment || Enemy.Family == 0x2B;
 
         public static Actor Read(Entity entity, ushort limit = 0)
@@ -208,6 +213,7 @@ internal sealed partial class X3StageTaskClock
             int frame = entity switch
             {
                 Player p => p.X3Followers?.TransferImage ?? 255,
+                PaletteAnimation palette => palette.AnimationFrame,
                 ChargingEffect particles => particles.NativeParticleImage,
                 X3GroundDashSpark spark => spark.Image,
                 X3SmallExplosionEffect => ExplosionImage(sprite.CurrentAnimation?.CurrentFrame ?? 0),
@@ -227,14 +233,16 @@ internal sealed partial class X3StageTaskClock
         public bool Frozen;
         public int Left, Top, Upload;
         public X2CameraLimits Effective, Requested;
-        public byte Selection, DashDust;
-        public byte? DashTicks;
+        public byte Selection, DashDust, Orbs;
+        public byte? DashTicks, Ticks;
+        public CommandDashControl.State Command;
         public SnesBusterChargeControl.State Charge;
         public PlayerState Movement;
 
         public bool Read(BaseEngine game, bool opening)
         {
             Actors.Clear();
+            Orbs = 0;
             Upload = -1;
             if (game.Player is not { } player || game.Camera is not { } camera) return false;
             Frozen = game.Freezing;
@@ -251,6 +259,8 @@ internal sealed partial class X3StageTaskClock
             DashTicks = player.HorizontalDashPresentation?.Ticks;
             Charge = player.NativeBusterChargeState;
             Movement = player.State;
+            Ticks = player.X3Followers?.TransferTicks;
+            Command = player.CommandDashSnapshot.Parser;
             Actors.Add(PlayerPage, Actor.Read(player));
             foreach (var controller in game.Entities.OfType<SnesObjectPoolController>())
             {
@@ -261,7 +271,15 @@ internal sealed partial class X3StageTaskClock
                     if (!controller.Pool.TryGetOwner(slot, out int owner)) continue;
                     ushort limit = controller.StartAddress == 0x1818 ? controller.Pool.ReadRetainedWord(owner, 12) : (ushort)0;
                     var entity = game.Entities[owner];
-                    Actors[slot] = Actor.Read(entity, limit) with { Deck = (entity as VerticalLift)?.WaitingClock(slot) };
+                    var actor = Actor.Read(entity, limit);
+                    if (entity is X3ArmOrbWeapon orb)
+                    {
+                        Orbs++;
+                        actor = actor with { Orb = orb.OriginalState };
+                    }
+                    if (entity is VerticalLift lift)
+                        actor = actor with { Deck = lift.WaitingClock(slot) };
+                    Actors[slot] = actor;
                 }
             }
             return true;
