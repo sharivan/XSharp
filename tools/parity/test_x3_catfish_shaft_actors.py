@@ -104,6 +104,7 @@ class ShaftActors(unittest.TestCase):
         self.assertEqual([], report["duplicates"])
         self.assertEqual(6231, report["entries"])
         self.assertEqual({"matched": 13470}, report["actors"])
+        self.assertEqual([], report["issues"])
         self.assertEqual(2216, report["pending"])
         self.assertEqual({"equal": 27288, "different": 0, "unavailable": 0}, report["order"])
 

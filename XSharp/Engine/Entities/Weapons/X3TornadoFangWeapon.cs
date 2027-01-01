@@ -29,6 +29,7 @@ public sealed class X3TornadoFangWeapon : X3SpecialWeapon, INativeWeaponAttack, 
     private Vector? sampledPlayerOrigin;
     private long initializedFrame;
     private long reflectionDeadline; // legacy saves
+    [XSharp.Serialization.NamedSnapshotOnly] private Vector? drillContact;
     [XSharp.Serialization.NamedSnapshotOnly] private bool chargedContact;
     [XSharp.Serialization.NamedSnapshotOnly] private bool chargedReflection;
     // Equivalent to the receiver's 16-update drilling cooldown without changing
@@ -67,6 +68,7 @@ public sealed class X3TornadoFangWeapon : X3SpecialWeapon, INativeWeaponAttack, 
         base.OnSpawn();initializedFrame=Engine.FrameCounter;DefaultDirection=Direction.LEFT;Direction=InitialDirection;
         Layer=PlayerOwner.Layer;KillOnOffscreen=false;CheckCollisionWithWorld=false;CheckCollisionWithSolidSprites=false;
         ReflectionSoundGame=OriginalGame.X3;victims.Clear();victimDeadlines.Clear();reflectionDeadline=0;
+        drillContact = null;
         chargedContact = chargedReflection = false;
         if(Charged)
         {
@@ -183,7 +185,8 @@ public sealed class X3TornadoFangWeapon : X3SpecialWeapon, INativeWeaponAttack, 
             else
             {
                 // +33/+35 retain the receiver contact before drilling motion.
-                Vector contact = normal.Origin;
+                Vector contact = drillContact ?? normal.Origin;
+                drillContact = null;
                 normal.Step(Engine.Camera.Left.Floor(),Engine.Camera.Top.Floor(),Engine.Camera.Width.Floor(),Engine.Camera.Height.Floor());
                 if (normal.DebrisRequested) EmitDebris(contact);
                 else if (normal.SoundRequested is {} sound) PlayCue(sound);
@@ -289,7 +292,15 @@ public sealed class X3TornadoFangWeapon : X3SpecialWeapon, INativeWeaponAttack, 
         victims.Add(Engine.Entities.GetReferenceTo(enemy));victimDeadlines.Add(Engine.FrameCounter+16);
         // Enemy notifies the weapon before Sprite subtracts damage.
         bool destroyed = !enemy.Invincible && damage >= enemy.Health;
-        if (!Charged) normal.DrillContact(destroyed);
+        if (!Charged)
+        {
+            // $04:CFD2/$CFD8 save the point while the matching
+            // receiver box is still selected. $01:ABDC consumes the
+            // integer words before the next drilling displacement.
+            int? pivot = enemy.UpsideDown ? enemy.Origin.Y.Floor() : null;
+            drillContact = X3BusterControl.ContactPoint(enemy.Hitbox, Hitbox, Origin, pivot);
+            normal.DrillContact(destroyed);
+        }
         else chargedContact = !destroyed;
         Sync();
     }
