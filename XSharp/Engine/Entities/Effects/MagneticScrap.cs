@@ -17,6 +17,9 @@ public sealed class MagneticScrap : SpriteEffect
     public MagneticDebris Kind { get; private set; }
     public bool IsSmallEffect => Kind != MagneticDebris.Heavy;
     public int TargetSpeed => motion.Target;
+    public readonly record struct MotionState(bool Initialized, bool Upward, int Speed, int Target, int UpperY, int LowerY);
+    public MotionState OriginalState => new(initialized, upward, motion.Speed, motion.Target,
+        bounds.Top.Floor(), bounds.Bottom.Floor());
     // $02:D96E submits the projectile ahead of X. $04:D8A3 puts both
     // small-slot poses behind X, even the one with the larger picture.
     protected override byte? OriginalObjectQueue => IsSmallEffect ? (byte)4 : (byte)2;
@@ -34,6 +37,9 @@ public sealed class MagneticScrap : SpriteEffect
         Origin = origin;
         Kind = kind;
         upward = up;
+        initialized = false;
+        if (IsSmallEffect)
+            Visible = false;
         // $04:D859 runs in the issuing pass for a later small slot.
         // $02:D92B belongs to the next projectile pass.
         if (IsSmallEffect && (CameraEventSlotAddress == 0 || CameraEventSlotAddress > field.CameraEventSlotAddress))
@@ -60,6 +66,8 @@ public sealed class MagneticScrap : SpriteEffect
         KillOnOffscreen = CheckCollisionWithSolidSprites = false;
         SetCurrentAnimationByName("Original", (int)Kind);
         Animating = false;
+        if (IsSmallEffect)
+            Visible = false;
     }
 
     protected override void OnThink()
@@ -76,7 +84,15 @@ public sealed class MagneticScrap : SpriteEffect
         // value of 3 selects a weapon response row. Neither magnetic
         // path calls the player damage scan at $08:D752.
         if (motion.Outside(bounds, Origin.Y.Floor()))
+        {
             Kill();
+            return;
+        }
+        // $04:D8AF leaves setup without a draw. $04:D8C2 tail-calls
+        // $00:D859 after motion, independently of the field boundaries.
+        if (IsSmallEffect)
+            Visible = unchecked((ushort)(Origin.X.Floor() - Engine.Camera.Left.Floor() + 32)) < 320 &&
+                unchecked((ushort)(Origin.Y.Floor() - Engine.Camera.Top.Floor() + 16)) < 256;
     }
 
     protected override void DoPhysics() { }

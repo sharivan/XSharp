@@ -81,6 +81,16 @@ public sealed partial class X2ActorDispatcher : IMovieActorSource
             case X2BeetronCompanion partner:
                 controller = new { partner.Tracking, partner.Cell, remaining = partner.ClockRemaining };
                 break;
+            case MagneticScrap { IsSmallEffect: true } scrap:
+                pool = "effect";
+                dispatch = 0x1A;
+                var flight = scrap.OriginalState;
+                controller = new
+                {
+                    kind = scrap.Kind.ToString(), flight.Initialized, flight.Upward,
+                    flight.Speed, flight.Target, flight.UpperY, flight.LowerY
+                };
+                break;
             case MagneticField { HasX2Slot: true } field:
                 pool = "effect";
                 dispatch = 0x1B;

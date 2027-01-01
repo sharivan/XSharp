@@ -58,6 +58,7 @@ LIGHTNING_TAIL = X2 + 'X2RightodTrail'
 VOLCANO_TRANSFER = X2 + 'X2VolcanoTransfer'
 MAGNETIC_TRANSFER = X2 + 'X2MagneticTransfer'
 MAGNETIC_FIELD = ENTITIES + 'Logical.MagneticField'
+MAGNETIC_SCRAP = ENTITIES + 'Effects.MagneticScrap'
 BEETRON = X2 + 'Beetron'
 BEETRON_LINK = X2 + 'X2BeetronCompanion'
 TUBAMAIL = X2 + 'Tubamail'
@@ -169,6 +170,9 @@ def dispatch(pool, actor):
         if details.get('dispatch') == 0x10 and (details.get('controller') or {}).get('subtype') == subtype:
             return 0x10
         return None
+    if (pool == 'effect' and kind == MAGNETIC_SCRAP and details.get('pool') == pool
+            and details.get('dispatch') == 0x1A):
+        return 0x1A
     if (pool == 'effect' and kind == MAGNETIC_FIELD and details.get('pool') == pool
             and details.get('dispatch') == 0x1B):
         return 0x1B
@@ -475,6 +479,21 @@ def measurements(pool, actor, slot):
             fields.update(activeCell=(slot[23] & 127, control.get('cell')),
                           activeRemaining=(slot[19], control.get('remaining')),
                           drawRequested=(bool(slot[14] & 128), actor['visible']))
+        return fields
+    if kind == MAGNETIC_SCRAP:
+        # $04:D8B0 integrates only Y. +$1A holds the lower boundary.
+        subtype = {'Small': 0, 'Large': 1}.get(control.get('kind'))
+        up = control.get('upward')
+        subtype = subtype | (128 if up else 0) if subtype is not None and type(up) is bool else None
+        initialized = control.get('initialized')
+        routine = int(initialized) * 2 if type(initialized) is bool else None
+        fields = dict(position=position(actor, slot), routine=(slot[1], routine),
+                      scrapSubtype=(slot[11], subtype), upperY=(word(slot, 12), control.get('upperY')),
+                      lowerY=(word(slot, 26), control.get('lowerY')),
+                      drawRequested=(bool(slot[14] & 128), actor['visible']))
+        if slot[1] == 2:
+            fields.update(upwardSpeed=(int.from_bytes(slot[28:30], 'little', signed=True), control.get('speed')),
+                          targetSpeed=(int.from_bytes(slot[30:32], 'little', signed=True), control.get('target')))
         return fields
     if kind == MAGNETIC_FIELD:
         state = actor['state']
