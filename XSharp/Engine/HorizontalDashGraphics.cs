@@ -15,6 +15,9 @@ public abstract partial class BaseEngine
     internal const string X1DashResource = "Players/X1/Dash.bin";
     internal const string X2DashResource = "Players/X2/Dash.bin";
     internal const string X3DashResource = "Players/X3/Dash.bin";
+    internal const string X2DashSparkResource = "Players/X2/DashSpark.bin";
+    private const int X2DashStartupBytes = 1184;
+    private const int DashSustainBytes = 1248;
     private static readonly ArmorParts[] DashSlots =
         [ArmorParts.None, ArmorParts.Helmet, ArmorParts.Arms, ArmorParts.Legs, ArmorParts.Body];
     private readonly Dictionary<OriginalGame, SpriteSheet.Frame[,]> dashLayers = new();
@@ -51,16 +54,33 @@ public abstract partial class BaseEngine
             if (!AssetExistsForPrecache(path))
                 return;
             using var stream = OpenAssetForPrecache(path);
-            BuildDashGraphics(game, armor, stream);
+            using var spark = game == OriginalGame.X2 && AssetExistsForPrecache(X2DashSparkResource)
+                ? OpenAssetForPrecache(X2DashSparkResource) : null;
+            BuildDashGraphics(game, armor, stream, spark);
         }
     }
 
-    internal void BuildDashGraphics(OriginalGame game, SpriteSheet armor, Stream stream)
+    internal void BuildDashGraphics(OriginalGame game, SpriteSheet armor, Stream stream, Stream spark = null)
     {
         var layers = new SpriteSheet.Frame[6, DashSlots.Length];
-        ReadDashLayers(game, stream, (image, part, indices) =>
+        var tiles = ReadDashLayers(game, stream, (image, part, indices) =>
             layers[image - 54, Array.IndexOf(DashSlots, part)] = AddIndexedPlayerFrame(armor, indices, 26, 16));
         dashLayers[game] = layers;
+        if (game != OriginalGame.X2 || spark == null)
+            return;
+
+        // Sheet $60 images $05..$0B use the same $0C..$0F and $1C..$1F
+        // tiles as the sustained dash. Keep the player's palette indices.
+        var sequence = armor.AddFrameSquence("DashSparkEffect");
+        Span<byte> entries = stackalloc byte[32 * 4];
+        var sustained = tiles.AsSpan(X2DashStartupBytes, DashSustainBytes);
+        for (int image = 5; image <= 11; image++)
+        {
+            var indices = ReadPlayerLayer(spark, sustained, entries, false, 40, 16);
+            sequence.Add(AddIndexedPlayerFrame(armor, indices, 40, 16));
+        }
+        if (spark.ReadByte() != -1)
+            throw new InvalidDataException("Unexpected data after X2 dash spark assemblies.");
     }
 
     private SpriteSheet.Frame AddIndexedPlayerFrame(SpriteSheet armor, byte[] indices, int originX, int originY)
@@ -86,12 +106,12 @@ public abstract partial class BaseEngine
 
     // The same DMA payload backs 54/55/57/58. Only the OBJ lists change.
     // The spark differs between games even on the helmet sheet.
-    private static void ReadDashLayers(OriginalGame game, Stream stream, Action<byte, ArmorParts, byte[]> accept)
+    private static byte[] ReadDashLayers(OriginalGame game, Stream stream, Action<byte, ArmorParts, byte[]> accept)
     {
         bool x1 = game == OriginalGame.X1;
         bool x3 = game == OriginalGame.X3;
-        int startup = x1 ? 1024 : x3 ? 1248 : 1184;
-        int sustained = x1 ? 1024 : 1248;
+        int startup = x1 ? 1024 : x3 ? 1248 : X2DashStartupBytes;
+        int sustained = x1 ? 1024 : DashSustainBytes;
         byte[] tiles = new byte[startup + sustained + (x1 ? 1024 : x3 ? 1312 : 1280)];
         stream.ReadExactly(tiles);
         Span<byte> entries = stackalloc byte[32 * 4];
@@ -106,6 +126,7 @@ public abstract partial class BaseEngine
             foreach (var part in DashSlots)
                 accept(image, part, ReadPlayerLayer(stream, source, entries, x3, 26, 16));
         }
+        return tiles;
     }
 
     private static byte[] ReadPlayerLayer(Stream stream, ReadOnlySpan<byte> source, Span<byte> entries,

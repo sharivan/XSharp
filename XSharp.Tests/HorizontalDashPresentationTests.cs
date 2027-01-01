@@ -23,6 +23,40 @@ public sealed partial class LadderGapPhysicsTests
         }
     }
 
+    [Fact]
+    public void HorizontalDashX2SparkRetainsSevenIndexedAssembliesFromTheSustainedTransfer()
+    {
+        var assets = typeof(LadderGapPhysicsTests).Assembly;
+        using var body = assets.GetManifestResourceStream(BaseEngine.X2DashResource);
+        using var spark = assets.GetManifestResourceStream(BaseEngine.X2DashSparkResource);
+        Assert.NotNull(body);
+        Assert.NotNull(spark);
+        Assert.Equal(4454, body.Length);
+        Assert.Equal(179, spark.Length);
+        Mock.Get(engine).Setup(e => e.CreateEmptyTexture(64, 64, Format.L8))
+            .Returns(() => new LevelReaderTests.MemoryTexture(64, 64, Format.L8));
+        using var sheet = new DashSheet();
+        engine.BuildDashGraphics(OriginalGame.X2, sheet, body, spark);
+        Assert.Equal(37, sheet.FrameCount);
+        var sequence = sheet.GetFrameSequence("DashSparkEffect");
+        Assert.Equal(7, sequence.Count);
+
+        // Indexed pixels from the original VRAM and OBJ lists, in script
+        // order. Palette index 13 changes color during the first hold.
+        using var hash = System.Security.Cryptography.IncrementalHash.CreateHash(
+            System.Security.Cryptography.HashAlgorithmName.SHA256);
+        for (int i = 0; i < sequence.Count; i++)
+        {
+            var frame = sequence[i];
+            Assert.Equal(new Vector(-40, -16), frame.BoundingBox.Mins);
+            var texture = Assert.IsType<LevelReaderTests.MemoryTexture>(frame.Texture);
+            for (int y = 0; y < 64; y++)
+                hash.AppendData(texture.Bytes, texture.Pitch * y, 64);
+        }
+        Assert.Equal("76347569EBFC4ECF9939A573E8D11F8639DC97C90F96A4FA563C724E46AE1E14",
+            Convert.ToHexString(hash.GetHashAndReset()));
+    }
+
     // Independent hashes of native sheet 00/18/5D/5F/5E indices from the
     // three transfer payloads, mirrored around the same integer origin.
     [Theory]
@@ -43,6 +77,7 @@ public sealed partial class LadderGapPhysicsTests
         using var sheet = new DashSheet();
         engine.BuildDashGraphics(game, sheet, stream);
         Assert.Equal(30, sheet.FrameCount);
+        Assert.Null(sheet.GetFrameSequence("DashSparkEffect"));
         string[] digest = x1 ?
         [
             "ACFE23CAE7FAD507A8C2CAF6CC4C96BB300911228A1C45E6C4244AC2EF7BA415",

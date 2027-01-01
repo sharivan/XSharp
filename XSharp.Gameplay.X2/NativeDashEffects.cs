@@ -1,4 +1,5 @@
 using XSharp.Engine.Entities;
+using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -56,6 +57,18 @@ public sealed class NativeDashSpark : NativeWallSlideDust
     public NativeDashSpark() : base(96, 1) { }
     public override byte NativeDispatchId => 0x0B;
     protected override byte AnimationSheet => 96;
+    public override byte? OriginalObjectPalette => 1;
+    public override Palette Palette
+    {
+        get => SpriteSheetName == "X Armor" ? PlayerOwner?.Palette ?? base.Palette : base.Palette;
+        set => base.Palette = value;
+    }
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        if (Engine.GetSpriteSheetByName("X Armor")?.GetFrameSequence(VisualAnimation) is { Count: 7 })
+            SpriteSheetName = "X Armor";
+    }
     protected override byte AnimationId => 1;
     protected override string VisualAnimation => "DashSparkEffect";
     protected override int VisualFrame => System.Math.Min(OriginalState.AnimationFrame - 5, 6);

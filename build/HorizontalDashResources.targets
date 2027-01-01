@@ -6,6 +6,7 @@
       <Game ParameterType="System.String" Required="true" />
       <Source ParameterType="System.String" Required="true" />
       <Destination ParameterType="System.String" Required="true" />
+      <SparkObjects ParameterType="System.String" />
     </ParameterGroup>
     <Task>
       <Using Namespace="System.IO" />
@@ -56,6 +57,24 @@
                     throw new InvalidDataException("Unexpected " + Game + " dash transfers or assemblies.");
             Directory.CreateDirectory(Path.GetDirectoryName(Destination));
             File.WriteAllBytes(Destination, payload);
+            if (!string.IsNullOrEmpty(SparkObjects))
+            {
+                // The detached X2 spark uses tiles already in transfer 56.
+                // Keep its OBJ lists separate from the three dash banks.
+                data.SetLength(0);
+                int table = pointer(0x0D8000 + 3 * 0x60);
+                for (int image = 5; image <= 11; image++)
+                {
+                    int at = offset(pointer(table + 3 * image));
+                    data.Write(rom, at, 1 + rom[at] * 4);
+                }
+                var objects = data.ToArray();
+                using (var sha = SHA256.Create())
+                    if (BitConverter.ToString(sha.ComputeHash(objects)).Replace("-", "") !=
+                        "C3B28F81F7232789AB45FF4CC6176A96E9A079B190E80B4181643028B3478FAE")
+                        throw new InvalidDataException("Unexpected X2 dash spark assemblies.");
+                File.WriteAllBytes(SparkObjects, objects);
+            }
         }
       ]]></Code>
     </Task>
@@ -65,13 +84,22 @@
     <DashGame Update="X2" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" />
     <DashGame Update="X3" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" />
   </ItemGroup>
+  <Target Name="SetX2DashSparkPath">
+    <ItemGroup>
+      <DashGame Condition="'%(DashGame.Identity)' == 'X2'">
+        <SparkObjects>$(IntermediateOutputPath)X2DashSpark.bin</SparkObjects>
+      </DashGame>
+    </ItemGroup>
+  </Target>
   <Target Name="IncludeHorizontalDashResources" BeforeTargets="PrepareForBuild" DependsOnTargets="ReadHorizontalDashData">
     <ItemGroup>
       <EmbeddedResource Include="$(IntermediateOutputPath)%(DashGame.Identity)Dash.bin" LogicalName="Players/%(DashGame.Identity)/Dash.bin" />
       <FileWrites Include="$(IntermediateOutputPath)%(DashGame.Identity)Dash.bin" />
+      <EmbeddedResource Include="%(DashGame.SparkObjects)" LogicalName="Players/X2/DashSpark.bin" Condition="'%(DashGame.SparkObjects)' != ''" />
+      <FileWrites Include="%(DashGame.SparkObjects)" Condition="'%(DashGame.SparkObjects)' != ''" />
     </ItemGroup>
   </Target>
-  <Target Name="ReadHorizontalDashData" Inputs="%(DashGame.Source);$(MSBuildThisFileFullPath)" Outputs="$(IntermediateOutputPath)%(DashGame.Identity)Dash.bin">
-    <ReadHorizontalDashResources Game="%(DashGame.Identity)" Source="%(DashGame.Source)" Destination="$(IntermediateOutputPath)%(DashGame.Identity)Dash.bin" />
+  <Target Name="ReadHorizontalDashData" DependsOnTargets="SetX2DashSparkPath" Inputs="%(DashGame.Source);$(MSBuildThisFileFullPath)" Outputs="$(IntermediateOutputPath)%(DashGame.Identity)Dash.bin;%(DashGame.SparkObjects)">
+    <ReadHorizontalDashResources Game="%(DashGame.Identity)" Source="%(DashGame.Source)" Destination="$(IntermediateOutputPath)%(DashGame.Identity)Dash.bin" SparkObjects="%(DashGame.SparkObjects)" />
   </Target>
 </Project>
