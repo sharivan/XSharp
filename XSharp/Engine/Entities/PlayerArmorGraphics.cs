@@ -303,7 +303,8 @@ public partial class Player
             if (X1VictoryPresentation is { } victory && RenderX1Cell(animation, target, victory.Sequence, victory.Index))
                 return;
             if (X2VictoryPresentation is { } exit && Engine.PlayerProfile.UsesLegacyVisualProjection &&
-                RenderX1Cell(animation, target, exit.Sequence, exit.Index))
+                (Engine.RenderX2HelmetTeleport(animation, target, exit.Pose.Image) ||
+                 RenderX1Cell(animation, target, exit.Sequence, exit.Index)))
                 return;
             if (HorizontalDashPresentation is { } horizontal && animation.SpriteSheet.GetFrameSequence(horizontal.Sequence) is { Count: > 0 } row)
             {
@@ -314,6 +315,9 @@ public partial class Player
                 RenderX1Cell(animation, target, recoil.Sequence, recoil.Index, X1RecoilFacing))
                 return;
             var x2Landing = X2LandingPresentation;
+            if (x2Landing is { Sequence: "SpawnEnd" } arrival &&
+                Engine.RenderX2HelmetTeleport(animation, target, arrival.Image))
+                return;
             // X2 $2F:A4AF selects image $3F. Its last opaque row stays on
             // the same scanline as both neighbours in the shared atlas.
             Vector? anchor = x2Landing is { Image: 0x3F, Sequence: "SpawnEnd" }

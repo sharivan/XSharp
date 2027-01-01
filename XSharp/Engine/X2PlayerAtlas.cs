@@ -30,10 +30,14 @@ public abstract partial class BaseEngine
     }
 
     private SpriteSheet.Frame AddX2AtlasFrame(SpriteSheet sheet, ITexture source, Box crop, Box hitbox,
-        Dictionary<int, byte> colors, int? shiftLeftFromY = null, bool blueStride = false)
+        Dictionary<int, byte> colors, int? shiftLeftFromY = null, bool blueStride = false, bool raisedHelmet = false)
     {
         int left = crop.Left.Floor(), top = crop.Top.Floor();
         int width = crop.Width.Floor(), height = crop.Height.Floor();
+        // X2 $0D:FB4F. Tile $12 at (+5,-8) is mirrored into the
+        // right-facing atlas. It sits one row higher than in $0D:FB0D.
+        int tileX = -crop.Mins.X.Floor() - 5 - 8;
+        int tileY = -crop.Mins.Y.Floor() - 8;
         if (left < 0 || top < 0 || left + width > source.Width || top + height > source.Height)
             throw new System.IO.InvalidDataException("X2 player crop exceeds the source atlas.");
         var texture = CreateEmptyTexture(width, height, Format.L8);
@@ -52,7 +56,9 @@ public abstract partial class BaseEngine
                         int shift = y >= firstShiftedRow ? 1 : 0;
                         for (int x = 0; x < width - shift; ++x)
                         {
-                            byte color = colors.GetValueOrDefault(Marshal.ReadInt32(row, 4 * (x + shift)));
+                            bool raised = raisedHelmet && (uint)(x - tileX) < 8 && (uint)(y - tileY) < 8;
+                            int offset = 4 * (x + shift) + (raised ? input.Pitch : 0);
+                            byte color = colors.GetValueOrDefault(Marshal.ReadInt32(row, offset));
                             // X2 $0D:B2F2, tiles from $2D:9C60. The boot of
                             // the unarmed stride uses 8. Its firing twin
                             // ($14) and the upper armor keep index 6.

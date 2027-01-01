@@ -21,7 +21,7 @@ public sealed class X2ImportedScanoutTests
     }
 
     [EntranceVideo]
-    [InlineData("neons", 1, 251)]
+    [InlineData("neons", 1, 260)]
     [InlineData("burner", 1, 189)]
     [InlineData("neons", 483, 484)]
     [InlineData("burner", 380, 394)]

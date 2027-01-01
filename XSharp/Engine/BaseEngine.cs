@@ -3607,6 +3607,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         spriteSheetsByName.Clear();
         weaponHudIcons.Clear();
         playerArmorFrames.Clear();
+        x2RaisedHelmet = null;
         nativePlayerBlueFrames.Clear();
         nativePlayerArmorFrames.Clear();
         gigaPlayerFrames.Clear();

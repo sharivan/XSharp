@@ -17,6 +17,7 @@ public abstract partial class BaseEngine
     private static readonly ArmorParts[] PlayerArmorSlots = [ArmorParts.Helmet, ArmorParts.Arms, ArmorParts.Legs, ArmorParts.Body];
     private readonly Dictionary<SpriteSheet.Frame, Dictionary<(ArmorParts, OriginalGame), SpriteSheet.Frame>> playerArmorFrames = new();
     private readonly Dictionary<NativeArmorPose, SpriteSheet.Frame> nativePlayerBlueFrames = new();
+    private SpriteSheet.Frame x2RaisedHelmet;
     private readonly Dictionary<NativeArmorPose, Dictionary<(ArmorParts, OriginalGame), SpriteSheet.Frame>> nativePlayerArmorFrames = new();
     private readonly Dictionary<(byte Image, ArmorParts Part), SpriteSheet.Frame> gigaPlayerFrames = new();
 
@@ -204,8 +205,34 @@ public abstract partial class BaseEngine
 
     internal bool RenderNativePlayerArmor(Animation animation, IRenderTarget target, NativeArmorPose pose)
     {
-        if (!TryGetNativePlayerArmorLayers(pose, PlayerArmorEquipment, out var layers))
+        return TryGetNativePlayerArmorLayers(pose, PlayerArmorEquipment, out var layers) &&
+            RenderArmorLayers(animation, target, layers);
+    }
+
+    // Group $18 keeps all eight pieces in both teleport directions.
+    // The bare group $00 has a different, expanding set of components.
+    internal bool TryGetX2HelmetTeleportLayers(SpriteSheet source, ArmorLoadout equipment, byte image,
+        out ArmorRenderLayers layers)
+    {
+        layers = default;
+        if (image is < 0x3F or > 0x42 || x2RaisedHelmet == null ||
+            equipment.Helmet?.Game != OriginalGame.X2 || equipment.Arms is { Game: not OriginalGame.X2 } ||
+            equipment.Body is { Game: not OriginalGame.X2 } || equipment.Legs is { Game: not OriginalGame.X2 } ||
+            source.GetFrameSequence("SpawnEnd") is not { Count: 10 } arrival ||
+            !TryGetPlayerArmorLayers(arrival[7], equipment, out layers))
             return false;
+        if (image >= 0x40)
+            layers = layers with { Base = x2RaisedHelmet };
+        return true;
+    }
+
+    internal bool RenderX2HelmetTeleport(Animation animation, IRenderTarget target, byte image) =>
+        CurrentGame == OriginalGame.X2 && PlayerProfile.SourceGame == OriginalGame.X2 &&
+        TryGetX2HelmetTeleportLayers(animation.SpriteSheet, PlayerArmorEquipment, image, out var layers) &&
+        RenderArmorLayers(animation, target, layers);
+
+    private static bool RenderArmorLayers(Animation animation, IRenderTarget target, ArmorRenderLayers layers)
+    {
         animation.Render(target, layers.Base);
         if (layers.Arms != null)
             animation.Render(target, layers.Arms);
@@ -244,6 +271,14 @@ public abstract partial class BaseEngine
                 layers[(ArmorParts.None, OriginalGame.X2)] = AddX2AtlasFrame(armor, source.CurrentTexture,
                     frame.SourceBox, frame.Hitbox, x2Colors, blueStride: frame == blueStride);
         }
+
+        x2RaisedHelmet = null;
+        if (x2Colors != null && source.GetFrameSequence("SpawnEnd") is { Count: 10 } arrival &&
+            playerArmorFrames.TryGetValue(arrival[7], out var end) &&
+            end.TryGetValue((ArmorParts.Helmet, OriginalGame.X2), out var idle) &&
+            idle.SourceBox.Mins == new Vector(-14, -17) && idle.SourceBox.Maxs == new Vector(16, 16))
+            x2RaisedHelmet = AddX2AtlasFrame(armor, armor.CurrentTexture, idle.SourceBox, idle.Hitbox,
+                x2Colors, raisedHelmet: true);
     }
 
     private SpriteSheet.Frame X2BlueFrame(SpriteSheet.Frame frame) =>
