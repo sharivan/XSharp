@@ -151,7 +151,7 @@ public sealed partial class X3CameraSequenceTests
         using var reader = new StreamReader(data);
 
         var buses = key == "AC" ? ReadBuses() : [];
-        using var game = new ManagedScene(movie);
+        using var game = new ManagedScene(movie, image);
         var capsule = new Capsule(start.LowRam.Span);
         int messages = 0, messageCpu = 0;
         int windows = 0, requests = 0, actorHdma = 0, hdma = 0;
@@ -186,6 +186,7 @@ public sealed partial class X3CameraSequenceTests
             game.Draw.Produce(row.Memory, sample);
             game.Port.Produce(sample, row.Memory);
             capsule.Produce(row.Memory, run.MessageRunning, game.Window);
+            game.Draw.PublishUploads(row.Memory, sample, capsule.RequestedFont);
             var live = game.Events.BeforeScan(row.Links, sample);
             var visit = run.Advance(row.Front, row.Memory, live, request,
                 Joy(sample), Joy(sample + 1), portReady: portReady, actorBus: bus?.Widths ?? []);
@@ -224,6 +225,13 @@ public sealed partial class X3CameraSequenceTests
             "AC" => (130, 130, 23),
             _ => throw new InvalidDataException("Unexpected command route.")
         }, game.Port.Totals);
+        Assert.Equal(key switch
+        {
+            "HC" => (159, 19, 0, 66848),
+            "NC" => (347, 47, 0, 147808),
+            "AC" => (558, 64, 1, 232288),
+            _ => throw new InvalidDataException("Unexpected upload route.")
+        }, game.Draw.Uploads);
         var drawTotals = key switch
         {
             "HC" => (855, 0, 0, 0, 1947),

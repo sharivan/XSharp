@@ -12,6 +12,7 @@ public sealed partial class X3CameraSequenceTests
         private readonly byte[] initial;
         private X3CapsuleWindowTask? controller;
         private int slot, visits, prepared, active, changed, messages;
+        public bool RequestedFont { get; private set; }
 
         public (int, int, int, int, int) Totals => (visits, prepared, active, changed, messages);
 
@@ -19,6 +20,7 @@ public sealed partial class X3CameraSequenceTests
 
         public void Produce(byte[] scene, bool reading, X3CapsuleDialogueHUD? hud)
         {
+            RequestedFont = false;
             // The packaged actor owns the slot and selects its message.
             // No recorded request or geometry reaches the producer.
             if (controller == null && hud != null)
@@ -72,6 +74,7 @@ public sealed partial class X3CameraSequenceTests
                 messages++;
                 Assert.Equal(expected[0x1F46..0x1F4A], scene[0x1F46..0x1F4A]);
             }
+            RequestedFont = result.RequestFont;
             if (result.RequestFont)
                 Assert.Equal(expected[0x503..0x505], scene[0x503..0x505]);
             if (scene[0x8D1] != 0)

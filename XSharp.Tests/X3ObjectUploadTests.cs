@@ -6,6 +6,25 @@ namespace XSharp.Tests;
 
 public sealed class X3ObjectUploadTests
 {
+    [Theory]
+    [InlineData(1, 1, 0)]
+    [InlineData(3, 5, 3)]
+    [InlineData(255, 255, 254)]
+    public void ThePoseBudgetDropsEachHalfUnitBeforeAccumulating(byte first, byte second, byte units)
+    {
+        var bank = new byte[0x8000];
+        BinaryPrimitives.WriteUInt16LittleEndian(bank.AsSpan(0x140A), 0x100);
+        bank[0x1500] = first;
+        bank[0x1506] = second;
+        bank[0x150B] = 128;
+        var queue = new X3ObjectUploadQueue();
+        queue.AppendPose(bank, 0x9400, 5);
+        Assert.Equal(units, queue.PoseUnits);
+        queue.AppendPose(bank, 0x9400, 5);
+        Assert.Equal(unchecked((byte)(units * 2)), queue.PoseUnits);
+        Assert.Equal(32, queue.Cursor);
+    }
+
     private static byte[] Request(ushort size, ushort source)
     {
         var bank = new byte[0x8000];
@@ -36,6 +55,7 @@ public sealed class X3ObjectUploadTests
         Assert.Equal(first == 96 ? new ushort[] { 80, 512, 96 } : new ushort[] { 80, 512, 95, 1 }, queue.Sizes);
         Assert.Equal(queue.Cursor, ram[0xA4]);
         Assert.Equal(77, ram[0x501]);
+        Assert.Equal(18, queue.PoseUnits);
         for (int i = 0; i < queue.Sizes.Count; i++)
             Assert.Equal(queue.Sizes[i], BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(0x503 + 8 * i)));
     }

@@ -21,7 +21,7 @@ public sealed partial class X3CameraSequenceTests
         public X3CapsuleDialogueHUD? Window { get; private set; }
         public int Requests { get; private set; }
 
-        public ManagedScene(DemoMovie movie)
+        public ManagedScene(DemoMovie movie, byte[] image)
         {
             try
             {
@@ -36,7 +36,7 @@ public sealed partial class X3CameraSequenceTests
                 Events = new(Game, movie.BizHawk);
                 Scrolling = new(Game, movie.BizHawk.LowRam.Span);
                 Meters = new(Game, movie.BizHawk.LowRam.Span);
-                Draw = new(Game);
+                Draw = new(Game, image, movie.BizHawk.LowRam);
                 Port = new(Game, movie.BizHawk.LowRam.Span);
             }
             catch

@@ -9,7 +9,7 @@ namespace XSharp.Tests;
 
 public sealed partial class X3CameraSequenceTests
 {
-    private sealed partial class DrawLists(BaseEngine game)
+    private sealed partial class DrawLists(BaseEngine game, byte[] cartridge, ReadOnlyMemory<byte> initial)
     {
         private readonly Dictionary<Sprite, BaseEngine.MovieDraw> queues = new();
         private readonly byte[] state = new byte[8192];
@@ -77,6 +77,7 @@ public sealed partial class X3CameraSequenceTests
             state.AsSpan(0x700, 6 * 64).Clear();
             state.AsSpan(0xE8, 6).Clear();
             state[0x9E6] = 0;
+            StartUploads();
             var draws = Collect(scene).OrderBy(entry => entry.Position).ToArray();
             foreach (var draw in draws)
             {
@@ -97,6 +98,8 @@ public sealed partial class X3CameraSequenceTests
                 CheckAndPublish(state, scene, sample, part.Address + 14, 1);
             }
             ProjectPlayer(scene, sample);
+            state[0x1F38] = uploads.PoseUnits;
+            CheckAndPublish(state, scene, sample, 0x1F38, 1);
             CheckAndPublish(state, scene, sample, 0x9E6, 1);
             CheckAndPublish(state, scene, sample, 0xE8, 6);
             for (int i = 0; i < 6; i++)

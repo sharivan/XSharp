@@ -12,30 +12,11 @@ public sealed partial class X3CameraSequenceTests
 {
     private sealed partial class DrawLists
     {
-        private readonly Dictionary<NativeX3Buster, ushort> impactCells = new();
-
         private static byte OrbPalette(byte variant) => variant switch
         {
             1 => 0, 2 => 4, 3 => 6,
             _ => throw new InvalidDataException("Not an orbiting arm shot.")
         };
-
-        private bool Pending(NativeX3Buster shot)
-        {
-            var state = shot.OriginalState;
-            if (state.Id == 6) return true;
-            // $01:9085 initializes and uploads the impact immediately.
-            // Later visits clear the previous request at $04:BCB3 before
-            // $04:B9AF can set a new one in the animation tail.
-            if (state is not { Id: 3, Routine: 8, State: 2 })
-            {
-                impactCells.Remove(shot);
-                return false;
-            }
-            bool advanced = impactCells.TryGetValue(shot, out ushort previous) && previous != state.AnimationScript;
-            impactCells[shot] = state.AnimationScript;
-            return advanced;
-        }
 
         private Image ProjectActor(Entity actor)
         {
@@ -75,7 +56,7 @@ public sealed partial class X3CameraSequenceTests
                     0x6E + charge.X3Particle.Stage, charge.NativeParticleImage),
                 NativeX3Buster shot => Cell(shot.WeaponId, (shot.WeaponId == 6 ? 0x24 : 0x26) | flips,
                     shot.WeaponId switch { 1 => 14, 3 => 158, 6 => 8, _ => throw new InvalidDataException("Unknown shot.") },
-                    shot.OriginalState.AnimationFrame, Pending(shot)),
+                    shot.OriginalState.AnimationFrame, shot.WeaponId == 6 || priorShots[shot].Pending),
                 X3BusterTrailEffect => Cell(0x34, 0x26 | flips, 158, 12 + frame),
                 X3ArmOrbWeapon orb => Cell(0x1D, 0x20 | OrbPalette(orb.Variant), orb.OriginalState.Sheet,
                     orb.OriginalState.AnimationFrame, orb.Variant != 1),

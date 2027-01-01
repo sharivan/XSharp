@@ -13,6 +13,9 @@ internal sealed class X3ObjectUploadQueue
     private readonly List<ushort> sizes = new();
     public IReadOnlyList<ushort> Sizes => sizes;
     public int Cursor => sizes.Count * 8;
+    // $04:BCF1 adds whole 32-byte units per pose packet to $1F38.
+    // The general $00:872F list only changes the upload cursor.
+    public byte PoseUnits { get; private set; }
 
     private void Append(int bytes)
     {
@@ -42,6 +45,7 @@ internal sealed class X3ObjectUploadQueue
         for (; record <= bank05.Length - 6; record += 6)
         {
             Append(bank05[record] << 4);
+            PoseUnits = unchecked((byte)(PoseUnits + (bank05[record] >> 1)));
             if ((bank05[record + 5] & 128) != 0) return;
         }
         throw new NotSupportedException("Unterminated pose list in bank $05.");
