@@ -1,6 +1,8 @@
 using System.Reflection;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
+using XSharp.Engine.Games;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Objects;
@@ -79,6 +81,23 @@ public sealed partial class LadderGapPhysicsTests
         Assert.False(shot.ChargedState.Alive);
     }
 
+    [Fact]
+    public void SpeedBurnerContactChargedReleaseLeavesTheOutgoingAirRowInPlace()
+    {
+        var player = PrepareX2Launch(BaseEngine.SpeedBurnerWeaponId);
+        player.Origin = (128, 100);
+        player.ClearFloorContact();
+        engine.EquipArmor(ArmorParts.Arms, new(OriginalGame.X2));
+        player.AscendingJump(10);
+        player.PushKeys(Keys.JUMP | Keys.SHOT);
+        player.RestoreNativeBusterCharge(new(150, 8, 1, 1, 6, 1, 1), 4);
+        player.Tick(Keys.JUMP);
+        var shot = Assert.Single(engine.Entities.OfType<X2SpeedBurnerWeapon>());
+        Assert.True(shot.Charged);
+        Assert.False(player.Shooting);
+        Assert.Equal((byte)0x19, player.AirPresentation?.Image);
+    }
+
     private (Probe, X2SpeedBurnerWeapon) LaunchBurnerInAir(bool left, int previousDashAge = 0)
     {
         var player = PrepareX2Launch(BaseEngine.SpeedBurnerWeaponId, bounded: false);
@@ -110,14 +129,20 @@ public sealed partial class LadderGapPhysicsTests
             player.Tick(Keys.NONE, true);
             AdvanceSpecialSlot(shot);
             Assert.True(shot.Burning);
-            Assert.Equal("Dashing", player.HorizontalDashSequence);
-            Assert.Equal((byte)0x38, player.HorizontalDashPresentation?.Image);
+            // $5E enters the regular dash script. Both captured launches
+            // start on $36 and advance through two $37 entries before $38.
+            Assert.Equal(step < 3 ? "PreDashing" : "Dashing", player.HorizontalDashSequence);
+            byte expected = step == 0 ? (byte)0x36 : step < 3 ? (byte)0x37 : (byte)0x38;
+            Assert.Equal(expected, player.HorizontalDashPresentation?.Image);
+            Assert.Equal((byte)(step >= 3 && (step & 1) == 1 ? 2 : 1),
+                player.HorizontalDashPresentation?.Ticks);
         }
         var last = player.Origin;
         player.Tick(Keys.NONE, true);
         Assert.False(shot.Burning);
         Assert.Equal(last + (FixedSingle.FromSubpixels(left ? -0x475 : 0x475), 0), player.Origin);
         Assert.Equal((byte)0x38, player.HorizontalDashPresentation?.Image);
+        Assert.Equal((byte)2, player.HorizontalDashPresentation?.Ticks);
         player.Tick(Keys.NONE, true);
         Assert.NotEqual((byte)0x38, player.HorizontalDashPresentation?.Image);
     }

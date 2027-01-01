@@ -6,13 +6,17 @@ namespace XSharp.Engine.Entities;
 
 public partial class Player
 {
-    internal void BeginSpeedBurnerAction()
+    internal void AdvanceSpeedBurnerAction(bool first)
     {
-        // $5C/$5E enter the sustained dash directly. A preceding ground
-        // dash can leave a startup cell latched for the whole scripted move.
-        Shooting = false;
-        dashFrameCounter = 0;
-        horizontalDashRequestPose = null;
+        // $5C/$5E replace motion but still advance the horizontal dash
+        // script. The first call binds a fresh row after any prior dash.
+        if (first)
+        {
+            Shooting = false;
+            dashFrameCounter = 0;
+            horizontalDashRequestPose = null;
+        }
+        if (Physics is MegaManX2PhysicsProfile) dashFrameCounter++;
     }
 
     internal void ReadExternalActionInput()
@@ -22,6 +26,14 @@ public partial class Player
     }
     internal PlayerControlFrame FinishSpeedBurnerAction(SpeedBurnerExit reason,Vector incoming)
     {
+        // The exit tests return before a further script tick. Keep the
+        // exact outgoing cell even when the dash ended during startup.
+        if (reason is SpeedBurnerExit.GroundRecovery or SpeedBurnerExit.AirRecovery)
+        {
+            horizontalDashRequestPose = DashingOnly && dashFrameCounter > 0
+                ? X2DashPose(dashFrameCounter) : (byte)44;
+            x2HeldDashTicks = ActiveDashTicks;
+        }
         Shooting=false;armorAirDashControl?.Cancel();armorAirDashMotionPrepared=false;
         jumping=WallJumping=false;dashFrameCounter=0;baseHSpeed=Physics.WalkingSpeed;
         if(reason==SpeedBurnerExit.Jump)
@@ -47,10 +59,6 @@ public partial class Player
             return new(Velocity,Vector.NULL_VECTOR,PlayerState.JUMP);
         }
         bool grounded=reason==SpeedBurnerExit.GroundRecovery;
-        // $08:BA72/BA79 request the next action through $C664. The cell
-        // already selected by $5C/$5E survives the last horizontal step.
-        if (grounded || reason == SpeedBurnerExit.AirRecovery)
-            horizontalDashRequestPose = 44;
         // X2 AD8F installs +5C=0475. BA25/BA79 preserve that air-control
         // magnitude. Native56's transient recovery stop is a separate clock.
         // $08:BA72 requests $20/00 without clearing the motion registers.

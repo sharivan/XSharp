@@ -200,7 +200,10 @@ public partial class Player
         if (result.Shot is { } kind && !(drill && kind == PlayerWeaponKind.Charged) && (!bomb || PressedShot) &&
             (PressedShot || !Engine.CarriesX2ArmCharge(Engine.SelectedSpecialWeapon)))
         {
-            if (bubble && kind == PlayerWeaponKind.Charged)
+            // The charged Burner allocates its aura before $5C/$5E
+            // takes control. +$50 and the outgoing row survive release.
+            if (kind == PlayerWeaponKind.Charged && (bubble ||
+                Physics is MegaManX2PhysicsProfile && selected?.Id == BaseEngine.SpeedBurnerWeaponId))
                 Engine.TryFireSelectedWeapon(this, true);
             else
                 FireSpecialWithPose(kind == PlayerWeaponKind.Charged);

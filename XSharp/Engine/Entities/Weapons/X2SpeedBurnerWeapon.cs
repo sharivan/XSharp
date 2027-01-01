@@ -143,7 +143,7 @@ public sealed class X2SpeedBurnerWeapon : X2SpecialWeapon,INativeWeaponAttack,IX
         if(!dash.Active)
             return player.FinishSpeedBurnerAction(dash.Exit,dash.Velocity) with { Motion = dash.Motion };
         bool first=!motionStarted;motionStarted=true;
-        if(first)player.BeginSpeedBurnerAction();
+        player.AdvanceSpeedBurnerAction(first);
         return new(dash.Velocity,dash.Motion,PlayerState.DASH,first,first?0:-1);
     }
     public string GetPlayerPaletteName(Player player)=>ControlsPlayer(player)?aura.PalettePhase switch
