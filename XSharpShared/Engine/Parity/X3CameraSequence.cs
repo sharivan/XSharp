@@ -6,7 +6,7 @@ namespace XSharp.Engine.Parity;
 
 internal sealed record X3CameraVisit(long PlayerAt, long CameraAt, long ClearedAt, X3Cx4Command Command,
     IReadOnlyList<X3SpriteCall> Records, X3BlockedNmi? Discarded, X3TaskInterrupt? Interrupt,
-    X3StagingTransfer? Transfer, X3EventWork Events, int ActorHdma = 0, int TotalHdma = 0, int Requests = 0,
+    X3StagingTransfer? Transfer, X3EventWork Events, X3MeterWork Meters, int ActorHdma = 0, int TotalHdma = 0, int Requests = 0,
     int MessageCycles = 0);
 
 internal ref partial struct X3TaskReturnClock
@@ -85,7 +85,7 @@ internal ref partial struct X3TaskReturnClock
                 NextPlayerAt = visit.NextPlayerAt;
                 staging = group.Released ? null : group;
                 return new(playerAt, cameraAt, visit.ClearedAt, visit.Command, visit.Records,
-                    null, visit.Interrupt, visit.Transfer, visit.Events);
+                    null, visit.Interrupt, visit.Transfer, visit.Events, visit.Meters);
             }
 
             var pending = next.GetValueOrDefault();
@@ -143,7 +143,7 @@ internal ref partial struct X3TaskReturnClock
                     throw new NotSupportedException("The final task needs another physical display.");
                 NextPlayerAt = null;
                 return new(playerAt, cameraAt, cleared, command, work.Sprites.Records, null, null, null,
-                    work.Events, actorHdma, scan?.Total ?? 0, scan?.Requests ?? 0, messageCycles);
+                    work.Events, work.Meters, actorHdma, scan?.Total ?? 0, scan?.Requests ?? 0, messageCycles);
             }
 
             var admitted = acknowledgement.Interrupt?.BlockedHandler == null ? pending :
@@ -156,7 +156,8 @@ internal ref partial struct X3TaskReturnClock
             Current = new(task.NormalHandler, task.StackPointer, task.TaskCounter);
             NextPlayerAt = clock.MasterCycles;
             return new(playerAt, cameraAt, cleared, command, work.Sprites.Records, task.DiscardedPost,
-                task.NormalInterrupt, null, work.Events, actorHdma, scan?.Total ?? 0, scan?.Requests ?? 0, messageCycles);
+                task.NormalInterrupt, null, work.Events, work.Meters,
+                actorHdma, scan?.Total ?? 0, scan?.Requests ?? 0, messageCycles);
         }
 
         private static void WritePad(Span<byte> state, X3Pad value)

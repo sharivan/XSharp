@@ -57,6 +57,24 @@ public sealed class X3MeterClockTests
         }
     }
 
+    [Theory]
+    [InlineData(16, 0, 0, 0, 4, 4, 9720)]
+    [InlineData(0, 0, 4, 0, 4, 4, 9720)]
+    [InlineData(0, 0, 0, 0, 0, 6, 8708)]
+    [InlineData(0, 0, 6, 0, 6, 6, 8598)]
+    [InlineData(0, 16, 4, 88, 0, 0, 14012)]
+    [InlineData(16, 14, 4, 92, 0, 0, 14448)]
+    [InlineData(14, 14, 2, 92, 2, 2, 8722)]
+    public void SwitchingBackClearsEightRecordsEvenOnLaterVisits(byte old, byte selected, byte mode,
+        byte ammo, byte dispatch, byte next, int cycles)
+    {
+        var request = X3MeterWork.SelectWeapon(old, selected, mode);
+        Assert.Equal((dispatch, next), request);
+        var memory = Setup([20, 20, 0, selected, ammo, 0, request.Dispatch]);
+        var result = Run(new SnesNtscCpuClock(180 * 1364, 0, 180), memory).Meters;
+        Assert.Equal((cycles, request.AfterDraw), (result.CpuMasterCycles, result.WeaponMode));
+    }
+
     [Fact]
     public void EveryMeterBranchReturnsToTheOriginalPcAndStackWhenInterrupted()
     {

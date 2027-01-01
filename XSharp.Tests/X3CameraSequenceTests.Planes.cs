@@ -90,13 +90,7 @@ public sealed partial class X3CameraSequenceTests
             Assert.Equal(bounds.EffectiveBounds, X2SceneMemory.DecodeCameraLimits(state));
             Assert.Equal(bounds.RequestedBounds, X2SceneMemory.DecodeRequestedCameraLimits(state));
 
-            void Publish(int address, int count)
-            {
-                for (int i = address; i < address + count; i++)
-                    if (scene[i] != state[i])
-                        Assert.Fail($"Input {sample} at ${i:X4}, expected {scene[i]}, got {state[i]}.");
-                state.AsSpan(address, count).CopyTo(scene.AsSpan(address));
-            }
+            void Publish(int address, int count) => CheckAndPublish(state, scene, sample, address, count);
         }
     }
 }

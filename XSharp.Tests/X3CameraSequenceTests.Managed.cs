@@ -13,6 +13,7 @@ public sealed partial class X3CameraSequenceTests
         private readonly PackagedStage stage = new(true);
         private BaseEngine Game => stage.Game;
         private int lastObject;
+        public MeterInputs Meters { get; }
         public Planes Scrolling { get; }
         public Placements Events { get; }
         public X3CapsuleDialogueHUD? Window { get; private set; }
@@ -32,6 +33,7 @@ public sealed partial class X3CameraSequenceTests
                 Assert.Equal(0, Game.Demo.CapturedHolds);
                 Events = new(Game, movie.BizHawk);
                 Scrolling = new(Game, movie.BizHawk.LowRam.Span);
+                Meters = new(Game, movie.BizHawk.LowRam.Span);
             }
             catch
             {

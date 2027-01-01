@@ -4,7 +4,19 @@ namespace XSharp.Engine.Parity;
 
 /// <summary>Meter bytes at $03:8DAE. Health and energy include their status bits.</summary>
 internal readonly record struct X3MeterWork(int CpuMasterCycles, byte Health, byte VehicleHealth, byte Energy,
-    byte HealthMode, byte WeaponMode, ushort ReservedSprites, byte ReservedBytes);
+    byte HealthMode, byte WeaponMode, ushort ReservedSprites, byte ReservedBytes)
+{
+    // $04:B028 selects the hide pass on return to the buster. It
+    // persists until $04:B058 starts the selected weapon's display.
+    // $03:91BC only retires an unselected setup pass.
+    internal static (byte Dispatch, byte AfterDraw) SelectWeapon(byte previous, byte current, byte mode)
+    {
+        if (previous != current)
+            mode = current == 0 ? (byte)4 : (byte)0;
+        return (mode, mode == 0 && current == 0 ? (byte)6 : mode);
+    }
+}
+
 internal readonly record struct X3MeterTaskResume(X3MeterWork Meters, X3SpriteTaskResume Sprites);
 
 internal ref partial struct X3TaskReturnClock

@@ -138,12 +138,19 @@ public sealed class X3StageTaskAdmissionTests
             var ram = new byte[8192];
             int Word(int address) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(address));
             int Position(int offset) => BinaryPrimitives.ReadInt32LittleEndian(ram.AsSpan(offset)) & 0xFFFFFF;
+            byte selection = movie.BizHawk!.LowRam.Span[0xA0B], mode = movie.BizHawk.LowRam.Span[0x1F23];
             var held = new List<int>();
             for (int n = 1; n <= movie.FrameCount; n++)
             {
                 long frame = game.FrameCounter;
                 game.AdvanceMovieLogic();
                 Assert.Equal(n, game.Demo.Position);
+                if (game.Demo.PlayerDispatched && game.FrameCounter != frame)
+                {
+                    byte next = game.X3ChargeSelection;
+                    mode = X3MeterWork.SelectWeapon(selection, next, mode).AfterDraw;
+                    selection = next;
+                }
                 if (n < 13) continue;
                 if (game.FrameCounter == frame)
                 {
@@ -154,6 +161,8 @@ public sealed class X3StageTaskAdmissionTests
                     Assert.Equal(new X3StageTaskClock.Work(278306, 8899, 14, 0), game.Demo.X3TaskWork);
                 observations.Position = n * ram.Length;
                 observations.ReadExactly(ram);
+                Assert.True((ram[0xA0B], ram[0x1F23]) == (selection, mode),
+                    $"Display {n}. Expected weapon {ram[0xA0B]}, mode {ram[0x1F23]}. Observed {selection}, {mode}.");
                 var player = game.Player;
                 Assert.True((ram[0x9CB], ram[0x9CC]) == (player.X3TaskCounter, player.X3LogicCounter),
                     $"Display {n}. Expected task {ram[0x9CB]}, logic {ram[0x9CC]}. Observed {player.X3TaskCounter}, {player.X3LogicCounter}.");

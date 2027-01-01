@@ -25,7 +25,7 @@ internal sealed partial class X3StageTaskClock
 {
     private readonly BaseEngine game;
     private readonly ReadOnlyMemory<byte> bindings;
-    private readonly byte armMeter;
+    private byte armMeter;
     private readonly byte[] state = new byte[8192];
     private long edge;
     private bool started, retired;
@@ -125,6 +125,9 @@ internal sealed partial class X3StageTaskClock
             return false;
         }
         input = new X3MainInputClock(Joy(pad), 0).Advance(input, bindings.Span, out int decode);
+        // Selection changes belong to the completed player visit even
+        // when the rest of that visit cannot yet be priced.
+        (state[0x1F23], armMeter) = X3MeterWork.SelectWeapon(before.Selection, after.Selection, armMeter);
         if (game.Freezing) return false;
         // A later claimant can inherit the projectile descriptor even
         // when another part of this task cannot be priced.
@@ -181,8 +184,6 @@ internal sealed partial class X3StageTaskClock
         state[0x9CC] = player.X3LogicCounter;
         state[0x1FD2] = (byte)game.HealthCapacity.Floor();
         state[0xA0B] = after.Selection;
-        // A hidden arm meter still clears its eight entries at $03:92AB.
-        state[0x1F23] = (byte)(after.Selection != 0 ? 0 : armMeter == 4 ? 4 : 6);
         if (game.SelectedSpecialWeapon is { } weapon)
             state[0x1FBA + after.Selection] = (byte)(64 | (game.GetWeaponEnergy(weapon.Id) >> 8));
         state.AsSpan(0xE8, 6).Clear();
