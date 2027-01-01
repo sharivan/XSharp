@@ -353,6 +353,27 @@ class SceneComparisonTests(unittest.TestCase):
         self.write()
         self.assertEqual(self.compare()['observations'], dict(actors=1, logical=0, hiddenSprites=0, pending=0))
 
+    def test_order_observer_does_not_replace_the_recorded_layer_result(self):
+        self.fixture("x3")
+        for index, address in ((5, 0x1858), (6, 0x1878)):
+            slot = scene.SIZE + address
+            self.samples[slot:slot+2] = bytes((1, 1))
+            self.samples[slot+10] = 0x37
+            self.samples[slot+14] = 0x81
+            self.samples[slot+17] = 0x20
+            self.rows[1]["entities"][f"entity:{index}:1"] = dict(
+                type="XSharp.Engine.Entities.Effects.X3FrostFragment", index=index, slot=address,
+                position=[0, 0], velocity=[0, 0], visible=True, state=dict(alive=True, spawning=False),
+                draw=dict(group="actors", layer=0, order=10-index))
+        for selector, expected in ((0, None), (2, 0)):
+            self.samples[scene.SIZE + 0x1878 + 18] = selector
+            self.write()
+            observed = []
+            result = scene.compare(self.movie, self.trace, self.entry, [], self.root,
+                                   order_observer=lambda *pair: observed.append(pair))
+            self.assertEqual([(1, 0x1878, 0x1858, expected, 0)], observed)
+            self.assertEqual(self.compare(), result)
+
     def test_observer_receives_validated_rows_only_and_never_replaces_final_checks(self):
         seen = []
 

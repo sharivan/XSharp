@@ -726,10 +726,12 @@ def check_domains(row, frame):
                 f'Invalid managed camera at frame {frame}')
 
 
-def compare(movie, trace, entry, captures, root=ROOT, *, observer=None, actor_observer=None):
+def compare(movie, trace, entry, captures, root=ROOT, *, observer=None, actor_observer=None,
+            order_observer=None):
     """Pass each checked (frame, row) to an optional offline reader.
 
     actor_observer receives one diagnostic record per occupied or linked slot.
+    order_observer receives the recorded and managed order of each same-layer pair.
     Discard any reader results if this function raises. Length and digest
     validation necessarily complete after the final observation.
     """
@@ -738,7 +740,7 @@ def compare(movie, trace, entry, captures, root=ROOT, *, observer=None, actor_ob
     source, pin = reference(identity, entry, captures, root)
     read_native = (lambda: open_binary(source)) if source else None
     return compare_records(trace, identity, inputs, read_native, pin, entry, root,
-                           observer=observer, actor_observer=actor_observer)
+                           observer=observer, actor_observer=actor_observer, order_observer=order_observer)
 
 
 def compare_records(trace, identity, inputs, read_native, pin, entry=None, root=ROOT, *,
