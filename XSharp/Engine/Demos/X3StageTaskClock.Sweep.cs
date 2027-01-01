@@ -328,7 +328,16 @@ internal sealed partial class X3StageTaskClock
                 (byte)(phase < 4 ? 255 : 242 - old.Support), 0);
             var step = item.Advance(start, meter, flags, false);
             bodies += step.CpuMasterCycles;
-            if (step.Tick) Tick(page, old, now, rebound: true);
+            if (step.Tick)
+            {
+                // The idle strip omits the first spent tick. Its odd
+                // indices begin a two-tick cell. Index seven follows
+                // the loop word. A landing starts a different script.
+                bool next = old.Support >= 3 && now.Support >= 3 && old.Image is 0 or 2 or 4 or 6 &&
+                    now.Image == old.Image + 1;
+                display += X3AnimationTick.MinimumCycles(page, next);
+                if (next && now.Image == 7) display += X3AnimationTick.LoopCycles(page);
+            }
             return true;
         }
 

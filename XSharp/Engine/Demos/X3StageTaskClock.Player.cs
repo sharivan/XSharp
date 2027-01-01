@@ -105,10 +105,21 @@ internal sealed partial class X3StageTaskClock
                     movement += X3MovementSparkClock.GroundRequest(spark, dust);
             }
 
-            if (dash && old.Image == now.Image && now.Image is 56 or 59 &&
-                before.DashTicks == 1 && after.DashTicks == 2)
+            // D041/D044 and D071/D074 are neighboring one-tick cells
+            // with identical images. Only the last two-tick cell loops.
+            bool sameDash = dash && old.Image == now.Image && before.DashTicks == 1;
+            if (sameDash && now.Image is 55 or 58 && after.DashTicks == 1)
+                display += X3AnimationTick.MinimumCycles(PlayerPage, true);
+            else if (sameDash && now.Image is 56 or 59 && after.DashTicks == 2)
                 display += X3AnimationTick.MinimumCycles(PlayerPage, true) + X3AnimationTick.LoopCycles(PlayerPage);
-            else Tick(PlayerPage, old, now, rise || start || now.Image == 3 && old.Image is < 3 or > 12);
+            else
+            {
+                Tick(PlayerPage, old, now, rise || start || now.Image == 3 && old.Image is < 3 or > 12);
+                // The walk reaches $3F:CEFE. Only the image read at
+                // $04:B9A7 crosses the page on that three-byte entry.
+                if (before.Movement == PlayerState.WALK && old.Image == 11 && now.Image == 12)
+                    display += 6;
+            }
             return DisplayPlayer(old, now);
         }
 

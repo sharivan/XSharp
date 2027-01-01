@@ -47,14 +47,15 @@ public sealed class X3StageClockEvidenceTests
 
         // Open the reference work and source only after recording the
         // entire unassisted pass. An unsupported sweep has no estimate.
-        // Shield, walking, charge, rotor, and two scripts looping in
-        // one task. Compare to independent totals after playback.
-        int[] loops = [268, 270, 726, 733, 832, 2913];
-        foreach (int task in loops) Assert.Contains(task, measured.Keys);
-        // The transition into full charge and the following held visits
-        // are distinct. Only the latter force the counter to 201.
-        int[] fullCharge = [883, 885, 890, 892];
-        foreach (int task in fullCharge) Assert.Contains(task, measured.Keys);
+        HashSet<int> exact =
+        [
+            268, 270, 726, 733, 832, 2913, // Relative branches, including two in one task.
+            883, 885, 890, 892,             // Held full charge rewrites the counter to 201.
+            267, 740,                       // The walking tail crosses a page.
+            343, 835, 837, 1631, 1643,       // Both recovery sizes and their loop words.
+            758, 759, 760, 2672             // Item ticks around the repeated dash image.
+        ];
+        foreach (int task in exact) Assert.Contains(task, measured.Keys);
         Assert.Contains(2910, measured.Keys);
         Assert.Contains(4011, measured.Keys);
         Assert.Contains(4354, measured.Keys);
@@ -67,7 +68,7 @@ public sealed class X3StageClockEvidenceTests
             if (!measured.Remove(task, out var work)) continue;
             var ram = row.GetProperty("Memory").GetBytesFromBase64();
             int reference = row.GetProperty("Front").GetInt32();
-            if (loops.Contains(task) || fullCharge.Contains(task)) Assert.Equal(reference, work.Front);
+            if (exact.Contains(task)) Assert.Equal(reference, work.Front);
             Assert.True(work.Front <= reference, $"Task {task}, projected CPU {work.Front} exceeds {reference}.");
             var records = Records(ram).ToArray();
             Assert.Equal(records.Length, work.Records);
