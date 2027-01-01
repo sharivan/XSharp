@@ -107,8 +107,6 @@ public sealed class VerticalLift : Sprite, IPlayerSolidContactSource
     {
         if (Locked) return false;
         if (!RequiresProgress) return true;
-        // $07:E49B requires the downward departure flag even after cooldown.
-        if (Returning) return false;
         return importedWeapons is int acquired
             ? X3VerticalLiftControl.CanStart(true, acquired, importedLock)
             : Engine.VileStageAccessible();
@@ -200,7 +198,17 @@ public sealed class VerticalLift : Sprite, IPlayerSolidContactSource
     {
         if (!InTransit)
         {
-            if (Delay > 0) Delay--;
+            // $07:E49B sends route four's lower stop straight to DEC,
+            // including zero. The upper stop tests progress before the timer.
+            if (RequiresProgress && Returning)
+            {
+                Delay = unchecked((byte)(Delay - 1));
+                return;
+            }
+            if (Delay > 0)
+            {
+                if (!RequiresProgress || MayDepart()) Delay--;
+            }
             else if ((contact == Direction.DOWN || vehicleContact == Direction.DOWN) && Travel != 0 && MayDepart())
             {
                 InTransit = true;

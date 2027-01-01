@@ -15,6 +15,9 @@ from linux_x3_task_clock import RAM, collect, private, review_samples
 from test_x2_airborne_buster_work import PlayerTrace, cost
 from test_x3_sprite_list_work import SpriteTask
 from test_x3_task_resume import asm
+import x3_air_action_work as air
+from x3_camera_lock_work import CameraLockTrace
+from x3_catfish_actor_work import CatfishActorTrace
 from x3_crablaster_work import CrablasterTrace
 from x3_crablaster_break import CrablasterBreakTrace
 from x3_fragment_start import FragmentStartTrace
@@ -1290,6 +1293,9 @@ class CameraTrace(PlayerTrace):
         self.armor = ArmorTrace()
         self.charge = ChargeTrace()
         self.frost = FrostTrace()
+        self.air = None
+        self.locks = CameraLockTrace()
+        self.catfish = CatfishActorTrace()
         self.crabs = CrablasterTrace()
         self.breaks = CrablasterBreakTrace()
         self.fragment_starts = FragmentStartTrace()
@@ -1342,6 +1348,14 @@ class CameraTrace(PlayerTrace):
             self.environment.observe(p, len(self), address)
         if address == 0x01A672 or self.frost.active:
             self.frost.observe(self, address)
+        if address == 0x048241:
+            self.air = air.enter(p)
+        elif address == 0x048244 and self.air:
+            self.air["NextTimer"] = p.byte(p.d+0x4E)
+        if address in (self.locks.ENTRY, self.locks.RETURN):
+            self.locks.observe(p, len(self), address)
+        if address in self.catfish.RETURNS or self.catfish.active:
+            self.catfish.observe(p, len(self), address)
         if address == self.crabs.ENTRY or self.crabs.active:
             self.crabs.observe(self, address)
         if address == self.breaks.ENTRY or self.breaks.active:
@@ -1611,6 +1625,15 @@ class CameraTrace(PlayerTrace):
             residual = starts["Other"]
         if breaks := self.breaks.project(result, clocks, residual):
             result["CrabBreaks"] = breaks
+            residual = breaks["Other"]
+        if actors := self.catfish.project(self, windows, result, clocks, residual):
+            result["Catfish"] = actors
+            residual = actors["Other"]
+        if locks := self.locks.project(self, windows, result, clocks, residual):
+            result["CameraLocks"] = locks
+            residual = locks["Other"]
+        if action := air.project(self, result, clocks, residual):
+            result["Air"] = action
         return result
 
     def player_post(self, result, clocks, other):

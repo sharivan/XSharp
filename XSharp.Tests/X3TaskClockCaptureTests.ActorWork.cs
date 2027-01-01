@@ -72,7 +72,8 @@ public sealed partial class X3TaskClockCaptureTests
         ActionInput? Action = null, ArcInput? Arcs = null, DustInput? Dust = null, SparkInput? Sparks = null,
         RecoveryInput? Recovery = null, MarkerInput? Markers = null, IdleInput? Idle = null, TapInput? Taps = null,
         WindupInput? Windups = null, CrablasterInput? Crabs = null,
-        FragmentStartInput? FragmentStarts = null, CrabBreakInput? CrabBreaks = null);
+        FragmentStartInput? FragmentStarts = null, CrabBreakInput? CrabBreaks = null,
+        CatfishInput? Catfish = null, CameraLockInput? CameraLocks = null, AirInput? Air = null);
 
     private sealed record CameraInput(ushort X, ushort Y, ushort PreviousX, ushort PreviousY,
         byte Health, byte[] Planes, int Other, ushort NextX, byte[] Expected, SweepInput? Sweep = null);
@@ -343,8 +344,8 @@ public sealed partial class X3TaskClockCaptureTests
         int beforeRecovery = pass.Idle?.Other ?? beforeIdle;
         int beforeTaps = pass.Recovery?.Other ?? beforeRecovery;
         int beforeWindups = pass.Taps?.Other ?? beforeTaps;
-        remainder = pass.CrabBreaks?.Other ?? pass.FragmentStarts?.Other ?? pass.Crabs?.Other ??
-            pass.Windups?.Other ?? beforeWindups;
+        remainder = pass.Air?.Other ?? pass.CameraLocks?.Other ?? pass.Catfish?.Other ?? pass.CrabBreaks?.Other ??
+            pass.FragmentStarts?.Other ?? pass.Crabs?.Other ?? pass.Windups?.Other ?? beforeWindups;
         int afterWindups = CrablasterWork(pass, pass.Windups?.Other ?? beforeWindups, image);
         int afterTaps = WindupWork(pass, beforeWindups, image, afterWindups);
         int afterRecovery = TapWork(pass, beforeTaps, afterTaps);

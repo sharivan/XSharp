@@ -42,14 +42,15 @@ public sealed partial class X3TaskClockCaptureTests
 
     private static int CrabBreakWork(SweepInput pass, int before, byte[] image)
     {
-        if (pass.CrabBreaks is not { } input) return before;
+        int clocks = CatfishWork(pass, pass.CrabBreaks?.Other ?? before, image);
+        if (pass.CrabBreaks is not { } input) return clocks;
         Assert.NotNull(pass.Wrappers);
         Assert.NotEmpty(input.Calls);
         Assert.True(input.Skipped >= 0);
         Assert.Equal(pass.Wrappers.Calls.Count(w => w.Pool == 4 && w.Entry == 0x07B68F),
             input.Calls.Length + input.Skipped);
         Assert.InRange(input.Other, 0, before);
-        int clocks = input.Other;
+        Assert.Equal(input.Other, clocks);
         foreach (var call in input.Calls)
         {
             byte[] body = (byte[])call.Before.Clone();
