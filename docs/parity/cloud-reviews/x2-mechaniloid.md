@@ -143,8 +143,11 @@ live `X2ObjectGraphicsLoader` with a pending older request and 2, 41, 42,
 loading too long, groups 43 and 44 entered too soon and the 42-group
 control lacked the graphics and palette requests. The five cases now
 enter on visits 6, 45, 46, 47 and 48. Later requests leave the running
-33-visit timer alone. Hosts with preloaded art and no active timing task
-keep the measured 46-visit fallback, including unlimited slots.
+33-visit timer alone. Direct encounters with preloaded art retain the
+46-visit fallback, including unlimited slots. The [floor-panel handoff](x2-mechaniloid-ports.md#returning-control-to-the-live-stage)
+includes the initial player setup and models the extra busy visit
+observed with the sustained charge palette. It leaves the live loader
+in control when present.
 
 The [continuous decoder control](x2-mechaniloid-clock.md) checks both
 entries from the stage palette request through the next wait visit.

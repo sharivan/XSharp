@@ -1,3 +1,6 @@
+using System.Buffers.Binary;
+using System.Security.Cryptography;
+
 using XSharp.Bosses.X2;
 using XSharp.Engine;
 using XSharp.Engine.Content;
@@ -13,7 +16,27 @@ public sealed class X2Cf0HatchStageTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void ArrivalAtTheFloorDoorKeepsTheBeamAndHandsOffToAPlayableFall(bool charged)
+    public void ArrivalAtTheFloorDoorKeepsTheBeamAndHandsOffToAPlayableFall(bool charged) =>
+        CheckHandoff(charged, null);
+
+    [BizHawkCaptureTheory("XSHARP_TEST_X2_CF0")]
+    [InlineData("normal", 6865, "63B2198FB76559FE4035B5D8CF7F66C9165C2D4AA793B20B9E76FC2250F76A22")]
+    public void TheChargedRetryMatchesTheFirstFallThroughAssembly(string route, int first, string digest)
+    {
+        string root = Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_X2_CF0")!, route);
+        var observations = Enumerable.Range(first, 83)
+            .Select(n => File.ReadAllBytes(Path.Combine(root, $"{n}-WRAM.bin"))).ToArray();
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (byte[] ram in observations)
+        {
+            Assert.Equal(8192, ram.Length);
+            hash.AppendData(ram);
+        }
+        Assert.Equal(digest, Convert.ToHexString(hash.GetHashAndReset()));
+        CheckHandoff(true, observations);
+    }
+
+    private static void CheckHandoff(bool charged, byte[][]? observations)
     {
         using var stage = new PackagedStage(true, nativeCameraBounds: true);
         stage.LoadX2(0, 2);
@@ -58,6 +81,46 @@ public sealed class X2Cf0HatchStageTests
             stage.Tick(held);
             if (i < 83)
             {
+                // Index zero is the first $1E update. $07:937B polls
+                // the graphics owner before this visit's slot-one service.
+                int admitted = charged ? 47 : 46;
+                int age = i - admitted;
+                var phase = age switch
+                {
+                    < 0 => MechaniloidControl.Phase.Loading,
+                    < 33 => MechaniloidControl.Phase.Wait,
+                    < 35 => MechaniloidControl.Phase.Assemble,
+                    _ => MechaniloidControl.Phase.Intro
+                };
+                Assert.Equal(phase, boss.Control.State);
+                if (phase == MechaniloidControl.Phase.Wait)
+                    Assert.Equal(33 - age, boss.Control.Timer);
+                if (phase == MechaniloidControl.Phase.Assemble)
+                    Assert.Equal(age - 33, boss.Control.Step);
+                Assert.Equal(age >= 35, boss.BackgroundVisible);
+                if (observations != null)
+                {
+                    var ram = observations[i];
+                    int Word(int a) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(a));
+                    Assert.Equal((209 + i) & 255, ram[0x9CC]);
+                    Assert.Equal((Word(0x9DD) << 8) | ram[0x9DC], x.Origin.X.RawValue >> 8);
+                    Assert.Equal((Word(0x9E0) << 8) | ram[0x9DF], x.Origin.Y.RawValue >> 8);
+                    Assert.Equal(-(short)Word(0x9F4), x.Velocity.Y.RawValue >> 8);
+                    Assert.Equal(Word(0x1E60), game.Camera.Top.Floor());
+                    Assert.Equal(ram[0xA33], x.NativeBusterChargePaletteLevel);
+                    Assert.Equal(ram[0x9DB] == 4, x.Standing);
+                    Assert.Equal(ram[0xD19], boss.Control.State switch
+                    {
+                        MechaniloidControl.Phase.Loading => 2,
+                        MechaniloidControl.Phase.Wait => 4,
+                        MechaniloidControl.Phase.Assemble => 6 + 2 * boss.Control.Step,
+                        MechaniloidControl.Phase.Intro => 10,
+                        _ => throw new InvalidOperationException()
+                    });
+                    if (boss.Control.State == MechaniloidControl.Phase.Wait)
+                        Assert.Equal(ram[0xD4B], boss.Control.Timer);
+                }
+
                 // $1E sets up the fall on its first visit. The displacement
                 // uses the unclamped speed and the floor snaps to half a pixel.
                 int step = System.Math.Min(i * 64, 1472);

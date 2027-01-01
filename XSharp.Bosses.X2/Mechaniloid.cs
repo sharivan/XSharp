@@ -161,10 +161,10 @@ public sealed class Mechaniloid : Boss, IBackgroundScrollSource, ICameraShakeSou
 
     void IX2HatchEncounter.OnHatchClosed(Player player)
     {
-        if (Control.State == Phase.Entry) Admit(player);
+        if (Control.State == Phase.Entry) Admit(player, fromHatch: true);
     }
 
-    private void Admit(Player player)
+    private void Admit(Player player, bool fromHatch = false)
     {
         // The hatch may still be above the camera when the column is
         // selected. Never steal control from the crossing or a teleport.
@@ -182,7 +182,8 @@ public sealed class Mechaniloid : Boss, IBackgroundScrollSource, ICameraShakeSou
         Engine.NotifyX2ObjectGraphicsRequest(0x0A);
         if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, 0x26);
         Engine.NotifyX2StagePaletteRequest(5);
-        Control.RequestEntry(Engine.X2ObjectGraphicsBusy);
+        Control.RequestEntry(Engine.X2ObjectGraphicsBusy,
+            fromHatch ? player.NativeBusterChargePaletteLevel : null);
     }
 
     private bool Assemble()

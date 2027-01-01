@@ -390,11 +390,27 @@ and released and follows both through the playable handoff. The
 return's 83 logic visits were compared separately against the muted
 BSNES capture through display 6947, omitting repeated displays only
 from the logic comparison. Position, vertical speed and camera top
-agree. The managed host with preloaded art still enters the three
-subsequent owner phases two visits early on this return, affecting
-six comparisons. The variable graphics scheduler remains a separate
-test. This is no claim of agreement for the whole scene or the first
-entry at a different height.
+agree. Before the change the host with preloaded art advanced the owner
+to the wait on visit 45 instead of 47, making the next two transitions
+early as well. There were six phase mismatches. The first fall dispatch
+is visit zero. The decoder can release its slot after the owner has
+already polled on the current visit.
+
+The floor-panel callback now distinguishes the two measured preloaded
+paths. The ordinary one admits at +46 and the sustained level-two
+palette at +47. The test keeps checking all 33 timer reads and both
+assembly steps. Direct entry without the floor panel keeps its own
+timer. With a live loader only the actual slot status decides. A
+preloaded host does not model the resource decoder or its interrupts.
+
+`TheChargedRetryMatchesTheFirstFallThroughAssembly` reads the 83 low
+WRAM samples at 6865–6947 from `$XSHARP_TEST_X2_CF0/normal`, after
+checking their combined SHA-256. On the retry the four owner phases,
+wait timer, assembly step, player coordinates, vertical speed, standing
+flag, camera top and charge palette agree. The earlier lifetime, charge
+counter and complete image remain separate checks. The uncharged
+package control starts at the checkpoint height and is not a comparison
+against the lower initial Y of the first entrance.
 
 ## Reproduce with local inputs
 

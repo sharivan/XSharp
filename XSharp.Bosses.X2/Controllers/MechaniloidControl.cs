@@ -42,12 +42,19 @@ public sealed partial class MechaniloidControl
 
     public void RequestEntry() => RequestEntry(false);
 
-    // $07:9362 posts set $0A. A live loader owns the whole wait. Keep
-    // the measured first-entry duration only for hosts with preloaded art.
-    internal void RequestEntry(bool streamed)
+    // $07:9362 posts set $0A. A live loader owns the entire wait.
+    // Preloaded stages have no decoder. At the hatch the first $1E
+    // visit is index zero, and the owner polls before slot one releases.
+    // The two measured paths first pass the poll at +46 and +47.
+    internal void RequestEntry(bool streamed, byte? hatchPaletteLevel = null)
     {
         State = Phase.Loading;
-        Timer = streamed ? 0 : 46;
+        Timer = streamed ? 0 : hatchPaletteLevel switch
+        {
+            null => 46, // Direct entry, without the floor-panel handoff.
+            2 => 47 + 1, // Sustained charge on the second resource.
+            _ => 46 + 1
+        };
     }
 
     public void Enter(int playerX)
