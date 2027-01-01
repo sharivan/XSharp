@@ -1,5 +1,6 @@
 """Offline checks for the input-only X3 stage 07 graphics reference."""
 from hashlib import sha256
+from io import BytesIO
 import json
 import os
 from pathlib import Path
@@ -27,6 +28,46 @@ class TunnelReference(unittest.TestCase):
         self.assertEqual(30839, live.LENGTH)
         self.assertEqual(live.CONTROLLER, sha256(live.read_pad().encode("ascii")).hexdigest())
 
+    def test_matching_bytes_decode_once_and_different_compression_checks_both_images(self):
+        from PIL import Image
+
+        domains = [sha256(b"sample").digest()] * len(live.DOMAINS)
+
+        def check():
+            images = sha256()
+            result = live.check_frame(left, right, 1, domains, domains,
+                                      {key: sha256() for key in live.DOMAINS}, images)
+            self.assertEqual(sha256(result).digest(), images.digest())
+            return result
+
+        with TemporaryDirectory() as directory:
+            left, right = (Path(directory)/m for m in live.MODES)
+            left.mkdir()
+            right.mkdir()
+            one, two = left/"1.png", right/"1.png"
+            image = Image.new("RGBA", (256, 224), (17, 18, 19, 20))
+            image.save(one, compress_level=1)
+            two.write_bytes(one.read_bytes())
+            with patch.object(live, "pixels", wraps=live.pixels) as decode:
+                self.assertEqual(image.tobytes(), check())
+                self.assertEqual(1, decode.call_count)
+                image.save(two, compress_level=9)
+                self.assertNotEqual(one.read_bytes(), two.read_bytes())
+                self.assertEqual(image.tobytes(), check())
+                self.assertEqual(3, decode.call_count)
+            image.putpixel((255, 223), (17, 18, 19, 21))
+            image.save(two)
+            with self.assertRaisesRegex(ValueError, "RGBA mismatch at 1"):
+                check()
+            Image.new("RGBA", (256, 223)).save(one)
+            two.write_bytes(one.read_bytes())
+            with self.assertRaisesRegex(ValueError, "Different SNES output size"):
+                check()
+            one.write_bytes(b"broken")
+            two.write_bytes(b"broken")
+            with self.assertRaises(OSError):
+                check()
+
     def test_every_update_must_have_matching_state_domains_and_pixels(self):
         with TemporaryDirectory() as directory:
             roots = [Path(directory)/name for name in live.MODES]
@@ -41,7 +82,7 @@ class TunnelReference(unittest.TestCase):
                 (root/"trace.csv").write_text(trace)
                 (root/"1.png").write_bytes(b"a")
                 (root/"2.png").write_bytes(b"b")
-            with patch.object(live, "pixels", Path.read_bytes):
+            with patch.object(live, "pixels", BytesIO.read):
                 result, _ = live.compare_frames(*roots, 2)
                 self.assertEqual(result["rgba"], sha256(b"ab").hexdigest())
                 for file, modified, reason in (

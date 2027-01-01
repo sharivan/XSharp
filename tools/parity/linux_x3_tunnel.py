@@ -4,6 +4,7 @@ All emulator output, screenshots and sampled memory belong outside the checkout.
 import argparse
 import csv
 from hashlib import sha256
+from io import BytesIO
 import json
 from pathlib import Path
 import re
@@ -178,8 +179,12 @@ def check_frame(normal, paused, frame, da, db, domains, images):
     for name, left, right in zip(DOMAINS, da, db, strict=True):
         require(left == right, f"{name} mismatch at {frame}")
         domains[name].update(left)
-    left, right = (pixels(folder/f"{frame}.png") for folder in (normal, paused))
-    require(left == right, f"RGBA mismatch at {frame}")
+    # Decode the actual bytes read for this frame. Even an identical pair
+    # must pass the PNG format, dimensions and full RGBA decode checks.
+    a, b = ((folder/f"{frame}.png").read_bytes() for folder in (normal, paused))
+    left = pixels(BytesIO(a))
+    if a != b:
+        require(left == pixels(BytesIO(b)), f"RGBA mismatch at {frame}")
     images.update(left)
     return left
 

@@ -63,6 +63,40 @@ Em ensaios negativos, ocultar a renderização com
 estado observado, mas alterou os pixels no quadro 3 de X2 e no quadro
 1 de X3, com e sem pausa. Descarte essas imagens.
 
+## Comparação de capturas já gravadas
+
+Em `linux_x3_tunnel.check_frame`, usado também na entrada de X2, cada
+par passa por uma leitura completa dos dois PNGs. Bytes iguais permitem
+uma decodificação. Se qualquer byte diferir, os dois arquivos são
+decodificados e os buffers RGBA precisam coincidir. O verificador mantém
+a exigência de PNG a 256 × 224, a leitura dos cinco domínios e o resumo
+da sequência RGBA na ordem de apresentação. A verificação também
+rejeita dois arquivos igualmente danificados.
+
+No controle de 800 pares do CF-0, a cada 12 campos desde o primeiro,
+as duas passagens originais consumiram 1,418 e 1,545 s de CPU para
+ler, decodificar, comparar e calcular SHA-256. As duas passagens com
+uma decodificação consumiram 0,759 e 0,733 s. Todos os 800 pares tinham
+bytes iguais. O resumo RGBA foi o mesmo nas quatro execuções.
+A economia de aproximadamente 50% se refere a essa etapa. O tempo
+de emulação e a verificação de memória são independentes.
+
+Na auditoria geral de filmes do BizHawk, a reutilização dura um único
+quadro. No mesmo índice, cada PNG distinto é decodificado separadamente.
+A auditoria exige também a igualdade dos resumos dos PNGs, mesmo se a
+compressão for diferente e os pixels coincidirem. Um arquivo anterior nunca
+substitui a leitura do quadro seguinte.
+
+Repetimos os quatro modos de vídeo sobre as pastas já capturadas, com
+301 amostras por modo. Medimos o tempo de CPU da auditoria completa,
+sem iniciar o emulador. As quatro execuções por jogo produziram o mesmo
+relatório, inclusive a imagem inicial e todas as sequências de hashes.
+
+| Cena | Duas auditorias anteriores (s) | Duas auditorias com reúso (s) |
+| --- | --- | --- |
+| X2, Slope Jumps | 1,728 e 1,414 | 0,399 e 0,390 |
+| X3, subida de Catfish | 1,604 e 1,351 | 0,417 e 0,432 |
+
 ## Somente memória e lógica
 
 `tools/parity/linux_wram_reference.py --fast` desliga a renderização

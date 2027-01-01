@@ -1,6 +1,7 @@
 """X2 opening stage. Keep hardware order separate from the X3 cave room."""
 
 from hashlib import sha256
+from io import BytesIO
 import json
 import os
 from pathlib import Path
@@ -85,7 +86,7 @@ class ControllerReference(unittest.TestCase):
         self.assertEqual((6870, 66), (result["fields"], result["samples"]))
 
     def test_missing_or_mismatched_inputs_domains_and_pixels_fail(self):
-        with TemporaryDirectory() as directory, patch.object(ppu, "pixels", Path.read_bytes):
+        with TemporaryDirectory() as directory, patch.object(ppu, "pixels", BytesIO.read):
             roots = [Path(directory)/mode for mode in ppu.MODES]
             runs = "1- 1RY"
             pad = "1\t\n2\tRY\n"

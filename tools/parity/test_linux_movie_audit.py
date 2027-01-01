@@ -131,6 +131,43 @@ class LinuxMovieAudit(unittest.TestCase):
             with self.subTest(key=key), self.assertRaisesRegex(ValueError, f"{error}.*frame {t}"):
                 audit.compare(sample, other, "test")
 
+    def test_identical_video_bytes_share_only_the_decode_at_the_same_sample(self):
+        from PIL import Image
+
+        roots = [(self.root/m, m) for m in ("normal", "paused-a", "paused-no-wait")]
+        image = Image.new("RGBA", (256, 224), (3, 5, 7, 17))
+        for root, _ in roots:
+            root.mkdir()
+            for n in (0, 1, 2):
+                image.save(root/f"native-{n}.png", compress_level=1)
+
+        def check():
+            runs = [(p, mode, dict(dimensions=[], pixels=[], images={})) for p, mode in roots]
+            audit.measure_images(runs, 3)
+            return [record for _, _, record in runs]
+
+        with patch.object(Image, "open", wraps=Image.open) as decode:
+            a, b, c = check()
+            self.assertEqual(3, decode.call_count)
+            self.assertEqual(a, b)
+            self.assertEqual(a, c)
+            self.assertEqual([(256, 224)] * 3, a["dimensions"])
+            self.assertEqual([sha256(image.tobytes()).hexdigest()] * 3, a["pixels"])
+            self.assertEqual({str(n): audit.digest(roots[0][0]/f"native-{n}.png") for n in range(3)}, a["images"])
+            image.save(roots[1][0]/"native-1.png", compress_level=9)
+            image.putpixel((255, 223), (3, 5, 7, 18))
+            image.save(roots[2][0]/"native-2.png")
+            decode.reset_mock()
+            a, b, c = check()
+            self.assertEqual(5, decode.call_count)
+            self.assertEqual(a["pixels"], b["pixels"])
+            self.assertNotEqual(a["images"]["1"], b["images"]["1"])
+            self.assertNotEqual(a["pixels"][2], c["pixels"][2])
+        for root, _ in roots:
+            Image.new("RGBA", (256, 100)).save(root/"native-0.png")
+        with self.assertRaisesRegex(ValueError, "normal unexpected frame shape at 0"):
+            check()
+
     def test_reordered_or_missing_domains_stop_before_pixel_check(self):
         path = self.root/"domains.csv"
         valid = ["frame,WRAM:131072"]+[f"{i},{sha256(str(i).encode()).hexdigest()}" for i in range(61)]

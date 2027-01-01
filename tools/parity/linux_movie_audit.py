@@ -302,12 +302,9 @@ def playback_checks(root, mode, game, *, core_override=None):
     return warnings
 
 
-def read_run(root, mode, game, count, *, visits=VISITS):
-    """Read the legacy 61 samples or an explicit contiguous prefix of a longer movie."""
+def _metadata(root, mode, game, count, visits):
     require(mode != FAST_WRAM, "Expected a video observer")
     require(type(visits) is int and VISITS <= visits <= count+1, "Invalid movie prefix")
-    from PIL import Image
-
     warnings = playback_checks(root, mode, game)
     proof = (root/"runtime.txt").read_text(encoding="utf-8").splitlines()
     core = CORES[game]
@@ -328,20 +325,38 @@ def read_run(root, mode, game, count, *, visits=VISITS):
     for state in states:
         require(state[1] in ("0", "1") and all(k.isdecimal() for k in state),
                 f"{mode} invalid trace at {state[0]}")
-    images, pixels, dimensions = {}, [], []
-    for i in range(visits):
-        path = root/f"native-{i}.png"
-        with Image.open(path) as im:
-            require(im.format == "PNG" and im.width in (256, 512) and 200 <= im.height <= 512,
-                    f"{mode} unexpected frame shape at {i}")
-            dimensions.append(im.size)
-            pixels.append(sha256(im.convert("RGBA").tobytes()).hexdigest())
-        images[str(i)] = digest(path)
-    return dict(fields=fields, rows=rows, states=states, images=images, warnings=warnings,
-                pixels=pixels, dimensions=dimensions, movie=digest(root/"recording.bk2"),
+    return dict(fields=fields, rows=rows, states=states, images={}, warnings=warnings,
+                pixels=[], dimensions=[], movie=digest(root/"recording.bk2"),
                 rom=sha1((root/"source.sfc").read_bytes()).hexdigest(),
                 emulator=digest(root/"emulator"/"EmuHawk.exe"),
                 core=digest(root/"emulator"/"dll"/(MODULES[core]+".zst")))
+
+
+def measure_images(runs, visits):
+    """Read every file. Share one decode for equal bytes within this frame only."""
+    from PIL import Image
+
+    for i in range(visits):
+        decoded = {}
+        for root, mode, record in runs:
+            data = (root/f"native-{i}.png").read_bytes()
+            if data not in decoded:
+                with Image.open(BytesIO(data)) as im:
+                    require(im.format == "PNG" and im.width in (256, 512) and 200 <= im.height <= 512,
+                            f"{mode} unexpected frame shape at {i}")
+                    decoded[data] = (im.size, sha256(im.convert("RGBA").tobytes()).hexdigest(),
+                                     sha256(data).hexdigest().upper())
+            size, rgba, png = decoded[data]
+            record["dimensions"].append(size)
+            record["pixels"].append(rgba)
+            record["images"][str(i)] = png
+
+
+def read_run(root, mode, game, count, *, visits=VISITS):
+    """Read the legacy 61 samples or an explicit contiguous prefix of a longer movie."""
+    record = _metadata(root, mode, game, count, visits)
+    measure_images([(root, mode, record)], visits)
+    return record
 
 
 def compare(primary, other, mode):
@@ -373,11 +388,12 @@ def framebuffer(root, primary):
 
 
 def summarize(root, game, count, *, modes=MODES, visits=VISITS):
-    first = read_run(root/modes[0], modes[0], game, count, visits=visits)
+    runs = [(root/m, m, _metadata(root/m, m, game, count, visits)) for m in modes]
+    measure_images(runs, visits)
+    first = runs[0][2]
     require(first["rom"] == REVISIONS[game], "Unexpected private ROM")
     warnings = {modes[0]: first["warnings"]}
-    for mode in modes[1:]:
-        other = read_run(root/mode, mode, game, count, visits=visits)
+    for _, mode, other in runs[1:]:
         warnings[mode] = other["warnings"]
         compare(first, other, mode)
     fields, rows = first["fields"], first["rows"]
