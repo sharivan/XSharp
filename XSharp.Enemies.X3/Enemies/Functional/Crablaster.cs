@@ -358,8 +358,10 @@ public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget, IMovieA
 /// <summary>X3 USA $04:F02E..F23C. Side zero denotes the attached discharge.</summary>
 public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileContact, IMovieActorState, IX3TaskActor
 {
-    X3TaskActor IX3TaskActor.Visit => new(9, 0,
-        Side != 0 && drillTicks == 0 && !retiring ? lifetime : 0);
+    // The active spark counts down +$3C before the separate 48-tick
+    // blink phase. A terrain stop leaves routine four for one more pass.
+    X3TaskActor IX3TaskActor.Visit => new(9, (byte)(Side != 0 && retiring ? 4 : 0),
+        Side != 0 && drillTicks == 0 && !retiring && lifetime > 48 ? lifetime - 48 : 0);
     object IMovieActorState.DescribeMovieActor() => new
     {
         variant = Side == 0 ? 1 : 0,

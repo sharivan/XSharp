@@ -44,6 +44,11 @@ internal sealed partial class X3StageTaskClock
                     }
                     return true;
                 default:
+                    if (old.Enemy is { Family: 9, Phase: 4 })
+                    {
+                        bodies += X3CrablasterShotClock.Release;
+                        return true;
+                    }
                     if (old.Enemy.Family != 4) return false;
                     if (page == clearedArc)
                     {

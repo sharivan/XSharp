@@ -65,6 +65,12 @@ internal readonly record struct X3LiftWaitClock(ushort Page, bool Restricted, bo
 /// Excludes motion, the direct terrain lookup, pair, tick and window.</summary>
 internal readonly record struct X3CrablasterShotClock(ushort Page, bool Submitted, byte Timer)
 {
+    // $04:F10A takes the terrain branch before the final DEC. Include
+    // the two calls around movement and the direct center lookup.
+    internal const int TerrainStop = 268 + 152 + 38 + 118 + 86;
+    // $04:F1E3 branches to $F207, including $02:D933 and both returns.
+    internal const int Release = 92 + 52 + 62 + 240 + 86;
+
     internal byte Advance(out int clocks)
     {
         if (Page is < 0x1318 or >= 0x1518 || (Page - 0x1318) % 64 != 0 || Timer <= 1)

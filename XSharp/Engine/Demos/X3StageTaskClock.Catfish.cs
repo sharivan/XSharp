@@ -205,10 +205,19 @@ internal sealed partial class X3StageTaskClock
         private bool Spark(ushort page, Actor old, Actor now)
         {
             var entry = new X3CrablasterShotClock(page, old.Visible, (byte)old.Enemy.Volley);
-            if (entry.Advance(out int cost) != now.Enemy.Volley ||
-                Move(page, old.Motion, X3MotionKind.SubtractBoth) != now.Motion) return false;
-            bodies += cost;
+            if (entry.Timer == 0 || Move(page, old.Motion, X3MotionKind.SubtractBoth) != now.Motion)
+                return false;
             Direct(0, 0);
+            if ((Material(now.X, now.Y) & 15) != 0)
+            {
+                // $04:F126 stores four in +01 and +02 before any
+                // player contact, tick, clipping or timer decrement.
+                if (now.Enemy.Phase != 4 || now.Visible || now.Image != old.Image) return false;
+                bodies += X3CrablasterShotClock.TerrainStop;
+                return true;
+            }
+            if (entry.Advance(out int cost) != now.Enemy.Volley) return false;
+            bodies += cost;
             if (entry.Submitted && TouchesPlayer(page, Box(now, Facing(now), 0xD1F9))) return false;
             Tick(page, old, now);
             if (Check(page, now, X3WindowKind.Ordinary) != now.Visible) return false;

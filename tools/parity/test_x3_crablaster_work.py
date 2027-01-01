@@ -5,6 +5,7 @@ import unittest
 from native_probe import Probe
 from native_x3_catfish_scenes import FROST, load_scene, word
 from native_x3_catfish_scheduler import TaskProbe
+from native_x3_frost_post import FrostPost
 from x3_task_work import CameraTrace, asm, cost
 
 
@@ -159,3 +160,31 @@ class CrablasterWork(unittest.TestCase):
                         self.assertEqual(work, sum(clocks)-nested)
                         self.assertEqual((after, shifted, 128 + dx, 9 if after == 0 else 0),
                                          (p.byte(body+23) & 127, p.byte(body+53), p.word(body+5), p.byte(body+54)))
+
+    def test_terrain_stops_a_spark_before_contact_and_releases_it_next_visit(self):
+        # Place a spark immediately before the ceiling. Vary the direct
+        # page, the old submission and the time left before blinking.
+        prior = self.scene.sample(1491)
+        for page in (0x1318, 0x13D8, 0x14D8):
+            for timer in (1, 17, 28):
+                for submitted in (0, 1):
+                    with self.subTest(page=page, timer=timer, submitted=submitted):
+                        p = FrostPost(self.image, prior)
+                        p.calls.clear()  # Standalone actor without the caller of the poll.
+                        p.d = page
+                        for offset in range(64):
+                            p.put(page+offset, prior[0x13D8+offset])
+                        p.put(page+14, submitted)
+                        p.put(page+60, timer)
+                        for live, expected in ((1, 662), (0, 532)):
+                            p.trace = trace = CameraTrace(p)
+                            p.run(0x04F02E, limit=1200)
+                            clocks = [cost(*op, dest) for op, dest in zip(trace.operations, trace[1:] + [p.pc])]
+                            services = trace.motion.calls, trace.display.calls, trace.visibility.calls, trace.collisions.calls
+                            self.assertEqual((live, 0, 0, 0), tuple(map(len, services)))
+                            self.assertEqual(live, len(trace.terrain))
+                            nested = sum(sum(clocks[a:b]) for a, b, *_ in trace.motion.calls)
+                            nested += sum(sum(clocks[a:trace.index(0x04BEBF, a+1)+1]) for a, *_ in trace.terrain)
+                            self.assertEqual(expected, sum(clocks)-nested)
+                            self.assertEqual((live, 4*live, 4*live, timer),
+                                             tuple(p.byte(page+n) for n in (0, 1, 2, 60)))

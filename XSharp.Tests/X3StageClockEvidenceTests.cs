@@ -126,7 +126,9 @@ public sealed class X3StageClockEvidenceTests
             4220, 4221, 4222, 4225, 4229, 4233, 4234, 4238, 4239, 4242, 4243, 4248, // Intact patrol.
             683, 998, 2492, 3277, 3665, 4232, // Slot reuse, first edge and charge restart.
             177, 185, 186, 599, 1311, 1438, 1439, 1440, 1941, 1964, 1965, // Armed idle and image reuse.
-            1966, 1967, 1968, 1969, 1976, 2150, 4215, 4216, 4217, 4218, 4219, 4977, 5409 // Lead-in and expiry.
+            1966, 1967, 1968, 1969, 1976, 2150, 4215, 4216, 4217, 4218, 4219, 4977, 5409, // Lead-in and expiry.
+            369, 370, 397, 1492, 1493, 1612, 1613, 1639, 1640, 1826, 1827, // Spark impact and release.
+            1842, 2162, 2163, 2195, 2196, 3612, 3613, 4230, 4231, 4257, 4258
         ];
         foreach (int task in exact) Assert.Contains(task, measured.Keys);
         Assert.Contains(2910, measured.Keys);
@@ -168,8 +170,8 @@ public sealed class X3StageClockEvidenceTests
         Assert.Empty(measured);
         Assert.True(commandVisits >= 5481, $"Only {commandVisits} player command visits compared.");
         // Future projections can still have conservative estimates.
-        Assert.True(exactCpu >= 3577, $"Only {exactCpu} supported sweeps matched the CPU budget.");
-        Assert.True(exactDevice >= 3577, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
+        Assert.True(exactCpu >= 3599, $"Only {exactCpu} supported sweeps matched the CPU budget.");
+        Assert.True(exactDevice >= 3599, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
     }
 
     private static ushort Word(byte[] ram, int at) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(at));
