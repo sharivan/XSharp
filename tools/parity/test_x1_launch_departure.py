@@ -9,7 +9,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import annotated_routines as asm
-from native_probe import M, X
+from native_probe import M, X, Probe
 import native_x1_stage01_columns as columns
 import test_x1_pool_transfers as transfers
 import test_x1_stage_admission as stage
@@ -20,6 +20,24 @@ OWNER, HULL = 0x1628, 0x0E68
 
 @unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X1"), "Requires the supported X1 USA image")
 class LaunchDeparture(unittest.TestCase):
+    def test_deck_edges_and_vertical_correction(self):
+        image = asm.load_game("X1")
+        # $CD7A sits at (5472,392) + (0,32). X uses standing box $A552.
+        for x, y, corrected, sides in ((5440, 390, 390, 0), (5440, 391, 391, 4),
+                                       (5440, 393, 391, 4), (5440, 397, 395, 4),
+                                       (5440, 398, 398, 1), (5357, 391, 391, 0),
+                                       (5358, 391, 391, 4), (5586, 391, 391, 4),
+                                       (5587, 391, 391, 0)):
+            with self.subTest(x=x, y=y):
+                p = Probe(image, d=HULL, db=0x86)
+                for address, value in ((HULL + 5, 5472), (HULL + 8, 392), (HULL + 32, 0xCD7A),
+                                       (0xBAD, x), (0xBB0, y), (0xBCA, x), (0xBC8, 0xA552)):
+                    p.put(address, value, 2)
+                p.put(0xBCF, 32)
+                p.run(0x82D7D0)
+                self.assertEqual((p.word(0xBB0), p.byte(0xBD4)), (corrected, sides))
+                self.assertEqual(p.byte(HULL + 44), int(sides == 4))
+
     def prepare(self, image, screen):
         # #35 and the actual stage map. Let the water reach its active
         # phase before the ship releases the second plane.

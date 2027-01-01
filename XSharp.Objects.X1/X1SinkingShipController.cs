@@ -26,6 +26,9 @@ public sealed class X1SinkingShipController : Entity, IX1StageObject, IBackgroun
     public override int ControllerPriority => -1;
     public bool ControlsBackground => hidden || publish && Ship is { Alive: true, MarkedToRemove: false };
     public bool BackgroundVisible => !hidden;
+    // The hull page is BG2 high. It covers BG1 low (the sea and sky)
+    // while leaving the player, bombs and high foreground in front.
+    public bool UpperBackgroundOverTerrain => true;
     public bool RepeatHorizontally => false;
     // $82:D550..D558, $80:D55D. The anchor is relative to the integer
     // coordinates of the hull, including the descent and the settled wreck.

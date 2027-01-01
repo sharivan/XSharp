@@ -160,28 +160,30 @@ public sealed class X1SinkingShip : Enemy, IPlayerSolidContactSource, IMovieActo
         {
             var solid = region + PixelOrigin;
             var playerBox = player.Hitbox.RoundOriginToFloor();
-            if (!solid.IsOverlaping(playerBox))
+            // $84:9C0E counts the shared edge as one pixel. $82:D7D0
+            // subtracts that pixel again for top and side corrections.
+            if (!solid.IsOverlaping(playerBox, BoxSide.BORDERS, BoxSide.BORDERS))
                 return;
             bool above = playerBox.Center.Y < solid.Center.Y;
             int dy = (above ? playerBox.Bottom - solid.Top : solid.Bottom - playerBox.Top).Floor();
-            if (dy >= 8)
+            if (dy >= 7)
             {
                 bool left = playerBox.Center.X < solid.Center.X;
                 int dx = (left ? playerBox.Right - solid.Left : solid.Right - playerBox.Left).Floor();
-                int shift = dx >= 8 ? 6 : dx;
+                int shift = System.Math.Min(6, dx);
                 player.Origin += (left ? -shift : shift, 0);
                 contacts |= left ? Direction.RIGHT : Direction.LEFT;
             }
             else if (above)
             {
-                player.Origin -= (0, dy >= 4 ? 2 : dy);
+                player.Origin -= (0, System.Math.Min(2, dy));
                 contacts |= Direction.DOWN;
             }
             else
             {
                 if (player.Landed)
                     Hurt(player, 0x7F);
-                player.Origin += (0, System.Math.Min(3, dy));
+                player.Origin += (0, System.Math.Min(3, dy + 1));
                 contacts |= Direction.UP;
             }
         }
