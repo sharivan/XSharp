@@ -4,6 +4,17 @@ namespace XSharp.Gameplay.X2;
 
 public static partial class X2PlayerDispatchWorkPlanner
 {
+    // The stationary gate lock still runs the facing and directional
+    // timers and the charge display. It does not consume the charge.
+    internal static int HoldGateControls(ref X2PlayerDispatchTimers timers, ref X2ArmDispatchState arm,
+        byte flags, ushort held, ushort pressed, byte logic, out X2ArmDisplayWork display, out byte surface)
+    {
+        int clocks = Facing(0, 0, (flags & 64) != 0, out int flat);
+        surface = (byte) flat;
+        clocks += DirectionTimers(ref timers, held & 0xF00, arm.Direction69 != 0, pressed);
+        return clocks + ArmDisplay(ref arm, logic, out display);
+    }
+
     internal static X2PlayerDispatchWork MeasureLockedFall(X2PlayerDispatchState player,
         X2PlayerDispatchInput input, X2BusterChargeControl charge, ref X2LockedFallState state,
         byte life, byte maximumLife)

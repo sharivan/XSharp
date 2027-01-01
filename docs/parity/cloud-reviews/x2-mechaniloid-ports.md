@@ -26,8 +26,35 @@ six bindings. The previous mapped value determines new action presses.
 The offsets are elapsed master clocks, including refresh. The six independent
 tests take only the preceding slot state, its clock and one recorded pad as
 inputs. The interrupt entry, main arrival, counters and seed are assertions.
-The player and the frozen object scans between $00:CE75 and $00:CED7 remain
-a separate interval.
+
+## Stationary player before the item sweep
+
+The [held player](../../../XSharp.Gameplay.X2/X2LockedFallStageTasks.Hold.cs)
+continues from $00:CE75. The stationary lock preserves the pending vertical
+velocity and copies the integer coordinates. Facing, directional timers,
+the low-health warning and the palette countdown still run. In the frozen
+short pool a negative charge particle advances its script. Camera rejection
+prevents a draw request but does not freeze the cell.
+
+| Field | Player call | Particle above empty scan | Total intrinsic | Including refresh |
+| ---: | ---: | ---: | ---: | ---: |
+| 5389 | 9,042 | 0 | 16,836 | 17,356 |
+| 5390 | 9,042 | 0 | 16,836 | 17,316 |
+| 5391 | 9,042 | 0 | 16,836 | 17,356 |
+| 6835 | 9,114 | 2,754 | 19,662 | 20,262 |
+| 6836 | 14,614 | 2,754 | 25,162 | 25,922 |
+| 6837 | 9,114 | 2,862 | 19,770 | 20,370 |
+
+Each visit costs 612 clocks before the player, 5,026 for the two empty
+pools and their selectors, then 2,156 through $00:CED7. The particle
+wrap costs 108 more than a regular cell. A palette change and a script
+wrap are independent events. [Bounded CPU tests](../../../tools/parity/test_x2_gate_hold.py)
+exercise the warning threshold, a new directional press, all four
+palette selectors, the two countdown phases and both camera cuts.
+[Managed tests](../../../XSharp.Tests/X2GateHoldTests.cs) use synthetic
+palette rows and exercise unsupported slots. The six recorded visits
+also check the absolute clocks at $00:CEA4, $00:CEA8, $00:CECA and
+$00:CED7 and all WRAM outside the CPU stack page at $00:CED7.
 
 ## Closing the hatch
 
@@ -167,9 +194,10 @@ samples matched the original observer byte for byte. The additional
 independent normal run. There were two X11 BadMatch warnings and no
 Waterbox hash mismatch.
 
-With these samples the test initializes the work area at $00:CED7,
-checks three intermediate clocks and compares memory outside the CPU
-stack and the clock at $01:DDCF. The older trace starts at $01:DDCF.
+With these samples the test initializes the work area at the previous
+$00:812B and carries it through $00:CED7. It checks three intermediate
+hatch clocks and compares memory outside the CPU stack and the clock
+at $01:DDCF. The older trace starts at $01:DDCF.
 In either case the test uses the same work area to check the clock
 at $00:CEE4 and the clock and memory outside the CPU stack at $07:934F.
 The same work area carries the actor request to the wrapper check.
@@ -180,7 +208,7 @@ from later observations to correct a difference. The named snapshot
 round trip during the fall retains the active task.
 
 Remaining work includes deriving the initial receiving-side state and
-each comparison from control timing alone, prehistory before $00:CED7,
+each comparison from control timing alone, prehistory before the slot post,
 automatic integration in the ordinary gameplay host and the full set
 of graphics and actor fields. The wrapper supports nonzero heads and
 uninterrupted walks between transfers. An unsupported interruption in

@@ -33,6 +33,15 @@ public static class X2MainActorWorkPlanner
             Scan(8, pool1318) + Scan(16, pool1518) + Scan(15, pool0D18));
     }
 
+    // $CEA8..CECA includes the first selector and the two taken branches
+    // into $CF60 and $D14D. $CECA..CED7 selects the third held pass.
+    // A live negative short header pays the extra sign and flag tests.
+    internal static (int ThroughEffects, int Auxiliary) HeldGatePools(int particle)
+    {
+        int effects = particle == 0 ? Scan(12, [], true) : Scan(12, [particle], true) + 38;
+        return (134 + 16 + 70 + Scan(9, []) + effects, 70 + Scan(8, []));
+    }
+
     // A hook writes $1F35 during the first scan at $CEBA. $CEF4
     // falls through and repeats the two pools at $CF00. Later visits
     // use only the second scan, which costs the ordinary interval.
