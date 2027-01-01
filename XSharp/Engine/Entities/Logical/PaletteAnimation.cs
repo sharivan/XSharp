@@ -123,7 +123,22 @@ public sealed partial class PaletteAnimation : LogicalEntity
         get => GetConfigurationValue(nameof(DynamicX2Small), false);
         private set => SetConfigurationValue(nameof(DynamicX2Small), value);
     }
-    public override bool InitializeInCurrentUpdate => DynamicX2Small || IsOstrichSand || base.InitializeInCurrentUpdate;
+
+    // $00:CF2F traverses the bank once. A magnetic field can create a
+    // palette actor in a lower slot whose initialization must wait until
+    // the next pass. The first color write follows initialization.
+    internal void ScheduleX2SmallPalette(int ownerAddress)
+    {
+        DynamicX2Small = true;
+        if (CameraEventSlotAddress < ownerAddress)
+        {
+            UseControllerSlot = false;
+            InitialDelay = 1;
+        }
+    }
+
+    public override bool InitializeInCurrentUpdate =>
+        DynamicX2Small && InitialDelay == 0 || IsOstrichSand || base.InitializeInCurrentUpdate;
     public override bool UpdateAfterCamera => DynamicX2Small || UsesX2SmallSlot || IsOstrichSand;
     public override int ControllerPriority => UpdateAfterCamera
         ? CameraEventSlotAddress == 0 ? 200 : 200 + (CameraEventSlotAddress - 0x1818) / 32

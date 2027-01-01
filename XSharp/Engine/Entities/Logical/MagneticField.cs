@@ -30,7 +30,15 @@ public sealed class MagneticField : LogicalEntity
     public int ColorFrame => palette?.Target?.AnimationFrame ?? 0;
     public int ColorTime => palette?.Target?.Remaining ?? 0;
     public override bool UpdateAfterCamera => true;
-    public override int ControllerPriority => 200;
+    private bool HasX2Slot => CameraEventSlotAddress is >= 0x1818 and < 0x1D18 &&
+        Engine.CurrentGame == Content.OriginalGame.X2;
+    public override int ControllerPriority => HasX2Slot ? 200 + (CameraEventSlotAddress - 0x1818) / 32 : 200;
+
+    // The camera wrote the integer position over the recycled record.
+    // Restoring the placement again would erase both retained fractions.
+    protected override bool RestorePropertyOnSpawn(string name) =>
+        (name != nameof(Origin) || !HasX2Slot) && base.RestorePropertyOnSpawn(name);
+
     protected override bool AutomaticallyRetireOffscreen => false;
 
     [Precache]
@@ -145,6 +153,7 @@ public sealed class MagneticField : LogicalEntity
         {
             actor.CameraEventSlotAddress = slot.Address;
             actor.Origin = slot.ApplyFractions(Origin);
+            if (HasX2Slot) actor.ScheduleX2SmallPalette(CameraEventSlotAddress);
         }
         palette = reference;
         actor.Spawn();
