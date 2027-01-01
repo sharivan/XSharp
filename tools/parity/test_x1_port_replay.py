@@ -39,7 +39,7 @@ class PortReplayTests(unittest.TestCase):
         for key, player, actors, unavailable in (
             ('iceless', 419, 259, 848), ('walls', 1150, 176, 1160),
             ('opening', 3702, 11417, 3929), ('capsule', 1610, 5274, 1323),
-            ('ride', 5111, 13791, 8178),
+            ('ride', 5111, 17371, 9471),
         ):
             route = self.report['routes'][key]
             with self.subTest(route=key):
@@ -52,8 +52,21 @@ class PortReplayTests(unittest.TestCase):
                     self.assertEqual(layers[field], sum(v[i] for v in layers['byField'].values()))
         ride = self.report['routes']['ride']['layers']['byField']
         self.assertEqual(ride['enemy'], [3834, 0, 7428])
-        self.assertEqual(ride['effect'], [6844, 0, 697])
+        self.assertEqual(ride['effect'], [8092, 0, 1953])
         self.assertEqual(ride['item'], [1999, 0, 36])
+
+    def test_penguin_children_keep_the_parent_and_animation_on_the_last_dispatch(self):
+        children = self.report['routes']['ride']['pools']['child']
+        self.assertEqual((children['occupied'], children['matched'], children['emptyLinked']), (2394, 2394, 0))
+        self.assertEqual((children['fields']['equal'], children['fields']['different']), (32811, 0))
+        counts = children['fields']['byField']
+        for field in ('position', 'lifecycle'):
+            self.assertEqual(counts[field], [2394, 0, 0])
+        for field in ('bossLink', 'phase', 'parameter'):
+            self.assertEqual(counts[field], [1230 + 1092 + 47, 0, 0])
+        for field in ('image', 'imageTimer', 'animationCursor', 'animationFlags', 'visible'):
+            self.assertEqual(counts[field], [2356, 0, 0])
+        self.assertEqual(counts['queue'], [2332, 0, 0])
 
     def test_same_plane_order_counts_pairs_without_reusing_old_pointer_lists(self):
         for key, expected in {
@@ -61,7 +74,7 @@ class PortReplayTests(unittest.TestCase):
                 'walls': (176, 0, 88, None),
                 'opening': (25625, 0, 7618, None),
                 'capsule': (6097, 0, 15284, None),
-                'ride': (28789, 0, 16731, None),
+                'ride': (41705, 0, 23250, None),
         }.items():
             with self.subTest(route=key):
                 counts = self.report['routes'][key]['order']
