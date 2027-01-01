@@ -62,31 +62,35 @@ preserve envios concorrentes e evite commits vazios.
 
 ## Primeira tarefa
 
-**P01, Begin with Neons em X2.** O primeiro avanço excedente de lógica
-é o 484. No 491 também falta a chamada do jogador. O
-[diagnóstico por entrada](p01-x2-moth-dispatch.md) cruza o contador da
-lógica com as chamadas da CPU, sem deslocar o filme. Preserve Burner e
-Slope Jumps. A [ordem de explosão, tiro e item](p01-x2-moth-submissions.md)
-já foi corrigida. Em P02 acompanhe a próxima divergência de Frost Shield
-desde a primeira entrada e preserve a [referência pareada](p02-x3-live-actors.md#paired-cpu-replay-on-31-december).
+**P01, Begin with Neons em X2.** A [espera no quadro 484](p01-x2-moth-life.md)
+ocorre por interrupção da varredura de câmera. O contador permanece em
+182 e volta a avançar no 485. Continue pelo pedido de gráficos do
+quadro 490 e pela próxima espera em 491. Preserve Burner e Slope Jumps.
+O [diagnóstico por entrada](p01-x2-moth-dispatch.md) cruza o contador da
+lógica com as chamadas da CPU, sem deslocar o filme. Preserve a
+[ordem de explosão, tiro e item](p01-x2-moth-submissions.md), os
+[elos da arma](p01-x2-moth-links.md) e a
+[referência pareada de Frost Shield](p02-x3-live-actors.md#paired-cpu-replay-on-31-december).
 
 1. Rode `python -B tools/parity/test_cloud_resume.py` e
    `python -B tools/parity/native_research_handoff.py` na raiz do XSharp.
    Ambos funcionam sem ROM. Verifique o espelho no comando da última seção.
    O [índice de 39 IDs](field-reports-2026-12-31.md) liga cada relato
    recente à implementação e ao próximo teste de jogo.
-2. Leia o [mapa das rotinas de Frost Shield](p02-x3-live-actors.md#final-sweeps-before-the-first-hold)
-   e o [limite do quadro 734](p02-x3-phase-margin.md). Com o filme,
-   o pacote de fase e a captura privada, rode `X3FrostSubmissionOrderTests`
-   e `X3TaskClockCaptureTests`. A partir de 664 todos os serviços do
-   recorte estão cobertos no teste auxiliar. Investigue as lacunas até
-   663 e repita o teste independente indicado no mapa após cada mudança.
+2. Em P02, preserve a [admissão do escudo](p02-x3-carried-task-admission.md)
+   e a [apresentação do braço](p02-x3-frost-presentation.md). Rode
+   `X3StageTaskAdmissionTests`, `X3StageClockEvidenceTests` e os controles
+   de disparo. A espera em 734 já ocorre. Acompanhe as esferas, os
+   fragmentos, o seletor na recuperação aérea e os vínculos de atores.
+   O [mapa de rotinas](p02-x3-live-actors.md#final-sweeps-before-the-first-hold)
+   e o [limite em 734](p02-x3-phase-margin.md) registram os ensaios anteriores.
 3. Em P01, use a [comparação de vídeo de Slope Jumps](../x2-moth-interrupt-boundary.md#slope-jumps-display-and-stage-palette-split)
    para repetir o caso com a referência local ou reconstituí-la.
    P04 também tem um [diagnóstico reproduzível de
    Catfish](p04-x3-catfish-buster-order.md) com a ordem corrigida.
-   Verifique o primeiro desvio de movimento em 538 e o controle de
-   avanço normal em 833.
+   Preserve os [sete intervalos da abertura](p04-x3-catfish-wall-kicks.md)
+   e o avanço normal em 833. O próximo desvio na subida é a ordem em
+   107 e o de movimento ocorre em 155.
 4. Para os relatos visuais, repita as rotas do índice na máquina de teste.
    Use o [roteiro de evidência](windows-evidence-2026-12-31.md) para os
    três casos bloqueados pelo ambiente. Preserve as falhas e os dados
@@ -143,53 +147,56 @@ Só registre uma gravação em `docs/parity/verified-movies.json` ao coincidir
 o estado integral desde o quadro zero, sem saltos nem correções externas.
 
 * **P01, X2.** O [diário de Morph Moth](../x2-moth-interrupt-boundary.md)
-  cobre Neons e Burner até os recortes 918 e 798. Em Slope Jumps,
-  `ff3571d62` e `166e8cd53` cobrem a última entrada. Conferidos
-  43.168 bytes de jogador e mundo, 3.976 tempos, 8.212 bytes em três
-  trajetórias da Strike Chain e 568 valores do checkpoint. Em `231d3f1d6` os 569
-  quadros coincidem em OAM, VRAM, CGRAM, rolagem, brilho e RGB24. A CPU e
-  o teste em C# concordam na ordem de 4.186 registros. O resultado usa
-  as rotinas projetadas. No motor independente, os dois diagnósticos
-  de ordem juntos dão 3.106 pares iguais, zero divergentes e três
-  indeterminados em Slope Jumps. Em `71962db46`, 32 inversões
-  desapareceram em Neons e 72 em Burner. A comparação suplementar
-  em Neons traz 1.153 pares iguais, 11 inversões e quatro ausências.
-  Na comparação geral permanecem 59 inversões. O [diagnóstico de
-  despacho](p01-x2-moth-dispatch.md) em `52cb0a335` vincula as 70
-  a diferenças de fila dos satélites, após os avanços excedentes.
-  Esses totais excluem os elos da Strike Chain.
-* **X2, CF-0.** A pendência de uma visita citada no roteiro de 29/12
-  agora tem [medição das duas entradas](x2-mechaniloid.md#the-transfer-boundary).
-  O segundo recurso termina uma visita depois no retorno, com admissão
-  em +47 em vez de +46. O [relógio do carregamento](x2-mechaniloid-clock.md)
-  e a [espera da porta de controle](x2-mechaniloid-ports.md) em `704382e5e`
-  cobrem o trecho isolado. Faltam a trajetória anterior a `$07:934F`, as
-  respostas do receptor a partir da temporização, a integração na partida
-  comum e a confirmação visual. Preserve a saída e o teleporte já cobertos.
-* **P02, X3.** [Movimento e efeitos de Frost Shield](p02-x3-live-player.md)
-  em `a39779762`. Os [serviços adicionais](p02-x3-live-actors.md)
-  em `26dc635fc` cobrem 830 visitas e 1.094.640 ciclos. O trecho em
-  733 acrescenta 7.174 ciclos. A reprodução independente ainda avança
-  em 734 e produz 235/82 em vez de 234/81 para lógica e tarefa.
-  X adianta 376/256 pixel e a câmera dois pixels. Em `9bf7b696f` mais
-  950 chamadas cobrem 1.037.176 ciclos nos arcos, nos marcadores, no
-  Crablaster e na criação dos fragmentos. O teste auxiliar ainda usa
-  entradas de espera, preparação e recuperação. Verifique os 870.718
-  ciclos restantes até 663 e o ponto de interrupção, sem atraso fixo.
-  As 5.515 entradas de Frost Shield foram repetidas nos dois modos
-  do emulador e os 19 testes de origem, retomada e fim passaram.
-* **P03, X1.** O [replay de Penguin](x1-port-replay.md) e as transições
-  286 e 527 são controles. Continuar com Ride Armor, projéteis, efeitos
-  e entidades invisíveis no percurso maior. As três teorias de X1 sem
-  dados estão listadas no [lote das 20h45](engine-followup-2026-12-31.md#lote-de-20h45-utc).
+  preserva o controle de Slope Jumps, com 569 quadros de OAM, VRAM,
+  CGRAM, rolagem, brilho e RGB24 em `231d3f1d6`. Nas duas entradas de
+  Moth repetimos as primeiras 495 decisões de exibição e conferimos o
+  [receptor](p01-moth-receiver.md). O jogo agora atravessa
+  [READY](p01-x2-moth-ready.md), o [teleporte](p01-x2-moth-teleport.md),
+  as [colunas de eventos](p01-x2-moth-columns.md), a
+  [paleta](p01-x2-moth-landing.md), o [deslocamento](p01-x2-moth-movement.md),
+  o [Reploid](p01-x2-moth-reploid.md) e o [Disk Boy](p01-x2-moth-disk.md).
+  A [primeira arma](p01-x2-moth-arm.md) derruba o alvo. A
+  [explosão](p01-x2-moth-burst.md), o [salto](p01-x2-moth-hop.md) e a
+  [vida extra](p01-x2-moth-life.md) entram nas varreduras de atores.
+  De 189 a 489 em Neons, o controle confere 900 chegadas à CPU. Em
+  Burner, confere 456 até 340. Em `82f8099b8`, os 3.825 pares
+  comparáveis dos elos coincidem. Antes, 3.546 estavam invertidos.
+  Preserve os testes de [fila](p01-x2-moth-selectors.md), inclusive
+  quando uma submissão ou um vínculo de sprite está ausente.
+* **X2, CF-0.** A [medição das duas entradas](x2-mechaniloid.md#the-transfer-boundary)
+  mostra a admissão em +46 na entrada e +47 no retorno. `75eacd768`
+  calcula a [espera da porta](x2-mechaniloid-ports.md) a partir de
+  `$01:DDCF`. Os dois replays desde o reset, normal e quadro a quadro,
+  repetiram 10.350 atualizações cada. Os controles independentes de
+  [interrupção](x2-mechaniloid-clock.md) e de portas cobriram 6.920 e
+  6.870 atualizações. Faltam o percurso anterior, as respostas do
+  receptor derivadas do tempo, a integração comum e a confirmação visual.
+* **P02, X3.** A partir do primeiro estado de Frost Shield, as 21 esperas
+  mantêm a posição, a velocidade, a câmera, a vida, o RNG e os contadores
+  alinhados até a última entrada. Com a [classificação do braço](p02-x3-ground-arm-dispatch.md),
+  a família, a imagem e o temporizador de imagem também coincidem nos
+  5.516 estados. O seletor de tiro é uma medida distinta. Em 398 tarefas
+  com contagens de objetos iguais, o custo de CPU coincidiu em 110 e
+  o de CX4 em 358. Os demais custos ainda foram subestimados. A primeira
+  inversão de desenho está em 1.127. Na medição após a mudança de pose,
+  110 inversões envolvem esferas e 2.268 envolvem fragmentos de
+  Earth Commander. Confira a nova gravação a cada mudança na ordem.
+* **P03, X1.** O [replay de Penguin](x1-port-replay.md) mantém os controles
+  em 286 e 527. `2bbf11867`, `4df3a6e5a` e `ab0374a35` cobrem a fila
+  de entrada e a saída pela porta, os efeitos pequenos e os fragmentos
+  de gelo. Em 12.422 amostras dos cinco percursos, 470.480 campos globais
+  comparáveis coincidem. Ainda há registros sem dono ou seletor. As três
+  teorias de X1 sem capturas históricas estão listadas no
+  [lote das 20h45](engine-followup-2026-12-31.md#lote-de-20h45-utc).
 * **P04, trilogia.** [Fila por gravação](movie-followup.md). Em X3,
-  `6bee67060` corrige a [ordem de Tornado Fang](p04-x3-wall-order.md).
-  Em [Catfish](p04-x3-catfish-buster-order.md), `5176f1dd4` corrigiu
-  as 542 inversões e incluiu 119 comparações de impacto. Os 10.820 pares
-  medidos agora coincidem. O tiro médio de X, a segunda reserva, o
-  indicador serializado `ZeroFollowup` e B447 têm controles.
-  O avanço excedente de lógica continua em 538. Em 833 os dois lados
-  avançam, embora ainda haja diferença acumulada.
+  preserve a [ordem de Tornado Fang](p04-x3-wall-order.md). Na abertura
+  de Catfish, a [admissão](p04-x3-catfish-live-admission.md) e os
+  [atores do poço](p04-x3-catfish-shaft-actors.md) mantêm os 1.355 estados
+  de câmera, RNG, lógica e tarefas. Há 1.115 estados com movimento
+  comparável. O [contato da broca](p04-x3-catfish-drill-contact.md)
+  cobre as 195 posições dos fragmentos e as 360 do controle em Tornado
+  Fang. Os 27.288 pares comparáveis da abertura coincidem. Restam 164
+  registros de READY sem vínculo e 66 reservas antecipadas.
 * **B227, B379 e B397.** [Roteiro do Windows](windows-evidence-2026-12-31.md).
   Faltam as medições Direct3D 9 na máquina afetada e o manifesto e a
   faixa do comando `$22` nessa instalação. Em áudio, resultados com
