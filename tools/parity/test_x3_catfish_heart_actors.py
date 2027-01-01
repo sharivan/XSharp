@@ -70,6 +70,36 @@ class HeartStageObject(unittest.TestCase):
         self.assertIn(0x02D92A, p.trace)
         self.assertEqual(0, p.word(0x1518))
 
+    def test_pickup_restricts_small_effects_but_still_copies_both_armor_positions(self):
+        # Put the earlier ground spark into a free slot. Moving it to
+        # the current player also keeps the camera check independent.
+        spark = self.scene.sample(36)[0x1878:0x1898]
+        self.assertEqual((129, 1, 11, 1), tuple(spark[i] for i in (0, 1, 10, 11)))
+        for n in (114, 115, 116, 203):
+            for active in (True, False):
+                with self.subTest(display=n, active=active):
+                    p = TaskProbe(self.image, self.scene.sample(n - 1))
+                    pc = p.admit(self.scene.pad(n), word(self.scene.sample(n), 0x02FD))
+                    p.put(0xAF0, 0x511, 2)
+                    p.put(0xB30, 0x512, 2)
+                    p.put(0x182B, 5)
+                    for i, value in enumerate(spark):
+                        p.put(0x1878 + i, value)
+                    for i in (5, 8):
+                        p.put(0x1878 + i, p.word(0x9D8 + i), 2)
+                    if not active:
+                        p.put(0x1818, 1)
+                        p.put(0x1878, 1)
+                    p.step(pc, None)
+                    self.assertIn(0x00DA7F, p.trace)
+                    self.assertEqual(2, p.trace.count(0x01839D))
+                    self.assertEqual((p.word(0x9E0),) * 2, (p.word(0xAF0), p.word(0xB30)))
+                    self.assertEqual(n != 203, 0x00DB34 in p.trace)
+                    eligible = active or n == 203
+                    self.assertEqual(2 if eligible else 1, p.trace.count(0x04BC0A))
+                    self.assertEqual(4 if eligible else 5, p.byte(0x182B))
+                    self.assertEqual(0 if eligible else 1, p.byte(0x1878))
+
     @unittest.skipUnless(MOVIES and HEART_TRACE, "Requires the unassisted Heart Tank recording")
     def test_heart_occupancy_pose_and_all_active_pairs(self):
         report, initial, live = stage_lists(HEART, HEART_TRACE)
@@ -82,6 +112,10 @@ class HeartStageObject(unittest.TestCase):
         for pool in pools.values():
             self.assertEqual(pool["occupied"], pool["matched"])
             self.assertEqual(0, pool["emptyLinked"])
+        for pool, field in (("effect", "paletteRemaining"), ("effect", "paletteInstruction"),
+                            ("pool0AE8", "position"), ("pool0AE8", "pending")):
+            metric = pools[pool]["metrics"][field]
+            self.assertEqual((964, 0, 0), (metric["equal"], metric["different"], metric["unavailable"]), field)
         stage = pools["stage"]
         self.assertEqual(159, stage["occupied"])
         for field, count in dict(position=159, objPriority=68, velocity=158, drawRequested=158,

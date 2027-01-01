@@ -2045,7 +2045,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             }
         }
 
-        if (Freezing && DispatchingX3HealthRecovery)
+        if (Freezing && (DispatchingX3HealthRecovery || AcquiringX3HeartTank))
             AdvanceX3RecoveryEffects(contact: false);
 
         // $01:E133 releases the door before the room and body see the
@@ -3767,7 +3767,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 FinishX1HighwayGraphics();
                 FinishAfterCameraControllers(resumeSmallEffects: false);
             }
-            else if (Freezing && x3RecoveryStarted && !AcquiringX3HeartTank)
+            else if (Freezing && X3PickupContact)
                 AdvanceX3RecoveryEffects(contact: true);
 
             foreach (var layer in huds)

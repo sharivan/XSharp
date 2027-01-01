@@ -35,11 +35,12 @@ public abstract partial class BaseEngine
     private bool resumingX3Pickup;
     internal bool ResumingX3Pickup => resumingX3Pickup;
 
-    // $00:DA7F still copies the final player position on pickup.
-    internal bool X3HealthPickupContact => UsesX3StageSlots && x3RecoveryStarted && !AcquiringX3HeartTank;
+    // $00:DA7F still copies the final player position on contact
+    // with either a recovery item or the Heart Tank.
+    internal bool X3PickupContact => UsesX3StageSlots && x3RecoveryStarted;
 
     // $00:DB34 admits negative small-object headers. During health
-    // recovery the $37 ice and $0B/01 spark have $88 and $81. The $81
+    // recovery, the $37 ice and $0B/01 spark have $88 and $81. The $81
     // palette programs already ran on contact in the normal logical pass.
     // An uninitialized $33 is still waiting for $02:FECA to set bit 7.
     private void AdvanceX3RecoveryEffects(bool contact)
