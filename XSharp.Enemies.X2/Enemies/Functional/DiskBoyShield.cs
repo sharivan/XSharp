@@ -65,21 +65,19 @@ internal sealed class DiskBoyShield : Enemy
     protected override void OnThink()
     {
         base.OnThink();
-        // $05:8FD8 retires the returning shield when its owner enters state 06.
-        if (Owner?.Target is not { } control || control.Body.Target is not { Alive: true, MarkedToRemove: false, IsCrystallized: false } body)
+        if (Motion.Finished || Owner?.Target is not { } control ||
+            control.Body.Target is not { Alive: true, MarkedToRemove: false } body)
         {
             Kill();
             return;
         }
-        if (control.Retiring)
-        {
-            Visible = false;
-            return;
-        }
-        if (initializedFrame == Engine.FrameCounter)
+        // $05:8FD8 rejects both 04 and 06. $05:8ED3 selects 04 on the
+        // shield itself, leaving its slot occupied until its next visit.
+        bool ownerActive = !control.Retiring && !Engine.HasCrystalHunterCaptureStarted(body);
+        if (ownerActive && initializedFrame == Engine.FrameCounter)
             return;
         var m = control.Motion;
-        if (m.ShieldVisible && Motion.State == 0)
+        if (ownerActive && m.ShieldVisible && Motion.State == 0)
         {
             Origin = m.Origin.RoundToFloor() + (Motion.Origin - Motion.Origin.RoundToFloor());
             Direction = m.Facing;
@@ -95,13 +93,13 @@ internal sealed class DiskBoyShield : Enemy
             }
             finally { checkingWeapons = false; }
         }
-        byte cue = Motion.Advance(new(m.Origin, m.Facing, m.Animation.Flags, m.ShieldCondition, m.ShieldVisible, true));
+        byte cue = Motion.Advance(new(m.Origin, m.Facing, m.Animation.Flags, m.ShieldCondition, m.ShieldVisible, ownerActive));
         if (Motion.OwnerConditionWrite is { } state)
             m.ShieldCondition = state;
         Sync();
         if (cue != 0)
             PlayNativeSound(cue, "Disk Boy shield break");
-        if (Motion.State == 0 && Visible && Engine.Player is { Alive: true } player && Hitbox.IsOverlaping(player.Hitbox))
+        if (Motion.State == 0 && Motion.Visible && Engine.Player is { Alive: true } player && Hitbox.IsOverlaping(player.Hitbox))
             Hurt(player, ContactDamage);
     }
     private void Sync()
@@ -109,7 +107,9 @@ internal sealed class DiskBoyShield : Enemy
         Origin = Motion.Origin;
         Velocity = Motion.Velocity;
         Direction = Motion.Facing;
-        Visible = Motion.Visible;
+        // $05:8ECF tests the draw window after the contact service.
+        Visible = Motion.Visible && X2ActorCulling.IsInsideDrawWindow(
+            Origin.X.Floor(), Origin.Y.Floor(), Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
         ContactDamage = Motion.State == 0 ? 2 : 0;
         SetCurrentAnimationByName("Original", Motion.Animation.Frame);
         Animating = false;

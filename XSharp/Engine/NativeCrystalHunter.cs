@@ -47,11 +47,17 @@ public abstract partial class BaseEngine
     {
         RefreshCrystalHunterCaptures();if(!crystalCaptures.Contains(controller))crystalCaptures.Add(controller);
     }
-    internal bool IsCrystalHunterCaptive(Entities.Enemies.Enemy enemy)
+    private X2CrystalHunterWeapon CrystalHunterCaptor(Entities.Enemies.Enemy enemy)
     {
         RefreshCrystalHunterCaptures();
-        return crystalCaptures.Any(c=>c.Alive&&!c.MarkedToRemove&&ReferenceEquals(c.CapturedEnemy,enemy));
+        return crystalCaptures.FirstOrDefault(c => c.Alive && !c.MarkedToRemove && ReferenceEquals(c.CapturedEnemy, enemy));
     }
+    internal bool IsCrystalHunterCaptive(Entities.Enemies.Enemy enemy) => CrystalHunterCaptor(enemy) != null;
+
+    // The receiver binds after the weapon pass. Linked actors see owner
+    // mode 06 only when the weapon enters its capture animation.
+    public bool HasCrystalHunterCaptureStarted(Entities.Enemies.Enemy enemy) =>
+        CrystalHunterCaptor(enemy)?.CaptureStarted == true;
     private void PrepareNativeCrystalHunter()
     {
         if(specialWeapons.ContainsKey(CrystalHunterWeaponId)||!AssetExistsForPrecache("Weapons/X2/CrystalHunterX2.json"))return;

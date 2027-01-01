@@ -242,6 +242,7 @@ public sealed partial class X2ActorDispatcher : IMovieActorSource
             case DiskBoyShield { Motion: { } shield } child:
                 return new
                 {
+                    mode = shield.Finished ? 4 : 2,
                     shield.State, shield.Step, shield.Health, shield.Animation,
                     owner = child.Owner?.Target?.Slot.Address
                 };

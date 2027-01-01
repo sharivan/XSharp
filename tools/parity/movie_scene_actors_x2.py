@@ -301,8 +301,10 @@ def linked_controller(actor, slot, details, control):
     """Reviewed x2-actor-disk-boy08, -hanged-reploid and -garakuta-robot records."""
     kind = actor['type']
     fields = dict(position=position(actor, slot))
-    if kind in (ROBOT, HANGING):
+    if kind in (ROBOT, HANGING, SHIELD):
         fields['routine'] = (slot[1], control.get('mode'))
+    if kind == SHIELD:
+        fields['drawRequested'] = (bool(slot[14] & 128), actor['visible'])
     if kind == DISK:
         # $05:8E65 copies the facing and +37 at reservation. The disk
         # keeps its slot XY until the projectile dispatcher runs $05:9004.

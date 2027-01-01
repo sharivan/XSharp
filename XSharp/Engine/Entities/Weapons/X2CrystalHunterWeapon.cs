@@ -26,6 +26,7 @@ public sealed class X2CrystalHunterWeapon : X2SpecialWeapon,INativeWeaponAttack,
     public override WeaponAttackIdentity AttackIdentity=>new("crystal_hunter");
     public X2CrystalHunterControl.State OriginalState=>control.Snapshot;
     internal Enemy CapturedEnemy=>captured?.Target;
+    internal bool CaptureStarted => control.CaptureStarted;
     public bool CountsAsOutgoing=>captured is null||control.Phase==CrystalHunterPhase.Capture;
     public override bool InitializeInCurrentUpdate=>true;
     protected override FixedSingle GetBaseDamage()=>1;

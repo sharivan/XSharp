@@ -31,6 +31,7 @@ public sealed class X2CrystalHunterControl
     // Routine 6 is still occupied until the next weapon visit. Only
     // the last accepted receiver determines the outgoing response.
     private bool FlightBox => Phase == CrystalHunterPhase.Flight || Alive && Phase == CrystalHunterPhase.Retired;
+    public bool CaptureStarted => captureStarted;
     public bool CanDamage => Alive && FlightBox && reflectionCooldown == 0;
     public bool Solid => Alive && Phase is CrystalHunterPhase.Falling or CrystalHunterPhase.Bounce or CrystalHunterPhase.Settled;
     public Vector Origin => new(FixedSingle.FromSubpixels(x),FixedSingle.FromSubpixels(y));
