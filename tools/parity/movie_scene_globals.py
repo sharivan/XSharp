@@ -67,6 +67,9 @@ def validate(other, player, frame):
     if direct is not None:
         require(game == 'x2' and isinstance(direct, dict) and direct.get('mode') == 'Half' and
                 _background_vectors(direct), 'Invalid X2 background observation')
+    x2_request = values.get('x2ResourceRequest')
+    require(x2_request is None or (game == 'x2' and isinstance(x2_request, list) and len(x2_request) == 3 and
+                                   all(_integer(n) for n in x2_request)), message)
     x3_request = values.get('x3ResourceRequest')
     require(x3_request is None or (game == 'x3' and isinstance(x3_request, list) and len(x3_request) == 3 and
                                    all(_integer(n) for n in x3_request)), message)
@@ -371,6 +374,14 @@ def measurements(game, data, row):
         # Preserve BizHawkStart.X1Resources' stricter completed-state test.
         if data[0xD3] == 4 and not any(data[a] for a in (0x40, 0x50, 0x90, 0xF4)):
             observed['resourceKey'] = request
+    # X2 keeps the requested object set while $40 is active and
+    # between decoder jobs. Check idle bindings separately.
+    if (game == 'x2' and live and data[0x1FAD] == other['level']['stage'] and
+            data[0xD0:0xD4] == bytes((2, 4, 4, 0))):
+        request = list(data[0x1F18:0x1F1B]), values.get('x2ResourceRequest')
+        observed['x2ResourceRequest'] = request
+        if not any(data[a] for a in (0x40, 0x50, 0x90, 0xF4, 0xF5)):
+            observed['x2IdleResourceKey'] = request
     # X3 $39:C030 posts before $00:B1FC starts. Descriptor counts can
     # remain nonzero after retirement. Only the status bytes own the slots.
     if (game == 'x3' and live and data[0x1FAE] == other['level']['stage'] and

@@ -75,13 +75,29 @@ public sealed class BizHawkStart
         return package.AvailableResourceStates.Contains(state) ? state : null;
     }
 
+    // X2 $00:ADBC retires the object task after the last upload.
+    // A saved selection can outlive both the marker and the decoder.
+    internal static LevelResourceState? X2Resources(LevelPackage package, ReadOnlySpan<byte> ram)
+    {
+        if (ram.Length != 8192 || package is not { Game: OriginalGame.X2 } || package.Stage != ram[0x1FAD] ||
+            ram[0x9D9] != 2 || !ram[0xD0..].StartsWith<byte>([2, 4, 4, 0]))
+            return null;
+        return IdleResourceKey(package, ram);
+    }
+
     // $39:C030 changes the request before the object loader has run.
     // Import only a complete package binding from ordinary stage play.
     internal static LevelResourceState? X3Resources(LevelPackage package, ReadOnlySpan<byte> ram)
     {
         if (ram.Length != 8192 || package is not { Game: OriginalGame.X3 } || package.Stage != ram[0x1FAE] ||
-            ram[0x9D9] != 2 || ram[0xD2] != 4 || ram[0xD3] != 0 ||
-            ram[0x40] != 0 || ram[0x50] != 0 || ram[0x90] != 0 || ram[0xF4] != 0 || ram[0xF5] != 0)
+            ram[0x9D9] != 2 || ram[0xD2] != 4 || ram[0xD3] != 0)
+            return null;
+        return IdleResourceKey(package, ram);
+    }
+
+    private static LevelResourceState? IdleResourceKey(LevelPackage package, ReadOnlySpan<byte> ram)
+    {
+        if (ram[0x40] != 0 || ram[0x50] != 0 || ram[0x90] != 0 || ram[0xF4] != 0 || ram[0xF5] != 0)
             return null;
 
         var state = new LevelResourceState(ram[0x1F18], ram[0x1F19], ram[0x1F1A]);

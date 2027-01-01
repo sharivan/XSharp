@@ -374,8 +374,11 @@ namespace XSharp.Engine
             }
             else if (!start.LoadingCheckpoint && start.Game is OriginalGame.X2 or OriginalGame.X3)
             {
-                if (start.Game == OriginalGame.X3 && customLevel != null &&
-                    BizHawkStart.X3Resources(CurrentLevelPackage, ram) is { } resources)
+                // Restore one prepared selection before actor admission.
+                // Replaying a marker here would post a fresh loader task.
+                if (customLevel != null && (start.Game == OriginalGame.X2
+                    ? BizHawkStart.X2Resources(CurrentLevelPackage, ram)
+                    : BizHawkStart.X3Resources(CurrentLevelPackage, ram)) is { } resources)
                     SetPackageResources(resources);
 
                 // X2 $01:892B and X3 $01:8BA0 replace only the pixel words.
