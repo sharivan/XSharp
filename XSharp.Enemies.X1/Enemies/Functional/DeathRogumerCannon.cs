@@ -29,6 +29,11 @@ public sealed class DeathRogumerCannon : OriginalAnimatedEnemy
     protected override void InitializeOriginalControl()
     {
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        // Stage 05 markers 98 and 100 remain claimed even after $87:D3FA
+        // or the boarding sweep. The next stage load creates fresh markers.
+        if (SpawnOnCameraColumn && SpawnOnNear && Engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X1 &&
+            Engine.CurrentStage == 5)
+            Respawnable = KillOnOffscreen = false;
         Motion = new(Engine.Player is { } player && player.Origin.X.Floor() >= Origin.X.Floor());
         OriginalAnimation = Motion.Animation;
         Direction = Motion.Facing;

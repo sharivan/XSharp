@@ -15,6 +15,7 @@ namespace XSharp.Objects.X1;
 /// control back inside the hull. A different actor starts boarding.</summary>
 public sealed class X1AirportGate : Sprite, IX1StageObject, IMovieActorState
 {
+    public override byte? OriginalObjectPriority => 3;
     private int elapsed, command;
     private Vector savedVelocity;
     public int Phase { get; private set; }
@@ -30,6 +31,7 @@ public sealed class X1AirportGate : Sprite, IX1StageObject, IMovieActorState
     protected override void OnCreate()
     {
         base.OnCreate();
+        Layer = 1; // The moving panel sits above both high-priority doorway columns.
         MirrorAnimationFromDirection = false;
         SpriteSheetName = X1AirportPrograms.GateSheet;
         SetAnimationNames("Original");

@@ -44,8 +44,10 @@ public sealed class EagleBoarding : Enemy, IX1AirportBoarding, IPlayerSolidConta
     protected override void OnCreate()
     {
         base.OnCreate();
-        DefaultDirection = Direction.RIGHT;
-        MirrorAnimationFromDirection = false;
+        // $87:C09E sets +$11.6. Mirror the assembled group $29 around
+        // its pivot, leaving the already mirrored +5 contact center intact.
+        DefaultDirection = Direction.LEFT;
+        MirrorAnimationFromDirection = true;
         SpawnFacedToPlayer = false;
         SpriteSheetName = X1AirportPrograms.BoardingSheet;
         SetAnimationNames("Original");
@@ -96,8 +98,13 @@ public sealed class EagleBoarding : Enemy, IX1AirportBoarding, IPlayerSolidConta
                 if (elapsed == 0)
                 {
                     player.SetSceneLayer(SpriteLayerMode.BehindHighTiles); // $87:C114
+                    // $46 replaces the incoming fall pose on the first
+                    // held update, even without ordinary floor contact.
+                    if (player.IsEncounterHeldBy(this)) player.SetStandState();
                     vertical.Begin(16, 3, 1);
                 }
+                else
+                    rider = false; // +$2C clears on visits 2..16 until support is retested.
                 int marker = Present();
                 if ((marker & 128) == 0)
                 {
