@@ -122,6 +122,22 @@ internal static class X3PlayerActionClock
     internal static int DashRelease(byte budget, byte logic, int? firstFree) =>
         966 + Dust(budget, logic, false, false, firstFree, out _);
 
+    // $04:C988 admits on three open probes. The terrain service
+    // owns the lookups. Only the walk continues into $845C here.
+    internal static int GroundJump(byte action, bool right, byte budget, byte logic, int? firstFree)
+    {
+        const int headroom = 324 + 252 + 252 + 76 + 44;
+        int orient = right ? 500 : 532;
+        return headroom + orient + (action switch
+        {
+            0 => 76 + 306 + 40 + 238 + 102 + 46 + 24 + 148,
+            4 => 76 + 238 + 62 + 136 + 62 + 102 + 278 + 24,
+            0x14 => 52 + 46 + Dust(budget, logic, false, false, firstFree, out _) + 238 +
+                62 + 200 + 24 + 182 + 62 + 102 + 130,
+            _ => throw new NotSupportedException("Expected X3 jump from idle, walk or ground dash.")
+        });
+    }
+
     private static int Dust(byte budget, byte logic, bool blocked, bool ceiling, int? firstFree, out byte nextBudget)
     {
         nextBudget = budget;

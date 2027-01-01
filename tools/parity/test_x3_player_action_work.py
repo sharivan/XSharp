@@ -511,3 +511,30 @@ class PlayerActionChecks(unittest.TestCase):
                                      (trace.cpu.word(0x09F2), trace.cpu.word(0x09F4)))
                     self.assertEqual((25 if loop else 23, 4 if loop else 3 if first else 2),
                                      (trace.cpu.byte(0x09EF) & 127, trace.cpu.byte(0x09EB)))
+
+    def test_ground_jump_probes_three_points_before_immediate_or_deferred_rise(self):
+        for left in (False, True):
+            for action, dust, dash, work in (
+                    (0, 0, 0, 9408), (4, 0, 0, 15902), (20, 6, 1, 9782), (20, 3, 1, 9846), (20, 6, 0, 9864)):
+                with self.subTest(left=left, action=action, dust=dust, dash=dash):
+                    walk = action == 4
+                    vx = (0 if not action else 376 if walk else 885) * (-1 if left else 1)
+                    pose = {0: 49, 4: 15, 20: 59}[action]
+                    trace, clocks, _ = self.visit({
+                        2: action, 3: 1 if action == 20 else 2, 5: 20, 8: 40, 0x11: 34 if left else 98,
+                        0x13: 3, 0x14: 0x4B, 0x15: 0xCF, 0x17: pose, 0x1A: vx & 255, 0x1B: vx >> 8 & 255,
+                        0x20: 24 if action == 20 else 4, 0x21: 0xB4, 0x36: 128 if action == 20 else 0,
+                        0x37: 128 if not action else 130 if left else 129, 0x3B: 128, 0x50: 19, 0x55: dash,
+                        0x57: 0, 0x58: 0, 0x5C: 117 if action == 20 else 120, 0x5D: 3 if action == 20 else 1,
+                        0x5F: 128, 0x60: 250, 0x69: 0 if left else 64, 0x6F: 0,
+                        0x75: dust, 0x7D: 1, 0x1F35: 1, 0x09CC: 3})
+                    begin, end = (trace.index(pc) for pc in (0x048241, 0x048244))
+                    self.assertEqual([(0, -20), (6, -20), (-6, -20)],
+                                     [(x, y) for i, direct, x, y in trace.terrain if begin < i < end and direct])
+                    self.assertEqual(work + left * (28 if walk else 32), sum(clocks[begin+1:end]))
+                    self.assertEqual(2 if walk else 0, trace.count(0x04AFA6))
+                    self.assertEqual(walk, 0x04B967 in trace)
+                    self.assertEqual((6, 2 if walk else 0, 4, 18 if walk else 19),
+                                     tuple(trace.cpu.byte(0x09D8+i) for i in (2, 3, 0x20, 0x50)))
+                    self.assertEqual((vx & 65535 if walk else 0, 1299 if walk else 1363),
+                                     (trace.cpu.word(0x09F2), trace.cpu.word(0x09F4)))

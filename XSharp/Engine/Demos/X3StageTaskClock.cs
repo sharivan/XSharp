@@ -363,6 +363,7 @@ internal sealed partial class X3StageTaskClock
         static bool Ground(PlayerState state) => state is PlayerState.WALK or PlayerState.PRE_DASH or PlayerState.DASH;
         bool idle = before.Movement == PlayerState.STAND && after.Movement is PlayerState.STAND or PlayerState.PRE_WALK;
         bool airborne = (before.Movement, after.Movement) is
+            (PlayerState.PRE_DASH or PlayerState.DASH or PlayerState.STAND or PlayerState.WALK, PlayerState.JUMP) or
             (PlayerState.JUMP, PlayerState.JUMP or PlayerState.GOING_UP or PlayerState.FALL) or
             (PlayerState.GOING_UP, PlayerState.GOING_UP) or (PlayerState.FALL, PlayerState.FALL) or
             (PlayerState.TAKING_DAMAGE, PlayerState.TAKING_DAMAGE);
