@@ -224,10 +224,19 @@ public partial class Player
         return result;
     }
 
+    // $08:98BA consumes +$87 bit 2 and selects $4F directly. A
+    // previous shot can still own the timer while this row is active.
+    private bool UsesX2DashRecoveryFallRow => Falling && !armorAirDashMotionPrepared &&
+        Physics is MegaManX2PhysicsProfile && Engine.PlayerProfile.SourceGame == OriginalGame.X2 &&
+        armorAirDashControl is { Active: false, Upward: false, Game: OriginalGame.X2 } &&
+        Engine.SelectedSpecialWeapon?.SourceGame == OriginalGame.X2;
+
     private void FireSpecialWithPose(bool charged)
     {
         if (Engine.TryFireSelectedWeapon(this, charged))
         {
+            if (UsesX2DashRecoveryFallRow && Engine.SelectedSpecialWeapon.UsesFiringPose)
+                armorAirDashControl.Cancel();
             Shooting = Engine.SelectedSpecialWeapon.UsesFiringPose; shotFrameCounter = 0;
             if (OnLadderOnly)
             {

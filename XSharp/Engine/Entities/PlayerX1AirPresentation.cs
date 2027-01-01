@@ -95,7 +95,7 @@ public partial class Player
                 return null;
 
             int pose = (Falling && !heldRise && !ceilingRequest ? 2 : 0) + (age < 4 ? 0 : age < X1RiseScriptAge ? 1 : 2);
-            bool shooting = Shooting && !UsesX3DashRecoveryFallRow && !x3RecoilFallRow;
+            bool shooting = Shooting && !UsesX2DashRecoveryFallRow && !UsesX3DashRecoveryFallRow && !x3RecoilFallRow;
             (string sequence, int index) = pose switch
             {
                 0 => (shooting ? "ShootJumping" : "Jumping", 0),

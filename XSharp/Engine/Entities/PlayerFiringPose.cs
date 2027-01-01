@@ -41,6 +41,12 @@ public partial class Player
         bool holdChainTimer = x2Chain && (preparingJump || X2WalkingIdleRequest ||
             WalkingOnly && initializeWalkingAfterTransition && WalkingResumeUpdatesRemaining > 0 &&
             !skipDashTransitionMotion);
+        // $08:9D6D goes to recovery before $B930. The recovery exit at
+        // $9E10 requests fall before $B957. Ordinary recovery still ticks.
+        bool holdSpecialTimer = Physics is MegaManX2PhysicsProfile &&
+            Engine.SelectedSpecialWeapon?.SourceGame == Content.OriginalGame.X2 &&
+            (preparingJump || armorAirDashMotionPrepared && UsesX2HorizontalAirClock &&
+                !AirDashing && !(RecoveringAirDash && ArmorAirDashState.Initialized));
         // $01:BEB4 checks energy ($AF60..AF68) and held Shot ($AF78).
         // The player sees the previous attachment before the late weapon
         // pass. The last paid tick still refreshes +$50 at $01:BEF5.
@@ -60,7 +66,7 @@ public partial class Player
                 RefreshAnimation();
             }
         }
-        else if (Shooting && !holdChainTimer && !(frost ? HoldX3FrostArmTimer : HoldX3GroundFiringTimer))
+        else if (Shooting && !holdChainTimer && !holdSpecialTimer && !(frost ? HoldX3FrostArmTimer : HoldX3GroundFiringTimer))
         {
             // X2 $08:9CCC -> $B9C8 prepares the jump before $B930 can
             // decrement +$50. Walking jumps that already moved still tick.

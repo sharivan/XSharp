@@ -85,6 +85,10 @@ public partial class Player
             // The last movement sets +$52 to $FF but holds cell 16.
             if (pose != 46)
             {
+                // A $5E exit into $56 holds the Burner cell. Its elapsed
+                // script time cannot be inferred from the air dash timer.
+                if (UsesX2HorizontalAirClock && horizontalDashRequestPose.HasValue && x2HeldDashTicks.HasValue)
+                    return x2HeldDashTicks;
                 int timer = ArmorAirDashState.Timer;
                 return DashCellTicks(timer == byte.MaxValue ? 16 : 16 - timer);
             }
