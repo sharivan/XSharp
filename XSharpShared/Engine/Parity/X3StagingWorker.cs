@@ -81,6 +81,10 @@ internal sealed class X3StagingWorker
         RemainingBytes = length;
     }
 
+    // The bounded source bytes never change. Keep speculative progress
+    // private until the scheduler and post have also completed.
+    internal X3StagingWorker CopyForAdvance() => (X3StagingWorker)MemberwiseClone();
+
     public X3StagingSlice Advance(SnesNtscCpuClock clock)
     {
         ArgumentNullException.ThrowIfNull(clock);

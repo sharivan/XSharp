@@ -30,8 +30,6 @@ internal ref partial struct X3TaskReturnClock
 
     private X3StagingGrant Grant(ReadOnlySpan<byte> image)
     {
-        const int install = 210; // $813C..8148
-        const int restore = 244; // $814B..8159, PLP selects two word pulls
         bool first = memory[0x40] == 1;
         bool waiting = !first && Word(0x17D) == 0xB238;
         if (Word(0x42) != 0xB1FC || Word(0x46) != 0x17F || Word(0x96) != 0x2BF ||
@@ -51,7 +49,14 @@ internal ref partial struct X3TaskReturnClock
             throw new NotSupportedException("A new staging record requires a free worker.");
 
         var (cursor, request) = StagingRequest(image, first, waiting);
-        X3TaskReturn loader = Yield();
+        return Grant(cursor, request, first, waiting);
+    }
+
+    private X3StagingGrant Grant(int cursor, int request, bool first, bool waiting)
+    {
+        const int install = 210; // $813C..8148
+        const int restore = 244; // $814B..8159, PLP selects two word pulls
+        X3TaskReturn loader = Yield(freshLoader: first);
         if (loader.Interrupt.HasValue || loader.DescriptorOffset != 0x10)
             throw new NotSupportedException("The player did not yield directly to the loader.");
 
@@ -93,7 +98,10 @@ internal ref partial struct X3TaskReturnClock
 
     // Both pointer layers are relative to $08:8623. A resumed X register
     // must refer to this group, including its terminator on release only.
-    private (int Start, int End) StagingGroup(ReadOnlySpan<byte> image)
+    private (int Start, int End) StagingGroup(ReadOnlySpan<byte> image) =>
+        StagingGroup(image, memory[0x1FAE], memory[0x1F18]);
+
+    private static (int Start, int End) StagingGroup(ReadOnlySpan<byte> image, byte stageId, byte group)
     {
         if (image.Length < 0x48000)
             throw new InvalidDataException("Missing X3 object program directory.");
@@ -103,7 +111,7 @@ internal ref partial struct X3TaskReturnClock
                 throw new InvalidDataException("Object pointer leaves bank $08.");
 
         int tables = Read(bank, 0);
-        int stage = 2 * memory[0x1FAE];
+        int stage = 2 * stageId;
         if (stage >= tables || tables > 512 || (tables & 1) != 0)
             throw new InvalidDataException("Unknown object stage.");
         int table = Read(bank, stage);
@@ -118,7 +126,7 @@ internal ref partial struct X3TaskReturnClock
         int lists = bank.Length, slot = tables;
         for (; slot < lists; slot += 2)
             lists = System.Math.Min(lists, Read(bank, slot));
-        int selected = table + 2 * memory[0x1F18];
+        int selected = table + 2 * group;
         if (slot != lists || selected >= System.Math.Min(lists, end))
             throw new InvalidDataException("Unknown object group.");
         int start = Read(bank, selected);

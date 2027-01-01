@@ -37,35 +37,41 @@ internal ref partial struct X3TaskReturnClock
     {
         var path = StagingCamera(clock, memory, directory, program, out var state, out var work);
         long yieldAt = path.clock.MasterCycles;
-        var loader = path.Yield();
+        var transfer = path.TransferObject(program.Image.Span, state);
+        var task = path.TransferPost(transfer, admitted, portReady, out long cleared);
+        clock.AdvanceCpuWork(task.CpuMasterCycles + task.NormalHandler.CpuMasterCycles +
+            task.NormalHandler.DmaMasterCycles + (task.NormalInterrupt.ReplacedIdle ? 2 : 0));
+        return new(work.Events, work.Meters, work.Records, work.Command, yieldAt, cleared, transfer, task);
+    }
+
+    private X3TaskResume TransferPost(X3StagingTransfer transfer, X3PadSample admitted, bool? portReady,
+        out long cleared)
+    {
+        var loader = Yield(freshLoader: false);
         if (loader.Interrupt.HasValue || loader.NextPc != 0x814B || loader.DescriptorOffset != 0x10)
             throw new NotSupportedException("The player did not resume the loader directly.");
 
-        var transfer = path.TransferObject(program.Image.Span, state);
         bool release = transfer.Boundary == X3StagingBoundary.Released;
         // $814B..8159 and two returns through $B295. $815A releases
         // the descriptor instead of stacking another pair of word indexes.
         int cost = 244 + 42 + 28 + 42 + transfer.CpuMasterCycles + (release ? 98 : 0);
-        path.cpu += cost;
-        if (path.clock.AdvanceCpuWork(cost).VBlankEdges != 0)
+        cpu += cost;
+        if (clock.AdvanceCpuWork(cost).VBlankEdges != 0)
             throw new NotSupportedException("VBlank intervenes during the loader visit.");
-        path.stack = transfer.Boundary switch
+        stack = transfer.Boundary switch
         {
             X3StagingBoundary.Released => 0x17F,
             X3StagingBoundary.NextResource => 0x17B,
             _ => 0x173
         };
-        var acknowledgement = release ? path.Scan(0x20) : path.Yield(loader: true);
-        if (!acknowledgement.PostCleared || acknowledgement.Interrupt.HasValue || path.clock.Scanline >= 225)
+        var acknowledgement = release ? Scan(0x20) : Yield(loader: true);
+        if (!acknowledgement.PostCleared || acknowledgement.Interrupt.HasValue || clock.Scanline >= 225)
             throw new NotSupportedException("Another task or interrupt precedes the acknowledgement.");
 
-        long cleared = path.clock.MasterCycles;
-        var strips = X3CameraStripClock.FromOrdinaryScan(state);
-        var transfers = path.PlanTransfers(strips.Payloads, admitted, portReady);
-        var task = path.AfterAcknowledgement(acknowledgement, transfers, admitted, 0x13D);
-        clock.AdvanceCpuWork(task.CpuMasterCycles + task.NormalHandler.CpuMasterCycles +
-            task.NormalHandler.DmaMasterCycles + (task.NormalInterrupt.ReplacedIdle ? 2 : 0));
-        return new(work.Events, work.Meters, work.Records, work.Command, yieldAt, cleared, transfer, task);
+        cleared = clock.MasterCycles;
+        var strips = X3CameraStripClock.FromOrdinaryScan(memory);
+        var transfers = PlanTransfers(strips.Payloads, admitted, portReady);
+        return AfterAcknowledgement(acknowledgement, transfers, admitted, 0x13D);
     }
 
     private static X3TaskReturnClock StagingCamera(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory,

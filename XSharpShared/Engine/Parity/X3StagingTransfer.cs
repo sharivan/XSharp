@@ -32,11 +32,26 @@ internal ref partial struct X3TaskReturnClock
         var (start, end) = StagingGroup(image);
         int cursor = Word(nested ? 0x17B : 0x178);
         bool release = Word(0x17D) == 0xB27D;
+        var saved = new ObjectProgress(cursor, memory[0x98], Word(0xEE), Word(0xF0), Word(0x48), memory[0x4A],
+            nested ? Word(0x16E) : 0, nested && Word(0x175) == 0xB330, Word(0xF9));
+        if (nested && saved.Script == 0)
+            throw new NotSupportedException("Missing object script continuation.");
+        return TransferObject(image, state, start, end, saved, release);
+    }
+
+    private readonly record struct ObjectProgress(int Cursor, int Request, int Source, int Consumed, int Destination,
+        byte Attributes, int Script, bool Marker, int Produced);
+
+    private static X3StagingTransfer TransferObject(ReadOnlySpan<byte> image, byte[] state,
+        int start, int end, ObjectProgress saved, bool release)
+    {
+        int cursor = saved.Cursor;
+        bool nested = saved.Script != 0;
         if (cursor < start || cursor > end || (cursor - start) % 6 != 0 || (cursor == end) != release)
             throw new NotSupportedException("The loader is not at a transfer or group terminator.");
         if (release)
-            return new(X3StagingBoundary.Released, 22 + 216, cursor, 0, Word(0xEE), Word(0xF0),
-                Word(0x48), memory[0x4A], memory[0x1F38], memory[0xA1], ReadOnlyMemory<byte>.Empty);
+            return new(X3StagingBoundary.Released, 22 + 216, cursor, 0, saved.Source, saved.Consumed,
+                saved.Destination, saved.Attributes, state[0x1F38], state[0xA1], ReadOnlyMemory<byte>.Empty);
 
         var record = image.Slice(ObjectDirectory + cursor, 6);
         int request = record[0], destination = ReadObjectWord(record, 1);
@@ -44,8 +59,8 @@ internal ref partial struct X3TaskReturnClock
         for (int at = start; at < cursor; at += 6)
             source += X3StagingWorker.Lookup(image, image[ObjectDirectory + at]).Length;
         int length = X3StagingWorker.Lookup(image, request).Length;
-        if (memory[0x98] != request || Word(0xF9) != source + length || destination == 0x8000 ||
-            nested && (Word(0xEE) != source || Word(0x48) != destination))
+        if (saved.Request != request || saved.Produced != source + length || destination == 0x8000 ||
+            nested && (saved.Source != source || saved.Destination != destination))
             throw new NotSupportedException("Expected the matching staged resource and VRAM destination.");
 
         // $08:D7C9 contains word offsets relative to the same directory.
@@ -76,8 +91,8 @@ internal ref partial struct X3TaskReturnClock
             at += row.Size;
         }
 
-        bool marker = nested && Word(0x175) == 0xB330;
-        int next = nested ? Word(0x16E) : script;
+        bool marker = saved.Marker;
+        int next = nested ? saved.Script : script;
         int consumed = 0;
         while (script < next)
         {
@@ -86,14 +101,14 @@ internal ref partial struct X3TaskReturnClock
             consumed += previous.Units * 16;
             script += previous.Size;
         }
-        if (script != next || consumed >= length || nested && Word(0xF0) != consumed)
+        if (script != next || consumed >= length || nested && saved.Consumed != consumed)
             throw new NotSupportedException("Inconsistent object script position.");
 
         // $B31F reloads the shared cursor before testing the budget.
         // $B331 retries the same marker until the next row can be written.
         int cpu = !nested ? 40 + 170 + 674 : marker ? 0 : 96;
         int original = state[0xA4];
-        byte attributes = state[0x4A];
+        byte attributes = saved.Attributes;
         X3StagingBoundary stop;
         while (true)
         {

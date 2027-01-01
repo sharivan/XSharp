@@ -124,7 +124,7 @@ internal ref partial struct X3TaskReturnClock
         Step(0x00998C, 42, 6, stackDelta: 2);
     }
 
-    private X3TaskReturn Yield(bool loader = false)
+    private X3TaskReturn Yield(bool loader = false, bool? freshLoader = null)
     {
         Step(0x8162, 46, stackDelta: -2);
         // The player saves byte indexes. The object loader at $B292
@@ -144,10 +144,10 @@ internal ref partial struct X3TaskReturnClock
         Step(0x8181, 22, 6);
         Step(0x811B, 22, 6);
 
-        return Scan(loader ? 0x20 : 0x10);
+        return Scan(loader ? 0x20 : 0x10, freshLoader);
     }
 
-    private X3TaskReturn Scan(int start)
+    private X3TaskReturn Scan(int start, bool? freshLoader = null)
     {
         for (int offset = start; ; offset += 0x10)
         {
@@ -167,7 +167,10 @@ internal ref partial struct X3TaskReturnClock
             Step(0x810D, 22, 6);
             Step(0x810F, 30); // LDA $30,X
             Step(0x8111, 16);
-            byte status = memory[0x30 + offset];
+            // A carried group owns $40. Its first dispatch installs the
+            // loader. Every subsequent yield saved $0102 for the next post.
+            bool carried = offset == 0x10 && freshLoader.HasValue;
+            int status = carried ? freshLoader == true ? 1 : 2 : memory[0x30 + offset];
             if (status == 1)
             {
                 Step(0x813C, 22, 6);
@@ -182,7 +185,7 @@ internal ref partial struct X3TaskReturnClock
             }
             Step(0x8117, 16);
             Step(0x8119, 44); // DEC $31,X. A zero byte wraps.
-            if (memory[0x31 + offset] == 1)
+            if (carried || memory[0x31 + offset] == 1)
             {
                 Step(0x814B, 22, 6);
                 return Finish(0x814B, offset);

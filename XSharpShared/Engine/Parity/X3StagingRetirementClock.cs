@@ -23,8 +23,13 @@ internal ref partial struct X3TaskReturnClock
         var path = new X3TaskReturnClock(clock, released, retired: true);
         if (path.Word(0x92) != 0xB730)
             throw new NotSupportedException("Unexpected final worker entry.");
-        var strips = X3CameraStripClock.FromOrdinaryScan(released);
-        var work = path.PlanTransfers(strips.Payloads, admitted, portReady);
+        return path.WorkerExit(admitted, portReady, path.Word(0x34) + 5);
+    }
+
+    private X3StagingRetirement WorkerExit(X3PadSample admitted, bool? portReady, int restoredStack)
+    {
+        var strips = X3CameraStripClock.FromOrdinaryScan(memory);
+        var work = PlanTransfers(strips.Payloads, admitted, portReady);
 
         // $815A selects the current descriptor, clears it and advances
         // past $60. $8128 then clears the post and jumps to $80FB.
@@ -36,10 +41,10 @@ internal ref partial struct X3TaskReturnClock
             throw new NotSupportedException("The scheduler can still clear an intervening post.");
 
         clock.AdvanceCpuWork(exit);
-        path.cpu = exit;
-        path.stack = path.Word(0x96);
-        var (empty, arrival) = path.WaitForPlayer(work);
-        return new(arrival, path.NormalHandler(work, admitted), path.cpu, empty, path.Word(0x34) + 5,
-            unchecked((byte)(released[0x9CB] + 1)));
+        cpu = exit;
+        stack = 0x2BF;
+        var (empty, arrival) = WaitForPlayer(work);
+        return new(arrival, NormalHandler(work, admitted), cpu, empty, restoredStack,
+            unchecked((byte)(memory[0x9CB] + 1)));
     }
 }

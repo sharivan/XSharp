@@ -8,7 +8,7 @@ using Xunit;
 
 namespace XSharp.Tests;
 
-public sealed class X3StagingTransferTests
+public sealed partial class X3StagingTransferTests
 {
     private static (byte[] Ram, byte[] Image) Setup()
     {
@@ -133,54 +133,75 @@ public sealed class X3StagingTransferTests
     private static string Capture => Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CLOCK") ?? "",
         "scatter.jsonl");
 
+    private static string Grants => Path.Combine(Path.GetDirectoryName(Capture) ?? "", "staging.jsonl");
+
     private sealed class PrivateTransferFact : FactAttribute
     {
-        public PrivateTransferFact()
+        public PrivateTransferFact(bool grants = false)
         {
             if (!File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")) ||
                 !Directory.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CAPTURES")) ||
-                !Directory.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CLOCK")) || !File.Exists(Capture))
-                Skip = "Run x3_staging_work.py --scatter with the private X3 USA image and captures.";
+                !Directory.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CLOCK")) || !File.Exists(Capture) ||
+                grants && !File.Exists(Grants))
+                Skip = "Run x3_staging_work.py with --scatter and without it for the two private clock exports.";
         }
     }
 
     private sealed record Visit(string Key, int Sample, long Camera, byte[] Memory, byte[] Links, long Yield,
-        long Clear, int Device, int Pages, int Reads, long Next);
+        long Clear, int Device, int Pages, int Reads, long Next, long? Grant = null);
 
-    [PrivateTransferFact]
-    public void TransfersAndReleasesMatchTheLiveQueueAndNextPlayerFetch()
+    private static byte[] ReadImage()
     {
         var image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
         Assert.Equal("65B03268AFAC296330E8FF8D60DD0825879E13ED658B37713C034A3BD074F1D7",
             Convert.ToHexString(SHA256.HashData(image)));
-        var data = File.ReadAllBytes(Capture);
-        Assert.Equal("CEE4F04B4E18B14766D9F73922D374CFB6B62CE63FEC25F5BA4E447372E29418",
-            Convert.ToHexString(SHA256.HashData(data)));
-        int samples = 0, entries = 0, bytes = 0;
+        return image;
+    }
+
+    private static List<Visit> ReadVisits(string file, string hash)
+    {
+        var data = File.ReadAllBytes(file);
+        Assert.Equal(hash, Convert.ToHexString(SHA256.HashData(data)));
         using var reader = new StreamReader(new MemoryStream(data));
         var visits = new List<Visit>();
         while (reader.ReadLine() is string line) visits.Add(JsonSerializer.Deserialize<Visit>(line)!);
-        foreach (var group in visits.GroupBy(row => row.Key))
+        return visits;
+    }
+
+    private static List<Visit> TransferVisits() =>
+        ReadVisits(Capture, "CEE4F04B4E18B14766D9F73922D374CFB6B62CE63FEC25F5BA4E447372E29418");
+
+    private static (byte[] Scene, DemoMovie Movie) ReadRecording(string key)
+    {
+        var (title, sceneHash, movieHash) = key switch
         {
-            var (title, sceneHash, movieHash) = group.Key switch
-            {
-                "HC" => ("Catfish Stage (heart tank)",
-                    "1287DB69CA97760A820B49A9CEAA895EF07670C69D87D690E1398E6C5B8C5D62",
-                    "DB12B9814498B394EE71602B56E59CED531697E8B23489EF496A8FAFF85B71DE"),
-                "NC" => ("Catfish Stage (neons to heart tank)",
-                    "19AD540E9F2F1E0BCA3E0006D7050A4F4B5A33855BC536281973AA3A42B5F636",
-                    "931BFD02446D98FFE459958B1D9695802CA5B7F9514EEC58163419E7AE38BE88"),
-                "AC" => ("Catfish Stage (climbing to body armor)",
-                    "8CDC4C7D5EB87E242F32628E42290283900E7D37C261E7BA64A7DC842FAFBCDB",
-                    "C1BBD12A24A9358A47CAF0CC04A63EB63F93CCE5D0CAEBBF18477EFAA48F5B9A"),
-                _ => throw new InvalidDataException("Unexpected staging capture.")
-            };
-            string root = Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CAPTURES")!, title);
-            string input = Path.Combine(root, "source.bk2");
-            byte[] scene = File.ReadAllBytes(Path.Combine(root, "scene-memory.bin"));
-            Assert.Equal(sceneHash, Convert.ToHexString(SHA256.HashData(scene)));
-            Assert.Equal(movieHash, Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(input))));
-            var movie = Bk2MovieFile.Read(input);
+            "HC" => ("Catfish Stage (heart tank)",
+                "1287DB69CA97760A820B49A9CEAA895EF07670C69D87D690E1398E6C5B8C5D62",
+                "DB12B9814498B394EE71602B56E59CED531697E8B23489EF496A8FAFF85B71DE"),
+            "NC" => ("Catfish Stage (neons to heart tank)",
+                "19AD540E9F2F1E0BCA3E0006D7050A4F4B5A33855BC536281973AA3A42B5F636",
+                "931BFD02446D98FFE459958B1D9695802CA5B7F9514EEC58163419E7AE38BE88"),
+            "AC" => ("Catfish Stage (climbing to body armor)",
+                "8CDC4C7D5EB87E242F32628E42290283900E7D37C261E7BA64A7DC842FAFBCDB",
+                "C1BBD12A24A9358A47CAF0CC04A63EB63F93CCE5D0CAEBBF18477EFAA48F5B9A"),
+            _ => throw new InvalidDataException("Unexpected staging capture.")
+        };
+        string root = Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CAPTURES")!, title);
+        string input = Path.Combine(root, "source.bk2");
+        byte[] scene = File.ReadAllBytes(Path.Combine(root, "scene-memory.bin"));
+        Assert.Equal(sceneHash, Convert.ToHexString(SHA256.HashData(scene)));
+        Assert.Equal(movieHash, Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(input))));
+        return (scene, Bk2MovieFile.Read(input));
+    }
+
+    [PrivateTransferFact]
+    public void TransfersAndReleasesMatchTheLiveQueueAndNextPlayerFetch()
+    {
+        var image = ReadImage();
+        int samples = 0, entries = 0, bytes = 0;
+        foreach (var group in TransferVisits().GroupBy(row => row.Key))
+        {
+            var (scene, movie) = ReadRecording(group.Key);
             foreach (var row in group)
             {
                 samples++;

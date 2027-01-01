@@ -44,15 +44,20 @@ internal ref partial struct X3TaskReturnClock
             throw new NotSupportedException("The worker does not suspend at a pending post.");
 
         var path = new X3TaskReturnClock(clock, memory);
+        return path.WorkerPost(dispatch, admitted, portReady, path.Word(0x34) + 5);
+    }
+
+    private X3StagingResume WorkerPost(int dispatch, X3PadSample admitted, bool? portReady, int restoredStack)
+    {
         var strips = X3CameraStripClock.FromOrdinaryScan(memory);
         // BIT through the successful $8106 branch belongs to the worker.
         // $8108 then increments the task counter, selects $30 and restores
         // the byte-width player stack. No empty scheduler poll intervenes.
         int resume = checked(dispatch + 46 + 16 + 160 + 292);
-        var work = path.PlanTransfers(strips.Payloads, admitted, portReady, resume);
+        var work = PlanTransfers(strips.Payloads, admitted, portReady, resume);
         work.Apply(clock);
         clock.AdvanceCpuWork(resume);
-        return new(path.NormalHandler(work, admitted), resume, path.Word(0x34) + 5,
+        return new(NormalHandler(work, admitted), resume, restoredStack,
             unchecked((byte)(memory[0x9CB] + 1)));
     }
 }
