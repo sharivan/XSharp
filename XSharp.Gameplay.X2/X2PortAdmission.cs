@@ -123,6 +123,7 @@ public sealed class X2PortAdmission
     public bool Admitted { get; private set; }
     public int Interrupts => Cpu.Timing.Count;
     internal int InitialPostRelease { get; private set; }
+    internal byte InitialTaskCounter { get; private init; }
     public long LastVector => Cpu.Timing.LastEntry;
     public ushort ReturnAddress { get; private set; }
     public long UsableCycles => Cpu.Timing.Intrinsic + Cpu.InterruptWork + normalWork;
@@ -158,7 +159,7 @@ public sealed class X2PortAdmission
         for (int slot = 1; slot <= 6; slot++)
             if (ram[0x20 + slot * 0x20] != 0) return null;
         var pending = X2PendingPortBlock.Resume(clock, registers, ram);
-        return pending == null ? null : new(pending, clock, registers, firstPulse);
+        return pending == null ? null : new(pending, clock, registers, firstPulse) { InitialTaskCounter = ram[0x9CB] };
     }
 
     public void Advance() => Advance(null);

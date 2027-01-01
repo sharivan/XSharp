@@ -81,6 +81,7 @@ public abstract partial class BaseEngine
             taskCounter = game switch
             {
                 OriginalGame.X1 => Demo.X1TaskCounter,
+                OriginalGame.X2 => Demo.X2TaskCounter,
                 OriginalGame.X3 => x?.X3TaskCounter,
                 _ => null
             },

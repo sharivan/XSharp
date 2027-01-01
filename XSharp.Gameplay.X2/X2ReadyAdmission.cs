@@ -24,6 +24,7 @@ internal sealed class X2ReadyAdmission : IX2ReadyAdmission
     internal SnesNtscCpuClock Clock => timing.Clock;
     public int FirstPost { get; }
     public int? InitialPostRelease { get; }
+    public byte? TaskCounter { get; private set; }
     public X2StageOpening Ready { get; private set; }
     public bool PlayerRequested { get; private set; }
     internal X2SpawnDispatch? Spawn { get; private set; }
@@ -94,6 +95,7 @@ internal sealed class X2ReadyAdmission : IX2ReadyAdmission
             throw new ArgumentOutOfRangeException(nameof(life));
         FirstPost = incoming.Interrupts;
         InitialPostRelease = incoming.InitialPostRelease;
+        TaskCounter = incoming.InitialTaskCounter;
         timing = new(incoming.Clock);
         Vector = incoming.LastVector;
         ReturnAddress = incoming.ReturnAddress;
@@ -115,6 +117,7 @@ internal sealed class X2ReadyAdmission : IX2ReadyAdmission
             Vector = timing.LastEntry;
         }
         Admission = Clock.MasterCycles;
+        unchecked { TaskCounter++; } // $8105 INC $09CB, before restoring any task.
         // $8105 -> $8156, RTS, task dispatch and mode test at $96B0.
         const int restoreStage = 450 + 42 + 46 + 86;
         if (allocated && !Ready.HasReady)

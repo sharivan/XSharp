@@ -58,7 +58,9 @@ def validate(other, player, frame):
     game = other['level']['game'].lower()
     require(isinstance(values, dict) and {'logicCounter', 'taskCounter', 'inventory'} <= values.keys() and
             all(values[k] is None or _integer(values[k]) for k in ('logicCounter', 'taskCounter')) and
-            (game in ('x1', 'x3') or values['taskCounter'] is None) and _integer(values.get('brightness'), 0, 15) and
+            (game in ('x1', 'x3') or values['taskCounter'] is None or
+             (game == 'x2' and type(values.get('x2DisplayPost')) is bool)) and
+            _integer(values.get('brightness'), 0, 15) and
             type(values.get('healthCapacity')) is int and type(values.get('chargeMapped')) is bool, message)
     resource = values.get('resourceKey')
     require(resource is None or (game == 'x1' and isinstance(resource, list) and len(resource) == 3 and
@@ -366,7 +368,7 @@ def measurements(game, data, row):
     # byte observable instead of reducing every nonzero value to 'pending'.
     if game == 'x2' and values.get('x2DisplayPost') is not None:
         observed['x2DisplayPost'] = (data[0x9CE], 0xFF if values['x2DisplayPost'] else 0)
-    if game in ('x1', 'x3'):
+    if game in ('x1', 'x3') or (game == 'x2' and values['taskCounter'] is not None):
         observed['taskCounter'] = (data[0xB9B if game == 'x1' else 0x9CB], values['taskCounter'])
     if not other['timing'].get('paused'):
         observed['brightness'] = (data[intensity] & 15, values['brightness'])

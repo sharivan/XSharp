@@ -94,15 +94,21 @@ public sealed class X2PortAdmissionTests
     [Fact]
     public void ReadyContinuesOnTheSavedClockWithoutAnImage()
     {
-        var incoming = X2PortAdmission.Resume(Master, Registers, 7313, Memory());
+        var ram = Memory();
+        ram[0x9CB] = byte.MaxValue;
+        var incoming = X2PortAdmission.Resume(Master, Registers, 7313, ram);
         Assert.NotNull(incoming);
         while (!incoming.Admitted) incoming.Advance();
         var ready = new X2ReadyAdmission(incoming, 512, 0xA0, 26);
+        Assert.Equal(byte.MaxValue, ready.TaskCounter);
         Assert.Equal(23, incoming.InitialPostRelease);
         Assert.Equal(incoming.InitialPostRelease, ready.InitialPostRelease);
         Assert.Equal(24, ready.FirstPost);
         for (int i = 0; i < 166; ++i)
+        {
             ready.Advance([]);
+            Assert.Equal((byte)i, ready.TaskCounter);
+        }
         Assert.True(ready.PlayerRequested);
         Assert.Same(incoming.Clock, ready.Clock);
         Assert.Equal(501306L, ready.RetryCycles);

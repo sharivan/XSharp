@@ -28,6 +28,7 @@ public sealed class X2RuntimeReadyTests
             Assert.Null(game.Demo.X2ReadyAdmission);
             Assert.Equal(2, game.Demo.CapturedHolds);
             Assert.Null(game.Demo.X2DisplayPost);
+            Assert.Null(game.Demo.X2TaskCounter);
             game.AdvanceMovieLogic();
         }
         finally
@@ -73,6 +74,7 @@ public sealed class X2RuntimeReadyTests
             {
                 Assert.True(start.PlayerInitialized);
                 Assert.Null(game.Demo.X2DisplayPost);
+                Assert.Null(game.Demo.X2TaskCounter);
                 Assert.Null(game.Demo.X2StageAdmission);
                 Assert.Null(game.Demo.X2ReadyAdmission);
                 game.AdvanceMovieLogic();
@@ -84,6 +86,8 @@ public sealed class X2RuntimeReadyTests
             var entrance = game.Demo.X2ReadyAdmission!;
             Assert.Equal(24, entrance.FirstPost);
             Assert.Equal(23, entrance.InitialPostRelease);
+            byte initialTasks = start.LowRam.Span[0x9CB];
+            Assert.Equal(initialTasks, game.Demo.X2TaskCounter);
             Assert.True(game.Demo.X2DisplayPost);
             Assert.Equal(188, game.Demo.ReadyRemaining);
             var callbacks = new List<(int Display, int Address, long Ticks, int Return)>();
@@ -93,6 +97,7 @@ public sealed class X2RuntimeReadyTests
                 Assert.Equal(display, game.Demo.Position);
                 Assert.Equal(188 - display, game.Demo.ReadyRemaining);
                 Assert.Equal(display < 23, game.Demo.X2DisplayPost);
+                Assert.Equal(unchecked((byte)(initialTasks + System.Math.Max(0, display - 23))), game.Demo.X2TaskCounter);
                 Assert.Equal(display == 189, game.Demo.PlayerDispatched);
                 Assert.Equal(display == 189, clock.PlayerRequested);
                 if (display < 24)
@@ -127,6 +132,7 @@ public sealed class X2RuntimeReadyTests
         {
             game.Demo.StopPlayback();
             Assert.Null(game.Demo.X2DisplayPost);
+            Assert.Null(game.Demo.X2TaskCounter);
             Assert.Null(game.Demo.X2ReadyAdmission);
             Assert.Null(game.Demo.X2StageAdmission);
         }
@@ -151,6 +157,7 @@ public sealed class X2RuntimeReadyTests
             Assert.Equal(display, game.Demo.Position);
             Assert.Same(stage, game.Demo.X2StageAdmission);
             Assert.Equal(!burner && display is 483 or 490, game.Demo.X2DisplayPost);
+            Assert.Equal(stage.TaskCounter, game.Demo.X2TaskCounter);
             Assert.Equal(!burner && display is 484 or 491, game.Demo.TaskHeld);
             if (game.Demo.TaskHeld)
             {
@@ -603,6 +610,7 @@ public sealed class X2RuntimeReadyTests
         scene.Position = display * ram.Length;
         scene.ReadExactly(ram);
         Assert.Equal(ram[0x9CE], stage.DisplayPostPending!.Value ? 0xFF : 0);
+        Assert.Equal(ram[0x9CB], stage.TaskCounter);
         Assert.Equal(ram[0x9CC], stage.Clock.LogicCounter);
         Assert.Equal(Word(ram, 0x1E5D), stage.Clock.CameraX);
         Assert.Equal(Word(ram, 0x1E60), stage.Clock.CameraY);

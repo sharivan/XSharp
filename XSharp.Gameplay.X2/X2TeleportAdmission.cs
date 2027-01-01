@@ -42,6 +42,7 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
     internal X2NormalGameplayClock Clock { get; }
     internal X2NormalDisplayResult Display { get; private set; }
     public bool Held { get; private set; }
+    public byte? TaskCounter { get; private set; }
     // A blocked NMI interrupted the preceding task before $812B. The held
     // display resumes and clears that post without a new admission.
     public bool? DisplayPostPending => !Held && Display.BlockedNmi.HasValue;
@@ -53,6 +54,8 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
         X2MainControllerWork input, ushort inventory, X2SpawnDispatch spawn)
     {
         this.engine = engine;
+        // READY already counted the first player admission.
+        TaskCounter = ready.TaskCounter;
         Vector = ready.Vector;
         Admission = ready.Admission;
         ControllerEntry = ready.ControllerEntry;
@@ -116,6 +119,7 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
             Admission = next?.Admission;
             ControllerEntry = Held ? null : Clock.Clock.MasterCycles;
             if (Held) return true;
+            unchecked { TaskCounter++; }
             PendingEnemy = null;
             if (player.Action != 0x22)
             {

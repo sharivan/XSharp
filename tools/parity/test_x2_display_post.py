@@ -38,3 +38,23 @@ class X2DisplayPost(unittest.TestCase):
         self.other['level']['game'] = 'X3'
         with self.assertRaisesRegex(ValueError, 'Invalid diagnostic globals'):
             self.read()
+
+    def test_x2_counts_admissions_independently_of_logic(self):
+        self.assertNotIn('taskCounter', self.read())
+        self.ram[0x9CB:0x9CD] = bytes((255, 17))
+        self.values.update(taskCounter=0, x2DisplayPost=False)
+        fields = self.read()
+        self.assertEqual((255, 0), fields['taskCounter'])
+        self.assertEqual((17, 0), fields['logicCounter'])
+        self.values.update(taskCounter=255, x2DisplayPost=True)
+        self.assertEqual((255, 255), self.read()['taskCounter'])
+
+    def test_x2_requires_the_signal_owner_and_an_unsigned_byte(self):
+        self.values['taskCounter'] = 0
+        with self.assertRaisesRegex(ValueError, 'Invalid diagnostic globals'):
+            self.read()
+        self.values['x2DisplayPost'] = False
+        for value in (True, -1, 256, '0'):
+            self.values['taskCounter'] = value
+            with self.assertRaisesRegex(ValueError, 'Invalid diagnostic globals'):
+                self.read()

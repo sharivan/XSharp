@@ -23,6 +23,8 @@ public sealed partial class DemoController
     internal IX2ReadyAdmission? X2ReadyAdmission { get; private set; }
     internal bool? X2DisplayPost => X2StageAdmission is { } stage ? stage.DisplayPostPending :
         X2ReadyAdmission is { PlayerRequested: false, InitialPostRelease: int release } ? Position < release : null;
+    internal byte? X2TaskCounter => X2StageAdmission is { } stage ? stage.TaskCounter :
+        X2ReadyAdmission is { PlayerRequested: false } ready ? ready.TaskCounter : null;
     private int openingScroll;
     internal BizHawkStart ImportedStart
     {
