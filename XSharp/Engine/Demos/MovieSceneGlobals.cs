@@ -76,6 +76,8 @@ public abstract partial class BaseEngine
             healthCapacity = HealthCapacity.RawValue,
             resourceKey = game == OriginalGame.X1 && CurrentLevelPackage != null ?
                 new[] { resources.ObjectTile, resources.BackgroundTile, resources.Palette } : null,
+            x3ResourceRequest = game == OriginalGame.X3 && CurrentLevelPackage != null ?
+                new[] { resources.ObjectTile, resources.BackgroundTile, resources.Palette } : null,
             chargeMapped = CanObserveMovieCharge(x, game, selected, offset),
             x2BaseCharge = game == OriginalGame.X2 && session is { SelectedWeaponId: null }
                 ? x?.ObserveMovieX2BaseCharge() : null,

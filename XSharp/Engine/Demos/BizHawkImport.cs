@@ -374,6 +374,10 @@ namespace XSharp.Engine
             }
             else if (!start.LoadingCheckpoint && start.Game is OriginalGame.X2 or OriginalGame.X3)
             {
+                if (start.Game == OriginalGame.X3 && customLevel != null &&
+                    BizHawkStart.X3Resources(CurrentLevelPackage, ram) is { } resources)
+                    SetPackageResources(resources);
+
                 // X2 $01:892B and X3 $01:8BA0 replace only the pixel words.
                 // Seed +04/+07 before the first shot. The pools share addresses
                 // but not owners. An interrupted load still has the old scene.

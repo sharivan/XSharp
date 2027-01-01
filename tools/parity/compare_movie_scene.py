@@ -769,7 +769,8 @@ def compare_records(trace, identity, inputs, read_native, pin, entry=None, root=
     metrics = {key: dict(equal=0, different=0, unavailable=0) for key in FIELDS}
     metrics['rawStateFamily'] = dict(equal=0, different=0, unavailable=0)
     if identity['game'] == 'x3':
-        metrics['x3SavedControllerFamily'] = dict(equal=0, different=0, unavailable=0)
+        for field in ('x3SavedControllerFamily', 'x3ResourceRequest', 'x3IdleResourceKey'):
+            metrics[field] = dict(equal=0, different=0, unavailable=0)
     if identity['game'] == 'x2':
         for field in movie_scene_globals.X2_BACKGROUND_FIELDS:
             metrics[field] = dict(equal=0, different=0, unavailable=0)

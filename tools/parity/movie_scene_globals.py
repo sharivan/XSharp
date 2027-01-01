@@ -63,6 +63,9 @@ def validate(other, player, frame):
     resource = values.get('resourceKey')
     require(resource is None or (game == 'x1' and isinstance(resource, list) and len(resource) == 3 and
                                  all(type(n) is int for n in resource)), message)
+    x3_request = values.get('x3ResourceRequest')
+    require(x3_request is None or (game == 'x3' and isinstance(x3_request, list) and len(x3_request) == 3 and
+                                   all(_integer(n) for n in x3_request)), message)
     if values['chargeMapped']:
         require(player and all(_integer(n) for n in _charge(game, player)), message)
         if game == 'x1':
@@ -358,6 +361,14 @@ def measurements(game, data, row):
         # Preserve BizHawkStart.X1Resources' stricter completed-state test.
         if data[0xD3] == 4 and not any(data[a] for a in (0x40, 0x50, 0x90, 0xF4)):
             observed['resourceKey'] = request
+    # X3 $39:C030 posts before $00:B1FC starts. Descriptor counts can
+    # remain nonzero after retirement. Only the status bytes own the slots.
+    if (game == 'x3' and live and data[0x1FAE] == other['level']['stage'] and
+            data[0xD2] == 4 and data[0xD3] == 0):
+        request = list(data[0x1F18:0x1F1B]), values.get('x3ResourceRequest')
+        observed['x3ResourceRequest'] = request
+        if not any(data[a] for a in (0x40, 0x50, 0x90, 0xF4, 0xF5)):
+            observed['x3IdleResourceKey'] = request
     observed['healthCapacity'] = (data[equipment+1] << 16, values['healthCapacity'])
     inv = values['inventory']
     if inv is None:
