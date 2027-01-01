@@ -67,13 +67,11 @@ public sealed partial class LadderGapPhysicsTests
     {
         var player = SurfacePlayer(material, profile);
         var start = player.Origin;
-        if (profile == "x3")
-        {
-            // A supplied floor bit has not yet armed the late X3 ice pass.
-            player.Tick(Keys.NONE);
-            Assert.Equal(start, player.Origin);
-            Assert.True(player.Standing);
-        }
+        // X2 $00:CF10 and X3 $00:D9F7 arm the slope after the first
+        // movement visit. Initial support alone does not supply drift.
+        player.Tick(Keys.NONE);
+        Assert.Equal(start, player.Origin);
+        Assert.True(player.Standing);
         player.Tick(Keys.NONE);
         Assert.Equal(start.X + FixedSingle.FromSubpixels(direction * 1016), player.Origin.X);
         Assert.Equal(0, player.Velocity.X);

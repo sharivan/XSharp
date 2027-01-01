@@ -26,6 +26,7 @@ public sealed class X2EnemiesModule : IGameContentModule
         registry.RegisterSubtype(OriginalGame.X2, 0x58, 1, Tubamail.PlaceDescending);
         registry.Register(OriginalGame.X2, 0x40, IceBlock.Create, typeof(IceBlock));
         registry.Register(OriginalGame.X2, 0x42, WheelGatorBarrier.Create, typeof(WheelGatorBarrier));
+        registry.Register(OriginalGame.X2, 0x4F, CrystalBridge.Create, typeof(CrystalBridge));
         registry.Register(OriginalGame.X2, 0x51, CrystalBlock.Create, typeof(CrystalBlock));
         registry.Register(OriginalGame.X2, 0x52, OstrichRamp.Create, typeof(OstrichRamp));
         registry.Register(OriginalGame.X2, 0x53, MagnaQuartz.Create, typeof(MagnaQuartz));

@@ -40,11 +40,13 @@ public partial class Player
         if (DeferSlopeContact &&
             collider == worldCollider && collider.LandedOnSlope && Falling && Velocity.Y > 0 && !WasLanded)
             return true;
-        if (!Physics.UseOriginalSlopeContact || collider != worldCollider || Velocity.Y != 0 ||
+        bool burner = Physics is MegaManX2PhysicsProfile && sceneControlPrepared && sceneControlPose == PlayerState.DASH;
+        if (!Physics.UseOriginalSlopeContact || collider != worldCollider || (Velocity.Y != 0 && !burner) ||
             !(Walking || Standing || Dashing || PostDashing))
             return false;
 
-        if (TrySampleSlope(collider, dx, out var material, out var correction))
+        int reach = collider.Underwater || Physics is MegaManX2PhysicsProfile && iceSlopeSpeed != 0 ? 6 : 4;
+        if (TrySampleSlope(collider, dx, out var material, out var correction, reach))
         {
             // A diagonal sweep against a wall can shorten both axes. X2
             // resolves X first, then writes only integer Y ($08:D2AC).
@@ -58,7 +60,7 @@ public partial class Player
         // The center can move from the last slope sample onto a level tile in
         // one update. Follow its surface within the same grounded probe range.
         if (dx != 0 && material.IsSolidBlock() && correction > 0 &&
-            correction <= (collider.Underwater ? 6 : 4) &&
+            correction <= reach &&
             TrySampleSlope(collider, 0, out _, out var currentCorrection) && currentCorrection == 0)
         {
             motion = (dx, correction);
@@ -67,10 +69,10 @@ public partial class Player
         // At a descending lip the center has left the slope but the rear
         // foot can still reach the solid base. Only follow it within the
         // grounded probe depth, preserving the fractional Y coordinate.
-        if (Physics is StrictMegaManXPhysicsProfile && dx != 0 && material == CollisionData.NONE &&
+        if ((Physics is StrictMegaManXPhysicsProfile || Physics is MegaManX2PhysicsProfile && iceSlopeSpeed != 0) &&
+            dx != 0 && material == CollisionData.NONE &&
             collider.LandedOnSlope && TrySampleSlope(collider, 0, out _, out var oldCorrection) && oldCorrection == 0)
         {
-            int reach = collider.Underwater ? 6 : 4;
             var rear = dx > 0 ? collider.DownCollider.Left : collider.DownCollider.Right - 1;
             var point = new Vector((rear + dx).Floor(), collider.Box.Bottom.Floor() + reach);
             var surface = Engine.World.ForegroundLayout.GetMapFrom(point)?.CollisionData;

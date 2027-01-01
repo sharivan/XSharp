@@ -83,6 +83,10 @@ internal static class CrystalTerrain
             Strip(engine, top + (0, row * 16), (16, 0), CrackedQuartz[row], clear);
     }
 
+    // $04:E620, stage six, selector three. The replacement uses a zero anchor.
+    internal static void ClearBridge(BaseEngine engine) =>
+        Strip(engine, (1408, 1200), (16, 0), [0, 0, 0, 0, 0, 0, 0, 0], true);
+
     private static void Strip(BaseEngine engine, Vector point, Vector step, int[] ids, bool clear)
     {
         if (engine.CurrentGame != OriginalGame.X2 || engine.CurrentStage != 6 ||

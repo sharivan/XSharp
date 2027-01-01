@@ -84,6 +84,10 @@ public partial class Player
             RestoreArmorAirDash(new(ArmorAirDashPhase.Recovery, incoming.X > 0, false,
                 0, 0, incoming, Vector.NULL_VECTOR));
         SetState(grounded?PlayerState.POST_DASH:PlayerState.FALL,0);
+        // $08/00 keeps the incoming VY on loss of support. $08:98B5
+        // initializes it before gravity on the following visit.
+        if (reason == SpeedBurnerExit.SupportLost && Physics is MegaManX2PhysicsProfile)
+            initializeFallAfterTransition = true;
         return new(Velocity,Vector.NULL_VECTOR,grounded?PlayerState.POST_DASH:PlayerState.FALL);
     }
 }

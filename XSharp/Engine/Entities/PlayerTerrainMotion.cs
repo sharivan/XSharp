@@ -24,7 +24,8 @@ public partial class Player
         // a $39/$3A base before testing for a center or edge probe.
         // Floor effects still use the lower material for belt direction.
         CollisionData Support(CollisionData lower, int column) =>
-            resolveSlopeBase && lower is CollisionData.UP_SLOPE_BASE or CollisionData.DOWN_SLOPE_BASE
+            (resolveSlopeBase && lower is CollisionData.UP_SLOPE_BASE or CollisionData.DOWN_SLOPE_BASE) ||
+            (Physics is MegaManX2PhysicsProfile && lower is CollisionData.SLIPPERY_UP_SLOPE_BASE or CollisionData.SLIPPERY_SLOPE_BASE)
                 ? layout.GetMapAtCell((y >> 4) - 1, column)?.CollisionData ?? CollisionData.NONE
                 : lower;
         var surface = layout.GetMapAtCell(y >> 4, x >> 4)?.CollisionData ?? CollisionData.NONE;
@@ -34,7 +35,7 @@ public partial class Player
             // X3 $04:C892 redispatches the center to the cell above a base.
             // A slope of height 16 still owns this foot, even though the
             // exclusive bottom is already in the next row.
-            if (Physics is MegaManX3PhysicsProfile &&
+            if (Physics is MegaManX3PhysicsProfile or MegaManX2PhysicsProfile &&
                 surface is CollisionData.UP_SLOPE_BASE or CollisionData.DOWN_SLOPE_BASE or
                     CollisionData.SLIPPERY_UP_SLOPE_BASE or CollisionData.SLIPPERY_SLOPE_BASE &&
                 TrySampleSlope(WorldCollider, 0, out var slope, out var correction) && correction == 0)
@@ -167,6 +168,15 @@ public partial class Player
         return push > 0 ? Origin.X > before : Origin.X < before;
     }
 
+    // X2 $08:9481 consumes the last slope sample before $00:CF10.
+    // Include it in the same sweep for normal actions and $5C/$5E.
+    private void IntegratePlayerMotion()
+    {
+        if (Physics is MegaManX2PhysicsProfile && iceSlopeSpeed != 0 && !Engine.Paused)
+            AddExternalVelocity((FixedSingle.FromSubpixels(IceDisplacement(Origin)), 0));
+        base.DoPhysics();
+    }
+
     private void ApplyFloorMotion(Vector before)
     {
         ApplyMudResistance(before);
@@ -188,7 +198,8 @@ public partial class Player
         else
         {
             SampleIce(surface);
-            if (!x3) push += IceDisplacement(before);
+            if (!x3 && (Physics is not MegaManX2PhysicsProfile || iceSlopeSpeed == 0))
+                push += IceDisplacement(before);
         }
         if (surface.IsMud())
         {

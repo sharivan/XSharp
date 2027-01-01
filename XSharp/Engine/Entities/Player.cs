@@ -4957,7 +4957,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (strictMotion)
             x1ExternalMotionX = ExternalVelocity.X;
         ApplyMagneticJumpLimit(MagneticDrain);
-        base.DoPhysics();
+        IntegratePlayerMotion();
         x3VehicleLaunchThisStep = false;
         ResolveX2WallKickSlopeSupport();
         if (Origin == before && RequestedPhysicsOrigin == before)

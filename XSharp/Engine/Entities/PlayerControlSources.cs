@@ -96,7 +96,15 @@ public partial class Player
         var speed = Velocity;
         var previous = LastVelocity;
         var before = Origin;
-        base.DoPhysics();
+        bool applyIce = Physics is MegaManX2PhysicsProfile && !Engine.Paused &&
+            sceneControlPose is PlayerState.DASH or PlayerState.FALL or PlayerState.JUMP or PlayerState.POST_DASH;
+        if (applyIce)
+        {
+            IntegratePlayerMotion();
+            SampleIce(FootMaterial());
+        }
+        else
+            base.DoPhysics();
         // $00:CF12 marks the player sweep. With +$2F clear, $08:CDE4
         // adds six to the foot offset. The down collider already includes
         // the first pixel. A fresh wait entered in mid-jump has no extension.

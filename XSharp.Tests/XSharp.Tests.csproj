@@ -17,6 +17,7 @@
     <None Include="../docs/parity/penguin-stage-begin/ground-contact-fixture.json" Link="Fixtures/X1/penguin-ground-contact.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/hotarion-window-fixtures.json" Link="Fixtures/Hotarion/windows.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/cloud-reviews/linux-x1-glow.json" Link="Fixtures/Hotarion/glow.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/parity/cloud-reviews/b238-snail-motion.csv" Link="Fixtures/X2/snail-motion.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/cloud-reviews/b179-carrier-overlap.csv" Link="Fixtures/b179-carrier-overlap.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x23-movies/drill-launches.csv" Link="Fixtures/X3/drill-launches.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x23-movies/frost-launches.csv" Link="Fixtures/X3/frost-launches.csv" CopyToOutputDirectory="PreserveNewest" />

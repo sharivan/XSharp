@@ -175,20 +175,25 @@ internal sealed class CrystalBlock : X2RoomEnemy, IPlayerSolidContactSource
 
     private void Burst(Vector origin)
     {
-        // $05:9404 enters with Y=8 and loops through zero. Each admitted
+        Scatter(origin, 9, 0);
+        PlayNativeSound(0x2C, "Crystal block fracture");
+        CrystalImpact.Request(false);
+    }
+
+    internal static void Scatter(Vector origin, int count, int stride)
+    {
+        // $05:9404 and $05:917F loop through zero. Each admitted
         // particle consumes a selector draw before any launch-speed draws.
         var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool;
-        for (int i = 8; i >= 0 && pool.HasFree && Engine.Entities.TryCreate<X2EnemyDebris>(out var created); i--)
+        for (int i = count - 1; i >= 0 && pool.HasFree && Engine.Entities.TryCreate<X2EnemyDebris>(out var created); i--)
         {
             var piece = created.Target;
             if (!pool.TryAllocate(piece.Index, out var slot))
                 throw new InvalidOperationException("The checked crystal debris slot became unavailable.");
             piece.AssignNativeSlot(slot);
             piece.FragmentSubtype = (byte)(0x85 + (Engine.RNG.NextValue() & 3));
-            piece.Origin = origin;
+            piece.Origin = origin + (i * stride, 0);
             piece.Spawn();
         }
-        PlayNativeSound(0x2C, "Crystal block fracture");
-        CrystalImpact.Request(false);
     }
 }
