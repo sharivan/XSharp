@@ -1,6 +1,8 @@
 # Retomada da meta Cloud de XSharp e HunterBaseStudio
 
-**Leia primeiro ao reabrir a tarefa.** Ponto de controle de 31/12/2026, 20h45 UTC.
+**Leia primeiro ao reabrir a tarefa.** Fechamento de 01/01/2027 UTC.
+O usuário pediu o envio das pendências e a pausa da meta. Aguarde uma
+retomada explícita antes de abrir outro lote ou reiniciar a cadência.
 O trabalho continua em português do Brasil. O objetivo é corrigir os relatos de
 jogo e medir a paridade de X1, X2 e X3 no motor. HunterBaseStudio guarda o
 espelho da pesquisa. Esta página e as notas vinculadas substituem a necessidade
@@ -36,16 +38,16 @@ No HunterBaseStudio, `git show origin/master:docs/research/xsharp/parity/cloud-r
 A data na nota pode anteceder o último push. Consulte o histórico de cada
 arquivo e os descendentes da revisão indicada. A tabela usa um marco
 anterior verificável para a entrega. Leia as pontas atuais com o bloco
-acima. Para conferir a integração de 20h45, execute
-`git merge-base --is-ancestor 9b17218c2 origin/master` no XSharp.
-Esse marco inclui `98984f019` e `9bf7b696f`.
+acima. Para conferir esta integração, execute
+`git merge-base --is-ancestor d3b7aff38 origin/master` no XSharp.
+Esse marco inclui `3a96a0c29` e `3fe341091`.
 Na cópia do Studio a nota e os estudos correspondentes devem coincidir
 com o XSharp ao rodar o verificador do espelho.
 
-| Repositório | Base publicada e conferida às 20h30 UTC | Pesquisa incorporada ao lote de 20h00 |
+| Repositório | Base publicada em 31/12 às 20h45 UTC | Pesquisa incorporada ao lote de 20h00 |
 | --- | --- | --- |
-| sharivan/XSharp | `493fd3c7c8a0cdbe8b6de3e89e202860ed097a47` | `712d852939af4091889c18139a03e0ed91fa5319` |
-| sharivan/HunterBaseStudio | `4fd8d2e7b150b2a496c5d65cb513b9daa223b9b9` | `921ad6ec84ed52c8d9de829da3f9841abb663bef` |
+| sharivan/XSharp | `536b710bed15ec215aa417f8be14a85394ac15a4` | `712d852939af4091889c18139a03e0ed91fa5319` |
+| sharivan/HunterBaseStudio | `6f8fed2725908a1b994033741c677616cee22c3a` | `921ad6ec84ed52c8d9de829da3f9841abb663bef` |
 
 `master` e `parity/trilogy-dec29-followup` são as duas pontas de entrega.
 `research/snes-trilogy-native-routines` é a pesquisa independente nos dois projetos.
@@ -63,13 +65,14 @@ Confira autores, testes, diferenças e os seis hashes remotos. Nunca force o env
 
 ## Primeira tarefa
 
-**Comece por P01, Begin with Neons em X2.** A [ordem dos efeitos
-e inimigos](p01-x2-actor-draw-order.md) avançou até a comparação do
-segundo tiro carregado com X, no quadro 483. Confira o núcleo em
-`$10D8`, os satélites e os rastros antes e depois da troca de fila.
-Examine a chamada da CPU adiada até 484 e preserve a diferença de
-lógica como diagnóstico separado. Em P02 compare o avanço extra no
-quadro 734 com a [nova referência pareada](p02-x3-live-actors.md#paired-cpu-replay-on-31-december).
+**Ao retomar, comece por P01, Begin with Neons em X2.** O
+[comparador de chamadas da CPU](p01-x2-actor-draw-order.md#supplementary-cpu-comparisons)
+encontrou em 443 a explosão em `$1838` à frente do escudo e do tiro
+armazenado. Confira `X2EnemyExplosion`, a reserva do slot e a ordem
+de desenho. Em Burner examine o Heart Tank em `$1518` e a fumaça no
+quadro 566. Preserve o diagnóstico independente do avanço de lógica
+em 484 e da ausência de nova chamada em 491. Em P02 compare o avanço
+extra no quadro 734 com a [referência pareada de Frost Shield](p02-x3-live-actors.md#paired-cpu-replay-on-31-december).
 
 1. Rode `python -B tools/parity/test_cloud_resume.py` e
    `python -B tools/parity/native_research_handoff.py` na raiz do XSharp.
@@ -150,10 +153,12 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   trajetórias da Strike Chain e 568 valores do checkpoint. Em `231d3f1d6` os 569
   quadros coincidem em OAM, VRAM, CGRAM, rolagem, brilho e RGB24. A CPU e
   o teste em C# concordam na ordem de 4.186 registros. O resultado usa
-  as rotinas projetadas. As três partidas independentes repetidas em
-  `9b17218c2` ainda têm lacunas de cobertura. A primeira diferença
-  de ordem em Slope Jumps envolve `$1318` no quadro 138. Em Burner
-  há 639 pares sem comparação. Em Neons são 1.168.
+  as rotinas projetadas. No motor independente, os dois diagnósticos
+  de ordem juntos dão 3.106 pares iguais, zero divergentes e três
+  indeterminados em Slope Jumps. Em Neons há 59 diferenças na
+  comparação geral e mais 43 entre os pares esclarecidos pela CPU.
+  Em Burner são zero e 72, respectivamente. Veja o
+  [fechamento](engine-followup-2026-12-31.md#fechamento-para-pausa-em-0101).
 * **X2, CF-0.** A pendência de uma visita citada no roteiro de 29/12
   agora tem [medição das duas entradas](x2-mechaniloid.md#the-transfer-boundary).
   O segundo recurso termina uma visita depois no retorno, com admissão

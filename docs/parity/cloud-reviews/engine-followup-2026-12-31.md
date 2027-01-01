@@ -635,6 +635,42 @@ difere da ROM local. Preserve os [controles de identidade](engine-replies.md).
 Use as referências antigas apenas para testes offline. Em uma
 medição nova de X1, recrie o estado no Snes9x e identifique o núcleo.
 
+## Fechamento para pausa em 01/01
+
+Em 31/12 o usuário pediu a publicação imediata das pendências e a
+pausa. Na reconexão em 01/01, as duas pontas de entrega ainda estavam
+em `536b710be` e `6f8fed2`. A pesquisa já era ancestral das duas
+entregas. Ao retomar, leia [o ponto de controle](RETOMADA.md).
+A frequência de 15 minutos aplica-se durante o trabalho ativo.
+
+* **P01, X2.** `3a96a0c29` corrige o segundo tiro carregado e os rastros.
+  A inclusão de X na camada expôs a falha. Depois passaram 397 testes
+  focados e 3.196 no filtro amplo, com três omissões de X1.
+  `3fe341091` acrescenta a [conferência de pares pela CPU](p01-x2-actor-draw-order.md#supplementary-cpu-comparisons).
+  Passaram 260 testes Python de filmes, atores, Neons e vídeo.
+* **P01, Slope Jumps.** `d3b7aff38` cobre o disco, o Garakuta Robot e
+  a Strike Chain. Os testes iniciais reproduziram cinco falhas. A
+  primeira correção eliminou 524 divergências de ordem no diagnóstico
+  geral. A CPU isolou cinco inversões adicionais contra o escudo nas
+  entradas 51–55. A regressão da passagem tardia falhou e passou após
+  a correção. A gravação independente final confirmou 2.391 pares
+  na comparação geral e mais 715 pela CPU, com três indeterminados.
+  O filtro amplo antes do último ajuste passou em 3.231 testes, com
+  três omissões. No código final passaram 641 testes focados e 256
+  na reconferência após a reconexão. Os filtros têm interseção.
+* **P01, controles.** Faltava a referência de *Reaching the Capsule*.
+  No BSNESv115+ as duas execuções privadas, em velocidade normal e
+  quadro a quadro, coincidiram nas 968 amostras da memória baixa e
+  do traço. Cada execução registrou um aviso de hash Waterbox e dois
+  de X11 BadMatch. A verificação de integridade passou. Com o controle
+  restaurado passaram os 17 testes de CPU e de percurso, incluindo as
+  569 amostras de Slope Jumps. Nenhum arquivo de captura integra a entrega.
+* **P02 e P03.** Em Frost Shield continua aberto o avanço no quadro
+  734. Em X1, dos 107 testes Python do recorte de Penguin, Jamminger
+  e Ride Armor, passaram 97. Oito requerem X1 USA Rev 1 e dois dependem
+  das capturas locais. Os três testes .NET omitidos são os do lote
+  de 20h45. Nenhuma nova cena recebeu certificação integral.
+
 ## Evidência a coletar no Windows
 
 B227 e B379 aguardam as medições Direct3D 9 no equipamento afetado.
