@@ -51,9 +51,11 @@ internal sealed partial class X3StageTaskClock
                 charge.Phase != 0 || after.Charge.Phase != 0 || dashExpiry != (x.ArmorAirDashState.Timer == 255)))
                 return false;
             bool coast = fall && now.Motion.Vx == 0 && (input.Held & 0x300) == 0;
-            if (fall && (!carried || old.Right != now.Right || old.Motion.Vy >= 0 || old.Motion.Vy < -1408 ||
+            bool neutralFall = fall && old.Image is >= 25 and <= 27 && now.Image is >= 25 and <= 27;
+            if (fall && (old.Right != now.Right || old.Motion.Vy >= 0 || old.Motion.Vy < -1408 ||
                 now.Motion.Vy != old.Motion.Vy - 64 || (input.Held & 0x800) != 0 ||
-                !coast && old.Motion.Vx != now.Motion.Vx || old.Image is < 34 or > 36 || now.Image is < 34 or > 36))
+                !coast && old.Motion.Vx != now.Motion.Vx || (neutralFall ? before.Shooting != after.Shooting :
+                    !carried || old.Image is < 34 or > 36 || now.Image is < 34 or > 36)))
                 return false;
             if (cancel && (!carried || old.Right != now.Right || old.Motion.Vy <= 0 || now.Motion.Vy != -64 ||
                 old.Motion.Vx != now.Motion.Vx || old.Image is not (32 or 33) || now.Image != 34 ||
@@ -257,7 +259,9 @@ internal sealed partial class X3StageTaskClock
                 var next = air.Advance(out int work);
                 if (next.Vx != now.Motion.Vx) return false;
                 // $04:A5DE decrements the held arm timer before the tick.
-                movement += work + (rise && freeArm ? 0 : 60);
+                // The firing timer at +$50 may still be running after
+                // the arm has returned to the unarmed fall script.
+                movement += work + (rise && freeArm || neutralFall && !before.Shooting ? 0 : 60);
                 if (cancel) movement += air.JumpRelease(now.Right);
             }
             if (preWalk)
@@ -355,7 +359,7 @@ internal sealed partial class X3StageTaskClock
             bool sameDash = (dash || airDash) && old.Image == now.Image && before.DashTicks == 1;
             // The last cells of the armed rise and fall both loop
             // to themselves. A same-image tick alone is insufficient.
-            if ((rise && now.Image == 34 || fall && now.Image == 36) && old.Image == now.Image &&
+            if ((rise && now.Image == 34 || fall && now.Image is 27 or 36) && old.Image == now.Image &&
                 before.Ticks == 1 && after.Ticks == 4)
                 display += X3AnimationTick.MinimumCycles(PlayerPage, true) + X3AnimationTick.LoopCycles(PlayerPage);
             else if (restoreWalk && before.Ticks > 1)
@@ -427,7 +431,7 @@ internal sealed partial class X3StageTaskClock
         9 => [15, 12],
         10 or 14 => [16, 16],
         0 or 1 or 11 or 15 or 16 or 22 or 23 or 32 or 49 or 50 => [16, 16, 1],
-        24 or 33 or 36 or 51 => [16, 16, 5],
+        24 or 27 or 33 or 36 or 51 => [16, 16, 5],
         54 or 55 or 56 or 57 or 58 => [16, 16, 7],
         59 => [16, 16, 9],
         _ => []

@@ -20,19 +20,19 @@ internal sealed partial class X3StageTaskClock
             51 or 52 => 9, 53 => 6,
             13 => 5, 14 or 18 or 20 => 7, 15 or 17 or 22 => 8, 16 or 21 => 6, 19 => 10,
             3 or 4 or 8 => 5, 5 => 6, 1 or 2 or 6 or 9 or 11 or 33 or 35 or 81 => 9, 7 => 7,
-            10 or 12 or 25 => 10, 23 or 32 or 49 or 50 => 7, 34 => 11, 0 or 24 or 26 or 43 or 54 or 56 or 59 => 8, 57 => 9, 58 => 10, 36 or 55 => 12, _ => 0
+            10 or 12 or 25 or 27 => 10, 23 or 32 or 49 or 50 => 7, 34 => 11, 0 or 24 or 26 or 43 or 54 or 56 or 59 => 8, 57 => 9, 58 => 10, 36 or 55 => 12, _ => 0
         },
         0x5D => pose switch
         {
             51 or 52 => 2, 53 => 6,
             16 => 5, 23 => 4, 4 or 11 or 14 or 15 or 18 or 25 or 32 or 34 or 43 or 49 or 50 or 54 or 55 or 57 or 58 => 3,
-            >= 0 and <= 13 or 17 or (>= 19 and <= 22) or 24 or 26 or 33 or 35 or 36 or 56 or 59 or 81 => 2, _ => 0
+            >= 0 and <= 13 or 17 or (>= 19 and <= 22) or 24 or 26 or 27 or 33 or 35 or 36 or 56 or 59 or 81 => 2, _ => 0
         },
         0x5F => pose switch
         {
             51 or 52 => 3, 53 => 1,
             13 or 18 or 19 => 1, 14 => 4, 15 or 16 or 17 or 20 or 21 or 22 => 6,
-            3 or 8 or 9 => 1, 23 => 4, 4 or 24 or 26 or 33 or 35 or 43 or 54 or 55 or 57 or 58 => 2, 25 or 34 or 81 => 5, 32 or 36 => 4, 59 => 3, 0 or 1 or 2 or 5 or 6 or 7 or 10 or 11 or 12 or 49 or 50 or 56 => 6, _ => 0
+            3 or 8 or 9 => 1, 23 => 4, 4 or 24 or 26 or 33 or 35 or 43 or 54 or 55 or 57 or 58 => 2, 25 or 34 or 81 => 5, 27 or 32 or 36 => 4, 59 => 3, 0 or 1 or 2 or 5 or 6 or 7 or 10 or 11 or 12 or 49 or 50 or 56 => 6, _ => 0
         },
         0x10 => pose switch
         {
@@ -140,20 +140,26 @@ internal sealed partial class X3StageTaskClock
             (0, 24) => Row(-25, 2) + Row(-17, 2) + Row(-9, 2) + Row(-2, 1, 16) + Row(14),
             (0x5D, 24) => Row(-19, 2),
             (0x5F, 24) => Row(0, 1, 16) + Row(16),
+            (0, 25) => Row(-26) + Row(-24, 2) + Row(-16, 3) + Row(-8, 2) + Row(0, 1, 16) + Row(16),
+            (0x5D, 25) => Row(-24) + Row(-23) + Row(-15),
+            (0, 26) => Row(-23, 1, 16) + Row(-19, 2) + Row(-15) + Row(-7, 1, 16) + Row(9, 2) + Row(17),
+            (0x5D, 26) => Row(-19) + Row(-18),
+            (0, 27) => Row(-24) + Row(-16, 2) + Row(-10, 2) + Row(-8, 2) + Row(0, 1, 16) + Row(16, 2),
+            (0x5D, 27) => Row(-10, 2),
             (0, 33) => Row(-25) + Row(-21) + Row(-17, 2) + Row(-11) + Row(-9, 2) + Row(-2, 1, 16) + Row(14),
             (0x5D, 33) => Row(-19) + Row(-18, 1, 16),
             (0x5F, 33) => Row(0, 1, 16) + Row(16),
             (0, 34) => Row(-24, 2) + Row(-16, 3) + Row(-11, 2) + Row(-8, 2) + Row(0, 1, 16) + Row(16),
             (0x5D, 34) => Row(-23) + Row(-18, 1, 16) + Row(-15),
-            (0x5F, 34) => Row(-4) + Row(4, 2) + Row(12) + Row(20),
+            (0x5F, 25 or 34) => Row(-4) + Row(4, 2) + Row(12) + Row(20),
             (0, 35) => Row(-23, 1, 16) + Row(-19) + Row(-15) + Row(-10, 2)
                 + Row(-7, 1, 16) + Row(9, 2) + Row(17),
             (0x5D, 35) => Row(-18) + Row(-17, 1, 16),
-            (0x5F, 35) => Row(2, 1, 16) + Row(18),
+            (0x5F, 26 or 35) => Row(2, 1, 16) + Row(18),
             (0, 36) => Row(-24) + Row(-16, 2) + Row(-14) + Row(-10, 2)
                 + Row(-8, 2) + Row(-6) + Row(0, 1, 16) + Row(16, 2),
             (0x5D, 36) => Row(-16, 1, 16) + Row(-12),
-            (0x5F, 36) => Row(2) + Row(7) + Row(10) + Row(15),
+            (0x5F, 27 or 36) => Row(2) + Row(7) + Row(10) + Row(15),
             (0, 81) => Row(-24) + Row(-16) + Row(-16, 1, 16) + Row(-8, 2)
                 + Row(0) + Row(0, 1, 16) + Row(8, 2),
             (0x5D, 81) => Row(-6, 2),

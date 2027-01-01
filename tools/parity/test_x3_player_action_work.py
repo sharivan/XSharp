@@ -401,3 +401,26 @@ class PlayerActionChecks(unittest.TestCase):
                                             (0x02D7F3, 0x04B866, 0x04B94A, 0x04B8FF))
                 body = sum(clocks[select+1:move]) + sum(clocks[moved:tick]) + sum(clocks[ticked:end])
                 self.assertEqual(work, body)
+
+    def test_unarmed_fall_counts_a_live_timer_and_ticks_the_last_cell_once(self):
+        for direction, speed, steer in ((0, 0, 330), (1, 885, 522), (2, -885, 500)):
+            for timer, ticks in ((33, 1), (255, 1), (33, 3), (255, 3)):
+                with self.subTest(direction=direction, timer=timer, ticks=ticks):
+                    fields = {2: 8, 5: 20, 8: 40, 0x0F: 0x82, 0x11: 0x62 if direction == 1 else 0x22,
+                              0x13: ticks, 0x14: 0x2A, 0x15: 0xCF, 0x17: 27, 0x1A: speed & 255,
+                              0x1B: speed >> 8 & 255, 0x1C: 0x80, 0x1D: 255, 0x1E: 64, 0x20: 4, 0x21: 0xB4,
+                              0x2E: 0, 0x2F: 8, 0x36: 128, 0x37: direction, 0x50: timer, 0x55: 64,
+                              0x57: 0, 0x58: 0, 0x5C: 0x75, 0x5D: 3, 0x5E: 0, 0x5F: 128, 0x60: 250,
+                              0x69: 64 if direction == 1 else 0, 0x75: 1, 0x7D: 1, 0x9CC: 3, 0x1F35: 1}
+                    trace, clocks, _ = self.visit(fields)
+                    p = trace.cpu
+                    self.assertEqual(speed & 65535, p.word(0x09F2))
+                    self.assertEqual((27, 0xCF2A, 4 if ticks == 1 else ticks - 1),
+                                     (p.byte(0x09EF) & 127, p.word(0x09EC), p.byte(0x09EB)))
+                    start, end = (trace.index(pc) for pc in (0x048241, 0x048244))
+                    moves = [sum(clocks[i:j]) for i, j, *_ in trace.motion.calls if start <= i < end]
+                    ticks_paid = [sum(clocks[i:j]) for i, j, *_ in trace.display.calls if start <= i < end]
+                    self.assertEqual(1, len(moves))
+                    self.assertEqual([914 if ticks == 1 else 232], ticks_paid)
+                    self.assertEqual(1596 + steer + (60 if timer < 128 else 0),
+                                     sum(clocks[start+1:end]) - moves[0] - ticks_paid[0])
