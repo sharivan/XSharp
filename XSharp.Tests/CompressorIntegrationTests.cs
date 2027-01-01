@@ -10,7 +10,7 @@ namespace XSharp.Tests;
 public partial class CommonEnemyIntegrationTests
 {
     [Fact]
-    public void CompressorLiveCycleRequestsImpactOnceAndUsesSeparateDrawOffset()
+    public void CompressorLiveCycleRequestsImpactOnceAndDrawsAtTheRestoredOrigin()
     {
         Prepare(typeof(XSharp.Enemies.X1.Compressor));
         Floor();
@@ -22,7 +22,8 @@ public partial class CommonEnemyIntegrationTests
         var actor = (XSharp.Enemies.X1.Compressor) Spawn(typeof(XSharp.Enemies.X1.Compressor));
         actor.KillOnOffscreen = false;
         Assert.Equal(new Vector(100, 83), actor.Origin);
-        Assert.Equal(new Vector(0, 48), actor.CurrentAnimation.Offset);
+        Assert.Equal(Vector.NULL_VECTOR, actor.CurrentAnimation.Offset);
+        Assert.Equal(actor.Origin.Y + 64, actor.Hitbox.Bottom);
         for (int i = 0; i < 100 && cues.Count == 0; i++)
         {
             actor.PreThink();
@@ -43,7 +44,8 @@ public partial class CommonEnemyIntegrationTests
         }
         Assert.Equal(impact, actor.Origin);
         Assert.Single(cues);
-        Assert.Equal(new Vector(0, 48), actor.CurrentAnimation.Offset);
+        Assert.Equal(Vector.NULL_VECTOR, actor.CurrentAnimation.Offset);
+        Assert.Equal(actor.Origin.Y + 64, actor.Hitbox.Bottom);
         Assert.Equal(60, actor.Hitbox.Width.Floor());
         Assert.Equal(32, actor.Hitbox.Height.Floor());
     }

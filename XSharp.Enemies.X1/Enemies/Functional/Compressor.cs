@@ -44,16 +44,8 @@ public sealed class Compressor : OriginalAnimatedEnemy
         Origin = Motion.Origin;
         OriginalAnimation = Motion.Animation;
     }
-    protected override void OnSpawn()
-    {
-        base.OnSpawn();
-        CurrentAnimation.Offset = (0, 48);
-    }
-    protected override void OnThink()
-    {
-        base.OnThink();
-        CurrentAnimation.Offset = (0, 48);
-    }
+    // $83:E200 restores Y before $80:D6D9 reads the queued actor.
+    // The 48-pixel plate offset belongs only to the contact probes.
     protected override void ThinkOriginalControl()
     {
         var player = Engine.Player;
