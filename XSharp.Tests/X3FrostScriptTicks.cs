@@ -157,6 +157,10 @@ public sealed partial class X3TaskClockCaptureTests
                             Select(page, 0x20, (byte)(8 + index - 17));
                             break;
                         case X3DashDust: Select(page, 0x17, 0); break;
+                        case X3UpwardDashSpark:
+                            Select(page, 0x39, 0);
+                            Tick(page);
+                            break;
                         case X3GroundDashSpark: Select(page, 0x60, 1); break;
                         case X3SmallExplosionEffect: Select(page, 8, 5); break;
                         case ChargingEffect:

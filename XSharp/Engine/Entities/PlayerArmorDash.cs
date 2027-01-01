@@ -94,12 +94,20 @@ public partial class Player
             !InputLocked && (Keys.HasLeft() || Keys.HasRight()), right ? BlockedRight : BlockedLeft,
             MovementGravity(),
             Underwater ? Physics.WaterMaximumFallSpeed : Physics.MaximumFallSpeed, BlockedUp);
-        // $04:8B22 consumes the horizontal startup marker on movement
-        // four (+$52 changes from 13 to 12). $04:B497 reserves the short
-        // slot before the enemy pass. A stop skips the marker entirely.
+        // $04:B497 reserves the short slot before the enemy pass.
+        // A stop skips the marker entirely.
         if (UsesX3MovementFlashes && !PlayingX3Zero && ArmorAirDashState is
-            { Game: Content.OriginalGame.X3, Phase: ArmorAirDashPhase.Dash, Upward: false, Timer: 12 })
-            X3GroundDashSpark.Emit(this, airborne: true);
+            { Game: Content.OriginalGame.X3, Phase: ArmorAirDashPhase.Dash } state)
+        {
+            // $04:8C6B shares the pre-tick bit-six test with the cue.
+            // Both visits of that image issue a separate request.
+            if (state.Upward && state.SoundRequested)
+                X3GroundDashSpark.Emit<X3UpwardDashSpark>(this);
+            // $04:8B22 consumes the horizontal startup marker on
+            // movement four (+$52 changes from 13 to 12).
+            else if (!state.Upward && state.Timer == 12)
+                X3GroundDashSpark.Emit<X3AirDashSpark>(this);
+        }
         if (ArmorAirDash.SoundRequested && !Engine.PlayNativeSound(ArmorAirDash.Game, 0x0A, "Armor air dash", "Player", channelIndex: 0))
             PlaySound("X Dash");
         // X3 $04:8BB3 (horizontal) and $04:8BF0 (upward) clear +4F

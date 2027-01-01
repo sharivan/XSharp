@@ -111,6 +111,8 @@ class ArmOrbOrder(unittest.TestCase):
             outcomes[status] += 1
             if status != "equal" and len(failures) < 5:
                 failures.append((frame, left, right, native, managed))
+            if any(0x1818 <= d < 0x1D18 and memory[d+10:d+12] == bytes((0x0B, 3)) for d in (left, right)):
+                counts["upward"] += 1
             if 0x9D8 in (left, right):
                 counts["player"] += 1
 
@@ -136,4 +138,6 @@ class ArmOrbOrder(unittest.TestCase):
         if title == CLIMB:
             self.assertEqual({"equal": 1543, "different": 0, "unavailable": 0}, live.counts)
         total = {CLIMB: 930, FROST: 403, NEONS: 339}[title]
-        self.assertEqual({"equal": total}, outcomes, failures)
+        # Two ten-visit upward sparks overlap all three submitted parts.
+        self.assertEqual(60 if title == NEONS else 0, counts["upward"])
+        self.assertEqual({"equal": total + counts["upward"]}, outcomes, failures)

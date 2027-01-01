@@ -44,6 +44,7 @@ internal sealed partial class X3StageTaskClock
         8 => pose switch { 5 or 6 or 8 or 9 or 10 => 4, 7 => 5, 11 => 6, 13 => 2, _ => 0 },
         0x12 => pose switch { >= 2 and <= 5 => 4, >= 6 and <= 9 => 2, _ => 0 },
         0x17 => pose switch { >= 3 and <= 7 => 1, 31 => 2, _ => 0 },
+        0x39 => pose switch { 0 or 2 => 4, 1 => 10, 3 or 4 or 5 => 6, _ => 0 },
         0x60 when pose == 5 => 4,
         0x60 when pose is >= 6 and <= 10 => 7,
         _ => 0
@@ -54,8 +55,9 @@ internal sealed partial class X3StageTaskClock
     // the component height. A horizontal mirror only changes the cost.
     internal static int AcceptedComponents(int sheet, int pose, int count, int dy, bool inverted)
     {
-        // All reviewed extents, including mirrors, fit in [-32,21].
-        if (dy is >= 17 and <= 202) return count;
+        // The upward spark extends to +51 or -59 when mirrored.
+        // The other reviewed rows fit in [-32,21].
+        if (sheet != 0x39 && dy is >= 17 and <= 202) return count;
 
         int Row(int offset, int quantity = 1, int height = 8)
         {
@@ -65,6 +67,12 @@ internal sealed partial class X3StageTaskClock
 
         return (sheet, pose) switch
         {
+            (0x39, 0) => Row(20, 2) + Row(28, 2),
+            (0x39, 1) => Row(20, 2) + Row(26, 2) + Row(28, 2) + Row(34, 2) + Row(36, 2),
+            (0x39, 2) => Row(28, 2) + Row(36, 2, 16),
+            (0x39, 3) => Row(32, 2) + Row(40, 2) + Row(48, 2),
+            (0x39, 4) => Row(34, 2) + Row(43, 2) + Row(50, 2),
+            (0x39, 5) => Row(35, 2) + Row(44, 2) + Row(51, 2),
             (0x2A, 1) => Row(-24, 2) + Row(-20) + Row(-16, 4) + Row(-16, 1, 16)
                 + Row(-8, 4) + Row(0, 3) + Row(0, 1, 16) + Row(8) + Row(8, 2, 16) + Row(16),
             (0x2A, 19 or 20) => Row(-5, 2) + Row(-3),
@@ -121,8 +129,8 @@ internal sealed partial class X3StageTaskClock
                     sheet = 0x17;
                     frame = frame switch { 0 => 3, 4 => 4, 9 => 5, 14 => 6, 17 => 7, 20 => 31, _ => -1 };
                     break;
-                case X3GroundDashSpark:
-                    sheet = 0x60;
+                case X3GroundDashSpark spark:
+                    sheet = spark.Sheet;
                     break;
                 case X3SmallExplosionEffect:
                     sheet = 8;

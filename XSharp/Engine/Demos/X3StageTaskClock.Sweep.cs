@@ -163,8 +163,8 @@ internal sealed partial class X3StageTaskClock
                     var spark = new X3MovementSparkClock(page, (byte)(had ? 1 : 0), flash.Subtype, 0);
                     byte action = game.Player.ArmorAirDashAction ?? (byte)(game.Player.Dashing ? 0x14 : 4);
                     bodies += spark.Advance(action).CpuMasterCycles;
-                    if (!had) return true;
-                    Tick(page, old, now);
+                    if (!had && !flash.SubmitOnSpawn) return true;
+                    Tick(page, old, now, !had);
                     Draw(page, now, now);
                     return true;
                 case X3FrostFragment:

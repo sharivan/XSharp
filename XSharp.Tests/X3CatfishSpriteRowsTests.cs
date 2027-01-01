@@ -26,6 +26,11 @@ public sealed class X3CatfishSpriteRowsTests
     [InlineData(0x17, 31, 231, false, 1)]
     [InlineData(0x12, 2, 224, false, 2)]
     [InlineData(0x12, 6, 228, true, 0)]
+    [InlineData(0x39, 0, 195, false, 4)]
+    [InlineData(0x39, 0, 196, false, 2)]
+    [InlineData(0x39, 5, 173, false, 4)]
+    [InlineData(0x39, 5, 43, true, 4)]
+    [InlineData(0x39, 5, 44, true, 6)]
     [InlineData(0, 8, 0, false, 0)]
     [InlineData(0, 8, 17, true, 5)]
     public void AcceptedRowsIncludeBothClipEdgesAndBothHeights(int sheet, int pose, int dy, bool inverted, int expected)
@@ -41,6 +46,7 @@ public sealed class X3CatfishSpriteRowsTests
         (byte sheet, byte[] poses)[] groups =
         [
             (0x2A, [1, 19, 20]),
+            (0x39, [0, 1, 2, 3, 4, 5]),
             (0x17, [3, 4, 5, 6, 7, 31]),
             (0x12, [2, 3, 4, 5, 6, 7, 8, 9])
         ];
@@ -55,8 +61,8 @@ public sealed class X3CatfishSpriteRowsTests
             bool inverted = (axes & 2) != 0;
             int accepted = X3StageTaskClock.AcceptedComponents(sheet, pose, count, dy, inverted);
             int mirrors = count * ((axes & 1) + (axes >> 1));
+            Assert.Equal(exact.Examined, count);
             int work = Cx4SpriteWork.MinimumCycles(16, 1, count, accepted, mirrors);
-            Assert.Equal(count, exact.Examined);
             Assert.Equal(exact.Accepted, accepted);
             Assert.Equal(exact.DeviceCycles, work);
         }

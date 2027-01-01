@@ -83,14 +83,25 @@ public sealed class X3StageTaskAdmissionTests
                 {
                     int dy = (sbyte)data[3 + 4 * k];
                     int size = (data[1 + 4 * k] & 32) == 0 ? 8 : 16;
-                    Assert.InRange(dy, -32, 21);
-                    Assert.InRange(-dy - size, -32, 21);
+                    if (sheet == 0x39)
+                    {
+                        Assert.InRange(dy, 20, 51);
+                        Assert.InRange(-dy - size, -59, -28);
+                    }
+                    else
+                    {
+                        Assert.InRange(dy, -32, 21);
+                        Assert.InRange(-dy - size, -32, 21);
+                    }
                 }
                 for (int axes = 0; axes <= 3; axes++)
                 {
                     int mirrors = count * ((axes & 1) + (axes >> 1));
+                    // Keep every component in the visible interval even
+                    // for the spark extending 59 pixels above its anchor.
+                    ushort y = sheet == 0x39 ? (ushort)160 : (ushort)120;
                     var command = Cx4SpriteWork.Measure(source, 100, 16,
-                        [new((byte)sheet, pose, (byte)(axes << 6), 120)]);
+                        [new((byte)sheet, pose, (byte)(axes << 6), y)]);
                     Assert.Equal(count, command.Accepted);
                     Assert.Equal(command.DeviceCycles, Cx4SpriteWork.MinimumCycles(16, 1, count, count, mirrors));
                     Assert.True(command.DeviceCycles > Cx4SpriteWork.MinimumCycles(16, 1, count, 0, mirrors));

@@ -98,10 +98,10 @@ public sealed partial class X3TaskClockCaptureTests
                     end[15] = script.Flags;
                     end[19] = script.Timer;
                     BinaryPrimitives.WriteUInt16LittleEndian(end.AsSpan(20), script.Pointer);
-                    end[22] = (byte)(dust ? 0x17 : 0x60);
+                    end[22] = slot.Owner is X3GroundDashSpark effect ? effect.Sheet : (byte)0x17;
                     end[23] = script.Pose;
                     if (dust) end[30] = 16;
-                    if (had)
+                    if (had || slot.Owner is X3GroundDashSpark { SubmitOnSpawn: true })
                     {
                         tick = Array.FindIndex(sweep.Display!.Ticks, c => c.Before.Page == page);
                         window = Array.FindIndex(sweep.Visibility!.Checks, c => c.Entry.Page == page);

@@ -62,7 +62,7 @@ public sealed class X3FrostSubmissionOrderTests
             X3SmallExplosionEffect => (8, explosion[frame]),
             X3DashDust => (0x17, frame switch { 0 => 3, 4 => 4, 9 => 5, 14 => 6, 17 => 7, 20 => 31,
                 _ => throw new InvalidDataException("Unexpected dash dust step.") }),
-            X3GroundDashSpark spark => (0x60, spark.Image),
+            X3GroundDashSpark spark => (spark.Sheet, spark.Image),
             BigHealthRecover { CurrentAnimation.Name: "BigHealthRecoverDropping" } => (0x12, 2),
             SmallHealthRecover { CurrentAnimation.Name: "SmallHealthRecoverDropping" } => (0x12, 6),
             SmallHealthRecover { CurrentAnimation.Name: "SmallHealthRecoverIdle" } => (0x12, health[frame]),
