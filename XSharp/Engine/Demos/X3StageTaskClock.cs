@@ -254,7 +254,7 @@ internal sealed partial class X3StageTaskClock
                 limit, (entity as Item)?.X3HealthClock ?? default)
             {
                 DryReceiverLock = (entity as X3FrostShieldWeapon)?.DryReceiverLock,
-                WaitingForIce = entity is X3FrostShieldWeapon { Charged: true, Detached: false,
+                WaitingForIce = entity is X3FrostShieldWeapon { Charged: true,
                     TraceController: { Routine: 10, Phase: 0 } }
             };
         }
@@ -274,7 +274,7 @@ internal sealed partial class X3StageTaskClock
         public CommandDashControl.State Command;
         public SnesBusterChargeControl.State Charge;
         public byte FirstReserve;
-        public bool WalkingResume;
+        public bool WalkingResume, Shooting;
         public int Protection;
         public PlayerState Movement;
 
@@ -288,6 +288,7 @@ internal sealed partial class X3StageTaskClock
             Left = camera.Left.Floor();
             Top = camera.Top.Floor();
             WalkingResume = player.WalkingResumeUpdatesRemaining != 0;
+            Shooting = player.Shooting;
             Protection = player.RemainingInvincibilityFrames;
             // $01:D809 starts with the first imported tank. Do not
             // substitute the free space from any later slot.

@@ -156,6 +156,7 @@ internal sealed partial class X3StageTaskClock
                 case X3ArmOrbTrail reader:
                     return had && Trail(page, now, reader);
                 case X3FrostShieldWeapon shot:
+                    if (had && old.WaitingForIce) return WaitForIce(page, old, now);
                     if (now.Carried)
                         return had && Carry(page, old, now);
                     if (shot.Charged)
@@ -325,21 +326,27 @@ internal sealed partial class X3StageTaskClock
             return true;
         }
 
+        private bool WaitForIce(ushort page, Actor old, Actor now)
+        {
+            // $01:BD2A samples the shared count before the effect pass.
+            // Each occupied slot returns separately without another tick.
+            if (!now.WaitingForIce || iceCount == 0 || old.Visible || now.Visible ||
+                old.Motion != now.Motion || old.Right != now.Right || old.Carried != now.Carried)
+                return false;
+            // A dry child reaches this branch with +$30 nonzero through
+            // $BCDD, $BCFE or $BD19. The receiver checks only zero versus
+            // nonzero and never reads its collider. Keep the parent lock.
+            if (!old.Carried)
+                shots[(page - 0x10D8) / 64] = new(0x21, 1, default);
+            bodies += 208 + 2 * 6;
+            return true;
+        }
+
         // $1F35 delays a carried shield until after the projectile and
         // receiver passes. Receivers see the previous shield. $04:CC0E
         // then checks that old shape against each updated projectile.
         private bool Carry(ushort page, Actor old, Actor now)
         {
-            // $01:BD2A tests the fragment count before the effects
-            // pass. The occupied slot remains a receiver candidate
-            // but cannot run the late scan or submit the old image.
-            if (old.WaitingForIce)
-            {
-                if (!now.WaitingForIce || iceCount == 0 || old.Visible || now.Visible ||
-                    old.Motion != now.Motion || old.Right != now.Right) return false;
-                bodies += 208 + 2 * 6;
-                return true;
-            }
             if (now.WaitingForIce || !old.Carried || now.Support != old.Support - 1 ||
                 shots[(page - 0x10D8) / 64] is not { } shot) return false;
             int visited = 0;

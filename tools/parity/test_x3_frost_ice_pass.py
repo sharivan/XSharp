@@ -74,3 +74,25 @@ class IcePass(unittest.TestCase):
                     self.assertEqual([ICE], [pair["Slot"] for pair in scan["Checks"]])
                     self.assertEqual(initial, tuple(child["Collider"][axis] for axis in ("X", "Y")))
                 self.assertNotEqual(initial, point(p, ICE))
+
+    def test_dry_ice_waits_independently_for_the_shared_count(self):
+        base = release(self.ready)
+        for routine, lock in ((2, 10), (6, 1), (8, 8)):
+            with self.subTest(routine=routine):
+                p = deepcopy(base)
+                if routine == 2:
+                    p.put(ICE + 58, 1)
+                else:
+                    p.put(ICE + 1, routine)
+                measured(p, ICE, 0x01BAC8)
+                self.assertEqual((10, 0, lock), tuple(p.byte(ICE + k) for k in (1, 2, 48)))
+                for count in (8, 4, 1, 0):
+                    p.put(0x0A82, count)
+                    for page in (ARM, ICE):
+                        timer = p.word(page + 58)
+                        _, clocks = measured(p, page, 0x01BAC8)
+                        self.assertEqual(220 if count else 258, sum(clocks))
+                        self.assertEqual((10, 0 if count else 1, 180 if page == ARM else lock),
+                                         tuple(p.byte(page + k) for k in (1, 2, 48)))
+                        self.assertEqual(timer, p.word(page + 58))
+                        self.assertEqual(count, p.byte(0x0A82))

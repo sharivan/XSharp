@@ -386,3 +386,18 @@ class PlayerActionChecks(unittest.TestCase):
                     self.assertEqual((after, ticks, 0), (p.byte(p.d+0x17) & 127, p.byte(p.d+0x13), p.word(p.d+0x1C)))
                     allocated = [i for i in range(occupied, 40) if p.byte(0x1818+32*i)]
                     self.assertEqual([occupied] if request and occupied < 40 else [], allocated)
+
+    def test_waiting_ice_does_not_keep_the_dash_firing_timer_alive(self):
+        for timer, work in ((0, 7042), (1, 5428), (18, 5428), (128, 5368), (255, 5368)):
+            with self.subTest(timer=timer):
+                fields = {5: 20, 8: 40, 0x11: 0x22, 0x36: 128, 0x37: 2, 0x3A: 128,
+                          0x50: timer, 0x57: 201, 0x58: 0, 0x69: 0, 0x6F: 0x50, 0x7D: 2,
+                          0x1F35: 2, 0x9CC: 3}
+                trace, clocks, _ = self.visit(fields)
+                self.assertEqual(timer < 128, 0x04A5E0 in trace)
+                self.assertEqual((timer - 1) & 255 if timer < 128 else timer, trace.cpu.byte(0x0A28))
+                select, end = (trace.index(pc) for pc in (0x048241, 0x048244))
+                move, moved, tick, ticked = (trace.index(pc, select, end) for pc in
+                                            (0x02D7F3, 0x04B866, 0x04B94A, 0x04B8FF))
+                body = sum(clocks[select+1:move]) + sum(clocks[moved:tick]) + sum(clocks[ticked:end])
+                self.assertEqual(work, body)

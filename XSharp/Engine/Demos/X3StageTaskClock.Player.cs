@@ -22,7 +22,7 @@ internal sealed partial class X3StageTaskClock
             bool dashExpiry = airDash && x.ArmorAirDashAction == 0x56;
             bool fall = !airDash && before.Movement == PlayerState.FALL;
             bool carried = before.Actors.Values.Any(a => a.Carried);
-            bool freeArm = old.Image is >= 23 and <= 25 && before.Actors.Values.Any(a => a.WaitingForIce);
+            bool freeArm = old.Image is >= 23 and <= 25 && before.Actors.Values.Any(a => a.Carried && a.WaitingForIce);
             bool idle = before.Movement == PlayerState.STAND;
             bool armedIdle = idle && old.Image is 49 or 50;
             if (idle)
@@ -322,9 +322,13 @@ internal sealed partial class X3StageTaskClock
                 // $04:AF79 spends 32 more clocks on the first left
                 // dash. $8A91 and $B576 each add ten on every visit.
                 if (!now.Right) movement += (start ? 32 : 0) + 20;
-                // $04:A5DE reads the arm timer before decrementing it.
-                if (!release && carried && (start || old.Image is >= 57 and <= 59))
+                // $04:A5DE tests +$50 independently of +$7D. Both
+                // weapons may still be present after arm firing stops.
+                if (!release && carried && before.Shooting)
+                {
+                    if (!after.Shooting) return false;
                     movement += 60;
+                }
                 if (dust.HasValue)
                 {
                     Direct(0, 34);
