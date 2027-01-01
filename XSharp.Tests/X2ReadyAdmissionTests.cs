@@ -56,6 +56,33 @@ public sealed class X2ReadyAdmissionTests
     }
 
     [WithSource]
+    [InlineData(0x0200)]
+    [InlineData(0x7FF0)]
+    public void TeleportCountsTheSameStoresAndClipsAsTheComponentReader(ushort cameraY)
+    {
+        var image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
+        void Check(X2Cx4SpriteRecord record)
+        {
+            var expected = X2Cx4SpriteWork.Measure(image, cameraY, 16, [record]);
+            Assert.Equal(expected, X2Cx4SpriteWork.Teleport(cameraY, [record]));
+        }
+
+        foreach (byte flags in new byte[] { 0x22, 0x62 })
+        {
+            foreach (byte group in new byte[] { 0, 0x18, 0x5D, 0x5E, 0x5F })
+                for (int dy = -48; dy <= 256; dy++)
+                    Check(new(group, 0xBC, flags, unchecked((ushort)(cameraY + dy))));
+            if (cameraY == 0x7FF0) continue;
+            for (byte group = 0x6F; group <= 0x71; group++)
+            for (byte frame = 0; frame < 22; frame++)
+                foreach (int dy in new[] { 14, 128, 206 })
+                    Check(new(group, frame, flags, (ushort)(cameraY + dy)));
+        }
+        Assert.Throws<NotSupportedException>(() => X2Cx4SpriteWork.Teleport(cameraY, [new(0, 0xBC, 0xE2, cameraY)]));
+        Assert.Throws<NotSupportedException>(() => X2Cx4SpriteWork.Teleport(cameraY, [new(0x6F, 0, 0x60, cameraY)]));
+    }
+
+    [WithSource]
     [InlineData("Moth Stage (begin with neons)", 0, 2295702470L)]
     [InlineData("Moth Stage (begin with burner)", 20, 2295723112L)]
     public void SavedTransferDeterminesEveryReadyDisplayAndFirstPlayerCall(string name, int weapon, long playerReturn)

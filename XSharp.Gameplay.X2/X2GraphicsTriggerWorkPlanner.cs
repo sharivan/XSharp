@@ -175,6 +175,12 @@ public static class X2GraphicsTriggerWorkPlanner
         int gate = Gate(actor, view.Stage, bank);
         int right = Word(bank, gate), left = Word(bank, gate + 2);
         int bottom = Word(bank, gate + 4), top = Word(bank, gate + 6);
+        return CameraLock(actor, view, (ushort)(0x8000 + gate), left, top, right, bottom, null, bank);
+    }
+
+    internal static X2GraphicsTriggerVisit CameraLock(X2GraphicsTrigger actor, X2TriggerView view,
+        ushort pointer, int left, int top, int right, int bottom, int? commandCount, ReadOnlySpan<byte> bank = default)
+    {
         int clocks = 298 + (actor.Routine == 0 ? 474 : 0);
         int writes = 0;
         if (view.PlayerX >= right) clocks += 232;
@@ -183,7 +189,7 @@ public static class X2GraphicsTriggerWorkPlanner
         else if (view.PlayerY < top) clocks += 458;
         else
         {
-            writes = Commands(bank, gate).Length;
+            writes = commandCount ?? Commands(bank, pointer - 0x8000).Length;
             clocks += 598 + 432 * writes; // $EB77..EB94.
         }
 
@@ -201,7 +207,7 @@ public static class X2GraphicsTriggerWorkPlanner
         clocks += retired ? 126 + Clear(actor.Linked) : 64;
         return new(clocks, retired, BoundWrites: writes)
         {
-            CameraScratch = ((ushort) (0x8000 + gate), unchecked((ushort) (axis + 320)),
+            CameraScratch = (pointer, unchecked((ushort) (axis + 320)),
                 unchecked((ushort) (axis - 64)))
         };
     }

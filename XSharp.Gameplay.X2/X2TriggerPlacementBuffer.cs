@@ -23,6 +23,8 @@ public readonly record struct X2PalettePlacement(byte Slot, byte Selector, ushor
 public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occupiedEnemies = null,
     bool queuePendingEnemies = false)
 {
+    internal X2CameraPlacementStream? Columns { get; init; }
+    internal X2EntryCameraLock? EntryLock { get; init; }
     private readonly ushort[] smallLinks = [];
 
     /// <summary>Include the live $1818 slot headers and existing links.

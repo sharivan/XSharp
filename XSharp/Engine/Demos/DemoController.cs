@@ -14,7 +14,9 @@ public sealed partial class DemoController
     private PairedMovieClock captureClock;
     private X3StageTaskClock stageClock;
     internal X3StageTaskClock.Work? X3TaskWork => stageClock?.LastWork;
-    public bool TaskHeld => captureClock?.IsHeld(Position) == true || stageClock?.Held == true;
+    internal IX2StageAdmission? X2StageAdmission { get; private set; }
+    public bool TaskHeld => captureClock?.IsHeld(Position) == true || stageClock?.Held == true ||
+        X2StageAdmission?.Held == true;
     public int CapturedHolds => captureClock?.HoldCount ?? 0;
     public int CapturedScriptedInputs => captureClock?.ScriptedInputs ?? 0;
     private int readyFrames;
@@ -238,6 +240,7 @@ public sealed partial class DemoController
         ImportedStart = null;
         captureClock = null;
         stageClock = null;
+        X2StageAdmission = null;
         X1TaskCounter = null;
         snapshotPlayback = false;
         session.Stop();
@@ -249,13 +252,15 @@ public sealed partial class DemoController
         if (!session.TryResolveInput(liveInput, out input))
             return false;
         stageClock?.BeginDisplay(input);
+        if (X2StageAdmission?.Advance(input) == false)
+            X2StageAdmission = null;
         if (X2ReadyAdmission is { PlayerRequested: false } admission && Position >= admission.FirstPost)
         {
             // $9851 runs on the admission display itself. The last READY
             // release precedes the first $CEA4 call by one scheduler post.
             admission.Advance();
             if (admission.PlayerRequested)
-                admission.DispatchPlayer(ImportedStart, input);
+                X2StageAdmission = admission.DispatchPlayer((BaseEngine)host, ImportedStart, input);
             readyFrames = Position + (admission.PlayerRequested ? -1 : admission.Ready.Remaining);
         }
         if (Opening is { } opening)

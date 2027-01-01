@@ -47,7 +47,14 @@ public static class X2CameraEventScan
 
         Span<ushort> offsets = stackalloc ushort[256];
         Span<ushort> links = stackalloc ushort[256];
-        ReadColumns(bank29, stage, offsets, links);
+        if (bank29.IsEmpty && placements?.Columns is { } stream)
+        {
+            if (stream.Stage != stage)
+                throw new NotSupportedException("The camera placement stream belongs to another X2 stage.");
+            bank29 = stream.Groups;
+            ReadGroups(bank29, 0, bank29.Length, true, offsets, links);
+        }
+        else ReadColumns(bank29, stage, offsets, links);
         if (horizontal)
         {
             clocks += (right ? 110 : 94) - 6 + 212;
@@ -174,6 +181,12 @@ public static class X2CameraEventScan
             BinaryPrimitives.ReadUInt16LittleEndian(bank[(directory + 2 * stage + 2)..]) - 0x8000;
         if (pos < directory + 32 || pos >= end)
             throw new InvalidDataException("Invalid X2 placement bounds.");
+        ReadGroups(bank, pos, end, stage != 15, offsets, links);
+    }
+
+    private static void ReadGroups(ReadOnlySpan<byte> bank, int pos, int end, bool requireExactEnd,
+        Span<ushort> offsets, Span<ushort> links)
+    {
         offsets.Clear();
         int previous = 255, address = 0xFA02;
         while (pos < end)
@@ -181,7 +194,7 @@ public static class X2CameraEventScan
             int column = bank[pos++];
             if (column == previous)
             {
-                if (stage != 15 && pos != end)
+                if (requireExactEnd && pos != end)
                     throw new InvalidDataException("Unexpected bytes after the X2 placement terminator.");
                 return;
             }

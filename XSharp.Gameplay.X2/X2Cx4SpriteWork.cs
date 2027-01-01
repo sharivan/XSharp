@@ -66,6 +66,41 @@ public readonly struct X2Cx4SpriteWork
         return new(cycles, count, accepted, 128 - reserved - accepted);
     }
 
+    // The $3C descent frame shares six vertical offsets across the two
+    // X sheets and all three armor layers. The charge effect can join
+    // this list only while its whole component envelope is in view.
+    internal static X2Cx4SpriteWork Teleport(ushort cameraY, ReadOnlySpan<X2Cx4SpriteRecord> records)
+    {
+        const int reserved = 16;
+        int examined = 0, accepted = 0, mirrors = 0;
+        foreach (var record in records)
+        {
+            if ((record.Flags & 0x80) != 0)
+                throw new NotSupportedException("Unexpected flipped X2 teleport.");
+            int origin = unchecked((short)record.Y - (short)cameraY);
+            int frame = record.Frame & 127;
+            int count;
+            if (frame == 0x3C && record.Group is 0 or 0x18 or 0x5D or 0x5E or 0x5F)
+            {
+                count = 6;
+                for (int dy = -32; dy <= 8; dy += 8)
+                    if (origin + dy is >= -15 and < 224) ++accepted;
+            }
+            else if (record.Group is >= 0x6F and <= 0x71 && frame < 22 && origin is >= 14 and <= 206)
+            {
+                // The 22-frame particle loop adds a pair every other
+                // frame up to eight pieces, then shrinks symmetrically.
+                count = 2 * System.Math.Min(4, 1 + System.Math.Min(frame, 21 - frame) / 2);
+                accepted += count;
+            }
+            else throw new NotSupportedException("Unsupported X2 entry sprite or clipping path.");
+            examined += count;
+            if ((record.Flags & 0x40) != 0) mirrors += count;
+        }
+        int cycles = Cx4SpriteWork.MinimumCycles(reserved, records.Length, examined, accepted, mirrors);
+        return new(cycles, examined, accepted, 128 - reserved - accepted);
+    }
+
     /// <summary>
     /// Supply a headerless LoROM, camera word $1E60, reserved OAM count $E4
     /// and the ordered $6220 records, including the player when visible.

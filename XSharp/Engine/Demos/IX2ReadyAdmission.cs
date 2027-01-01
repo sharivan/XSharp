@@ -9,5 +9,14 @@ public interface IX2ReadyAdmission
     X2StageOpening Ready { get; }
     bool PlayerRequested { get; }
     void Advance();
-    void DispatchPlayer(BizHawkStart start, Keys pad);
+    IX2StageAdmission? DispatchPlayer(BaseEngine engine, BizHawkStart start, Keys pad);
+}
+
+/// <summary>The continuation only owns display admission while its work
+/// is known. A covered display can spend its post inside the prior task.</summary>
+public interface IX2StageAdmission
+{
+    bool Held { get; }
+    /// <summary>Return false when stage work exceeds the supported path.</summary>
+    bool Advance(Keys pad);
 }

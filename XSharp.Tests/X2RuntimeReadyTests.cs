@@ -1,3 +1,4 @@
+using XSharp.Engine;
 using XSharp.Engine.Demos;
 using XSharp.Gameplay.X2;
 using Xunit;
@@ -65,6 +66,7 @@ public sealed class X2RuntimeReadyTests
             if (!playerReturn.HasValue)
             {
                 Assert.True(start.PlayerInitialized);
+                Assert.Null(game.Demo.X2StageAdmission);
                 Assert.Null(game.Demo.X2ReadyAdmission);
                 game.AdvanceMovieLogic();
                 Assert.True(game.Demo.PlayerDispatched);
@@ -103,19 +105,78 @@ public sealed class X2RuntimeReadyTests
             }
             Assert.Equal(2295685302L, clock.PlayerCall);
             Assert.True(clock.PlayerDispatched);
-            Assert.Equal(playerReturn.Value, clock.Clock.MasterCycles);
+            Assert.Equal(playerReturn.Value, clock.PlayerReturn);
             Assert.Equal(weapon, game.SelectedSpecialWeapon?.Id);
-            callbacks.Add((189, 0xCEA8, clock.Clock.MasterCycles, 0));
+            callbacks.Add((189, 0xCEA8, clock.PlayerReturn, 0));
             Assert.Equal(994, callbacks.Count);
             X2ReadyAdmissionTests.CheckCallbacks(name, callbacks, includeReturn: true);
-            game.AdvanceMovieLogic();
-            Assert.Equal(-2, game.Demo.ReadyRemaining);
+            CheckDescent(game, start, clock, name);
             Assert.Equal(0, game.Demo.CapturedHolds);
         }
         finally
         {
             game.Demo.StopPlayback();
             Assert.Null(game.Demo.X2ReadyAdmission);
+            Assert.Null(game.Demo.X2StageAdmission);
         }
+    }
+
+    private static void CheckDescent(BaseEngine game, BizHawkStart start, X2ReadyAdmission ready, string name)
+    {
+        var stage = Assert.IsType<X2TeleportAdmission>(game.Demo.X2StageAdmission);
+        var clock = stage.Clock;
+        Assert.Same(ready.Clock, clock.Clock);
+        var arrivals = new List<(int Display, int Address, long Ticks)>();
+        for (int display = 189; display <= 224; ++display)
+        {
+            if (display != 189) game.AdvanceMovieLogic();
+            if (display == 190) Assert.Equal(-2, game.Demo.ReadyRemaining);
+            Assert.Equal(display, game.Demo.Position);
+            Assert.Same(stage, game.Demo.X2StageAdmission);
+            Assert.False(game.Demo.TaskHeld);
+            Assert.Equal(X2NormalGameplayPhase.Waiting, clock.Phase);
+            Assert.Equal(unchecked((byte)(start.LowRam.Span[0x9CC] + display - 188)), clock.LogicCounter);
+            Assert.Equal(clock.Player.Motion.XRaw << 8, game.Player.Origin.X.RawValue);
+            Assert.Equal(clock.Player.Motion.YRaw << 8, game.Player.Origin.Y.RawValue);
+            Assert.Equal(clock.CameraX, game.Camera.Left.Floor());
+            Assert.Equal(clock.CameraY, game.Camera.Top.Floor());
+            Assert.Equal(display > 210, clock.CameraY != start.CameraY);
+            if (display < 221)
+                Assert.Empty(stage.Locks.ToArray());
+            else
+            {
+                Assert.Equal(new X2EntryCameraLock(96, 864, 160, 960, 512, 760), stage.EntryLock);
+                var actor = Assert.Single(stage.Locks.ToArray());
+                Assert.Equal((0, 0xFA02), ((int)actor.Slot, (int)actor.PlacementAddress));
+                Assert.Equal(display == 221 ? 0 : 2, actor.Routine);
+                if (display == 221)
+                {
+                    Assert.Empty(stage.Display.Triggers);
+                    Assert.Equal((96, 864), ((int)actor.X, (int)actor.Y));
+                }
+                else
+                {
+                    var visit = Assert.Single(stage.Display.Triggers);
+                    Assert.False(visit.Retired);
+                    Assert.Equal(0, visit.BoundWrites);
+                    Assert.Equal(0xEF38, visit.CameraScratch!.Value.Pointer);
+                }
+            }
+            arrivals.Add((display, 0xCF49, stage.Display.ArmorEntry));
+            arrivals.Add((display, 0xD25A, stage.Display.HudEntry));
+            arrivals.Add((display, 0x812B, stage.Display.SlotAcknowledgement));
+        }
+        game.AdvanceMovieLogic();
+        Assert.Null(game.Demo.X2StageAdmission);
+        Assert.False(game.Demo.TaskHeld);
+        Assert.NotEqual(start.CameraY, game.Camera.Top.Floor());
+        Assert.Equal(108, arrivals.Count);
+        if (Environment.GetEnvironmentVariable("XSHARP_TEST_X2_TASKS") is not { Length: > 0 } root) return;
+        var observed = File.ReadLines(Path.Combine(root, name, "tasks.csv")).Skip(1)
+            .Select(line => line.Split(','))
+            .Select(f => (Display: int.Parse(f[0]), Address: int.Parse(f[1]), Ticks: long.Parse(f[2])))
+            .TakeWhile(row => row.Display <= 224)
+            .Where(row => row.Display >= 189 && row.Address is 0xCF49 or 0xD25A or 0x812B);
+        Assert.Equal(arrivals, observed);
     }
 }

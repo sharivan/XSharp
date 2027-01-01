@@ -31,6 +31,7 @@ internal sealed class X2ReadyAdmission : IX2ReadyAdmission
     internal ushort ReturnAddress { get; private set; }
     internal long Admission { get; private set; }
     internal long PlayerCall { get; private set; }
+    internal long PlayerReturn { get; private set; }
     internal long Lists { get; private set; }
     internal long Command { get; private set; }
     internal long Restored { get; private set; }
@@ -178,7 +179,7 @@ internal sealed class X2ReadyAdmission : IX2ReadyAdmission
     // During the blocked transfer and READY, NMI samples the physical
     // pad but the mapped word at X+$36 does not change. $E52E sees the
     // pad at this admission and the previous mapped word from the save.
-    void IX2ReadyAdmission.DispatchPlayer(BizHawkStart start, Engine.Keys pad)
+    IX2StageAdmission? IX2ReadyAdmission.DispatchPlayer(Engine.BaseEngine engine, BizHawkStart start, Engine.Keys pad)
     {
         var ram = start.LowRam.Span;
         var input = X2NormalPlayerAdmission.Decode(X2NormalPlayerAdmission.Pad(pad),
@@ -188,7 +189,8 @@ internal sealed class X2ReadyAdmission : IX2ReadyAdmission
         for (int slot = 1; slot <= 10; slot++)
             if ((ram[0x1FB9 + 2 * slot] & 0x40) != 0)
                 inventory |= (ushort)(1 << slot);
-        DispatchPlayer(input, inventory, [], ram[0x1FD0]);
+        var spawn = DispatchPlayer(input, inventory, [], ram[0x1FD0]);
+        return X2TeleportAdmission.Start(engine, start, this, input, inventory, spawn);
     }
 
     /// <summary>Run the first player request on the same hardware clock.
@@ -199,6 +201,7 @@ internal sealed class X2ReadyAdmission : IX2ReadyAdmission
             throw new InvalidOperationException("Expected one pending entrance dispatch.");
         var work = X2SpawnDispatch.Measure(input, inventory, bank06, equipment, queue: Loader.Queue);
         timing.CompleteCheckpoint(work.IntrinsicMasterCycles);
+        PlayerReturn = Clock.MasterCycles;
         Spawn = work;
         return work;
     }

@@ -556,7 +556,7 @@ public sealed partial class X2NormalGameplayClock
             Charge(X2GraphicsTriggerWorkPlanner.NormalPoolSelectionMasterCycles);
             Charge(X2SmallObjectWorkPlanner.ScanNormal(smallHandlers));
             Charge(X2GraphicsTriggerWorkPlanner.NormalPoolSelectionMasterCycles);
-            visits = VisitTriggers(image, stage, triggers);
+            visits = VisitTriggers(image, stage, triggers, placements?.EntryLock);
             Charge(X2GraphicsTriggerWorkPlanner.ScanNormal(visits));
         }
         if (requireNewObjectList && Loader.Phase != X2ObjectGraphicsPhase.Requested)
@@ -592,7 +592,9 @@ public sealed partial class X2NormalGameplayClock
             itemSlots: itemSlots, selectedEnergy: selectedEnergy);
         pendingArmor = 0;
         preparation.Run(beforePlayer.Length, visible, afterPlayer.Length, priorityCounts);
-        var work = X2Cx4SpriteWork.Measure(image, CameraY, 16, records[..count]);
+        var work = image.IsEmpty && Player.Mode == 0x22 && count != 0
+            ? X2Cx4SpriteWork.Teleport(CameraY, records[..count])
+            : X2Cx4SpriteWork.Measure(image, CameraY, 16, records[..count]);
         var sprites = X2SpriteCommandClock.RunPrepared(spriteTiming, work, previousResident, commandResident);
         preparation.ReturnToSlotOne(knownCleanup: true, continueScan: true);
         var slotOne = Loader.Phase;
@@ -650,7 +652,7 @@ public sealed partial class X2NormalGameplayClock
     }
 
     private X2GraphicsTriggerVisit[] VisitTriggers(ReadOnlySpan<byte> image, byte stage,
-        ReadOnlySpan<X2GraphicsTrigger> triggers)
+        ReadOnlySpan<X2GraphicsTrigger> triggers, X2EntryCameraLock? entryLock)
     {
         if (triggers.Length > 16)
             throw new ArgumentOutOfRangeException(nameof(triggers));
@@ -658,8 +660,11 @@ public sealed partial class X2NormalGameplayClock
         var view = new X2TriggerView(stage, X, Y, CameraX, CameraY);
         for (int i = 0; i < triggers.Length; i++)
         {
-            var visit = X2GraphicsTriggerWorkPlanner.Visit(triggers[i], view with { Checkpoint = Checkpoint },
-                image.Slice(2 * 0x8000, 0x8000), image.Slice(6 * 0x8000, 0x8000), Loader.Queue);
+            var visit = image.IsEmpty
+                ? entryLock?.Visit(triggers[i], view) ??
+                    throw new NotSupportedException("An X2 trigger needs its stage metadata.")
+                : X2GraphicsTriggerWorkPlanner.Visit(triggers[i], view with { Checkpoint = Checkpoint },
+                    image.Slice(2 * 0x8000, 0x8000), image.Slice(6 * 0x8000, 0x8000), Loader.Queue);
             if (visit.CheckpointWrite is byte checkpoint) Checkpoint = checkpoint;
             if (visit.LoadSet is byte set)
                 Loader.Request(stage, set);
