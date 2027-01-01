@@ -33,9 +33,13 @@ public sealed class ThunderSlimer : Enemy
         Engine.PrecacheNativeSoundContext(OriginalGame.X1);
         Engine.PrecacheEntityAssets<SlimerProjectile>();
         Engine.PrecacheEntityAssets<SlimerSpark>();
+        Engine.PrecacheEntityAssets<SlimerFragment>();
         Engine.PrecacheEntityAssets<SnesObjectPoolController>();
         Engine.PrecacheEntityAssets<ExplosionEffect>();
     }
+
+    public override byte? OriginalObjectPriority => 2;
+    public override byte? OriginalObjectPalette => 4;
 
     protected override void OnCreate()
     {
@@ -135,7 +139,7 @@ public sealed class ThunderSlimer : Enemy
         else if (Control.Phase != SlimerPhase.Dying) animation.Advance(0xAF0000, Engine.ReadSlimerAnimation);
         SetCurrentAnimationByName("Original", animation.Frame);
         Animating = false;
-        Visible = Control.Phase != SlimerPhase.Dying || (clock & 1) == 0;
+        Visible = !Control.Exploding || step.Sound == 0x21 || (clock & 1) != 0;
         // $84:AEA1 installs the contact descriptor during setup.
         // +$30 still inhibits weapon responses through the room seal.
         ContactDamage = Control.Phase == SlimerPhase.Dying ? 0 : 5;
@@ -143,7 +147,18 @@ public sealed class ThunderSlimer : Enemy
         if (step.Spark) SlimerSpark.Emit(Origin);
         if (step.Lightning) SlimerProjectile.Emit(this, -1, outage);
         if (Control.Exploding && (clock & 3) == 0)
-            Engine.CreateExplosionEffect(Origin + (RandomByte() % 64 - 32, RandomByte() % 64 - 32), ExplosionEffectSound.NONE);
+        {
+            // $84:B791 continues through the long wait. The scatter
+            // consumes three draws and posts sound even if the bank is full.
+            var center = Origin.RoundToFloor();
+            if ((clock & 7) == 0)
+            {
+                Sound(0x93 + (RandomByte() & 3));
+                Engine.CreateExplosionEffect(center + ((RandomByte() & 63) - 32, (RandomByte() & 63) - 32),
+                    ExplosionEffectSound.NONE);
+            }
+            SlimerFragment.Emit(center);
+        }
 
         // $84:B636 bypasses the HP comparison on zero. Otherwise the
         // subtraction is unsigned and wraps through the low byte.

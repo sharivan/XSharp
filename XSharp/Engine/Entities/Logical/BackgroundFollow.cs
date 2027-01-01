@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using XSharp.Serialization;
+using XSharp.Engine.Entities.Enemies.Minibosses.ThunderSlimer;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Logical;
@@ -26,7 +27,9 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
     public bool BackgroundVisible => !hidden;
     public bool ControlsBackground => Enabled;
     [field: NamedSnapshotOnly] public int? RepeatingSceneRow { get; private set; }
-    public bool UpperBackgroundOverTerrain => RepeatingSceneRow.HasValue;
+    internal ThunderSlimer HeldSlimer => Enabled && !Rising && !interruptedRise && Mode == BackgroundFollowMode.Hold &&
+        heldAnchor?.Target is ThunderSlimer { Alive: true, MarkedToRemove: false } body ? body : null;
+    public bool UpperBackgroundOverTerrain => RepeatingSceneRow.HasValue || HeldSlimer != null;
     public Vector BackgroundCameraPosition { get; private set; }
     public BackgroundFollowMode Mode { get; private set; }
     public Vector Offset { get; private set; }

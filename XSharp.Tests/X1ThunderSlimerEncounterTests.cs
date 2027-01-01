@@ -21,6 +21,26 @@ public partial class CommonEnemyIntegrationTests
         typeof(ThunderSlimerTests).Assembly.GetManifestResourceStream("Objects/X1/" + file)
         ?? throw new FileNotFoundException(file);
 
+    [Theory]
+    [InlineData(true, 0x18E8)]
+    [InlineData(false, 0x35F1)]
+    public void X1ThunderSlimerShellCombinesOnlyOverObjects(bool half, int expected)
+    {
+        static int Pixel(int word)
+        {
+            static int Expand(int n) => (n << 3) | (n >> 2);
+            return unchecked((int)0xFF000000) | (Expand(word & 31) << 16)
+                | (Expand(word >> 5 & 31) << 8) | Expand(word >> 10);
+        }
+
+        // Native t198 at (106,31), then uncovered tile, uncovered body,
+        // and an overflowing red/blue pair with a nonsaturating green sum.
+        int shell = Pixel(0x214C), body = Pixel(0x14A5);
+        int[] tiles = [shell, shell, 0, Pixel(0x7C3F)];
+        ForegroundBlend.Composite(tiles, [body, 0, body, Pixel(0x7C5F)], half);
+        Assert.Equal(new[] { Pixel(expected), shell, body, Pixel(half ? 0x7C3F : 0x7C7F) }, tiles);
+    }
+
     [Fact]
     public void X1ThunderSlimerPaletteProgramIncludesTheSecondObjectRow()
     {
@@ -180,8 +200,13 @@ public partial class CommonEnemyIntegrationTests
         var offset = follow.Offset;
         StepScenery(follow);
         var last = follow.BackgroundCameraPosition;
+        Assert.Same(actor, follow.HeldSlimer);
+        Assert.True(follow.UpperBackgroundOverTerrain);
+        Assert.Equal((byte)2, actor.OriginalObjectPriority);
         actor.Kill();
         FinishRemoval(actor);
+        Assert.Null(follow.HeldSlimer);
+        Assert.False(follow.UpperBackgroundOverTerrain);
         Assert.Equal(BackgroundFollowMode.Half, follow.Mode);
         Assert.Equal(offset, follow.Offset);
         StepScenery(follow);

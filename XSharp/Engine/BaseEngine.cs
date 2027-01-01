@@ -3855,11 +3855,22 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 bool upper = drawUpLayer && GameplayLayerVisible("foreground");
                 var blend = ActiveLayerBlend();
                 bool blendBackground = background && blend?.BlendUpperBackground == true;
-                bool priorityBackground = blend == null && scroll?.UpperBackgroundOverActors == true;
+                var held = !Editing && background && blend == null
+                    ? (scroll as Entities.Logical.BackgroundFollow)?.HeldSlimer : null;
+                bool hideShell = held?.Control.ShellInterval == 0;
+                var shell = snesPass != null && !hideShell ? held : null;
+                bool priorityBackground = shell != null || blend == null && scroll?.UpperBackgroundOverActors == true;
                 RenderLowerWorld(background, lower && !blendBackground,
-                    background && !blendBackground && !priorityBackground, actors, scroll, backdropColor);
+                    background && !blendBackground && !priorityBackground && !hideShell, actors, scroll, backdropColor);
 
-                if (blendBackground)
+                if (shell != null)
+                {
+                    // $17/$10: low BG1 is already on the main screen. Only
+                    // OBJ contributes beneath the shell, before high BG1 and OBJ3.
+                    DrawBlendedLayers(true, false, actors, shell.Control);
+                    if (upper) RenderScrolledForeground(1);
+                }
+                else if (blendBackground)
                 {
                     DrawBlendedLayers(true, lower, actors);
                     if (upper) RenderScrolledForeground(1);

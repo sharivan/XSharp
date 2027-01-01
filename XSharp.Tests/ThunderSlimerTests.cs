@@ -11,6 +11,36 @@ namespace XSharp.Tests;
 
 public sealed class ThunderSlimerTests
 {
+    [Theory]
+    [InlineData(198, 29, 36, 276)]
+    [InlineData(199, 30, 37, 277)]
+    public void DefeatDistortsTheShellThenErasesEightBandsBeforeRelease(
+        int lethal, int contract, int blank, int release)
+    {
+        var control = new ThunderSlimerControl();
+        control.Initialize((3200, 832));
+        control.Defeat();
+        int fragments = 0, bursts = 0;
+        for (int u = 1; u <= release; u++)
+        {
+            byte clock = (byte)(lethal + u);
+            var step = control.Advance(new(3104, true, false, true, false, clock), () => 0, _ => 0);
+            Assert.Equal(u == 1 ? 0x21 : -1, step.Sound);
+            Assert.Equal(u == release ? 3 : -1, step.Map);
+            Assert.Equal(u < release, control.Exploding);
+            if (!control.Exploding) break;
+            if ((clock & 3) == 0) fragments++;
+            if ((clock & 7) == 0) bursts++;
+            var rows = Enumerable.Range(0, 224).Select(control.ShellSourceLine).ToArray();
+            if (u == contract - 28) Assert.Equal(113, rows.Distinct().Count());
+            if (u == contract - 2) Assert.Equal(16, rows.Distinct().Count());
+            int erased = System.Math.Clamp(u - contract + 1, 0, 8);
+            Assert.Equal(erased * 28, rows.Count(r => r < 0));
+            Assert.Equal(u >= blank, control.ShellInterval == 0);
+        }
+        Assert.Equal((69, 35), (fragments, bursts));
+    }
+
     [Fact]
     public void RepeatedReboundsResolveTheCeilingBeforeRecentering()
     {

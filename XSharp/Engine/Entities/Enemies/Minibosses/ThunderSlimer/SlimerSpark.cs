@@ -31,9 +31,13 @@ internal sealed class SlimerSpark : Sprite, IX1SmallPoolEffect
         spark.Spawn();
     }
 
+    public override byte? OriginalObjectPriority => 3;
+    public override byte? OriginalObjectPalette => 5;
+
     protected override void OnCreate()
     {
         base.OnCreate();
+        Layer = 1;
         SpriteSheetName = BaseEngine.SlimerGooSheet;
         MirrorAnimationFromDirection = false;
         SetAnimationNames("Original");

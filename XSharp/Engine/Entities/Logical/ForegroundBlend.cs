@@ -73,7 +73,7 @@ public sealed class ForegroundBlend : LogicalEntity
 
     // The subscreen contributes only where an object is present. Average in
     // five-bit space before expanding to eight bits, without saturating first.
-    internal static void Composite(Span<int> foreground, ReadOnlySpan<int> objects)
+    internal static void Composite(Span<int> foreground, ReadOnlySpan<int> objects, bool halfAdd = true)
     {
         for (int i = 0; i < foreground.Length; i++)
         {
@@ -86,8 +86,11 @@ public sealed class ForegroundBlend : LogicalEntity
                 continue;
             }
             uint sum = ((obj >> 3) & 0x1F1F1Fu) + ((tile >> 3) & 0x1F1F1Fu);
-            uint half = (sum >> 1) & 0x1F1F1Fu;
-            foreground[i] = unchecked((int)(0xFF000000u | (half << 3) | ((half >> 2) & 0x070707u)));
+            // The shell alternates $42 (average) and $02 (saturated add).
+            // The sixth bit of each sum marks a channel that exceeded 31.
+            uint overflow = (sum & 0x202020u) >> 5;
+            uint result = halfAdd ? (sum >> 1) & 0x1F1F1Fu : (sum & 0x1F1F1Fu) | overflow * 31;
+            foreground[i] = unchecked((int)(0xFF000000u | (result << 3) | ((result >> 2) & 0x070707u)));
         }
     }
 }

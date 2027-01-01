@@ -279,7 +279,10 @@ public abstract partial class BaseEngine
         return null;
     }
 
-    private void DrawBlendedLayers(bool background, bool lower, bool actors)
+    private int[] shellRows;
+
+    private void DrawBlendedLayers(bool background, bool lower, bool actors,
+        XSharp.Enemies.X1.ThunderSlimerControl shell = null)
     {
         bool native = UseLogicalBlend && Camera.Width == blendPass.Width && Camera.Height == blendPass.Height
             && ActiveCrystalWarp?.Active != true;
@@ -297,7 +300,20 @@ public abstract partial class BaseEngine
         if (background) World.RenderBackground(1);
         else RenderScrolledForeground(1);
         ReadSnesColorPixels(pass, pixels);
-        ForegroundBlend.Composite(pixels, objects);
+        if (shell is { ShellInterval: > 1 })
+        {
+            int width = pass.Width, height = pass.Height;
+            if (shellRows == null || shellRows.Length < pixels.Length) shellRows = new int[pixels.Length];
+            pixels.CopyTo(shellRows, 0);
+            int viewHeight = Camera.Height.Floor();
+            for (int y = 0; y < height; y++)
+            {
+                int line = shell.ShellSourceLine(y * viewHeight / height);
+                if ((uint)line >= viewHeight) Array.Clear(pixels, y * width, width);
+                else Array.Copy(shellRows, line * height / viewHeight * width, pixels, y * width, width);
+            }
+        }
+        ForegroundBlend.Composite(pixels, objects, halfAdd: shell?.Flash != true);
         UploadSnesPixels(native ? blendUpload : snesUpload, pixels);
     }
 

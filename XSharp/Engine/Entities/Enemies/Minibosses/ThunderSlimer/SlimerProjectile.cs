@@ -69,9 +69,13 @@ internal sealed class SlimerProjectile : Enemy, ICaptureActionPolicy, IX1Encount
         return true;
     }
 
+    public override byte? OriginalObjectPriority => 3;
+    public override byte? OriginalObjectPalette => 5;
+
     protected override void OnCreate()
     {
         base.OnCreate();
+        Layer = 1;
         SpawnFacedToPlayer = MirrorAnimationFromDirection = false;
     }
 

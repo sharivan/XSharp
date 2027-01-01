@@ -30,7 +30,31 @@ public sealed class ThunderSlimerControl
     public int HurtTicks { get; private set; }
     public bool Active => Phase >= SlimerPhase.Center && Phase < SlimerPhase.Dying;
     public bool Flash { get; private set; }
-    public bool Exploding => Phase == SlimerPhase.Dying && deathStep < 3;
+    public bool Exploding => Phase == SlimerPhase.Dying;
+
+    // $84:B82B increments the vertical offset above the pivot and
+    // decrements it below. Each expired interval adds one extra row.
+    // $84:B87F then erases one interleaved set of lines per update.
+    public int ShellInterval => !Exploding ? 1 : deathStep switch
+    {
+        1 => 16 - Timer,
+        2 => Timer == 1 ? 0 : 15,
+        3 => 0,
+        _ => 1
+    };
+
+    public int ShellSourceLine(int line)
+    {
+        int interval = ShellInterval;
+        if (interval == 0 || (Exploding && deathStep == 2 && (line & 7) >= Timer - 1))
+            return -1;
+        if (interval == 1) return line;
+        int pivot = (Y >> 8) - 768;
+        // The held page wraps at 256 rows. A wrapped sample in the
+        // invisible margin is distinct from an erased contraction band.
+        int source = line <= pivot ? pivot + 1 + (pivot - line) / interval : pivot - (line - pivot - 1) / interval;
+        return source & 255;
+    }
     public Vector Origin => new(FixedSingle.FromRawValue(X << 8), FixedSingle.FromRawValue(Y << 8));
     public Vector Velocity => new(FixedSingle.FromRawValue(DX << 8), FixedSingle.FromRawValue(-Up << 8));
     private int map, remaining, gravity;
