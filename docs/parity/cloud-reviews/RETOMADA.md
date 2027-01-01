@@ -79,8 +79,11 @@ a 1.299 chegadas da CPU em 433 visitas até 623. A [coleta de vida](p01-x2-moth-
 fecha o relógio de Neons em 917, com 2.181 chegadas em 727 visitas e os
 48 bytes de cada item ativo conferidos. Em Burner, a [troca de arma](p01-x2-moth-switching.md),
 o [congelamento](p01-x2-moth-frozen.md) e o [campo magnético ativo](p01-x2-moth-steady-field.md)
-levam o controle até 606, com 1.254 chegadas em 418 visitas.
-A validação dos demais campos de cena continua.
+levam o controle até 606. O [transporte do coração](p01-x2-moth-carried-heart.md)
+estende o controle até 797, com 1.827 chegadas em 609 visitas. A
+[ordem com os registros de CPU](p01-x2-moth-pending-order.md) confere
+nos 11.528 pares dos três percursos. Sem `--tasks`, sete pares de
+Neons seguem sem confirmação. A validação dos demais campos continua.
 O [diagnóstico por entrada](p01-x2-moth-dispatch.md) cruza o contador da
 lógica com as chamadas da CPU, sem deslocar o filme. Preserve a
 [ordem de explosão, tiro e item](p01-x2-moth-submissions.md), os
@@ -188,9 +191,12 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   Com a [aura](p01-x2-moth-aura-origin.md) e as [vagas de Crystal Hunter](p01-x2-moth-weapon-queue.md),
   os três percursos identificam 7.690, 6.380 e 5.767 ocupações. Em Burner,
   os 225 registros de armas e os 2.593 pares de ordem diretos conferem.
-  Após retirar 319 pedidos de desenho indevidos, os filmes têm 63.356,
-  50.253 e 56.941 campos de ator iguais, com 653, 673 e 199 sem leitura.
-  As primeiras 189 imagens do jogador em cada filme estão indisponíveis.
+  O [vínculo de lançamento](p01-x2-moth-launch-core.md) preserva os 145
+  endereços mesmo após a saída do núcleo. Há 63.504, 50.253 e 56.941
+  campos de ator iguais, com 651, 673 e 199 prioridades sem leitura.
+  As [ações efetivas](p01-x2-moth-controller.md) conferem em 729, 609
+  e 569 estados. Neons e Burner têm 89 ações salvas cada e 189
+  observações iniciais sem jogador ativo.
 * **X2, CF-0.** A [medição das duas entradas](x2-mechaniloid.md#the-transfer-boundary)
   mostra a admissão em +46 na entrada e +47 no retorno. `75eacd768`
   calcula a [espera da porta](x2-mechaniloid-ports.md) a partir de
@@ -203,8 +209,12 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   [interrupção](x2-mechaniloid-clock.md) e de portas cobriram 6.920 e
   6.870 atualizações. Em seis chamadas, a [retomada a partir de
   `$00:812B`](x2-mechaniloid-ports.md#the-previous-scheduler-post) chega
-  a `$00:CE75` no ciclo exato. Falta ligar o jogador à varredura dos itens.
-  Faltam também o restante do percurso anterior, as respostas do
+  a `$00:CE75` no ciclo exato. O [jogador parado](x2-mechaniloid-ports.md#stationary-player-before-the-item-sweep)
+  conserva a velocidade pendente e atualiza a paleta e a partícula.
+  Com `--hatch`, as duas rotas usam a mesma cópia de memória desde o
+  aviso anterior até a abertura, com o tempo e a memória fora da
+  pilha conferidos em `$00:CED7`, `$01:DDCF` e `$07:934F`.
+  Faltam o restante do percurso anterior, as respostas do
   receptor derivadas do tempo, a integração comum e a confirmação visual.
 * **P02, X3.** A partir do primeiro estado de Frost Shield, as 21 esperas
   mantêm a posição, a velocidade, a câmera, a vida, o RNG e os contadores
@@ -225,8 +235,14 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   avaliáveis. A CPU coincide em 530 de 541 e CX4 e os registros em 541.
   Com a [carga inicial](p02-x3-early-charge.md), a [faísca lateral](p02-x3-lateral-spark.md),
   a [saída do dash](p02-x3-dash-release.md) e o [reuso dos arcos](p02-x3-arc-reuse.md),
-  são 726 de 728 na CPU e 728 de 728 em CX4 e registros. Ainda faltam
-  4.753 orçamentos. A direção e o temporizador coincidem nas 5.481 visitas disponíveis.
+  são 726 de 728 na CPU e 728 de 728 em CX4 e registros.
+  O [primeiro contato](p02-x3-crablaster-first-pass.md), a
+  [saída do escudo](p02-x3-ordinary-shield-release.md), o
+  [início do passo](p02-x3-walk-lead-in.md), a [faísca atrasada](p02-x3-delayed-spark.md),
+  a [patrulha](p02-x3-intact-patrol.md) e a [subida com escudo](p02-x3-carried-rise.md)
+  ampliam a medição a 811 visitas. A CPU coincide em 809, CX4 e
+  registros em 811. Faltam 4.670 estimativas. A direção e o
+  temporizador coincidem nas 5.481 visitas disponíveis.
   Com o [recorte dos fragmentos](p02-x3-fragment-clipping.md),
   o custo de CX4 coincide nas 398 tarefas. Os 11.032 pedidos do braço coincidem.
   Após corrigir as [trilhas](p02-x3-frost-trail-order.md), a [ordem de desenho](p02-x3-frost-live-order.md)
@@ -273,7 +289,12 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   armadura](p04-x3-catfish-wall-facing.md) e as [referências de câmera](p04-x3-camera-marker-links.md)
   deixam 28.512 campos iguais e 136 sem leitura nesse percurso. O [estado
   salvo](p04-x3-spawn-saved-movement.md) confere nos 89 pedidos de movimento
-  do coração e 37 de Frost. Faltam os estados sem referência.
+  do coração e 37 de Frost. A [retomada de tarefa](p04-x3-staging-post.md)
+  confere em 32 retornos, com 146 transferências. Os [seletores de
+  recursos](p04-x3-saved-resource-request.md) corrigem 8.385 observações
+  após o carregamento. Nos seis filmes, 11.215 pedidos e 11.158 chaves
+  com carregadores ociosos coincidem. Ainda falta verificar as transferências
+  e a apresentação completa.
 * **B275.** Duas execuções do poço de Sigma em X2 coincidiram nas 1.016
   imagens, com 985 atualizações e 31 esperas. O grupo de testes do poço
   passou nos dez casos com as capturas locais.
