@@ -220,6 +220,9 @@ internal sealed partial class X3StageTaskClock
                 case X3SmallExplosionEffect:
                     sheet = 8;
                     break;
+                case IX3TaskActor when actor.Enemy is { Family: 0x2B, Stage: 9 }:
+                    sheet = 9;
+                    break;
                 case BigHealthRecover:
                     sheet = 0x12;
                     frame = 2; // Every reviewed large health image has four components.

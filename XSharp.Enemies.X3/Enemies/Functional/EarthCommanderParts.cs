@@ -154,8 +154,10 @@ public abstract class EarthCommanderReceiver : EarthCommanderSprite, IX3WeaponTa
         X3EnemyDamage.TryReceiver03(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
 }
 
-public sealed class EarthCommanderFragment : X3ShatterPiece
+public sealed class EarthCommanderFragment : X3ShatterPiece, IX3TaskActor
 {
+    X3TaskActor IX3TaskActor.Visit => new(0x2B, Stage: 9);
+
     // $07:9B68 and $04:EBD8 both select queue 2 before $02:D9E5
     // copies the selector into +$12 of each newly claimed record.
     protected override byte? OriginalObjectQueue => 2;
