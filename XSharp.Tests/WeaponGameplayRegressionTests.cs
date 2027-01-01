@@ -66,6 +66,22 @@ public sealed partial class LadderGapPhysicsTests
         Assert.True(engine.TrySelectWeapon(null));Assert.Equal(engine.NormalPlayerPalette,player.PaletteName);
     }
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SpeedBurnerPublishesTheHorizontalMagnitudeOnTheFirstMotion(bool fromDash)
+    {
+        var player = PrepareNativeChargeHost();
+        player.CapturePhysics(PlayerPhysicsProfile.MegaManX2);
+        player.SetAirSpeed(fromDash ? player.Physics.DashSpeed : player.Physics.WalkingSpeed);
+        player.AdvanceSpeedBurnerAction(true);
+        Assert.Equal((int)X2SpeedBurnerDashControl.Speed, player.MagneticResistance);
+        player.AdvanceSpeedBurnerAction(false);
+        Assert.Equal(FixedSingle.FromSubpixels(X2SpeedBurnerDashControl.Speed), player.AirSpeed);
+        player.FinishSpeedBurnerAction(SpeedBurnerExit.Interrupted, player.Velocity);
+        Assert.Equal(player.Physics.WalkingSpeed, player.AirSpeed);
+    }
+
+    [Theory]
     [InlineData(true,SpeedBurnerExit.AirRecovery)]
     [InlineData(false,SpeedBurnerExit.AirRecovery)]
     [InlineData(true,SpeedBurnerExit.SupportLost)]

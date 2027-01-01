@@ -18,6 +18,11 @@ public partial class Player
         // script. The first call binds a fresh row after any prior dash.
         if (first)
         {
+            // The X2 dash installs +$5C before the terrain pass. The
+            // carrier drives displacement but the magnitude belongs to X,
+            // including while a pickup suspends the firing action.
+            if (Physics is MegaManX2PhysicsProfile)
+                baseHSpeed = FixedSingle.FromSubpixels(X2SpeedBurnerDashControl.Speed);
             Shooting = false;
             dashFrameCounter = 0;
             horizontalDashRequestPose = null;

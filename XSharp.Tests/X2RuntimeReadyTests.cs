@@ -163,6 +163,8 @@ public sealed class X2RuntimeReadyTests
             Assert.Same(stage, game.Demo.X2StageAdmission);
             Assert.Equal(!burner && display is 483 or 490, game.Demo.X2DisplayPost);
             Assert.Equal(stage.TaskCounter, game.Demo.X2TaskCounter);
+            if (stage.Burner is { Active: true })
+                Assert.Equal((display, (int)clock.Player.Motion.AirSpeed), (display, game.Player.MagneticResistance));
             Assert.Equal(!burner && display is 484 or 491, game.Demo.TaskHeld);
             if (game.Demo.TaskHeld)
             {
