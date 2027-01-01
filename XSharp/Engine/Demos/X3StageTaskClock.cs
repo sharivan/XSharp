@@ -208,6 +208,7 @@ internal sealed partial class X3StageTaskClock
         public X3ArmOrbState Orb { get; init; }
         public X3BusterState Buster { get; init; }
         public bool Fragment => Owner is X3FrostFragment || Enemy.Family == 0x2B;
+        public bool WaitingForIce { get; init; }
 
         public static Actor Read(Entity entity, ushort limit = 0)
         {
@@ -230,7 +231,11 @@ internal sealed partial class X3StageTaskClock
                 (entity as IX3TaskActor)?.Visit ?? default, (entity as X3FrostShieldWeapon)?.Flight ?? default,
                 entity is Item item ? item.DurationFrameCounter : entity is PaletteAnimation program ? program.Remaining :
                 entity is X3FrostShieldWeapon { Charged: true, TraceController: { Routine: 6, Phase: 4 } carried } ? carried.Timer : 0,
-                limit, (entity as Item)?.X3HealthClock ?? default);
+                limit, (entity as Item)?.X3HealthClock ?? default)
+            {
+                WaitingForIce = entity is X3FrostShieldWeapon { Charged: true, Detached: false,
+                    TraceController: { Routine: 10, Phase: 0 } }
+            };
         }
     }
 
@@ -317,20 +322,21 @@ internal sealed partial class X3StageTaskClock
     private bool Eligible()
     {
         static bool Ground(PlayerState state) => state is PlayerState.WALK or PlayerState.PRE_DASH or PlayerState.DASH;
-        bool rise = before.Movement == PlayerState.JUMP && after.Movement == PlayerState.JUMP;
+        bool airborne = before.Movement == PlayerState.JUMP && after.Movement is PlayerState.JUMP or PlayerState.FALL;
         bool dashExit = (before.Movement, after.Movement) is
             (PlayerState.DASH, PlayerState.POST_DASH) or (PlayerState.POST_DASH, PlayerState.WALK);
         bool walkEntry = before.Movement == PlayerState.PRE_WALK &&
             after.Movement is PlayerState.PRE_WALK or PlayerState.WALK;
-        if (before.Frozen || !rise && !dashExit && !walkEntry && (!Ground(before.Movement) || !Ground(after.Movement)) ||
+        if (before.Frozen || !airborne && !dashExit && !walkEntry && (!Ground(before.Movement) || !Ground(after.Movement)) ||
             before.Selection != after.Selection || game.Player.X3Followers == null ||
             !before.Actors.TryGetValue(PlayerPage, out var old) || !after.Actors.TryGetValue(PlayerPage, out var now) ||
             !old.Visible || !now.Visible || now.Image >= 128 || old.Image >= 128 || old.Health != now.Health ||
-            now.Motion.Vx == 0 || !rise && (old.Motion.Vy != 0 || now.Motion.Vy != 0 || old.Y != now.Y))
+            now.Motion.Vx == 0 || !airborne && (old.Motion.Vy != 0 || now.Motion.Vy != 0 || old.Y != now.Y))
             return false;
         foreach (var (slot, actor) in after.Actors)
         {
-            if (actor.Owner is X3FrostShieldWeapon { Charged: true } && (!actor.Carried || actor.Support <= 0) ||
+            if (actor.Owner is X3FrostShieldWeapon { Charged: true } &&
+                (!actor.Carried || actor.Support <= 0 && !actor.WaitingForIce) ||
                 slot is >= 0x10D8 and < 0x1318 && actor.Owner is not X3FrostShieldWeapon ||
                 before.Actors.TryGetValue(slot, out var prior) && actor.Owner != prior.Owner &&
                 !ArcTransfer(slot, prior, actor, after))

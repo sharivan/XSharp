@@ -177,6 +177,27 @@ class PlayerActionChecks(unittest.TestCase):
                     self.assertEqual((speed & 65535, vy-64), (trace.cpu.word(0x09F2), trace.cpu.word(0x09F4)))
                     self.assertEqual(33 if not first and ticks == 1 else 32, trace.cpu.byte(0x09EF) & 127)
 
+    def test_carried_jump_release_cancels_before_the_fall_integrator(self):
+        for left in (False, True):
+            for magnitude in (376, 885):
+                with self.subTest(left=left, magnitude=magnitude):
+                    speed = -magnitude if left else magnitude
+                    trace, clocks, _ = self.visit({
+                        2: 6, 3: 2, 5: 20, 8: 40, 0x0F: 1, 0x11: 34 if left else 98,
+                        0x13: 3, 0x14: 0xD6, 0x15: 0xCF, 0x17: 33, 0x1A: speed & 255,
+                        0x1B: speed >> 8 & 255, 0x1C: 19, 0x1D: 4, 0x1E: 64, 0x20: 4, 0x21: 0xB4,
+                        0x2E: 0, 0x2F: 8, 0x37: 2 if left else 1, 0x50: 19, 0x57: 0, 0x58: 0,
+                        0x5C: magnitude & 255, 0x5D: magnitude >> 8, 0x5E: 0, 0x5F: 128, 0x60: 250,
+                        0x69: 0 if left else 64, 0x6F: 0, 0x75: 1, 0x7D: 1, 0x1F35: 1})
+                    begin, end = (trace.index(pc) for pc in (0x048241, 0x048244))
+                    self.assertEqual(7698 if left else 7702, sum(clocks[begin+1:end]))
+                    self.assertEqual(left, 0x04AF7B in trace)
+                    self.assertEqual(2, trace.count(0x04AFA6))
+                    self.assertEqual(1, trace.count(0x04B967))
+                    self.assertLess(trace.index(0x0484B0), trace.index(0x02D6F8))
+                    self.assertEqual((speed & 65535, 65472), (trace.cpu.word(0x09F2), trace.cpu.word(0x09F4)))
+                    self.assertEqual((8, 34), (trace.cpu.byte(0x09DA), trace.cpu.byte(0x09EF) & 127))
+
     def test_walk_entry_seeds_speed_before_selecting_the_new_direction(self):
         for was_left in (False, True):
             for left in (False, True):

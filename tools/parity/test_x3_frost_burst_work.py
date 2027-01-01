@@ -28,6 +28,24 @@ def impact(image, page, routine, mask):
 
 @unittest.skipUnless(os.path.isfile(os.environ.get("XSHARP_TEST_ROM_X3", "")), "Requires X3 USA")
 class X3FrostBurstWork(unittest.TestCase):
+    def test_charged_parent_waits_for_fragments_before_releasing_the_arm(self):
+        image = asm.load_game("X3")
+        for page in (0x10D8, 0x1100, 0x1118):
+            for fragments, phase, aligned, unaligned in ((4, 0, 208, 220), (1, 0, 208, 220), (0, 1, 240, 258)):
+                with self.subTest(page=page, fragments=fragments):
+                    p = Probe(image, d=page, db=6)
+                    for offset, value in ((0, 1), (1, 10), (10, 22), (14, 1), (17, 38),
+                                          (22, 16), (23, 53), (32, 202), (33, 186), (39, 255)):
+                        p.put(page+offset, value)
+                    p.put(0x0A82, fragments)
+                    p.put(0x1F35, 1)
+                    p.trace = trace = CameraTrace(p)
+                    p.run(0x01BAC8, limit=1200)
+                    cycles = sum(cost(*op, pc) for op, pc in zip(trace.operations, trace[1:] + [p.pc]))
+                    self.assertEqual(unaligned if page & 255 else aligned, cycles)
+                    self.assertEqual((10, phase, 1), (p.byte(page+1), p.byte(page+2), p.byte(0x1F35)))
+                    self.assertNotIn(0x04CC0E, trace)
+
     def test_vacancies_and_saturation(self):
         image = asm.load_game("X3")
         for mask, added, ordinary, aligned in (

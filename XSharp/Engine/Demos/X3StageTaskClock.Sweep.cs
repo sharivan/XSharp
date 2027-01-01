@@ -54,7 +54,7 @@ internal sealed partial class X3StageTaskClock
                 if (actor.Owner is X3FrostFragment) iceCount++;
                 if (actor.Carried)
                 {
-                    if (actor.Support <= 1) return false;
+                    if (actor.Support <= 1 && !actor.WaitingForIce) return false;
                     shots[(page - 0x10D8) / 64] = new(0x16, 0,
                         Box(actor, (byte)(actor.Right ? 0x66 : 0x26), 0xBACA));
                 }
@@ -278,7 +278,17 @@ internal sealed partial class X3StageTaskClock
         // then checks that old shape against each updated projectile.
         private bool Carry(ushort page, Actor old, Actor now)
         {
-            if (!old.Carried || now.Support != old.Support - 1 ||
+            // $01:BD2A tests the fragment count before the effects
+            // pass. The occupied slot remains a receiver candidate
+            // but cannot run the late scan or submit the old image.
+            if (old.WaitingForIce)
+            {
+                if (!now.WaitingForIce || iceCount == 0 || old.Visible || now.Visible ||
+                    old.Motion != now.Motion || old.Right != now.Right) return false;
+                bodies += 208 + 2 * 6;
+                return true;
+            }
+            if (now.WaitingForIce || !old.Carried || now.Support != old.Support - 1 ||
                 shots[(page - 0x10D8) / 64] is not { } shot) return false;
             int visited = 0;
             for (ushort address = 0x1318; address < 0x1518; address += 64)

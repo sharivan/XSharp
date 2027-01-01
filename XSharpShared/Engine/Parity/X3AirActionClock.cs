@@ -10,6 +10,21 @@ namespace XSharp.Engine.Parity;
 internal readonly record struct X3AirActionClock(byte Action, byte Direction, byte Timer, ushort Speed,
     short XSpeed, short YSpeed, short Bound, short Shift)
 {
+    private int Steering => Direction switch { 0 => 330, 1 => 522, _ => 500 };
+
+    // $04:84B0 cancels the rise and installs the fall script.
+    // $8508 steers again, bypassing the second indexed JMP.
+    // Add this once to an ordinary fall from zero vertical speed.
+    internal int JumpRelease(bool right)
+    {
+        if (Action != 8 || YSpeed != 0 || Direction > 3)
+            throw new NotSupportedException("Expected the first fall after releasing jump.");
+        const int cancel = 52 + 62 + 46 + 38 + 46 + 60 + 42 + 46 + 42 + 24;
+        // $04:AF79 negates the horizontal speed only when facing left.
+        int enter = 76 + 46 + 74 + (right ? 200 : 232) + 238 + 42 + 108 + 46 + 490 + 42 + 22 + 60 + 46;
+        return 394 + Steering + cancel + enter + 30 + 62 + X3AnimationStart.BaseCycles + 42 - 76;
+    }
+
     internal (short Vx, short Vy, byte Timer) Advance(out int work)
     {
         if (Action == 0x10 && Timer > 1)
@@ -25,8 +40,7 @@ internal readonly record struct X3AirActionClock(byte Action, byte Direction, by
         // $AFA6 checks left before right. Both movement paths clear
         // horizontal velocity before steering and call $B540 afterwards.
         short vx = unchecked((short)(Direction switch { 0 => 0, 1 => Speed, _ => -Speed }));
-        int steering = Direction switch { 0 => 330, 1 => 522, _ => 500 };
-        work = steering + (Shift < 0 ? 56 : 0) + 42;
+        work = Steering + (Shift < 0 ? 56 : 0) + 42;
         short vy = YSpeed;
         if (Action == 6)
         {
