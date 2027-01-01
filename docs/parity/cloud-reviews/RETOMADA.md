@@ -104,8 +104,10 @@ lógica com as chamadas da CPU, sem deslocar o filme. Preserve a
    fragmentos. Aprofunde os custos de CPU e as submissões sem referência.
    O [mapa de rotinas](p02-x3-live-actors.md#final-sweeps-before-the-first-hold)
    e o [limite em 734](p02-x3-phase-margin.md) registram os ensaios anteriores.
-3. Em P01, comece pelo [Heart Tank em Neons 627](p01-x2-moth-effects.md#next-check).
-   Preserve os prefixos de Neons e Burner em X2ImportedScanoutTests.
+3. Em P01, preserve a [comparação visual das duas entradas de X2](p01-x2-moth-heart-video.md).
+   Com os bancos do jogador, X2ImportedScanoutTests compara todos os
+   quadros exibidos em Neons e Burner. Isso ainda não cobre o estado
+   completo das cenas. Sem bancos, os primeiros desvios são 261 e 260.
    Use a [comparação de vídeo de Slope Jumps](../x2-moth-interrupt-boundary.md#slope-jumps-display-and-stage-palette-split)
    para repetir o caso com a referência local ou reconstituí-la.
    P04 também tem um [diagnóstico reproduzível de
@@ -256,6 +258,10 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   conferem 846/917 em Neons e 646/797 em Burner com os bancos do jogador.
   Os primeiros desvios estão em 627 e 420. Sem bancos, conferem 777 e 521.
   A mesma nota registra a repetição dos 44 casos de contato da trilogia.
+  A [revisão do Heart Tank, da armadura e do campo magnético](p01-x2-moth-heart-video.md)
+  fecha a comparação RGB24 com os bancos do jogador em 917/917 e 797/797.
+  O teste começa após a entrada na fase. Preserve a verificação separada
+  do quadro zero, dos atores ocultos e das demais variáveis da CPU.
   O [controle de Slope](p01-x2-moth-progress-schemas.md) separa as 318
   rotinas históricas das 179 medições adicionais de SHIELD.
 * **X2, CF-0.** A [medição das duas entradas](x2-mechaniloid.md#the-transfer-boundary)
