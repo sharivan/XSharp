@@ -76,11 +76,27 @@ the signal remain a host responsibility.
 
 This is control and packaged-stage coverage. The CPU starts X
 at an integer coordinate, while the packaged climb carries its
-own subpixels. The packaged HUD with held advance reaches the
-first text release after 207 updates versus 201 in the CPU setup,
-and the second after 271 versus 264. The command and display
-checks do not establish full elapsed movie, RGB or PCM parity.
-The graphics-device presentation remains unverified.
+own subpixels. The former 207 and 271 updates until the body resumed came from
+using capsule geometry and reading the new printing flag too soon.
+The $03:AFBA upper window is centered at (128, 48) with half extents
+96 and 32. On the approach stop and Zero's landing, queued object
+transfers at $1F38 delay the font request by one pass. The window
+runs after the body even when it has no fixed small-effect address.
+
+With advance held, the packaged stage and CPU agree on these relative
+actor passes, starting at zero on each window request.
+
+| Message | First text pass | Printing clears | Window removed |
+| --- | ---: | ---: | ---: |
+| $50 | 100 | 200 | 201 |
+| $18 | 99 | 263 | 264 |
+| Zero | 100 | 732 | 733 |
+| Doppler | 99 | 808 | 809 |
+
+The stage checks both slot modes and both saber ownership values for
+each route. The first two body transitions occur on removal. Timing
+with intermittent button presses, full movie duration, graphics device
+output and PCM playback remain unverified.
 
 ## Reproduction
 

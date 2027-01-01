@@ -33,7 +33,7 @@ quadros de cada estudo usam a origem declarada naquele estudo.
 | B431 | O laser estava silencioso. `49d476df1` seleciona o [banco de efeitos da fase](b426-b431-kaiser-handoff-and-laser.md) para `$73` e `$72`. | Conferir carregamento e emissão no dispositivo com o pacote local. |
 | B432 | A superfície da lava ficava parada. `40eaec202` usa [três padrões de superfície](b432-b433-kaiser-rise.md). | Acompanhar a animação enquanto a altura muda. |
 | B433 | A lava esperava X escalar. `df235529d` libera o [avanço vertical](b432-b433-kaiser-rise.md) durante a trava horizontal. | Testar parado até morrer e também durante a escalada até a saída. |
-| B434 | Faltava a caminhada para a direita no alto. `400ee8f1f` assume o comando em X=2032 e segue até 2779. [Zero ou Doppler](b434-final-corridor.md) intervém conforme o bit 6 de `$1FB2`. | Repetir com e sem Zero e variar a posse do sabre. Ainda há diferença de duração no avanço manual do texto. Créditos e áudio no dispositivo ficam fora deste ensaio. |
+| B434 | Faltava a caminhada para a direita no alto. `400ee8f1f` assume o comando em X=2032 e segue até 2779. [Zero ou Doppler](b434-final-corridor.md) intervém conforme o bit 6 de `$1FB2`. | Com avanço mantido, os quatro diálogos fecham na atualização esperada nas oito combinações de rota, sabre e alocação. Conferir toques intermitentes. Créditos e áudio no dispositivo ficam fora deste ensaio. |
 
 ## X1, D-Rex e cápsulas
 

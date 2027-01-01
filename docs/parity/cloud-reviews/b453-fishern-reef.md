@@ -47,6 +47,15 @@ PYTHONPATH=tools/parity python3.14 -B -m unittest test_x2_fishern_reef test_x2_t
 dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release -p:EnableWindowsTargeting=true --filter 'FullyQualifiedName~X2Fishern'
 ```
 
+**Percurso desde READY.** Em `X2FishernStageTests`, carregue a fase 3
+no ponto zero. X usa só o controle, pode sofrer dano, pula os dois
+degraus e desce o poço até a parede esquerda. Saltos sucessivos mantêm
+o primeiro peixe na área ativa. O mesmo registro passa de X=500 para
+a direita, retorna abaixo de 405 e cruza 425 de novo para a direita.
+A verificação passou com os dois modos de alocação. O peixe entra
+voltado para a direita nesta aproximação. O ensaio isolado cobre
+também a entrada com X à esquerda.
+
 Defina XSHARP_TEST_ROM_X2 para a prova de CPU. Mantenha a fonte fora
 do Git. O print não contém uma sequência de comandos. Para conferir
 a cena completa, desça pela parede esquerda e aguarde o peixe sob a

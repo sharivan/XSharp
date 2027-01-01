@@ -12,6 +12,13 @@ são B321–B323 e B238–B243. Todas as nove têm alterações e testes.
 A [ponte, o declive, o menu, o som e o dano ao veículo](prioridades-2027-01-01.md#cristais-e-veículos)
 têm verificações adicionais. Conferir os limites descritos por ID antes
 de declarar encerramento, especialmente o vídeo e o áudio no dispositivo.
+O [lote das 19h UTC](prioridades-2027-01-01.md) cobre a ordem das colisões
+nas paredes de Slidame (B37–B38), o cabo e os espinhos de
+Wire Sponge (B209–B214), os percursos de B238 e B243 e a saída do navio
+(B297–B298). Inclui a [fuga de Fishern](b453-fishern-reef.md) desde READY
+e o [diálogo do corredor final](b434-final-corridor.md) nas duas rotas.
+A seleção de 5.376 testes passou. Atualize a contagem geral apenas
+depois de verificar a repetição dos três grupos da mesma compilação.
 A integração das 18h UTC inclui a [revanche de Mandrill](prioridades-2027-01-01.md#revanche-no-terceiro-estágio-da-fortaleza)
 e a [composição de Frost Shield](p02-x3-frost-video.md). Em XSharp.Tests
 passaram 27.552 casos, seis ficaram sem referência e nenhum falhou.
@@ -81,6 +88,16 @@ dados privados fora do Git. Respeite as autorizações da tarefa em curso,
 preserve envios concorrentes e evite commits vazios.
 
 ## Primeira tarefa
+
+**Ordem atual do usuário em 01/01.** Comece pelas falhas de jogo que
+bloqueiam o jogador e pelas correções rápidas, mantendo B321–B323 e
+B238–B243 em foco. Confira o [balanço](balanco-2027-01-01.md) e a
+[lista por ID](indice-2027-01-01.md) antes de escolher o próximo caso.
+Deixe a paridade derivada da análise das 39 gravações para a última etapa.
+Preserve os testes existentes durante as correções. O trabalho continua
+após cada integração horária, enquanto houver pendências executáveis.
+
+### Última etapa de paridade por gravação
 
 **P01, Begin with Neons em X2.** A [espera no quadro 484](p01-x2-moth-life.md)
 ocorre por interrupção da varredura de câmera. O contador permanece em

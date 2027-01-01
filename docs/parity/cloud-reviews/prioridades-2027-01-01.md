@@ -1,9 +1,121 @@
-# Prioridades de 01/01 · Spark Mandrill, Crystal Snail e veículos
+# Prioridades de 01/01 · chefes, veículos e obstáculos
 
 Atualização de [B321–B323 e B238–B243](field-reports-2026-12-29.md).
 As verificações de CPU usam os recursos locais. A reprodução automatizada
 do motor permanece muda. O [índice](indice-2027-01-01.md) mantém as demais
 pendências, inclusive a associação entre B68 e B240.
+
+## B37 e B38 · paredes de Slidame
+
+No poço 40 da fase 09, a correção contra o teto acontecia antes do
+empurrão dos segmentos móveis. Com quatro saltos, o primeiro desvio era
+de dois pixels na visita 43 após o contato inicial. A partir de agora,
+a atualização dos dois lados ocorre após o movimento de X e antes da
+verificação final do teto. O passo do chefe usa o resultado já calculado.
+O contato superior também vale para a decisão de subida seguinte.
+
+Para repetir, execute `python -B tools/parity/test_x2_slidame_order.py --replay`
+com a referência de X2 e filtre XSharp.Tests por `Slidame`. A
+[análise da ordem das colisões](../native-x2-slidame-order/README.md)
+descreve a falha antiga. O teste
+`MovingBanksPushBeforeTheCeilingOnRepeatedWallKicks` prepara o jogador
+à esquerda do poço com 16 HP, fixa a câmera e avança 280 atualizações
+até o primeiro contato. Depois, mantenha Esquerda e Salto e solte apenas
+Salto nas visitas indicadas, por uma atualização de cada vez.
+
+| Solturas | Amostras antes de perder a vida | Contato letal | Posição final em unidades de 1/256 px |
+| --- | ---: | ---: | --- |
+| 25, 46, 58, 70 | 77 | 77 | 229824, 733908 |
+| 45 | 80 | 80 | 229376, 736828 |
+
+Posição e velocidade antes da morte conferem em ambos os modos de
+alocação. Na visita letal, os testes comparam posição e vida. O motor
+já zera a velocidade, enquanto a CPU ainda conserva o valor de entrada.
+A rota da escada mantém os 16 HP e o salto de saída após a parada das
+paredes. Restam essa transição de morte, a aproximação sem preparação
+do poço, as outras rotas e a composição visual das emendas.
+
+## B209 a B214 · Wire Sponge
+
+* **B209 e B210**. Na marca de lançamento da fase, o gancho avançava
+  34 pixels antes da hora. O motor agora visita o gancho de guarda,
+  o dono e os elos na ordem de $00:CEAB. Ao inverter, $03:EE22 escolhe
+  $06 diretamente. Os dez elos retornam juntos a partir da visita
+  seguinte, sem aguardar que o contador de extensão chegue a cada índice.
+  O [estudo de bordas](b209-b210-sponge-cable.md) e o
+  [registro antigo](../native-wire-handoff/README.md) preservam o erro
+  anterior. A regressão atual seleciona o giro após a entrada na sala
+  da fase. Nos dois modos de alocação, testa as posições do gancho em
+  n=0..41, sua saída em n=42 e os elos ativos em n=2..41. A ponta está a
+  167 pixels do corpo em n=20 e 21 e a 160 em n=22. Resta comparar a
+  composição em movimento e o ataque espelhado na revanche.
+* **B211**. A rotina $03:DA3B usa a página do corpo para o seletor
+  $26, pose 94. A referência antiga tratava o projétil como um efeito
+  elétrico de 36 pixels. O recorte em (705,418) tem 52 pixels opacos
+  e usa o mesmo pivô. As 113 poses do atlas, incluindo as dez de haste
+  e ponta, conferem com a composição recalculada da VRAM e das paletas.
+  Conferir a sequência de crescimento e rotação nas paredes.
+* **B212 e B214**. O especial e o dano letal agora geram a explosão na
+  ponta da planta. O primeiro disparo comum baixa a vida de 5 para 2.
+  A carga do chefe ou um segundo tiro gera uma única explosão com o
+  comando $23. As hastes desaparecem. Na CPU, com todos os espaços
+  ocupados, ainda ocorre o comando. O teste da fase usa uma semente
+  criada por controle, dois tiros posicionados ou a mudança para carga,
+  e verifica o efeito e o pedido sonoro. Conferir em partida a saturação
+  do grupo, as demais armas e o áudio no dispositivo.
+* **B213**. Com a subida selecionada após entrar na sala, os elos da
+  fila 8 ficam atrás da ponta da fila 6 e ambos atrás do corpo da fila 4.
+  O teste confere o lançamento, a subida, a queda e o recolhimento
+  nos dois modos de alocação. O gancho horizontal usa 2 no giro e 0
+  durante o avanço e o retorno. Conferir o contato visual com a mão
+  no dispositivo.
+
+Para repetir, use os testes de `WireSponge` em XSharp.Tests e, com a
+referência local de X2, rode em `tools/parity` o comando
+`python -B -m unittest test_x2_bank03_wire test_x2_bank03_wire_order test_x2_sponge_thorns test_x2_sponge_cable test_native_wire_handoff`.
+Os dois últimos conservam as observações históricas. A regressão de fase
+`GuardHookMovesBeforeTheBodyAndLinksFollowOnTheSameVisit` verifica
+as coordenadas do motor atual. O jogador fica invencível na sala
+durante os testes dirigidos.
+
+## B297 e B298 · saída do navio de Launch Octopus
+
+O trecho no fim da segunda fileira do convés contém os blocos
+531, 531, 531, 532, 533 e 534. A leitura sequencial anterior chegava
+a 536, com colisão de espinho no lugar de água. A correção vale para
+o cenário de fundo durante a descida e para o primeiro plano no leito
+do mar. As quatro fileiras rompíveis usam a quilha em $CD9A.
+Só o fundo e os rebotes usam a segunda área em $CDA4.
+
+* Em `test_x1_ship_launch`, parta da derrota em X=5472 e Y=386+51/256.
+  O relógio fica fora dos instantes de criação de destroços. Na CPU
+  e em `WreckImpactsAndBothDecksFollowTheOceanMapPrograms`, o convés
+  muda na visita 60, as quatro fileiras abrem em 134, 162, 191 e 219,
+  os impactos seguintes ocorrem em 390, 437 e 466. A transferência
+  final ocorre em 467 com Y=1152+243/256.
+* Em `X1WreckStageTests`, carregue a fase 1 no ponto 1. O ensaio coloca
+  X depois de Anglerge, ativa a varredura de câmera e aciona a derrota
+  do navio. A partir daí, X usa comandos normais, com invencibilidade
+  para isolar o terreno. Antes, os dois modos de alocação paravam em
+  (5592, 1151) com câmera em (5464, 1023). Depois, X passa por baixo
+  da parede, retorna à esquerda e volta a sair à direita com salto.
+  A câmera acompanha a descida e o controle permanece liberado.
+* Repetir no Windows sem invencibilidade, com o combate, as faixas de
+  rolagem e o retorno desde o dragão. A prova não cobre a composição
+  final dos pixels nem a luta de superfície de B294 e B295.
+
+## B238 · percurso da rampa de Crystal Snail
+
+`X2SnailSlopeStageTests` percorre a fase 6 desde READY com os braços de
+X2 e 12 unidades de Speed Burner. O salto vence o primeiro degrau.
+A inclinação gera o impulso sem injetar velocidade. Ao passar X=715,
+o dash percorre 885+1016 subpixels e a carga 1141+1016. A primeira
+atualização de queda usa só 1008. A segunda soma 1000 à velocidade
+própria. O tiro inicial e a carga deixam oito unidades. A chama
+continua visível até a borda e se apaga na queda. Os quatro casos
+cruzam as duas ações com os dois modos de alocação. X usa
+invencibilidade para manter o controle durante a aproximação.
+Ainda falta conferir a apresentação no dispositivo.
 
 ## Spark Mandrill
 
@@ -143,11 +255,43 @@ passaram. Ainda falta observar o resultado na GPU em ambas as salas.
   mais 30 pulsos. Com o terreno fixo, o teste confere os pulsos até a
   atualização 494 e a restauração da linha 7 nos intervalos. Os quatro
   casos do brilho falharam antes do ajuste. A rotina de contato
-  compartilhada exclui inimigos que controlam a própria colisão. Faltam
-  esses controladores, o percurso sem intervenção e a composição final
-  no vídeo.
+  compartilhada exclui inimigos que controlam a própria colisão.
+
+  **Percurso sem intervenção.** Na fase 7, ponto 1, basta segurar
+  direita. Nos dois modos de alocação, os dois Crash Roaders do
+  caminho reduzem a vida do veículo de 10 para 8 e depois para 6.
+  X conserva os 16 HP. Ao atingir a parede em X=2531 sem segurar
+  salto, a ejeção retomava o contato com o chão e cancelava a
+  velocidade vertical. O motor esperava um novo pouso e mantinha
+  X em GOING_UP mesmo em (2537, 5263), sem responder à esquerda.
+  A saída de veículo em X2 agora consome o apoio já disponível.
+  Os dois casos falharam antes do ajuste. Recuar e iniciar outro
+  salto funciona nos dois modos. Ainda falta conferir os adversários
+  com colisão própria e a composição final no dispositivo.
 
 ## Verificação
+
+### Lote das 19h UTC
+
+A seleção de 5.376 testes em Release passou sem falha nem salto.
+Use o filtro de XSharp.Tests com os seguintes trechos de nome, em união.
+
+```text
+Slidame WireSponge SinkingShip WreckStage X1Ship X2Fishern SnailSlope
+RideChaser PlayerVehicle VehicleLaunch X2RideArmor X3CapsuleDialogue
+DopplerCorridor X3FinalRoute LadderGapPhysics X2WallJump X2WallSlide X2PlayerTerrain
+```
+
+Os 244 testes de Slidame e Wire Sponge fazem parte dessa seleção.
+Na referência local, passaram 31 testes de Wire Sponge e contato da
+moto, e dois de Slidame com `--replay`. Para o navio e a intervenção
+final, veja `test_x1_ship_launch` e `test_x3_final_intervention`.
+
+Uma recompilação durante a primeira execução geral substituiu uma DLL
+compartilhada com o diretório de saída. Os três processos interrompidos
+ficaram fora da contagem. A repetição usa a mesma compilação do lote
+sem recompilar entre os grupos. Conferir os totais antes de publicar a
+nova contagem geral.
 
 **Rodada das 18h UTC em 01/01/2027.** Os três grupos de XSharp.Tests
 usam a mesma compilação Release, em processos separados.
