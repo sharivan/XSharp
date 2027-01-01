@@ -27,6 +27,15 @@ public readonly record struct X2PlayerDispatchState(X2PlayerDispatchMotion Motio
     [field: XSharp.Serialization.NamedSnapshotOnly] public byte Contact2C { get; init; }
     [field: XSharp.Serialization.NamedSnapshotOnly] public byte DamageGate8A { get; init; }
 
+    // $08:B32E..B35E requires both arms and boots to double climb
+    // speed. Equipment changes leave the live ladder counters intact.
+    internal X2PlayerDispatchState WithEquipment(byte mask) => this with
+    {
+        HelmetEquipped = (mask & 1) != 0,
+        AirDashEquipped = (mask & 8) != 0,
+        Ladder = Ladder with { FastClimb = (mask & 0x0A) == 0x0A }
+    };
+
     // The airborne second shot releases +$7E before the last charged parts
     // leave the weapon pool. Stock and charge mode distinguish it from shot one.
     internal bool SecondArmInFlight =>

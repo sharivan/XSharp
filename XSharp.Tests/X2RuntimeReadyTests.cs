@@ -580,6 +580,9 @@ public sealed class X2RuntimeReadyTests
         Assert.Equal(player[3], stage.Clock.Player.Substate);
         var clock = stage.Clock;
         var state = clock.Player;
+        Assert.Equal((ram[0x1FD0] & 1) != 0, state.HelmetEquipped);
+        Assert.Equal((ram[0x1FD0] & 8) != 0, state.AirDashEquipped);
+        Assert.Equal((ram[0x1FD0] & 0x0A) == 0x0A, state.Ladder.FastClimb);
         Assert.Equal(Word(player, 0x36), clock.Held);
         Assert.Equal(Word(player, 0x3A), clock.Pressed);
         Assert.Equal(Word(ram, 0x1E9D), clock.BackgroundX);

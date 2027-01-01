@@ -17,10 +17,8 @@ public sealed partial class X2NormalGameplayClock
         if (!ready.PlayerDispatched || !ReferenceEquals(ready.Loader.Queue, spawn.Queue))
             throw new InvalidOperationException("Expected the player dispatched by this READY task.");
         ready.Loader.PostDisplaySignal();
-        var pose = WithEntryCharge(teleport.Pose(0), teleport.Charge, spawn.Weapon, memory[0xA41], 0) with
-        {
-            HelmetEquipped = (memory[0x1FD0] & 1) != 0
-        };
+        var pose = WithEntryCharge(teleport.Pose(0), teleport.Charge, spawn.Weapon, memory[0xA41], 0)
+            .WithEquipment(memory[0x1FD0]);
         var run = new X2NormalGameplayClock(ready.Clock, ready.Loader, new(), bindings, input.Held, input.Seed,
             unchecked((byte)(memory[0x9CC] + 1)), pose, Word(memory, 0x1E5D), Word(memory, 0x1E60),
             Word(memory, 0x1E9D), Word(memory, 0x1EA0), spawn)
@@ -70,11 +68,8 @@ public sealed partial class X2NormalGameplayClock
             X, (ushort)(visit.RequestedYRaw >> 8), Player.Flags11, CameraX, CameraY);
         var pose = teleport.Pose(teleport.Contacts == 4 ? readTile(X, (ushort)((teleport.YRaw >> 8) + 17)) : (byte)0);
         pose = pose with { Arm = new() { TriggerA5 = trigger } };
-        Player = WithEntryCharge(pose, teleport.Charge, teleport.Weapon, Player.Arm.Direction69, 0) with
-        {
-            AirDashEquipped = (equipment & 8) != 0,
-            HelmetEquipped = (equipment & 1) != 0
-        };
+        Player = WithEntryCharge(pose, teleport.Charge, teleport.Weapon, Player.Arm.Direction69, 0)
+            .WithEquipment(equipment);
         selectedWeapon = teleport.Weapon;
         selectedEnergy = teleport.Weapon == 0 ? null : weaponStock[teleport.Weapon];
         FinishTeleport(visit.Terrain, particle.HandlerMasterCycles);

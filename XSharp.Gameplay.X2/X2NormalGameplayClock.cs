@@ -155,10 +155,10 @@ public sealed partial class X2NormalGameplayClock
             new(p[19], p[15], p[23], Word(p, 20)), p[0xA4],
             p[2], p[3], Word(p, 0x20), p[17], p[0x2B], p[0x2E], p[0x55], p[0x87], p[0x2D],
             new(p[0x77], p[0x81], Signed(p, 0x61), p[0x56], Word(memory, 0x1F40), (p[0x70] & 1) != 0),
-            (memory[0x1FD0] & 8) != 0, new(p[0x86], p[0x64], (memory[0x1FD0] & 0x0A) == 0x0A))
+            Ladder: new(p[0x86], p[0x64]))
         {
-            Contact2C = p[0x2C], DamageGate8A = p[0x8A], HelmetEquipped = (memory[0x1FD0] & 1) != 0
-        };
+            Contact2C = p[0x2C], DamageGate8A = p[0x8A]
+        }.WithEquipment(memory[0x1FD0]);
         var armed = player with
         {
             Shot = new(p[0x50], p[0x57], p[0x58], p[0x35]),

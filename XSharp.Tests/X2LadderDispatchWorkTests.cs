@@ -1,3 +1,4 @@
+using XSharp.Engine.Parity;
 using XSharp.Gameplay.X2;
 using Xunit;
 
@@ -8,6 +9,26 @@ public sealed class X2LadderDispatchWorkTests
     private static X2PlayerDispatchState Falling => new(new(1418259, 90865, 0, -64, 885, -1408, 64),
         new(0, 0, 0, 0, 24, 2, 7, 64, 2), new(3, 0, 25, 0xA52A), 25, 8, 2,
         0xA153, 0x62, 0, 0x12, 16, Wall: new(6, 2, -512, 9), Ladder: new(0xF8));
+
+    [Theory]
+    [InlineData(0, false, false, false)]
+    [InlineData(1, true, false, false)]
+    [InlineData(2, false, false, false)]
+    [InlineData(8, false, true, false)]
+    [InlineData(0x0A, false, true, true)]
+    [InlineData(0x6B, true, true, true)]
+    [InlineData(0xF5, true, false, false)]
+    public void RestoredEquipmentPreservesTheLadderOffsetAndSkip(byte mask, bool helmet, bool dash, bool fast)
+    {
+        byte[] memory = new byte[X2SceneMemory.BytesPerFrame];
+        memory[0x1FD0] = mask;
+        memory[X2SceneMemory.PlayerAddress + 0x86] = 0xF8;
+        memory[X2SceneMemory.PlayerAddress + 0x64] = 1;
+        var clock = X2NormalGameplayClock.FromInitialState(new(), new(), new(), memory, [64, 128, 32, 8, 4, 1]);
+        Assert.Equal(helmet, clock.Player.HelmetEquipped);
+        Assert.Equal(dash, clock.Player.AirDashEquipped);
+        Assert.Equal(new X2PlayerLadderState(0xF8, 1, fast), clock.Player.Ladder);
+    }
 
     // The first visit starts immediately after the deferred ceiling fall.
     internal static ushort LadderPad(int visit) => visit switch
