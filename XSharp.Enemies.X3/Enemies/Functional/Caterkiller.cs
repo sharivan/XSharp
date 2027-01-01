@@ -353,6 +353,9 @@ public sealed partial class Caterkiller : ContentEnemy, IX3WeaponTarget, IX3Task
         }
         else if (Health <= 0)
         {
+            // The lethal receiver exits before the body's display
+            // check. The tread still has its own small-effect pass.
+            if (SpawnOnCameraColumn) Visible = submitted = false;
             exit = Exit.Defeated;
             HitResponse = HitResponse.IGNORE;
             CheckTouchingEntities = false;

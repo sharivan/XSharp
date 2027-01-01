@@ -6,7 +6,7 @@ public abstract partial class Sprite
     // $00:DC59 visits projectiles before $00:DCC0 scans the lower-address
     // enemy pool. A charged Frost Shield defers its weapon pass until after
     // the items. Small effects run last, in ascending physical slot order.
-    protected static int? X3SubmissionOrder(ushort slot, bool afterItems = false) => slot switch
+    protected internal static int? X3SubmissionOrder(ushort slot, bool afterItems = false) => slot switch
     {
         >= 0x0B48 and < 0x0D18 => slot,
         >= 0x0D18 and < 0x10D8 => 0x10000 + slot,

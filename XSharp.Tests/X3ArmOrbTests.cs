@@ -11,6 +11,19 @@ namespace XSharp.Tests;
 
 public sealed class X3ArmOrbTests
 {
+    [Theory]
+    [InlineData(2)]
+    [InlineData(6)]
+    public void TheLastMovingOrbiterStillUsesTheListWrittenBeforeDrain(byte queue)
+    {
+        var shot = default(X3ArmOrbState) with
+        {
+            Routine = 10, State = 0, Variant = 2, Sheet = 58, AnimationFrame = 7, RenderClass = queue
+        };
+        Assert.Equal(7, XSharp.Engine.Entities.Weapons.X3ArmOrbWeapon.NativePresentationImage(shot));
+        Assert.Equal(-1, XSharp.Engine.Entities.Weapons.X3ArmOrbWeapon.NativePresentationImage(shot with { State = 1 }));
+    }
+
     [Fact]
     public void NativePresentationHidesTheCarrierAndDrainedOrbitersAndReadsTheFusionClock()
     {

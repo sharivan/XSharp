@@ -119,6 +119,11 @@ public sealed class MetaCapsule : ContentEnemy, IX3TaskActor
         }
 
         age++;
+        if (SpawnOnCameraColumn && age == 1)
+        {
+            Visible = false;
+            return;
+        }
         Visible = X3ProjectileSlots.InDrawWindow(Origin);
         if (!Visible && KillOnOffscreen)
         {
@@ -291,6 +296,10 @@ public sealed class MetaCapsule : ContentEnemy, IX3TaskActor
 public sealed class MetaCapsuleMount : SpriteEffect
 {
     private EntityReference<MetaCapsule> owner;
+    [XSharp.Serialization.NamedSnapshotOnly] private ushort slot;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool submittedOnRelease;
+    internal ushort ReleasedSubmission => submittedOnRelease && Alive && MarkedToRemove ? slot : (ushort)0;
+    protected override int? ObjectSubmissionIndex => X3SubmissionOrder(slot);
     // $02:F70A clears bits 4 and 5 on the mount, preserving the body's
     // palette and flip. Its opaque lower half belongs behind the ground.
     public override byte? OriginalObjectPriority => 0;
@@ -313,6 +322,7 @@ public sealed class MetaCapsuleMount : SpriteEffect
         {
             if (!slots.TryReserveUntilDeath(mount, out var slot))
                 throw new InvalidOperationException("Meta Capsule mount allocation changed.");
+            mount.slot = slot.Address;
             mount.Origin = slot.ApplyFractions(mount.Origin);
         }
         mount.Layer = body.Layer;
@@ -331,6 +341,7 @@ public sealed class MetaCapsuleMount : SpriteEffect
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        submittedOnRelease = false;
         UpsideDown = owner.Target?.CeilingMounted == true;
         KillOnOffscreen = Visible = Animating = false;
         SetCurrentAnimationByName("Original", 23);
@@ -339,12 +350,27 @@ public sealed class MetaCapsuleMount : SpriteEffect
     protected override void OnThink()
     {
         base.OnThink();
-        if (owner.Target is not { Alive: true, MarkedToRemove: false, ShowMount: true })
+        if (owner.Target is not { Alive: true, MarkedToRemove: false, Retiring: false } body)
         {
             Kill();
             return;
         }
+        if (slot != 0 && FrameCounter == 0) return;
         Visible = X3ProjectileSlots.InDrawWindow(Origin);
+        if (body.ShowMount) return;
+
+        // $02:D69E appends the mount before $02:D92C clears its slot.
+        // Keep just that render entry. The pool is immediately reusable.
+        submittedOnRelease = slot != 0 && Visible;
+        Kill();
+    }
+
+    public override void Render(IRenderTarget target)
+    {
+        if (ReleasedSubmission != 0 && Visible && !InvisibleOnNextFrame && !Engine.Editing)
+            CurrentAnimation?.Render(target);
+        else
+            base.Render(target);
     }
 
     protected override Box GetHitbox() => Box.EMPTY_BOX;

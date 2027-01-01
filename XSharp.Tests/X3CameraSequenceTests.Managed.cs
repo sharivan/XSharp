@@ -13,6 +13,7 @@ public sealed partial class X3CameraSequenceTests
         private readonly PackagedStage stage = new(true);
         private BaseEngine Game => stage.Game;
         private int lastObject;
+        public DrawLists Draw { get; }
         public MeterInputs Meters { get; }
         public Planes Scrolling { get; }
         public Placements Events { get; }
@@ -34,6 +35,7 @@ public sealed partial class X3CameraSequenceTests
                 Events = new(Game, movie.BizHawk);
                 Scrolling = new(Game, movie.BizHawk.LowRam.Span);
                 Meters = new(Game, movie.BizHawk.LowRam.Span);
+                Draw = new(Game);
             }
             catch
             {

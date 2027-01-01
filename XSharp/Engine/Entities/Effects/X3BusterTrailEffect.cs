@@ -49,6 +49,7 @@ public sealed class X3BusterTrailEffect : SpriteEffect
     protected override byte? OriginalObjectQueue => Engine.CurrentGame == Content.OriginalGame.X3 ? (byte)2 : base.OriginalObjectQueue;
     protected override int? ObjectSubmissionIndex => X3SubmissionOrder(CameraEventSlotAddress);
     public override bool InitializeInCurrentUpdate => true;
+    public override bool UpdateAfterCamera => CameraEventSlotAddress != 0 && Engine.CurrentGame == Content.OriginalGame.X3;
     public override int ControllerPriority => 1000;
     protected override void OnCreate()
     {
@@ -104,6 +105,10 @@ public sealed class X3BusterTrailEffect : SpriteEffect
     {
         Origin = control.Origin;
         Velocity = control.Velocity;
+        // $01:87C7 selects queue two. The small pool runs after both
+        // camera planes, even while the original emitter is gone.
+        if (UpdateAfterCamera && Engine.Camera is { } camera)
+            Visible = control.Alive && X3WeaponArea.Contains(Origin, Engine.EffectCameraLeftTop, camera.Width.Floor(), camera.Height.Floor(), 32);
         SetCurrentAnimationByName("Trail", control.Image - 12);
         Animating = false;
     }

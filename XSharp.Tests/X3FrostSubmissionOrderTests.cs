@@ -11,6 +11,7 @@ using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Parity;
 using XSharp.Engine.Players;
 using Xunit;
+using static XSharp.Tests.X3ActorSubmissions;
 
 namespace XSharp.Tests;
 
@@ -42,8 +43,6 @@ public sealed class X3FrostSubmissionOrderTests
                 yield return BinaryPrimitives.ReadUInt16LittleEndian(memory.AsSpan(0x700 + group * 64 + n * 2));
         }
     }
-
-    private readonly record struct Actor(ushort Slot, Sprite Sprite);
 
     // Trimmed XSharp animations store a sequence step rather than the
     // sheet's SNES image number. Only map the sequences used by this run.
@@ -176,29 +175,6 @@ public sealed class X3FrostSubmissionOrderTests
         return submitted.Select(entry => (int)entry.Slot).ToArray();
     }
 
-    private static IEnumerable<Actor> FrontToBack(BaseEngine game, Dictionary<Sprite, BaseEngine.MovieDraw> queues)
-    {
-        game.ObserveMovieDrawQueues(queues);
-        var pools = game.Entities.OfType<SnesObjectPoolController>()
-            .Where(p => p.BelongsToGame(OriginalGame.X3) && p.StartAddress is >= 0xB48 and < 0x1D18).ToArray();
-        foreach (var (sprite, entry) in queues.OrderByDescending(pair => pair.Value.Order))
-        {
-            if (!sprite.Alive || !sprite.Visible || entry.Group != "actors") continue;
-            if (sprite == game.Player)
-            {
-                Assert.Equal(0, entry.Layer);
-                yield return new(0x09D8, sprite);
-                continue;
-            }
-            foreach (var pool in pools)
-            {
-                if (!pool.Pool.TryGetOwnedSlot(sprite.Index, out var record)) continue;
-                Assert.Equal(0, entry.Layer);
-                yield return new(record.Address, sprite);
-            }
-        }
-    }
-
     [FrostOrderFact]
     public void ManagedActorsMatchTheSixQueuesOnTheWayToTheFirstInterruption()
     {
@@ -219,6 +195,7 @@ public sealed class X3FrostSubmissionOrderTests
                 Assert.Equal(sample, game.Demo.Position);
                 ushort[] expected = Submissions(observed).ToArray();
                 var actors = FrontToBack(game, queues).ToArray();
+                foreach (var actor in actors) Assert.Equal(0, queues[actor.Sprite].Layer);
                 ushort[] actual = actors.Select(actor => actor.Slot).ToArray();
                 Assert.True(expected.SequenceEqual(actual),
                     $"Sample {sample}. Expected {string.Join(',', expected.Select(slot => slot.ToString("X4")))}. " +

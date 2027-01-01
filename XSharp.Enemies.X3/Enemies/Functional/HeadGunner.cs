@@ -168,6 +168,7 @@ public abstract class HeadGunnerBase : ContentEnemy, IX3WeaponTarget, IMovieActo
         RemainingRounds = state.Rounds;
         released = state.Released;
         submitted = state.Submitted;
+        if (SpawnOnCameraColumn) Visible = submitted;
         AnimationTicks = 0xFE;
         ShowPose();
     }
@@ -275,7 +276,11 @@ public abstract class HeadGunnerBase : ContentEnemy, IX3WeaponTarget, IMovieActo
             return;
         }
         // $07:C451 initializes a streamed actor without executing $07:C4FA.
-        if (SpawnOnCameraColumn && age == 1) return;
+        if (SpawnOnCameraColumn && age == 1)
+        {
+            Visible = false;
+            return;
+        }
         // $07:C4F5 -> $02:DDF6 decrements on subsequent updates. Even the
         // tick restoring routine 02 omits attack and animation dispatch.
         if (DrillTicks > 0 && Engine.FrameCounter != drillStart)
@@ -287,6 +292,7 @@ public abstract class HeadGunnerBase : ContentEnemy, IX3WeaponTarget, IMovieActo
                 retiring = true;
                 DrillTicks = 0;
             }
+            if (SpawnOnCameraColumn) Visible = submitted;
             return;
         }
 
@@ -302,6 +308,10 @@ public abstract class HeadGunnerBase : ContentEnemy, IX3WeaponTarget, IMovieActo
             retiring = true;
             return;
         }
+
+        // Leaving the 32-pixel submission window keeps the gun alive
+        // through the wider 64-pixel retirement check.
+        if (SpawnOnCameraColumn) Visible = submitted;
 
         // $07:C717 tests the sign of body X minus player X. Equality advances the left-facing gun.
         // A target behind the gun freezes the countdown, but the current animation still runs.

@@ -114,7 +114,12 @@ public sealed class CaterkillerShot : OriginalAnimatedEnemy, INativeProjectileCo
         }
         submitted = X3ProjectileSlots.InDrawWindow(Origin);
         if (returned || !body.SupportsCharge || KillOnOffscreen && !submitted)
+        {
             X3ProjectileSlots.Retire(this, CameraEventSlotAddress, ref retiring);
+            // $04:EE15 has already submitted the charge. Mode four
+            // disables contacts now and releases the slot on its turn.
+            if (retiring) Visible = submitted;
+        }
     }
 
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) => 0;

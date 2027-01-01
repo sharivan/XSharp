@@ -182,6 +182,7 @@ public sealed partial class X3CameraSequenceTests
             Assert.Equal(row.Group, request);
             game.Scrolling.Produce(row.Memory, sample);
             game.Meters.Produce(row.Memory, sample);
+            game.Draw.Produce(row.Memory, sample);
             capsule.Produce(row.Memory, run.MessageRunning, game.Window);
             var live = game.Events.BeforeScan(row.Links, sample);
             var visit = run.Advance(row.Front, row.Memory, live, request,
@@ -213,6 +214,14 @@ public sealed partial class X3CameraSequenceTests
         }
         Assert.Equal(key switch { "HC" => 4675320, "NC" => 7152788, "AC" => 13170600,
             _ => throw new InvalidDataException("Unexpected meter control.") }, game.Meters.Cycles);
+        var drawTotals = key switch
+        {
+            "HC" => (855, 0, 0, 0, 1947),
+            "NC" => (1819, 344, 0, 0, 3933),
+            "AC" => (5034, 804, 139, 2, 11910),
+            _ => throw new InvalidDataException("Unexpected list control.")
+        };
+        Assert.Equal(drawTotals, game.Draw.Totals);
         var camera = game.Scrolling;
         Assert.Equal(key == "HC" ? 89 : 0, camera.Held);
         string scroll = Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor", "x3-camera-scroll.json");

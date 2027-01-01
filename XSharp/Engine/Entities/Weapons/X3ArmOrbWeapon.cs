@@ -28,6 +28,11 @@ public sealed class X3ArmOrbWeapon : X3BusterWeapon
     // must not be mistaken for a visible ring or a lingering drained orbiter.
     internal static int? NativePresentationImage(X3ArmOrbState state)
     {
+        // The first $0A can still run the moving slot's submission.
+        // The following dispatch starts the drain and clears that draw.
+        if (state is { Routine: 10, State: 0, Variant: >= 1 and <= 3, Sheet: 58,
+            AnimationFrame: 7, RenderClass: 2 or 6 })
+            return 5 + state.Variant;
         if (state.Routine == 10 || state.Variant == 0 && state.State == 0 && state.Routine is 2 or 6)
             return -1;
         if (state.Variant == 0 && state.Sheet == 84 && state.AnimationFrame < 6)
@@ -189,6 +194,8 @@ public sealed class X3ArmOrbWeapon : X3BusterWeapon
     {
         Origin = control.Origin;
         Velocity = control.Velocity;
+        if (Engine.CurrentGame == OriginalGame.X3 && ShotSlots != null)
+            Visible = control.InDisplayWindow && NativePresentationImage(OriginalState) != -1;
         SlotContactInhibitor = OriginalState.DamageFlags;
         Damage = control.CanDamage ? BaseDamage : 0;
         string name = Variant != 0 ? "ArmOrb" : OriginalState.State == 0 ? "ArmCore" : "ArmFusion";
