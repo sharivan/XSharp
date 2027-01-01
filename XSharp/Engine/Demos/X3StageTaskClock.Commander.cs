@@ -13,11 +13,50 @@ internal sealed partial class X3StageTaskClock
 
     private sealed partial class Sweep
     {
+        private bool RotateArc(ushort page, Actor old, Actor now, byte side)
+        {
+            var arc = old.Enemy;
+            if (arc.Stage is not (0x80 or 0x81) || arc.ArcSegment is not byte segment ||
+                now.Enemy.Phase != 6 || now.Enemy.Stage != arc.Stage ||
+                !before.Actors.TryGetValue(arc.Parent, out var owner) || owner.Enemy.Family != 6 ||
+                !owner.Visible || !Check(page, now, X3WindowKind.Lifetime)) return false;
+
+            var clock = new X3EarthArcClock(page, 2, (byte)arc.Volley, old.Visible);
+            var step = clock.Rotate(old.Right != now.Right, segment, owner.Motion.Vx, owner.Motion.Vy);
+            int next = arc.Volley == 1 ? (segment + 1) & 3 : segment;
+            if (now.Enemy.Volley != step.Timer || now.Enemy.ArcSegment != next) return false;
+            // Segment zero starts with a two-tick cell. The other
+            // scripts advance immediately after being installed.
+            Tick(page, old, now, arc.Volley == 1 && next == 0);
+            var box = arc.Stage == 0x80 ? Box(now, side, 0xD15F) : Box(now, (byte)(side | 128), 0xD173);
+            if (old.Visible && Pair(page, box).Hit || !Draw(page, now, now)) return false;
+            bodies += step.CpuMasterCycles;
+            return true;
+        }
+
         private bool Commander(ushort page, Actor old, Actor now, byte side)
         {
-            if (now.Age < 2 || old.Enemy.Phase > 2) return false;
+            if (now.Age < 2 || old.Enemy.Phase is not (0 or 2 or 4 or 6)) return false;
             byte occupied = ProjectileSlots(page, out byte rotor, out byte reused);
-            if (rotor is not (2 or 4) || (rotor == 4) != (now.Enemy.Phase == 4)) return false;
+            bool ground = old.Enemy.Phase is 4 or 6;
+            byte? first = null, last = null;
+            if (ground)
+            {
+                // $07:9BA8 probes both sides of the integration. Running
+                // accelerates before the first check. A landing installs
+                // the run speed only after the second check.
+                bool running = old.Enemy.Phase == 6;
+                if (rotor != 0 || running && old.Enemy.Flight.Wait <= 1) return false;
+                byte reach = (byte)(running ? 0 : 1);
+                var startActor = running ? old with { Motion = old.Motion with { Vx = now.Motion.Vx } } : old;
+                first = Terrain(page, old, startActor, 0xBCD3, reach);
+                if (first != (running ? 4 : 0)) return false;
+                var move = Move(page, startActor.Motion, X3MotionKind.SubtractBoth, ay: (byte)(running ? 0 : 64));
+                if (move.X != now.Motion.X) return false;
+                var moving = now with { Motion = now.Motion with { Vy = move.Vy } };
+                last = Terrain(page, old, moving, 0xBCD3, reach, moving: true);
+            }
+            else if (rotor is not (2 or 4) || (rotor == 4) != (now.Enemy.Phase == 4)) return false;
             var box = Box(now, side, 0xBCD3);
             if (!Scan(page, old, box) || old.Visible && Pair(page, box).Hit) return false;
             // Losing the rotor installs $3F:85F7 before the tick.
@@ -30,11 +69,17 @@ internal sealed partial class X3StageTaskClock
             var start = new X3CommanderState(1, 2, actor.Phase, flight.Side, actor.Stage, flight.Angle,
                 flight.TurnDelay, flight.Wait, (byte)actor.Volley, old.Motion.Vx, old.Motion.Vy);
             var service = new X3CommanderServices(now.X, now.Y, after.Actors[PlayerPage].X,
-                flight.Home, occupied, rotor, old.Visible, old.Visible ? false : null, 0, draw);
+                flight.Home, occupied, ground ? null : rotor, old.Visible, old.Visible ? false : null, 0, draw, first, last);
             var step = new X3EarthCommanderClock(page).Advance(start, service);
             if ((step.Allocated & reused) != reused) return false;
-            if (step.Move is { } move)
-                Move(page, old.Motion, move, ay: (byte)(move == X3MotionKind.SubtractXAddY ? 16 : 0));
+            if (ground)
+            {
+                if (step.Move != X3MotionKind.SubtractBoth || step.State.Phase != now.Enemy.Phase ||
+                    step.State.Vx != now.Motion.Vx || step.State.Vy != now.Motion.Vy ||
+                    step.State.Volley != now.Enemy.Volley) return false;
+            }
+            else if (step.Move is { } flightMove)
+                Move(page, old.Motion, flightMove, ay: (byte)(flightMove == X3MotionKind.SubtractXAddY ? 16 : 0));
             bodies += step.CpuMasterCycles;
             return true;
         }

@@ -13,7 +13,7 @@ class EarthArcWork(unittest.TestCase):
         cls.image = asm.load_game("X3")
 
     def visit(self, *, routine=2, timer=7, owner=2, phase=0, visible=129, vx=0, vy=208,
-              submitted=0, carry=0, x=2000, protected=0, variant=0, facing=43, cached=None):
+              submitted=0, carry=0, x=2000, protected=0, variant=0, facing=43, cached=None, segment=2):
         arc, body = 0x1358, 0x0D18
         p = Probe(self.image, d=arc, db=6)
         for address, value in ((arc, 1), (arc+10, 4), (arc+11, variant), (arc+17, 107), (arc+22, 9),
@@ -32,6 +32,8 @@ class EarthArcWork(unittest.TestCase):
             p.put(arc+14, submitted)
         if cached is not None:
             p.put(arc+56, cached)
+        if variant in (128, 129) and routine:
+            p.put(arc+58, segment)
         p.p = p.p & ~1 | carry
         p.trace = trace = CameraTrace(p)
         p.run(0x04EC0A, limit=5000)
@@ -77,6 +79,25 @@ class EarthArcWork(unittest.TestCase):
                                              tuple(cpu.byte(0x1358 + i) for i in (1, 56, 57, 58)))
                             self.assertLess(trace.index(0x04ED55), trace.index(0x04EC85))
                             self.assertNotIn(0x04B94A, trace)
+
+    def test_rotating_segments_keep_the_prior_submission_and_wrap_after_fourth(self):
+        for variant in (128, 129):
+            for cached in (43, 107):
+                for submitted in (0, 129):
+                    for timer, segment, rebind in ((5, 2, 0), (1, 2, 1820), (1, 3, 1790)):
+                        with self.subTest(variant=variant, cached=cached, submitted=submitted,
+                                          timer=timer, segment=segment):
+                            cpu, trace, clocks, _ = self.visit(variant=variant, cached=cached, facing=107,
+                                                              owner=2, phase=4, visible=129, vx=0, vy=-384,
+                                                              submitted=submitted, segment=segment, timer=timer)
+                            nested = sum(sum(clocks[i:j]) for service in
+                                         (trace.display, trace.visibility, trace.collisions)
+                                         for i, j, *_ in service.calls)
+                            base = 2308 + (100 if cached != 107 else 0) + (246 if submitted else 0)
+                            self.assertEqual(base + rebind, sum(clocks) - nested)
+                            self.assertEqual((6 if rebind else timer-1, (segment + bool(rebind)) % 4),
+                                             (cpu.byte(0x1391), cpu.byte(0x1392)))
+                            self.assertEqual(bool(submitted), bool(trace.collisions.calls))
 
     def test_rotating_protected_and_truncated_calls_remain_measured(self):
         self.assertNotIn("Arcs", self.visit(variant=128)[3])

@@ -31,6 +31,17 @@ internal readonly record struct X3EarthArcClock(ushort Page, byte Routine, byte 
         return new(1, 2, 5, flipped ? 4216 : 4146);
     }
 
+    // $04:ED17 reloads six visits per segment. The fourth
+    // segment wraps to zero without the additional branch.
+    public X3ArcStep Rotate(bool turned, byte segment, short vx, short vy)
+    {
+        CheckPage();
+        if (Routine != 2 || Timer is < 1 or > 6 || segment > 3) throw new NotSupportedException();
+        int work = 2268 + (Submitted ? 246 : 0) + (turned ? 100 : 0) + Projection(vx, vy);
+        if (Timer == 1) work += segment == 3 ? 1790 : 1820;
+        return new(1, 2, Timer == 1 ? (byte)6 : (byte)(Timer - 1), work);
+    }
+
     // $04:ECC3 updates the cached direction before the projection.
     // $04:EC85 sees the cleared owner only after both signed adds.
     public X3ArcStep LostOwner(bool turned, short vx, short vy)

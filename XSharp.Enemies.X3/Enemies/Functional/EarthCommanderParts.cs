@@ -274,6 +274,7 @@ public sealed class EarthCommanderArc : EarthCommanderSprite, INativeProjectileC
             return new(NativeProjectileId, (byte)(retiring ? 4 : Rotating ? 6 : remaining == 0 ? 0 : 2),
                 remaining, owner?.BodyPage ?? 0, variant)
             {
+                ArcSegment = Rotating ? (byte)segment : null,
                 ReleasedArcVelocity = Rotating && owner is { Dead: true, KilledOnOffscreen: true, SpawnOnNear: true }
                     ? ((short)(owner.Velocity.X.RawValue >> 8), (short)-(owner.Velocity.Y.RawValue >> 8)) : null
             };

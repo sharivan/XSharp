@@ -41,6 +41,7 @@ internal sealed partial class X3StageTaskClock
         Box(0xD211, 1, 1, 8, 8);
         Box(0xD216, 1, 1, 6, 6, 4);
         Box(0xBCD3, 0, 0, 8, 8);
+        Box(0xBCD3 + 5, 0, 0, 8, 8, 4);
         Box(0xBDC3, 0, 2, 23, 14);
         Box(0xC095, -3, -6, 12, 8);
         Box(0xC09F, 0, -10, 16, 11);
@@ -51,6 +52,8 @@ internal sealed partial class X3StageTaskClock
         Box(0xD236, 0, 0, 8, 4);
         Box(0xC5D4, 0, 0, 32, 16);
         Box(0xD14D, 0, -12, 12, 4);
+        Box(0xD15F, 16, 0, 16, 6);
+        Box(0xD173, 12, 12, 12, 12);
         Box(0xD17D, 12, 0, 12, 6);
         X3FrostShieldData.CollisionAndMotion.AsSpan(0, 50).CopyTo(result.AsSpan(0xB9EA - 0x8000));
         X3FrostShieldData.Charged.AsSpan(0, 5).CopyTo(result.AsSpan(0xBACA - 0x8000));

@@ -39,7 +39,8 @@ internal sealed partial class X3StageTaskClock
         9 => pose switch
         {
             0 or 1 or 3 or 30 or 31 => 9, 2 or 4 or 15 or 16 => 4, 5 or 8 => 3,
-            6 or 7 or 13 or 14 => 2, _ => 0
+            6 or 7 or 13 or 14 or 17 or (>= 19 and <= 21) or 23 or 24 or (>= 27 and <= 29) => 2,
+            18 or 22 => 4, 9 or 10 or 11 or 12 or 25 or 26 => 1, _ => 0
         },
         0x1F => pose switch { 5 => 6, 6 => 11, 22 => 2, 23 or 24 or 26 => 1, _ => 0 },
         0x2B => pose switch
@@ -136,6 +137,16 @@ internal sealed partial class X3StageTaskClock
             (0x10, 39 or 40) => Row(-19) + Row(-13, 1, 16) + Row(-9, 1, 16)
                 + Row(-6, 2) + Row(-1, 2) + (pose == 39 ? Row(-13, 2) + Row(-5, 2) : 0),
             (0x20, 17) => Row(-3, 2),
+            (9, 9 or 11) => Row(-7, 1, 16),
+            (9, 10 or 12) => Row(-8, 1, 16),
+            (9, 17) => Row(-8, 2, 16),
+            (9, 18) => Row(-7, 2) + Row(1, 2),
+            (9, 19 or 20 or 23) => Row(-20, 1, 16) + Row(pose == 19 ? 5 : 4, 1, 16),
+            (9, 21 or 29) => Row(-23, 1, 16) + Row(8, 1, 16),
+            (9, 22) => Row(-15, 2) + Row(8, 2),
+            (9, 24) => Row(-19, 1, 16) + Row(3, 1, 16),
+            (9, 25 or 26) => Row(pose == 25 ? -3 : -4),
+            (9, 27 or 28) => Row(-13) + Row(5),
             (0x20, 18) => Row(-4, 2),
             (0x20, 19) => Row(-7) + Row(1),
             (0x20, 20) => Row(-10) + Row(-2),
@@ -241,7 +252,8 @@ internal sealed partial class X3StageTaskClock
                 (NativeChargeParticles.Images - 1, 0) => old.Owner is ChargingEffect,
                 (4, 0) => old.Owner is X3GravityWellPlatform,
                 (8, 4) => old.Enemy.Family == 3,   // Earth Commander rotor
-                (31, 0) => old.Enemy.Family == 6,  // Earth Commander body
+                (31, 0) or (12, 9) => old.Enemy.Family == 6,
+                (22, 21) or (27, 19) or (28, 23) => old.Enemy is { Family: 4, Phase: 6 },
                 (33, 11) => old.Enemy.Family == 9, // Crablaster spark
                 _ => false
             };

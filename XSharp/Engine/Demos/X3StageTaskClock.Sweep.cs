@@ -481,6 +481,7 @@ internal sealed partial class X3StageTaskClock
                 bodies += rotating.LostOwner(old.Right != now.Right, velocity.Vx, velocity.Vy).CpuMasterCycles;
                 return true;
             }
+            if (old.Enemy.Phase == 6) return RotateArc(page, old, now, side);
             if (old.Enemy.Phase != 2 || old.Enemy.Volley is < 1 or > 7 ||
                 !before.Actors.TryGetValue(old.Enemy.Parent, out var parent) ||
                 parent.Enemy.Family != 6 || !parent.Visible ||
