@@ -90,6 +90,182 @@ pode coincidir com o da derrota. Ainda falta conferir o impacto por
 tiro real, o áudio no dispositivo e os pixels da distorção durante a luta.
 As referências locais usam `test_x1_slimer_shell.py` e `test_x1_slimer_collapse.py`.
 
+## B234 · sinal da mira em Magna Centipede
+
+Em X2, $03:C51C na captura e $03:C762 na apresentação do Raider Killer
+chamam o mesmo consumidor em $03:C5FA. O marcador da pose 10 pede $75
+em $03:C602. O motor agora solicita os dois pulsos em `Song-13`, sem
+repetição nos demais quadros. As visitas da espera são 29 e 47 no nível
+zero, 33 e 51 no nível um e 37 e 55 no nível dois. A apresentação usa o
+último par e mantém a contagem de capturas. Fugir antes da trava é silencioso.
+
+`test_x2_scanner_cues` executa os dois caminhos e confere os bytes da fila.
+`X2RaiderKillerTests` mede os pedidos, poses, liberação e fuga no motor.
+Falta ouvir a reprodução no dispositivo com o banco de efeitos instalado.
+
+## B293 · som das colunas de Launch Octopus
+
+$81:F543 testa os quatro bits baixos de $0B9C antes de decrementar o tempo
+da fase 4. O controlador das quatro colunas envia um único $75 centralizado
+quando os bits são zero. A primeira e a última visita ativa participam da
+regra. Fora da região, na preparação e depois do recuo não há pedido.
+O teste `test_native_x1_stage01_columns` verifica $75 e o parâmetro zero
+na fila. `X1WhirlpoolTests` cobre dois alinhamentos do relógio e a fronteira
+6143/6144. Conferir em áudio real se a sequência se mistura bem à fase.
+
+## B294 e B295 · navio na superfície de Launch Octopus
+
+**B294.** As duas páginas já chegavam ao plano de fundo, mas os blocos
+de baixa prioridade do mar cobriam o casco. Ao pousar em X=5440, a prova
+de composição encontrou 10.255 pixels opacos no plano alto de BG2. Só 150
+mudavam ao desligar a camada na cena completa. Agora o plano alto de BG2
+é desenhado sobre BG1 baixo enquanto o controlador do navio está ativo.
+O teste compara a mesma cena com e sem BG2 e exige ao menos 9.000 pixels
+alterados dentro da área do navio. Os atores e a água continuam na composição.
+
+**B295.** A rotina $84:9C0E conta o contato exato como um pixel.
+$82:D7D0 desconta esse pixel ao empurrar X por cima ou pelo lado.
+O tratamento anterior ignorava a borda comum e perdia o apoio entre
+quadros. No pivô (5472,392), X em pé alcança o casco em Y=391, de
+X=5358 até 5586 inclusive. O teste `test_x1_launch_departure` confere
+os limites, o deslocamento e os bits de contato do processador.
+
+`X1WreckStageTests` usa a fase 01 a partir do primeiro checkpoint.
+Reposiciona X depois de Anglerge, admite o navio pela câmera e parte de
+Y=320 para a queda sobre cada superfície. Com invencibilidade, X permanece
+apoiado durante 135 visitas, caminha e salta. Cobertos o casco, a ponte e
+os lançadores. A prova de saída após o naufrágio continua passando.
+Repetir desde a coluna sem reposicionar X, com dano e leitura de tela em
+Direct3D 9, inclusive durante o afundamento.
+
+## B325 · canhão retrátil na torre de Kuwanger
+
+A transferência $86:F45E distribui os 23 blocos de $63 em duas linhas.
+O carregamento usa os destinos 0–11 e 16–26 para compor as dez poses de
+$69 na textura de cada peça. Os pivôs, os índices e o disparo permanecem.
+Em $80:F563 o pequeno objeto $38:03 entra na frente das duas peças na
+lista de sprites. O cenário cobre seus dez quadrados de 16 × 16. Em vez
+de desenhar a máscara, o motor recorta as duas peças das oito posições
+voltadas para a direita no limite 1568 enquanto o pequeno objeto está vivo.
+
+`test_x1_slide_cannon_mask` confere a ordem, o tamanho e a prioridade nos
+conjuntos 5–7. `X1SlideCannonPresentationTests` compara os pixels das dez
+poses e mede a parte exposta na fase 07. Na visita 156 são 29 pixels do
+canhão e 61 da base. Sem a máscara, ambos aparecem por inteiro. Repetir
+`--x1-slide-cannon` em Direct3D 9 para verificar as imagens apresentadas.
+O recorte se limita às peças deste marcador nas posições originais.
+
+## B314 a B317 · embarque e entrada de Eagle
+
+A [referência de CPU](b314-airport-scene.md) e os seis casos de
+`X1AirportBoardingStageTests` distinguem o transporte da rota superior.
+Os testes carregam a fase 05 no checkpoint 1 e posicionam câmera e X após
+READY, com proteção contra dano e nos dois modos de alocação.
+
+* B314. O desenho do transportador usa a orientação do atributo $40,
+  preservando o deslocamento de cinco pixels do contato. A contagem de
+  pixels opacos à esquerda nas visitas 0, 4, 8 e 12 é 1793, 1703, 1631 e
+  1559. À direita são 501 em cada caso. Última visita visível em 160.
+* B316. X era carregado em FALL até a visita 410. Agora entra em STAND
+  na visita 1. A indicação de passageiro permanece nas visitas 0 e 1,
+  desaparece de 2 a 16 e retorna na 17. O teste acompanha até a 410.
+* B315. O painel tem prioridade 3 sobre o cenário alto. Na rota superior,
+  durante as 75 visitas da travessia a passagem deve ficar aberta, com
+  as seis células altas 365, 378, 378, 367, 380 e 392 sem colisão.
+  O teste verifica o fechamento e a remoção dos canhões e tiros.
+* B317. Os canhões 98 e 100 permanecem ativos fora da câmera até a
+  limpeza. Destruídos, não reaparecem ao rever a coluna. O carregamento
+  da fase permite nova admissão. A mudança vale apenas para as posições
+  da fase 05.
+
+Faltam vídeo e percurso contínuo das duas rotas desde a entrada da fase,
+com combate, inclusive o contato de X ao passar do transporte para o navio.
+
+## B296 · sobreposição do dragão de Octopus
+
+Nos eventos 46 e 52, a [inicialização](../native-code/x1/x1-event-14.md)
+escreve 4 em +$12 da cabeça, dos seis elos e da cauda. Na primeira visita
+com a cauda visível (128 e 434, respectivamente), `test_x1_terminal_segment`
+confere a lista de objetos com a CPU. A ordem vai de $0E68 a $1028 em
+passos de 64, com prioridade 2. A fila 4 deixa X à frente do dragão.
+O motor agora desenha da cauda até a cabeça nos dois perfis. Quatro
+casos de `X1UtuborosUsesItsOwnEventPool` conferem as oito peças.
+Falta conferir no vídeo as curvas com X sobre o corpo e a reutilização
+de posições durante o combate.
+
+## B299 · areia na aparição superior
+
+O evento $12 faltava nas duas transições do dragão. A [rotina da CPU](../native-code/x1/x1-event-12.md)
+e `test_x1_stage01_emitter` situam as origens em (6400, 752) e (6400, 695)
+nas visitas 4 e 280 do caso controlado. O emissor ocupa o mesmo banco de
+16 eventos da câmera e expira 120 visitas depois. Antes de expirar tenta
+criar uma partícula $20 nos múltiplos de oito do relógio compartilhado,
+com deslocamento de 0 a 31 pixels para a direita. O movimento começa
+na visita seguinte. Ausência de espaço para o evento não bloqueia o mergulho.
+
+Nos dois perfis, com semente zero e câmera em (6272, 496), os testes de
+`X1Utuboros` verificam 15 emissões de 8 a 120 e 14 de 288 a 392. O primeiro
+grão da primeira série começa fora da imagem e o da segunda fica visível.
+A rota horizontal não emite areia na aproximação. Conferir o resultado
+no dispositivo com a câmera em movimento e outras sementes.
+
+## B300 · areia sobre os elos, em teste
+
+`X1UtuborosStageTests` carrega a fase 01, fixa X em (6400, 608) sem
+colisão e posiciona a câmera em (6272, 496), depois em (6400, 536).
+O teste desenha uma peça por vez, sobrepõe o plano alto e compara os
+pixels que mantêm a cor. Assim o elo vizinho não esconde o trecho medido.
+
+Na saída, na visita 420, os elos 2 a 5 conservam 768/768, 667/768,
+39/768 e 0/477 pixels. Na descida, o elo 6 passa de 93/492 na visita
+660 a 0/492 na 670, enquanto a cauda conserva 908/1312. Na 680 ainda
+aparecem 360 pixels da cauda. O caso reproduz o aspecto do relato.
+Na visita 670, a CPU envia as duas peças com prioridade 2 em
+(6593, 708) e (6593, 684). A comparação do plano alto no motor explica
+o desaparecimento observado nesse recorte. Falta medir a transparência
+por pixel no plano original e conferir o vídeo com a câmera livre.
+Preservar a cobertura do terreno enquanto a diferença não for isolada.
+
+## B306 · recuo e contra-ataque de Armadillo
+
+A [comparação anterior](b306-armadillo-rebound.md) identificou contatos
+repetidos. A 80 pixels o tiro médio causava três impulsos e o carregado,
+quatro. A posição de disparo ficava 12 ou 16 pixels distante da inicial.
+A defesa agora registra o ponto de contato na própria visita e impede
+novo acerto. O tiro médio ou carregado se desloca para esse ponto na
+atualização seguinte e a vaga fica livre na 15ª visita após o contato.
+O tiro comum usa o desvio próprio. A transição para espera recarrega a
+pose 11 com duração 20 duas vezes, como no [relógio da CPU](b306-armadillo-clock.md).
+
+`test_x1_armadillo_rebound.Rebound.test_current_weapon_pass_matches_guard_recoil_and_launch`
+compara o motor compilado com a CPU, usando `XSHARP_TEST_CURRENT_BUILD`
+apontado para o diretório Release de XSharp.Tests e a imagem local de X1.
+A comparação cobre 2.136 visitas de 32 casos sem intervenção. Parte de
+espera ou rajada, nos dois lados, com tiro comum, médio e cheio.
+Inclui falhas de defesa a 80 pixels e cargas a 79 e 81. Os testes
+comparam os campos de contato enquanto existe uma vaga que já recebeu
+um impacto. Antes do contato os bytes antigos dependem da alocação.
+
+Na defesa bem-sucedida os tiros carregados causam apenas quatro pixels
+de recuo. Os oito disparos saem 109 visitas após o contato. O tiro comum
+não inicia o contra-ataque. Defesa falha deixa 31 HP. A ausência da
+rajada relatada em R159 não se reproduziu aqui. Verificar uma luta
+contínua, em particular [a onda com melhoria do braço](b306-armadillo-order.md)
+a 54 e 55 pixels, a guarda durante a rolagem e a fase sem armadura.
+
+## B308 · prensa de Flame Mammoth
+
+A [rotina de desenho](b308-factory-press.md) restaura a coordenada
+antes de montar os quadros. Foi removido o segundo deslocamento de
+48 pixels no desenho. A placa mantém a sondagem a 48 pixels do pivô.
+`X1CompressorStageTests` carrega a fase 04 com alocação nativa e posiciona
+a câmera em cada prensa, com X sem colisão. Mede o último pixel opaco
+e o limite da colisão em Y 310 no repouso. A borda termina em 431 nas
+posições X 4576 e 5232 na visita 43 e em 399 nas posições 4818 e 4978
+na visita 39. As esteiras começam em 432 e 400. Falta o contato com o
+[ator $2A de B307](b307-factory-chute.md), que pode levantar o impacto
+seis pixels. Conferir a subida e a descida com passageiro.
+
 ## B326 · Dodge Blaster perto da escada de Kuwanger
 
 O marcador da direita (1496,416) nasce sobre a parede. No motor, a
@@ -264,7 +440,7 @@ Só o fundo e os rebotes usam a segunda área em $CDA4.
   A câmera acompanha a descida e o controle permanece liberado.
 * Repetir no Windows sem invencibilidade, com o combate, as faixas de
   rolagem e o retorno desde o dragão. A prova não cobre a composição
-  final dos pixels nem a luta de superfície de B294 e B295.
+  final dos pixels. Ver também os testes de superfície de B294 e B295.
 
 ## B238 · percurso da rampa de Crystal Snail
 

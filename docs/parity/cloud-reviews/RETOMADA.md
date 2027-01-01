@@ -12,11 +12,38 @@ são B321–B323 e B238–B243. Todas as nove têm alterações e testes.
 A [ponte, o declive, o menu, o som e o dano ao veículo](prioridades-2027-01-01.md#cristais-e-veículos)
 têm verificações adicionais. Conferir os limites descritos por ID antes
 de declarar encerramento, especialmente o vídeo e o áudio no dispositivo.
+A ordem atual favorece os defeitos de jogo de correção rápida. As comparações
+com demos ficam por último. Ver o [lote das 21h UTC](prioridades-2027-01-01.md)
+para a mira de Centipede (B234), as colunas, o casco e o dragão de Octopus
+(B293–B296 e B299–B300), o embarque de Eagle (B314–B317) e o canhão da torre (B325).
+O mesmo lote trata do recuo de Armadillo (B306) e do alinhamento das
+prensas (B308). A primeira rodada geral passou em 27.653 casos antes
+desses dois ajustes. Depois passaram 245 testes do motor, a comparação
+de 2.136 visitas de Armadillo e 16 testes da fábrica.
+
+Próximos passos rápidos, antes das comparações com demos
+
+1. Na [B206](b206-sponge-pipe.md), antecipar a atuação do vento de
+   Wire Sponge à decisão de apoio. Uma nova execução do controle
+   `native_x2_sponge_pipe` no build com B306 e B308 confirmou 512
+   diferenças de altura nas 1.024 tentativas com vento em cada modo
+   de física. As 896 tentativas sem vento conferiram.
+2. Na [B309](b309-factory-colors.md), a extração de teste de Rolling
+   Gabyoall confirmou os oito quadros do grupo $15. Usar apenas os
+   primeiros 576 bytes da descompressão, em duas transferências de
+   320 e 256 bytes para os blocos 0 e 16, com paleta $0026. Na pose 2
+   esperar 302 pixels opacos. Falta integrar ao motor e medir na fase.
+3. Na [B307](b307-factory-chute.md), implementar o emissor das duas
+   plataformas e conferir a interação com B308.
+
 O [lote das 20h UTC](prioridades-2027-01-01.md) cobre as plataformas
 e as janelas do aeroporto (B310–B312), a bolha e a derrota de Thunder
 Slimer (B318 e B320), a perseguição de Dodge Blaster (B326),
 a armadura do piloto (B327) e os efeitos de
-Octopus e Mammoth (B344 e B345).
+Octopus e Mammoth (B344 e B345). Publicado em `5f20c1520` e `b8fa4ad`.
+A repetição geral de XSharp.Tests terminou às 20h04 UTC com 27.625
+aprovações, seis testes sem dados e zero falhas. Os 5.200 arquivos
+de pesquisa foram conferidos no espelho.
 O [lote das 19h UTC](prioridades-2027-01-01.md) cobre a ordem das colisões
 nas paredes de Slidame (B37–B38), o cabo e os espinhos de
 Wire Sponge (B209–B214), os percursos de B238 e B243 e a saída do navio
