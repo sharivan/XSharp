@@ -198,6 +198,9 @@ public sealed partial class X2TeleportPlayerTests
             if (pass == 39) Assert.Equal((0x8128, 12), ((int)palette!.Instruction, (int)palette.Remaining));
             RecordTiming(pass, end);
         }
+        Assert.Equal(first.Weapon, run.Player.Arm.Weapon33);
+        Assert.Equal(ram[0xA41], run.Player.Arm.Direction69);
+        Assert.Equal(player.Charge, run.Player.ArmCharge);
         Finish(1);
         X2NmiAudioState audio = (controller.Pressed & 0x30) != 0 ? new(true, true, 3) : default;
         void Position(int raw)
@@ -212,6 +215,9 @@ public sealed partial class X2TeleportPlayerTests
             byte oldStep = player.Step;
             byte oldPhase = player.Charge.Phase;
             var visit = run.DispatchTeleport(player, bank, terrain, particle, 26, ram[0x1FD0]);
+            Assert.Equal(player.Weapon, run.Player.Arm.Weapon33);
+            Assert.Equal(player.Charge, run.Player.ArmCharge);
+            Assert.Equal(0, run.Player.Shot.Timer50);
             audio = oldStep == 0 ? new(true, true, 0x10) : oldPhase == 2 && player.Charge.Phase == 4 ? new(true, true, 2) : (run.Pressed & 0x30) != 0 ? new(true, true, 3) : default;
             RecordEffect(run.Player.Arm.TriggerA5);
             sum += visit.IntrinsicMasterCycles;
@@ -324,6 +330,13 @@ public sealed partial class X2TeleportPlayerTests
             var next = special
                 ? run.DispatchAirborneBurner(burner, occupied, terrain, charge, arms, image.AsSpan(5 * 32768, 32768))
                 : run.DispatchChargingPlayer(occupied, terrain, charge, arms);
+            if (!special)
+            {
+                Assert.Equal(player.Weapon, next.Player.Arm.Weapon33);
+                Assert.Equal(charge.Snapshot, next.Player.ArmCharge);
+                Assert.Equal(255, next.Player.Shot.Timer50);
+                Assert.Equal(next.Player.Arm, run.Player.Arm);
+            }
             X2NormalStageTasks.AllocateEffects(prior, next, entrants.Effects, entrants.FractionsY);
             audio = next.RefreshArmor && next.Player.Mode is 0x14 or 0x54 or 6 ? new(true, true, 10) :
                 // $97DB from a stride executes $9827 in this same player call.

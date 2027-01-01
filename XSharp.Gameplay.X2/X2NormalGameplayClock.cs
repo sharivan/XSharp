@@ -308,7 +308,7 @@ public sealed partial class X2NormalGameplayClock
         else
             work = charge == null
                 ? X2PlayerDispatchWorkPlanner.MeasureNormal(Player, input, readTile)
-                : X2PlayerDispatchWorkPlanner.MeasureCharging(Player, input, readTile, charge, Loader.Queue, armUpgrade);
+                : MeasureEntryCharge(input, readTile, charge, armUpgrade);
         Charge(work.IntrinsicMasterCycles);
         if (work.WallDust is X2WallSlideParticle particle)
             Seed = particle.Seed;

@@ -17,7 +17,10 @@ public sealed partial class X2NormalGameplayClock
         if (!ready.PlayerDispatched || !ReferenceEquals(ready.Loader.Queue, spawn.Queue))
             throw new InvalidOperationException("Expected the player dispatched by this READY task.");
         ready.Loader.PostDisplaySignal();
-        var pose = teleport.Pose(0) with { HelmetEquipped = (memory[0x1FD0] & 1) != 0 };
+        var pose = WithEntryCharge(teleport.Pose(0), teleport.Charge, spawn.Weapon, memory[0xA41], 0) with
+        {
+            HelmetEquipped = (memory[0x1FD0] & 1) != 0
+        };
         var run = new X2NormalGameplayClock(ready.Clock, ready.Loader, new(), bindings, input.Held, input.Seed,
             unchecked((byte)(memory[0x9CC] + 1)), pose, Word(memory, 0x1E5D), Word(memory, 0x1E60),
             Word(memory, 0x1E9D), Word(memory, 0x1EA0), spawn)
@@ -65,9 +68,10 @@ public sealed partial class X2NormalGameplayClock
             trigger = particle.Request(trigger);
         trigger = particle.Visit(trigger, teleport.Charge, health, (equipment & 2) != 0,
             X, (ushort)(visit.RequestedYRaw >> 8), Player.Flags11, CameraX, CameraY);
-        Player = teleport.Pose(teleport.Contacts == 4 ? readTile(X, (ushort)((teleport.YRaw >> 8) + 17)) : (byte)0) with
+        var pose = teleport.Pose(teleport.Contacts == 4 ? readTile(X, (ushort)((teleport.YRaw >> 8) + 17)) : (byte)0);
+        pose = pose with { Arm = new() { TriggerA5 = trigger } };
+        Player = WithEntryCharge(pose, teleport.Charge, teleport.Weapon, Player.Arm.Direction69, 0) with
         {
-            Arm = new() { TriggerA5 = trigger },
             AirDashEquipped = (equipment & 8) != 0,
             HelmetEquipped = (equipment & 1) != 0
         };
@@ -75,6 +79,48 @@ public sealed partial class X2NormalGameplayClock
         selectedEnergy = teleport.Weapon == 0 ? null : weaponStock[teleport.Weapon];
         FinishTeleport(visit.Terrain, particle.HandlerMasterCycles);
         return visit;
+    }
+
+    // $BBD1 owns the counter, palette blink and stocks from the first
+    // descent through release. Keep the player slot current even while the
+    // charge controller is carried separately across the landing.
+    private static X2PlayerDispatchState WithEntryCharge(X2PlayerDispatchState player,
+        SnesBusterChargeControl.State charge, byte weapon, byte direction, byte timer) => player with
+    {
+        Shot = new(timer, charge.Counter, charge.Phase, 0),
+        Arm = player.Arm with
+        {
+            Weapon33 = weapon, Direction69 = direction,
+            PaletteTimer5B = charge.PaletteLevel, PaletteCountdown5A = charge.PaletteTimer,
+            PaletteSelector82 = charge.PaletteIndex, Stock8E = charge.FirstStored, Stock8F = charge.SecondStored
+        }
+    };
+
+    private X2PlayerDispatchWork MeasureEntryCharge(X2PlayerDispatchInput input,
+        Func<ushort, ushort, byte> readTile, X2BusterChargeControl charge, bool armUpgrade)
+    {
+        var arm = Player.Arm;
+        if (Player.ArmCharge != charge.Snapshot || arm.Weapon33 != selectedWeapon ||
+            arm.Direction69 is not (0 or 64) || arm.Charged7D != 0 || Player.Shot.Active35 != 0 ||
+            Player.Shot.Timer50 != 255 && !(Player.Shot.Timer50 == 0 && Player is { Mode: 0, Substate: 0 }))
+            throw new NotSupportedException("Expected the same X2 entrance charge and vacant projectile slots.");
+
+        // MeasureCharging takes its counter from the controller. Only the
+        // dash and particle gates participate in the ordinary movement call.
+        var body = Player with
+        {
+            Shot = default,
+            Arm = new() { Active7E = arm.Active7E, TriggerA5 = arm.TriggerA5 }
+        };
+        var work = X2PlayerDispatchWorkPlanner.MeasureCharging(body, input, readTile, charge, Loader.Queue, armUpgrade);
+        if (!charge.Charging) return work;
+
+        // The first standing dispatch installs the inactive shot timer.
+        return work with
+        {
+            Player = WithEntryCharge(work.Player, charge.Snapshot, selectedWeapon,
+                (byte)(work.Player.Flags11 & 64), 255)
+        };
     }
 
     private void FinishTeleport(X2LatePlayerWork terrain, int effect)

@@ -606,6 +606,16 @@ public sealed class X2RuntimeReadyTests
         Assert.Equal(player[0x55], state.DashBoost55);
         Assert.Equal(player[0x87], state.FallFlags87);
         Assert.Equal(player[0x8A], state.DamageGate8A);
+        Assert.Equal(new X2JumpShotState(player[0x50], player[0x57], player[0x58], player[0x35]), state.Shot);
+        Assert.Equal(player[0x33], state.Arm.Weapon33);
+        Assert.Equal(player[0x5A], state.Arm.PaletteCountdown5A);
+        Assert.Equal(player[0x5B], state.Arm.PaletteTimer5B);
+        Assert.Equal(player[0x7D], state.Arm.Charged7D);
+        Assert.Equal(player[0x7E], state.Arm.Active7E);
+        Assert.Equal(player[0x82], state.Arm.PaletteSelector82);
+        Assert.Equal(player[0x8E], state.Arm.Stock8E);
+        Assert.Equal(player[0x8F], state.Arm.Stock8F);
+        Assert.Equal(player[0xA5], state.Arm.TriggerA5);
         Assert.Equal(new X2PlayerWallState(player[0x77], player[0x81], unchecked((short)Word(player, 0x61)),
             player[0x56], Word(ram, 0x1F40), (player[0x70] & 1) != 0), state.Wall);
         byte selected = player[0x33];
