@@ -11,6 +11,13 @@ public interface IX2SpotlightColor
     byte? AlarmRed { get; }
 }
 
+public readonly record struct X2RaiderWindow(int Radius, byte Red, byte Green, byte Blue);
+
+public interface IX2RaiderDisplay
+{
+    X2RaiderWindow? Materialization { get; }
+}
+
 public abstract partial class BaseEngine
 {
     internal bool ConfigureCentipedeAlarm()
@@ -22,6 +29,22 @@ public abstract partial class BaseEngine
         byte red = 0;
         foreach (var entity in Entities)
         {
+            if (entity is IX2RaiderDisplay { Materialization: { } frame } && entity.Alive &&
+                !entity.MarkedToRemove && !IsInterfaceEntity(entity))
+            {
+                // $03:9F2E. Outside both windows, hide OBJ. The second
+                // window keeps the player's side of the room visible.
+                for (int i = 0; i < snesWindowOne.Length; i += 2)
+                {
+                    snesWindowOne[i] = (byte)(184 - frame.Radius);
+                    snesWindowOne[i + 1] = (byte)(184 + frame.Radius);
+                    snesWindowTwo[i] = 0;
+                    snesWindowTwo[i + 1] = 136;
+                }
+                snesColor.Configure(0x13, 0x10, 0, 0, 0x0F, 0, 1, 0, 0x10,
+                    frame.Red, frame.Green, frame.Blue, snesWindowOne, snesWindowTwo);
+                return true;
+            }
             if (entity is not IX2SpotlightColor { AlarmRed: byte value } || !entity.Alive || entity.MarkedToRemove ||
                 entity.ControllerPriority < priority || IsInterfaceEntity(entity)) continue;
             priority = entity.ControllerPriority;
@@ -61,7 +84,7 @@ public abstract partial class BaseEngine
         {
             BeginSnesPass();
             RenderScrolledForeground(1);
-            FinishSnesPass(SnesColorLayer.Bg1);
+            FinishMapPass(SnesColorLayer.Bg1, 1, false, false, scroll);
         }
         if (actors) RenderSnesSprites(1, worldActorsOnly: true);
         return true;

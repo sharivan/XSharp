@@ -13,7 +13,7 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
-    private sealed class QuartzContactProbe : Weapon, INativeWeaponAttack
+    private sealed class X2ContactProbe : Weapon, INativeWeaponAttack
     {
         public OriginalGame WeaponGame => OriginalGame.X2;
         public bool UsesOriginalWeaponDamage => true;
@@ -40,12 +40,12 @@ public partial class CommonEnemyIntegrationTests
         protected override Box GetHitbox() => new(-4, -4, 8, 8);
     }
 
-    private QuartzContactProbe QuartzBullet(Sprite receiver, int x, int y, byte column = 0)
+    private X2ContactProbe X2ContactBullet(Sprite receiver, int x, int y, byte column = 0)
     {
-        var type = typeof(QuartzContactProbe);
+        var type = typeof(X2ContactProbe);
         Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] =
             new(type) { Called = true };
-        var shot = engine.Entities.Create<QuartzContactProbe>().Target;
+        var shot = engine.Entities.Create<X2ContactProbe>().Target;
         shot.NativeWeaponIndex = column;
         shot.Origin = receiver.PixelOrigin + (x, y);
         shot.Arm(engine.Player);
@@ -62,7 +62,7 @@ public partial class CommonEnemyIntegrationTests
     public void MagnaQuartzCountsExactBusterEdgesAndCornersOnlyOnce(int x, int y)
     {
         var core = StartQuartz();
-        var shot = QuartzBullet(core, x, y);
+        var shot = X2ContactBullet(core, x, y);
         var contact = shot.Origin;
         shot.Origin = contact + (System.Math.Sign(x), x == 0 ? System.Math.Sign(y) : 0);
         shot.Hit(core);
@@ -81,8 +81,8 @@ public partial class CommonEnemyIntegrationTests
         int damage, int remaining)
     {
         var core = StartQuartz();
-        var bullet = QuartzBullet(core, bulletX, 0);
-        var wheel = QuartzBullet(core, wheelX, 0, 10);
+        var bullet = X2ContactBullet(core, bulletX, 0);
+        var wheel = X2ContactBullet(core, wheelX, 0, 10);
         StepCrystalRoom(core);
         Assert.Equal((20 - damage, remaining), (core.Health.Floor(), core.HitTicks));
         Assert.Equal(bulletX == -14 ? 1 : 0, bullet.Hits);
@@ -95,7 +95,7 @@ public partial class CommonEnemyIntegrationTests
     public void MagnaQuartzChecksTheLastProtectedContactBeforeCountingDown(byte weapon, int ticks)
     {
         var core = StartQuartz();
-        var shot = QuartzBullet(core, 0, -4, weapon);
+        var shot = X2ContactBullet(core, 0, -4, weapon);
         StepCrystalRoom(core);
         Assert.Equal((19, ticks, 1), (core.Health.Floor(), core.HitTicks, shot.LastDamage));
         StepCrystalRoom(core, ticks - 1);
@@ -122,7 +122,7 @@ public partial class CommonEnemyIntegrationTests
             slots.ReleaseEnemySlot(earlier);
         }
         StepCrystalRoom(core, 2);
-        var shot = QuartzBullet(core, 2, 2);
+        var shot = X2ContactBullet(core, 2, 2);
         StepCrystalRoom(core);
         var drone = Assert.Single(engine.Entities.OfType<QuartzSatellite>());
         Assert.Equal(recycledLowerSlot, drone.ControllerPriority < core.ControllerPriority);
@@ -148,7 +148,7 @@ public partial class CommonEnemyIntegrationTests
     {
         StartQuartz();
         var drone = Assert.Single(engine.Entities.OfType<QuartzSatellite>());
-        var shot = QuartzBullet(drone, 0, 0);
+        var shot = X2ContactBullet(drone, 0, 0);
         foreach (var direction in new[] { Direction.LEFT, Direction.RIGHT })
         {
             drone.Direction = direction;

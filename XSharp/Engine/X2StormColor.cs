@@ -50,21 +50,30 @@ internal sealed class X2StormRain
         }
     }
 
-    internal ReadOnlyMemory<int> Build(X2StormFrame frame)
+    internal static void Colors(Span<int> colors, byte level, bool leaving)
     {
-        if (frame.Page > 4 || frame.Palette > 15)
-            throw new ArgumentOutOfRangeException(nameof(frame));
         // $07:FDCD publishes the previous ramp values in CGRAM 13..15.
         // The three RGB triplets saturate and fade independently.
         int Channel(int peak)
         {
-            int value = frame.Leaving ? System.Math.Max(0, peak + frame.Palette - 15) :
-                System.Math.Min(peak, frame.Palette);
+            int value = leaving ? System.Math.Max(0, peak + level - 15) :
+                System.Math.Min(peak, level);
             return (value << 3) | (value >> 2);
         }
         int Color(int r, int g, int b) =>
             unchecked((int)0xFF000000) | Channel(r) << 16 | Channel(g) << 8 | Channel(b);
-        ReadOnlySpan<int> palette = [0, Color(14, 12, 15), Color(12, 10, 13), Color(11, 9, 12)];
+        colors[0] = 0;
+        colors[1] = Color(14, 12, 15);
+        colors[2] = Color(12, 10, 13);
+        colors[3] = Color(11, 9, 12);
+    }
+
+    internal ReadOnlyMemory<int> Build(X2StormFrame frame)
+    {
+        if (frame.Page > 4 || frame.Palette > 15)
+            throw new ArgumentOutOfRangeException(nameof(frame));
+        Span<int> palette = stackalloc int[4];
+        Colors(palette, frame.Palette, frame.Leaving);
         for (int y = 0; y < Side; y++)
         {
             // Screen row zero is visible scanline one. Index zero selects
@@ -85,9 +94,15 @@ internal sealed class X2StormRain
 public abstract partial class BaseEngine
 {
     private X2StormRain stormRain;
+    private X2SpongeSky spongeSky;
+    private X2SkyFrame? sunlight;
 
     internal void PrepareStormRain()
     {
+        if (spongeSky == null && typeof(BaseEngine).Assembly.GetManifestResourceStream("X2.SpongeWeather.bin") is { } data)
+        {
+            using (data) spongeSky = new X2SpongeSky(data);
+        }
         const string path = "Objects/X2/StormRain.bin";
         if (stormRain != null || !AssetExistsForPrecache(path)) return;
         using var stream = OpenAssetForPrecache(path);
@@ -99,7 +114,7 @@ public abstract partial class BaseEngine
 
     private bool ConfigureX2StormColor()
     {
-        if (CurrentGame != OriginalGame.X2 || CurrentStage != 2 || stormRain == null ||
+        if (CurrentGame != OriginalGame.X2 || CurrentStage != 2 ||
             CurrentLevelPackage is { NativeControllersEnabled: false }) return false;
         X2StormFrame? display = null;
         int priority = int.MinValue;
@@ -107,6 +122,21 @@ public abstract partial class BaseEngine
         foreach (var entity in Entities)
         {
             if (!entity.Alive || entity.MarkedToRemove || IsInterfaceEntity(entity)) continue;
+            if (spongeSky != null && entity is IX2SkyDisplay { SkyFrame: { } sky })
+            {
+                if (sky.Fog)
+                {
+                    snesColor.Configure(0x13, 0, 0, 0, 0, 0, 0, 2, 0x13, 0, 0, 0, snesWindowOne, snesWindowTwo);
+                    snesColor.SetSubscreen(spongeSky.BuildFog(sky));
+                }
+                else
+                {
+                    sunlight = sky;
+                    byte k = (byte)(12 - sky.Level);
+                    snesColor.Configure(0x13, 0, 0, 0, 0, 0, 0, 0, 0x13, k, k, (byte)(k / 2), snesWindowOne, snesWindowTwo);
+                }
+                return true;
+            }
             if (entity is IX2StormDisplay { StormFrame: { } frame })
                 display = frame;
             if (entity is IX2StormLight { FixedLight: byte value } && entity.ControllerPriority >= priority)
@@ -115,7 +145,7 @@ public abstract partial class BaseEngine
                 light = value;
             }
         }
-        if (!display.HasValue) return false;
+        if (!display.HasValue || stormRain == null) return false;
         // $07:FA81 selects BG3 on the secondary screen. Only BG1,
         // BG2 and OBJ palettes 4..7 take part in this addition.
         snesColor.Configure(0x1B, 0, 0, 0, 0, 0, 0, 2, 0x13,

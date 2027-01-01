@@ -1,5 +1,6 @@
 """B207. Stage 02 solar and fog transitions, secondary colors and HDMA handoff."""
 from copy import deepcopy
+from hashlib import sha256
 import os
 from pathlib import Path
 import sys
@@ -7,6 +8,39 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import native_x2_sponge_sun_fog as weather
+
+
+def sky_digests(image):
+    """Hash sun offsets and full fog operands, before composition or global brightness."""
+    p = weather.stage(image)
+    surface = weather.fog_source(image)
+    light, sun, fog = sha256(), sha256(), sha256()
+    for t in range(881):
+        if t == 96:
+            weather.launch(p, image, 2)
+        weather.advance(p, t, capture=True)
+        mask, fixed, _, offsets = weather.publish(p)
+        light.update(bytes([mask, p.byte(0xB4)]))
+        if mask == 48:
+            sun.update(bytes(fixed))
+            for base, table in zip((592, 296), offsets, strict=True):
+                sun.update(bytes(v-base for v in table))
+        if mask == 32:
+            channels = [[], [], []]
+            for i in range(3):
+                word = p.word(0x0312+2*i)
+                for j in range(3):
+                    v = word >> (5*j) & 31
+                    channels[j].append((v << 3) | (v >> 2))
+            maps = [bytes.maketrans(b"\x01\x02\x03", bytes(values)) for values in channels]
+            rows = []
+            for y, row in enumerate(surface):
+                x = offsets[0][y % 32]
+                rows.append(row[x:] + row[:x])
+            dots = b"".join(rows)
+            for table in maps:
+                fog.update(dots.translate(table))
+    return [d.hexdigest() for d in (light, sun, fog)]
 
 
 class SpongeSunFog(unittest.TestCase):
@@ -57,6 +91,22 @@ class SpongeSunFogReplay(unittest.TestCase):
         cls.doc = weather.read()
         cls.image = weather.asm.load_game("X2")
         cls.native, cls.states = weather.study(cls.image)
+
+    def test_display_operands_for_the_managed_stage(self):
+        self.assertEqual(sky_digests(self.image), [
+            "01e7265918b8f79a82c2229328995d9d424059ae1656b5d9d237a908bff14aa7",
+            "1a698799a44930b7caf81ad527bb115cf2894358166feb0ffb02d49e1804f479",
+            "d51fe01d2d1eabb1e53a837af52381e04e9a44a09dcfc3a796e06af217a6dc21",
+        ])
+
+    @unittest.skipUnless(os.getenv("XSHARP_TEST_CURRENT_BUILD"), "Set XSHARP_TEST_CURRENT_BUILD to a fresh test build")
+    def test_current_transition_matches_the_native_fog_divider_and_exit(self):
+        from managed_field_symbols import current_documents
+        build = Path(os.environ["XSHARP_TEST_CURRENT_BUILD"]).resolve(strict=True)
+        lines = weather.run_control(build, weather.PROGRAM, current_documents(build, weather.SOURCES), x2_gameplay=True)
+        host = [list(map(int, line.split())) for line in lines]
+        comparison = weather.compare(self.states, host)
+        self.assertEqual(comparison["columns"], [0] * 7, comparison["first"])
 
     def test_color_and_port_writes(self):
         self.assertEqual(self.native, self.doc["native"])

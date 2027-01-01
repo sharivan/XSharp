@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using XSharp.Enemies.X2;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
@@ -10,6 +11,77 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    // test_x2_sponge_sun_fog.py computes the three digests from executable
+    // register writes, HDMA offsets and BG3 map/character workers.
+    [Fact]
+    public void X2SpongeSunFogAndReturnMatchEveryNativeLightAndScrollVisit()
+    {
+        PrepareX2CameraPool(true);
+        using var graphics = new StageGraphics(engine);
+        var root = PalettePackage("X2", 2);
+        LoadStageGraphics(root, root.DefaultResources);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentLevelPackage))!.SetValue(engine, root);
+        engine.Camera.SetOrigin((720, 848), false);
+        Target().Origin = (695, 854);
+        var type = typeof(WeatherSelectionController);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        X2EnemyFactories.EnsureDispatcher(engine);
+        var owner = engine.Entities.Create<WeatherSelectionController>().Target;
+        owner.Origin = (128, 944);
+        owner.Spawn();
+        engine.CompleteGameplaySpawns();
+        owner.AlignLogicClock(0);
+        var sky = Get<X2SpongeSky>("spongeSky");
+        Assert.NotNull(sky);
+        var color = Get<SnesWindowColorFrame>("snesColor");
+        using var light = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        using var sun = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        using var fog = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var rows = new int[256 * 32];
+        var adjacent = Enumerable.Range(256, rows.Length).ToArray();
+        var pixels = new byte[256 * 224];
+        for (int t = 0; t <= 880; t++)
+        {
+            if (t != 0)
+                typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, engine.FrameCounter + 1);
+            Set("frameBrightnessLimit", 15);
+            if (t == 96) owner.RequestClimate(10);
+            StepScenery(owner);
+            var active = ((IX2SkyDisplay)owner).SkyFrame;
+            Assert.Equal(active.HasValue, engine.ConfigureX2WorldColor());
+            light.AppendData(new byte[] { (byte)(active is { Fog: true } ? 32 : active.HasValue ? 48 : 0),
+                (byte)engine.GameplayBrightness });
+            if (active is not { } frame) continue;
+            if (!frame.Fog)
+            {
+                sun.AppendData(new byte[] { color.Red, color.Green, color.Blue });
+                foreach (var layer in new[] { SnesColorLayer.Bg1, SnesColorLayer.Bg2 })
+                {
+                    for (int i = 0; i < rows.Length; i++) rows[i] = i & 255;
+                    sky.ApplySun(rows, adjacent, 256, 32, 256, 32, layer, frame);
+                    for (int y = 0; y < 32; y++)
+                    {
+                        int shift = rows[256 * y];
+                        pixels[y] = (byte)shift;
+                        Assert.Equal(shift == 0 ? 255 : 255 + 256 * y + shift, rows[256 * y + 255]);
+                    }
+                    sun.AppendData(pixels, 0, 32);
+                }
+                continue;
+            }
+
+            var dots = sky.BuildFog(frame).Span;
+            for (int shift = 16; shift >= 0; shift -= 8)
+            {
+                for (int i = 0; i < dots.Length; i++) pixels[i] = unchecked((byte)(dots[i] >> shift));
+                fog.AppendData(pixels);
+            }
+        }
+        Assert.Equal("01e7265918b8f79a82c2229328995d9d424059ae1656b5d9d237a908bff14aa7", Convert.ToHexStringLower(light.GetHashAndReset()));
+        Assert.Equal("1a698799a44930b7caf81ad527bb115cf2894358166feb0ffb02d49e1804f479", Convert.ToHexStringLower(sun.GetHashAndReset()));
+        Assert.Equal("d51fe01d2d1eabb1e53a837af52381e04e9a44a09dcfc3a796e06af217a6dc21", Convert.ToHexStringLower(fog.GetHashAndReset()));
+    }
+
     [Fact]
     public void SpongeStormSubscreenFollowsTheCommandNotTheLastPublishedWeather()
     {

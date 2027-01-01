@@ -1,11 +1,38 @@
+using XSharp.Engine;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X2;
 
-internal sealed partial class RaiderKiller
+internal sealed partial class RaiderKiller : IX2RaiderDisplay
 {
+    public override byte? OriginalObjectPalette => PaletteName == "flashingPalette" ? (byte)0 : (byte)4;
+
+    // Recover the last published $CB..CD from the saved phase and timer.
+    // The first color is written by the setup visit. The later updates
+    // are held on even logic ticks, including the palette transfer.
+    public X2RaiderWindow? Materialization => Phase switch
+    {
+        RaiderPhase.Expand => Light(40 - timer, 40 - timer, 31),
+        RaiderPhase.Fade => Light(40, 72 - timer, System.Math.Min(31, timer)),
+        RaiderPhase.Brighten => Light(40, 31 - timer, System.Math.Max(0, 31 - timer)),
+        RaiderPhase.Transfer => Light(40, 31, 31),
+        RaiderPhase.Dim when timer == 32 => Light(40, 31, 31),
+        RaiderPhase.Dim => Light(40, 31 - timer, timer),
+        RaiderPhase.Scan or RaiderPhase.Wait or RaiderPhase.Release => new(40, 0, 0, 0),
+        _ => null
+    };
+
+    private static X2RaiderWindow Light(int radius, int step, int level)
+    {
+        // $03:A4E8 reads seven triples from $06:CE5B backwards.
+        ReadOnlySpan<int> colors = [3, 2, 5, 7, 6, 1, 4];
+        int mask = colors[(step + 7) % 7];
+        byte Channel(int bit) => (byte)((mask & bit) == 0 ? 0 : level);
+        return new(radius, Channel(4), Channel(2), Channel(1));
+    }
+
     private Box previous, room;
     private EntityReference<Player>? lockedPlayer;
     private EntityReference<TargetingScanner>? scanner;

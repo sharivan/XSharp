@@ -172,6 +172,33 @@ public abstract partial class BaseEngine
         UploadSnesPass(layer);
     }
 
+    private void FinishMapPass(SnesColorLayer layer, int plane, bool lowBg, bool highBg, IBackgroundScrollSource scroll)
+    {
+        if (sunlight is not { } sky || layer == SnesColorLayer.Bg2 && sky.Level >= 2)
+        {
+            FinishSnesPass(layer);
+            return;
+        }
+
+        // $07:FE93 may sample one or two columns beyond the viewport.
+        // Render those map cells without changing the camera or actor scan.
+        int width = Camera.Width.Floor();
+        ReadSnesColorPixels(snesPass, snesPixels);
+        BeginSnesPass();
+        if (layer == SnesColorLayer.Bg1)
+            ForegroundLayout.RenderGrid(World.ForegroundLayout, plane, width);
+        else
+        {
+            if (lowBg) BackgroundLayout.RenderGrid(World.BackgroundLayout, 0, scroll, width);
+            if (highBg) BackgroundLayout.RenderGrid(World.BackgroundLayout, 1, scroll, width);
+        }
+        var adjacent = objectPixels.Length == snesPixels.Length ? objectPixels :
+            fullSizeObjects ??= new int[snesPixels.Length];
+        ReadSnesColorPixels(snesPass, adjacent);
+        spongeSky.ApplySun(snesPixels, adjacent, snesUpload.Width, snesUpload.Height, width, Camera.Height.Floor(), layer, sky);
+        UploadSnesPass(layer);
+    }
+
     // A negative plane is a priority within the low sprite queue. BGMODE
     // changes the order of the tile planes around these same OBJ bits.
     internal enum LowerPass { Bg2Low, Obj0, Bg1Low, Obj1, Bg2High, Maps }
@@ -186,6 +213,28 @@ public abstract partial class BaseEngine
         IBackgroundScrollSource scroll, Color backdrop, bool colorMath = false, bool worldOnly = true)
     {
         bool middle = highBackground && scroll?.UpperBackgroundOverTerrain == true;
+        // Sun has different horizontal scroll registers on BG1 and BG2.
+        if (colorMath && sunlight.HasValue)
+        {
+            if (actors && HasRearSprites() && !middle)
+            {
+                Objects(-2);
+                Objects(-1);
+            }
+            if (actors && HasRearSprites() && middle)
+            {
+                Maps(background, false, false, false, SnesColorLayer.Bg2);
+                Objects(-2);
+                Maps(false, terrain, false, false, SnesColorLayer.Bg1);
+                Objects(-1);
+                Maps(false, false, highBackground, false, SnesColorLayer.Bg2);
+                return;
+            }
+            Maps(background, false, highBackground && !middle, false, SnesColorLayer.Bg2);
+            Maps(false, terrain, false, false, SnesColorLayer.Bg1);
+            if (middle) Maps(false, false, true, true, SnesColorLayer.Bg2);
+            return;
+        }
         // Preserve the combined map pass when no sprite separates the maps.
         if (!actors || !HasRearSprites())
         {
@@ -216,7 +265,7 @@ public abstract partial class BaseEngine
             if (!lowBg && !lowFg && !highBg) return;
             if (colorMath) BeginSnesPass();
             RenderMapPlanes(0, lowBg, lowFg, highBg, after, scroll, backdrop);
-            if (colorMath) FinishSnesPass(source);
+            if (colorMath) FinishMapPass(source, 0, lowBg, highBg, scroll);
         }
     }
 
@@ -320,7 +369,8 @@ public abstract partial class BaseEngine
     private void RenderSnesSprites(int plane, bool worldActorsOnly = false)
     {
         int layer = System.Math.Max(plane, 0);
-        bool pending = false;
+        SnesColorLayer? pending = null;
+        bool maskObjects = (snesColor.MainWindow & 0x10) != 0 && (snesColor.SelectObject & 0x0A) != 0;
         int beam = X2BeamIndex(plane);
         var queue = sprites[layer];
         for (int i = 0; i < queue.Count; i++)
@@ -328,8 +378,8 @@ public abstract partial class BaseEngine
             if (i == beam)
             {
                 // The beam uses OBJ palette 1, outside color math.
-                if (pending) FinishSnesPass(SnesColorLayer.ObjectHigh);
-                pending = false;
+                if (pending.HasValue) FinishSnesPass(pending.Value);
+                pending = null;
                 DrawX2StationaryBeam();
             }
             var sprite = queue[i];
@@ -340,25 +390,25 @@ public abstract partial class BaseEngine
             // SNES palettes0..3 bypass color math. Unknown/custom palettes keep
             // ordinary rendering until their original OAM allocation is reviewed.
             bool math = sprite.OriginalObjectPalette is >= 4 and <= 7;
-            if (pending && !math)
+            // A window clips both OBJ banks, even if the low bank
+            // bypasses the fixed-color sum. Keep their original order.
+            SnesColorLayer? pass = math ? SnesColorLayer.ObjectHigh :
+                maskObjects ? SnesColorLayer.ObjectLow : null;
+            if (pending != pass)
             {
-                FinishSnesPass(SnesColorLayer.ObjectHigh);
-                pending = false;
-            }
-            if (math && !pending)
-            {
-                BeginSnesPass();
-                pending = true;
+                if (pending.HasValue) FinishSnesPass(pending.Value);
+                if (pass.HasValue) BeginSnesPass();
+                pending = pass;
             }
             sprite.Render(this);
         }
-        if (pending)
-            FinishSnesPass(SnesColorLayer.ObjectHigh);
+        if (pending.HasValue) FinishSnesPass(pending.Value);
         if (beam == queue.Count) DrawX2StationaryBeam();
     }
 
     private bool RenderGigaColorWorld(Color backdrop)
     {
+        sunlight = null;
         var window = Player?.GigaWindow;
         PrepareSearchlight(window?.Active == true);
         if (!Editing && snesPass != null && window?.Active != true && RenderStageColor(backdrop)) return true;

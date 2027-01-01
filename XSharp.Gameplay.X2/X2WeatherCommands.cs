@@ -18,7 +18,41 @@ internal sealed partial class X2WeatherTransition
     [field: XSharp.Serialization.NamedSnapshotOnly] internal byte RainY { get; private set; }
     [field: XSharp.Serialization.NamedSnapshotOnly] internal byte RainPalette { get; private set; }
 
+    [XSharp.Serialization.NamedSnapshotOnly] private byte nextWave, fraction;
+    [field: XSharp.Serialization.NamedSnapshotOnly] internal byte Wave { get; private set; }
+
     internal void SeedRain(byte y) => RainY = y;
+    internal void SeedScroll(byte x, byte y) => (RainX, RainY) = (x, y);
+
+    // Both bridges count down six changes. The high-band routine
+    // holds nine through its last visit, before bridge 6 takes over.
+    internal int DisplayBrightness => Action switch
+    {
+        4 => 9 + Transition,
+        6 => Phase == 0 ? 9 : 15 - Transition,
+        0 when Phase == 0 && published == 3 => 9,
+        8 or 10 => 9,
+        _ => 15
+    };
+
+    private void PublishRows(byte action)
+    {
+        if (action == 10)
+        {
+            int x = fraction + 32;
+            fraction = unchecked((byte)x);
+            RainX = unchecked((byte)(RainX + (x >> 8)));
+        }
+        // $07:FE93 uses the phase before decrementing the divider.
+        Wave = nextWave;
+        if (RowTimer == 1)
+        {
+            RowTimer = action == 10 ? (ushort)3 : (ushort)5;
+            nextWave = (byte)((nextWave + 1) & 31);
+        }
+        else RowTimer = unchecked((ushort)(RowTimer - 1));
+        Toggle ^= 1;
+    }
 
     internal ushort RefreshBudget => refresh;
     internal byte[] Pending
@@ -115,7 +149,7 @@ internal sealed partial class X2WeatherTransition
                     break;
                 case 2:
                     published = 0;
-                    RainY = 0;
+                    RainY = nextWave = 0;
                     RowTimer = 3;
                     Transition = 12;
                     break;
@@ -128,7 +162,7 @@ internal sealed partial class X2WeatherTransition
                     break;
                 case 8:
                     published = 3;
-                    RainX = 0;
+                    RainX = fraction = 0;
                     LightningBlocked = true;
                     Transition = acquireTransfer?.Invoke() == true ? (byte)1 : (byte)0;
                     if (Transition == 0) Hold = 0;
@@ -137,6 +171,7 @@ internal sealed partial class X2WeatherTransition
                     break;
                 case 10:
                     published = 2;
+                    nextWave = 0;
                     RowTimer = 3;
                     brightness = 0;
                     interval = 1;
@@ -144,6 +179,9 @@ internal sealed partial class X2WeatherTransition
             }
         }
 
+        // The active routine still owns its last row update when the
+        // outgoing palette finishes and changes the next action.
+        byte rowAction = Action;
         if (Phase == 6)
         {
             switch (Action)
@@ -193,11 +231,7 @@ internal sealed partial class X2WeatherTransition
             RainX = unchecked((byte)(RainX + 1));
             RainY = unchecked((byte)(RainY - 1));
         }
-        if (Action is 2 or 10)
-        {
-            RowTimer = RowTimer == 1 ? (ushort)5 : unchecked((ushort)(RowTimer - 1));
-            Toggle ^= 1;
-        }
+        if (Action == 2 || rowAction == 10) PublishRows(rowAction);
     }
 
     // The twelve channels change in parallel. Completion waits for the
@@ -206,7 +240,7 @@ internal sealed partial class X2WeatherTransition
     {
         if (--interval != 0) return false;
         interval = 2;
-        if (Action == 8) RainPalette = brightness;
+        RainPalette = brightness;
         if (brightness == (entering ? 15 : 0)) return true;
         brightness = (byte)(brightness + (entering ? 1 : -1));
         return false;

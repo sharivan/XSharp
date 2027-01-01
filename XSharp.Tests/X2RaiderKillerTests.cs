@@ -7,6 +7,8 @@ using XSharp.Enemies.X2;
 using XSharp.Engine.Content;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Sound;
+using XSharp.Engine.IO;
+using XSharp.Graphics.Snes;
 using XSharp.Engine.Entities;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -143,6 +145,95 @@ public partial class CommonEnemyIntegrationTests
             VisitCentipedeEvent(actor);
         Assert.Equal(RaiderPhase.Scan, actor.Phase);
         return actor;
+    }
+
+    [Fact]
+    public void RaiderKillerOpensOnlyTheObjectWindowAndAttenuatesAfterFortySteps()
+    {
+        var actor = EnterCentipedeEvent<RaiderKiller>(0x33, (5824, 1460), (5759, 1424), (5698, 1471), 0);
+        Set("customLevel", new JsonLevelLoader(PalettePackage("X2", 5)));
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentStage))!.SetValue(engine, (ushort)5);
+        var clock = Assert.Single(engine.Entities.OfType<X2ActorDispatcher>());
+        VisitCentipedeEvent(actor);
+        engine.Camera.SetOrigin(5760, 1424, false);
+        VisitCentipedeEvent(actor, 31);
+        Assert.False(engine.ConfigureCentipedeAlarm());
+        VisitCentipedeEvent(actor);
+        Assert.Equal((byte?)4, actor.OriginalObjectPalette);
+        var frame = Get<SnesWindowColorFrame>("snesColor");
+        int steps = 0;
+        for (int i = 0; i < 146; i++)
+        {
+            Assert.True(engine.ConfigureCentipedeAlarm());
+            int radius = System.Math.Min(40, steps);
+            const int black = unchecked((int)0xFF000000);
+            int[] row = Enumerable.Repeat(black, 256).ToArray();
+            frame.Apply(row, 256, 1, SnesColorLayer.ObjectLow);
+            for (int x = 0; x < 256; x++)
+                Assert.Equal(x <= 136 || System.Math.Abs(x - 184) <= radius ? black : 0, row[x]);
+            if (steps == 0)
+            {
+                Array.Fill(row, black);
+                frame.Apply(row, 256, 1, SnesColorLayer.ObjectHigh);
+                Assert.Equal(black | 0x00FFFF, row[184]);
+                Assert.Equal(0, row[185]);
+            }
+            if (steps == 40) Assert.Equal((0, 0, 31), ((int)frame.Red, (int)frame.Green, (int)frame.Blue));
+            if (steps == 42) Assert.Equal((0, 30, 30), ((int)frame.Red, (int)frame.Green, (int)frame.Blue));
+            if (actor.Phase == RaiderPhase.Scan) break;
+            VisitCentipedeEvent(actor);
+            steps += clock.CurrentLogicCounter & 1;
+        }
+        Assert.Equal(72, steps);
+        Assert.Equal(0, frame.Red | frame.Green | frame.Blue);
+        VisitCentipedeEvent(actor, 2);
+        Assert.False(engine.ConfigureCentipedeAlarm());
+    }
+
+    [Theory]
+    [InlineData((int)RaiderAction.Select, -38, 28, -37, 31)]
+    [InlineData((int)RaiderAction.Rise, -29, 19, -35, 45)]
+    [InlineData((int)RaiderAction.Hover, -30, 28, -27, 25)]
+    [InlineData((int)RaiderAction.Descend, -37, 33, -29, 23)]
+    public void RaiderKillerUsesTheSameDescriptorForBodyAndPellet(int action, int left, int right, int top, int bottom)
+    {
+        var actor = RaiderAtGate(0);
+        VisitCentipedeEvent(actor, 2);
+        typeof(RaiderKiller).GetProperty(nameof(RaiderKiller.Action),
+            BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(actor, (RaiderAction)action);
+        var shot = X2ContactBullet(actor, 0, 0);
+        foreach (int facing in new[] { 1, -1 })
+        {
+            actor.Direction = facing == 1 ? Direction.LEFT : Direction.RIGHT;
+            foreach (int x in new[] { left, right })
+            foreach (int y in new[] { top, bottom })
+            {
+                shot.Origin = actor.PixelOrigin + (facing * x, y);
+                Assert.True(shot.CanHit(actor));
+                shot.Origin += (facing * System.Math.Sign(x), 0);
+                Assert.False(shot.CanHit(actor));
+                shot.Origin = actor.PixelOrigin + (facing * x, y + System.Math.Sign(y));
+                Assert.False(shot.CanHit(actor));
+            }
+        }
+    }
+
+    [Fact]
+    public void RaiderKillerConsumesOneShotPerVisitEvenOnLastResistantTick()
+    {
+        var actor = RaiderAtGate(0);
+        VisitCentipedeEvent(actor, 2);
+        engine.RNG.UpdateSeed(12);
+        actor.Direction = Direction.LEFT;
+        var first = X2ContactBullet(actor, -38, -37);
+        var next = X2ContactBullet(actor, 0, 0);
+        VisitCentipedeEvent(actor);
+        Assert.Equal((31, 29, 1, 0), (actor.Health.Floor(), actor.HitTicks, first.Hits, next.Hits));
+        first.Damage = 0;
+        VisitCentipedeEvent(actor, 29);
+        Assert.Equal((31, 0, 29, 0), (actor.Health.Floor(), actor.HitTicks, next.Hits, next.LastDamage));
+        VisitCentipedeEvent(actor);
+        Assert.Equal((30, 29, 30, 1), (actor.Health.Floor(), actor.HitTicks, next.Hits, next.LastDamage));
     }
 
     [Fact]
@@ -366,6 +457,7 @@ public partial class CommonEnemyIntegrationTests
     public void RaiderKillerHoverPausesBothAxesAndRequestsAllThreeSplitChildren()
     {
         var actor = RaiderAtGate(0);
+        PrepareX2HurtSound();
         var cues = new List<NativeSoundRequest>();
         engine.NativeSoundRequested += cues.Add;
         engine.RNG.UpdateSeed(1);
@@ -389,6 +481,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(apex, actor.Origin);
         for (int i = 0; i < 40 && actor.Action == RaiderAction.Descend; i++) VisitCentipedeEvent(actor);
         Assert.Equal(RaiderAction.Recover, actor.Action);
+        Assert.Equal(28, engine.Player.Health.Floor());
         Assert.Equal(1460, actor.Origin.Y.Floor());
     }
 

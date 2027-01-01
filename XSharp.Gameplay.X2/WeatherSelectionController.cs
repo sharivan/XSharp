@@ -9,7 +9,7 @@ namespace XSharp.Gameplay.X2;
 /// The per-update selector owned by Sponge's native small-pool controller 0x19.
 /// A low-memory import cannot reconstruct the upper-bank queue.
 /// </summary>
-public sealed partial class WeatherSelectionController : Entity, IX2WeatherSource, IX2LogicClockReceiver, IX2StormDisplay
+public sealed partial class WeatherSelectionController : Entity, IX2WeatherSource, IX2LogicClockReceiver, IX2StormDisplay, IX2SkyDisplay
 {
     private X2WeatherTransition transition = new();
     private byte initialCounter;
@@ -22,6 +22,13 @@ public sealed partial class WeatherSelectionController : Entity, IX2WeatherSourc
     [XSharp.Serialization.NamedSnapshotOnly] private byte rainPage, rainScroll;
     X2StormFrame? IX2StormDisplay.StormFrame => MovesAir
         ? new(rainScroll, transition.RainY, transition.RainPalette, transition.Phase == 6, rainPage) : null;
+
+    X2SkyFrame? IX2SkyDisplay.SkyFrame => AppliedWeather.HasValue ? transition.Action switch
+    {
+        2 => new(false, transition.Wave, transition.Transition, false, 0),
+        10 => new(true, transition.Wave, transition.RainPalette, transition.Phase == 6, rainScroll),
+        _ => null
+    } : null;
 
     public byte? AppliedWeather => transition.AppliedWeather;
     public bool MovesAir => transition.AppliedWeather != null && transition.Action == 8;
@@ -134,7 +141,7 @@ public sealed partial class WeatherSelectionController : Entity, IX2WeatherSourc
 
     // Recover the original selector $19 placement in the initial
     // ten-column scan. Subsequent markers do not reset a live owner.
-    private byte InitialRainY()
+    private (byte X, byte Y) InitialScroll()
     {
         static int Field(JsonElement row, string name) =>
             row.TryGetProperty(name, out var item) && item.ValueKind == JsonValueKind.Number &&
@@ -151,10 +158,10 @@ public sealed partial class WeatherSelectionController : Entity, IX2WeatherSourc
                 int x = Field(row, "x"), y = Field(row, "y");
                 if ((uint)x < 8192 && (uint)y <= ushort.MaxValue &&
                     (uint)(x - left) < 320 && unchecked((ushort)(y - top)) < 288)
-                    return unchecked((byte)y);
+                    return (unchecked((byte)x), unchecked((byte)y));
             }
         }
-        return unchecked((byte)Origin.Y.Floor());
+        return (unchecked((byte)Origin.X.Floor()), unchecked((byte)Origin.Y.Floor()));
     }
 
     private void SelectWeather()
@@ -168,7 +175,8 @@ public sealed partial class WeatherSelectionController : Entity, IX2WeatherSourc
             if (Engine.CurrentStage == 2)
             {
                 if (!IX2WeatherEffects.AdmitOwner(this)) return;
-                transition.SeedRain(InitialRainY());
+                var initial = InitialScroll();
+                transition.SeedScroll(initial.X, initial.Y);
             }
             initialized = true;
         }
@@ -183,7 +191,9 @@ public sealed partial class WeatherSelectionController : Entity, IX2WeatherSourc
         if (storm?.Target is IX2StormTransfer { SubmittedPage: > 0 and <= 4 } transfer)
             rainPage = transfer.SubmittedPage;
         transition.Advance(region, candidate, LogicCounter, AcquireStorm, ReleaseStorm);
-        if (MovesAir)
+        if (AppliedWeather.HasValue && transition.DisplayBrightness < 15)
+            Engine.LimitFrameBrightness(transition.DisplayBrightness);
+        if (MovesAir || transition.Action == 10)
             rainScroll = unchecked((byte)((Engine.Camera.EventScroll.X.Floor() >> 1) + transition.RainX));
         // $07:F6CE performs this signed test after the owner's visit. A
         // map-only selector has no imported slot lifetime to retire.

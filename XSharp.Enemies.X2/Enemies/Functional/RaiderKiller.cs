@@ -84,6 +84,12 @@ internal sealed partial class RaiderKiller : X2RoomEnemy
             return;
         }
         Fight(player);
+        if (!player.NoClip && IntersectsInclusiveHitboxes(player)) OnContactDamage(player);
+        // $03:A0FF scans once after the action, even for a stationary
+        // weapon. The first overlap consumes this visit, including a zero
+        // response or reflection. Lethal hits branch before the countdown.
+        SnesObjectPoolController.FirstX2PlayerWeapon(this, includeOtherWeapons: true)?.Hit(this);
+        if (Phase == RaiderPhase.Defeat) return;
         ShowPose(pose.Frame);
         if (hitTicks != 0)
         {
@@ -100,31 +106,23 @@ internal sealed partial class RaiderKiller : X2RoomEnemy
         if (Engine.GetPaletteByName(name) != null) PaletteName = name;
     }
 
-    // $06:CE26, CE30, CE3A, CE44. First shape for player contact,
-    // second for the weapon receiver. Facing mirrors both horizontally.
-    private Box Shape(bool shot) => (Action, shot) switch
+    // $08:D752 and $08:D79A both use the descriptor at +$20. Its
+    // fifth byte is zero in all four poses. The next record is not a
+    // separate weapon receiver.
+    public override bool OwnsWeaponCollisionPass => true;
+    public override bool UsesInclusiveWeaponContact => true;
+    public override bool ReflectCrystalHunter => true;
+    internal int HitTicks => hitTicks;
+
+    protected override Box GetHitbox() => Action switch
     {
-        (RaiderAction.Rise, false) => new(-25, -31, 40, 72),
-        (RaiderAction.Rise, true) => new(-21, -31, 38, 72),
-        (RaiderAction.Descend, false) => new(-33, -25, 62, 44),
-        (RaiderAction.Descend, true) => new(-26, -27, 50, 54),
-        (RaiderAction.Hover, _) => new(-26, -23, 50, 44),
-        (_, true) => new(-34, -27, 62, 54),
-        _ => new(-34, -33, 58, 60)
+        RaiderAction.Rise => new(-25, -31, 40, 72),      // $06:CE30
+        RaiderAction.Descend => new(-33, -25, 62, 44),   // $06:CE3A
+        RaiderAction.Hover => new(-26, -23, 50, 44),     // $06:CE44
+        _ => new(-34, -33, 58, 60)                       // $06:CE26
     };
 
-    protected override Box GetHitbox() => Shape(false) | Shape(true);
-
-    private Box Region(bool shot)
-    {
-        Box box = Origin + Shape(shot);
-        return Direction != DefaultDirection ? box.Mirror(Origin) : box;
-    }
-
-    protected override void OnContactDamage(Player player)
-    {
-        if (Phase == RaiderPhase.Fight && player.IntersectsHitbox(Region(false))) base.OnContactDamage(player);
-    }
+    public override bool OwnsPlayerCollisionPass => true;
 
     // $06:F6DB and $06:F430. The weapon check precedes the hit-timer decrement.
     internal static int Response(int index, bool resistant) => index switch
@@ -137,7 +135,7 @@ internal sealed partial class RaiderKiller : X2RoomEnemy
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
         if (Phase != RaiderPhase.Fight) return false;
-        if (attacker is Weapon or INativeWeaponAttack && !attacker.IntersectsHitbox(Region(true))) return false;
+        if (attacker is Weapon or INativeWeaponAttack && !IntersectsInclusiveHitboxes(attacker)) return false;
         if (attacker is INativeWeaponAttack
             { WeaponGame: OriginalGame.X2, UsesOriginalWeaponDamage: true, NativeWeaponIndex: < 38 } shot)
         {
@@ -156,7 +154,7 @@ internal sealed partial class RaiderKiller : X2RoomEnemy
     protected override void OnDamaged(Sprite attacker, FixedSingle damage)
     {
         base.OnDamaged(attacker, damage);
-        if (damage > 0 && Health > 0) hitTicks = 29;
+        if (damage > 0 && Health > 0) hitTicks = 30;
     }
 
     protected override byte NativeDamageCommand => 0x21;

@@ -30,15 +30,16 @@ public class ForegroundLayout : Layout
                     sprite.Render(Engine);
     }
 
-    internal static void RenderGrid(Layout grid, int layer)
+    internal static void RenderGrid(Layout grid, int layer, int extraX = 0)
     {
         if (!grid.Visible || layer == 0 && !grid.DownLayerVisible || layer == 1 && !grid.UpLayerVisible || grid.Tilemap == null || grid.Palette == null) return;
         var camera = Engine.Camera;
         if (camera == null)
             return;
 
-        Vector screenLT = camera.LeftTop;
-        Vector screenRB = camera.RightBottom;
+        Vector offset = (extraX, 0);
+        Vector screenLT = camera.LeftTop + offset;
+        Vector screenRB = camera.RightBottom + offset;
 
         Cell start = GetSceneCellFromPos(screenLT);
         Cell end = GetSceneCellFromPos(screenRB);
@@ -58,7 +59,7 @@ public class ForegroundLayout : Layout
                 {
                     var sceneLT = GetSceneLeftTop(row, col);
                     Box sceneBox = GetSceneBoundingBoxFromPos(sceneLT);
-                    scene.RenderLayer(layer, grid.Tilemap, grid.Palette, grid.FadingControl, sceneBox);
+                    scene.RenderLayer(layer, grid.Tilemap, grid.Palette, grid.FadingControl, sceneBox - offset);
                 }
             }
         }

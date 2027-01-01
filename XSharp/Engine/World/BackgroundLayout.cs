@@ -67,7 +67,7 @@ public class BackgroundLayout : Layout
 
     internal static void RenderGrid(Layout grid, int layer) => RenderGrid(grid, layer, FindScroll());
 
-    internal static void RenderGrid(Layout grid, int layer, IBackgroundScrollSource scroll)
+    internal static void RenderGrid(Layout grid, int layer, IBackgroundScrollSource scroll, int extraX = 0)
     {
         if (scroll?.BackgroundVisible == false) return;
         if (!grid.Visible || layer == 0 && !grid.DownLayerVisible || layer == 1 && !grid.UpLayerVisible || grid.Tilemap == null || grid.Palette == null) return;
@@ -94,6 +94,7 @@ public class BackgroundLayout : Layout
         int? residentRow = scroll?.RepeatingSceneRow;
         bool repeat = residentRow.HasValue || (scroll?.RepeatHorizontally ?? (checkpoint.Scroll & 0x10) != 0);
         screenDelta += Engine.BackgroundShakeCorrection;
+        screenDelta -= (extraX, 0);
         if (residentRow is int sourceRow)
         {
             if ((uint)sourceRow >= (uint)grid.SceneRowCount) return;

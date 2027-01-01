@@ -1,0 +1,63 @@
+<Project>
+  <UsingTask TaskName="ExtractSpongeWeather" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source ParameterType="System.String" Required="true" />
+      <Destination ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Security.Cryptography" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var rom = File.ReadAllBytes(Source);
+        int header = rom.Length % 32768;
+        // Stage $02 lists $68 and $6E. Rain uses the second map page.
+        // Stop after the first BG3 page for fog, then read the 2bpp tiles.
+        var result = new byte[2048 + 1024 + 96];
+        foreach (int start in new[] { 0, 2048 })
+        {
+            int pos = header + (start == 0 ? 0x135D1C : 0x0FAB2B);
+            int end = start == 0 ? 2048 : 3072;
+            int written = start;
+            while (written < end)
+            {
+                int flags = rom[pos++];
+                for (int mask = 128; mask != 0 && written < end; mask >>= 1)
+                {
+                    if ((flags & mask) == 0)
+                    {
+                        result[written++] = rom[pos++];
+                        continue;
+                    }
+                    int pair = (rom[pos++] << 8) | rom[pos++];
+                    int distance = pair & 1023, count = Math.Min(pair >> 10, end - written);
+                    if (distance == 0 || distance > written - start || count == 0)
+                        throw new InvalidDataException("Invalid X2 weather run.");
+                    for (; count > 0; count--, written++) result[written] = result[written - distance];
+                }
+            }
+        }
+        Array.Copy(rom, header + 0x36969, result, 3072, 96);
+        using (var sha = SHA256.Create())
+            if (BitConverter.ToString(sha.ComputeHash(result)).Replace("-", "") !=
+                "3C30504232AD974868FC47B405807EFE2160BF83F8674D8AF9DCB3389489FB4C")
+                throw new InvalidDataException("Unsupported X2 weather graphics.");
+        File.WriteAllBytes(Destination, result);
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <PropertyGroup>
+    <X2WeatherSource>$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx</X2WeatherSource>
+  </PropertyGroup>
+  <Target Name="IncludeSpongeWeather" BeforeTargets="PrepareForBuild" DependsOnTargets="BuildSpongeWeather">
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)SpongeWeather.bin" LogicalName="X2.SpongeWeather.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)SpongeWeather.bin" />
+    </ItemGroup>
+  </Target>
+  <Target Name="BuildSpongeWeather" Inputs="$(X2WeatherSource);$(MSBuildThisFileFullPath)"
+          Outputs="$(IntermediateOutputPath)SpongeWeather.bin">
+    <MakeDir Directories="$(IntermediateOutputPath)" />
+    <ExtractSpongeWeather Source="$(X2WeatherSource)" Destination="$(IntermediateOutputPath)SpongeWeather.bin" />
+  </Target>
+</Project>

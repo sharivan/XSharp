@@ -16,6 +16,7 @@ public abstract partial class BaseEngine
 {
     internal bool ConfigureX2WorldColor()
     {
+        sunlight = null;
         if (Boss is IX2FlashSource { ActiveFlash: { } flash })
             return ConfigureX2Flash(flash);
         if (ConfigureOstrichLaunch()) return true;

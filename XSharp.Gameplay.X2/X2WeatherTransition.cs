@@ -79,6 +79,8 @@ internal sealed partial class X2WeatherTransition
                     Transition = ram[slot + 30], Hold = ram[slot + 31],
                     previousRegion = region, previousLogic = ram[0x9CC], refresh = 0,
                     Toggle = toggle, RowTimer = rows,
+                    nextWave = (byte)(ram[slot + 12] & 31),
+                    RainX = ram[slot + 5], fraction = ram[slot + 4],
                     timingTracked = ram[0x9DA] != 0x58 && toggle <= 1 && rows <= 5 && ram[slot + 31] < 20 &&
                         (action == 0 ? toggle == 0 && ram[slot + 30] is 0 or 12 : rows != 0 && ram[slot + 30] == 0)
                 };
@@ -129,11 +131,7 @@ internal sealed partial class X2WeatherTransition
         AdvancePhase(candidate, logicCounter);
         // Every low action-two path reaching $F927 visits $FE93 once.
         // $F96D instead disables the requests and preserves both controls.
-        if (Action == 2)
-        {
-            RowTimer = RowTimer == 1 ? (ushort) 5 : unchecked((ushort) (RowTimer - 1));
-            Toggle ^= 1;
-        }
+        if (Action == 2) PublishRows(2);
     }
 
     private void AdvancePhase(byte candidate, byte logicCounter)
@@ -164,7 +162,7 @@ internal sealed partial class X2WeatherTransition
             Toggle = 0;
             if (Phase == 2)
             {
-                RainY = 0;
+                RainY = nextWave = 0;
                 Transition = 12;
                 RowTimer = 3; // $F8BA, before this visit's first $FEF7 decrement.
             }
