@@ -52,7 +52,9 @@ public sealed class X3CapsuleDialogueHUD : HUD, IX3CapsuleDialogueSignals
     // later in the small-effect pass even with a recycled entity index.
     private bool HasCapsuleSlot => CameraEventSlotAddress is >= 0x1818 and < 0x1D18;
     public override int ControllerPriority => HasCapsuleSlot
-        ? 200 + (CameraEventSlotAddress - 0x1818) / 32 : base.ControllerPriority;
+        ? 200 + (CameraEventSlotAddress - 0x1818) / 32
+        // $03:AFBA also runs after its owner when the scene has no fixed slot address.
+        : upperWindow ? 200 : base.ControllerPriority;
 
     /// <summary>Use a validated message from an optional X3 scene for
     /// the first window. Capsule message IDs remain independent.</summary>

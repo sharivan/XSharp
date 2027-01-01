@@ -64,6 +64,7 @@ def record(p, start=0, *, stop_at_window=False, stop_at_pair=False):
     """
     tick = start - 1
     states, marks, requests, windows, jobs, bursts, pairs = [], [], [], [], [], [], []
+    openings, releases = [], []
     previous = None
     sites = (0x03C14D, 0x3FEE05, 0x03B570, 0x03B595, 0x03B5DB, 0x03B5EA, 0x03B5F9,
              0x03B64D, 0x03B660, 0x03B68B, 0x03B6B9, 0x03B6C8, 0x03B6D8, 0x03B6F3,
@@ -99,6 +100,10 @@ def record(p, start=0, *, stop_at_window=False, stop_at_pair=False):
         if 0x03AFBA in seen:
             window, = (s for s in range(0x1818, 0x1D18, 32) if p.byte(s) and p.byte(s + 10) == 42)
             windows.append((tick, p.byte(window + 6), p.byte(0x1F3F)))
+            openings.append((tuple(p.byte(window + off) for off in (4, 5, 7, 8)),
+                             p.byte(0x1F38), p.byte(window + 2)))
+        if 0x02FB52 in seen:
+            releases.append((tick, p.byte(0x1F3F)))
 
     while True:
         advance()
@@ -112,7 +117,7 @@ def record(p, start=0, *, stop_at_window=False, stop_at_pair=False):
             job.run(0x0080FB, stop=Retired(job), limit=500000)
             jobs.append((posted, tick, job.admissions))
     return dict(states=states, marks=marks, requests=requests, windows=windows, jobs=jobs,
-                bursts=bursts, pairs=pairs, last=tick)
+                openings=openings, releases=releases, bursts=bursts, pairs=pairs, last=tick)
 
 
 def walk_to_pair(image):
@@ -349,6 +354,14 @@ def check_complete(approach, ordinary, alternate):
     check.assertEqual((approach["last"], ordinary["last"], alternate["last"]), (1343, 2783, 2618))
     check.assertEqual(approach["marks"], [(0, 0x03C14D)])
     check.assertEqual(approach["requests"], [(0, 0x0A7B, 230), (1, 0x0A7B, 0), (1, 0x1F53, 3)])
+    upper = (128, 48, 96, 32)
+    # $02:F9F5 leaves the font request pending when pose tiles are queued.
+    check.assertEqual(approach["openings"], [(upper, 33, 0), (upper, 0, 2)])
+    check.assertEqual(ordinary["openings"], [(upper, 25, 0)])
+    check.assertEqual(alternate["openings"], [(upper, 0, 2)])
+    check.assertEqual(approach["releases"], [(711, 0), (1253, 0)])
+    check.assertEqual(ordinary["releases"], [(2260, 0)])
+    check.assertEqual(alternate["releases"], [(2375, 0)])
     check.assertEqual(approach["windows"], [(511, 80, 128), (990, 24, 128)])
     check.assertEqual(approach["jobs"], [(611, 677, 67), (1089, 1219, 131)])
     check.assertEqual(approach["states"][-1], (1254, 12, 0, 0, 0x0866, 3, 2778, 1695, 2702, 1651, 0, 0))

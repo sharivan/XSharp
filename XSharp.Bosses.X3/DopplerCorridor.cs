@@ -149,7 +149,10 @@ public sealed class DopplerCorridor : Entity, IPlayerUpdateObserver, IPlayerCont
 
     public void BeforePlayerUpdate(Player player)
     {
-        if (Engine.Paused || Finished || !ControlsPlayer(player) || !Control.Paired) return;
+        if (Engine.Paused || Finished || !ControlsPlayer(player)) return;
+        // The preceding frame's object transfers have drained before the next actor pass.
+        if (dialogue?.Target is { ResourceBusy: true } hud) hud.ResourceBusy = false;
+        if (!Control.Paired) return;
         bool requestBlade = Control.RequestsBlade;
         var text = dialogue?.Target?.TextState;
         int top = Engine.Camera.Top.Floor();
@@ -164,7 +167,7 @@ public sealed class DopplerCorridor : Entity, IPlayerUpdateObserver, IPlayerCont
                 for (int i = 0; i < 16; i++) Burst(player.X3LogicCounter, Control.Partner, 0, -16, 31, 63, 0);
                 break;
             case Request.Dialogue:
-                Speak(Control.Doppler ? (byte)1 : (byte)0);
+                Speak(Control.Doppler ? (byte)1 : (byte)0, tilesQueued: !Control.Doppler);
                 break;
             case Request.WalkBack:
                 approach.End(this, cancelled: true);
@@ -225,7 +228,7 @@ public sealed class DopplerCorridor : Entity, IPlayerUpdateObserver, IPlayerCont
         }
         int previous = Control.Action;
         Control.AdvanceBody(approach.Stationary, Printing, Engine.X3ZeroUnavailable, player.X3LogicCounter, Art.Read);
-        if (Control.Message is byte id) Speak(id);
+        if (Control.Message is byte id) Speak(id, tilesQueued: previous == 0);
         if (previous == 12 && Control.Paired) PinCamera();
         if (previous == 4 && Control.Action == 6) reflection = DopplerCorridorPart.Create(Role.Reflection);
         if (Control.Action == 6)
@@ -251,7 +254,7 @@ public sealed class DopplerCorridor : Entity, IPlayerUpdateObserver, IPlayerCont
         Engine.EmitX3SmallExplosion(at.RoundToFloor() + (dx, dy));
     }
 
-    private void Speak(byte id)
+    private void Speak(byte id, bool tilesQueued)
     {
         var slots = Effects;
         dialogue = null;
@@ -260,7 +263,10 @@ public sealed class DopplerCorridor : Entity, IPlayerUpdateObserver, IPlayerCont
         if (slots != null && !slots.TryReserveUntilDeath(hud, out _))
             throw new InvalidOperationException("The final message slot changed during allocation.");
         hud.InitialMessageId = id;
-        hud.SetSceneMessage(Art.Message(id));
+        // $03:AFBA requests the upper window. Stopping X and landing Zero
+        // queue pose tiles in $1F38 before $02:F9F5 can request the font.
+        hud.SetSceneMessage(Art.Message(id), upperWindow: true);
+        hud.ResourceBusy = tilesQueued;
         hud.Spawn();
     }
 

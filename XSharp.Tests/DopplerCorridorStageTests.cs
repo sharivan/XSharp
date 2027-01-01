@@ -3,6 +3,7 @@ using XSharp.Bosses.X3;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.HUD;
 using XSharp.Engine.Games;
 using XSharp.Engine.Levels;
 using XSharp.Graphics.Snes;
@@ -15,6 +16,51 @@ namespace XSharp.Tests;
 [Collection("Engine singleton")]
 public sealed class DopplerCorridorStageTests
 {
+    [Theory]
+    [InlineData(false, false, false)]
+    [InlineData(false, false, true)]
+    [InlineData(false, true, false)]
+    [InlineData(false, true, true)]
+    [InlineData(true, false, false)]
+    [InlineData(true, false, true)]
+    [InlineData(true, true, false)]
+    [InlineData(true, true, true)]
+    public void CorridorUsesUpperWindowsAndReleasesPrintingOnTheNativePass(bool originalSlots, bool alternate, bool saber)
+    {
+        using var stage = new PackagedStage(originalSlots, keepFrames: true, nativeCameraBounds: true);
+        var scene = EnterRoom(stage);
+        var game = stage.Game;
+        game.GameManager.Context.X3ZeroUnavailable = alternate;
+        game.PlayerHasZSaber = saber;
+        foreach (var (message, opening, duration) in new[]
+                 { (0x50, 100, 201), (0x18, 99, 264), alternate ? (1, 99, 809) : (0, 100, 733) })
+        {
+            for (int wait = 0; wait < 700 && scene.CurrentMessage == null; wait++)
+                stage.Tick(Keys.RIGHT | Keys.SHOT);
+            Assert.Equal((byte?)message, scene.CurrentMessage);
+            var hud = Assert.Single(game.Entities.OfType<X3CapsuleDialogueHUD>(), h => h.Alive && !h.MarkedToRemove);
+            for (int t = 0; t < duration - 1; t++)
+            {
+                Assert.Equal((byte?)message, scene.CurrentMessage);
+                if (t < opening) Assert.Null(hud.TextState);
+                if (t == opening)
+                {
+                    Assert.NotNull(hud.TextState);
+                    Assert.Equal(96, (int)hud.WindowState.Value.HalfWidth);
+                    Assert.Equal(32, (int)hud.WindowState.Value.HalfHeight);
+                }
+                stage.Tick(Keys.RIGHT | Keys.SHOT);
+            }
+            Assert.Null(scene.CurrentMessage);
+            Assert.True(hud.Alive);
+            if (message >= 0x18) Assert.Equal(message == 0x50 ? 2 : 10, scene.Control.Action);
+            stage.Tick(Keys.RIGHT | Keys.SHOT);
+            Assert.False(hud.Alive);
+            if (message >= 0x18) Assert.Equal(message == 0x50 ? 4 : 12, scene.Control.Action);
+            Assert.Equal(saber, game.PlayerHasZSaber);
+        }
+    }
+
     private static DopplerCorridor EnterRoom(PackagedStage stage, bool available = true)
     {
         stage.LoadX3(13, 0);
