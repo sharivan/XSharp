@@ -11,6 +11,51 @@ namespace XSharp.Tests;
 [Collection("Engine singleton")]
 public sealed class X1FortressAmbushIntegrationTests
 {
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public void X1FortressCorridorCameraFollowsXAfterTheSecondDoor(bool slots, bool broken)
+    {
+        using var stage = new PackagedStage(originalSlots: slots);
+        var game = stage.Game;
+        stage.LoadX1(9, 1);
+        var corridor = Assert.Single(game.Entities.OfType<X1FortressCorridor>());
+        Assert.Equal(new Vector(2688, 1392), corridor.Origin);
+        bool waiting = false, released = false;
+        for (int i = 0; i < 1800; i++)
+        {
+            // Walk through the first door, then wall-kick up to the higher door.
+            stage.Tick(Keys.RIGHT | (i >= 880 && i % 50 < 24 ? Keys.JUMP : Keys.NONE));
+            if (game.Player is not { Alive: true } player || player.CrossingBossDoor || player.PixelOrigin.X < 2600)
+                continue;
+            Assert.Equal(2560, game.CameraConstraintsBox.Left.Floor());
+            if (player.PixelOrigin.X < 2688)
+            {
+                Assert.True(corridor.Alive);
+                Assert.Equal(2816, game.CameraConstraintsBox.Right.Floor());
+                if (broken)
+                {
+                    if (!waiting)
+                        X1FortressEncounter.For(game).BreakArmor();
+                    else
+                        Assert.Equal(10, game.ObjectTile);
+                }
+                waiting = true;
+            }
+            else
+            {
+                Assert.Equal(4096, game.CameraConstraintsBox.Right.Floor());
+                released = true;
+                if (player.PixelOrigin.X >= 2864) break;
+            }
+        }
+        Assert.True(waiting && released);
+        Assert.False(corridor.Alive && !corridor.MarkedToRemove);
+        Assert.True(game.Player.PixelOrigin.X >= 2864);
+        Assert.True(game.Camera.Left > 2560);
+    }
+
     [Fact]
     public void X1FortressAmbushWaitsForTheFirstDoorAndOutlastsItsPlayerHold()
     {

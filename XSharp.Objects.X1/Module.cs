@@ -13,6 +13,12 @@ public sealed partial class X1ObjectsModule : IGameContentModule
     {
         registry.RegisterObjectAssets(typeof(X1ObjectsModule).Assembly);
         RegisterOceanControllers(registry);
+        registry.RegisterEntityFactory("logic_fortress_corridor", (engine, origin) =>
+        {
+            var corridor = engine.Entities.Create<X1FortressCorridor>(new { Origin = origin, SpawnOnCameraColumn = true }).Target;
+            corridor.Place();
+            return corridor;
+        });
         registry.Register(OriginalGame.X1, 0x64, X1VileCapsule.Create, typeof(X1VileCapsule));
         registry.RegisterSubtype(OriginalGame.X1, 0x21, 0x80, X1Anglerge.Create);
         registry.RegisterSubtype(OriginalGame.X1, 0x21, 0x82, X1Anglerge.Create);

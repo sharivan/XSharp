@@ -293,6 +293,13 @@ internal static class LevelEntityLoader
                     result.Add(engine => engine.AddDopplerPad(pad, origin));
                     continue;
                 }
+                if (package.Game == Content.OriginalGame.X1 && package.Stage == 9 && type == 2 &&
+                    record.GetProperty("id").GetInt32() == 0x0C && record.GetProperty("subtype").GetByte() == 0)
+                {
+                    var marker = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    result.Add(engine => engine.Content.TryCreateEntity("logic_fortress_corridor", engine, marker, out _));
+                    continue;
+                }
                 if (package.Game == Content.OriginalGame.X1 && package.Stage == 2 && type is 0 or 2 &&
                     (type, record.GetProperty("id").GetInt32()) is (0, 0x0D) or (2, 0x1D) &&
                     record.GetProperty("subtype").GetByte() == 0)
