@@ -67,6 +67,9 @@ internal sealed class BleckerSpotlight : CentipedeAlarmActor, IX2SpotlightColor
 
     // The original variable is shared by all receivers, including blocks
     // arriving during recovery. Avoid carrying a static alarm between levels.
+    internal static int AlarmCount(BaseEngine engine) =>
+        engine.Entities.OfType<BleckerSpotlight>().Count(s => s.Alive && !s.MarkedToRemove && s.raised);
+
     internal static bool AlarmRaised(BaseEngine engine) =>
         engine.Entities.OfType<BleckerSpotlight>().Any(s => s.Alive && !s.MarkedToRemove && s.raised);
 

@@ -36,6 +36,7 @@ public sealed class X2EnemiesModule : IGameContentModule
             X2ActorDispatcher.AdmitCameraMarker);
         registry.RegisterEntityFactory("logic_x2_assembly_marker", X2AssemblyMarker.PlaceNative);
         registry.RegisterEntityFactory("logic_x2_volcano_transfer", X2VolcanoTransfer.PlaceNative);
+        registry.RegisterEntityFactory("logic_x2_centipede_columns", CentipedeBlockSource.PlaceNative);
         registry.RegisterEntityFactory("logic_x2_rightod_observer", X2RightodObserver.PlaceNative);
         registry.RegisterEntityFactory("logic_x2_rightod_lightning", X2RightodLightning.PlaceNative);
         registry.RegisterLegacyType("XSharp", typeof(XSharp.Engine.Entities.Enemies.Scriver));

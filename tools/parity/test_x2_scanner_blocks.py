@@ -10,7 +10,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from annotated_routines import load_game
+from annotated_routines import load_game, read
 from test_x2_scanner_route import ACTORS, buttons, play, route, world
 from test_x2_slidame_contact import Watch, fork
 
@@ -57,6 +57,24 @@ def projection(p):
 
 
 class ColumnRules(unittest.TestCase):
+    def test_bound_draws_for_every_initial_seed(self):
+        # An arbitrary saved seed can enter a short cycle before finding
+        # six values. The host must never wait forever in that case.
+        counts = Counter()
+        for seed in range(65536):
+            states, picks = set(), set()
+            while seed not in states:
+                states.add(seed)
+                high = (seed * 3 >> 8) & 255
+                seed = high << 8 | (high + seed) & 255
+                picks.add(seed & 15)
+                if len(picks) == 6:
+                    counts[len(states)] += 1
+                    break
+            else:
+                counts[0] += 1
+        self.assertEqual((counts[0], max(counts), counts[16]), (130, 16, 3))
+
     def test_first_rejection_and_aligned_bounds(self):
         self.assertEqual(six(35655), ((8, 13, 14, 2, 15, 4), 11444, 7))
         self.assertIsNone(origin((3991, 1536), 8))
@@ -71,10 +89,41 @@ class ColumnRules(unittest.TestCase):
 
 @unittest.skipUnless(REPLAY and os.environ.get("XSHARP_TEST_ROM_X2"), "Use --replay with X2 USA")
 class ScannerBlocks(unittest.TestCase):
+    def test_block_object_rows(self):
+        import native_object_programs as objects
+        import native_resource_streams as streams
+        image = load_game("X2")
+        cpu, _ = streams.probe("X2", image, 0x79)
+        rows = objects.catalogue("X2", image)["scatter"][0x79]["rows"]
+        self.assertEqual([(r["page"], r["units"]) for r in rows],
+                         [(96, 64), (98, 64), (100, 4), (101, 4)])
+        pixels = bytearray(82 * 32)
+        source = 0x7F0000
+        for row in rows:
+            size = 16 * row["units"]
+            start = 512 * (row["page"] - 96)
+            pixels[start:start + size] = bytes(cpu.byte(source + i) for i in range(size))
+            source += size
+        table = int.from_bytes(read(image, 0x0D8000 + 3 * 0x77, 3), "little")
+        coverage = []
+        for frame in range(5):
+            pose = int.from_bytes(read(image, table + 3 * frame, 3), "little")
+            self.assertEqual(read(image, pose, 1)[0], 4)
+            count = 0
+            for quadrant in range(4):
+                tile = read(image, pose + 4 + quadrant * 4, 1)[0]
+                for delta in (0, 1, 16, 17):
+                    for y in range(8):
+                        p = (tile + delta) * 32 + 2 * y
+                        count += (pixels[p] | pixels[p+1] | pixels[p+16] | pixels[p+17]).bit_count()
+            coverage.append(count)
+        self.assertEqual(coverage, [1000, 932, 794, 972, 1020])
+
     def test_checkpoint_alarms_columns_and_capture_gates(self):
         # Observe the live CPU. No scheduler visit occurs between the sample and the slot attempts.
         totals, writes, transfers, alarms = Counter(), [], [], []
         frames, first, running = {}, [], {}
+        batch = []
         start = held = None
 
         def observe(t, p):
@@ -104,6 +153,11 @@ class ScannerBlocks(unittest.TestCase):
             if t in (403, 434, 435):
                 self.assertEqual((p.word(0x0D5D), p.word(0x0D60), p.byte(0x0D5A)),
                                  (4240, {403: 1484, 434: 1670, 435: 1676}[t], 4 if t == 435 else 0))
+            if t in (447, 448, 449):
+                slot = FIRST + 128
+                self.assertEqual((p.byte(slot), p.byte(slot + 2)), {447: (1, 2), 448: (1, 6), 449: (0, 0)}[t])
+                if t < 449:
+                    self.assertEqual(tuple(p.byte(slot + i) for i in (17, 22, 23, 24)), (0x2B, 0x77, 0x84, 0x30))
             if t in (602, 953, 1555):
                 self.assertEqual(p.byte(0x1F59), 1 if t < 1555 else 2)
             if 402 <= t <= 1216:
@@ -122,6 +176,9 @@ class ScannerBlocks(unittest.TestCase):
                     return
                 current = t + 1
                 if pc == 0x03E985:
+                    if current <= 412:
+                        batch.append((p.word(0x1E5D), p.word(0x09D6)))
+                        self.assertEqual(p.word(0x1E60), 1536)
                     running["six"] = six(p.word(0x09D6))
                     running["draws"] = 0
                 elif pc == 0x03E988:
@@ -157,6 +214,9 @@ class ScannerBlocks(unittest.TestCase):
         self.assertEqual(writes, [(186, 1), (227, 2), (259, 3), (260, 4),
                                   (315, 0), (356, 0), (388, 0), (389, 0)])
         self.assertEqual(alarms, [(187, 1), (228, 2), (260, 3), (261, 4)])
+        self.assertEqual(batch, [(3991, 35655), (3995, 34362), (3998, 12857), (4002, 43624),
+                                 (4005, 34609), (4009, 49928), (4012, 28551), (4016, 37429),
+                                 (4019, 16566), (4023, 29823), (4026, 25956)])
         self.assertEqual(first, [(403, 4240), (407, 4272), (407, 4304), (408, 4208),
                                  (410, 4336), (411, 4368)])
         self.assertEqual(totals, {0x03E938: 1110, 0x03E988: 5050, 0x03E9A8: 707, 0x03EA34: 108,

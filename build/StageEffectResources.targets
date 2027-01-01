@@ -888,6 +888,28 @@
                 // Ten variable-length BG2 writes for opening and closing the ports.
                 data.Write(rom, offset(0x06C984), 0x2F4);
             }
+            else if (Game == "CentipedeBlock")
+            {
+                // Stage 05 set 01. $2A:FF23 scatters 64 contiguous tiles
+                // then two pairs, one OBJ row apart, for the grounded pose.
+                int row = 0x2AB89D, entry = 0x06FA01 + 5 * 0x79;
+                if (rom[offset(row)] != 0x79 || word(row + 1) != 0x1300 || word(row + 3) != 0x12A ||
+                    rom[offset(row + 5)] != 0x50 || word(entry + 3) != 2176)
+                    throw new InvalidDataException("Unexpected Centipede block transfer.");
+                int colors = 0x060000 | word(0x06817A + word(row + 3));
+                data.Write(rom, offset(0x050000 | word(colors + 1)), 32);
+                var tiles = new byte[2176];
+                decompress(offset(pointer(entry)), tiles);
+                data.Write(tiles, 0, 2112);
+                data.Write(new byte[448], 0, 448);
+                data.Write(tiles, 2112, 64);
+                int table = pointer(0x0D8000 + 3 * 0x77);
+                for (int i = 0; i < 5; i++)
+                {
+                    int pose = offset(pointer(table + 3 * i));
+                    data.Write(rom, pose, 1 + 4 * rom[pose]);
+                }
+            }
             else if (Game == "RaiderWave")
             {
                 // $03:E1BA scrolls two BG3 maps, one per facing. Stage 05
@@ -2289,6 +2311,7 @@
                 : Game == "DopplerEscape" ? "6A246AADFBBF34D79A1477B7BDD677100FCADB37F6172859762027F715805B46"
                 : Game == "BitAndByte" ? "4F82E34C5ACE1B1B8245EFB258C27CB7710B9E7988DCC0525D97955BEDB15B7D"
                 : Game == "Godkarmachine" ? "F6C470A7B61FFE74CDD19DD448D0528D540253F239F359BF7083D7F250380B38"
+                : Game == "CentipedeBlock" ? "3AAE39B2C17C06457F68FF4C52CCF6CCE0574BC0D93ACAF6A417B2F622B7B281"
                 : Game == "RaiderWave" ? "C67FD4646EFB10FAFC6E1275CBCE7EE7419A28551EC471B18723DF72003A46F0"
                 : Game == "RaiderKiller" ? "F312043B8D27C51D6437D86946057183FADA69DD5AE20C1250B60BE0A4900952"
                 : Game == "TargetingScanner" ? "080A1D07B0A3BD171E9E017D724D940EF3B9B96DD4EC7F6A990E9B8CB55CE515"
@@ -2401,7 +2424,7 @@
     <StageEffectGame Update="StagLavaSurface;StagLavaRise" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="CentipedeSpotlight;CentipedeFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="X3" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="VerticalLift" />
-    <StageEffectGame Update="RaiderKiller;TargetingScanner;RaiderWave" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="RaiderKiller;TargetingScanner;RaiderWave;CentipedeBlock" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="RideChaserPilot;IntroXRide;IntroXArmor;IntroXBike;IntroGreenBike;IntroFlyby" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="CrystalSnailShell" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="OstrichIce" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />

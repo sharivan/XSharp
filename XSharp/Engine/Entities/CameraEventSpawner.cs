@@ -24,6 +24,9 @@ public interface IX1CameraEffectPlacement
 /// <summary>Optional X2 type-one content sharing the small effects pass.</summary>
 public interface IX2CameraEffectPlacement { }
 
+/// <summary>X2 family zero shares the item bank with scenery controllers.</summary>
+public interface IX2CameraItemPlacement { }
+
 /// <summary>Optional stage logic sharing the 16 X2 camera event records.</summary>
 public interface IX2CameraControllerPlacement { }
 
@@ -254,6 +257,14 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
                 entity.CameraEventSlotAddress = slot.Address;
                 if (!controller)
                     entity.Origin = slot.ApplyFractions(position);
+            }
+            else if (entity is IX2CameraItemPlacement && Engine.UseOriginalObjectSlots &&
+                     Engine.CurrentGame == Content.OriginalGame.X2)
+            {
+                var items = SnesObjectPoolController.GetOrCreate(Engine, 0x1518, 48, 16);
+                if (!items.TryReserveUntilDeath(entity, out var slot)) continue;
+                entity.CameraEventSlotAddress = slot.Address;
+                entity.Origin = slot.ApplyFractions(position);
             }
             else if (entity is IX1CameraEffectPlacement effect)
             {
