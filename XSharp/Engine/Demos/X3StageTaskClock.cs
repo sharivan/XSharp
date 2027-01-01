@@ -318,7 +318,9 @@ internal sealed partial class X3StageTaskClock
     {
         static bool Ground(PlayerState state) => state is PlayerState.WALK or PlayerState.PRE_DASH or PlayerState.DASH;
         bool rise = before.Movement == PlayerState.JUMP && after.Movement == PlayerState.JUMP;
-        if (before.Frozen || !rise && (!Ground(before.Movement) || !Ground(after.Movement)) ||
+        bool dashExit = (before.Movement, after.Movement) is
+            (PlayerState.DASH, PlayerState.POST_DASH) or (PlayerState.POST_DASH, PlayerState.WALK);
+        if (before.Frozen || !rise && !dashExit && (!Ground(before.Movement) || !Ground(after.Movement)) ||
             before.Selection != after.Selection || game.Player.X3Followers == null ||
             !before.Actors.TryGetValue(PlayerPage, out var old) || !after.Actors.TryGetValue(PlayerPage, out var now) ||
             !old.Visible || !now.Visible || now.Image >= 128 || old.Image >= 128 || old.Health != now.Health ||

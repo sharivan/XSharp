@@ -93,18 +93,27 @@ internal static class X3PlayerActionClock
         if (startup && budget != 0)
             throw new ArgumentException("Startup resets the dust budget.", nameof(budget));
 
+        return (startup ? 4996 : 1298) + Dust(budget, logic, blocked, ceiling, firstFree, out nextBudget);
+    }
+
+    // $04:8A5D calls $B42F before testing release. On the short
+    // $A7A8 exit there is no movement or script tick.
+    internal static int DashRelease(byte budget, byte logic, int? firstFree) =>
+        966 + Dust(budget, logic, false, false, firstFree, out _);
+
+    private static int Dust(byte budget, byte logic, bool blocked, bool ceiling, int? firstFree, out byte nextBudget)
+    {
         nextBudget = budget;
-        int work = startup ? 4996 : 1298;
         int skip = blocked ? 132 : ceiling ? 194 : budget >= 6 ? 256 : (logic & 3) != 0 ? 320 : 0;
         if ((skip == 0) != firstFree.HasValue || firstFree is < 0 or > 40)
             throw new ArgumentException("Expected the first free slot only when a search ran.", nameof(firstFree));
-        if (firstFree is not int index) return work + skip;
-        if (index == 40) return work + 8274;
+        if (firstFree is not int index) return skip;
+        if (index == 40) return 8274;
 
         // The successful request still owns the scan, position and
         // budget update. Terrain and the actor itself run separately.
         nextBudget++;
-        return work + 1836 + 174 * index;
+        return 1836 + 174 * index;
     }
 
     public static int Cleanup(byte flags, out byte cleared)

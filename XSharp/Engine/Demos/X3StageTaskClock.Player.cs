@@ -22,9 +22,18 @@ internal sealed partial class X3StageTaskClock
             if (rise && (!carried || now.Right || now.Image != 32 || old.Image != 59 || old.Motion.Vx != 0 ||
                 old.Motion.Vy <= 64 || now.Motion.Vy != old.Motion.Vy - 64 || (input.Held & 0x8080) != 0x8080))
                 return false;
-            bool dash = !rise && x.Dashing;
+            bool release = after.Movement == PlayerState.POST_DASH;
+            bool recover = before.Movement == PlayerState.POST_DASH;
+            // Neither short exit calls the horizontal integrator. The
+            // first keeps the old image and the second binds the
+            // corresponding recovery cell before the next walk entry.
+            if ((release || recover) && (old.Motion != now.Motion || old.Right != now.Right ||
+                old.Image is not (56 or 59) || now.Image != old.Image - (recover ? 2 : 0) ||
+                (input.Held & 0x80) != 0))
+                return false;
+            bool dash = release || !rise && !recover && x.Dashing;
             bool start = dash && before.Movement == PlayerState.WALK;
-            byte action = (byte)(rise ? 6 : dash ? 0x14 : 4);
+            byte action = (byte)(rise ? 6 : release ? 0x20 : dash ? 0x14 : 4);
             byte facing = (byte)(now.Right ? 0x62 : 0x22);
             ushort box = (ushort)(dash ? 0xB418 : 0xB404);
             if (x.PlayingX3Zero || x.MountedVehicle != null || x.Underwater || x.InputLocked ||
@@ -32,7 +41,7 @@ internal sealed partial class X3StageTaskClock
                 (input.Held & 0x300) != (now.Right ? 0x100 : 0x200) || (input.Pressed & 0xC030) != 0)
                 return false;
             target = Box(now, facing, box);
-            var step = Move(PlayerPage, old.Motion with { Vx = now.Motion.Vx },
+            var step = release || recover ? old.Motion : Move(PlayerPage, old.Motion with { Vx = now.Motion.Vx },
                 rise ? X3MotionKind.SubtractBoth : X3MotionKind.HorizontalOnly, ay: (byte)(rise ? 64 : 0));
             if (step.X != now.Motion.X || rise && step.Y != now.Motion.Y ||
                 Terrain(PlayerPage, old, now, box, (byte)(rise ? 8 : 0)) != (rise ? 0 : 4)) return false;
@@ -117,18 +126,19 @@ internal sealed partial class X3StageTaskClock
             }
             else if (!dash && before.Movement == PlayerState.WALK && old.Image is >= 3 and <= 12)
                 movement += X3PlayerActionClock.Walking(!now.Right, 0x3B, old.Motion.Vx, out _);
-            if (dash && (input.Held & 0x80) != 0)
+            if (dash && (release || (input.Held & 0x80) != 0))
             {
                 int? dust = NewEffect<X3DashDust>();
                 byte logic = game.Player.X3LogicCounter;
                 byte budget = start ? (byte)0 : before.DashDust;
                 if (((logic & 3) == 0 && budget < 6) == dust.HasValue)
-                    movement += X3PlayerActionClock.Dash(start, budget, logic, false, false, dust, out _);
+                    movement += release ? X3PlayerActionClock.DashRelease(budget, logic, dust)
+                        : X3PlayerActionClock.Dash(start, budget, logic, false, false, dust, out _);
                 // $04:AF79 spends 32 more clocks on the first left
                 // dash. $8A91 and $B576 each add ten on every visit.
                 if (!now.Right) movement += (start ? 32 : 0) + 20;
                 // $04:A5DE reads the arm timer before decrementing it.
-                if (carried && (start || old.Image is >= 57 and <= 59))
+                if (!release && carried && (start || old.Image is >= 57 and <= 59))
                     movement += 60;
                 if (dust.HasValue)
                 {
@@ -140,6 +150,16 @@ internal sealed partial class X3StageTaskClock
                 if (marker && NewEffect<X3GroundDashSpark>() is int spark && spark > (dust ?? -1))
                     movement += X3MovementSparkClock.GroundRequest(spark, dust);
             }
+
+            if (recover)
+            {
+                // $04:8B30 installs the recovery image through $B8F4,
+                // reloads armor and selects the next walk without ticking.
+                movement += 1976;
+                display += X3AnimationStart.BaseCycles;
+                rebindArmor = true;
+            }
+            if (release || recover) return DisplayPlayer(old, now);
 
             // D041/D044 and D071/D074 are neighboring one-tick cells
             // with identical images. Only the last two-tick cell loops.

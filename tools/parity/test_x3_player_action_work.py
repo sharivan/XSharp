@@ -150,6 +150,34 @@ class PlayerActionChecks(unittest.TestCase):
                         body = sum(clocks[begin+1:move]) + sum(clocks[moved:tick]) + sum(clocks[ticked:end])
                         self.assertEqual(4932 + 42 * was_left - 22 * left, body)
 
+    def test_ground_dash_release_and_walk_return_keep_velocity_without_stepping(self):
+        # A full dust budget, an off-cycle request and a successful
+        # claim in slot zero. The last includes both terrain queries.
+        for release, budget, logic, work in ((True, 6, 3, 1222), (True, 3, 3, 1286),
+                                              (True, 3, 0, 7338), (False, 6, 3, 3154)):
+            for carried in (False, True):
+                for left in (False, True):
+                    with self.subTest(release=release, budget=budget, logic=logic, carried=carried, left=left):
+                        velocity = -885 if left else 885
+                        trace, clocks, _ = self.visit({
+                            2: 0x14 if release else 0x20, 3: int(release), 5: 20, 8: 40, 0x0F: 131,
+                            0x11: 0x22 if left else 0x62, 0x13: 2, 0x14: 0x77 if carried else 0x47,
+                            0x15: 0xD0, 0x17: 0xBB if carried else 0xB8, 0x1A: velocity & 255,
+                            0x1B: velocity >> 8 & 255, 0x20: 0x18, 0x21: 0xB4, 0x31: 69,
+                            0x37: (2 if left else 1) | (0 if carried else 64), 0x50: 18 if carried else 255,
+                            0x52: 6, 0x57: 201 if carried else 117, 0x58: 0 if carried else 6,
+                            0x69: 0 if left else 64, 0x6F: 0 if carried else 0x50, 0x75: budget,
+                            0x7D: int(carried), 0x09CC: logic, 0x1F35: int(carried)})
+                        begin, end = (trace.index(pc) for pc in (0x048241, 0x048244))
+                        self.assertNotIn(0x02D7F3, trace)
+                        self.assertNotIn(0x04B94A, trace)
+                        self.assertEqual(not release, 0x04B967 in trace)
+                        self.assertEqual(logic == 0, 0x04B454 in trace)
+                        self.assertEqual(work + 20 * (release and left), sum(clocks[begin+1:end]))
+                        self.assertEqual(0x20 if release else 4, trace.cpu.word(0x09DA))
+                        self.assertEqual(velocity & 0xFFFF, trace.cpu.word(0x09F2))
+                        self.assertEqual((56 if release else 54) + 3 * carried, trace.cpu.byte(0x09EF) & 127)
+
     def test_left_dash_executes_both_sign_adjustments(self):
         for left in (False, True):
             trace, clocks, _ = self.visit({
