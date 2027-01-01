@@ -1,0 +1,20 @@
+{
+  "HC": {
+    "Visits": 481,
+    "Cycles": 7503520,
+    "QueueBytes": 19928,
+    "Digest": "8A83706B430D14F7F7968459DC01455560DC8F10489D2116CC4F0205A752B99F"
+  },
+  "NC": {
+    "Visits": 701,
+    "Cycles": 14666234,
+    "QueueBytes": 40512,
+    "Digest": "8000C2B1D682B078627410E0ACABD3415EBBEFAF331928CAC7488B3E18306A1B"
+  },
+  "AC": {
+    "Visits": 1355,
+    "Cycles": 27544440,
+    "QueueBytes": 75496,
+    "Digest": "3F3EA9746F5F31552851983BAE2A3FD71914FAF7FBA8EBEE1D96D72FD9D1FC82"
+  }
+}

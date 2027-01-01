@@ -13,6 +13,18 @@ class CameraWork(unittest.TestCase):
         self.ram[0x30] = 3
         self.ram[0x9CE] = 255
 
+    def test_scroll_excludes_the_caller_and_rejects_partial_or_gated_dispatch(self):
+        trace = [(0xDFC6, 100, 0), (0xDFFD, 180, 136), (0xE0C6, 240, 136), (0xE0F2, 268, 288)]
+        self.assertEqual(work.scroll(trace, 0, 288), (108, 288))
+        self.assertEqual(work.scroll([], 1, 0), (0, 0))
+        for bad, gate, queue in ((trace, 1, 288), (trace, 0, 136), ([], 0, 0), ([], 1, 136),
+                                 (trace[1:], 0, 288), (trace[::-1], 0, 288), (trace * 2, 0, 288),
+                                 ([(0xDFC6, 100, 4)] + trace[1:], 0, 288),
+                                 ([(0xDFC6, 180, 0)] + trace[1:], 0, 288),
+                                 (trace[:2] + [(0xE0C6, 240, 144)] + trace[3:], 0, 288)):
+            with self.assertRaises(ValueError):
+                work.scroll(bad, gate, queue)
+
     def test_only_the_initial_group_request_crosses_the_boundary(self):
         for address in (0x41, 0x4F, 0x98, 0xA8, 0xB3, 0xEE, 0xF1, 0xF9, 0xFF, 0x140, 0x17F,
                         0x280, 0x2BF, 0x9CB, 0x9CF, 0x1F18, 0xA4, 0x503, 0x1F38):

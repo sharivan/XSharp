@@ -5,6 +5,7 @@ import gzip
 from hashlib import sha256
 import json
 from pathlib import Path
+from struct import pack
 
 from linux_movie_audit import require
 from linux_x2_water import private
@@ -13,13 +14,32 @@ import native_x3_catfish_window as window
 from native_x3_catfish_scenes import load_scene
 
 
+def scroll(steps, gate, queue):
+    """The two camera calls include their RTS and exclude the caller between them."""
+    if gate:
+        require(gate == 1 and not steps and queue == 0, "Unexpected camera work during recovery")
+        return 0, 0
+    require([pc for pc, _, _ in steps] == [0xDFC6, 0xDFFD, 0xE0C6, 0xE0F2],
+            "Missing or repeated camera plane")
+    (_, start, empty), (_, end, first), (_, resume, same), (_, finish, total) = steps
+    require(start < end < resume < finish and empty == 0 and 0 <= first == same <= total == queue,
+            "Overlapping scroll intervals or an additional tile producer")
+    return end - start + finish - resume, total
+
+
 class Camera(cpu.carry.Drive):
     """Measure CPU work between the player dispatch and post-scroll scan."""
 
     dispatch = snapshot = None
 
+    def __init__(self, p, scan):
+        super().__init__(p, scan)
+        self.planes = []
+
     def append(self, pc):
         p = self.p
+        if pc in (0xDFC6, 0xE0C6):
+            self.planes.append((pc, self.elapsed, p.word(0xA6)))
         if pc == 0x9987:
             require(self.dispatch is None and p.s == 0x13D, "Unexpected player dispatch")
             self.dispatch = self.elapsed
@@ -28,6 +48,8 @@ class Camera(cpu.carry.Drive):
             self.snapshot = (self.elapsed - self.dispatch, self.scan.total, p.low(),
                              bytes(p.byte(0x7EFA02 + 5*i) for i in range(151)))
         super().append(pc)
+        if pc in (0xDFFD, 0xE0F2):
+            self.planes.append((pc, self.elapsed, p.word(0xA6)))
 
 
 class WindowCamera(Camera):
@@ -72,6 +94,7 @@ def visits(image, root, key, *, dialogue=False):
     require(p.low() == reference.sample(0), "Changed initial memory")
     pc, pending = cpu.WAIT + 3, []
     rows, buses = [], []
+    digest, cycles, queue = sha256(), 0, 0
     for sample, pad in enumerate(cpu.origin.inputs(archive, scene=name), 1):
         step, pending = cpu.carry.advance(p, phase.at(sample), pc, offset, pad, pending,
                                           sites=cpu.SITES, driver=WindowCamera if dialogue else Camera)
@@ -87,6 +110,10 @@ def visits(image, root, key, *, dialogue=False):
         else:
             require(p.trace.snapshot is not None, "Missing camera producer")
             front, stalls, memory, links = p.trace.snapshot
+            work, length = scroll(p.trace.planes, memory[0x1F2B], int.from_bytes(memory[0xA6:0xA8], "little"))
+            digest.update(pack("<III", sample, work, length))
+            cycles += work
+            queue += length
             scene, group = scene_only(memory)
             player, = (r[1] for r in step.display.rows if r[0] == 0x9987)
             camera, = (r[1] for r in step.display.rows if r[0] == 0x9C54)
@@ -104,6 +131,9 @@ def visits(image, root, key, *, dialogue=False):
     require(not pending and pc in cpu.carry.IDLE and len(reference) == rows[-1]["Sample"] + 1 and
             all("Device" in row and "Clear" in row for row in rows), "Incomplete camera run")
     require(not dialogue or buses, "No two-channel dialogue window")
+    fixture = Path(__file__).resolve().parents[2] / "XSharp.Tests/Fixtures/Armor/x3-camera-scroll.json"
+    summary = dict(Visits=len(rows), Cycles=cycles, QueueBytes=queue, Digest=digest.hexdigest().upper())
+    require(summary == json.loads(fixture.read_bytes())[key], "Different camera dispatch costs")
     return buses if dialogue else rows
 
 

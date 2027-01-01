@@ -172,6 +172,7 @@ public sealed partial class X3CameraSequenceTests
             CheckPost(admitted.First, admitted.Second, current.TaskCounter, admitted.VideoCounter);
             var request = game.Visit(sample, scene.AsSpan(8192 * sample, 8192));
             Assert.Equal(row.Group, request);
+            game.Scrolling.Produce(row.Memory, sample);
             capsule.Produce(row.Memory, run.MessageRunning, game.Window);
             var live = game.Events.BeforeScan(row.Links, sample);
             var visit = run.Advance(row.Front, row.Memory, live, request,
@@ -200,6 +201,11 @@ public sealed partial class X3CameraSequenceTests
                 sample++;
             }
         }
+        var camera = game.Scrolling;
+        Assert.Equal(key == "HC" ? 89 : 0, camera.Held);
+        string scroll = Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor", "x3-camera-scroll.json");
+        var reports = JsonSerializer.Deserialize<Dictionary<string, ScrollReport>>(File.ReadAllBytes(scroll))!;
+        Assert.Equal(reports[key], camera.Report);
         var links = game.Events;
         var expectedLinks = key switch
         {
