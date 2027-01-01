@@ -8,7 +8,7 @@ from native_x3_catfish_scheduler import TaskProbe
 from native_x3_catfish_scenes import FROST, load_scene, word
 from test_x3_frost_detached_column import ICE, point, release
 from test_x3_frost_receiver_order import BODY, receiver
-from test_x3_frost_scan import ARM, arm_ready
+from test_x3_frost_scan import ARM, arm_ready, charged, tick
 from test_x3_frost_shield_defeat import measured
 from x3_task_work import CameraTrace
 
@@ -159,3 +159,22 @@ class IcePass(unittest.TestCase):
                                          for pc in (0x01BCFE, 0x04CC0E, 0x018C24)))
                         self.assertEqual(3324 + (32 if side else 0) + (254 if routine == 6 else 0),
                                          sum(clocks[:draw]))
+
+    def test_first_dry_receiver_reads_the_incremented_slot_before_the_late_clear(self):
+        base = charged(self.image)
+        for retained in (0, 8, 180, 255):
+            with self.subTest(retained=retained):
+                p = deepcopy(base)
+                p.put(ARM + 48, retained)
+                for t in range(45):
+                    tick(p, t)
+                    if t < 43:
+                        continue
+                    lock = (retained + 1) & 255 if t == 43 else 0
+                    self.assertEqual((2, 4, lock, 360 if t == 43 else 359),
+                                     (p.byte(ARM+1), p.byte(ARM+2), p.byte(ARM+48), p.word(ARM+58)))
+                    q = deepcopy(p)
+                    receiver(q, BODY, 12)
+                    trace, _ = measured(q, BODY, 0x04CB74)
+                    self.assertEqual((12, 0, 0) if lock else (128, 2, 1),
+                                     (q.byte(BODY+39), trace.count(0x04CC5C), trace.count(0x04CEDC)))

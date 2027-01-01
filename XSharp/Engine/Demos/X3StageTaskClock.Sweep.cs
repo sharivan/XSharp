@@ -66,9 +66,7 @@ internal sealed partial class X3StageTaskClock
                 if (actor.Owner is X3FrostFragment) iceCount++;
                 if (actor.Carried)
                 {
-                    // The first late dispatch still inherits +$30.
-                    if (!actor.WaitingForIce && (actor.Support <= 1 || actor.DryReceiverLock == null))
-                        return false;
+                    if (actor.Support <= 1 && !actor.WaitingForIce) return false;
                     shots[(page - 0x10D8) / 64] = new(0x16, state[page + 0x30],
                         Box(actor, (byte)(actor.Right ? 0x66 : 0x26), 0xBACA));
                 }

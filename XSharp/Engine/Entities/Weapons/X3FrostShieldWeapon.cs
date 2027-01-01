@@ -30,9 +30,7 @@ public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, 
     internal int InterceptedSlot => charge.InterceptedSlot;
     // $01:BC0F sets +$30 before trying to allocate the child.
     // Cancelling an already formed shield leaves it unchanged.
-    internal byte? DryReceiverLock => !Charged || Detached ? null :
-        charge.ChildRequested ? (byte)charge.Timer :
-        charge.Phase == 4 && charge.InterceptionRequested ? (byte)0 : null;
+    internal byte? DryReceiverLock => Charged && !Detached ? charge.ReceiverLock : null;
     internal (byte Flags, bool Queued) AnimationCue => (normal.AnimationCueFlags, normal.SoundRequested.HasValue);
     internal byte? GraphicsRequest => !Charged && normal.Alive ? normal.GraphicsRequested : null;
 
@@ -85,7 +83,8 @@ public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, 
             charge = new();
             var retained = WeaponSlots is { Pool.UsesNativeSlots: true } slots
                 ? slots.RetainedVelocity(this) : Vector.NULL_VECTOR;
-            charge.Begin(Origin, Direction == Direction.RIGHT, Detached, retained);
+            charge.Begin(Origin, Direction == Direction.RIGHT, Detached, retained,
+                WeaponSlots?.Pool.ReadRetainedByte(Index, 0x30) ?? 0);
             // $01:BB0F advances the held animation during allocation, unlike the child.
             if (!Detached)
             {
@@ -267,6 +266,7 @@ public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, 
     {
         if (Charged) PublishWeaponRecord(charge.SlotHitbox, unchecked((byte)charge.Timer));
         else PublishWeaponRecord(normal.HitboxAddress, normal.SlotCounter);
+        WeaponSlots?.Pool.WriteRetainedByte(Index, 0x30, Charged ? charge.ReceiverLock : normal.Snapshot.Disabled);
         Origin = Charged ? charge.Origin : normal.Origin;
         Velocity = Charged ? charge.Velocity : normal.Velocity;
         if (Charged) Direction = charge.Right ? Direction.RIGHT : Direction.LEFT;

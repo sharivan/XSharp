@@ -32,7 +32,11 @@ public sealed partial class LadderGapPhysicsTests
         ice.NotifySpawn();
         ice.PostSpawn();
         if (!detached)
+        {
             for (int age = 1; age < 44; age++) AdvanceDepartureParts(ice);
+            Assert.Equal(0, ice.Damage.Floor());
+            AdvanceDepartureParts(ice);
+        }
 
         var first = SpawnCrablaster(ice.PixelOrigin);
         var next = SpawnCrablaster(ice.PixelOrigin);

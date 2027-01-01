@@ -27,8 +27,9 @@ public sealed class X3ChargedFrostShieldControl
     public bool Right { get; private set; }
     public bool Visible { get; private set; }
     // The rising and floating bubble keeps the lock set at $01:BAE3.
-    // Dry ice clears it on formation or on entering the detached phase.
-    public bool CanDamage => Alive && Routine is 2 or 6 && Phase is 4 or 12;
+    // The dry parent reaches phase four before $01:BC27 clears it.
+    internal byte ReceiverLock { get; private set; }
+    public bool CanDamage => Alive && Routine is 2 or 6 && Phase is 4 or 12 && ReceiverLock == 0;
     public byte Routine { get; private set; }
     public byte Phase { get; private set; }
     public int Timer { get; private set; }
@@ -62,7 +63,10 @@ public sealed class X3ChargedFrostShieldControl
     public void Begin(Vector gun, bool right, bool detached = false) =>
         Begin(gun, right, detached, Vector.NULL_VECTOR);
 
-    internal void Begin(Vector gun, bool right, bool detached, Vector retainedVelocity)
+    internal void Begin(Vector gun, bool right, bool detached, Vector retainedVelocity) =>
+        Begin(gun, right, detached, retainedVelocity, 0);
+
+    internal void Begin(Vector gun, bool right, bool detached, Vector retainedVelocity, byte retainedLock)
     {
         if (Alive) throw new InvalidOperationException("Charged Frost Shield is already active.");
         ClearRequests();
@@ -70,6 +74,8 @@ public sealed class X3ChargedFrostShieldControl
         Right = right;
         wet = false;
         child = detached;
+        // INC +$30 wraps. The detached branch at $01:BB43 writes zero.
+        ReceiverLock = child ? (byte)0 : unchecked((byte)(retainedLock + 1));
         ReflectionOrigin = default;
         Place(gun);
         Routine = 2;
@@ -94,6 +100,7 @@ public sealed class X3ChargedFrostShieldControl
         {
             Routine = 8;
             Phase = 0;
+            ReceiverLock = 1;
         }
         else Routine = 6;
     }
@@ -219,11 +226,12 @@ public sealed class X3ChargedFrostShieldControl
             case 4:
                 if (--Timer == 0)
                 {
-                    Timer = 180; // $01:BC0F writes B4 before allocating the child.
+                    Timer = ReceiverLock = 180; // $01:BC0F writes B4 before allocating the child.
                     ChildRequested = true;
                     Remove(true);
                     return;
                 }
+                ReceiverLock = 0;
                 InterceptionRequested = Visible;
                 if (InterceptionRequested)
                     InterceptedSlot = ScanProjectiles(projectiles);

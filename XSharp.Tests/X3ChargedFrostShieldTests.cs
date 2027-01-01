@@ -25,7 +25,7 @@ public sealed class X3ChargedFrostShieldTests
         for (int i = 0; i < 32; i++) control.Step(input, Air);
         Assert.False(control.CanDamage);
         control.Step(input, Air);
-        Assert.Equal(control.Phase == 4, control.CanDamage);
+        Assert.False(control.CanDamage);
         return control;
     }
 
@@ -179,10 +179,34 @@ public sealed class X3ChargedFrostShieldTests
         Assert.Equal(-1, shield.InterceptedSlot);
     }
 
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(8, 9)]
+    [InlineData(180, 181)]
+    [InlineData(255, 0)]
+    public void FirstDryScanClearsTheInheritedReceiverLockAfterFormation(byte retained, byte expected)
+    {
+        var shield = new X3ChargedFrostShieldControl();
+        shield.Begin((126.25, 94.5), true, false, Vector.NULL_VECTOR, retained);
+        for (int t = 0; t < 44; t++) shield.Step(Dry, Air);
+        Assert.Equal(4, shield.Phase);
+        Assert.Equal(360, shield.Timer);
+        Assert.Equal(expected, shield.ReceiverLock);
+        Assert.Equal(expected == 0, shield.CanDamage);
+        shield.Contact();
+        Assert.Equal(expected == 0 ? 6 : 2, shield.Routine);
+        shield.Step(Dry, Air);
+        Assert.Equal(359, shield.Timer);
+        Assert.Equal(0, shield.ReceiverLock);
+        Assert.True(shield.CanDamage);
+        Assert.True(shield.InterceptionRequested);
+    }
+
     [Fact]
     public void RestoredShieldRetainsPendingReflectionAndContact()
     {
         var shield = Start();
+        shield.Step(Dry, Air);
         shield.Reflect((130, 94));
         using var bytes = new MemoryStream();
         using var serializer = new BinarySerializer(bytes) { MemberMetadata = true };
@@ -200,10 +224,12 @@ public sealed class X3ChargedFrostShieldTests
     public void ContactResumesHeldIceAndBreaksDetachedIceButCannotActivateTheBubble()
     {
         var shield = Start();
+        shield.Step(Dry, Air);
         shield.Contact();
+        Assert.Equal(6, shield.Routine);
         shield.Step(Dry, Air);
         Assert.Equal(4, shield.Phase);
-        Assert.Equal(359, shield.Timer);
+        Assert.Equal(358, shield.Timer);
         Assert.Null(shield.FragmentImage);
 
         var wet = Start(94);
