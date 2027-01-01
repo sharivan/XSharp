@@ -14,6 +14,32 @@ namespace XSharp.Tests;
 public sealed class X2Cf0HatchStageTests
 {
     [Theory]
+    [InlineData(0, 2, true, true)]
+    [InlineData(0, 2, true, false)]
+    [InlineData(0, 2, false, true)]
+    [InlineData(1, 0, true, true)]
+    [InlineData(5, 0, false, true)]
+    public void OnlyHeldFireCarriesOverFromTheStationaryPlayerVisit(
+        int number, ushort point, bool stationary, bool moving)
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        stage.LoadX2(number, point);
+        var game = stage.Game;
+        game.EquipArmor(ArmorLoadout.FromParts((ArmorParts)0, OriginalGame.X2));
+        for (int i = 0; i < 480 && game.Player?.Spawning != true; ++i)
+            stage.Tick(stationary ? Keys.SHOT : Keys.NONE);
+        var x = game.Player;
+        Assert.True(x.Spawning && !x.Alive);
+        for (int visit = 0; visit < 2; visit++)
+        {
+            stage.Tick(moving ? Keys.SHOT : Keys.NONE);
+            Assert.True(x.Alive && x.PlayerSpawning && !x.Shooting);
+            Assert.Equal(moving && !stationary && visit == 0, x.PressedShot);
+            Assert.Equal((byte)(moving ? visit + (stationary ? 1 : 0) : 0), x.NativeWeaponChargeCounter);
+        }
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void ArrivalAtTheFloorDoorKeepsTheBeamAndHandsOffToAPlayableFall(bool charged) =>
@@ -44,14 +70,23 @@ public sealed class X2Cf0HatchStageTests
         game.StageSize = (256, 224);
         game.EquipArmor(ArmorLoadout.FromParts((ArmorParts)15, OriginalGame.X2));
         var held = charged ? Keys.SHOT : Keys.NONE;
-        for (int i = 0; i < 480 && game.Player?.CrossingBossDoor != true; i++) stage.Tick(held);
+        for (int i = 0; i < 480 && game.Player?.CrossingBossDoor != true; i++)
+        {
+            stage.Tick(held);
+            if (game.Player is { PlayerSpawning: true } beam)
+            {
+                int step = beam.Origin.Y.Floor() / 8;
+                Assert.Equal((byte)(charged ? step : 0), beam.NativeWeaponChargeCounter);
+                Assert.Equal((byte)(!charged || step < 20 ? 0 : step < 80 ? 4 : 2), beam.NativeBusterChargePaletteLevel);
+            }
+        }
         var x = game.Player;
         Assert.NotNull(x);
         Assert.True(x.CrossingBossDoor);
         Assert.Equal(PlayerState.SPAWN, x.State);
         Assert.Equal(736, x.Origin.Y.Floor());
         byte? count = x.NativeWeaponChargeCounter;
-        if (charged) Assert.True(count >= 80);
+        Assert.Equal((byte)(charged ? 92 : 0), count);
         for (int i = 0; i < 320 && x.CrossingBossDoor; i++)
         {
             Assert.True(x.PlayerSpawning && x.InputLocked);
@@ -107,6 +142,7 @@ public sealed class X2Cf0HatchStageTests
                     Assert.Equal((Word(0x9E0) << 8) | ram[0x9DF], x.Origin.Y.RawValue >> 8);
                     Assert.Equal(-(short)Word(0x9F4), x.Velocity.Y.RawValue >> 8);
                     Assert.Equal(Word(0x1E60), game.Camera.Top.Floor());
+                    Assert.Equal(ram[0xA2F], x.NativeWeaponChargeCounter);
                     Assert.Equal(ram[0xA33], x.NativeBusterChargePaletteLevel);
                     Assert.Equal(ram[0x9DB] == 4, x.Standing);
                     Assert.Equal(ram[0xD19], boss.Control.State switch
@@ -158,7 +194,11 @@ public sealed class X2Cf0HatchStageTests
         }
 
         var left = x.Origin.X;
-        for (int i = 0; i < 10; i++) stage.Tick(Keys.LEFT | held);
+        for (int i = 0; i < 10; i++)
+        {
+            stage.Tick(Keys.LEFT | held);
+            if (charged) Assert.Equal((byte)(93 + i), x.NativeWeaponChargeCounter);
+        }
         Assert.True(x.Origin.X < left);
         Assert.False(x.Shooting);
         stage.Tick(charged ? Keys.NONE : Keys.SHOT);

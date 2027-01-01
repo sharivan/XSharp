@@ -1878,10 +1878,18 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         TakingDamageFrameCounter = 0;
         ResetGodRecovery();
 
+        bool heldOnReady = HeldX2ArrivalCharge;
         ResetKeys();
 
         if (!TryStartStageArrival())
+        {
             SetState(PlayerState.SPAWN, 0);
+            if (heldOnReady)
+            {
+                keyBuffer[0] = Keys.SHOT;
+                UpdateNativeBusterInput(allowShot: false);
+            }
+        }
     }
 
     private void ResetKeys()

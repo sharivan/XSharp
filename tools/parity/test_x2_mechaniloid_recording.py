@@ -216,6 +216,37 @@ class ControllerReference(unittest.TestCase):
                       0x9CB, 0x9CC, 0x9CE, 0xD19, 0xD4B, 0x9DA, 0x9DB)
             self.assertEqual(digest, sha256(bytes(r[i] for r in ram.values() for i in fields)).hexdigest())
 
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X2") and os.environ.get("XSHARP_TEST_X2_CF0"),
+                         "Requires the X2 US image and the private CF-0 runs")
+    def test_stationary_beam_admits_the_held_button_before_the_first_displacement(self):
+        from annotated_routines import load_game
+        from native_probe import Probe
+
+        image = load_game("X2")
+        player = 0x09D8
+        # One initial snapshot per run. Only the input history changes outside
+        # the original player dispatch. The door script runs after this pass.
+        for mode in ppu.MODES:
+            folder = Path(os.environ["XSHARP_TEST_X2_CF0"]) / mode
+            cpu = Probe(image, db=6)
+            for address, value in enumerate(live.read(folder, 6508)):
+                cpu.put(address, value)
+            for frame in range(6509, 6603):
+                if frame > 6509:
+                    old = cpu.word(player + 0x36)
+                    cpu.put(player + 0x38, old, 2)
+                    cpu.put(player + 0x36, 0x4000, 2)
+                    cpu.put(player + 0x3A, 0x4000 & ~old, 2)
+                cpu.trace.clear()
+                cpu.run(0x089428, limit=6000)
+                self.assertEqual(int(frame >= 6510), cpu.trace.count(0x08BBD1), (mode, frame))
+                self.assertEqual(int(frame == 6510), cpu.trace.count(0x08BC1F), (mode, frame))
+                self.assertEqual(int(frame >= 6511), cpu.trace.count(0x08A60A), (mode, frame))
+                expected = live.read(folder, frame)
+                fields = (2, 3, 7, 8, 9, 0x1C, 0x1D, 0x57, 0x58, 0x5B)
+                self.assertEqual(bytes(expected[player + i] for i in fields),
+                                 bytes(cpu.byte(player + i) for i in fields), (mode, frame))
+
     def check_hatch(self, folder):
         # The retry holds Y throughout the beam, scroll and landing. The
         # ordinary entrance uses a fall pose instead of the beam.

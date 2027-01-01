@@ -110,6 +110,15 @@ public partial class Player
             UpdateNativeBusterInput(allowShot: false);
     }
 
+    // $08:9602 reaches $08:BBD1 on the stationary $22/02 visit.
+    // READY queues X after that sample. Preserve its fire bit before
+    // reading the first moving sample. Movie starts advance it directly.
+    private bool HeldX2ArrivalCharge =>
+        Engine.CurrentGame == OriginalGame.X2 && Engine.ReadyHUD is { Alive: true } &&
+        Engine.CurrentLevelPackage?.NativeControllersEnabled == true && !Engine.Demo.ImportingReady &&
+        Engine.PlayerProfile.SourceGame == OriginalGame.X2 && Engine.SelectedSpecialWeapon == null &&
+        UsesNativeCharge && NativeChargeGame == OriginalGame.X2 && PressingShot;
+
     private void UpdateNativeBusterInput(bool allowShot = true)
     {
         // X3 US $04:AB4A returns for the entire $22 teleport, including

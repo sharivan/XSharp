@@ -365,6 +365,25 @@ the counter during the lock. A held button advances it when input returns.
 An actual release can request a charged shot on the first free visit.
 The change preserves that distinction.
 
+The packaged retry previously reached Y = 736 with a counter of 91.
+At 6509 the original player initializes without calling the charge
+routine. On 6510, X is still at Y = 0. $08:9602 calls $08:BBD1 and
+$08:BC19 admits held fire at $08:BC1F, setting phase 2 and counter 0.
+All 92 following calls increment the counter before $08:A60A moves
+the beam. The thresholds occur at 6530 and 6590. Starting with the
+6508 WRAM sample in each capture, the CPU regression checks the action,
+substate, Y, vertical speed, charge counter, phase and palette tier
+at all 94 player returns through 6602. Only the pad history is supplied
+between calls. The door event takes place later in the update.
+
+In live X2 stages the scheduled player now consumes the fire bit
+already sampled at the end of READY. The key reset used to discard it.
+An isolated press on the first moving visit still starts at zero. A
+release on that visit does not fire. The packaged test repeats both
+edges and a hold without armor, plus held fire with the upgraded arms,
+including the 92-count lock and the first free visit at 93 with fire held.
+Imported starts already dispatch their stationary visits separately.
+
 `X2Cf0HatchStageTests` uses the packaged CP2, fully equipped X, with and
 without a held button. It checks the beam, transition velocity and position,
 charge preservation, first playable movement and firing. Contact with a
