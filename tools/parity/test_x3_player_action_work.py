@@ -110,6 +110,25 @@ class PlayerActionChecks(unittest.TestCase):
                         body = sum(clocks[select+1:move]) + sum(clocks[moved:tick]) + sum(clocks[ticked:end])
                         self.assertEqual(5316 + 60 * carried + 52 * left, body)
 
+    def test_carried_dash_marker_uses_the_same_ground_spark_search(self):
+        for occupied in (0, 3, 7, 8, 40):
+            for marker in (False, True):
+                with self.subTest(occupied=occupied, marker=marker):
+                    fields = {2: 0x14, 3: 1, 5: 20, 8: 40, 0x0F: 0x42 if marker else 1,
+                              0x11: 0x62, 0x13: 1, 0x14: 0x74 if marker else 0x71, 0x15: 0xD0,
+                              0x17: 0xBA if marker else 0x3A, 0x36: 128, 0x37: 1, 0x50: 18,
+                              0x52: 8, 0x57: 201, 0x58: 0, 0x69: 64, 0x6F: 0, 0x75: 1,
+                              0x7D: 1, 0x09CC: 3, 0x1F35: 1}
+                    fields.update({0x1818 + 32 * i: 1 for i in range(occupied)})
+                    trace, clocks, _ = self.visit(fields)
+                    begin, end = (trace.index(pc) for pc in (0x048AA8, 0x048AB1))
+                    work = 7364 if occupied == 40 else 730 + 174 * occupied
+                    self.assertEqual(52 + (work if marker else 0), sum(clocks[begin:end]))
+                    self.assertEqual(59 if marker else 58, trace.cpu.byte(0x09EF) & 127)
+                    spawned = [page for page in range(0x1818, 0x1D18, 32)
+                               if trace.cpu.word(page + 10) == 0x010B]
+                    self.assertEqual([0x1818 + 32 * occupied] if marker and occupied < 40 else [], spawned)
+
     def test_left_dash_executes_both_sign_adjustments(self):
         for left in (False, True):
             trace, clocks, _ = self.visit({

@@ -109,7 +109,9 @@ internal sealed partial class X3StageTaskClock
                     Direct(0, 34);
                     Direct(0, 16);
                 }
-                if (old.Image == 55 && now.Image == 56 && NewEffect<X3GroundDashSpark>() is int spark && spark > (dust ?? -1))
+                // The carried-weapon strip reaches the same ground marker.
+                bool marker = (old.Image, now.Image) is (55, 56) or (58, 59);
+                if (marker && NewEffect<X3GroundDashSpark>() is int spark && spark > (dust ?? -1))
                     movement += X3MovementSparkClock.GroundRequest(spark, dust);
             }
 
