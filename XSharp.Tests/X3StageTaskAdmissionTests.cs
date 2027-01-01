@@ -151,6 +151,20 @@ public sealed class X3StageTaskAdmissionTests
                     if (n is >= 1442 and <= 1445) Assert.Equal(ram[0x9EB], player.X3PreWalkTicks);
                     if (n == 1446) Assert.Equal(ram[0x9EB], player.X3MovementRequestTicks);
                 }
+                if (n is >= 4158 and <= 4300)
+                {
+                    var projectiles = game.Entities.OfType<SnesObjectPoolController>().Single(p => p.StartAddress == 0x1318).Pool;
+                    for (ushort slot = 0x1318; slot < 0x1518; slot += 64)
+                    {
+                        Assert.Equal(ram[slot] != 0, projectiles.TryGetOwner(slot, out int index));
+                        if (ram[slot] == 0) continue;
+                        var owner = Assert.IsAssignableFrom<INativeProjectileContact>(game.Entities[index]);
+                        Assert.True(ram[slot + 10] == owner.NativeProjectileId,
+                            $"Display {n}, slot {slot:X4}. Expected {ram[slot + 10]}, observed {owner.NativeProjectileId}.");
+                        Assert.Equal((Position(slot + 4), Position(slot + 7)),
+                            (game.Entities[index].Origin.X.RawValue >> 8, game.Entities[index].Origin.Y.RawValue >> 8));
+                    }
+                }
                 if (n is 2034 or 2044)
                 {
                     // The body creates four pieces. The rotor later adds two

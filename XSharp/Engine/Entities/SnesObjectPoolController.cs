@@ -252,6 +252,36 @@ public sealed partial class SnesObjectPoolController : Entity
         shot.Origin = slot.ApplyFractions(shot.Origin);
     }
 
+    // $00:DCC0 scans the fifteen body slots in ascending order. A
+    // lower slot can have a newer entity and still claim the next
+    // projectile before a higher slot. Preserve every other pass.
+    internal static void OrderX3Bodies(Span<Entity> actors)
+    {
+        static int Address(Entity actor)
+        {
+            int slot = actor.CameraEventSlotAddress;
+            return slot is >= 0x0D18 and < 0x10D8 && (slot - 0x0D18) % 64 == 0 &&
+                actor.ControllerPriority == 0 ? slot : 0;
+        }
+
+        for (int i = 1; i < actors.Length; i++)
+        {
+            var actor = actors[i];
+            int slot = Address(actor);
+            if (slot == 0) continue;
+            int insert = i;
+            for (int j = i - 1; j >= 0; j--)
+            {
+                int previous = Address(actors[j]);
+                if (previous == 0) continue;
+                if (previous <= slot) break;
+                actors[insert] = actors[j];
+                insert = j;
+            }
+            actors[insert] = actor;
+        }
+    }
+
     public static int X3ProjectilePriority(ushort address) =>
         address is >= 0x1318 and < 0x1518 ? -100 + (address - 0x1318) / 64 : 0;
 

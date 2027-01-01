@@ -2362,6 +2362,14 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             if (entity is SmallHealthRecover or BigHealthRecover or HeartTank) return 1;
             return x3LateWeaponPass && IsPlayerWeapon(entity) ? 2 : 0;
         }
+        IEnumerable<Entity> OrderedActors(IEnumerable<Entity> source)
+        {
+            var ordered = source.OrderBy(Priority);
+            if (!UsesX3StageSlots) return ordered;
+            var batch = ordered.ToArray();
+            SnesObjectPoolController.OrderX3Bodies(batch);
+            return batch;
+        }
         // A player-owned sequence may freeze or restore dispatchers during this
         // update. Apply that transition before later weapon/actor controllers.
         bool CanUpdate(Entity entity) => !(FreezingSprites != initialFreeze ? FreezingSprites : spritesFrozen) || entity is not Sprite || freezingSpriteExceptions.Contains(entity);
@@ -2375,7 +2383,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             // PostThink integrate the last prepared displacement again.
             if (playerFirst)
                 HoldPlayerForCurrentUpdate();
-            foreach (var entity in aliveEntities.OrderBy(Priority))
+            foreach (var entity in OrderedActors(aliveEntities))
                 if (CanUpdateGameplayEntity(entity) && entity != Camera && !entity.UpdateAfterCamera && CanUpdate(entity))
                     entity.DoFrame();
             InitializeLateSpawns(CanUpdate);
@@ -2426,7 +2434,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 }
             }
         var remaining = earlyMotion ? aliveEntities.Where(entity => !entity.UpdateBeforePlayerMotion) : aliveEntities;
-        DispatchRemainingActors(remaining.OrderBy(Priority), initialFreeze, spritesFrozen, lateChain);
+        DispatchRemainingActors(OrderedActors(remaining), initialFreeze, spritesFrozen, lateChain);
     }
 
     /// <summary>Optional content phase after the camera has consumed completed actor motion.</summary>

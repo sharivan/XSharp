@@ -17,9 +17,12 @@ class Submissions(list):
         self.cpu = cpu
         self.groups = ()
         self.packed = []
+        self.claims = []
 
     def append(self, pc):
         super().append(pc)
+        if pc in (0x079D33, 0x07B93D):
+            self.claims.append((self.cpu.d, self.cpu.x, self.cpu.a & 255))
         if pc == 0x038DAE:
             self.memory = self.cpu.low()
             self.groups = tuple(tuple(word(self.memory, 0x700 + 64 * group + 2 * n)
@@ -71,6 +74,13 @@ class FrostOrder(unittest.TestCase):
             self.assertEqual(groups[2], (0xB48,))
             self.assertEqual(groups[3], (0xD98,))
             self.assertEqual(groups[4], (0x1318, active + 128, active + 192))
+
+    def test_body_address_orders_simultaneous_projectile_claims(self):
+        self.assertEqual(self.submit(4159).claims, [(0xD98, 0x1398, 4), (0xD98, 0x13D8, 4)])
+        self.assertEqual(self.submit(4160).claims, [
+            (0xD58, 0x1418, 4), (0xD58, 0x1458, 4),
+            (0xDD8, 0x1498, 9), (0xDD8, 0x14D8, 9)])
+        self.assertEqual(self.submit(4232).claims, [(0xD58, 0x1418, 4), (0xD58, 0x1458, 4)])
 
     def test_earth_commander_and_rotor_submit_debris_to_the_same_list(self):
         for sample, caller, first, images in ((2034, 0x079B6A, 0x18D8, (25, 25, 26, 26)),

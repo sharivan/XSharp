@@ -10,6 +10,8 @@ public sealed class X3FrostSlotOrderTests
     public sealed class Actor : Sprite
     {
         public bool Late { get; init; }
+        public int Pass { get; init; }
+        public override int ControllerPriority => Pass;
         protected override byte? OriginalObjectQueue => 0;
         protected override int? ObjectSubmissionIndex => X3SubmissionOrder(CameraEventSlotAddress, Late);
     }
@@ -43,6 +45,20 @@ public sealed class X3FrostSlotOrderTests
         Assert.Equal(ignore ? -1 : 0, shot.GetSpawnPriority([empty, Slot(0x1818)]));
         Assert.Equal(ignore ? -1 : 1, shot.GetSpawnPriority([Slot(0x1CF8), empty]));
         Assert.Equal(-1, shot.GetSpawnPriority([Slot(0x1CF8), Slot(0x1818)]));
+    }
+
+    [Fact]
+    public void X3BodyDispatchOrdersOnlyPhysicalBodySlotsInTheOrdinaryPass()
+    {
+        var last = Slot(0x1098);
+        var first = Slot(0x0D18);
+        var middle = Slot(0x0D98);
+        var projectile = Slot(0x1318);
+        var unassigned = Slot(0);
+        var explicitPass = new Actor { CameraEventSlotAddress = 0x0D58, Pass = 1 };
+        Entity[] actors = [last, projectile, middle, unassigned, first, explicitPass];
+        SnesObjectPoolController.OrderX3Bodies(actors);
+        Assert.Equal(new Entity[] { first, projectile, middle, unassigned, last, explicitPass }, actors);
     }
 
     [Fact]
