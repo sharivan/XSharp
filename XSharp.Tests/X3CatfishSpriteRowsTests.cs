@@ -57,7 +57,7 @@ public sealed class X3CatfishSpriteRowsTests
         byte[] source = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
         (byte sheet, byte[] poses)[] groups =
         [
-            (0, [81]), (0x5D, [81]), (0x5F, [81]),
+            (0, [33, 81]), (0x5D, [33, 81]), (0x5F, [33, 81]),
             (0x10, [11, 13, 14, 15, 16, 17, 18, 19, 38, 39, 40]),
             (0x20, [11, 12, 17, 18, 19, 20, 33]),
             (0x2A, [1, 19, 20]),

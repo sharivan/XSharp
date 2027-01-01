@@ -155,6 +155,28 @@ class PlayerActionChecks(unittest.TestCase):
                     self.assertEqual(count != 1 and not arm, 0x04B94A in trace)
                     self.assertEqual(start + arm, trace.count(0x04B967))
 
+    def test_carried_jump_steers_twice_only_on_entry(self):
+        for left in (False, True):
+            for first, ticks, vy, work in ((True, 1, 1363, 6492 if left else 6528),
+                                           (False, 3, 1299, 3306 if left else 3320),
+                                           (False, 1, 1171, 3880 if left else 3894)):
+                with self.subTest(left=left, first=first, ticks=ticks):
+                    speed = -885 if left else 885
+                    vx = 0 if first else speed
+                    trace, clocks, _ = self.visit({
+                        2: 6, 3: 0 if first else 2, 5: 20, 8: 40, 0x0F: int(first), 0x11: 34 if left else 98,
+                        0x13: ticks, 0x14: 0x71 if first else 0xD3, 0x15: 0xD0 if first else 0xCF,
+                        0x17: 58 if first else 32, 0x1A: vx & 255, 0x1B: vx >> 8 & 255,
+                        0x1C: vy & 255, 0x1D: vy >> 8, 0x1E: 64, 0x20: 4, 0x21: 0xB4, 0x2E: 0, 0x2F: 8,
+                        0x37: 130 if left else 129, 0x50: 19, 0x57: 0, 0x58: 0, 0x5C: 117, 0x5D: 3,
+                        0x5F: 128, 0x60: 250, 0x69: 0 if left else 64, 0x6F: 0, 0x75: 1, 0x7D: 1, 0x1F35: 1})
+                    begin, end = (trace.index(pc) for pc in (0x048241, 0x048244))
+                    self.assertEqual(work, sum(clocks[begin+1:end]))
+                    self.assertEqual(1 + first, trace.count(0x04AFA6))
+                    self.assertEqual(first, 0x04B967 in trace)
+                    self.assertEqual((speed & 65535, vy-64), (trace.cpu.word(0x09F2), trace.cpu.word(0x09F4)))
+                    self.assertEqual(33 if not first and ticks == 1 else 32, trace.cpu.byte(0x09EF) & 127)
+
     def test_walk_entry_seeds_speed_before_selecting_the_new_direction(self):
         for was_left in (False, True):
             for left in (False, True):

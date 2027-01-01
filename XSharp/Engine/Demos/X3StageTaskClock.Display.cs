@@ -17,13 +17,13 @@ internal sealed partial class X3StageTaskClock
     {
         0 => pose switch
         {
-            3 or 4 or 8 => 5, 5 => 6, 6 or 9 or 11 or 81 => 9, 7 => 7,
+            3 or 4 or 8 => 5, 5 => 6, 6 or 9 or 11 or 33 or 81 => 9, 7 => 7,
             10 or 12 or 25 => 10, 32 => 7, 26 or 43 or 54 or 56 or 59 => 8, 57 => 9, 58 => 10, 55 => 12, _ => 0
         },
-        0x5D => pose switch { 4 or 11 or 25 or 32 or 43 or 54 or 55 or 57 or 58 => 3, >= 3 and <= 12 or 26 or 56 or 59 or 81 => 2, _ => 0 },
+        0x5D => pose switch { 4 or 11 or 25 or 32 or 43 or 54 or 55 or 57 or 58 => 3, >= 3 and <= 12 or 26 or 33 or 56 or 59 or 81 => 2, _ => 0 },
         0x5F => pose switch
         {
-            3 or 8 or 9 => 1, 4 or 26 or 43 or 54 or 55 or 57 or 58 => 2, 25 or 81 => 5, 32 => 4, 59 => 3, 5 or 6 or 7 or 10 or 11 or 12 or 56 => 6, _ => 0
+            3 or 8 or 9 => 1, 4 or 26 or 33 or 43 or 54 or 55 or 57 or 58 => 2, 25 or 81 => 5, 32 => 4, 59 => 3, 5 or 6 or 7 or 10 or 11 or 12 or 56 => 6, _ => 0
         },
         0x10 => pose switch
         {
@@ -79,6 +79,9 @@ internal sealed partial class X3StageTaskClock
 
         return (sheet, pose) switch
         {
+            (0, 33) => Row(-25) + Row(-21) + Row(-17, 2) + Row(-11) + Row(-9, 2) + Row(-2, 1, 16) + Row(14),
+            (0x5D, 33) => Row(-19) + Row(-18, 1, 16),
+            (0x5F, 33) => Row(0, 1, 16) + Row(16),
             (0, 81) => Row(-24) + Row(-16) + Row(-16, 1, 16) + Row(-8, 2)
                 + Row(0) + Row(0, 1, 16) + Row(8, 2),
             (0x5D, 81) => Row(-6, 2),

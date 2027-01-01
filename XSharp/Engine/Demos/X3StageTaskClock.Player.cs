@@ -19,8 +19,11 @@ internal sealed partial class X3StageTaskClock
             var charge = before.Charge;
             bool rise = after.Movement == PlayerState.JUMP;
             bool carried = before.Actors.Values.Any(a => a.Carried);
-            if (rise && (!carried || now.Right || now.Image != 32 || old.Image != 59 || old.Motion.Vx != 0 ||
-                old.Motion.Vy <= 64 || now.Motion.Vy != old.Motion.Vy - 64 || (input.Held & 0x8080) != 0x8080))
+            bool firstRise = rise && old.Motion.Vx == 0;
+            if (rise && (!carried || old.Right != now.Right || old.Motion.Vy <= 64 ||
+                now.Motion.Vy != old.Motion.Vy - 64 || (input.Held & 0x8800) != 0x8000 ||
+                (firstRise ? old.Image is not (58 or 59) || now.Image != 32 || (input.Held & 0x80) == 0 :
+                    old.Motion.Vx != now.Motion.Vx || old.Image is not (32 or 33) || now.Image is not (32 or 33))))
                 return false;
             bool preWalk = before.Movement == PlayerState.PRE_WALK;
             bool walking = preWalk && after.Movement == PlayerState.WALK;
@@ -44,7 +47,7 @@ internal sealed partial class X3StageTaskClock
             byte facing = (byte)(now.Right ? 0x62 : 0x22);
             ushort box = (ushort)(dash ? 0xB418 : 0xB404);
             if (x.PlayingX3Zero || x.MountedVehicle != null || x.Underwater || x.InputLocked ||
-                Material(old.X, old.Y + 17) != 0x3B ||
+                (!rise || firstRise) && Material(old.X, old.Y + 17) != 0x3B ||
                 (input.Held & 0x300) != (now.Right ? 0x100 : 0x200) || (input.Pressed & 0xC030) != 0)
                 return false;
             target = Box(now, facing, box);
@@ -111,13 +114,23 @@ internal sealed partial class X3StageTaskClock
                 else if (!carried && phase == after.Charge.Phase && counter == after.Charge.Counter)
                     movement += setup;
             }
-            if (rise)
+            if (firstRise)
             {
-                // $04:845C, the first leftward rise after a dash jump.
-                // Price the steering calls around the script installation.
-                movement += 168 + 500 + 78 + 466 + 46 + 586 + 106 + 92 + 42;
-                movement += 318 + 500 + 204 + 62 + 42 + 46 + 354 + 40 + 168 + 62 + 42;
+                // $04:845C steers on both sides of the first strip
+                // installation. Both calls test left before right.
+                int turn = now.Right ? 522 : 500;
+                movement += 168 + turn + 78 + 466 + 46 + 586 + 106 + 92 + 42;
+                movement += 318 + turn + 204 + 62 + 42 + 46 + 354 + 40 + 168 + 62 + 42;
                 display += X3AnimationStart.BaseCycles;
+            }
+            else if (rise)
+            {
+                var air = new X3AirActionClock(6, (byte)(input.Held >> 8 & 3), 0, (ushort)System.Math.Abs((int)old.Motion.Vx),
+                    old.Motion.Vx, old.Motion.Vy, -1408, 0);
+                var next = air.Advance(out int work);
+                if (next.Vx != now.Motion.Vx) return false;
+                // $04:A5DE decrements the held arm timer before the tick.
+                movement += work + 60;
             }
             if (preWalk)
             {
@@ -205,7 +218,7 @@ internal sealed partial class X3StageTaskClock
             {
                 // $04:A680..A686 clear +01 on all three armor slots
                 // when the player installs a new movement script.
-                rebindArmor = rise || start || enterWalk;
+                rebindArmor = firstRise || start || enterWalk;
                 Tick(PlayerPage, old, now, rebindArmor);
                 // The walk reaches $3F:CEFE. Only the image read at
                 // $04:B9A7 crosses the page on that three-byte entry.
@@ -259,6 +272,7 @@ internal sealed partial class X3StageTaskClock
         9 => [15, 12],
         10 => [16, 16],
         11 or 32 => [16, 16, 1],
+        33 => [16, 16, 5],
         54 or 55 or 56 or 57 or 58 => [16, 16, 7],
         59 => [16, 16, 9],
         _ => []

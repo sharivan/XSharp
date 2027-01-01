@@ -101,7 +101,8 @@ public sealed class X3StageClockEvidenceTests
             309, 310, 312, 313, 1442, 1446, // Walk lead-in from idle and the end of a firing strip.
             2652, 2653, 2656,               // Rightward lead-in with held fire.
             3159, 3160, 3161, 3162, 3163, 3164, 3165, // Carried shield and lateral spark.
-            1385, 1386, 1393, 1793, 1794, 1795, 1801, 1802, 4314, 4315 // Crablaster patrol pauses.
+            1385, 1386, 1393, 1793, 1794, 1795, 1801, 1802, 4314, 4315, // Crablaster patrol pauses.
+            2861, 2862, 2918, 2919, 2922, 3102, 3107, 4032, 4033, 4034 // Rising with the shield.
         ];
         foreach (int task in exact) Assert.Contains(task, measured.Keys);
         Assert.Contains(2910, measured.Keys);
@@ -143,8 +144,8 @@ public sealed class X3StageClockEvidenceTests
         Assert.Empty(measured);
         Assert.True(commandVisits >= 5481, $"Only {commandVisits} player command visits compared.");
         // Future projections can still have conservative estimates.
-        Assert.True(exactCpu >= 793, $"Only {exactCpu} supported sweeps matched the CPU budget.");
-        Assert.True(exactDevice >= 795, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
+        Assert.True(exactCpu >= 809, $"Only {exactCpu} supported sweeps matched the CPU budget.");
+        Assert.True(exactDevice >= 811, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
     }
 
     private static ushort Word(byte[] ram, int at) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(at));
