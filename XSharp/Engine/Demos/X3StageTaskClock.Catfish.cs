@@ -206,13 +206,17 @@ internal sealed partial class X3StageTaskClock
             return true;
         }
 
+        // $07:B714 checks the current window before the receiver.
+        // The setup visit left the previous submission clear.
+        private static bool CrabReady(Actor old) => old.Visible || old.Age == 1 && old.Enemy.Volley == 48;
+
         private bool Volley(ushort page, Actor old, Actor now)
         {
             if (old.Enemy.Phase != 2 || old.Enemy.Volley <= 1 || now.Enemy.Volley != old.Enemy.Volley - 1 ||
                 now.Motion != old.Motion || now.Health != 12 || now.Health != old.Health ||
-                !old.Visible || !now.Visible || !Check(page, old, X3WindowKind.Ordinary)) return false;
+                !CrabReady(old) || !now.Visible || !Check(page, old, X3WindowKind.Ordinary)) return false;
             var box = Box(now, Facing(now), 0xBDC3);
-            if (!Scan(page, old, box) || Pair(page, box).Hit) return false;
+            if (!Scan(page, now, box) || Pair(page, box).Hit) return false;
             Tick(page, old, now);
             bodies += 228 + 108 + 330 + 434 + 190;
             Submit(0x20, now.Image, now.Y, now.Right, now.Owner is Sprite { UpsideDown: true });

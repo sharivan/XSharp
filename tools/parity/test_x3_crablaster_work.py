@@ -55,6 +55,22 @@ class CrablasterWork(unittest.TestCase):
         for n in (291, 721):
             self.assertIsNone(self.visit(n))
 
+    def test_first_visible_visit_checks_weapons_after_the_hidden_setup(self):
+        for n, expected in ((785, 4154), (3986, 1290)):
+            with self.subTest(sample=n):
+                clocks, _, setup = self.visit(n)
+                self.assertEqual(3632, clocks)
+                self.assertTrue({"Window", "Tick", "Scan", "Pair"}.isdisjoint(setup))
+                clocks, _, first = self.visit(n + 1)
+                self.assertEqual(expected, clocks)
+                self.assertEqual(setup["Page"], first["Page"])
+                self.assertTrue({"Window", "Tick", "Scan", "Pair"}.issubset(first))
+                if n == 785:
+                    weapon = first["Weapon"]
+                    self.assertEqual((0x1118, 2, 6), (weapon["Page"], weapon["Routine"], weapon["Next"]))
+                else:
+                    self.assertNotIn("Weapon", first)
+
     def test_each_success_reserves_a_word_and_emits_one_command(self):
         for bits, final, expected in ((0, 3, 8318), (1, 7, 8666), (2, 7, 8492), (3, 15, 9014),
                                       (0x55, 0x5F, 8840), (0x7E, 255, 9362), (0x7F, 255, 9200), (255, 255, 7820)):

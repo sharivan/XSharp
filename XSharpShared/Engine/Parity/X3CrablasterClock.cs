@@ -14,6 +14,16 @@ internal readonly record struct X3CrablasterVisit(int CpuMasterCycles, byte Occu
 /// receiver scan and final pair have their own independent clocks.</summary>
 internal readonly record struct X3CrablasterClock(ushort Page, ushort PlayerX, byte Shots, byte Queue)
 {
+    // The script installation at $B967 is a separate display service.
+    internal static int Setup(bool right) => right ? 2438 : 2454;
+
+    internal static int FrostImpact(bool right) => 1564 + 1924 + (right ? 24 : 0);
+
+    internal static int? ImpactInset(X3ActorCollider weapon, X3PairResult? overlap, ReadOnlySpan<byte> bank06) =>
+        weapon.Descriptor == 0xB9F4 &&
+        overlap is { Hit: true, OverlapX: short dx, OverlapY: short dy } &&
+        dx < 0 && -dx <= bank06[0x39F6] && System.Math.Abs((int)dy) > bank06[0x39F7] ? -dx >> 1 : null;
+
     public X3CrablasterVisit Advance(Span<byte> body, X3CrablasterGraphics? graphics, X3AnimationTick? tick,
         X3ActorCollider? frost, X3PairResult? overlap, ReadOnlySpan<byte> bank06, ReadOnlySpan<byte> bank3F)
     {
@@ -34,7 +44,7 @@ internal readonly record struct X3CrablasterClock(ushort Page, ushort PlayerX, b
             // wrapping subtraction before folding in the placement flags.
             var row = bank06.Slice(0x62DE, 5);
             bool right = ((PlayerX - Word(body, 5)) & 0x8000) == 0;
-            clocks = right ? 2438 : 2454;
+            clocks = Setup(right);
             body[1] = 2;
             body[2] = 4;
             body[17] = (byte)((source.Flags & 0xBF) | (right ? 64 : 0));
@@ -83,16 +93,14 @@ internal readonly record struct X3CrablasterClock(ushort Page, ushort PlayerX, b
             {
                 // $04:D7D8, $D87F. The impact lies halfway into the
                 // receiver's left edge, at the projectile's integer Y.
-                if (weapon.Descriptor != 0xB9F4 ||
-                    overlap is not { Hit: true, OverlapX: short dx, OverlapY: short dy } ||
-                    dx >= 0 || -dx > bank06[0x39F6] || System.Math.Abs((int)dy) <= bank06[0x39F7])
+                if (ImpactInset(weapon, overlap, bank06) is not int inset)
                     throw new NotSupportedException("Unexpected Frost Shield impact.");
-                int x = Word(body, 5) - bank06[0x3DC5] + (-dx >> 1);
+                int x = Word(body, 5) - bank06[0x3DC5] + inset;
                 impact = new(unchecked((ushort)x), weapon.Y, 6);
                 body[39] = 128;
                 body[1] = 4;
                 body[2] = 0;
-                clocks += 1564 + 1924 + ((body[17] & 64) == 0 ? 0 : 24);
+                clocks += FrostImpact((body[17] & 64) != 0);
             }
             else
             {

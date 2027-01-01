@@ -458,20 +458,29 @@ internal sealed partial class X3StageTaskClock
 
         // $07:B714, before the volley timer expires. The receiver scan
         // hands off the winning slot to $04:CEDC. That code calls the pair
-        // service again at $D784, still using the shield's old position.
+        // service again at $D784. The ordinary shield has already
+        // moved. A carried shield still uses the earlier position.
         private bool ShieldStrike(ushort page, Actor old, Actor now)
         {
             if (old.Enemy.Phase != 2 || old.Enemy.Volley is <= 1 or > 48 ||
                 old.Motion != now.Motion || old.Health != 12 || now.Health != 0 ||
-                old.Right || !old.Visible || !Draw(page, old, now)) return false;
+                old.Right || !CrabReady(old) || !Draw(page, old, now)) return false;
             Tick(page, old, now);
             var receiver = Box(old, 0x2D, 0xBDC3);
             var scan = new X3ReceiverScanClock(page, old.Health, 0, 0x81, 0, receiver);
             var winner = scan.Advance(Boxes, shots, out int cost);
             collisions += cost;
-            if (winner.Slot == 0 || shots[(winner.Slot - 0x10D8) / 64] is not { Family: 0x16 } shield)
+            if (winner.Slot == 0 || shots[(winner.Slot - 0x10D8) / 64] is not { Family: 0x0D or 0x16 } shield)
                 return false;
             var hit = new X3ActorPairClock(page, receiver, shield.Collider).Advance(Boxes, out cost);
+            if (shield.Family == 0x0D)
+            {
+                if (X3CrablasterClock.ImpactInset(shield.Collider, hit, Boxes) == null ||
+                    !after.Actors.TryGetValue(winner.Slot, out var shot) || shot.Flight.Routine != 6) return false;
+                collisions += cost;
+                bodies += 228 + 108 + 330 + X3CrablasterClock.FrostImpact(old.Right);
+                return true;
+            }
             if (!hit.Hit || hit.OverlapX >= 0 || -hit.OverlapX > 10 || System.Math.Abs((int)hit.OverlapY) <= 17)
                 return false;
             collisions += cost;
@@ -491,6 +500,15 @@ internal sealed partial class X3StageTaskClock
                 case 0x0B:
                     return Missile(page, old, now, side);
                 case 0x11:
+                    if (old.Age == 0 && now.Age == 1)
+                    {
+                        bool right = (short)(after.Actors[PlayerPage].X - now.X) >= 0;
+                        if (now.Right != right || now.Visible || now.Image != 0 || now.Health != 12 ||
+                            now.Enemy is not { Phase: 2, Volley: 48 }) return false;
+                        bodies += X3CrablasterClock.Setup(right);
+                        display += X3AnimationStart.BaseCycles;
+                        return true;
+                    }
                     return now.Enemy.Phase == 4 ? ShieldStrike(page, old, now) : Volley(page, old, now);
                 case 0x18:
                     return Gunner(page, old, now);

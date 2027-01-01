@@ -94,7 +94,9 @@ public sealed class X3StageClockEvidenceTests
             315, 317, 347, 1482, 1487,      // Lateral sparks, alone and in pairs.
             392, 393, 797, 798, 2700, 2701, // Ground dash release and return to walking.
             2842, 2843, 3977, 4000, 4001,  // Carried weapon, with and without spark retirement.
-            4013, 4014, 4024, 4025
+            4013, 4014, 4024, 4025,
+            720, 785, 786,                  // Ordinary impact and a second-slot hit on the first visible visit.
+            1494, 1495, 1697, 1698, 3986, 3987 // Hidden setup, then a miss.
         ];
         foreach (int task in exact) Assert.Contains(task, measured.Keys);
         Assert.Contains(2910, measured.Keys);
@@ -136,8 +138,8 @@ public sealed class X3StageClockEvidenceTests
         Assert.Empty(measured);
         Assert.True(commandVisits >= 5481, $"Only {commandVisits} player command visits compared.");
         // Future projections can still have conservative estimates.
-        Assert.True(exactCpu >= 726, $"Only {exactCpu} supported sweeps matched the CPU budget.");
-        Assert.True(exactDevice >= 728, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
+        Assert.True(exactCpu >= 735, $"Only {exactCpu} supported sweeps matched the CPU budget.");
+        Assert.True(exactDevice >= 737, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
     }
 
     private static ushort Word(byte[] ram, int at) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(at));
