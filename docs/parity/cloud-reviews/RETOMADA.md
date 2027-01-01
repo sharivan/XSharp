@@ -8,8 +8,18 @@ do ZIP de transferência e do histórico da conversa anterior.
 
 Consulte também o [relatório de correções e pendências de 01/01](balanco-2027-01-01.md)
 e o [índice dos 484 IDs](indice-2027-01-01.md). As [prioridades de 01/01](prioridades-2027-01-01.md)
-são B321–B323 e B238–B243. Próximos estudos de CPU em B238 e B241.
-B242 continua com conferência de áudio pendente.
+são B321–B323 e B238–B243. Todas as nove têm alterações e testes.
+A [ponte, o declive, o menu, o som e o dano ao veículo](prioridades-2027-01-01.md#cristais-e-veículos)
+têm verificações adicionais. Conferir os limites descritos por ID antes
+de declarar encerramento, especialmente o vídeo e o áudio no dispositivo.
+Na integração das 17h, XSharp.Tests teve 27.512 aprovações, 22 casos
+sem os dados necessários e nenhuma falha após a repetição. Para refazer
+os 15 casos recuperados, configure `XSHARP_TEST_LEVEL_CATALOG` com a
+pasta Levels do sandbox, `XSHARP_TEST_X2_LISTS` com a pasta de Slope
+Jumps gerada por `x2_stage_task_clock.py --capture --lists`,
+`XSHARP_TEST_X2_GAP_SCENE` com o arquivo scene-memory.bin de Gap Jumps
+e `XSHARP_TEST_X2_GATOR_SCENE` com a pasta adaptada de Gator Capsule.
+Use apenas os dados privados locais correspondentes.
 
 ## Primeiros minutos em uma tarefa Cloud já existente
 
