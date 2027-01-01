@@ -83,7 +83,8 @@ public sealed class X3StageClockEvidenceTests
             723, 791, 2840, 4324,           // Launch after binding.
             738, 810, 3952, 4029,           // Vertical sign crossing.
             2887, 3094, 3955, 4007, 4020,   // Held weapon, three distinct spark addresses.
-            314, 799, 2657, 2702, 4344      // Start walking from three different strips.
+            314, 799, 2657, 2702, 4344,     // Start walking from three different strips.
+            365, 800, 803, 804              // Ice growth rebind, first and repeated cue.
         ];
         foreach (int task in exact) Assert.Contains(task, measured.Keys);
         Assert.Contains(2910, measured.Keys);
@@ -93,7 +94,7 @@ public sealed class X3StageClockEvidenceTests
         // clipped pair, and a spark crossing the upper edge.
         int[] clipped = [337, 364, 774, 835, 845, 1632];
         foreach (int task in clipped) Assert.Contains(task, measured.Keys);
-        int exactDevice = 0, commandVisits = 0;
+        int exactCpu = 0, exactDevice = 0, commandVisits = 0;
         byte[] source = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
         foreach (var line in File.ReadLines(Clock("continuous")).Concat(File.ReadLines(Clock("continuation"))))
         {
@@ -112,6 +113,7 @@ public sealed class X3StageClockEvidenceTests
             if (!measured.Remove(task, out var work)) continue;
             int reference = row.GetProperty("Front").GetInt32();
             if (exact.Contains(task)) Assert.Equal(reference, work.Front);
+            if (work.Front == reference) ++exactCpu;
             Assert.True(work.Front <= reference, $"Task {task}, projected CPU {work.Front} exceeds {reference}.");
             var records = Records(ram).ToArray();
             Assert.Equal(records.Length, work.Records);
@@ -123,7 +125,8 @@ public sealed class X3StageClockEvidenceTests
         }
         Assert.Empty(measured);
         Assert.True(commandVisits >= 5481, $"Only {commandVisits} player command visits compared.");
-        // Future projections can still have conservative device estimates.
+        // Future projections can still have conservative estimates.
+        Assert.True(exactCpu >= 398, $"Only {exactCpu} supported sweeps matched the CPU budget.");
         Assert.True(exactDevice >= 398, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
     }
 

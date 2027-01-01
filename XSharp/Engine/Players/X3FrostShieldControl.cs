@@ -41,6 +41,9 @@ public sealed class X3FrostShieldControl
     public bool DebrisRequested { get; private set; }
     public bool BubbleRequested { get; private set; }
     public byte? SoundRequested { get; private set; }
+    // The growth handler reads this cell before it can rebind the strip.
+    [field: XSharp.Serialization.NotSerializable]
+    internal byte AnimationCueFlags { get; private set; }
     public byte? GraphicsRequested { get; private set; }
     public byte Image => animation.Frame;
     public Vector Origin => new(FixedSingle.FromSubpixels(x), FixedSingle.FromSubpixels(y));
@@ -66,7 +69,12 @@ public sealed class X3FrostShieldControl
     private static byte Data(int offset) => X3FrostShieldData.CollisionAndMotion[offset];
     private static short Word(int offset) => (short)(Data(offset) | Data(offset + 1) << 8);
     private short Face(short value) => unchecked((short)(right ? -value : value));
-    private void ClearRequests() { ReflectionRequested = DebrisRequested = BubbleRequested = false; SoundRequested = GraphicsRequested = null; }
+    private void ClearRequests()
+    {
+        ReflectionRequested = DebrisRequested = BubbleRequested = false;
+        SoundRequested = GraphicsRequested = null;
+        AnimationCueFlags = 0;
+    }
     private void SetAnimation(int selector) => animation.Set(0x10, (byte)selector);
 
     public void Begin(Vector gun, bool facingRight, byte material, bool residentGraphics) =>
@@ -260,7 +268,7 @@ public sealed class X3FrostShieldControl
     }
     private void AnimationSound()
     {
-        byte flags = animation.Flags;
+        byte flags = AnimationCueFlags = animation.Flags;
         int cue = (flags & 127) - 1;
         if ((flags & 127) != 0 && flags != previousFlags && cue < 3 && (sbyte)Data(0x44 + cue) >= 0)
             SoundRequested = Data(0x44 + cue);

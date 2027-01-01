@@ -145,7 +145,7 @@ internal sealed partial class X3StageTaskClock
                         return had && Carry(page, old, now);
                     shots[(page - 0x10D8) / 64] = new(shot.NativeWeaponIndex, now.Flight.Disabled,
                         Box(now, (byte)(now.Right ? 0x66 : 0x26), shot.FlightBox));
-                    return had && Shield(page, old, now);
+                    return had && Shield(page, old, now, shot.AnimationCueFlags);
                 case ChargingEffect:
                     var x = game.Player;
                     var charge = after.Charge;
@@ -301,7 +301,7 @@ internal sealed partial class X3StageTaskClock
             return true;
         }
 
-        private bool Shield(ushort page, Actor old, Actor now)
+        private bool Shield(ushort page, Actor old, Actor now, byte cueFlags)
         {
             var s = old.Flight;
             if (s.Variant != 0 || s.Upload >= 0) return false;
@@ -327,13 +327,17 @@ internal sealed partial class X3StageTaskClock
                 Move(page, old.Motion, X3MotionKind.SubtractSigned, (byte)s.Ax);
             }
             if (s.Phase == 4) Move(page, old.Motion, X3MotionKind.SubtractBoth, ay: s.Ay);
-            if (flight || s.Phase is 6 or 8) Tick(page, old, now, s.Phase != now.Flight.Phase);
+            if (flight) Tick(page, old, now, s.Phase != now.Flight.Phase);
+            // Growth ticks the old strip first, even when the same
+            // visit immediately installs the next phase's first cell.
+            if (s.Phase is 6 or 8)
+                display += X3AnimationTick.MinimumCycles(page, s.Remaining == 1);
             ushort box = (ushort)(flight ? 0xB9F4 : s.Phase == 10 ? 0xBA08 : 0xB9EA);
             byte flags = Terrain(page, old, now, box, moving: s.Phase < 6);
             bool submitted = Draw(page, now, now);
             var body = new X3FrostBodyClock(page, s.Routine, s.Phase, s.Disabled, s.Fragments, s.Timer,
                 s.PreviousFlags, flight ? s.Vx : s.NativeVy, flight ? (byte)s.Ax : s.Ay, s.Right, s.Limit);
-            bodies += body.CpuMasterCycles(flags, 0, !submitted);
+            bodies += body.CpuMasterCycles(flags, cueFlags, !submitted);
             return true;
         }
 

@@ -46,6 +46,40 @@ public sealed class X3FrostShieldTests
         Assert.Equal(2, control.Snapshot.Phase);
     }
 
+    [Fact]
+    public void IceGrowthKeepsTheCueBeforeRebindingAndOnlySoundsOnEntry()
+    {
+        foreach (bool right in new[] { false, true })
+        {
+            var control = Begin(right);
+            Fly(control);
+            control.Step(Open, Air);
+            control.Contact();
+            control.Step(Open, Air);
+            for (int i = 0; i < 100 && control.Snapshot.Phase != 8; ++i)
+                control.Step(Open, Floor);
+            Assert.Equal(8, control.Snapshot.Phase);
+            Assert.Equal(128, control.AnimationCueFlags);
+            Assert.Equal(0, control.Snapshot.PreviousFlags);
+
+            control.Step(Open, Floor);
+            Assert.Equal(0, control.AnimationCueFlags);
+            control.Step(Open, Floor);
+            Assert.Equal(1, control.AnimationCueFlags);
+            Assert.Equal((byte)0x40, control.SoundRequested);
+            control.Step(Open, Floor);
+            Assert.Equal(1, control.AnimationCueFlags);
+            Assert.Null(control.SoundRequested);
+
+            for (int i = 0; i < 100 && control.Snapshot.Phase != 10; ++i)
+                control.Step(Open, Floor);
+            Assert.Equal(10, control.Snapshot.Phase);
+            Assert.Equal(128, control.AnimationCueFlags);
+            control.Step(Open, Floor);
+            Assert.Equal(0, control.AnimationCueFlags);
+        }
+    }
+
     [Theory]
     [InlineData(false, 0)] [InlineData(true, 0)]
     [InlineData(false, 13)] [InlineData(true, 13)]
