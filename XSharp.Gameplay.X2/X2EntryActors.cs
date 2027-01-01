@@ -10,6 +10,8 @@ internal sealed class X2EntryActors
     private readonly ushort[] links = new ushort[15];
     private int linked;
 
+    internal X2EntryBurst? Burst { get; private set; }
+    internal bool StartedBurst { get; private set; }
     internal X2EntryDiskBoy? Disk { get; private set; }
     internal ushort Occupied { get; private set; }
     internal ReadOnlySpan<ushort> Links => links.AsSpan(0, linked);
@@ -42,9 +44,11 @@ internal sealed class X2EntryActors
     }
 
     internal int Visit(X2NormalGameplayClock clock, Func<ushort, ushort, byte> tile, ref ulong small,
-        Span<int> handlers, X2AirborneBusterTask? arm = null, ReadOnlySpan<X2ArmFlightActor> weapons = default)
+        Span<int> handlers, byte floorState, X2AirborneBusterTask? arm = null,
+        ReadOnlySpan<X2ArmFlightActor> weapons = default, byte launch = 0)
     {
         linked = 0;
+        StartedBurst = false;
         int count = 0;
         for (int slot = 0; slot < bodies.Length; ++slot)
         {
@@ -52,7 +56,7 @@ internal sealed class X2EntryActors
             {
                 if (slot == disk.Placement.Slot)
                 {
-                    handlers[count++] = disk.Visit(clock, Occupied, weapons);
+                    handlers[count++] = disk.Visit(clock, Occupied, weapons, tile, floorState, launch);
                     Occupied |= (ushort)(1 << disk.ShieldSlot);
                     links[linked++] = disk.Placement.PlacementAddress;
                     continue;
@@ -66,14 +70,24 @@ internal sealed class X2EntryActors
             if (bodies[slot] is not { } body) continue;
             if (body.Retiring)
             {
-                handlers[count++] = X2ReploidWork.Retire(true);
+                handlers[count++] = body.Exploding
+                    ? Burst!.ReleaseBody(ref small) : X2ReploidWork.Retire(true);
                 fractionX[slot] = (byte)body.XRaw;
                 fractionY[slot] = (byte)body.YRaw;
                 bodies[slot] = null;
                 Occupied ^= (ushort)(1 << slot);
                 continue;
             }
-            handlers[count++] = body.Visit(clock, tile, ref small, arm, weapons);
+            if (body.Exploding)
+            {
+                if (Burst is { Finished: false })
+                    throw new NotSupportedException("Overlapping X2 Reploid bursts.");
+                Burst = new(clock, body, ref small, out int cost);
+                handlers[count++] = cost;
+                body.BeginBurst();
+                StartedBurst = true;
+            }
+            else handlers[count++] = body.Visit(clock, tile, ref small, arm, weapons);
             links[linked++] = body.Placement.PlacementAddress;
         }
         return count;

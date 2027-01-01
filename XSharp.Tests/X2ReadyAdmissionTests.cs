@@ -89,6 +89,7 @@ public sealed class X2ReadyAdmissionTests
 
     [WithSource]
     [InlineData(0, 112, 21, 201)]
+    [InlineData(8, 14, 17, 227)]
     [InlineData(0x0D, 29, 13, 205)]
     [InlineData(0x17, 32, 13, 203)]
     [InlineData(0x18, 112, 29, 201)]
@@ -116,12 +117,20 @@ public sealed class X2ReadyAdmissionTests
     }
 
     [WithSource]
+    [InlineData(8, 5)]
     [InlineData(0x0D, 1)]
     [InlineData(0x0D, 2)]
     [InlineData(0x0D, 3)]
     [InlineData(0x0D, 4)]
     [InlineData(0x0D, 5)]
+    [InlineData(0x0D, 6)]
+    [InlineData(0x0D, 12)]
+    [InlineData(0x0D, 13)]
+    [InlineData(0x0D, 14)]
+    [InlineData(0x0D, 16)]
+    [InlineData(0x0D, 17)]
     [InlineData(0x0D, 0x12)]
+    [InlineData(0x11, 0)]
     [InlineData(0x7D, 0)]
     [InlineData(0x7D, 3)]
     [InlineData(0x7D, 8)]
@@ -142,12 +151,27 @@ public sealed class X2ReadyAdmissionTests
     }
 
     [WithSource]
-    [InlineData(0x2B)]
-    [InlineData(0x6B)]
-    public void ReploidAccountsForEveryClipAlongTheFall(byte flags)
+    [InlineData(0x11, 0)]
+    [InlineData(0x11, 1)]
+    [InlineData(0x11, 2)]
+    [InlineData(0x7D, 4)]
+    public void ExtraLifeAndHopAccountForRowsCrossingEitherEdge(byte group, byte frame)
     {
         var image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
-        for (byte frame = 0; frame <= 5; frame++)
+        for (int y = -48; y <= 256; ++y)
+        {
+            var sprite = new X2Cx4SpriteRecord(group, frame, 0x22, (ushort)(512 + y));
+            Assert.Equal(X2Cx4SpriteWork.Measure(image, 512, 16, [sprite]), X2Cx4SpriteWork.StageEntry(512, [sprite]));
+        }
+    }
+
+    [WithSource]
+    [InlineData(0x2B)]
+    [InlineData(0x6B)]
+    public void ReploidAndFragmentsAccountForEveryClipAlongTheFall(byte flags)
+    {
+        var image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
+        foreach (byte frame in new byte[] { 0, 1, 2, 3, 4, 5, 6, 18, 19, 20, 22, 23 })
         for (int y = -48; y <= 256; ++y)
         {
             var sprite = new X2Cx4SpriteRecord(0x0D, frame, flags, (ushort)(512 + y));

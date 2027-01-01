@@ -10,15 +10,18 @@ internal sealed class X2EntryDiskBoy(X2PendingEnemy placement, byte fractionX, b
 
     internal X2PendingEnemy Placement => placement;
     internal int XRaw { get; } = (placement.X << 8) | fractionX;
-    internal int YRaw { get; } = (placement.Y << 8) | fractionY;
+    internal int YRaw { get; private set; } = (placement.Y << 8) | fractionY;
     internal int ShieldSlot { get; private set; } = -1;
+    internal bool Hopping { get; private set; }
+    internal short Upward { get; private set; }
     internal byte Timer { get; private set; }
     internal X2PlayerAnimationState Pose => pose;
     internal X2PlayerAnimationState ShieldPose => shieldPose;
     internal X2Cx4SpriteRecord? Body { get; private set; }
     internal X2Cx4SpriteRecord? Shield { get; private set; }
 
-    internal int Visit(X2NormalGameplayClock clock, ushort occupied, ReadOnlySpan<X2ArmFlightActor> weapons)
+    internal int Visit(X2NormalGameplayClock clock, ushort occupied, ReadOnlySpan<X2ArmFlightActor> weapons,
+        Func<ushort, ushort, byte> tile, byte floorState, byte launch)
     {
         X2DiskBoyGuardWork work;
         if (pose.Remaining == 0)
@@ -27,6 +30,31 @@ internal sealed class X2EntryDiskBoy(X2PendingEnemy placement, byte fractionX, b
             work = X2DiskBoyGuardWork.Initialize([], occupied, out int child);
             if (child < 0) throw new NotSupportedException("An X2 entrance guard could not claim its shield.");
             ShieldSlot = child;
+        }
+        else if (Hopping)
+        {
+            Upward = (short)(Upward - 64);
+            YRaw = (YRaw - Upward) & 0xFFFFFF;
+            var hop = X2DiskBoyHopWork.Measure(placement.X, YRaw, Upward, right, Body.HasValue,
+                0, clock.CameraX, clock.CameraY, clock.Player, weapons, tile);
+            work = new(hop.BodyMasterCycles, pose, hop.Sprite);
+        }
+        else if (Timer == 1)
+        {
+            // $8CF7 reads the current weapon-allocation pulse and X's
+            // floor state. A player outside the band consumes no draw.
+            int dx = unchecked((short)((clock.Player.Motion.XRaw >> 8) - placement.X));
+            if (System.Math.Abs(dx) >= 128)
+                throw new NotSupportedException("An X2 guard needs a new distant wait.");
+            byte band = launch != 0 ? (byte)1 : floorState != 0 ? (byte)2 : (byte)3;
+            int threshold = band == 2 ? 6 : 12;
+            if ((clock.NextRandom() & 15) < threshold)
+                throw new NotSupportedException("The X2 guard chose a wait or throw.");
+            work = X2DiskBoyGuardWork.StartHop(placement.X, placement.Y, right, Body.HasValue,
+                clock.CameraX, clock.CameraY, Timer, band, [], clock.Player, weapons);
+            Timer = 0;
+            Hopping = true;
+            Upward = 0x507;
         }
         else
         {
@@ -42,6 +70,11 @@ internal sealed class X2EntryDiskBoy(X2PendingEnemy placement, byte fractionX, b
 
     internal int VisitShield(X2NormalGameplayClock clock, ReadOnlySpan<X2ArmFlightActor> weapons)
     {
+        if (Hopping)
+        {
+            Shield = null;
+            return X2DiskBoyHopWork.HiddenShieldMasterCycles;
+        }
         var work = shieldPose.Remaining == 0
             ? X2DiskBoyGuardWork.InitializeShield([])
             : X2DiskBoyGuardWork.Follow(placement.X, placement.Y, right, Shield.HasValue,

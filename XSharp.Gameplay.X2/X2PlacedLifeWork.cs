@@ -25,8 +25,17 @@ public readonly record struct X2PlacedLifeWork(int HandlerMasterCycles, X2Cx4Spr
         ushort cameraX, ushort cameraY, X2PlayerDispatchState player, byte life,
         Func<ushort, ushort, byte> readTile, byte? lives)
     {
-        if (slot.Length != 48 || bank2F.Length != 0x8000)
-            throw new ArgumentException("Supply a full X2 item slot and animation bank.");
+        if (bank2F.Length != 0x8000)
+            throw new ArgumentException("Supply a full X2 animation bank.", nameof(bank2F));
+        return VisitEntry(slot, cameraX, cameraY, player, life, readTile, lives, bank2F);
+    }
+
+    internal static X2PlacedLifeWork VisitEntry(Span<byte> slot, ushort cameraX, ushort cameraY,
+        X2PlayerDispatchState player, byte life, Func<ushort, ushort, byte> readTile, byte? lives,
+        ReadOnlySpan<byte> bank2F = default)
+    {
+        if (slot.Length != 48)
+            throw new ArgumentException("Supply a full X2 item slot.", nameof(slot));
         if (slot[0] != 1 || slot[10] != 4 || slot[11] != 0x80 || Word(slot, 12) == 0)
             throw new NotSupportedException("Expected a linked X2 extra life.");
         ArgumentNullException.ThrowIfNull(readTile);

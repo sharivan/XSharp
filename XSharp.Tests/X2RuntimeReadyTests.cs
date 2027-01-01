@@ -50,7 +50,7 @@ public sealed class X2RuntimeReadyTests
     }
 
     [BizHawkCaptureTheory("XSHARP_TEST_MOVIES")]
-    [InlineData("Moth Stage (begin with neons)", null, 2295702470L, 288, 442)]
+    [InlineData("Moth Stage (begin with neons)", null, 2295702470L, 288, 489)]
     [InlineData("Moth Stage (begin with burner)", "item_tracer", 2295723112L, 287, 340)]
     [InlineData("Moth Stage (slope jumps)", null, null, 0, 0)]
     public void OnlyAnUnassistedBlockedStartResumesTheTransfer(
@@ -132,26 +132,48 @@ public sealed class X2RuntimeReadyTests
         using var scene = Environment.GetEnvironmentVariable("XSHARP_TEST_X2_CAPTURES") is { Length: > 0 } rootPath
             ? File.OpenRead(Path.Combine(rootPath, name, "scene-memory.bin")) : null;
         var arrivals = new List<(int Display, int Address, long Ticks)>();
+        int held = 0;
         for (int display = 189; display <= through; ++display)
         {
+            var prior = (clock.Player, clock.Seed, clock.LogicCounter, clock.Clock.MasterCycles);
             if (display != 189) game.AdvanceMovieLogic();
             if (display == 190) Assert.Equal(-2, game.Demo.ReadyRemaining);
             Assert.Equal(display, game.Demo.Position);
             Assert.Same(stage, game.Demo.X2StageAdmission);
-            Assert.False(game.Demo.TaskHeld);
-            Assert.Equal(X2NormalGameplayPhase.Waiting, clock.Phase);
-            Assert.Equal(unchecked((byte)(start.LowRam.Span[0x9CC] + display - 188)), clock.LogicCounter);
+            Assert.Equal(display == 484, game.Demo.TaskHeld);
+            if (game.Demo.TaskHeld)
+            {
+                ++held;
+                Assert.Equal(prior, (clock.Player, clock.Seed, clock.LogicCounter, clock.Clock.MasterCycles));
+            }
+            Assert.Equal(display == 483 ? X2NormalGameplayPhase.Discarded : X2NormalGameplayPhase.Waiting, clock.Phase);
+            Assert.Equal(unchecked((byte)(start.LowRam.Span[0x9CC] + display - 188 - held)), clock.LogicCounter);
             Assert.Equal(clock.Player.Motion.XRaw << 8, game.Player.Origin.X.RawValue);
             Assert.Equal(clock.Player.Motion.YRaw << 8, game.Player.Origin.Y.RawValue);
             Assert.Equal(clock.CameraX, game.Camera.Left.Floor());
             Assert.Equal(clock.CameraY, game.Camera.Top.Floor());
             Assert.Equal(display > 210, clock.CameraY != start.CameraY);
-            if (display < 221 || clock.CameraX > 224)
-                Assert.Empty(stage.Locks.ToArray());
+            if (display >= 467)
+            {
+                Assert.Equal(new X2TracerPlacement(1, 816, 768, 0xFA25), stage.Marker);
+                Assert.Equal(display >= 482 ? 3 : 2, stage.Triggers.Length);
+                if (display >= 482)
+                {
+                    Assert.Equal(0xFA39, stage.Triggers[2].PlacementAddress);
+                    Assert.Equal(0xFA34, BinaryPrimitives.ReadUInt16LittleEndian(stage.Items[12..]));
+                    Assert.Equal(4, stage.Items[10]);
+                }
+                Assert.Equal(0xFA2A, stage.Triggers[0].PlacementAddress);
+                Assert.Equal(0xFA2F, stage.Triggers[1].PlacementAddress);
+                Assert.Equal(new X2EntryCameraLock(800, 800, 832, 960, 512, 760), stage.Gate(1));
+                if (display >= 468) Assert.Equal(0xEF4D, stage.Display.Triggers[1].CameraScratch!.Value.Pointer);
+            }
+            else if (display < 221 || clock.CameraX > 224)
+                Assert.Empty(stage.Triggers.ToArray());
             else
             {
-                Assert.Equal(new X2EntryCameraLock(96, 864, 160, 960, 512, 760), stage.EntryLock);
-                var actor = Assert.Single(stage.Locks.ToArray());
+                Assert.Equal(new X2EntryCameraLock(96, 864, 160, 960, 512, 760), stage.Gate(0));
+                var actor = Assert.Single(stage.Triggers.ToArray());
                 Assert.Equal((0, 0xFA02), ((int)actor.Slot, (int)actor.PlacementAddress));
                 Assert.Equal(display == 221 ? 0 : 2, actor.Routine);
                 if (display == 221)
@@ -207,6 +229,12 @@ public sealed class X2RuntimeReadyTests
                     Assert.Null(guard.Body);
                 }
                 if (display == 398) Assert.Equal(59, guard.Timer);
+                if (display >= 457)
+                {
+                    Assert.True(guard.Hopping);
+                    Assert.Null(guard.Shield);
+                    if (display == 457) Assert.Equal(0x507, guard.Upward);
+                }
             }
             if (display == 428)
             {
@@ -224,16 +252,46 @@ public sealed class X2RuntimeReadyTests
                 Assert.Equal(display == 442, hit.Exploding);
                 Assert.Equal(display == 437, hit.Support.HasValue);
             }
+            if (display == 443)
+            {
+                Assert.Equal(0x79B9, clock.Seed);
+                var burst = Assert.IsType<X2EntryBurst>(stage.Actors.Burst);
+                Assert.Equal(0x1838, burst.Flash!.Value.OwnerAddress);
+                Assert.True(burst.Pieces.IsEmpty);
+                Assert.True(stage.Actors[1]!.Retiring);
+            }
+            if (display == 444)
+            {
+                Assert.Null(stage.Actors[1]);
+                Assert.Equal(0x2F44, clock.Seed);
+                var pieces = stage.Actors.Burst!.Pieces;
+                Assert.Equal(6, pieces.Length);
+                for (int i = 0; i < pieces.Length; ++i)
+                {
+                    Assert.Equal(i + 2, pieces[i].Slot);
+                    Assert.Equal(i < 5 ? 0x40 : 0, pieces[i].YRaw & 255);
+                }
+            }
             if (scene != null) CheckActors(stage, scene, display);
+            if (game.Demo.TaskHeld) continue;
+            if (display == 483)
+            {
+                Assert.Equal(3, stage.Flight!.Weapons.Length);
+                Assert.Equal(new X2BlockedSpriteNmi(2401091800L, 5312, 0xDD18, 0x19), stage.Display.BlockedNmi);
+            }
+            else Assert.Null(stage.Display.BlockedNmi);
             arrivals.Add((display, 0xCF49, stage.Display.ArmorEntry));
-            arrivals.Add((display, 0xD25A, stage.Display.HudEntry));
-            arrivals.Add((display, 0x812B, stage.Display.SlotAcknowledgement));
+            // The first interruption precedes the HUD and slot-one scan.
+            int completion = display == 483 ? display + 1 : display;
+            arrivals.Add((completion, 0xD25A, stage.Display.HudEntry));
+            arrivals.Add((completion, 0x812B, stage.Display.SlotAcknowledgement));
         }
         game.AdvanceMovieLogic();
         Assert.Null(game.Demo.X2StageAdmission);
         Assert.False(game.Demo.TaskHeld);
         Assert.NotEqual(start.CameraY, game.Camera.Top.Floor());
-        Assert.Equal(3 * (through - 188), arrivals.Count);
+        Assert.Equal(through >= 484 ? 1 : 0, held);
+        Assert.Equal(3 * (through - 188 - held), arrivals.Count);
         if (Environment.GetEnvironmentVariable("XSHARP_TEST_X2_TASKS") is not { Length: > 0 } root) return;
         var observed = File.ReadLines(Path.Combine(root, name, "tasks.csv")).Skip(1)
             .Select(line => line.Split(','))
@@ -259,6 +317,13 @@ public sealed class X2RuntimeReadyTests
         Span<byte> ram = stackalloc byte[8192];
         scene.Position = display * ram.Length;
         scene.ReadExactly(ram);
+        Assert.Equal(ram[0x9CC], stage.Clock.LogicCounter);
+        if (stage.Items[0] != 0)
+        {
+            var item = ram.Slice(0x1518, 48);
+            Assert.Equal(item[..24].ToArray(), stage.Items[..24].ToArray());
+            Assert.Equal(item[26..34].ToArray(), stage.Items[26..34].ToArray());
+        }
         for (int i = 0; i < 15; ++i)
         {
             var row = ram.Slice(0x0D18 + 64 * i, 64);
@@ -295,6 +360,31 @@ public sealed class X2RuntimeReadyTests
             Pose(child, part.Animation);
         }
 
+        if (stage.Actors.Burst is { } burst)
+        {
+            if (burst.FlashSlot >= 0)
+            {
+                var flash = ram.Slice(0x1818 + 32 * burst.FlashSlot, 32);
+                Assert.Equal(2, flash[10]);
+                Pose(flash, burst.FlashPose!.Value);
+                var light = burst.Flash!.Value;
+                Assert.Equal(Word(flash, 5), light.X);
+                Assert.Equal(Word(flash, 8), light.Y);
+                Assert.Equal(flash[17], light.Flags);
+            }
+            foreach (var piece in burst.Pieces)
+            {
+                var part = ram.Slice(0x1818 + 32 * piece.Slot, 32);
+                Assert.Equal(0x2B, part[10]);
+                Assert.Equal((Word(part, 5) << 8) | part[4], piece.XRaw);
+                Assert.Equal((Word(part, 8) << 8) | part[7], piece.YRaw);
+                Assert.Equal(part[16], piece.Counter);
+                Assert.Equal(unchecked((short)Word(part, 26)), piece.SpeedX);
+                Assert.Equal(unchecked((short)Word(part, 28)), piece.SpeedY);
+                Pose(part, piece.Pose);
+            }
+        }
+
         if (stage.Flight is { } flight)
         {
             foreach (var part in flight.Weapons)
@@ -310,7 +400,7 @@ public sealed class X2RuntimeReadyTests
                 Assert.Equal(live[18], part.Selector);
                 Assert.Equal(live[19], part.Remaining);
                 Assert.Equal(live[22], part.Group);
-                Assert.Equal(live[23] & 127, part.Image);
+                Assert.Equal(live[23], part.Image);
                 Assert.Equal((live[14] & 128) != 0, part.Submitted);
             }
         }
@@ -323,6 +413,12 @@ public sealed class X2RuntimeReadyTests
         Assert.Equal((Word(owner, 8) << 8) | owner[7], guard.YRaw);
         if (owner[1] == 0) return;
         Assert.Equal(owner[53], guard.Timer);
+        Assert.Equal(owner[2] == 6, guard.Hopping);
+        if (guard.Hopping)
+        {
+            Assert.Equal(unchecked((short)Word(owner, 28)), guard.Upward);
+            Assert.Equal(guard.Upward >= 0 ? 2 : 4, owner[3]);
+        }
         Pose(owner, guard.Pose);
         Assert.Equal((owner[14] & 128) != 0, guard.Body.HasValue);
         var shield = ram.Slice(0x0D18 + 64 * guard.ShieldSlot, 64);

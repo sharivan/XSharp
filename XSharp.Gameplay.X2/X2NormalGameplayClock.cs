@@ -556,7 +556,7 @@ public sealed partial class X2NormalGameplayClock
             Charge(X2GraphicsTriggerWorkPlanner.NormalPoolSelectionMasterCycles);
             Charge(X2SmallObjectWorkPlanner.ScanNormal(smallHandlers));
             Charge(X2GraphicsTriggerWorkPlanner.NormalPoolSelectionMasterCycles);
-            visits = VisitTriggers(image, stage, triggers, placements?.EntryLock);
+            visits = VisitTriggers(image, stage, triggers, placements?.EntryLocks);
             Charge(X2GraphicsTriggerWorkPlanner.ScanNormal(visits));
         }
         if (requireNewObjectList && Loader.Phase != X2ObjectGraphicsPhase.Requested)
@@ -653,7 +653,7 @@ public sealed partial class X2NormalGameplayClock
     }
 
     private X2GraphicsTriggerVisit[] VisitTriggers(ReadOnlySpan<byte> image, byte stage,
-        ReadOnlySpan<X2GraphicsTrigger> triggers, X2EntryCameraLock? entryLock)
+        ReadOnlySpan<X2GraphicsTrigger> triggers, X2EntryCameraLock?[]? entryLocks)
     {
         if (triggers.Length > 16)
             throw new ArgumentOutOfRangeException(nameof(triggers));
@@ -661,11 +661,20 @@ public sealed partial class X2NormalGameplayClock
         var view = new X2TriggerView(stage, X, Y, CameraX, CameraY);
         for (int i = 0; i < triggers.Length; i++)
         {
-            var visit = image.IsEmpty
-                ? entryLock?.Visit(triggers[i], view) ??
-                    throw new NotSupportedException("An X2 trigger needs its stage metadata.")
-                : X2GraphicsTriggerWorkPlanner.Visit(triggers[i], view with { Checkpoint = Checkpoint },
+            var actor = triggers[i];
+            X2GraphicsTriggerVisit visit;
+            if (!image.IsEmpty)
+                visit = X2GraphicsTriggerWorkPlanner.Visit(actor, view with { Checkpoint = Checkpoint },
                     image.Slice(2 * 0x8000, 0x8000), image.Slice(6 * 0x8000, 0x8000), Loader.Queue);
+            else if (actor.Id is 0x15 or 0x18 && entryLocks != null)
+            {
+                visit = X2GraphicsTriggerWorkPlanner.Visit(actor, view, [], []);
+                if (visit.LoadSet.HasValue)
+                    throw new NotSupportedException("The X2 splitter requires a stage resource list.");
+            }
+            else if (entryLocks != null && actor.Slot < entryLocks.Length && entryLocks[actor.Slot] is { } gate)
+                visit = gate.Visit(actor, view);
+            else throw new NotSupportedException("An X2 trigger needs its stage metadata.");
             if (visit.CheckpointWrite is byte checkpoint) Checkpoint = checkpoint;
             if (visit.LoadSet is byte set)
                 Loader.Request(stage, set);

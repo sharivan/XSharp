@@ -24,10 +24,16 @@ internal sealed class X2EntryReploid(X2PendingEnemy placement, byte fractionX, b
     internal int YRaw => yRaw;
     internal X2PlayerAnimationState Pose => pose;
 
+    internal void BeginBurst()
+    {
+        Action = 2;
+        Body = null;
+        Retiring = true;
+    }
+
     internal int Visit(X2NormalGameplayClock clock, Func<ushort, ushort, byte> tile, ref ulong small,
         X2AirborneBusterTask? arm, ReadOnlySpan<X2ArmFlightActor> weapons)
     {
-        if (Exploding) throw new NotSupportedException("An X2 Reploid needs its destruction handler.");
         ushort x = (ushort)(xRaw >> 8), y = (ushort)(yRaw >> 8);
         ushort left = clock.CameraX, top = clock.CameraY;
         var player = clock.Player;

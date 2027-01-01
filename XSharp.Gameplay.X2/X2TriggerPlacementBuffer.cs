@@ -24,7 +24,7 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
     bool queuePendingEnemies = false)
 {
     internal X2CameraPlacementStream? Columns { get; init; }
-    internal X2EntryCameraLock? EntryLock { get; init; }
+    internal X2EntryCameraLock?[]? EntryLocks { get; init; }
     private readonly ushort[] smallLinks = [];
 
     /// <summary>Include the live $1818 slot headers and existing links.

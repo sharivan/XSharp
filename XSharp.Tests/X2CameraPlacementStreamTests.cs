@@ -60,6 +60,35 @@ public sealed class X2CameraPlacementStreamTests
         }
     }
 
+    [WithImage]
+    public void TheOtherEntranceGatesIssueTheirOwnRequestsAndScratchWords()
+    {
+        CheckGate(1, 800, 640, 832, 704, null, null, 768);
+        CheckGate(2, 800, 800, 832, 960, 512, 760, null);
+        CheckGate(3, 832, 800, 864, 960, 760, null, 2048);
+    }
+
+    private static void CheckGate(byte selector, ushort left, ushort top, ushort right, ushort bottom,
+        int? minY, int? maxY, int? maxX)
+    {
+        var image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
+        var bank = image.AsSpan(2 * 32768, 32768);
+        var gate = new X2EntryCameraLock(left, top, right, bottom, minY, maxY, MaxX: maxX);
+        var actor = new X2GraphicsTrigger(0, selector, 0, 0, left, top, true);
+        var previous = new XSharp.Engine.Parity.X2CameraLimits(9, 1280, 10, 900);
+        Assert.Equal(X2GraphicsTriggerWorkPlanner.ReadCameraRequest(actor, 1, bank, previous), gate.Apply(previous));
+        foreach (byte routine in new byte[] { 0, 2 })
+        foreach (int x in new[] { left - 1, left, right - 1, right })
+        foreach (int y in new[] { top - 1, top, bottom - 1, bottom })
+        foreach (int cx in new[] { left - 320, left - 319, right + 64, right + 65 })
+        foreach (int cy in new[] { top - 320, top - 319, bottom + 64, bottom + 65 })
+        {
+            var view = new X2TriggerView(1, (ushort)x, (ushort)y, (ushort)cx, (ushort)cy);
+            var current = actor with { Routine = routine };
+            Assert.Equal(X2GraphicsTriggerWorkPlanner.Visit(current, view, bank, []), gate.Visit(current, view));
+        }
+    }
+
     private static object Row(int index, int x, int flags = 4) =>
         new { index, type = 2, id = 0, subtype = 0, x, y = 260, match = 0, flags };
 
