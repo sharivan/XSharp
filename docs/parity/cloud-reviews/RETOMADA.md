@@ -53,9 +53,10 @@ Confira [pedidos](engine-feedback.md) e [respostas](engine-replies.md) ao
 integrar pesquisa. A consulta ENG-20261231-01 já teve resposta.
 A rotina de publicação ficou a cargo da sessão de trabalho. O Git
 transfere notas e código, sem acionar outras sessões nem levar permissões.
-Em 01/01 o usuário mudou o intervalo de **commits, merges e pushes para
-15 minutos**. Revise os lotes validados dos dois projetos aos 00, 15, 30
-e 45 minutos de cada hora UTC. Consulte a pesquisa a cada 15 minutos.
+Desde 01/01/2027, faça **commits, merges e pushes de hora em hora**
+enquanto a meta estiver ativa. No início de cada hora UTC, integre e
+publique os lotes validados pendentes nos dois projetos. Consulte a
+branch de pesquisa a cada 15 minutos, sem antecipar a publicação.
 Confira autores, testes, diferenças e as seis pontas remotas. Mantenha os
 dados privados fora do Git. Respeite as autorizações da tarefa em curso,
 preserve envios concorrentes e evite commits vazios.
@@ -106,14 +107,35 @@ lógica com as chamadas da CPU, sem deslocar o filme. Preserve a
    A [recuperação do dash, caminhada e salto](p02-x3-walk-recovery.md)
    inclui 286, 287, 322 e 323. O [disparo comum e o anel do Crablaster](p02-x3-frost-ring.md)
    cobrem mais 85. [Pousos, disparos e marcadores de Catfish](p02-x3-landing.md)
-   cobrem outras 117. Restam 174 de 5.481 visitas ordinárias. Comece
-   pela recuperação de vida em 349 a 359 e compare com 769, 848,
-   3972 e 4369. Ainda faltam o impacto em 5032, os fragmentos em 5033,
+   cobrem outras 117. As [saídas do dash](p02-x3-dash-expiry.md)
+   acrescentam 13, incluindo 359. As [pausas de vida](p02-x3-health-pause.md)
+   acrescentam 42, das quais 32 ocorrem durante a pausa e dez na entrada
+   ou na saída. O [contato com o teto](p02-x3-health-pause.md#contato-do-gelo-com-o-teto)
+   cobre mais cinco. Restam 114 de 5.481 visitas ordinárias. Comece pelo
+   contato do gelo com o piso e pelo rastro em 5024–5031.
+   Ainda faltam o impacto em 5032, os fragmentos em 5033,
    a criação das esferas em 1127 e a
    verificação do desenho duplo do escudo carregado.
    O [mapa de rotinas](p02-x3-live-actors.md#final-sweeps-before-the-first-hold)
    e o [limite em 734](p02-x3-phase-margin.md) registram os ensaios anteriores.
 3. Em P01, preserve a [comparação visual das duas entradas de X2](p01-x2-moth-heart-video.md).
+   Em 01/01/2027 o Roslyn 5.3 reproduziu CS9203 em
+   `XSharp.Gameplay.X2/X2EntryMovement.cs`, linha 211 de `39d4005ed`.
+   Em `VisitArm`, mantenha a criação do span no mesmo bloco que chama
+   `ResolveGrant` e `ResolvePlayer`. O ramo da partícula guarda apenas
+   o custo inteiro. A compilação Release do projeto X2 para net9.0
+   passou no Linux com Roslyn 4.12, 4.13, 4.14, 5.0, 5.3, 5.6 e 5.9.
+   Com Roslyn 5.3, Debug também compilou com as dependências e os
+   analisadores habilitados, sem erros nem avisos. A seleção adicional
+   de entrada, carga e disparos de X2 passou nos 163 casos. A nova
+   [captura de partida a frio](p04-power-on.md) conferiu nas 7.601
+   observações e nas 43 esperas. Defina `XSHARP_TEST_X2_OPENING` com
+   o diretório privado produzido por `linux_x2_power_reference.py`
+   com `--adapter` para incluir os testes de abertura.
+   No Windows, recompile esse projeto no Visual Studio e confira a lista
+   de erros. Para repetir pelo terminal a partir da raiz, execute
+   `dotnet build XSharp.Gameplay.X2/XSharp.Gameplay.X2.csproj -c Debug --no-incremental`.
+   Preserve os testes de carga, de coleta e de vídeo de X2.
    Com os bancos do jogador, X2ImportedScanoutTests compara todos os
    quadros exibidos em Neons e Burner. Isso ainda não cobre o estado
    completo das cenas. Sem bancos, os primeiros desvios são 261 e 260.
@@ -373,8 +395,9 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   cobrem outras 78. [Caminhada, salto e recuperação do dash](p02-x3-walk-recovery.md)
   acrescentam 167. O [disparo comum e o anel do Crablaster](p02-x3-frost-ring.md)
   acrescentam 6 e 79. Com [os pousos e os marcadores](p02-x3-landing.md)
-  conferem 5.307 das 5.481 e há 174 sem estimativa.
-  Os bytes de DMA conferem nas 5.286 visitas com
+  mais as [saídas do dash](p02-x3-dash-expiry.md) e as [pausas de vida](p02-x3-health-pause.md),
+  conferem 5.367 das 5.481 e há 114 sem estimativa.
+  Os bytes de DMA conferem nas 5.345 visitas com
   cálculo e com a visita anterior disponível na exportação.
   A direção e o temporizador coincidem nas 5.481 visitas disponíveis.
   Com o [recorte dos fragmentos](p02-x3-fragment-clipping.md),

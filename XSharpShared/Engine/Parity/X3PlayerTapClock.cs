@@ -6,7 +6,7 @@ internal readonly record struct X3ChargeStart(byte Cursor, byte Latch, bool Supp
 internal readonly record struct X3ChargeEffect(byte Next, byte Latch, ushort? Command, byte? Slot,
     byte? Family, ushort Blink, byte Index);
 
-/// <summary>US X3 $04:8054..8241 before sustained charge. The separate
+/// <summary>US X3 $04:8054..8241 before sustained charge or while firing is locked. The separate
 /// display service owns $04:AF13. Pending actions and dash requests
 /// keep their own preparation cost.</summary>
 internal readonly record struct X3PlayerTapClock(byte Window, byte Mask, byte Phase, byte Timer, byte Level, byte Flags)
@@ -24,10 +24,11 @@ internal readonly record struct X3PlayerTapClock(byte Window, byte Mask, byte Ph
     };
 
     public X3PlayerTapClock Advance(bool held, byte pressed, bool locked, X3ChargeStart? threshold,
-        out X3ChargeEffect? effect, out int clocks)
+        out X3ChargeEffect? effect, out int clocks, bool carried = false)
     {
-        if (Level is not (0 or 2) || Phase is not (0 or 2) || Phase == 2 && (pressed & Mask) != 0)
-            throw new NotSupportedException("Expected early charge without a second matching tap.");
+        if (carried && !locked || Level is not (0 or 2) && !(locked && Level is 6 or 8) ||
+            Phase is not (0 or 2) || Phase == 2 && (pressed & Mask) != 0)
+            throw new NotSupportedException("Expected early or locked charge without a second matching tap.");
 
         // Shared short exits. Price only the differences from released
         // level zero and the idle directional check at $04:A8D6.
@@ -36,8 +37,9 @@ internal readonly record struct X3PlayerTapClock(byte Window, byte Mask, byte Ph
         effect = null;
         if (locked)
         {
-            // $AE45 skips the secondary request, $ABAE skips charge.
-            clocks -= 62 + 168;
+            // $AE45 skips the secondary request. With +$7D set,
+            // charge exits at $AB6A before testing +$6E at $ABAE.
+            clocks = carried ? X3PlayerActionClock.PrepareCarried(false) - 62 : clocks - 62 - 168;
         }
         else
         {

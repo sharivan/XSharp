@@ -504,6 +504,77 @@ class PlayerActionChecks(unittest.TestCase):
                 body = sum(clocks[select+1:move]) + sum(clocks[moved:tick]) + sum(clocks[ticked:end])
                 self.assertEqual(work, body)
 
+    def test_health_lock_skips_sustained_charge_and_checks_the_carried_shield_first(self):
+        for level, timer, shield, cost in ((6, 97, 0, 2870), (8, 149, 0, 2870), (0, 173, 1, 2436)):
+            with self.subTest(level=level, shield=shield):
+                trace, clocks, work = self.visit({
+                    2: 0x18, 3: 0, 5: 40, 8: 40, 0x13: 2, 0x17: 56, 0x36: 128, 0x37: 0x41,
+                    0x57: timer, 0x58: level, 0x6E: 1, 0x7D: shield, 0x1F35: shield})
+                self.assertEqual(timer, trace.cpu.byte(0x0A2F))
+                self.assertEqual(level, trace.cpu.byte(0x0A30))
+                self.assertEqual(cost + 42, work["Action"]["Other"])
+
+    def test_health_pause_selects_the_idle_dispatch_once_and_preserves_motion(self):
+        for action, phase in ((4, 2), (6, 2), (0x14, 1), (0x18, 0)):
+            with self.subTest(action=action):
+                entering = action != 0x18
+                trace, clocks, _ = self.visit({
+                    2: action, 3: phase, 5: 40, 8: 40, 0x11: 0x62, 0x13: 2, 0x17: 56,
+                    0x1A: 0x75, 0x1B: 3, 0x36: 128, 0x37: 1, 0x57: 0, 0x58: 0,
+                    0xA3: 0x98 if entering else 0})
+                start, done, dispatch, end = (trace.index(pc) for pc in
+                    (0x048215, 0x04823C, 0x048241, 0x048244))
+                self.assertEqual(564 if entering else 22, sum(clocks[start:done]))
+                self.assertEqual([0x049364], trace[dispatch+1:end])
+                self.assertEqual(42, sum(clocks[dispatch+1:end]))
+                self.assertEqual(0x18, trace.cpu.word(0x09DA))
+                self.assertEqual(0, trace.cpu.byte(0x0A7B))
+                self.assertEqual(40 * 256, trace.cpu.word(0x09DC))
+                self.assertEqual(885, trace.cpu.word(0x09F2))
+                self.assertEqual(2, trace.cpu.byte(0x09EB))
+
+    def test_dash_timeout_steps_once_before_requesting_recovery(self):
+        for left in (False, True):
+            speed = -885 if left else 885
+            for budget, logic, dust in ((6, 3, 256), (4, 3, 320)):
+                with self.subTest(left=left, budget=budget):
+                    trace, clocks, _ = self.visit({
+                        2: 20, 3: 1, 5: 40, 8: 40, 0x11: 34 if left else 98, 0x13: 2,
+                        0x14: 0x47, 0x15: 0xD0, 0x17: 56, 0x1A: speed & 255, 0x1B: speed >> 8 & 255,
+                        0x36: 128, 0x37: 2 if left else 1, 0x52: 0, 0x55: 16, 0x57: 0, 0x58: 0,
+                        0x69: 0 if left else 64, 0x6F: 0x50, 0x75: budget, 0x9CC: logic})
+                    start, end = (trace.index(pc) for pc in (0x048241, 0x048244))
+                    moves = [sum(clocks[i:j]) for i, j, *_ in trace.motion.calls if start <= i < end]
+                    self.assertEqual([380 if left else 374], moves)
+                    self.assertNotIn(0x04B94A, trace)
+                    self.assertEqual(1188 + dust + 20 * left, sum(clocks[start+1:end]) - moves[0])
+                    self.assertEqual(0x20, trace.cpu.word(0x09DA))
+                    self.assertEqual(255, trace.cpu.byte(0x0A2A))
+                    self.assertEqual(40 * 256 + speed, trace.cpu.word(0x09DC))
+
+    def test_dash_can_coast_reverse_and_walk_with_the_button_still_held(self):
+        for left in (False, True):
+            speed = -885 if left else 885
+            opposite = 1 if left else 2
+            for action, steer, expected, work in (
+                    (20, 0, 0x114, 1618 + 20 * left),
+                    (20, opposite, 0x20, 1262 + 20 * left),
+                    (32, opposite, 4, 3154), (32, 3 - opposite, 4, 3154)):
+                with self.subTest(left=left, action=action, steer=steer):
+                    trace, clocks, _ = self.visit({
+                        2: action, 3: int(action == 20), 5: 40, 8: 40, 0x11: 34 if left else 98, 0x13: 2,
+                        0x14: 0x47, 0x15: 0xD0, 0x17: 56, 0x1A: speed & 255, 0x1B: speed >> 8 & 255,
+                        0x36: 128, 0x37: steer, 0x52: 6, 0x55: 16, 0x57: 0, 0x58: 0,
+                        0x69: 0 if left else 64, 0x6F: 0x50, 0x75: 4, 0x9CC: 3})
+                    start, end = (trace.index(pc) for pc in (0x048241, 0x048244))
+                    moves = [sum(clocks[i:j]) for i, j, *_ in trace.motion.calls if start <= i < end]
+                    ticks = [sum(clocks[i:j]) for i, j, *_ in trace.display.calls if start <= i < end]
+                    self.assertEqual(int(not steer), len(moves))
+                    self.assertEqual([232] if not steer else [], ticks)
+                    self.assertEqual(work, sum(clocks[start+1:end]) - sum(moves + ticks))
+                    self.assertEqual(expected, trace.cpu.word(0x09DA))
+                    self.assertEqual(speed & 65535, trace.cpu.word(0x09F2))
+
     def test_dash_release_checks_the_opposite_direction_before_recovery(self):
         for left in (False, True):
             for steer in (0, 1, 2):

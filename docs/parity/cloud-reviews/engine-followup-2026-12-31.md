@@ -502,8 +502,8 @@ dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release -p:EnableWindowsTargetin
 
 Às 20h00, as pontas publicadas de XSharp e HunterBaseStudio eram
 `b545a7666` e `b46b95f77`. A conferência incluiu as duas branches de
-entrega e a de pesquisa em cada repositório. O intervalo para os lotes
-validados é de 15 minutos.
+entrega e a de pesquisa em cada repositório. Naquele lote, o intervalo
+de publicação era de 15 minutos.
 
 ### P01 em X2
 
@@ -641,7 +641,8 @@ Em 31/12 o usuário pediu a publicação imediata das pendências e a
 pausa. Na reconexão em 01/01, as duas pontas de entrega ainda estavam
 em `536b710be` e `6f8fed2`. A pesquisa já era ancestral das duas
 entregas. Ao retomar, leia [o ponto de controle](RETOMADA.md).
-A frequência de 15 minutos aplica-se durante o trabalho ativo.
+Na retomada de 01/01, a publicação de commits, merges e pushes passou
+a ser horária durante o trabalho ativo. Consulte a [cadência atual](RETOMADA.md).
 
 * **P01, X2.** `3a96a0c29` corrige o segundo tiro carregado e os rastros.
   A inclusão de X na camada expôs a falha. Depois passaram 397 testes

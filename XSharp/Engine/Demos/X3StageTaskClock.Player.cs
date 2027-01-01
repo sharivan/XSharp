@@ -56,8 +56,9 @@ internal sealed partial class X3StageTaskClock
             bool armRecovery = before.IdleOrbit && old.Image is 84 or 85;
             bool armedIdle = idle && old.Image is 49 or 50;
             bool refill = before.Resuming;
-            if (refill && (before.Movement != after.Movement ||
-                before.Movement is not (PlayerState.WALK or PlayerState.DASH))) return false;
+            if (refill && (before.Movement, after.Movement) is not
+                ((PlayerState.WALK, PlayerState.WALK) or
+                 (PlayerState.DASH, PlayerState.DASH or PlayerState.POST_DASH))) return false;
             bool press = (input.Pressed & 0x4000) != 0;
             bool second = before.Actors.ContainsKey(0x10D8);
             bool fullSlots = second && before.Actors.ContainsKey(0x1118);
@@ -193,8 +194,15 @@ internal sealed partial class X3StageTaskClock
                 return false;
             bool recover = before.Movement == PlayerState.POST_DASH;
             bool release = !recover && after.Movement == PlayerState.POST_DASH;
-            if ((release || recover) && (old.Motion != now.Motion || old.Right != now.Right ||
-                (input.Held & 0x80) != 0)) return false;
+            bool opposite = (input.Held & (old.Right ? 0x200 : 0x100)) != 0;
+            // $B583 exits immediately on reversal. With the button held,
+            // only expiry at $8AA6 enters recovery after moving (checked below).
+            bool timedOut = release && !opposite && (input.Held & 0x80) != 0;
+            if (release || recover)
+            {
+                var expected = timedOut ? old.Motion.Advance(vertical: false) : old.Motion;
+                if (expected != now.Motion || old.Right != now.Right || timedOut && old.Motion.Vx == 0) return false;
+            }
             if (release && (old.Image is not (56 or 59) || now.Image != old.Image)) return false;
             bool dash = release || !idle && !airborne && !recover && x.Dashing;
             bool start = dash && before.Movement == PlayerState.WALK;
@@ -205,7 +213,9 @@ internal sealed partial class X3StageTaskClock
                 dash ? 0x14 : preWalk && !walking ? 2 : 4);
             byte facing = (byte)(now.Right ? 0x62 : 0x22);
             ushort box = (ushort)(dash || airDash ? 0xB418 : 0xB404);
-            bool needsDirection = !(landedIdle || landing && !landingWalk || release || recover || walkStop || idle || fromIdle || coast || airDash || hurt);
+            bool coastDash = dash && !start && !steering && old.Right == now.Right && old.Motion.Vx == now.Motion.Vx;
+            bool needsDirection = !(coastDash || landedIdle || landing && !landingWalk || release || recover ||
+                walkStop || idle || fromIdle || coast || airDash || hurt);
             if (x.PlayingX3Zero || x.MountedVehicle != null || x.Underwater || x.InputLocked ||
                 (!airborne || firstRise || takeoff) && Material(old.X, old.Y + 17) != 0x3B ||
                 needsDirection && (input.Held & 0x300) != (now.Right ? 0x100 : 0x200) ||
@@ -217,7 +227,8 @@ internal sealed partial class X3StageTaskClock
                 Vx = now.Motion.Vx,
                 Vy = fromWalk ? (short)jumpSpeed : enterFall || firstRecovery ? (short)0 : old.Motion.Vy
             };
-            bool skipMotion = landedIdle || landing && !landingWalk || fromIdle || fromDash || idle || walkStop || release || recover || walking || exitRecovery;
+            bool skipMotion = landedIdle || landing && !landingWalk || fromIdle || fromDash || idle || walkStop ||
+                release && !timedOut || recover || walking || exitRecovery;
             var step = skipMotion ? old.Motion : Move(PlayerPage, startMotion,
                 airborne && !airDash ? X3MotionKind.SubtractBoth : X3MotionKind.HorizontalOnly, ay: (byte)(airborne ? 64 : 0));
             if (step.X != now.Motion.X || airborne && ((step.Y ^ now.Motion.Y) & 255) != 0) return false;
@@ -226,8 +237,13 @@ internal sealed partial class X3StageTaskClock
             // leaves the next action for the next player visit.
             bool vertical = airborne && step.Y != now.Motion.Y;
             if (vertical && step.Y != old.Motion.Y - now.Motion.Vy) return false;
-            byte contact = Terrain(PlayerPage, old, now, box, (byte)(airborne ? 8 : 0), moving: vertical);
-            if (contact != (vertical ? now.Motion.Vy > 0 ? 8 : 4 : airborne ? 0 : 4)) return false;
+            // $DA01 resolves terrain only if the item pass left the
+            // camera enabled. On pickup it waits until the release.
+            if (!after.Frozen)
+            {
+                byte contact = Terrain(PlayerPage, old, now, box, (byte)(airborne ? 8 : 0), moving: vertical);
+                if (contact != (vertical ? now.Motion.Vy > 0 ? 8 : 4 : airborne ? 0 : 4)) return false;
+            }
             Direct(0, 8);
             Direct(0, 8);
             Direct(0, -8);
@@ -553,7 +569,7 @@ internal sealed partial class X3StageTaskClock
                 byte logic = game.Player.X3LogicCounter;
                 byte budget = start ? (byte)0 : before.DashDust;
                 if (((logic & 3) == 0 && budget < 6) == dust.HasValue)
-                    movement += release ? X3PlayerActionClock.DashRelease(budget, logic, dust)
+                    movement += release ? X3PlayerActionClock.DashRelease(budget, logic, dust, opposite, timedOut)
                         : X3PlayerActionClock.Dash(start, budget, logic, false, false, dust, out _);
                 // $04:AF79 spends 32 more clocks on the first left
                 // dash. $8A91 and $B576 each add ten on every visit.

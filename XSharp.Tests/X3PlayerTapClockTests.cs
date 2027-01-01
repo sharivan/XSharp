@@ -31,6 +31,27 @@ public sealed class X3PlayerTapClockTests
         Assert.Equal(player with { Window = after, Phase = phase }, next);
     }
 
+    [Theory]
+    [InlineData(6, 97)]
+    [InlineData(8, 149)]
+    public void HealthLockRetainsHeldCharge(byte level, byte timer)
+    {
+        var player = new X3PlayerTapClock(0, 1, 0, timer, level, 0);
+        var next = player.Advance(true, 0, true, null, out var effect, out int clocks);
+        Assert.Equal(player, next);
+        Assert.Null(effect);
+        Assert.Equal(2870, clocks);
+    }
+
+    [Fact]
+    public void CarriedShieldExitsBeforeTheChargeLockAndStillChecksDirection()
+    {
+        var player = new X3PlayerTapClock(0, 1, 0, 173, 0, 0);
+        var next = player.Advance(true, 2, true, null, out _, out int clocks, carried: true);
+        Assert.Equal(player with { Window = 12, Mask = 2, Phase = 2 }, next);
+        Assert.Equal(2436 + 164, clocks);
+    }
+
     [Fact]
     public void AControlLockSkipsChargeButKeepsTheDirectionCheck()
     {

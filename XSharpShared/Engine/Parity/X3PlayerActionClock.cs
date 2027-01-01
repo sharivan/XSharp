@@ -119,8 +119,11 @@ internal static class X3PlayerActionClock
 
     // $04:8A5D calls $B42F before testing release. On the short
     // $A7A8 exit there is no movement or script tick.
-    internal static int DashRelease(byte budget, byte logic, int? firstFree) =>
-        966 + Dust(budget, logic, false, false, firstFree, out _);
+    // $B57C takes the shorter path through $B583 on opposite input.
+    // $8AA1 moves before $8AA4 decrements +$52. On underflow
+    // $8AA6 skips the script tick. The motion clock charges the step.
+    internal static int DashRelease(byte budget, byte logic, int? firstFree, bool opposite, bool timedOut) =>
+        (timedOut ? 1188 : opposite ? 942 : 966) + Dust(budget, logic, false, false, firstFree, out _);
 
     // $04:C988 admits on three open probes. The terrain service
     // owns the lookups. Only the walk continues into $845C here.

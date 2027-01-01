@@ -69,19 +69,10 @@ internal sealed partial class X3StageTaskClock
 
         public bool Measure()
         {
+            if (after.Frozen || before.Frozen) return Recovery();
             if (!(opening || before.AirWeapon ? Air() : Player())) return false;
             services = X3SweepServiceClock.EmptyVehicle(0) + X3SweepServiceClock.ApplyScrollAnchor(state);
-            foreach (var (page, actor) in before.Actors)
-            {
-                if (page is >= 0x1818 and < 0x1D18) small |= 1UL << ((page - 0x1818) / 32);
-                if (actor.Owner is X3FrostFragment) iceCount++;
-                if (actor.Carried)
-                {
-                    if (actor.Support <= 1 && !actor.WaitingForIce) return false;
-                    shots[(page - 0x10D8) / 64] = new(0x16, state[page + 0x30],
-                        Box(actor, (byte)(actor.Right ? 0x66 : 0x26), 0xBACA));
-                }
-            }
+            if (!PrepareSlots()) return false;
             Span<ulong> visits = stackalloc ulong[Pools.Length];
             visits.Clear();
             for (byte pool = 0; pool < 7; ++pool)
@@ -112,11 +103,35 @@ internal sealed partial class X3StageTaskClock
                 }
             }
 
+            if (!Followers(out visits[7])) return false;
+            pools = X3ActorSweepClock.CpuMasterCycles(visits);
+            return true;
+        }
+
+        private bool PrepareSlots()
+        {
+            foreach (var (page, actor) in before.Actors)
+            {
+                if (page is >= 0x1818 and < 0x1D18) small |= 1UL << ((page - 0x1818) / 32);
+                if (actor.Owner is X3FrostFragment) iceCount++;
+                if (actor.Carried)
+                {
+                    if (actor.Support <= 1 && !actor.WaitingForIce) return false;
+                    shots[(page - 0x10D8) / 64] = new(0x16, state[page + 0x30],
+                        Box(actor, (byte)(actor.Right ? 0x66 : 0x26), 0xBACA));
+                }
+            }
+            return true;
+        }
+
+        private bool Followers(out ulong visited)
+        {
+            visited = 0;
             for (int i = 0; i < 3; ++i) state[0xAE8 + i * 32] = 0;
             foreach (var part in game.Player.X3Followers.Active)
             {
                 int page = part.Address;
-                visits[7] |= 1UL << ((page - 0xAE8) / 32);
+                visited |= 1UL << ((page - 0xAE8) / 32);
                 state[page] = 1;
                 state[page + 14] = (byte)(part.Submitted ? 1 : 0);
                 wrappers += new X3ActorWrapperClock(7, part.Dispatch).ActiveCpuMasterCycles;
@@ -126,7 +141,6 @@ internal sealed partial class X3StageTaskClock
                 if (part.Pose.Image is not byte image) return false;
                 Submit(part.Sheet, image, part.Pose.Y, (part.Pose.Attributes & 64) != 0, (part.Pose.Attributes & 128) != 0);
             }
-            pools = X3ActorSweepClock.CpuMasterCycles(visits);
             return true;
         }
 
@@ -558,9 +572,14 @@ internal sealed partial class X3StageTaskClock
             bool capped = old.Motion.Vy <= -2048;
             var start = capped ? old.Motion with { Vy = -2048 } : old.Motion;
             if (old.Support != now.Support + 1 || !old.Visible ||
-                old.Image != 23 || now.Image != 23 || old.Right != now.Right ||
-                Move(page, start, X3MotionKind.SubtractBoth, ay: 32) != now.Motion ||
-                Terrain(page, old, now, 0xBAD8) != 0 || !Draw(page, now, now)) return false;
+                old.Image != 23 || now.Image != 23 || old.Right != now.Right) return false;
+            // $01:BCB0 probes the integrated position. A ceiling corrects
+            // integer Y only. $BCB4 tests the sides and floor, not bit 3.
+            var moved = Move(page, start, X3MotionKind.SubtractBoth, ay: 32);
+            var contact = TerrainContact(page, old, now with { Motion = moved }, 0xBAD8);
+            if (contact.Flags is not (0 or 8) || contact.X != now.X || contact.Y != now.Y ||
+                moved.X != now.Motion.X || (moved.Y & 255) != (now.Motion.Y & 255) ||
+                moved.Vx != now.Motion.Vx || moved.Vy != now.Motion.Vy || !Draw(page, now, now)) return false;
             // The parent defers the entire weapon pass until after
             // receiver scans. Once alone the child moves before them.
             var shot = before.Actors.Values.Any(a => a.Carried) ? old : now;
@@ -678,7 +697,7 @@ internal sealed partial class X3StageTaskClock
             ushort box = (ushort)(small ? 0xD4CB : 0xD4D5);
             byte flags = Terrain(page, old, now, box, (byte)(old.Support == 0 ? 0x24 : 0), old.Support < 2);
             bool collect = Pair(page, Box(now, 0x24, box)).Hit;
-            if (collect && (!launched || small || meter.Health != meter.Capacity || now.Support != -4))
+            if (collect && (!launched || !after.Frozen && (small || meter.Health != meter.Capacity || now.Support != -4)))
                 return false;
             var phase = (byte)(old.Support >= 2 ? 4 : old.Motion.Vy > 0 ? 0 : 2);
             // The support counter saturates at three. $01:D7F2
@@ -690,7 +709,11 @@ internal sealed partial class X3StageTaskClock
             var step = item.Advance(start, meter, flags, collect);
             // The contact visit still submits the idle pose. The first
             // decrement belongs to the following visit.
-            if (collect && (step.State is not { Phase: 6, Mode: 6, Timer: 4 } ||
+            if (collect && after.Frozen)
+            {
+                if (step.Request != 0x98) return false;
+            }
+            else if (collect && (step.State is not { Phase: 6, Mode: 6, Timer: 4 } ||
                 step.ReserveGain != 2 || after.FirstReserve != meter.Reserve + step.ReserveGain)) return false;
             if (step.Draw ? !Draw(page, provisional, now) : now.Visible) return false;
             bodies += step.CpuMasterCycles;

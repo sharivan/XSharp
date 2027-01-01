@@ -128,7 +128,12 @@ internal sealed partial class X3StageTaskClock
         // Selection changes belong to the completed player visit even
         // when the rest of that visit cannot yet be priced.
         (state[0x1F23], armMeter) = X3MeterWork.SelectWeapon(before.Selection, after.Selection, armMeter);
-        if (game.Freezing) return false;
+        // During a health award $1F2B suppresses both camera calls.
+        // Contact and release change the gate mid-sweep.
+        bool held = game.Freezing;
+        if ((held || before.Frozen) && (opening ||
+            before.Selection != after.Selection || player.X3Followers == null ||
+            !before.Actors.Values.Any(a => a.Owner is Item { X3LaunchedHealth: true, Collected: true }))) return false;
         // A later claimant can inherit the projectile descriptor even
         // when another part of this task cannot be priced.
         if (!opening)
@@ -150,14 +155,14 @@ internal sealed partial class X3StageTaskClock
         Set(state, 0x9E0, body.Y);
         Set(state, 0x9FA, previousX);
         Set(state, 0x9FC, previousY);
-        (previousX, previousY) = (body.X, body.Y);
+        if (!held) (previousX, previousY) = (body.X, body.Y);
         bool armed = before.AirWeapon;
         if (opening && !EligibleAir(armed)) return false;
         int camera;
         try
         {
             if (opening) PrepareCamera();
-            camera = X3CameraVisitClock.Advance(state).CpuMasterCycles;
+            camera = held ? 0 : X3CameraVisitClock.Advance(state).CpuMasterCycles;
         }
         catch (NotSupportedException)
         {
@@ -172,7 +177,7 @@ internal sealed partial class X3StageTaskClock
         }
         // Only the last completed task could have requested these DMA
         // transfers. The current producer contributes to the next post.
-        if (!opening && !(armed ? EligibleAir(true) : Eligible())) return false;
+        if (!held && !before.Frozen && !opening && !(armed ? EligibleAir(true) : Eligible())) return false;
         int bytes = 0, cursor = 0;
         void Append(ReadOnlySpan<byte> lengths)
         {
@@ -292,6 +297,7 @@ internal sealed partial class X3StageTaskClock
     private sealed class Scene
     {
         public readonly Dictionary<ushort, Actor> Actors = [];
+        public int HeldVisits;
         public bool Frozen, Resuming, HorizontalAirDash, InterruptedDash;
         public int Left, Top, Upload, BusterUpload, OrbUpload, FrostUpload, SelectionRequest;
         public X2CameraLimits Effective, Requested;
@@ -318,6 +324,7 @@ internal sealed partial class X3StageTaskClock
             Upload = BusterUpload = OrbUpload = FrostUpload = -1;
             if (game.Player is not { } player || game.Camera is not { } camera) return false;
             Frozen = game.Freezing;
+            HeldVisits = Frozen ? (previous?.HeldVisits ?? 0) + 1 : 0;
             Resuming = !Frozen && previous?.Frozen == true;
             Left = camera.Left.Floor();
             Top = camera.Top.Floor();

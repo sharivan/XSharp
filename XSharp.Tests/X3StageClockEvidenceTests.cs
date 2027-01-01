@@ -106,8 +106,17 @@ public sealed class X3StageClockEvidenceTests
             4138, 4139, 4140, 4141, 4142, // Fragments still active as jump is released.
             3593, 3594, 3595, 3596, 3597, 4130, 4131, 4156, 4157, 4158, 4159, 4160, // Firing expiry and neutral landings.
             105, 510, 882, 931, 3023, 3024, 3025, 3144, 3145, 3146, 3147, 3148, // Ground contact and landing recovery.
+            4985, 4986, 4987, 4988, 4989, // Detached ice brushes the ceiling without cancelling its rise.
             5034, 5035, 5036, 5037, 5038, 5039, // Impact tick, final marker and slot release.
-            396, 769, 848, 3028, 3682, 3972, 4026, 4369, 4467, 4741, 5108, // Health releases and offscreen Commanders.
+            3963, 3964, 3965, 3966, 3967, 3968, 3969, 3970, // Recovery with a carried shield.
+            4036, 4037, 4038, 4039, 4040, 4041, 4042, 4043, // Airborne while the pickup owns the action.
+            764, 765, 766, 767, 4364, 4365, 4366, 4367, // Full meter releases and charging effects.
+            349, 763, 3962, 4035, 4363, // Item contact changes the walker for later pools.
+            358, 768, 3971, 4044, 4368, // Release allows the camera and remaining actors to run.
+            350, 351, 352, 353, 354, 355, 356, 357, // Held health item, disappearing spark and moving ice.
+            3255, 3294, 4512, // Natural dash expiry integrates the final step.
+            526, 527, 528, 529, 3295, 3734, 3735, 3736, 4513, // Dash without steering, reversal and held recovery.
+            359, 396, 769, 848, 3028, 3682, 3972, 4026, 4369, 4467, 4741, 5108, // Health releases and offscreen Commanders.
             103, 127, 264, 402, 516, 547, 907, 1377, 3330, 3375, 5060, 5112, // Palette, tile and background markers.
             583, 590, 609, 620, 1426, 1960, 2157, 2370, 2424, 2434, 2442, // Second weapon and saturated requests.
             168, 573, 1295, 1925, 2134, 4212, // Ordinary shield setup with and without the initial upload.
@@ -230,11 +239,11 @@ public sealed class X3StageClockEvidenceTests
                 $"Task {task}, projected device {work.Device} exceeds {device.DeviceCycles}.");
         }
         Assert.Empty(measured);
-        Assert.True(transfers >= 5286, $"Only {transfers} consecutive upload budgets compared.");
+        Assert.True(transfers >= 5345, $"Only {transfers} consecutive upload budgets compared.");
         Assert.True(commandVisits >= 5481, $"Only {commandVisits} player command visits compared.");
         // Future projections can still have conservative estimates.
-        Assert.True(exactCpu >= 5307, $"Only {exactCpu} supported sweeps matched the CPU budget.");
-        Assert.True(exactDevice >= 5307, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
+        Assert.True(exactCpu >= 5367, $"Only {exactCpu} supported sweeps matched the CPU budget.");
+        Assert.True(exactDevice >= 5367, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
     }
 
     private static ushort Word(byte[] ram, int at) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(at));
