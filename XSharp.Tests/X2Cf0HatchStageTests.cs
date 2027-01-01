@@ -42,13 +42,33 @@ public sealed class X2Cf0HatchStageTests
         Assert.Equal(0, x.Velocity.Y.RawValue);
         Assert.Equal(811 * 256 + 192, x.Origin.Y.RawValue >> 8);
         Assert.True(x.GetGravity() > 0);
+        // The floor hold ended after the trigger visit. The command
+        // reaches the destination before the limit and then the viewport.
+        var bounds = Assert.Single(game.Entities.OfType<NativeCameraBoundsController>(), c => c.Alive);
+        Assert.Equal(767, game.Camera.Top.Floor());
+        Assert.Equal(767, bounds.EffectiveBounds.MinY);
+        Assert.Equal(768, bounds.RequestedBounds.MinY);
         var boss = Assert.Single(game.Entities.OfType<Mechaniloid>(), enemy => enemy.Alive);
+        int height = 811 * 256 + 192;
         for (int i = 0; i < 600 && boss.Control.State != MechaniloidControl.Phase.Battle; i++)
         {
             Assert.True(x.InputLocked);
             Assert.False(x.Shooting);
             Assert.Equal(count, x.NativeWeaponChargeCounter);
             stage.Tick(held);
+            if (i < 83)
+            {
+                // $1E sets up the fall on its first visit. The displacement
+                // uses the unclamped speed and the floor snaps to half a pixel.
+                int step = System.Math.Min(i * 64, 1472);
+                height = System.Math.Min(height + step, 1183 * 256 + 128);
+                Assert.Equal(height, x.Origin.Y.RawValue >> 8);
+                Assert.Equal(System.Math.Min(step, 1408), x.Velocity.Y.RawValue >> 8);
+                Assert.Equal(i < 77 ? PlayerState.FALL : PlayerState.STAND, x.State);
+                Assert.Equal(i < 77 ? "Falling" : "Stand", x.CurrentAnimationName);
+                Assert.Equal(768, bounds.EffectiveBounds.MinY);
+                Assert.Equal(System.Math.Max(i == 0 ? 767 : 768, (height >> 8) - 128), game.Camera.Top.Floor());
+            }
         }
         Assert.Equal(MechaniloidControl.Phase.Battle, boss.Control.State);
         Assert.False(x.InputLocked);

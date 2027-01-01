@@ -8,6 +8,7 @@ using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.IO;
 using XSharp.Engine.Levels;
+using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Phase = XSharp.Bosses.X2.MechaniloidControl.Phase;
@@ -16,12 +17,14 @@ namespace XSharp.Bosses.X2;
 
 /// <summary>The map event owns the BG2 shell. The boss sprite represents
 /// the independent head target, with all collision relative to that anchor.</summary>
-public sealed class Mechaniloid : Boss, IBackgroundScrollSource, ICameraShakeSource, IX2FlashSource, IX2HatchEncounter
+public sealed class Mechaniloid : Boss, IBackgroundScrollSource, ICameraShakeSource, IX2FlashSource, IX2HatchEncounter,
+    IPlayerControlSource, IPlayerPoseEffect
 {
     private const string Overlay = "Overlay-57";
     private readonly EntityReference<MechaniloidPart>?[] links = new EntityReference<MechaniloidPart>?[27];
     private SteppedShakeControl shake = new();
     private bool reserved, claimed;
+    [XSharp.Serialization.NamedSnapshotOnly] private X2PlayerWaitControl? hatchWait;
     private SpriteLayerMode previous;
     public MechaniloidControl Control { get; private set; } = new();
     public override OriginalGame SoundGame => OriginalGame.X2;
@@ -51,6 +54,7 @@ public sealed class Mechaniloid : Boss, IBackgroundScrollSource, ICameraShakeSou
     internal static void Precache()
     {
         MechaniloidArt.Precache(Engine);
+        X2PlayerWaitAdapter.Precache(Engine);
         Engine.PrecacheEntityAssets<MechaniloidPart>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X2);
         Engine.PrecacheNativeSoundContext(OriginalGame.X2, Overlay);
@@ -72,6 +76,7 @@ public sealed class Mechaniloid : Boss, IBackgroundScrollSource, ICameraShakeSou
         PaletteName = MechaniloidArt.Head;
         base.OnSpawn();
         Control = new();
+        hatchWait = null;
         shake = new();
         Array.Clear(links);
         reserved = claimed = false;
@@ -138,6 +143,21 @@ public sealed class Mechaniloid : Boss, IBackgroundScrollSource, ICameraShakeSou
             Die();
         }
     }
+
+    // $01:DDCF posts $9E after the player has run. The first $1E visit
+    // initializes the air pose. Subsequent visits integrate before clamping.
+    private bool HoldsArrival(Player player) =>
+        claimed && Engine.Boss == this && Engine.BossIntroducing && player.InputLocked &&
+        player == Engine.Player && player.Alive && !player.Dying && !player.NoClip &&
+        !player.IsCaptured && !player.Teleporting && player.Health > 0;
+
+    bool IPlayerControlSource.ControlsPlayer(Player player) => HoldsArrival(player);
+
+    PlayerControlFrame IPlayerControlSource.AdvancePlayerControl(Player player) =>
+        X2PlayerWaitAdapter.Advance(player, hatchWait ??= new());
+
+    PlayerPoseOverlay? IPlayerPoseEffect.GetPlayerPose(Player player) =>
+        hatchWait != null && HoldsArrival(player) ? X2PlayerWaitAdapter.SelectPose(Engine, hatchWait) : null;
 
     void IX2HatchEncounter.OnHatchClosed(Player player)
     {

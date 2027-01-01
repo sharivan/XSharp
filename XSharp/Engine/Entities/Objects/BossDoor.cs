@@ -829,6 +829,9 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement,
         // respawn markers here, before a battle can lock the player.
         if (Engine.CurrentGame == OriginalGame.X1)
             Engine.ReleaseX1DoorEvents();
+        else if (FloorPanel)
+            foreach (var region in Engine.Entities.OfType<CameraLockTrigger>())
+                region.ReleaseFloorPanel(Engine.Player);
         if (StartBossBattle)
         {
             Engine.StartBossBattle();

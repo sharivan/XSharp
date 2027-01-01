@@ -273,6 +273,35 @@ comparison. The physical clock continues through the calls and the
 | Decoder decision $00:812B | 1935973856 | 2452569614 |
 | Loading visits after setup | 46 | 47 |
 
+## Returning control to the live stage
+
+The packaged checkpoint starts X at Y = 736. After the panel motion
+the position is 811.75. At release the held camera region has already
+seen the player at $1D28. Its request sets $1E78 to 768 with the
+effective top and viewport still at 767. The next two updates move
+$1E6A and $1E60 in that order. Applying the contact a frame later had
+left the first moving view at 767. The door now lets the same native
+region reapply its bounds on release with its ordinary contact checks.
+
+Action $1E initializes the air pose on its first visit. $08:A76E
+checks the preceding contact before $08:C61A moves X. In dry air the
+displacement reaches 1,472 subpixels per update and the stored speed
+stays at 1,408. The old ordinary fall moved on the setup visit. On
+the return, 76 of 83 vertical positions and all 83 stored speeds
+differed. Floor contact is visit 77, at 1183.5. The standing pose
+starts on visit 78.
+
+`X2Cf0HatchStageTests` checks these 83 updates with the button held
+and released and follows both through the playable handoff. The
+return's 83 logic visits were compared separately against the muted
+BSNES capture through display 6947, omitting repeated displays only
+from the logic comparison. Position, vertical speed and camera top
+agree. The managed host with preloaded art still enters the three
+subsequent owner phases two visits early on this return, affecting
+six comparisons. The variable graphics scheduler remains a separate
+test. This is no claim of agreement for the whole scene or the first
+entry at a different height.
+
 ## Reproduce with local inputs
 
 The comparison uses the first private [scheduler replay](x2-mechaniloid-clock.md)

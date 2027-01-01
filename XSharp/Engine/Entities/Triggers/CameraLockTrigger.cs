@@ -85,6 +85,15 @@ public class CameraLockTrigger : BaseTrigger
         CanContinueTrigger(player, requireContact) && CanAffectGameplay(player) &&
         !(player.CrossingBossDoor && player.DoorHoldsCameraTriggers) && !Engine.HoldsX1DoorEvent(this);
 
+    internal void ReleaseFloorPanel(Player player)
+    {
+        // The contact began under the hatch hold. Sample this native
+        // region before the first free camera update, without entering
+        // the trigger a second time.
+        if (UsesNativeEventSlot && ReapplyWhileTouching && Alive && Hitbox.Contains(player.PixelOrigin))
+            ApplyLimits(player, requireContact: true);
+    }
+
     private void ApplyLimits(Player player, bool requireContact)
     {
         if (!CanApplyLimits(player, requireContact)) return;

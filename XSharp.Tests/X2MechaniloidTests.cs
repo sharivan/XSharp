@@ -208,7 +208,9 @@ public partial class CommonEnemyIntegrationTests
                 Assert.False(boss.HealthHUD.Visible);
             }
         }
-        Assert.Equal((76, 81), (landing, assembled));
+        // The first $1E visit initializes, so the 811.75 entry reaches
+        // the floor on visit 77 ($08:C61A). Preloaded art is unchanged.
+        Assert.Equal((77, 81), (landing, assembled));
         Assert.Equal((7304, 1183), (player.Origin.X.Floor(), player.Origin.Y.Floor()));
         Assert.True(player.Landed && player.InputLocked && boss.Visible);
     }
