@@ -420,7 +420,7 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
 
             if (ExplosionFinished)
                 FinishExplosion();
-            else if (x1)
+            else if (UsesX1DefeatBody)
                 AdvanceX1DefeatBody(holding: false);
 
             ExplodingFrameCounter++;
@@ -645,6 +645,9 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
     // pose clocks and scatter sequence.
     protected virtual bool IsX1Maverick => false;
     protected internal virtual bool UseX1DefeatSequence => IsX1Maverick && Engine.Player?.Physics is StrictMegaManXPhysicsProfile;
+
+    // The actor may retain its native animation without borrowing the player's action slot.
+    protected internal virtual bool UsesX1DefeatBody => UseX1DefeatSequence;
 
     // A mid-stage refight temporarily borrows the room slot from the dormant final boss.
     [field: XSharp.Serialization.NamedSnapshotOnly]

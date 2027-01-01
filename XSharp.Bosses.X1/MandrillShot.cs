@@ -95,9 +95,9 @@ public sealed class MandrillShot : Enemy
         Animating = Visible = false;
         ContactDamage = Ice ? 0 : SparkMandrillSparkControl.ContactDamage;
         InitializeHealth(4);
+        PaletteName = Ice ? MandrillAtlas.IcePalette : MandrillAtlas.SparkPalette;
         if (Ice)
         {
-            PaletteName = MandrillAtlas.IcePalette;
             var data = Fragment(fragment, Engine.RNG.NextAccumulatorValue(), Engine.RNG.NextAccumulatorValue());
             Origin += data.Offset;
             Velocity = data.Speed;

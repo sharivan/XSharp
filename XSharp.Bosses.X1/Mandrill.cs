@@ -14,8 +14,6 @@ using XSharp.Math.Fixed.Geometry;
 using XSharp.Enemies.Common.Native;
 using XSharp.Gameplay.X1;
 using XSharp.Gameplay.X2;
-using XSharp.Graphics;
-using Vector4 = XSharp.Math.Geometry.Vector4;
 using Body = XSharp.Bosses.X1.SparkMandrillControl;
 using Contact = XSharp.Bosses.X1.MandrillContact;
 using Phase = XSharp.Bosses.X1.SparkMandrillState;
@@ -29,6 +27,7 @@ public sealed class Mandrill : Boss, IMandrillFrame, ICameraShakeSource
     public override bool ControlsDoorIntroduction => true;
     public override bool OwnsWeaponCollisionPass => true;
     protected override bool IsX1Maverick => true;
+    protected override bool UsesX1DefeatBody => Engine.Player?.Physics is MegaManXPhysicsProfile;
 
     public override bool IsDoorRematchAt(Vector cameraLeftTop) => Fortress && Control.State == Phase.Admission &&
         cameraLeftTop == Origin - new Vector(208, 72);
@@ -105,6 +104,17 @@ public sealed class Mandrill : Boss, IMandrillFrame, ICameraShakeSource
         Animating = false;
     }
 
+    private void SetEntranceLighting(int brightness)
+    {
+        // $88:9BEE switches $2131 from $AF to $9F at the reveal marker.
+        // The pulses are exempt until then. The backdrop is already black.
+        byte amount = (byte)(brightness << 3);
+        Engine.World.ForegroundLayout.FadingControl.SetRgbSubtraction(amount);
+        Engine.World.BackgroundLayout.FadingControl.SetRgbSubtraction(amount);
+        FadingControl.SetRgbSubtraction(Control.State == Phase.FadeOut ? amount : (byte)0);
+        illuminated = amount != 0;
+    }
+
     protected override void OnThink()
     {
         horizontal.Advance();
@@ -166,12 +176,7 @@ public sealed class Mandrill : Boss, IMandrillFrame, ICameraShakeSource
             if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, 0x2E);
         }
         if (Control.Brightness != 0 || illuminated)
-        {
-            float level = Control.Brightness / 31f;
-            Engine.FadingControl.FadingColor = Color.White;
-            Engine.FadingControl.FadingLevel = new Vector4(level, level, level, 0);
-            illuminated = level != 0;
-        }
+            SetEntranceLighting(Control.Brightness);
         if (Control.State == Phase.FadeIn) return;
         if (step.SelectedAnimation && (before <= Phase.Ready || Control.State == Phase.Defeat))
             SelectPose();
@@ -198,7 +203,7 @@ public sealed class Mandrill : Boss, IMandrillFrame, ICameraShakeSource
         }
 
         SyncPosition();
-        Visible = true;
+        Visible = before != Phase.FadeIn;
         SetCurrentAnimationByName("Body", Pose);
         Animating = false;
         PaletteName = Control.State is Phase.Frozen or Phase.FreezeFall or Phase.Thaw ? MandrillAtlas.IcePalette :
@@ -304,7 +309,7 @@ public sealed class Mandrill : Boss, IMandrillFrame, ICameraShakeSource
     {
         ReleasePlayer();
         MandrillShot.Clear(this);
-        if (illuminated) Engine.FadingControl.FadingLevel = Vector4.Zero;
+        if (illuminated) SetEntranceLighting(0);
         base.OnDeath();
     }
 }

@@ -14,6 +14,7 @@ public enum FadingFlags
     GREEN = 4,
     BLUE = 8,
     RGB_MINIMUM = 16,
+    RGB_SUBTRACT = 32,
 
     ALL = ALPHA | RED | GREEN | BLUE,
     COLORS = RED | GREEN | BLUE
@@ -31,6 +32,12 @@ public class FadingControl : ISerializable
             byte minimum = (byte)(levels.X * 255f + 0.5f);
             return new Color(System.Math.Max(color.R, minimum), System.Math.Max(color.G, minimum),
                 System.Math.Max(color.B, minimum), color.A);
+        }
+        if ((fading.Flags & FadingFlags.RGB_SUBTRACT) != 0)
+        {
+            int amount = (int)(levels.X * 255f + 0.5f);
+            return new Color(System.Math.Max(0, color.R - amount), System.Math.Max(0, color.G - amount),
+                System.Math.Max(0, color.B - amount), color.A);
         }
         var target = fading.FadingColor;
         return new Color(Blend(color.R, target.R, levels.X), Blend(color.G, target.G, levels.Y),
@@ -76,11 +83,21 @@ public class FadingControl : ISerializable
         Flags = minimum == 0 ? FadingFlags.COLORS : FadingFlags.COLORS | FadingFlags.RGB_MINIMUM;
     }
 
+    public void SetRgbSubtraction(byte amount)
+    {
+        float value = amount / 255f;
+        FadingLevel = new Vector4(value, value, value, 0);
+        Flags = amount == 0 ? FadingFlags.COLORS : FadingFlags.COLORS | FadingFlags.RGB_SUBTRACT;
+    }
+
     // Reserve negative alpha in the shader constant and texture cache keys only.
     // The serialized level stays in [0,1] and Start/Reset restore normal blending.
-    public Vector4 RenderLevel => (Flags & FadingFlags.RGB_MINIMUM) != 0
-        ? new Vector4(FadingLevel.X, FadingLevel.Y, FadingLevel.Z, -1)
-        : FadingLevel;
+    public Vector4 RenderLevel => (Flags & (FadingFlags.RGB_MINIMUM | FadingFlags.RGB_SUBTRACT)) switch
+    {
+        FadingFlags.RGB_MINIMUM => new Vector4(FadingLevel.X, FadingLevel.Y, FadingLevel.Z, -1),
+        FadingFlags.RGB_SUBTRACT => new Vector4(FadingLevel.X, FadingLevel.Y, FadingLevel.Z, -2),
+        _ => FadingLevel
+    };
 
     public Color FadingColor
     {

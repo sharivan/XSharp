@@ -20,9 +20,9 @@ public sealed class X1MandrillAtlasTests
             Assert.InRange(cut.X, 0, image.Width - cut.Width);
             Assert.InRange(cut.Y, 0, image.Height - cut.Height);
         }
-        Assert.Equal("9B2434D2F820F12E0FA1F18FA3216C8AFB9CC91A662FDE8332B10BD89367FEF5",
+        Assert.Equal("159A9752BC6C1937349C024E98B8ED5A7CE02D59AB0018B7D9A89D91D49CD5EE",
             Convert.ToHexString(SHA256.HashData(MandrillArt.Palettes)));
-        for (int row = 0; row < 2; row++)
+        for (int row = 0; row < 3; row++)
         {
             var palette = MandrillAtlas.Palette(row);
             var colors = GraphicsDecoder.Palette(MandrillArt.Palettes.Slice(32 * row, 32).ToArray());
@@ -76,7 +76,7 @@ public sealed class X1MandrillAtlasTests
     {
         var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X1")!);
         Assert.Equal(rom.Read(0x86B386, 6), rom.Read(0x86B06D, 6));
-        Assert.Equal(rom.Read(0x85C840, 64), MandrillArt.Palettes.ToArray());
+        Assert.Equal(rom.Read(0x85C840, 96), MandrillArt.Palettes.ToArray());
         Assert.Equal(rom.Read(0xAFDE6B, 0xE013 - 0xDE6B), MandrillArt.Scripts.ToArray());
         var directory = Directory.CreateTempSubdirectory();
         try

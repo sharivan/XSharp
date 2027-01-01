@@ -11,7 +11,7 @@ public static class X1KuwangerArtExporter
 public static class X1MandrillArtExporter
 {
     public static void Export(RomImage rom, string output) =>
-        X1BossArtExporter.Export(rom, output, "Mandrill", "mandrill", 6, 7, 0x8A, 0x1D2, 0x91, 0x8DA51D, 31, 19, 0xAFDE6B);
+        X1BossArtExporter.Export(rom, output, "Mandrill", "mandrill", 6, 7, 0x8A, 0x1D2, 0x91, 0x8DA51D, 31, 19, 0xAFDE6B, paletteBytes: 96);
 }
 
 public static class X1ArmadilloArtExporter

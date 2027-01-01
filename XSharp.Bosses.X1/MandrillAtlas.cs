@@ -10,6 +10,8 @@ internal static class MandrillAtlas
     internal const string Sheet = "X1.SparkMandrill";
     internal const string IcePalette = Sheet + ".Ice";
 
+    internal const string SparkPalette = Sheet + ".Spark";
+
     internal const int Scripts = 0xAFDE6B;
 
     internal static int Read(int address, bool single)
@@ -36,6 +38,7 @@ internal static class MandrillAtlas
         var sheet = engine.CreateSpriteSheet(Sheet, true, true);
         sheet.CurrentPalette = engine.PrecachePalette(Sheet, Palette(0));
         engine.PrecachePalette(IcePalette, Palette(1));
+        engine.PrecachePalette(SparkPalette, Palette(2));
         sheet.CurrentTexture = engine.CreateImageTextureFromEmbeddedResource(typeof(MandrillAtlas).Assembly, "Mandrill.png");
         try
         {

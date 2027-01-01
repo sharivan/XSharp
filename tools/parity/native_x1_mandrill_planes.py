@@ -288,7 +288,7 @@ def check_host(image, reference):
     """Compare a matching local sheet and metadata to the CPU observations, without loading the engine."""
     require(sha256(ATLAS.read_bytes()).hexdigest() == ATLAS_HASH, "Expected the pinned Mandrill sheet")
     source = SOURCE.read_text(encoding="utf8")
-    for name, start, length in (("Palettes", 0x85C840, 64), ("Scripts", 0xAFDE6B, 424)):
+    for name, start, length in (("Palettes", 0x85C840, 96), ("Scripts", 0xAFDE6B, 424)):
         body = source.split(name + " =>")[1].split("];")[0]
         exported = bytes(int(v, 16) for v in re.findall(r"0x([0-9a-fA-F]{2})", body))
         require(exported == asm.read(image, start, length), "Changed " + name)
