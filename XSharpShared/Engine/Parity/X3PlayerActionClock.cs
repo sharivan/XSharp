@@ -27,8 +27,15 @@ internal static class X3PlayerActionClock
             nextTimer = 0;
             return dispatch + guards + 696;
         }
+        if (level == 10)
+        {
+            // $04:AD28 rewrites +$57 before checking held fire. The
+            // release branch at $AD38 is outside this preparation.
+            nextTimer = 201;
+            return dispatch + guards + 788;
+        }
         if (level is not (4 or 6 or 8))
-            throw new NotSupportedException("Only idle and the three held-charge paths have ordinary clocks.");
+            throw new NotSupportedException("Expected idle or an ordinary held-charge level.");
 
         // INC $57 precedes the comparison. An overflow restarts the byte.
         nextTimer = unchecked((byte)(timer + 1));

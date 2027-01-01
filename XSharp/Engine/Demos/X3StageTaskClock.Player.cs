@@ -60,7 +60,12 @@ internal sealed partial class X3StageTaskClock
 
             movement = X3PlayerActionClock.Cleanup(0, out _);
             bool fire = (input.Held & 0x4000) != 0;
-            if ((input.Pressed & 0x4B00) == 0 && (fire ? charge.Phase is 4 or 6 or 8 : charge.Phase == 0) &&
+            // A full charge can keep its previous counter when $AB6A
+            // returns early for a charged weapon or the $12 selection.
+            bool full = charge.Phase == 10 && x.HasX3ArmUpgrade && before.Selection != 0x12 &&
+                !x.ChargedBusterActive && !game.SaberWeaponsActive &&
+                !before.Actors.Values.Any(a => a.Owner is X3FrostShieldWeapon { Charged: true });
+            if ((input.Pressed & 0x4B00) == 0 && (fire ? charge.Phase is 4 or 6 or 8 || full : charge.Phase == 0) &&
                 ((input.Pressed & 0x80) == 0 || start))
             {
                 int setup = X3PlayerActionClock.Prepare(charge.Phase, charge.Counter, out byte phase, out byte counter, start);

@@ -51,6 +51,10 @@ public sealed class X3StageClockEvidenceTests
         // one task. Compare to independent totals after playback.
         int[] loops = [268, 270, 726, 733, 832, 2913];
         foreach (int task in loops) Assert.Contains(task, measured.Keys);
+        // The transition into full charge and the following held visits
+        // are distinct. Only the latter force the counter to 201.
+        int[] fullCharge = [883, 885, 890, 892];
+        foreach (int task in fullCharge) Assert.Contains(task, measured.Keys);
         Assert.Contains(2910, measured.Keys);
         Assert.Contains(4011, measured.Keys);
         Assert.Contains(4354, measured.Keys);
@@ -63,7 +67,7 @@ public sealed class X3StageClockEvidenceTests
             if (!measured.Remove(task, out var work)) continue;
             var ram = row.GetProperty("Memory").GetBytesFromBase64();
             int reference = row.GetProperty("Front").GetInt32();
-            if (loops.Contains(task)) Assert.Equal(reference, work.Front);
+            if (loops.Contains(task) || fullCharge.Contains(task)) Assert.Equal(reference, work.Front);
             Assert.True(work.Front <= reference, $"Task {task}, projected CPU {work.Front} exceeds {reference}.");
             var records = Records(ram).ToArray();
             Assert.Equal(records.Length, work.Records);

@@ -71,6 +71,18 @@ public sealed partial class X3TaskClockCaptureTests
     }
 
     [Theory]
+    [InlineData(0, false, 3192)]
+    [InlineData(200, false, 3192)]
+    [InlineData(201, false, 3192)]
+    [InlineData(255, false, 3192)]
+    [InlineData(201, true, 4770)]
+    public void HeldCrossChargeRewritesTheCounter(byte timer, bool startingDash, int cost)
+    {
+        Assert.Equal(cost, X3PlayerActionClock.Prepare(10, timer, out byte level, out byte counter, startingDash));
+        Assert.Equal((10, 201), ((int)level, (int)counter));
+    }
+
+    [Theory]
     [InlineData(0, 6832)]
     [InlineData(10, 8572)]
     [InlineData(12, 8920)]
