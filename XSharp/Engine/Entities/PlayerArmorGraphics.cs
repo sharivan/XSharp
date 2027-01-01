@@ -187,11 +187,11 @@ public partial class Player
     internal bool TryGetNativeArmorPose(out NativeArmorPose pose) =>
         TryGetNativeArmorPose(out pose, out _);
 
-    internal bool TryGetNativeArmorPose(out NativeArmorPose pose, out byte? x3Ticks)
+    internal bool TryGetNativeArmorPose(out NativeArmorPose pose, out byte? armorTicks)
     {
         // Active arm shots already expose their script through the
-        // arm controller. Other X3 poses can outlive that controller.
-        x3Ticks = null;
+        // arm controller. Other poses can outlive that controller.
+        armorTicks = null;
         if (nativeArmFiring?.Active == true)
         {
             pose = new(nativeArmFiring.Game, nativeArmFiring.Snapshot.UsesUpwardSheet, nativeArmFiring.Image);
@@ -202,8 +202,8 @@ public partial class Player
                 WallJumpAge == 1 && UsesX3ArmInterruptions) && RequestPose(outgoing) == null))
         {
             pose = new(NativeChargeGame, false, outgoing);
-            if (UsesX3GroundPresentation && NativeChargeGame == OriginalGame.X3)
-                x3Ticks = x2MovementRequestTicks;
+            if (UsesX2ArmInterruptions || UsesX3GroundPresentation && NativeChargeGame == OriginalGame.X3)
+                armorTicks = x2MovementRequestTicks;
             return true;
         }
         if (armorAirDashControl is { Upward: true } vertical &&
@@ -213,7 +213,7 @@ public partial class Player
             // $08/00 steering or expiry request. The gun reads the same cell.
             pose = new(OriginalGame.X3, true, vertical.UpwardGunImage);
             if (UsesX3GroundPresentation && vertical.UpwardGunTicks != 0)
-                x3Ticks = vertical.UpwardGunTicks;
+                armorTicks = vertical.UpwardGunTicks;
             return true;
         }
         pose = default;

@@ -105,6 +105,7 @@ public sealed partial class LadderGapPhysicsTests
         player.Tick(Keys.LEFT | Keys.DASH);
         observer.AfterPlayerMotion(player);
         Assert.True(player.PostDashing);
+        Assert.True(player.HorizontalDashPresentation is { Sequence: "PreDashing", Image: 54, Ticks: 2 });
         Assert.Equal(origin, player.Origin);
         Assert.Empty(engine.Entities.OfType<NativeDashSpark>());
         var dust = engine.Entities.OfType<NativeDashDust>().SingleOrDefault();

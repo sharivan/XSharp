@@ -3306,6 +3306,14 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                         dashFrameCounter = 0;
                                         Velocity = new Vector(Direction == Direction.LEFT ? -Physics.DashSpeed : Physics.DashSpeed, Velocity.Y);
                                         SetState(idleDashReversal ? PlayerState.POST_DASH : PlayerState.PRE_DASH, 0);
+                                        // X2 $08:9C88 binds the startup row. Reversing
+                                        // direction requests the stop before its first tick.
+                                        if (idleDashReversal && Physics is MegaManX2PhysicsProfile &&
+                                            Engine.PlayerProfile.UsesLegacyVisualProjection)
+                                        {
+                                            dashPose = X2DashPose(0);
+                                            dashTicks = DashCellTicks(0);
+                                        }
                                         if (!idleDashReversal && UsesX1MovementEffects)
                                             EmitX1DashDust();
                                         else if (!idleDashReversal)

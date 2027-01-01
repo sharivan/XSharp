@@ -87,8 +87,8 @@ public partial class Player
         // advancing its clocks or looking up graphics on a render device.
         if ((X2CapturePresentation ?? NativeRecoilPresentation) is { } reaction)
             return (reaction.Image, reaction.Ticks);
-        if (TryGetNativeArmorPose(out var armor) && armor.Game == OriginalGame.X2)
-            return (armor.Image, nativeArmFiring?.Snapshot.Remaining);
+        if (TryGetNativeArmorPose(out var armor, out var retained) && armor.Game == OriginalGame.X2)
+            return (armor.Image, retained ?? nativeArmFiring?.Snapshot.Remaining);
         if (HorizontalDashPresentation is { } dash) return (dash.Image, dash.Ticks);
         if ((X2LandingPresentation ?? X2LadderRequestPresentation ?? X2GroundRequestPresentation) is { } held)
             return (held.Image, held.Ticks);

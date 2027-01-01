@@ -240,8 +240,8 @@ def managed_pose(actor, game):
         arm = x.get('arm', {})
         if arm.get('active'):
             return x['armorImage'], arm.get('remaining')
-        ticks = x.get('x3ArmorTicks') if game == 'x3' else None
-        require(ticks is None or type(ticks) is int and 0 < ticks <= 255, 'Invalid X3 armor clock')
+        ticks = x.get(game + 'ArmorTicks') if game in ('x2', 'x3') else None
+        require(ticks is None or type(ticks) is int and 0 < ticks <= 255, f'Invalid {game.upper()} armor clock')
         return x['armorImage'], ticks
     if game == 'x1' and clocks.get('victory') is not None:
         pose = clocks['victory']

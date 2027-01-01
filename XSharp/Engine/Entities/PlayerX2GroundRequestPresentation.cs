@@ -80,6 +80,13 @@ public partial class Player
         if (next == PlayerState.PRE_WALK)
         {
             x2PreWalkRestartOffset = 0;
+            // $08:96C6 binds the neutral row after the arrival marker.
+            // An immediate movement request retains the held idle cell.
+            if (x2StandCellHeld && Standing && !Shooting && CurrentAnimationName == "Stand")
+            {
+                x2GroundRequest = IdleRequestCell(false);
+                return;
+            }
             // $08:970E falls through to $9747. Advance the outgoing
             // shot once. $A543 loops its two-tick cell on expiration.
             if (UsesX2PreWalkBuster && ReadX2GroundGunPose() == 0 && X2IdleShotBeforeAdvance is { } idleShot)

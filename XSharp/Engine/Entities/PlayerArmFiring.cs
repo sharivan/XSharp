@@ -197,7 +197,7 @@ public partial class Player
                 // Keep the arm image for the request. The next fall update
                 // enters $2F:A530 / $3F:CF2A directly, skipping two cells.
                 x1RequestImage = outgoingImage;
-                if (UsesX3GroundPresentation && NativeChargeGame == Content.OriginalGame.X3)
+                if (UsesX2ArmInterruptions || UsesX3GroundPresentation && NativeChargeGame == Content.OriginalGame.X3)
                     x2MovementRequestTicks = outgoingTicks;
                 x1FallGunAge = X1RiseScriptAge;
             }

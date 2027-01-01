@@ -235,6 +235,26 @@ public sealed class X2RuntimeReadyTests
                 if (display == 227) Assert.Equal((0x8128, 12), ((int)palette.Task.Instruction, (int)palette.Task.Remaining));
             }
             if (display <= 257) Assert.Equal(display < 257 ? 0x22 : 0, clock.Player.Mode);
+            if (display == 258)
+            {
+                Assert.Equal(0xA4D1, clock.Player.Animation.ScriptAddress);
+                Assert.Equal(80, clock.Player.Animation.Remaining);
+                Assert.Equal(clock.Player.Animation.Remaining, game.Player.X2MovementRequestTicks);
+            }
+            if (!burner && display is 450 or 499)
+            {
+                Assert.True(game.Player.TryGetNativeArmorPose(out var armPose, out var remaining));
+                Assert.Equal(display == 450 ? 94 : 98, armPose.Image);
+                Assert.Equal(255, clock.Player.Animation.Remaining);
+                Assert.Equal(clock.Player.Animation.Remaining, remaining);
+            }
+            if (!burner && display is 811 or 812)
+            {
+                Assert.Equal(display == 811 ? 0xA614 : 0xA622, clock.Player.Animation.ScriptAddress);
+                Assert.Equal(display == 811 ? "PreDashing" : "PostDashing", game.Player.HorizontalDashPresentation?.Sequence);
+                Assert.Equal(2, clock.Player.Animation.Remaining);
+                Assert.Equal(clock.Player.Animation.Remaining, game.Player.HorizontalDashPresentation?.Ticks);
+            }
             if (display < firstEnemy) Assert.Null(stage.PendingEnemy);
             if (display == firstEnemy)
                 Assert.Equal(new X2PendingEnemy(0, 0x11, 0, 373, 872, 0xFA0C), stage.PendingEnemy);

@@ -306,8 +306,9 @@ public sealed class MovieSceneTrace
                     { DispatchingAirBurner: true },
                 dashPhase = airDash.Phase.ToString(), dashGame = airDash.Game.ToString(), airDash.Upward
             } : null,
-            armorImage = x.TryGetNativeArmorPose(out var armor, out var x3ArmorTicks) ? (int?)armor.Image : null,
-            x3ArmorTicks,
+            armorImage = x.TryGetNativeArmorPose(out var armor, out var armorTicks) ? (int?)armor.Image : null,
+            x2ArmorTicks = armor.Game == OriginalGame.X2 ? armorTicks : null,
+            x3ArmorTicks = armor.Game == OriginalGame.X3 ? armorTicks : null,
             x1 = x.Physics is StrictMegaManXPhysicsProfile ? new
             {
                 capsule = SelectedX1CapsulePose(engine, x), capsuleDispatch = X1CapsuleDispatch(engine, x),
