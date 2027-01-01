@@ -366,13 +366,21 @@ public sealed partial class LadderGapPhysicsTests
             Assert.Equal(x3 ? OriginalGame.X3 : OriginalGame.X2, pose?.Game);
             int offset = step switch { 2 or 3 => 1, >= 4 and <= 7 => 2, _ => 0 };
             Assert.Equal((byte)((shooting ? 57 : 54) + offset), pose?.Image);
-            if (!airborne || x3)
-                Assert.Equal((byte)(step is 4 or 6 or 7 ? 2 : 1), pose?.Ticks);
-            else
-                Assert.Null(pose?.Ticks);
+            // X2 $54 also exposes +$13. Release holds the sixth tick's
+            // cell and neutral recovery then spends the first stop tick.
+            Assert.Equal((byte)(step is 4 or 6 or 7 ? 2 : 1), pose?.Ticks);
             if (x3)
                 Assert.Null(player.X2DashGunPose);
             Assert.Equal(before, (player.Origin, player.Velocity, player.Hitbox));
+        }
+        if (airborne && !x3)
+        {
+            player.Tick(Keys.NONE, true);
+            Assert.True(player.RecoveringAirDash);
+            var recovery = player.HorizontalDashPresentation;
+            Assert.Equal((byte)(shooting ? 57 : 54), recovery?.Image);
+            Assert.Equal(shooting ? "ShootPostDashing" : "PostDashing", recovery?.Sequence);
+            Assert.Equal((byte)6, recovery?.Ticks);
         }
     }
 }
