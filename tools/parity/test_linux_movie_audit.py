@@ -168,6 +168,32 @@ class LinuxMovieAudit(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "normal unexpected frame shape at 0"):
             check()
 
+    def test_video_batches_keep_each_receipt_separate_and_reopen_every_file(self):
+        from PIL import Image
+
+        def receipt(path, mode, game, count, visits):
+            self.assertEqual((path, "X2", 60, 61), (self.root/mode, game, count, visits))
+            return dict(images={}, pixels=[], dimensions=[], mode=mode)
+
+        runs = [(self.root/m, m) for m in ("normal", "paused-a")]
+        for root, _ in runs:
+            root.mkdir()
+            for n in range(61):
+                Image.new("RGB", (256, 224), (n, 0, 0)).save(root/f"native-{n}.png")
+        with patch.object(audit, "_metadata", side_effect=receipt) as metadata:
+            with patch.object(Image, "open", wraps=Image.open) as decode:
+                a, b = audit.read_runs(runs, "X2", 60)
+                self.assertEqual((2, 61), (metadata.call_count, decode.call_count))
+                self.assertEqual(("normal", "paused-a"), (a["mode"], b["mode"]))
+                self.assertIsNot(a["pixels"], b["pixels"])
+                self.assertEqual(61, len(set(a["pixels"])))
+                self.assertEqual(a["pixels"], b["pixels"])
+            one = audit.read_run(*runs[1], "X2", 60)
+            self.assertEqual(b, one)
+            (runs[1][0]/"native-60.png").unlink()
+            with self.assertRaises(FileNotFoundError):
+                audit.read_runs(runs, "X2", 60)
+
     def test_reordered_or_missing_domains_stop_before_pixel_check(self):
         path = self.root/"domains.csv"
         valid = ["frame,WRAM:131072"]+[f"{i},{sha256(str(i).encode()).hexdigest()}" for i in range(61)]

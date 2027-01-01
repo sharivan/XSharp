@@ -139,9 +139,8 @@ def verify(base, scene_path):
     from native_cx4_windows import data_rom
     ref = sea_reference()
     scene = read_scene(scene_path, ref)
-    runs = []
-    for mode in MODES:
-        folder = private(base/mode)
+    sources = [(private(base/mode), mode) for mode in MODES]
+    for folder, mode in sources:
         movie = folder/"recording.bk2"
         cx4 = folder/"emulator/Firmware/SNES_cx4.rom"
         rom = folder/"source.sfc"
@@ -149,10 +148,10 @@ def verify(base, scene_path):
                 "Different movie or hardware")
         require((folder/"read.lua").read_text(encoding="utf-8") == script(folder, mode),
                 "Command observer changed")
-        run = audit.read_run(folder, mode, "X2", 6086, visits=LAST+1)
+    runs = audit.read_runs(sources, "X2", 6086, visits=LAST+1)
+    for (folder, _), run in zip(sources, runs, strict=True):
         match_scene(run, scene)
         run["trace"] = digest(folder/"edges.csv")
-        runs.append(run)
     a, b = runs
     audit.compare(a, b, MODES[1])
     require(a["trace"] == b["trace"], "Command traces differ")

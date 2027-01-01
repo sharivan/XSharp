@@ -352,11 +352,16 @@ def measure_images(runs, visits):
             record["images"][str(i)] = png
 
 
+def read_runs(sources, game, count, *, visits=VISITS):
+    """Validate each (folder, mode) pair and read the same prefix in lockstep."""
+    runs = [(root, mode, _metadata(root, mode, game, count, visits)) for root, mode in sources]
+    measure_images(runs, visits)
+    return [record for _, _, record in runs]
+
+
 def read_run(root, mode, game, count, *, visits=VISITS):
     """Read the legacy 61 samples or an explicit contiguous prefix of a longer movie."""
-    record = _metadata(root, mode, game, count, visits)
-    measure_images([(root, mode, record)], visits)
-    return record
+    return read_runs([(root, mode)], game, count, visits=visits)[0]
 
 
 def compare(primary, other, mode):
@@ -388,12 +393,10 @@ def framebuffer(root, primary):
 
 
 def summarize(root, game, count, *, modes=MODES, visits=VISITS):
-    runs = [(root/m, m, _metadata(root/m, m, game, count, visits)) for m in modes]
-    measure_images(runs, visits)
-    first = runs[0][2]
+    first, *others = read_runs([(root/m, m) for m in modes], game, count, visits=visits)
     require(first["rom"] == REVISIONS[game], "Unexpected private ROM")
     warnings = {modes[0]: first["warnings"]}
-    for _, mode, other in runs[1:]:
+    for mode, other in zip(modes[1:], others, strict=True):
         warnings[mode] = other["warnings"]
         compare(first, other, mode)
     fields, rows = first["fields"], first["rows"]

@@ -175,9 +175,8 @@ def timeline(data):
 
 def verify(base):
     ref = reference()
-    runs = []
-    for mode in MODES:
-        folder = private(base/mode)
+    sources = [(private(base/mode), mode) for mode in MODES]
+    for folder, mode in sources:
         movie = folder/"recording.bk2"
         rom = folder/"source.sfc"
         firmware = folder/"emulator/Firmware/SNES_cx4.rom"
@@ -186,9 +185,9 @@ def verify(base):
         require((folder/"read.lua").read_text(encoding="utf-8") == script(folder, mode),
                 f"Changed observation script in {mode}")
         require(digest(folder/"low.bin") == ref["scene_sha256"], f"Changed lower WRAM in {mode}")
-        run = audit.read_run(folder, mode, "X2", LAST, visits=LAST+1)
+    runs = audit.read_runs(sources, "X2", LAST, visits=LAST+1)
+    for (folder, _), run in zip(sources, runs, strict=True):
         run["events"] = read_events(folder/"events.csv")
-        runs.append(run)
     normal, paused = runs
     audit.compare(normal, paused, MODES[1])
     for name in ("events.csv", "frames.csv", "domains.csv"):

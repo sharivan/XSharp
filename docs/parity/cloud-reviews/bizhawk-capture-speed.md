@@ -97,6 +97,12 @@ relatório, inclusive a imagem inicial e todas as sequências de hashes.
 | X2, Slope Jumps | 1,728 e 1,414 | 0,399 e 0,390 |
 | X3, subida de Catfish | 1,604 e 1,351 | 0,417 e 0,432 |
 
+O mesmo leitor de pares atende aos observadores de holograma e CX4
+em X2, seleção de fase e pausa em X3. Cada captura conserva sua
+configuração, seus registros e seus próprios resumos. A remoção do
+último arquivo do segundo modo interrompe a auditoria mesmo após uma
+passagem bem-sucedida pelas mesmas pastas.
+
 ## Somente memória e lógica
 
 `tools/parity/linux_wram_reference.py --fast` desliga a renderização

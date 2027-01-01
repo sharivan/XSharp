@@ -220,21 +220,20 @@ def digest(values):
 def replay(folder, branch):
     from linux_x3_contact_mirror import manifest
     ref, index = reference("climb"), manifest()
-    pair = []
-    for mode in MODES:
-        root = private(folder/mode)
+    sources = [(private(folder/mode), mode) for mode in MODES]
+    for root, mode in sources:
         require((root/"read.lua").read_text(encoding="utf-8") == script(root, mode, branch), "Different observer")
         require(audit.inspect(root/"recording.bk2", root/"source.sfc", root/"emulator/Firmware/SNES_cx4.rom")
                 == ("X3", ref["inputs"]), "Different input or core")
         status = (root/"runtime.txt").read_text(encoding="utf-8").splitlines()
         require([s for s in status if s.startswith(("branch ", "admit "))] ==
                 ["branch false 0", "admit 1 4 4 64 192 0 0 0"], "Different seed or game-mode transition")
-        data = audit.read_run(root, mode, "X3", ref["inputs"], visits=LAST[branch]+1)
+    pair = audit.read_runs(sources, "X3", ref["inputs"], visits=LAST[branch]+1)
+    for data in pair:
         require(data["movie"] == ref["movie_sha256"] and data["rom"] == audit.REVISIONS["X3"]
                 and data["emulator"] == index["emuhawkSha256"] and data["core"] == index["waterboxFileSha256"]
                 and set(data["fields"]) == {"frame", "APURAM:65536", *(f"{k}:{v}" for k, v in audit.SIZES.items())},
                 "Runtime or domains changed")
-        pair.append(data)
     audit.compare(*pair, branch)
     left, right = [folder/m for m in MODES]
     files = {}

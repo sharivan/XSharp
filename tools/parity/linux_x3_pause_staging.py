@@ -255,9 +255,8 @@ def digest_list(rows):
 
 
 def check_pair(base, branch, ref, index):
-    runs = []
-    for mode in MODES:
-        folder = private(base/mode)
+    sources = [(private(base/mode), mode) for mode in MODES]
+    for folder, mode in sources:
         movie = folder/"recording.bk2"
         require(audit.digest(movie) == ref["movie_sha256"] and
                 audit.inspect(movie, folder/"source.sfc", folder/"emulator/Firmware/SNES_cx4.rom")
@@ -270,11 +269,11 @@ def check_pair(base, branch, ref, index):
             expected += ["availability 110 0 128", "restore 112 0"]
         require([s for s in lines if s.startswith(("branch ", "availability ", "restore "))] == expected,
                 "Unexpected branch or availability condition")
-        info = audit.read_run(folder, mode, "X3", ref["inputs"], visits=SAMPLES)
+    runs = audit.read_runs(sources, "X3", ref["inputs"], visits=SAMPLES)
+    for info in runs:
         require(info["emulator"] == index["emuhawkSha256"] and info["core"] == index["waterboxFileSha256"]
                 and set(info["fields"]) == {"frame", *(f"{k}:{v}" for k, v in REGIONS.items())},
                 "Runtime or memory domains changed")
-        runs.append(info)
     audit.compare(*runs, branch)
     for name in TRACES:
         require((base/MODES[0]/name).read_bytes() == (base/MODES[1]/name).read_bytes(), f"Different {name}")
