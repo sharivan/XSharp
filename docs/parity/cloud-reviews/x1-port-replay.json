@@ -3112,14 +3112,14 @@
         "firstDifference": {}
       },
       "layers": {
-        "equal": 20150,
+        "equal": 22482,
         "different": 0,
-        "unavailable": 9736,
+        "unavailable": 9773,
         "byField": {
           "child": [
-            24,
+            2356,
             0,
-            1
+            38
           ],
           "effect": [
             8092,
@@ -3150,9 +3150,9 @@
         "firstDifference": {}
       },
       "order": {
-        "equal": 32358,
+        "equal": 41705,
         "different": 0,
-        "unavailable": 19571,
+        "unavailable": 23250,
         "firstUnavailable": {
           "frame": 29,
           "address": 6440,
@@ -3463,57 +3463,95 @@
         },
         "child": {
           "occupied": 2394,
-          "matched": 25,
-          "unlinked": 2369,
+          "matched": 2394,
+          "unlinked": 0,
           "ambiguous": 0,
           "selectorMismatch": 0,
           "unmappedSelector": 0,
           "emptyLinked": 0,
-          "firstMismatch": {
-            "unlinked": 3262
-          },
+          "firstMismatch": {},
           "fields": {
-            "equal": 194,
+            "equal": 32811,
             "different": 0,
             "unavailable": 0,
             "byField": {
               "animationCursor": [
-                24,
+                2356,
                 0,
                 0
               ],
               "animationFlags": [
-                24,
+                2356,
+                0,
+                0
+              ],
+              "bossLink": [
+                2369,
+                0,
+                0
+              ],
+              "direction": [
+                2332,
+                0,
+                0
+              ],
+              "health": [
+                1132,
+                0,
+                0
+              ],
+              "horizontalVelocity": [
+                1244,
                 0,
                 0
               ],
               "image": [
-                24,
+                2356,
                 0,
                 0
               ],
               "imageTimer": [
-                24,
+                2356,
                 0,
                 0
               ],
               "lifecycle": [
-                25,
+                2394,
+                0,
+                0
+              ],
+              "lifetime": [
+                1200,
+                0,
+                0
+              ],
+              "parameter": [
+                2369,
+                0,
+                0
+              ],
+              "phase": [
+                2369,
                 0,
                 0
               ],
               "position": [
-                25,
+                2394,
+                0,
+                0
+              ],
+              "queue": [
+                2332,
                 0,
                 0
               ],
               "velocity": [
-                24,
+                896,
                 0,
                 0
               ],
               "visible": [
-                24,
+                2356,
                 0,
                 0
               ]

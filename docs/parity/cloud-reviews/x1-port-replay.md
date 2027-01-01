@@ -12,7 +12,7 @@ ensaio. Nenhum desses resultados certifica um filme inteiro.
 | Paredes de Kuwanger, controle com três inimigos derrotados | 1.150 | 46.068 / 0 | 3.546 / 3.546 | 18.645 / 0 |
 | Início de Penguin e caverna | 3.830 | 144.245 / 0 | 19.889 / 20.016 | 141.190 / 0 |
 | Cápsula de Penguin, início independente | 1.610 | 58.769 / 0 | 9.916 / 9.916 | 65.336 / 0 |
-| Saída da cápsula, Ride Armor, portas e luta | 5.413 | 204.387 / 0 | 33.620 / 36.217 | 282.777 / 0 |
+| Saída da cápsula, Ride Armor, portas e luta | 5.413 | 204.387 / 0 | 35.989 / 36.217 | 315.394 / 0 |
 
 Uma ocupação é um endereço ocupado durante uma amostra. O leitor exige um
 único proprietário ativo no endereço e o mesmo seletor de rotina. As
@@ -23,9 +23,9 @@ pode coincidir sem que exista uma leitura da sua próxima animação.
 
 ## Prioridades gráficas
 
-Das 44.157 comparações com dados disponíveis, 11.992 são de X e 32.165
+Das 46.489 comparações com dados disponíveis, 11.992 são de X e 34.497
 dos outros sprites. Todas coincidiram. O campo `layers` separa essas
-medições dos demais resultados e registra as 17.124 visitas sem comparação
+medições dos demais resultados e registra as 17.161 visitas sem comparação
 possível. Entre elas há 128 amostras de preparação e 302 com X oculto.
 A visita de um objeto corresponde a uma observação em um quadro.
 
@@ -35,7 +35,7 @@ A visita de um objeto corresponde a uma observação em um quadro.
 | Paredes | 1.326 | 0 | 1.160 |
 | Início | 15.119 | 0 | 4.057 |
 | Cápsula | 6.884 | 0 | 1.323 |
-| Ride Armor | 20.150 | 0 | 9.736 |
+| Ride Armor | 22.482 | 0 | 9.773 |
 
 Antes das correções, 116 visitas de Tombot no percurso da Ride Armor
 usavam OBJ2 em vez de OBJ3, a partir do quadro 830. As pequenas explosões
@@ -60,11 +60,11 @@ ordem interna indeterminada.
 | Paredes | 176 | 0 | 88 | — |
 | Início | 25.625 | 0 | 7.618 | — |
 | Cápsula | 6.097 | 0 | 15.284 | — |
-| Ride Armor | 32.358 | 0 | 19.571 | — |
+| Ride Armor | 41.705 | 0 | 23.250 | — |
 
 A primeira medição apontava 14.617 divergências na ordem de envio. Com as
-filas e a ordem de processamento de X1, os 64.554 pares comparáveis
-coincidiram. Outros 42.781 pares continuam sem ordem comprovada. Os totais
+filas e a ordem de processamento de X1, os 73.901 pares comparáveis
+coincidiram. Outros 46.460 pares continuam sem ordem comprovada. Os totais
 incluem os rastros de Batton Bone, a alavanca de Penguin e os efeitos de gelo e neve.
 Essas medidas descrevem a ordem de desenho. A sobreposição de pixels
 depende também da imagem, do recorte e da posição de cada peça.
@@ -120,8 +120,25 @@ divergências de camada e 124 inversões entre objetos do mesmo plano. A
 temporizador do bloco e os de velocidade dos fragmentos.
 
 Com as frações preservadas, as 2.692 diferenças de posição desapareceram.
-Das 36.217 ocupações da última rota, 2.369 registros de projéteis ainda
-não têm vínculo e 228 efeitos ainda não têm seletor identificado.
+
+### Neve, esculturas e tiros de gelo
+
+No quadro 3.262, o primeiro sopro usa o registro $1428. A
+[rotina $1A](../native-code/x1/x1-pool-f793-1a.md) começa com a fila
+do proprietário anterior. Por isso o mesmo endereço usa a fila 6
+após Snow Shooter e a fila 2 após o tiro de gelo. Em 3.318 a nuvem
+precede as duas esculturas. O teste de lotação repete essa ordem
+com zero, uma, duas e três vagas. A primeira descida conserva a fração
+vertical e a checagem de piso muda depois do contato. A rajada desloca
+as esculturas em 3.607 e 4.122, antes da próxima visita do chefe.
+
+O tiro ainda se desloca quatro pixels em 4.346. A passagem seguinte
+observa a derrota e libera o registro em 4.347, mesmo com os sprites
+congelados. As 2.369 novas ocupações incluem 1.230 da neve, 1.092 das
+esculturas e 47 dos tiros. Todos os 2.394 registros de projéteis do
+percurso têm um vínculo único, com 32.811 comparações de campos iguais.
+Das 36.217 ocupações da rota, 228 efeitos ainda não têm seletor
+identificado. No início de Penguin há 127 efeitos sem vínculo.
 
 ## Reprodução
 

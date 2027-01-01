@@ -345,7 +345,11 @@ public abstract partial class BaseEngine
             else
                 entity.DoFrame();
 
-            if (UpdatePlayerPhysicsBeforeActors && IsPlayerWeapon(entity))
+            // X1 $80:D257 completes the hostile shot pass before $D271.
+            // A killing hit in the enemy pass can freeze later PostThink
+            // calls, but must not cancel the projectile's final movement.
+            if (UpdatePlayerPhysicsBeforeActors && (IsPlayerWeapon(entity) ||
+                CurrentGame == OriginalGame.X1 && entity is IX1HostileProjectile { FinishMotionBeforeEnemies: true }))
             {
                 entity.PostThink();
                 earlyPostThinkEntities.Add(entity);

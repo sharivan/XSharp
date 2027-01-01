@@ -259,6 +259,35 @@ public sealed class X1PenguinEndingRouteTests
         Assert.Equal((t, occupied), (t, live.Length));
     }
 
+    private static void PenguinChildren(int t, ReadOnlySpan<byte> row, BaseEngine engine)
+    {
+        // Both $1A subtypes share the eight hostile shot slots with $06.
+        // Include reservations from the previous enemy pass.
+        var live = engine.Entities.OfType<Sprite>().Where(s =>
+            s is PenguinSnow or PenguinSculpture or PenguinIce &&
+            (s.Spawning || s.Alive) && !s.MarkedToRemove).ToArray();
+        int occupied = 0;
+        for (int k = 0x1428; k < 0x1628; k += 64)
+        {
+            if (row[k] == 0 || row[k + 10] is not (6 or 0x1A)) continue;
+            occupied++;
+            var actor = Array.Find(live, s => s.CameraEventSlotAddress == k);
+            Assert.True(actor != null, $"Unowned Penguin projectile at {t}, ${k:X4}, ID ${row[k + 10]:X2}");
+            var pool = Assert.Single(engine.Entities.OfType<SnesObjectPoolController>(), p => p.StartAddress == 0x1428).Pool;
+            Assert.True(pool.TryGetOwnedSlot(actor!.Index, out var slot));
+            Assert.Equal(k, slot.Address);
+            int selector = actor switch { PenguinSnow => 0x1A, PenguinSculpture => 0x11A, _ => 6 };
+            Assert.Equal((t, k, (int)Word(row, k + 10)), (t, k, selector));
+            Assert.Equal((t, k, row[k + 1] == 0), (t, k, actor.Spawning));
+            Assert.Equal((t, k, Coordinate(row, k + 4), Coordinate(row, k + 7)),
+                (t, k, actor.Origin.X.RawValue >> 8, actor.Origin.Y.RawValue >> 8));
+            if (!actor.Spawning)
+                Assert.Equal((t, k, (row[k + 14] & 128) != 0, (byte?)row[k + 18]),
+                    (t, k, actor.Visible, actor.ReleasedQueue));
+        }
+        Assert.Equal((t, occupied), (t, live.Length));
+    }
+
     private static void PenguinIceEffects(int t, ReadOnlySpan<byte> row, BaseEngine engine)
     {
         // $81:BE11 shares the same $08 record for the attached ice and
@@ -402,6 +431,7 @@ public sealed class X1PenguinEndingRouteTests
             ReusedCapsuleSlot(count, row, engine);
             SnowballFragments(count, row, engine);
             PenguinIceEffects(count, row, engine);
+            PenguinChildren(count, row, engine);
             // Door release, four blocked displays, return and first new visits.
             if (count is >= 2510 and <= 2518)
                 DashDust(count, row, engine);

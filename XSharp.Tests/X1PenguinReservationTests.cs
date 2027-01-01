@@ -15,6 +15,60 @@ namespace XSharp.Tests;
 public sealed partial class LadderGapPhysicsTests
 {
     [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void PenguinBreathReservesThePuffBeforeEitherSculpture(int free)
+    {
+        var boss = PreparePenguinEntry();
+        engine.UseOriginalObjectSlots = true;
+        boss.CameraEventSlotAddress = 0x0E68;
+        boss.Origin = (184, 64);
+        boss.Direction = Direction.LEFT;
+        const BindingFlags lookup = BindingFlags.Instance | BindingFlags.NonPublic;
+        T Field<T>(string name) => (T)typeof(BaseEngine).GetField(name, lookup)!.GetValue(engine)!;
+        var actions = Field<Dictionary<string, PrecacheAction>>("precacheActions");
+        foreach (Type type in new[] { typeof(PenguinSnow), typeof(PenguinSculpture) })
+            actions[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        var sheets = Field<List<SpriteSheet>>("spriteSheets");
+        Field<Dictionary<string, int>>("spriteSheetsByName")["ChillPenguin"] = sheets.Count;
+        var sheet = new Sheet();
+        sheet.AddFrameSquence("Snow").AddFrame(new Box(0, 0, 8, 8), ChillPenguin.PENGUIN_SNOW_HITBOX, 1, true);
+        sheet.AddFrameSquence("Sculpture").AddFrame(new Box(0, 0, 8, 8),
+            ChillPenguin.PENGUIN_SCULPTURE_HITBOX, 1, true);
+        sheets.Add(sheet);
+
+        var first = engine.Entities.Create<PenguinSculpture>(new { Shooter = boss });
+        var second = engine.Entities.Create<PenguinSculpture>(new { Shooter = boss });
+        typeof(ChillPenguin).GetField("sculpture1", lookup)!.SetValue(boss, first);
+        typeof(ChillPenguin).GetField("sculpture2", lookup)!.SetValue(boss, second);
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1428, 64, 8).Pool;
+        for (int i = 0; i < 8 - free; i++)
+            Assert.True(pool.TryAllocate(7000 + i, out _));
+
+        typeof(ChillPenguin).GetMethod("OnBlowing", lookup)!.Invoke(boss,
+            [null, (long)ChillPenguin.PENGUIN_BLOW_FRAMES_TO_SPAWN_SCULPTURES]);
+        Assert.Equal(0, pool.FreeCount);
+        var puffs = engine.Entities.OfType<PenguinSnow>().ToArray();
+        Assert.Equal(free > 0 ? 1 : 0, puffs.Length);
+        Assert.Equal(free > 1, first.Target.Spawning);
+        Assert.Equal(free > 2, second.Target.Spawning);
+        if (free == 0) return;
+        var slots = new Sprite[] { puffs[0], first.Target, second.Target };
+        int[] expectedX = [158, 136, 104];
+        for (int i = 0; i < free; i++)
+        {
+            var actor = slots[i];
+            Assert.True(actor.Spawning);
+            Assert.True(pool.TryGetOwnedSlot(actor.Index, out var slot));
+            Assert.Equal(0x1428 + (8 - free + i) * 64, slot.Address);
+            Assert.Equal(slot.Address, actor.CameraEventSlotAddress);
+            Assert.Equal(expectedX[i], actor.Origin.X.Floor());
+        }
+    }
+
+    [Theory]
     [InlineData(31, 0)]
     [InlineData(29, 2)]
     [InlineData(26, 4)]

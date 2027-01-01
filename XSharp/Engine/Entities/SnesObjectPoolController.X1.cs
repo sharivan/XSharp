@@ -26,6 +26,10 @@ public sealed partial class SnesObjectPoolController
         }
         if (StartAddress == 0x0E68 && actor is Enemies.Snowball.Snowball snow)
             snow.RetainedQueue = Pool.ReadRetainedByte(actor.Index, 0x12);
+        if (StartAddress == 0x1428 && actor is Enemies.Bosses.ChillPenguin.PenguinSnow puff)
+            puff.RetainedQueue = Pool.ReadRetainedByte(actor.Index, 0x12);
+        if (StartAddress == 0x1428 && actor is Enemies.Bosses.ChillPenguin.PenguinSculpture statue)
+            statue.RetainedQueue = Pool.ReadRetainedByte(actor.Index, 0x12);
         if (StartAddress == 0x1928 && actor is X1MovementFlash spark)
             spark.RetainedQueue = Pool.ReadRetainedByte(actor.Index, 0x12);
         if (StartAddress == 0x1928 && actor is X1HurtPulse pulse)

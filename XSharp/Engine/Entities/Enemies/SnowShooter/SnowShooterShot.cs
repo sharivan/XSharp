@@ -58,7 +58,10 @@ public class SnowShooterShot : Enemy
     {
         if (NativeSlot.Address != 0)
         {
-            SnesObjectPoolController.GetOrCreate(Engine, 0x1428, 64, 8).Pool.Release(Index, Origin);
+            var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1428, 64, 8).Pool;
+            if (Alive && pool.TryGetOwnedSlot(Index, out var slot) && slot.Address == NativeSlot.Address)
+                pool.WriteRetainedByte(Index, 0x12, 6);
+            pool.Release(Index, Origin);
             if (CameraEventSlotAddress == NativeSlot.Address)
                 CameraEventSlotAddress = 0;
         }

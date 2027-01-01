@@ -29,6 +29,9 @@ DOOR = CORE + 'Objects.X1VerticalDoor'
 PENGUIN_LEVER = ENEMY + 'Bosses.ChillPenguin.PenguinLever'
 PENGUIN_SHARD = ENEMY + 'Bosses.ChillPenguin.PenguinIceExplosionEffect'
 PENGUIN_BLOCK = ENEMY + 'Bosses.ChillPenguin.PenguinFrozenBlock'
+PENGUIN_ICE = ENEMY + 'Bosses.ChillPenguin.PenguinIce'
+PENGUIN_SNOW = ENEMY + 'Bosses.ChillPenguin.PenguinSnow'
+PENGUIN_SCULPTURE = ENEMY + 'Bosses.ChillPenguin.PenguinSculpture'
 FLASH = EFFECT + 'X1MovementFlash'
 ARMOR_TRAIL = X1 + 'IntroArmorTrail'
 ARMOR_DUST = OBJECT + 'RideArmorDust'
@@ -76,6 +79,7 @@ SELECTORS = {
     },
     'child': {
         X1 + 'DodgeBlasterShot': 2, ENEMY + 'Flammingle.FlammingleShot': 3,
+        PENGUIN_ICE: 6, PENGUIN_SNOW: 0x1A, PENGUIN_SCULPTURE: 0x1A,
         ENEMY + 'AxeMax.AxeMaxTrunkBase': 8, ENEMY + 'AxeMax.AxeMaxTrunk': 8,
         X1 + 'CrusherHead': 9, X1 + 'RoadAttackerShot': 0x0A, ENEMY + 'BombBeen.BombBeenBomb': 0x0B,
         BOSS + 'BeeBladerShot': 0x0D,
@@ -457,6 +461,54 @@ def item_fields(actor, slot, details, fields):
             fields['animationFrame'] = None, None
 
 
+def penguin_child_fields(actor, slot, details):
+    # $81:BF18/BF52 initialize the link and integer coordinates on
+    # reservation. Both $1A variants preserve the previous list at +12.
+    name = actor['type']
+    parameter = int(name == PENGUIN_SCULPTURE)
+    if slot[11] != parameter:
+        return {'parameter': (slot[11], parameter)}
+    fields = {'position': position(actor, slot), 'lifecycle': lifecycle(actor, slot),
+              'parameter': (slot[11], parameter), 'bossLink': (word(slot, 12), details.get('bossLink')),
+              'phase': (slot[1], details.get('phase'))}
+    if not slot[1] or actor['state']['spawning']:
+        return fields
+    fields['visible'] = bool(slot[14] & 128), actor.get('visible')
+    fields['queue'] = slot[18], details.get('queue')
+    fields['direction'] = 4 if slot[17] & 64 else 1, actor['state'].get('direction')
+    if name != PENGUIN_SNOW:
+        fields['health'] = (slot[0x27] & 127) << 16, actor.get('health')
+    # $81:BC56 stores VY for the arcs. Linear ice and breath only update
+    # X. Sculpture velocity remains stale until the first descent.
+    if name == PENGUIN_SCULPTURE:
+        if slot[1] >= 6:
+            fields['velocity'] = velocity(actor, slot)
+    elif name == PENGUIN_ICE and slot[1] in (2, 4):
+        fields['velocity'] = velocity(actor, slot)
+    else:
+        fields['horizontalVelocity'] = horizontal(actor, slot)
+    if name == PENGUIN_SNOW:
+        fields['lifetime'] = slot[0x34], details.get('lifetime')
+
+    # $AF:D097/D0B9/D100. Derive the script cell from the displayed
+    # sequence and expanded frame, independently of the movement clock.
+    anim = actor.get('animation') or {}
+    frame, sequence = anim.get('frame'), anim.get('sequence')
+    script = {}
+    if type(frame) is int:
+        if name == PENGUIN_SNOW and sequence == 'Snow' and 0 <= frame < 15:
+            script = dict(image=32 + frame if frame < 10 else 17 + frame, remaining=1,
+                          cursor=0xD0B9 + 3 * frame, flags=128 if frame == 14 else 0)
+        elif name == PENGUIN_SCULPTURE and sequence == 'Sculpture' and 0 <= frame <= 57:
+            image = frame // 19
+            script = dict(image=image, remaining=details.get('remaining'),
+                          cursor=0xD100 + 3 * image, flags=128 if image == 3 else 0)
+        elif name == PENGUIN_ICE and sequence == 'Ice' and frame == 0:
+            script = dict(image=21, remaining=4, cursor=0xD097, flags=128)
+    clock(fields, slot, script)
+    return fields
+
+
 def child_fields(actor, slot, details, fields):
     code = slot[10]
     if code in (0x13, 0x27):
@@ -778,6 +830,8 @@ def measurements(pool, actor, slot):
     if name in capsule.ENEMIES or name in capsule.EFFECTS:
         return capsule.measurements(actor, slot)
 
+    if pool == 'child' and code in (6, 0x1A) and name in (PENGUIN_ICE, PENGUIN_SNOW, PENGUIN_SCULPTURE):
+        return penguin_child_fields(actor, slot, details)
     if pool == 'child' and code == 9:
         # The Crusher head is already a live sprite during the undrawn
         # setup tick. $82:85B4 only initializes HP on the next dispatch.

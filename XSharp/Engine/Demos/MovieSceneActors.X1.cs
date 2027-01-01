@@ -205,6 +205,24 @@ internal static partial class MovieSceneActors
         {
             shooter.Phase, shooter.Counter, script = X1Script(shooter.Animation)
         },
+        // $81:BF18/BF52 reserve the owner link before first dispatch.
+        // Export the live controller clocks. The probe reads the displayed
+        // image from the real animation, independently of these counters.
+        PenguinSnow { Slotted: true } puff => new
+        {
+            phase = puff.Spawning ? 0 : 2, bossLink = puff.Shooter?.CameraEventSlotAddress,
+            queue = puff.ReleasedQueue, lifetime = puff.Remaining
+        },
+        PenguinSculpture { Slotted: true } sculpture => new
+        {
+            phase = sculpture.Spawning ? 0 : sculpture.Phase, bossLink = sculpture.Shooter?.CameraEventSlotAddress,
+            queue = sculpture.ReleasedQueue, remaining = sculpture.GrowthTimer
+        },
+        PenguinIce { Slotted: true } projectile => new
+        {
+            phase = projectile.Spawning ? 0 : projectile.Phase, bossLink = projectile.Shooter?.CameraEventSlotAddress,
+            queue = projectile.ReleasedQueue
+        },
         PenguinFrozenBlock { NativeSlot: >= 0 } ice =>
             X1PenguinIce(ice, ice.NativeSlot, ice.Remaining, null),
         PenguinIceExplosionEffect { NativeSlot: >= 0 } shard =>

@@ -180,6 +180,64 @@ class MovieSceneActorsX1Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             marker()
 
+    def test_penguin_children_only_inherit_the_fields_the_dispatcher_preserves(self):
+        base = 'Enemies.Bosses.ChillPenguin.Penguin'
+        puff = entity(base + 'Snow', pending=True, details=dict(phase=0, bossLink=0xE68))
+        slot = record(0x1A, phase=0)
+        slot[12:14] = bytes.fromhex('68 0e')
+        slot[26:30] = bytes.fromhex('00 fc 00 02')
+        self.assertEqual(0x1A, dispatch('child', puff))
+        self.assertIsNone(dispatch('enemy', puff))
+        self.assertEqual({'position', 'lifecycle', 'parameter', 'phase', 'bossLink'},
+                         set(measurements('child', puff, slot)))
+        slot[1], slot[14], slot[17], slot[18], slot[19] = 2, 129, 43, 6, 1
+        slot[20:24] = bytes.fromhex('b9 d0 67 a0')
+        slot[27], slot[52] = 254, 40
+        puff.update(state=dict(alive=True, spawning=False, direction=1), visible=True,
+                    animation=dict(sequence='Snow', frame=0), velocity=[-2 << 16, 0])
+        puff['nativeActor'].update(phase=2, lifetime=40, queue=6)
+        fields = measurements('child', puff, slot)
+        self.assertNotIn('velocity', fields)
+        self.assertNotIn('health', fields)
+        self.assertEqual((-2 << 16, -2 << 16), fields['horizontalVelocity'])
+        self.assertEqual((40, 40), fields['lifetime'])
+        self.assertEqual((6, 6), fields['queue'])
+        self.assertEqual((32, 32), fields['image'])
+        puff['animation']['frame'] = 14
+        fields = measurements('child', puff, slot)
+        self.assertEqual((32, 31), fields['image'])
+        self.assertEqual((0, 128), fields['animationFlags'])
+        self.assertEqual((0xD0B9, 0xD0E3), fields['animationCursor'])
+        slot[11] = 1
+        self.assertEqual({'parameter': (1, 0)}, measurements('child', puff, slot))
+
+        statue = entity(base + 'Sculpture', visible=True,
+                        details=dict(phase=4, bossLink=0xE68, remaining=18, queue=0))
+        statue.update(animation=dict(sequence='Sculpture', frame=19), health=8 << 16)
+        slot[1], slot[17], slot[18], slot[19], slot[39] = 4, 42, 0, 18, 8
+        slot[20:24] = bytes.fromhex('03 d1 68 81')
+        fields = measurements('child', statue, slot)
+        self.assertEqual(0x1A, dispatch('child', statue))
+        self.assertNotIn('velocity', fields)
+        self.assertEqual((1, 1), fields['image'])
+        self.assertEqual((18, 18), fields['imageTimer'])
+        self.assertEqual((8 << 16, 8 << 16), fields['health'])
+        slot[1] = 6
+        self.assertIn('velocity', measurements('child', statue, slot))
+        ice = entity(base + 'Ice', visible=True, details=dict(phase=6, bossLink=0xE68, queue=2))
+        ice.update(animation=dict(sequence='Ice', frame=0), velocity=[-4 << 16, 0], health=3 << 16)
+        slot[10], slot[11], slot[15], slot[18], slot[19], slot[39] = 6, 0, 128, 2, 4, 3
+        slot[20:24], slot[26:30] = bytes.fromhex('97 d0 67 95'), bytes.fromhex('00 fc 00 02')
+        self.assertEqual(6, dispatch('child', ice))
+        fields = measurements('child', ice, slot)
+        self.assertNotIn('velocity', fields)
+        self.assertEqual((21, 21), fields['image'])
+        self.assertEqual((2, 2), fields['queue'])
+        slot[1] = 2
+        self.assertIn('velocity', measurements('child', ice, slot))
+        ice['animation']['frame'] = 1
+        self.assertEqual((21, None), measurements('child', ice, slot)['image'])
+
     def test_penguin_shard_and_attached_ice_use_separate_clocks(self):
         slot = record(8, phase=0, parameter=4, size=32)
         slot[12:14] = bytes.fromhex('68 0e')

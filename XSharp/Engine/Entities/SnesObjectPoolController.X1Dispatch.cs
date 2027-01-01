@@ -3,7 +3,12 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Engine.Entities;
 
 /// <summary>Optional X1 content updated in the hostile projectile pass.</summary>
-public interface IX1HostileProjectile { }
+public interface IX1HostileProjectile
+{
+    // Opt in when motion belongs to the projectile controller and must
+    // finish before a later enemy starts a defeat hold.
+    bool FinishMotionBeforeEnemies => false;
+}
 
 public sealed partial class SnesObjectPoolController
 {

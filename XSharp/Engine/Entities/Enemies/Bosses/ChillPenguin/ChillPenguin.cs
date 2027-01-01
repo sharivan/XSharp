@@ -856,6 +856,11 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>, IX1MusicTransfe
             return;
         }
 
+        // $81:BA65 tries the last puff before either sculpture. When
+        // only three slots remain this also decides which queue each uses.
+        if (frameCounter >= BreathStartup && frameCounter < PENGUIN_BLOW_FRAMES && (frameCounter - BreathStartup) % 8 == 4)
+            ShootSnow();
+
         switch (frameCounter)
         {
             // X1 $81:BA4E..BABE. Two one-second phases share a
@@ -865,18 +870,10 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>, IX1MusicTransfe
                 break;
 
             case PENGUIN_BLOW_FRAMES_TO_SPAWN_SCULPTURES:
-                if (!Sculpture1.Alive)
-                {
-                    Sculpture1.Origin = Origin + (Direction == Direction.RIGHT ? PENGUIN_SCUPTURE_ORIGIN_OFFSET_1.X : -PENGUIN_SCUPTURE_ORIGIN_OFFSET_1.X, PENGUIN_SCUPTURE_ORIGIN_OFFSET_1.Y);
-                    Sculpture1.Spawn();
-                }
-
-                if (!Sculpture2.Alive)
-                {
-                    Sculpture2.Origin = Origin + (Direction == Direction.RIGHT ? PENGUIN_SCUPTURE_ORIGIN_OFFSET_2.X : -PENGUIN_SCUPTURE_ORIGIN_OFFSET_2.X, PENGUIN_SCUPTURE_ORIGIN_OFFSET_2.Y);
-                    Sculpture2.Spawn();
-                }
-
+                if (!Sculpture1.Alive && !Sculpture1.Spawning)
+                    EmitProjectile(Sculpture1, PENGUIN_SCUPTURE_ORIGIN_OFFSET_1);
+                if (!Sculpture2.Alive && !Sculpture2.Spawning)
+                    EmitProjectile(Sculpture2, PENGUIN_SCUPTURE_ORIGIN_OFFSET_2);
                 break;
 
             case PENGUIN_BLOW_FRAMES:
@@ -892,29 +889,41 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>, IX1MusicTransfe
                     actionTicks = -1;
                 break;
         }
-
-        if (frameCounter >= BreathStartup && frameCounter < PENGUIN_BLOW_FRAMES && (frameCounter - BreathStartup) % 8 == 4)
-            ShootSnow();
     }
+
+    // $81:BF18/52 share the hostile projectile bank with the $06 shot.
+    // Allocation precedes the next projectile pass. Neither path resets
+    // the fractions in +$04/+07 or the old submission list in +$12.
+    private void EmitProjectile(Enemy shot, Vector offset)
+    {
+        if (shot == null) return;
+        Vector center = Origin + (Direction == Direction.RIGHT ? offset.X : -offset.X, offset.Y);
+        if (PenguinIce.UsesIceSlots)
+        {
+            var bank = SnesObjectPoolController.GetOrCreate(Engine, 0x1428, 64, 8);
+            if (!bank.TryAdmitX1Actor(shot, center)) return;
+            shot.Layer = 0;
+        }
+        else if (shot is PenguinSculpture)
+            shot.Origin = center;
+        shot.Spawn();
+        if (shot.CameraEventSlotAddress != 0)
+            shot.Direction = Direction;
+    }
+
+    private bool CanShoot => !PenguinIce.UsesIceSlots ||
+        SnesObjectPoolController.TryGetEffectPool(Engine, 0x1428, 64, 8, out _);
 
     private void ShootIce()
     {
-        PenguinIce ice = Engine.Entities.Create<PenguinIce>(new
-        {
-            Shooter = this
-        });
-
-        ice.Spawn();
+        if (CanShoot)
+            EmitProjectile(Engine.Entities.Create<PenguinIce>(new { Shooter = this }), PENGUIN_SHOT_ORIGIN_OFFSET);
     }
 
     private void ShootSnow()
     {
-        PenguinSnow snow = Engine.Entities.Create<PenguinSnow>(new
-        {
-            Shooter = this
-        });
-
-        snow.Spawn();
+        if (CanShoot)
+            EmitProjectile(Engine.Entities.Create<PenguinSnow>(new { Shooter = this }), PENGUIN_SHOT_ORIGIN_OFFSET);
     }
 
     private void OnStartSliding(EntityState state, EntityState lastState)
@@ -1119,10 +1128,12 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>, IX1MusicTransfe
             var adictionalVelocity = (Mist.MistDirection == Direction.LEFT ? -PENGUIN_HANGING_SNOWING_SPEED_X : PENGUIN_HANGING_SNOWING_SPEED_X, 0);
             Engine.Player.AddExternalVelocity(adictionalVelocity);
 
-            if (snowingFrameCounter > 0 && Sculpture1.Alive && !Sculpture1.MarkedToRemove && !Sculpture1.Broke)
+            // Slotted projectiles consume the gust in the next projectile
+            // pass, before this controller. Others move in PostThink.
+            if ((Sculpture1.Slotted || snowingFrameCounter > 0) && Sculpture1.Alive && !Sculpture1.MarkedToRemove && !Sculpture1.Broke)
                 Sculpture1.AddExternalVelocity(adictionalVelocity);
 
-            if (snowingFrameCounter > 0 && Sculpture2.Alive && !Sculpture2.MarkedToRemove && !Sculpture2.Broke)
+            if ((Sculpture2.Slotted || snowingFrameCounter > 0) && Sculpture2.Alive && !Sculpture2.MarkedToRemove && !Sculpture2.Broke)
                 Sculpture2.AddExternalVelocity(adictionalVelocity);
 
             snowingFrameCounter++;
@@ -1239,17 +1250,22 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>, IX1MusicTransfe
         base.OnX1DefeatBody(holding, submit);
         // The item pass has already run on the killing visit. The
         // restricted pass next sees the owner's cleared health.
-        if (holding)
-            Lever?.ObserveDefeat();
+        if (!holding) return;
+        Lever?.ObserveDefeat();
+
+        // The ice shot and $81:BC7B see the dead owner on the next pass.
+        // The hold skips each ordinary projectile's own frame callback,
+        // including scheduled kills. Retire its slot from this pass.
+        if (Engine.FreezingSpritesFrameCounter == 1)
+            foreach (var actor in Engine.Entities)
+                if (actor is PenguinIce ice && ice.Shooter == this ||
+                    actor is PenguinSnow puff && puff.Shooter == this)
+                    actor.Kill();
     }
 
     protected override void OnDying()
     {
         StopBlowingSound();
-        if (UseX1DefeatSequence)
-            foreach (var actor in Engine.AliveEntities)
-                if (actor is PenguinIce ice && ice.Shooter == this)
-                    ice.KillOnNextFrame();
         hanging = false;
         snowing = false;
         State = ChillPenguinState.DYING;

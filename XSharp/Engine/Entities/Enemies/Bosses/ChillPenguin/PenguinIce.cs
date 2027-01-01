@@ -5,7 +5,7 @@ using static XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguin;
 
 namespace XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin;
 
-public class PenguinIce : Enemy
+public class PenguinIce : Enemy, IX1HostileProjectile
 {
     #region Precache
     [Precache]
@@ -15,8 +15,15 @@ public class PenguinIce : Enemy
     }
     #endregion
 
+    internal bool Slotted => CameraEventSlotAddress is >= 0x1428 and < 0x1628;
+    bool IX1HostileProjectile.FinishMotionBeforeEnemies => Slotted;
+    public override int ControllerPriority => Slotted ? AxeMax.AxeMaxTrunkBase.ProjectilePriority(this) : base.ControllerPriority;
+    protected override bool AutomaticallyRetireOffscreen => !Slotted && base.AutomaticallyRetireOffscreen;
+    public override byte? OriginalObjectPalette => Slotted ? (byte)5 : base.OriginalObjectPalette;
+
     private FixedSingle speed;
     private bool bumped;
+    internal int Phase => Bump ? bumped ? 4 : 2 : 6;
     private EntityReference<ChillPenguin> shooter;
 
     public ChillPenguin Shooter
@@ -132,7 +139,8 @@ public class PenguinIce : Enemy
 
         Health = 3;
         Direction = Shooter.Direction;
-        Origin = Shooter.Origin + (Shooter.Direction == Shooter.DefaultDirection ? -PENGUIN_SHOT_ORIGIN_OFFSET.X : PENGUIN_SHOT_ORIGIN_OFFSET.X, PENGUIN_SHOT_ORIGIN_OFFSET.Y);
+        if (!Slotted)
+            Origin = Shooter.Origin + (Shooter.Direction == Shooter.DefaultDirection ? -PENGUIN_SHOT_ORIGIN_OFFSET.X : PENGUIN_SHOT_ORIGIN_OFFSET.X, PENGUIN_SHOT_ORIGIN_OFFSET.Y);
         HitResponse = HitResponse.REFLECT;
 
         Exploding = false;
@@ -150,6 +158,11 @@ public class PenguinIce : Enemy
         // $81:BC33 initializes the actor after player effects have drawn
         // their random values. Spawn registration runs before that pass.
         trajectoryPending = false;
+        // $81:BC08 writes the list at dispatch, before it can be inherited
+        // by another projectile. The allocator has already cleared the
+        // address by the time the death callback retains the other fields.
+        if (Slotted)
+            OwnedX1ObjectPool(0x1428, 64, 8)?.WriteRetainedByte(Index, 0x12, 2);
         Bump = (Engine.RNG.NextValue() & 15) >= 10;
         Velocity = (0, Bump ? -PENGUIN_ICE_SPEED2_Y : 0);
         speed = Bump ? PENGUIN_ICE_SPEED2_X : PENGUIN_ICE_SPEED;
@@ -177,6 +190,7 @@ public class PenguinIce : Enemy
         }
         else
         {
+            if (Slotted) Bump = false;
             Velocity = Velocity.XVector;
         }
     }
