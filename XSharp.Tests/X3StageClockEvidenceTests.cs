@@ -59,6 +59,11 @@ public sealed class X3StageClockEvidenceTests
         Assert.Contains(2910, measured.Keys);
         Assert.Contains(4011, measured.Keys);
         Assert.Contains(4354, measured.Keys);
+        // Single and paired rows at the lower edge, a partially
+        // clipped pair, and a spark crossing the upper edge.
+        int[] clipped = [337, 364, 774, 835, 845, 1632];
+        foreach (int task in clipped) Assert.Contains(task, measured.Keys);
+        int exactDevice = 0;
         byte[] source = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
         foreach (var line in File.ReadLines(Clock("continuous")).Concat(File.ReadLines(Clock("continuation"))))
         {
@@ -73,10 +78,14 @@ public sealed class X3StageClockEvidenceTests
             var records = Records(ram).ToArray();
             Assert.Equal(records.Length, work.Records);
             var device = Cx4SpriteWork.Measure(source, Word(ram, 0x1E60), 16, records);
+            if (clipped.Contains(task)) Assert.Equal(device.DeviceCycles, work.Device);
+            if (work.Device == device.DeviceCycles) ++exactDevice;
             Assert.True(work.Device <= device.DeviceCycles,
                 $"Task {task}, projected device {work.Device} exceeds {device.DeviceCycles}.");
         }
         Assert.Empty(measured);
+        // Future projections can still have conservative device estimates.
+        Assert.True(exactDevice >= 398, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
     }
 
     private static ushort Word(byte[] ram, int at) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(at));

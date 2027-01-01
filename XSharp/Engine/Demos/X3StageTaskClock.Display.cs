@@ -99,6 +99,14 @@ internal sealed partial class X3StageTaskClock
             (0x2A, 1) => Row(-24, 2) + Row(-20) + Row(-16, 4) + Row(-16, 1, 16)
                 + Row(-8, 4) + Row(0, 3) + Row(0, 1, 16) + Row(8) + Row(8, 2, 16) + Row(16),
             (0x2A, 19 or 20) => Row(-5, 2) + Row(-3),
+            // Ice chips, paired shell pieces and the Crablaster spark.
+            // A pair can straddle a clip edge when its two heights differ.
+            (0x10, 19) => Row(-4),
+            (0x20, 17) => Row(-3, 2),
+            (0x20, 18) => Row(-4, 2),
+            (0x20, 19) => Row(-7) + Row(1),
+            (0x20, 20) => Row(-10) + Row(-2),
+            (0x20, 33) => Row(-8, 1, 16),
             (0x17, 3) => Row(-4),
             (0x17, >= 4 and <= 7) => Row(-8, 1, 16),
             (0x17, 31) => Row(-8) + Row(-7),

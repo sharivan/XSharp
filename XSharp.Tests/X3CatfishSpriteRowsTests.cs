@@ -16,6 +16,18 @@ public sealed class X3CatfishSpriteRowsTests
     }
 
     [Theory]
+    [InlineData(0x10, 19, -11, true, 1)]
+    [InlineData(0x10, 19, -12, false, 0)]
+    [InlineData(0x20, 17, 228, true, 2)]
+    [InlineData(0x20, 17, 228, false, 0)]
+    [InlineData(0x20, 18, 227, true, 2)]
+    [InlineData(0x20, 18, 228, false, 0)]
+    [InlineData(0x20, 19, 223, false, 1)]
+    [InlineData(0x20, 19, 223, true, 2)]
+    [InlineData(0x20, 20, 232, false, 1)]
+    [InlineData(0x20, 20, 232, true, 0)]
+    [InlineData(0x20, 33, -7, false, 1)]
+    [InlineData(0x20, 33, -8, true, 0)]
     [InlineData(0x2A, 1, 3, false, 17)]
     [InlineData(0x2A, 1, 219, false, 16)]
     [InlineData(0x2A, 1, 244, false, 2)]
@@ -45,6 +57,8 @@ public sealed class X3CatfishSpriteRowsTests
         byte[] source = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
         (byte sheet, byte[] poses)[] groups =
         [
+            (0x10, [19]),
+            (0x20, [17, 18, 19, 20, 33]),
             (0x2A, [1, 19, 20]),
             (0x39, [0, 1, 2, 3, 4, 5]),
             (0x3A, [7, 8]),
