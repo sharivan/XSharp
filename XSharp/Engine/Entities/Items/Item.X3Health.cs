@@ -32,6 +32,7 @@ public abstract partial class Item
     internal bool X3LaunchedRecovery => x3LaunchedHealth || x3LaunchedAmmo || x3LaunchedLife;
     internal bool X3StagePickup => X3PlacedPickup || X3LaunchedRecovery;
     internal byte X3RecoveryContact => x3HealthContact;
+    internal (byte Remaining, bool Hidden) X3HealthClock => (x3HealthRemaining, x3HealthBlinkOdd);
 
     // $39:A44B..A4C8. A failed allocation is final. The caller has already
     // spent the reserve before the sixteen-record search starts.

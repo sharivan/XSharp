@@ -198,7 +198,8 @@ internal sealed partial class X3StageTaskClock
          (0x0D18, 64, 15), (0x1818, 32, 40), (0x1D18, 16, 16), (0x0AE8, 32, 3)];
 
     private readonly record struct Actor(Entity Owner, X3ActorMotion Motion, byte Health, bool Right, bool Visible,
-        byte Priority, long Age, int Image, X3TaskActor Enemy, X3FrostShieldControl.State Flight, int Support, ushort Limit)
+        byte Priority, long Age, int Image, X3TaskActor Enemy, X3FrostShieldControl.State Flight, int Support, ushort Limit,
+        (byte Remaining, bool Hidden) Recovery)
     {
         public bool Carried => Owner is X3FrostShieldWeapon { Charged: true, Detached: false };
         public ushort X => (ushort)(Motion.X >> 8);
@@ -228,7 +229,8 @@ internal sealed partial class X3StageTaskClock
                 sprite?.Visible == true, sprite?.ReleasedQueue ?? 0, entity.FrameCounter, frame,
                 (entity as IX3TaskActor)?.Visit ?? default, (entity as X3FrostShieldWeapon)?.Flight ?? default,
                 entity is Item item ? item.DurationFrameCounter : entity is PaletteAnimation program ? program.Remaining :
-                entity is X3FrostShieldWeapon { Charged: true, TraceController: { Routine: 6, Phase: 4 } carried } ? carried.Timer : 0, limit);
+                entity is X3FrostShieldWeapon { Charged: true, TraceController: { Routine: 6, Phase: 4 } carried } ? carried.Timer : 0,
+                limit, (entity as Item)?.X3HealthClock ?? default);
         }
     }
 

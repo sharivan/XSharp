@@ -359,12 +359,11 @@ internal sealed partial class X3StageTaskClock
             Actor provisional = now;
             if (moved)
                 provisional = now with { Motion = Move(page, old.Motion, X3MotionKind.SubtractBoth, ay: 55) };
-            if (!Draw(page, provisional, now)) return false;
             if (now.Age <= 1)
             {
                 // The first visit binds the strip and submits immediately.
                 if (launched) bodies += item.Advance(new(1, 0, 0, 0, 0, 0), meter).CpuMasterCycles;
-                return true;
+                return Draw(page, provisional, now);
             }
             if (old.Motion.Vy > 0 && now.Motion.Vy == 0)
             {
@@ -372,15 +371,20 @@ internal sealed partial class X3StageTaskClock
                 // The apex skips both terrain and player contact.
                 if (launched && old.Motion.Vy < 55)
                     bodies += item.Advance(new(1, 2, 0, 1, 255, 0), meter).CpuMasterCycles;
-                return true;
+                return Draw(page, provisional, now);
             }
             ushort box = (ushort)(small ? 0xD4CB : 0xD4D5);
             byte flags = Terrain(page, old, now, box, (byte)(old.Support == 0 ? 0x24 : 0), old.Support < 2);
             if (Pair(page, Box(now, 0x24, box)).Hit) return false;
             var phase = (byte)(old.Support >= 2 ? 4 : old.Motion.Vy > 0 ? 0 : 2);
+            // The support counter saturates at three. $01:D7F2
+            // tests the separate lifetime and flips blink parity before
+            // contact. A hidden visit still ticks the strip.
+            byte remaining = (byte)(phase < 4 ? 255 : launched ? old.Recovery.Remaining : 242 - old.Support);
             var start = new X3HealthItemState(1, 2, phase, (byte)(old.Support == 2 ? 0 : 1),
-                (byte)(phase < 4 ? 255 : 242 - old.Support), 0);
+                remaining, (byte)(old.Recovery.Hidden ? 1 : 0));
             var step = item.Advance(start, meter, flags, false);
+            if (step.Draw ? !Draw(page, provisional, now) : now.Visible) return false;
             bodies += step.CpuMasterCycles;
             if (step.Tick)
             {
