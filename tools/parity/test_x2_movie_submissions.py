@@ -1,5 +1,6 @@
 """P01. Additional CPU evidence does not supersede the pinned movie comparison."""
 import csv
+from io import BytesIO
 from pathlib import Path
 import tempfile
 import unittest
@@ -50,6 +51,100 @@ class CommandPairTests(unittest.TestCase):
     def test_incomplete_observation_is_rejected(self):
         with self.assertRaises(ValueError):
             CommandPairs().report({"unavailable": 1})
+
+
+class CommandEvidenceTests(unittest.TestCase):
+    HOOK = 0x10D8
+    PEER = 0x1838
+
+    @classmethod
+    def launch(cls, charged):
+        row = bytearray(8192)
+        row[cls.HOOK:cls.HOOK+2] = bytes((1, 2))
+        row[cls.HOOK+10] = 0x15 if charged else 0x0C
+        row[cls.HOOK+14] = 129
+        row[cls.HOOK+18] = 2 if charged else 0
+        row[cls.HOOK+22] = 0x47
+        row[cls.PEER] = 1
+        queue = 0x780 if charged else 0x740
+        row[0xEA if charged else 0xE9] = 2
+        row[queue:queue+4] = cls.HOOK.to_bytes(2, 'little') * 2
+        return row
+
+    def result(self, slots, launch, *, initial=None, final=None, order=0):
+        memory = (initial or bytes(8192)) + (final or launch)
+        paired = CommandPairs()
+        paired.command(1, slots)
+        paired.corroborate(BytesIO(launch), memory, set())
+        paired.observe(1, self.PEER, self.HOOK, None, order)
+        return paired.report({"unavailable": 1})
+
+    def test_both_tips_from_one_launch_are_in_front_of_the_same_peer(self):
+        for charged in (False, True):
+            launch = self.launch(charged)
+            slots = [self.HOOK, self.HOOK, self.PEER]
+            result = self.result(slots, launch)
+            self.assertEqual(1, result["additionalEqual"])
+            self.assertEqual(1, result["strikeLaunchPairs"])
+            other = self.result(slots, launch, order=1)
+            self.assertEqual(1, other["additionalDifferent"])
+            self.assertEqual(0, other["firstDifference"]["native"])
+            self.assertEqual(1, self.result(list(reversed(slots)), launch, order=1)["additionalEqual"])
+
+    def test_no_resolution_for_straddled_duplicated_or_unconfirmed_tips(self):
+        launch = self.launch(False)
+        tip, peer = self.HOOK, self.PEER
+        for slots in ([tip, peer, tip], [tip, tip, tip, peer], [tip, tip, peer, peer]):
+            self.assertEqual(1, self.result(slots, launch)["stillUnavailable"])
+        slots = [tip, tip, peer]
+        for key, value in (("initial", launch), ("order", None)):
+            self.assertEqual(1, self.result(slots, launch, **{key: value})["stillUnavailable"])
+        for offset in (1, 10, 14, 18, 22):
+            wrong = launch.copy()
+            wrong[tip + offset] ^= 128
+            self.assertEqual(1, self.result(slots, wrong)["stillUnavailable"])
+        final = launch.copy()
+        final[tip + 4] ^= 1
+        self.assertEqual(1, self.result(slots, launch, final=final)["stillUnavailable"])
+        launch[0xE9] = 1
+        self.assertEqual(1, self.result(slots, launch)["stillUnavailable"])
+
+    def test_pending_upload_is_only_evidence_for_an_unchanged_actor_pass(self):
+        source = self.launch(False)
+        for changed in (None, 0x9CC, self.PEER + 4, self.HOOK + 18, 0x1E60):
+            held = source.copy()
+            if changed is not None:
+                held[changed] ^= 1
+            paired = CommandPairs()
+            paired.command(1, [self.HOOK, self.PEER])
+            paired.corroborate(BytesIO(source), bytes(8192) + source + held, {2})
+            paired.observe(2, self.PEER, self.HOOK, None, 0)
+            self.assertNotIn(2, paired.commands)
+            result = paired.report({"unavailable": 1})
+            self.assertEqual(int(changed is None), result["additionalEqual"])
+            self.assertEqual(int(changed is None), result["pendingCommandPairs"])
+            self.assertEqual(int(changed is not None), result["stillUnavailable"])
+
+    def test_carry_requires_a_block_between_submission_and_acknowledgement(self):
+        def calls(pcs):
+            return [dict(pc=pc, logic=252, post=255, stackPC=0x817E) for pc in pcs]
+
+        source = calls([0xCEA4, 0xD36D, 0x7E2680, 0x7E26B4, 0x7E26C0, 0xD2AA])
+        wait = calls([0x7E2000, 0x7E2027, 0x7E2034, 0x7E2042, 0x817E, 0x812B])
+        next_post = calls([0x7E2000, 0x7E2027, 0x7E2034, 0x7E2042, 0x8105])
+        next_post[0].update(stackPC=0x8103, post=0)
+        check = Dispatch.pending_upload
+        self.assertTrue(check(source, wait, next_post))
+        for changed in ([], wait[:-1], wait + calls([0xCEA4]), wait[:4] + calls([0x8105]) + wait[4:]):
+            self.assertFalse(check(source, changed, next_post))
+        for key, value in (("stackPC", 0xDD18), ("post", 0), ("logic", 253)):
+            bad = [dict(wait[0], **{key: value}), *wait[1:]]
+            self.assertFalse(check(source, bad, next_post))
+        self.assertFalse(check(source, wait, []))
+        self.assertFalse(check(source, wait, [dict(next_post[0], post=255), *next_post[1:]]))
+        self.assertFalse(check(source, wait, [dict(next_post[0], stackPC=0xDD18), *next_post[1:]]))
+        self.assertFalse(check(source[:-1], wait, next_post))
+        self.assertFalse(check(source + calls([0x812B]), wait, next_post))
 
 
 class DispatchTests(unittest.TestCase):

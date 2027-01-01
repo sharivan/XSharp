@@ -8,28 +8,79 @@ from pathlib import Path
 import compare_movie_scene as scene
 import linux_x2_neons_display as display
 from movie_scene_actors_x2 import PURPLE
+from movie_scene_strike_chain_x2 import WEAPONS
 from verified_movies import require
 
 
 class CommandPairs:
-    """Use only unique addresses submitted in the command for this exact input."""
+    """Compare CPU submissions. Keep held evidence separate from new commands."""
 
     def __init__(self):
         self.commands = {}
+        self.launches = set()
+        self.retained = set()
         self.differences = []
         self.counts = dict(confirmedNativeOrder=0, additionalEqual=0, additionalDifferent=0,
-                           stillUnavailable=0)
+                           stillUnavailable=0, strikeLaunchPairs=0, pendingCommandPairs=0)
 
     def command(self, frame, addresses):
         require(frame not in self.commands, f"Multiple commands for input {frame}")
         positions = self.commands[frame] = {}
         for index, address in enumerate(addresses):
-            positions[address] = index if address not in positions else None
+            positions.setdefault(address, []).append(index)
+
+    @staticmethod
+    def strike_launch(address, before, queue, after):
+        # $CF00 visits the new tip twice. $D42A reads the final image
+        # from one slot on both calls. Require both active list entries.
+        if address not in WEAPONS or before[address] != 0:
+            return False
+        row = queue[address:address + 64]
+        if (row != after[address:address + 64] or row[:2] != bytes((1, 2)) or
+                not row[14] & 128 or row[22] != 0x47 or (row[10], row[18]) not in ((12, 0), (21, 2))):
+            return False
+        index = 1 + row[18] // 2
+        count = queue[0xE8 + index]
+        start = 0x700 + 64 * index
+        return count <= 32 and sum((queue[i] | queue[i + 1] << 8) == address
+                                   for i in range(start, start + 2 * count, 2)) == 2
+
+    def corroborate(self, stream, memory, holds):
+        # presentation() has validated this stream in the same order as
+        # the commands. Never read past a counter into stale WRAM.
+        for index, (frame, positions) in enumerate(self.commands.items()):
+            doubled = [slot for slot, visits in positions.items() if len(visits) == 2]
+            if not doubled and frame + 1 not in holds:
+                continue
+            stream.seek(index * 8192)
+            queue = stream.read(8192)
+            require(len(queue) == 8192, "Missing command snapshot")
+            end = frame * 8192
+            before, after = memory[end - 8192:end], memory[end:end + 8192]
+            for slot in doubled:
+                if self.strike_launch(slot, before, queue, after):
+                    self.launches.add((frame, slot))
+            if frame + 1 in holds and frame + 1 not in self.commands:
+                # A blocked post can complete an upload request without a
+                # player dispatch. Require the same logic, player, actor
+                # pools and camera from submission through the held input.
+                held = memory[end + 8192:end + 16384]
+                if (len(held) == 8192 and queue[0x9CC] == after[0x9CC] == held[0x9CC] and
+                        queue[0x9D8:0x1D18] == after[0x9D8:0x1D18] == held[0x9D8:0x1D18] and
+                        queue[0x1E5D:0x1E62] == after[0x1E5D:0x1E62] == held[0x1E5D:0x1E62] and
+                        all(0x9D8 <= slot < 0x1D18 for slot in positions)):
+                    self.retained.add(frame + 1)
 
     def observe(self, frame, address, peer, native, managed):
-        positions = self.commands.get(frame, {})
-        a, b = positions.get(address), positions.get(peer)
-        observed = int(a < b) if a is not None and b is not None else None
+        source = frame - 1 if frame in self.retained else frame
+        positions = self.commands.get(source, {})
+        a, b = positions.get(address, []), positions.get(peer, [])
+        observed = None
+        if (a and b and (len(a) == 1 or (source, address) in self.launches) and
+                (len(b) == 1 or (source, peer) in self.launches)):
+            # Every occurrence must be on the same side of the peer.
+            if a[-1] < b[0] or b[-1] < a[0]:
+                observed = int(a[-1] < b[0])
         if native is not None and observed is not None:
             require(native == observed, f"List and CPU disagree at {frame} for {address:04X}/{peer:04X}")
             self.counts["confirmedNativeOrder"] += 1
@@ -38,6 +89,9 @@ class CommandPairs:
             self.differences.append((frame, address, peer, native is None))
         if native is not None and managed is not None:
             return
+        if observed is not None and managed is not None:
+            self.counts["strikeLaunchPairs"] += int(len(a) > 1 or len(b) > 1)
+            self.counts["pendingCommandPairs"] += int(source != frame)
         if observed is None or managed is None:
             self.counts["stillUnavailable"] += 1
         elif observed == managed:
@@ -56,10 +110,28 @@ class CommandPairs:
 class Dispatch:
     """Compare successive logic bytes, retaining each command on its own display."""
 
-    def __init__(self, native, players, interrupts):
+    def __init__(self, native, players, interrupts, holds=()):
         self.native, self.players, self.interrupts = native, players, interrupts
+        self.holds = holds
         self.managed = []
         self.satellites = {}
+
+    @staticmethod
+    def pending_upload(source, wait, following):
+        # The previous command reached the end of the Cx4 task without
+        # acknowledging it. NMI interrupted the slot loop, then the loop
+        # acknowledged and the next post reached the OAM upload.
+        def sites(rows):
+            return [row["pc"] for row in rows]
+
+        nmi = [0x7E2000, 0x7E2027, 0x7E2034, 0x7E2042]
+        return (sites(source[-5:]) == [0xD36D, 0x7E2680, 0x7E26B4, 0x7E26C0, 0xD2AA] and
+                sites(wait[:4]) == nmi and wait[0]["stackPC"] == 0x817E and
+                len(wait) >= 6 and all(row["pc"] == 0x817E for row in wait[4:-1]) and
+                wait[-1]["pc"] == 0x812B and all(row["post"] == 255 for row in wait) and
+                sites(following[:5]) == nmi + [0x8105] and following[0]["stackPC"] == 0x8103 and
+                following[0]["post"] == 0 and source[-1]["post"] == 255 and
+                all(row["logic"] == source[-1]["logic"] for row in wait + following[:5]))
 
     @classmethod
     def read(cls, normal, series, memory, tasks):
@@ -73,20 +145,31 @@ class Dispatch:
             if pc == 0xCEA4:
                 require(counter == native[frame], f"Different player and WRAM counters at {frame}")
                 players.add(frame)
-        interrupts = {}
+        interrupts, holds = {}, set()
         if tasks is not None:
             import x2_stage_task_clock as task
             folder = tasks / Path(series.movie).stem
             require((folder / "scene-memory.bin").read_bytes() == memory, "Task and display WRAM differ")
-            calls = []
+            calls, visits = [], {}
             for event in task.read_events(folder / "tasks.csv", series.inputs):
                 row = dict(zip(task.FIELDS.split(","), event, strict=True))
+                # Only three consecutive displays can identify one pending
+                # upload. Release the older task rows as the movie advances.
+                frame = row["display"]
+                if frame not in visits:
+                    visits.pop(frame - 3, None)
+                    visits[frame] = []
+                active = visits[frame]
+                active.append(row)
+                if len(active) == 5 and cls.pending_upload(
+                        visits.get(frame - 2, []), visits.get(frame - 1, []), active):
+                    holds.add(frame - 1)
                 if row["pc"] == 0x7E2000:
                     interrupts[row["display"]] = dict(tick=row["tick"], post=row["post"], stackPC=row["stackPC"])
                 if row["pc"] in (0x8105, 0xCEA4, 0xD36D):
                     calls.append(tuple(row[key] for key in ("display", "pc", "tick", "x", "logic")))
             require(calls == common, "Task and display callbacks differ")
-        return cls(native, players, interrupts)
+        return cls(native, players, interrupts, holds)
 
     def state(self, frame, row):
         require(frame == len(self.managed), "Unexpected state order")
@@ -156,6 +239,8 @@ def compare(folder, series, trace, *, tasks=None):
     scene.reference(identity, entry, [], scene.ROOT)
     memory = (normal / "low.bin").read_bytes()
     dispatch = Dispatch.read(normal, series, memory, tasks)
+    with (normal / "queues.bin").open("rb") as stream:
+        pairs.corroborate(stream, memory, dispatch.holds)
     result = scene.compare_records(trace, identity, scene.controls(movie, identity),
                                    lambda: BytesIO(memory), entry["native"]["sceneSha256"],
                                    entry, observer=dispatch.state, actor_observer=dispatch.actor,
