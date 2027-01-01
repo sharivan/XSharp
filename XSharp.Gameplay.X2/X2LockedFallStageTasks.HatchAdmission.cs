@@ -7,16 +7,22 @@ public sealed partial class X2LockedFallStageTasks
     /// <summary>
     /// Acknowledge the closing hatch display at $00:812B. Only the
     /// palette queues can be pending. Stop before $00:CE75 saves X's
-    /// integer position and advances the logic counter.
+    /// integer position and advances the logic counter. Supply exactly one
+    /// port readiness bit when the command ring is nonempty.
     /// </summary>
-    internal static X2MainAdmission AdmitGateDisplay(SnesNtscCpuClock clock, Span<byte> ram, ushort pad)
+    internal static X2MainAdmission AdmitGateDisplay(SnesNtscCpuClock clock, Span<byte> ram, ushort pad,
+        bool? commandReady = null)
     {
         ArgumentNullException.ThrowIfNull(clock);
         if (ram.Length != 0x20000)
             throw new ArgumentException("Expected X2 work RAM with the controller bindings.", nameof(ram));
+        int read = ram[0x9D4], written = ram[0x9D3];
+        bool pending = read != written;
+        if (pending != commandReady.HasValue || ((read | written) & ~0x1E) != 0)
+            throw new NotSupportedException("Expected aligned command cursors and readiness only for a pending command.");
         if (ram[0x1F28] == 0 || !ram[0xD0..].StartsWith<byte>([2, 4, 4]) ||
             ram[0x30] != 2 || ram[0x31] != 1 || ram[0x90] != 0 || ram[0x9CE] != 255 ||
-            ram[0x9D0] != 0 || ram[0x9D3] != ram[0x9D4] || ram[0x1F24] != 0 ||
+            ram[0x9D0] != 0 || ram[0x1F24] != 0 ||
             ram[0x1F32] >= 128 || ram[0x1F37] != 0 || ram[0x1F38] != 0 || ram[0xF5] != 0 ||
             ram[0xA3..0xA8].ContainsAnyExcept((byte)0) || ram[0x1F63] != 0 || (pad & 15) != 0)
             throw new NotSupportedException("Expected an idle decoder and the ordinary X2 gate wait.");
@@ -31,7 +37,16 @@ public sealed partial class X2LockedFallStageTasks
             throw new NotSupportedException("The interrupt arrived before the decoder returned.");
 
         ushort previous = Word(ram, 0xA0E);
-        var next = X2NormalPlayerAdmission.Run(clock, loader, pad, previous, Word(ram, 0x9D6), ram.Slice(0xFFC0, 6));
+        var audio = new X2NmiAudioState(pending, commandReady == true, ram[0x9A2 + read]);
+        var next = X2NormalPlayerAdmission.Run(clock, loader, pad, previous, Word(ram, 0x9D6),
+            ram.Slice(0xFFC0, 6), audio: audio);
+        if (audio.Ready)
+        {
+            // $7E:23C3 accepts at most one pair and advances the acknowledgement.
+            ram[0xFFFE]++;
+            ram[0x9D4] = (byte) ((read + 2) & 0x1E);
+        }
+
         // $7E:2596 samples physical controllers before $00:E52E maps
         // the first port. A held physical bit need not be a held action.
         ushort priorPad = Word(ram, 0xA8);

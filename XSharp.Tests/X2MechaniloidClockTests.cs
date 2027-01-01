@@ -80,17 +80,23 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(ram.AsSpan(0x1518, 48).SequenceEqual(post.AsSpan(0x1518, 48)));
     }
 
-    // One reference at the initial item sweep. The three following
-    // acknowledgements and item sweeps are comparisons, never inputs.
+    // Begin at the post which closed the hatch, or at the initial item
+    // sweep in the shorter capture. Later snapshots are comparisons only.
     private static (byte[] Ram, SnesNtscCpuClock Clock) RunWaitingHatchPasses(
-        byte[] image, string root, int first, int release)
+        byte[] image, string root, int release)
     {
+        bool approach = File.Exists(Path.Combine(root, "5128-WRAM.bin"));
+        int first = release - (approach ? 81 : 3);
+        var pads = File.ReadLines(Path.Combine(root, "pad.tsv")).Skip(first - 1).Take(release - first + 1)
+            .Select(ParseGatePad).ToArray();
         var log = File.ReadLines(Path.Combine(root, "interrupts.csv")).Skip(1).Select(l => l.Split(','))
             .Select(r => (Field: int.Parse(r[0]), Pc: int.Parse(r[1]), Cycle: long.Parse(r[2])))
-            .Where(r => r.Field >= first && r.Field <= release).ToArray();
-        long At(int field, int pc) => Assert.Single(log.Where(r => r.Field == field && r.Pc == pc)).Cycle;
-        var ram = File.ReadAllBytes(Path.Combine(root, $"hatch_{first}_{0xCED7}-WRAM.bin"));
-        var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(At(first, 0xCED7));
+            .Where(r => r.Field >= first - 1 && r.Field <= release)
+            .ToLookup(r => (r.Field, r.Pc), r => r.Cycle);
+        long At(int field, int pc) => Assert.Single(log[(field, pc)]);
+        string start = approach ? $"{first - 1}-{0x812B}" : $"hatch_{first}_{0xCED7}";
+        var ram = File.ReadAllBytes(Path.Combine(root, start + "-WRAM.bin"));
+        var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(approach ? At(first - 1, 0x812B) : At(first, 0xCED7));
         void Check(string name)
         {
             var target = File.ReadAllBytes(Path.Combine(root, name + "-WRAM.bin"));
@@ -99,9 +105,12 @@ public partial class CommonEnemyIntegrationTests
         }
         for (int field = first; field <= release; field++)
         {
-            if (field > first)
+            if (approach || field > first)
             {
-                X2LockedFallStageTasks.AdmitGateDisplay(clock, ram, GatePad(root, field));
+                // The closing effect is accepted on the very next NMI on both routes.
+                bool? ready = approach && field == first ? true : null;
+                var next = X2LockedFallStageTasks.AdmitGateDisplay(clock, ram, pads[field - first], ready);
+                Assert.Equal(At(field, 0x7E2000), next.NmiEntry);
                 Assert.Equal(At(field, 0xCE75), clock.MasterCycles);
                 X2LockedFallStageTasks.HoldGatePlayer(clock, ram, image);
                 Assert.Equal(At(field, 0xCED7), clock.MasterCycles);
@@ -121,8 +130,7 @@ public partial class CommonEnemyIntegrationTests
             Assert.Equal(At(field, 0xDC50), task.Preparation.EventScanEntry);
             Assert.Equal(At(field, 0xD25A), task.Preparation.HudEntry);
             Assert.Equal(At(field, 0xD36D), task.Preparation.ListsEntry);
-            Assert.Equal(log.First(r => r.Field == field && r.Pc == 0x810A &&
-                r.Cycle > task.Preparation.ListsEntry).Cycle, task.SlotOneEntry);
+            Assert.Equal(log[(field, 0x810A)].First(c => c > task.Preparation.ListsEntry), task.SlotOneEntry);
             Assert.Equal(At(field, 0x812B), clock.MasterCycles);
             Check($"{field}-{0x812B}");
         }
@@ -130,7 +138,9 @@ public partial class CommonEnemyIntegrationTests
     }
 
     private static ushort GatePad(string root, int field) =>
-        File.ReadLines(Path.Combine(root, "pad.tsv")).ElementAt(field - 1).Split('\t')[1] switch
+        ParseGatePad(File.ReadLines(Path.Combine(root, "pad.tsv")).ElementAt(field - 1));
+
+    private static ushort ParseGatePad(string line) => line.Split('\t')[1] switch
         {
             "" => 0,
             "Y" => 0x4000,
@@ -152,10 +162,10 @@ public partial class CommonEnemyIntegrationTests
         string hatch = Path.Combine(root, "hatch.csv");
         if (File.Exists(hatch))
         {
-            // Keep the original state through the three held displays and the opening.
+            // Keep one state through every captured stationary pass and the opening.
             var marks = File.ReadLines(hatch).Skip(1).Select(l => l.Split(','))
                 .Where(r => int.Parse(r[0]) == request).ToDictionary(r => int.Parse(r[1]), r => long.Parse(r[2]));
-            (initial, clock) = RunWaitingHatchPasses(image, root, request - 3, request);
+            (initial, clock) = RunWaitingHatchPasses(image, root, request);
             Assert.Equal(marks[0x00CED7], clock.MasterCycles);
             var pass = X2LockedFallStageTasks.AdvanceGateHatch(clock, initial, image, 0);
             Assert.Equal(marks[0x01DDBB], pass.Script);

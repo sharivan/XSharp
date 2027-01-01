@@ -114,6 +114,35 @@ observations are assertions only. The measured cases require
 stationary bounds, resident command pages, no intervening transfer
 slot or blocked NMI, and the hatch as the final submission.
 
+## The entire stationary wait
+
+The optional `--approach` window begins before each hatch appears.
+It extends the two observer windows to 5128 through 5420 and 6580
+through 6866. All 580 display states agree with the independent low
+WRAM and the full memory digests. The 6,870 controller inputs, all five
+domain histories, the earlier interrupt and comparison rows, the hatch
+rows and all 130 earlier snapshots are unchanged. The new capture holds
+2,858 WRAM samples. A muted normal-speed BSNES run took 636 seconds
+including the additional hooks. Two X11 BadMatch warnings occurred.
+There were no Waterbox hash mismatches. This capture produces no images.
+
+| Route | First post at $812B | NMI | First $CE75 | First $CED7 | Release $CED7 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Entry | 1,896,954,598 | 1,897,205,754 | 1,897,221,964 | 1,897,239,320 | 1,926,185,586 |
+| Retry | 2,413,716,718 | 2,413,956,970 | 2,413,973,180 | 2,413,999,102 | 2,442,944,344 |
+
+Start from the scheduler post that closed the hatch. The next NMI
+accepts one queued effect. This needs one external ready bit. $09D4
+then advances one pair and the acknowledgement at $FFFE increments.
+The synthetic tests also cover a busy port, an extra pair waiting,
+both wraps, invalid cursors and missing or unsolicited readiness.
+
+The same clock and memory now cross the 81 stationary displays on each
+route. This covers 162 full posts and 164 item sweeps outside the stack
+page. The 164 sweeps include the two releases. The observer supplies
+no replacement state in that interval. Time the earlier moving hatch
+separately before starting here from its derived post.
+
 ## Closing the hatch
 
 From $00:CED7 the [item sweep](../../../XSharp.Gameplay.X2/X2LockedFallStageTasks.Hatch.cs)
@@ -244,6 +273,12 @@ python3 tools/parity/test_x2_mechaniloid_recording.py
 python3 tools/parity/test_x2_gate_selection.py
 dotnet test XSharp.Tests --filter 'FullyQualifiedName~X2GateHatch|FullyQualifiedName~X2GateDoorRelease|FullyQualifiedName~X2MechaniloidCarriesThePortWait'
 ```
+
+For the full wait use a fresh `XSHARP_TEST_X2_CF0_PORTS` directory
+and replace `--hatch` with `--approach` in the capture command. To check
+an existing capture, omit `--capture`, `--emulator` and `--rom`.
+The same C# tests accept either recording. The earlier controls remain
+available with their original observers.
 
 The muted BSNES run with `--hatch` started at power-on. Its 6,870 inputs,
 five domain histories, interrupt and comparison logs and all 110 earlier

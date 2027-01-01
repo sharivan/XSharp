@@ -60,6 +60,47 @@ public sealed class X2GateAdmissionTests
     }
 
     [Theory]
+    [InlineData(true, 2, 0)]
+    [InlineData(false, 2, 30)]
+    [InlineData(true, 0, 0)]
+    public void GateConsumesAtMostOneReadyPairAndWrapsTheCursorAndAck(bool ready, byte written, byte cursor)
+    {
+        var ram = Ready();
+        ram[0x9D3] = written;
+        ram[0x9D4] = 30;
+        ram[0xFFFE] = 255;
+        ram[0x9A2 + 30] = 0x37;
+        var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(1896954598);
+        var next = X2LockedFallStageTasks.AdmitGateDisplay(clock, ram, 0, ready);
+        Assert.Equal(1897205754, next.NmiEntry);
+        Assert.Equal(written, ram[0x9D3]);
+        Assert.Equal(cursor, ram[0x9D4]);
+        Assert.Equal(ready ? 0 : 255, ram[0xFFFE]);
+        Assert.Equal(0x37, ram[0x9A2 + 30]);
+        if (ready)
+            Assert.Equal(1897221964, clock.MasterCycles);
+        else
+            Assert.True(clock.MasterCycles < 1897221964);
+    }
+
+    [Theory]
+    [InlineData(0, 0, true)]
+    [InlineData(0, 2, null)]
+    [InlineData(1, 2, false)]
+    [InlineData(2, 32, true)]
+    public void GateRequiresValidCursorsAndTheRequestedPortBit(byte read, byte written, bool? ready)
+    {
+        var ram = Ready();
+        ram[0x9D4] = read;
+        ram[0x9D3] = written;
+        var original = (byte[]) ram.Clone();
+        var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(1896954598);
+        Assert.Throws<NotSupportedException>(() => X2LockedFallStageTasks.AdmitGateDisplay(clock, ram, 0, ready));
+        Assert.Equal(1896954598, clock.MasterCycles);
+        Assert.Equal(original, ram);
+    }
+
+    [Theory]
     [InlineData(0x30)]
     [InlineData(0x90)]
     [InlineData(0xA4)]

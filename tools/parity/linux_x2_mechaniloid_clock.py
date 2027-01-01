@@ -16,12 +16,18 @@ DOMAINS = "242575a8842af81c4ea1a013b89fb1f29e886002d360aad142cee36fe94e9b21"
 INTERRUPTS = "64d03dfe35fa28116ab489c91af55843a82f9eef7821b7953174ab8238c0ba0b"
 PORT_LENGTH = 6870
 PORT_SAMPLES = (*range(5388, 5421), *range(6834, 6867))
+APPROACH_SAMPLES = (*range(5128, 5421), *range(6580, 6867))
 PORT_DOMAINS = "56a16cf020685acae3fa239efa4e4e98f466dbc577dcc7fdb3aa9474c573627a"
 PORT_INTERRUPTS = "d95dedac6f1f874b41568e9601f6d51778a377d048f994bc9d80eaf0a732ed3e"
 PORT_COMPARISONS = "aaa09ea90b31ce42177bf886921343cb56d6548100cc542d37c646efdea9b3d5"
 PORT_SNAPSHOTS = "f530cb3a8cc319e0e551bd3c9eab98bae8dc646b84efc4b5d954c7997e714f59"
 HATCH_CLOCKS = "56441986c216a9367a2007bb2778420720d85a463c14ac1c7e6cf0fa3414584d"
 HATCH_SNAPSHOTS = "5bbbb4befd751b9b182d71391ad24a06e4aab2c490a780e710025bc5eb65ded1"
+APPROACH_INTERRUPTS = "8a80fecde24f79e9a52e37483646078b9ce9cae9de016d0a0148fb31f4b2c822"
+APPROACH_COMPARISONS = "aaa09ea90b31ce42177bf886921343cb56d6548100cc542d37c646efdea9b3d5"
+APPROACH_SNAPSHOTS = "29986f98c18ddb1e6ac9879366becc35a831844165b1ab3d3c55f9dc6b5317fe"
+APPROACH_CLOCKS = "0ec0976fb83db3a19525b83e2145396e8e05f8d1b0e4ba4b85890a9a0b50ea90"
+APPROACH_HATCH = "fe74ae4199054d5902b509dd9ea439150bedd927cee20159bfb9aaa5b15470b2"
 # Record only the control comparison bit. Never inspect a transfer's payload.
 PORT_OPEN = r""" local f=assert(io.open(out.."pad.tsv","w"))
  local irqs=assert(io.open(out.."interrupts.csv","w"))
@@ -116,9 +122,14 @@ HATCH_OPEN = r""" local door=assert(io.open(out.."hatch.csv","w"))
 """
 
 
-def observe_hatch(lua):
+def observe_hatch(lua, approach=False):
     """Add control probes without inserting extra rows in the pinned port histories."""
-    lua = lua.replace(" local function mark(pc)", HATCH_OPEN + " local function mark(pc)")
+    observer = HATCH_OPEN
+    if approach:
+        # $CED7 also precedes creation and the moving hatch. Keep the three
+        # inner dispatch probes restricted to the stationary wait.
+        observer = observer.replace("==8 then", "==8 or pc==0x00CED7 and (field<5388 or field>=6580 and field<6834) then")
+    lua = lua.replace(" local function mark(pc)", observer + " local function mark(pc)")
     lua = lua.replace("   local r=emu.getregisters()\n   if pc==0x83B9",
                       "   local r=emu.getregisters()\n   if hatch(pc,r) then return end\n   if pc==0x83B9")
     lua = lua.replace("0x01DDCF,0x00AD18", "0x01DDBB,0x01DDC8,0x01DDCB,0x01DDCF,0x00AD18")
@@ -140,12 +151,15 @@ def pads(ports=False):
     return list(islice(pad_lines(read_pad()), PORT_LENGTH if ports else LENGTH))
 
 
-def script(folder, ports=False, hatch=False):
+def script(folder, ports=False, hatch=False, approach=False):
+    hatch = hatch or approach
     ports = ports or hatch
     tokens = (line.split("\t")[1].strip() for line in pads(ports))
     commands = " ".join(str(len(list(group))) + (button or "-") for button, group in groupby(tokens))
     if ports:
         hooks = HOOKS.replace("n<=5469", "n<=5420").replace("n<=6916", "n<=6866")
+        if approach:
+            hooks = hooks.replace("n>=5388", "n>=5128").replace("n>=6834", "n>=6580")
         opening, length = PORT_OPEN + hooks, PORT_LENGTH
         observe = OBSERVE.replace("    irqs:flush()", "    irqs:flush()\n    hand:flush()")
     else:
@@ -160,10 +174,10 @@ def script(folder, ports=False, hatch=False):
         lua = lua.replace(" hashes:close()", " hand:close()\n hashes:close()")
     require("client.screenshot(" not in lua and lua.count("observe_window(n)") == 2 and
             lua.count(" irqs:close()") == 1, "Unexpected controller template")
-    return observe_hatch(lua) if hatch else lua
+    return observe_hatch(lua, approach) if hatch else lua
 
 
-def capture(folder, emulator, rom, firmware, timeout, ports=False, hatch=False):
+def capture(folder, emulator, rom, firmware, timeout, ports=False, hatch=False, approach=False):
     folder = private(folder)
     require(not folder.exists() and sys.platform == "linux" and emulator.name == "EmuHawk.exe" and timeout > 0,
             "Choose a fresh private directory and BizHawk 2.11 on Linux")
@@ -173,29 +187,36 @@ def capture(folder, emulator, rom, firmware, timeout, ports=False, hatch=False):
     require(firmware is not None, "Missing CX4 in the active installation and no private fallback supplied")
     check_inputs("X2", rom, firmware)
     audit.capture(folder, emulator, None, rom, firmware, "X2", "normal", timeout,
-                  script_text=script(folder, ports, hatch), x11_shm=False)
+                  script_text=script(folder, ports, hatch, approach), x11_shm=False)
 
 
-def verify(folder, compare=None, ports=False, hatch=False):
+def verify(folder, compare=None, ports=False, hatch=False, approach=False):
+    hatch = hatch or approach
     ports = ports or hatch
     length, samples = (PORT_LENGTH, PORT_SAMPLES) if ports else (LENGTH, SAMPLES)
+    if approach:
+        samples = APPROACH_SAMPLES
     folder = private(folder)
     check_inputs("X2", folder / "source.sfc", folder / "emulator/Firmware/SNES_cx4.rom")
-    require((folder / "read.lua").read_text(encoding="utf-8") == script(folder, ports, hatch), "Unexpected observer")
+    require((folder / "read.lua").read_text(encoding="utf-8") == script(folder, ports, hatch, approach), "Unexpected observer")
     warnings = audit.playback_checks(folder, "normal", "X2")
     require((folder / "pad.tsv").read_text(encoding="ascii") == "".join(pads(ports)), "Controller input differs")
     hashes = (folder / "domains.csv").read_bytes()
     require(sha256(hashes).hexdigest() == (PORT_DOMAINS if ports else DOMAINS), "Domain history differs from the normal run")
-    require(sha256((folder / "interrupts.csv").read_bytes()).hexdigest() == (PORT_INTERRUPTS if ports else INTERRUPTS),
+    interrupts = APPROACH_INTERRUPTS if approach else PORT_INTERRUPTS if ports else INTERRUPTS
+    require(sha256((folder / "interrupts.csv").read_bytes()).hexdigest() == interrupts,
             "Different scheduler trace")
     if ports:
-        require(sha256((folder / "handshake.csv").read_bytes()).hexdigest() == PORT_COMPARISONS,
+        comparisons = APPROACH_COMPARISONS if approach else PORT_COMPARISONS
+        require(sha256((folder / "handshake.csv").read_bytes()).hexdigest() == comparisons,
                 "Different port comparison results")
-        require(snapshots(folder, "*-*-WRAM.bin") == PORT_SNAPSHOTS, "Different state at the observed calls")
+        require(snapshots(folder, "*-*-WRAM.bin") == (APPROACH_SNAPSHOTS if approach else PORT_SNAPSHOTS),
+                "Different state at the observed calls")
     if hatch:
-        require(sha256((folder / "hatch.csv").read_bytes()).hexdigest() == HATCH_CLOCKS,
+        require(sha256((folder / "hatch.csv").read_bytes()).hexdigest() == (APPROACH_CLOCKS if approach else HATCH_CLOCKS),
                 "Different hatch dispatch")
-        require(snapshots(folder, "hatch_*-WRAM.bin") == HATCH_SNAPSHOTS, "Different state at hatch dispatch")
+        require(snapshots(folder, "hatch_*-WRAM.bin") == (APPROACH_HATCH if approach else HATCH_SNAPSHOTS),
+                "Different state at hatch dispatch")
     rows = hashes.decode("ascii").splitlines()
     if compare is not None:
         compare = private(compare)
@@ -220,6 +241,8 @@ def main():
                         help="Read the comparison bit during the two original control-port waits")
     parser.add_argument("--hatch", action="store_true",
                         help="Include the earlier item and map visits in both port windows (implies --ports)")
+    parser.add_argument("--approach", action="store_true",
+                        help="Start before both hatch appearances and track the entire wait (implies --hatch)")
     parser.add_argument("--emulator", type=Path)
     parser.add_argument("--rom", type=Path)
     parser.add_argument("--firmware", type=Path, help="Private fallback if the active CX4 is missing")
@@ -228,8 +251,8 @@ def main():
     if args.capture:
         if not args.emulator or not args.rom:
             parser.error("Capture requires --emulator and --rom")
-        capture(args.output, args.emulator, args.rom, args.firmware, args.timeout, args.ports, args.hatch)
-    print(verify(args.output, args.compare, args.ports, args.hatch))
+        capture(args.output, args.emulator, args.rom, args.firmware, args.timeout, args.ports, args.hatch, args.approach)
+    print(verify(args.output, args.compare, args.ports, args.hatch, args.approach))
 
 
 if __name__ == "__main__":
