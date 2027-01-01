@@ -54,6 +54,31 @@ class Rebound(unittest.TestCase):
                     self.assertEqual(r.removed(rows), t + 15)
                     self.assertEqual((len(rows) - 1, rows[-1].body, rows[-1].fan), (t + 109, -4 * side, 8))
 
+    @unittest.skipUnless(os.getenv("XSHARP_TEST_CURRENT_BUILD"), "Set XSHARP_TEST_CURRENT_BUILD to a fresh test build")
+    def test_current_weapon_pass_matches_guard_recoil_and_launch(self):
+        from managed_field_symbols import current_documents
+        build = Path(os.environ["XSHARP_TEST_CURRENT_BUILD"]).resolve(strict=True)
+        inputs = list(current_documents(build, r.host.SOURCES))
+        inputs.extend(" ".join(map(str, case)) for case in self.native)
+        lines = r.host.run_control(build, "#define CHECK_RECOVERY\n" + r.host.PROGRAM, inputs,
+                                   moq=True, x1_bosses=True)
+        observed, weapons = r.parse(lines)
+        self.assertEqual(observed.keys(), self.native.keys())
+        for case, expected in self.native.items():
+            with self.subTest(case=case):
+                actual = observed[case]
+                self.assertEqual(len(actual), len(expected))
+                contacted = False
+                for t, (cpu, engine) in enumerate(zip(expected, actual)):
+                    contacted |= bool(cpu.gain or cpu.damage)
+                    # Stale coordinates before contact and after release belong
+                    # to different allocations. Compare only live contact words.
+                    if not contacted or not cpu.before.active:
+                        cpu = cpu._replace(retained=engine.retained)
+                    self.assertEqual(cpu, engine, (case, t, cpu, engine))
+                    if cpu.gain:
+                        self.assertEqual(weapons[case][t].after, 0)
+
     def test_pellet_and_failed_guard(self):
         for case, rows in self.native.items():
             if case.seed == 3:

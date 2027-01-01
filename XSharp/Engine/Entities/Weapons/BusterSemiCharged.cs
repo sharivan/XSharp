@@ -80,6 +80,7 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
         x1Pierced = InitialX1GunPose.HasValue ? false : null;
         x1ContactAge = 0;
         x1ImpactTicks = 0;
+        x1Reflected = false;
         SetState(SemiChargedState.FIRING);
         if (InitialX1GunPose is byte pose)
         {
@@ -96,6 +97,9 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
     private byte x1ContactAge;
     private Vector? pendingX1Impact;
     private byte x1ImpactTicks;
+    private const byte ReflectionTicks = 14;
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private bool x1Reflected;
     // $84:9E9D selects phase six for one weapon visit. Older snapshots
     // carry no such result, and must not imply an ordinary flight phase.
     [XSharp.Serialization.NamedSnapshotOnly]
@@ -127,12 +131,22 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
         if (pendingX1Impact is Vector point)
         {
             pendingX1Impact = null;
-            AdvanceX1ShotExclusion(); // $81:A3DB
+            AdvanceX1ShotExclusion(); // $81:A3A9 or $81:A3DB
             Origin = WithX1ShotFractions(point);
-            SetState(SemiChargedState.HITTING);
-            x1ImpactTicks = 10;
+            if (x1Reflected)
+            {
+                var speed = Velocity;
+                SetState(SemiChargedState.EXPLODING);
+                Velocity = speed;
+                x1ImpactTicks = ReflectionTicks;
+            }
+            else
+            {
+                SetState(SemiChargedState.HITTING);
+                x1ImpactTicks = 10;
+            }
         }
-        else if (Hitting && x1ImpactTicks > 0)
+        else if ((Hitting || x1Reflected) && x1ImpactTicks > 0)
         {
             // Rev 1 $80:D439 samples +5/+8 on every weapon dispatch.
             // The first response writes Origin above. The stationary
@@ -188,6 +202,8 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
             animation.RenderFrame(target, (int)((FrameCounter - 10) % 6));
         else if (Hitting && x1ImpactTicks > 0)
             animation.RenderFrame(target, 10 - x1ImpactTicks);
+        else if (x1Reflected && Exploding && x1ImpactTicks > 0)
+            animation.RenderFrame(target, System.Math.Min(5, (ReflectionTicks - x1ImpactTicks) / 2));
         else
             base.RenderAnimation(target, animation);
     }
@@ -263,6 +279,24 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
         Velocity = Vector.NULL_VECTOR;
     }
 
+    public override void ReflectFrom(Enemy target)
+    {
+        if (!InitialX1GunPose.HasValue)
+        {
+            Reflect();
+            return;
+        }
+
+        // $84:9EEE blocks further receivers immediately. $81:A39B
+        // replaces the position only on the next dispatch.
+        Damage = 0;
+        x1Reflected = true;
+        var point = X1ContactPoint(target);
+        pendingX1Impact = point;
+        RetainX1ShotPoint(point, exclude: true);
+        PlayReflectionSound();
+    }
+
     public override void Reflect()
     {
         PlayReflectionSound();
@@ -304,6 +338,7 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
 
     protected override void OnAnimationEnd(Animation animation)
     {
+        if (x1Reflected) return;
         base.OnAnimationEnd(animation);
 
         if (animation.Name != CurrentState.AnimationName)

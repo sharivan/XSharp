@@ -167,7 +167,7 @@ public sealed class X1FullCharge : BusterCharged
 
     // Rev 1 $84:9EEE requests routine $04. $84:9ECE stores the inclusive
     // contact point, consumed by $83:8D46 on the next weapon update.
-    internal void ReflectFrom(Enemy enemy)
+    public override void ReflectFrom(Enemy enemy)
     {
         Damage = 0;
         reflectedImpact = true;

@@ -24,6 +24,10 @@ public interface IX2BusterTarget
 /// so changing stage content never changes an in-flight shot's source art or audio.</summary>
 public abstract class BusterWeapon : Weapon, IBusterAttack
 {
+    // Receivers that know the point of deflection can retain it for the
+    // next weapon visit. Other profiles keep their own reflection path.
+    public virtual void ReflectFrom(Enemy target) => Reflect();
+
     public virtual BusterProfile Profile => Engine.PlayerBuster;
 
     protected virtual bool UsesClosedX1Contact => false;

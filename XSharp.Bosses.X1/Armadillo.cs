@@ -183,7 +183,9 @@ public sealed class Armadillo : Boss, IArmadilloFrame, ICameraShakeSource
 
         Direction = Control.Facing > 0 ? Direction.RIGHT : Direction.LEFT;
         Velocity = Offset(Control.VelocityX, -Control.VelocityY);
-        bool restart = selector != Control.Selector || ball != Control.Ball || before == Phase.Delay;
+        // $83:B818 and the following WaitStart both request idle, even
+        // if the previous visit already chose the same selector.
+        bool restart = selector != Control.Selector || ball != Control.Ball || before is Phase.Delay or Phase.WaitStart;
         if (restart)
             animation.Set(Control.Ball ? ArmadilloAtlas.BallScripts : ArmadilloAtlas.Scripts, Control.Selector, ArmadilloAtlas.Read);
         else if (before is not (Phase.Ready or Phase.CounterRecovery or Phase.Wait or Phase.WaitGuard or Phase.VolleyGuard)
@@ -301,7 +303,10 @@ public sealed class Armadillo : Boss, IArmadilloFrame, ICameraShakeSource
             if (attacker is Weapon weapon)
             {
                 weapon.ReflectionSoundGame = SoundGame;
-                weapon.Reflect();
+                if (weapon is BusterWeapon { WeaponGame: OriginalGame.X1 } buster)
+                    buster.ReflectFrom(this);
+                else
+                    weapon.Reflect();
             }
             damage = 0;
             return false;

@@ -360,7 +360,7 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
             SetCurrentAnimationByName(Sequence("LemonShot"));
     }
 
-    internal void ReflectFrom(Enemy target)
+    public override void ReflectFrom(Enemy target)
     {
         // $84:9EE9 writes the contact words before handing off to the
         // weapon dispatcher. No impact effect is requested on this path.

@@ -95,6 +95,22 @@ PROGRAM = "#define BASIC\n" + arm.FIXTURE + r"""
             $"{draws-start} {(overlap ? 1 : 0)} {gained} {damage.Count} {s.Damage.Floor()} {Gate()} " +
             $"{Retained(0x33)} {Retained(0x35)} {control.State} {control.Health} {control.GuardTicks} " +
             $"{px} {Push()} {fan.Length}");
+#if CHECK_RECOVERY
+        if (fan.Length != 0)
+        {
+            var animation = typeof(Armadillo).GetField("animation", instance);
+            for (int wait = 1; wait <= 31; wait++)
+            {
+                typeof(BaseEngine).GetProperty("FrameCounter", instance).SetValue(engine, (long)t + wait);
+                typeof(Armadillo).GetMethod("OnThink", instance).Invoke(boss, null);
+                if (wait < 30) continue;
+                var script = (XSharp.Enemies.Common.Native.NativeSpriteAnimation)animation.GetValue(boss);
+                if (control.State != (wait == 30 ? Phase.WaitStart : Phase.Wait) ||
+                    script.Frame != 11 || script.Remaining != 20)
+                    throw new InvalidDataException("Idle pose was not reloaded after the fan");
+            }
+        }
+#endif
         if (control.State == Phase.HurtStart || fan.Length != 0 || request == 0 && t >= 12) break;
     }
 }
