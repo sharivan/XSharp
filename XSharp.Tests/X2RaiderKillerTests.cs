@@ -197,6 +197,7 @@ public partial class CommonEnemyIntegrationTests
         {
             var scan = Assert.Single(engine.Entities.OfType<TargetingScanner>());
             VisitCentipedeEvent(scan, 184);
+            Assert.Equal(2, cues.Count(c => c is { Command: 0x75, Context: "Song-13" }));
             Assert.False(scan.Acknowledged);
             Assert.Equal(1, pool.CompletedScans);
             VisitCentipedeEvent(actor);
@@ -213,6 +214,47 @@ public partial class CommonEnemyIntegrationTests
         actor.Kill();
         Assert.False(engine.Player.InputLocked);
         Assert.Equal(RaiderApproach, engine.CameraConstraintsBox);
+    }
+
+    [Theory]
+    [InlineData(0, 29, 47)]
+    [InlineData(1, 33, 51)]
+    [InlineData(2, 37, 55)]
+    public void ScannerSignalsBothPoseTenEdgesAndStopsOnRelease(int level, int first, int second)
+    {
+        var scan = EnterCentipedeEvent<TargetingScanner>(0x3D, (4240, 1608), (4240, 1608), (4240, 1608), 0);
+        typeof(TargetingScanner).GetProperty(nameof(TargetingScanner.SearchLevel),
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.SetValue(scan, level);
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        for (int i = 0; i < 110 && scan.Phase != ScannerPhase.Hold; i++) VisitCentipedeEvent(scan);
+        Assert.Equal(ScannerPhase.Hold, scan.Phase);
+        Assert.Empty(cues);
+        var start = engine.FrameCounter;
+        for (int tick = 1; tick <= 94; tick++)
+        {
+            VisitCentipedeEvent(scan);
+            if (tick == first || tick == second)
+                Assert.Equal(10, scan.CurrentAnimation.CurrentFrame);
+        }
+        Assert.False(engine.Player.IsCaptured);
+        Assert.Equal(new long[] { first, second }, cues.Select(c => c.Frame - start));
+        Assert.All(cues, cue => Assert.True(cue is { Game: OriginalGame.X2, Command: 0x75, Context: "Song-13" }));
+    }
+
+    [Fact]
+    public void ScannerThatMissesDoesNotRequestLockPulses()
+    {
+        var scan = EnterCentipedeEvent<TargetingScanner>(0x3D, (4240, 1608), (4240, 1608), (4184, 1608), 0);
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        VisitCentipedeEvent(scan, 74);
+        Assert.Equal(ScannerPhase.Sample, scan.Phase);
+        engine.Player.Origin = (4464, 1608);
+        VisitCentipedeEvent(scan, 10);
+        Assert.Equal(ScannerPhase.Depart, scan.Phase);
+        Assert.False(engine.Player.IsCaptured);
+        Assert.Empty(cues);
     }
 
     [Fact]

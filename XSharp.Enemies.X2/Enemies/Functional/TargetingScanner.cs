@@ -1,4 +1,5 @@
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
@@ -17,6 +18,7 @@ internal sealed partial class TargetingScanner : X2RoomEnemy
 {
     internal const string SheetName = "X2.TargetingScanner";
     protected override string Sheet => SheetName;
+    private const string SoundContext = "Song-13";
     private static readonly int[] Stations = [4240, 4560, 4912];
     private static readonly int[] Gates = [4184, 4496, 4856];
     private static readonly int[] Exits = [4464, 4864, 5344];
@@ -25,6 +27,7 @@ internal sealed partial class TargetingScanner : X2RoomEnemy
     internal int Station { get; private set; }
     internal int SearchLevel { get; private set; }
     internal bool Acknowledged { get; private set; }
+    private int HoldBlinkStart => 20 + 4 * SearchLevel;
     private int timer, poseTick, offsetX, offsetY;
     private Vector target;
     private EntityReference<RaiderKiller>? owner;
@@ -35,6 +38,7 @@ internal sealed partial class TargetingScanner : X2RoomEnemy
         const string path = "Objects/X2/TargetingScanner.bin";
         if (Engine.AssetExistsForPrecache(path))
             Engine.PrecacheObjectBank(path, [SheetName], 46, 20, 0, maxHeight: 80);
+        Engine.PrecacheNativeSoundContext(OriginalGame.X2, SoundContext);
         Engine.PrecacheEntityAssets<X2ActorDispatcher>();
         Engine.PrecacheEntityAssets<ScannerPiece>();
     }
@@ -153,7 +157,12 @@ internal sealed partial class TargetingScanner : X2RoomEnemy
                 }
                 break;
             case ScannerPhase.Hold:
-                if (--timer == 0)
+                // $03:C51C and $03:C762 consume the same $2F:DA41 marker
+                // on entry to pose 10. $03:C602 requests $75 once per edge.
+                timer--;
+                if (60 - timer - HoldBlinkStart is 9 or 27)
+                    PlayNativeSound(0x75, "Targeting Scanner lock", SoundContext);
+                if (timer == 0)
                 {
                     if (!intro && player.CaptureOwner == this && Dispatcher.CompletedScans < 3)
                         Dispatcher.CompletedScans++;
@@ -287,9 +296,9 @@ internal sealed partial class TargetingScanner : X2RoomEnemy
         if (Phase == ScannerPhase.Hold)
         {
             int tick = 60 - timer;
-            if (tick >= 20 + 4 * level)
+            if (tick >= HoldBlinkStart)
             {
-                ShowPose(((tick - 20 - 4 * level) / 9 & 1) == 0 ? 9 : 10);
+                ShowPose(((tick - HoldBlinkStart) / 9 & 1) == 0 ? 9 : 10);
                 return;
             }
             if (tick >= 16) level = System.Math.Abs(level - 1 - (tick - 16) / 4);
