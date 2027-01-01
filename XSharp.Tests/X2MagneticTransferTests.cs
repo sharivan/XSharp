@@ -41,6 +41,31 @@ public partial class CommonEnemyIntegrationTests
         return (field, dispatcher, loader);
     }
 
+    [Fact]
+    public void X2MagneticTransferScrollsOnlyTheFieldTilesAndLeavesTheLastPageResident()
+    {
+        using var graphics = new StageGraphics(engine);
+        var (field, _, _) = PrepareX2MagneticPair(false, false);
+        var transfer = Assert.Single(engine.Entities.OfType<Entity>(), actor => actor.ControllerPriority == 103);
+        var root = PalettePackage("X2", 1);
+        LoadStageGraphics(root, root.DefaultResources);
+        int[] maps = [593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 605, 606, 607, 657, 658, 659, 980, 982];
+        string Page() => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+            StageMapPixels(engine.ForegroundTilemap, maps)));
+        const string first = "7612376B0D4140D38D7BE75573ED2B91EA56809E21672CEAA741FBB8908DEE1B";
+        const string second = "91BCDAC4C795194F8E44CA31AE089E39F959F3F052C29227FFCA175C3E3D49FA";
+        var adjacent = StageMapPixels(engine.ForegroundTilemap, [592, 603, 604, 608, 981]);
+        Assert.Equal(first, Page());
+        foreach (string expected in new[] { first, first, second, second, first, first, second })
+        {
+            TickRecoveryActor(transfer);
+            Assert.Equal(expected, Page());
+            Assert.Equal(adjacent, StageMapPixels(engine.ForegroundTilemap, [592, 603, 604, 608, 981]));
+        }
+        field.Kill();
+        Assert.Equal(second, Page());
+    }
+
     [Theory]
     [InlineData(false, false)]
     [InlineData(false, true)]

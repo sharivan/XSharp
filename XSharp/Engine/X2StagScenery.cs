@@ -11,6 +11,8 @@ public abstract partial class BaseEngine
     private const string StagPlane = "Objects/X2/StagScenery.bin";
     private const string OstrichPlane = "Objects/X2/OstrichSand.bin";
 
+    public void UpdateX2MagneticTiles(int page) => customLevel?.UpdateMagneticTiles(this, page);
+
     /// <summary>Apply one of the independent $05:85A1 and $05:85B9 image requests.</summary>
     public void UpdateX2VolcanoTiles(int page, bool rising) => customLevel?.UpdateVolcanoTiles(this, page, rising);
 

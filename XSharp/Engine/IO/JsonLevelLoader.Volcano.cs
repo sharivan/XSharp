@@ -14,7 +14,7 @@ internal sealed partial class JsonLevelLoader
     // The exporter coalesces initially identical tiles. Recover the cells from
     // their original map words, including flips and palette, before replacing
     // their character data. Leave the map, priority and collision intact.
-    private sealed class AtlasTransfer
+    private sealed partial class AtlasTransfer
     {
         private readonly int[] maps;
         private readonly bool[] mask;

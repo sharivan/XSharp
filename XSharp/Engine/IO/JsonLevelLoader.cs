@@ -980,6 +980,7 @@ internal sealed partial class JsonLevelLoader
         // A resource selection can replace an atlas while a timed page
         // is live. Reapply just the two independent character ranges.
         UploadTransfer(engine, surfaceTiles);
+        UploadTransfer(engine, magneticTiles);
         UploadTransfer(engine, risingTiles);
         UploadTransfer(engine, propellerTiles);
         UploadTransfer(engine, dopplerFloorTiles);

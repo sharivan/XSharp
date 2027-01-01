@@ -98,6 +98,7 @@ public sealed class X2MagneticTransfer : Entity
         {
             RequestPending = false;
             Engine.X2ObjectGraphicsTask?.RequestMagneticPage(Engine.CurrentStage, Page);
+            Engine.UpdateX2MagneticTiles(Page);
         }
     }
 }
