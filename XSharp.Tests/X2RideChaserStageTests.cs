@@ -27,6 +27,49 @@ public sealed class X2RideChaserStageTests
         "C3AE09FFF8377DB9026F745A404ACA1EBEA43859403B507ED9A88D8015155915"
     ];
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void CrashRoadersDamageTheHullAndTheWallCrashReleasesControl(bool originalSlots)
+    {
+        using var stage = new PackagedStage(originalSlots, nativeCameraBounds: true);
+        stage.LoadX2(7, 1);
+        var game = stage.Game;
+        for (int tick = 0; tick < 720 && game.Player?.MountedVehicle == null; tick++)
+            stage.Tick(Keys.RIGHT);
+        var player = game.Player;
+        var machine = Assert.IsType<RideChaser>(player.MountedVehicle);
+        var health = player.Health;
+        var hits = new List<int>();
+        for (int i = 0; i < 600 && player.MountedVehicle != null; i++)
+        {
+            var before = machine.Health;
+            stage.Tick(Keys.RIGHT);
+            if (machine.Health < before)
+            {
+                Assert.Contains(game.Entities.OfType<CrashRoader>(),
+                    r => r.Alive && (r.Origin.X - player.Origin.X).Abs < 32);
+                hits.Add(machine.Health.Floor());
+            }
+            Assert.Equal(health, player.Health);
+        }
+        Assert.Equal(new[] { 8, 6 }, hits);
+        Assert.Null(player.MountedVehicle);
+        Assert.True(player.Visible && !player.InputLocked);
+        Assert.InRange(player.PixelOrigin.X.Floor(), 2531, 2537);
+
+        // Keep Jump released through the automatic ejection, then back
+        // away from the wall and start a fresh jump on foot.
+        for (int i = 0; i < 55; i++) stage.Tick(Keys.RIGHT);
+        Assert.True(player.Landed);
+        Assert.False(player.GoingUp);
+        for (int i = 0; i < 10; i++) stage.Tick(Keys.LEFT);
+        Assert.True(player.Origin.X < 2530);
+        int floor = player.PixelOrigin.Y.Floor();
+        for (int i = 0; i < 8; i++) stage.Tick(Keys.JUMP);
+        Assert.True(player.Origin.Y < floor - 10);
+    }
+
     [Fact]
     public void RoadRiderHitsTheHullAndFlashesItsOwnColorsForOneUpdate()
     {

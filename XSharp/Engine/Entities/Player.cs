@@ -3640,7 +3640,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
                                 if (Velocity.Y < 0)
                                     Velocity = Velocity.XVector;
-                                if (UsesOriginalAscentExit && (NormalJumping || GoingUp) && !Landed)
+                                // An X2 wall crash can restore the player's feet on the
+                                // floor. Releasing the ejection cancels the upward speed,
+                                // so there will be no later downward contact to end Jump.
+                                if (vehicleLaunch && Physics is MegaManX2PhysicsProfile && Landed)
+                                    OnLanded();
+                                else if (UsesOriginalAscentExit && (NormalJumping || GoingUp) && !Landed)
                                 {
                                     releasedAscentThisStep = true;
                                     SetState(PlayerState.FALL, 0);
