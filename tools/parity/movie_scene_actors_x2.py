@@ -68,6 +68,7 @@ GAS_PIPE = X2 + 'GasPipe'
 GAS_ACTION = {(0, 0): 'Waiting', (0, 2): 'Emitting', (2, 0): 'Igniting', (2, 2): 'Burning', (2, 4): 'Closing'}
 SEA_BODY = X2 + 'SeaCanthller'
 SEA_PART = X2 + 'SeaCanthllerPart'
+BURNER = ENTITIES + 'Weapons.X2SpeedBurnerWeapon'
 BUSTER = GAMEPLAY + 'NativeBuster'
 LEMON = ENTITIES + 'Weapons.BusterLemon'
 CHARGE = ENTITIES + 'Weapons.X2StoredBuster'
@@ -184,6 +185,9 @@ def dispatch(pool, actor):
         return hook_selector(details) if pool == 'weapon' and kind == HOOK else None
     if details.get('pool') == pool and pool in ('enemy', 'projectile'):
         return details.get('dispatch')
+    if (pool == 'weapon' and kind == BURNER and details.get('pool') == pool
+            and details.get('dispatch') == 0x17):
+        return 0x17
     if pool == 'weapon' and kind in BUSTER_SELECTORS:
         selector = details.get('dispatch')
         return selector if selector in BUSTER_SELECTORS[kind] else None
@@ -479,6 +483,15 @@ def measurements(pool, actor, slot):
             fields.update(activeCell=(slot[23] & 127, control.get('cell')),
                           activeRemaining=(slot[19], control.get('remaining')),
                           drawRequested=(bool(slot[14] & 128), actor['visible']))
+        return fields
+    if kind == BURNER:
+        # $02:B10C copies integer XY. +$30 holds the entire contact
+        # gate, including the waterline byte or the pending exit.
+        fields = dict(routine=(slot[1], control.get('routine')), position=position(actor, slot),
+                      facingRight=(bool(slot[17] & 64), details.get('facingRight')),
+                      drawRequested=(bool(slot[14] & 128), actor['visible']),
+                      contactGate=(slot[48], control.get('contactGate')))
+        fields.update(animation(slot, control))
         return fields
     if kind == MAGNETIC_SCRAP:
         # $04:D8B0 integrates only Y. +$1A holds the lower boundary.

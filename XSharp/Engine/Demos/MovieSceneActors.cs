@@ -162,6 +162,11 @@ internal static partial class MovieSceneActors
             new { dispatch = 0x20, water.WaterReference },
         X3WaterSplash { Selector: 3 } bubble =>
             new { dispatch = 0x0C, bubble.Selector, bubble.BreathPhase },
+        X2SpeedBurnerWeapon { Charged: true } burner => new
+        {
+            pool = "weapon", dispatch = burner.NativeWeaponIndex,
+            facingRight = burner.Direction == Direction.RIGHT, controller = burner.AuraState
+        },
         X2StrikeChainWeapon hook when hook.Control.Alive => StrikeChain(hook),
         X2StrikeChainSegment link when link.Alive => StrikeChain(link),
         X2LemonImpact spark when spark.Alive => new

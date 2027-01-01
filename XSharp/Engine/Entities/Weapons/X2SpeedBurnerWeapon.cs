@@ -38,6 +38,7 @@ public sealed class X2SpeedBurnerWeapon : X2SpecialWeapon,INativeWeaponAttack,IX
     public byte NativeWeaponIndex => Charged ? (byte)0x17 : fire.Water ? (byte)0x23 : (byte)0x0E;
     public override WeaponAttackIdentity AttackIdentity=>new("speed_burner",Charged?"charged":"normal");
     public X2SpeedBurnerControl.State OrdinaryState=>fire.Snapshot;
+    internal X2SpeedBurnerAuraControl.State? AuraState => Charged && Alive ? aura.Snapshot : null;
     public bool Burning=>Charged&&dash.Active;
     public bool GroundedStart => dash.GroundedStart;
     // $02:B06D/B078 sets player +$30. $02:B0FB clears it on immersion.
@@ -93,13 +94,14 @@ public sealed class X2SpeedBurnerWeapon : X2SpecialWeapon,INativeWeaponAttack,IX
                 if (dash.Active && PlayerOwner.InputLocked) dash.Cancel();
                 bool tile = PlayerTileWater;
                 var water = DynamicWater;
-                bool submerged = tile || water?.IsSubmerged(PlayerOwner.Origin) == true;
-                byte gate = !tile && submerged && water?.GetSurfaceY(PlayerOwner.Origin) is int line
+                var origin = PlayerOwner.SpeedBurnerOrigin;
+                bool submerged = tile || water?.IsSubmerged(origin) == true;
+                byte gate = !tile && submerged && water?.GetSurfaceY(origin) is int line
                     ? unchecked((byte)line) : (byte)1;
                 aura.Step(dash.Active, submerged, Engine.FrameCounter, gate);
                 if (!aura.Visible) extinguished = true;
             }
-            if(aura.BubbleRequested)Engine.EmitX2WaterVapor(PlayerOwner.Origin,Direction,Layer,scatter:true);
+            if(aura.BubbleRequested)Engine.EmitX2WaterVapor(PlayerOwner.SpeedBurnerOrigin,Direction,Layer,scatter:true);
             if (!aura.Alive)
             {
                 Damage = 0;
@@ -121,7 +123,7 @@ public sealed class X2SpeedBurnerWeapon : X2SpecialWeapon,INativeWeaponAttack,IX
     private void Sync()
     {
         // $02:B10C follows the player's integer position without copying subpixels.
-        Origin = Charged ? WeaponSlot.ApplyFractions(PlayerOwner.Origin) : fire.Origin;
+        Origin = Charged ? WeaponSlot.ApplyFractions(PlayerOwner.SpeedBurnerOrigin) : fire.Origin;
         Velocity=Charged?dash.Velocity:fire.Velocity;
         Damage=(Charged?aura.CanDamage:fire.CanDamage)?BaseDamage:0;
         Visible=Charged?aura.Visible:fire.Visible;

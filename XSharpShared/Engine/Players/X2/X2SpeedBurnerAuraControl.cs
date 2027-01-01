@@ -18,6 +18,14 @@ public sealed class X2SpeedBurnerAuraControl
     public bool LoopMarker => animation.Marker;
     public byte PalettePhase=>(byte)(animation.Flags&15);
     public bool BubbleRequested {get;private set;}
+    public readonly record struct State(byte Routine, byte ContactGate, ushort AnimationScript,
+        byte AnimationRemaining, byte AnimationFlags, byte AnimationFrame);
+
+    // $02:B0C0..B0C2 writes $0A to both bytes. The occupied exit
+    // does not advance the script or follow the player a final time.
+    public State Snapshot => new(Alive ? (byte)2 : (byte)10,
+        Alive ? (byte)(upperInhibit | (inhibit ? 1 : 0)) : (byte)10,
+        animation.Address, animation.Remaining, animation.Flags, animation.Frame);
     public void Begin(bool submerged)
     {
         Alive = true;

@@ -6,6 +6,12 @@ namespace XSharp.Engine.Entities;
 
 public partial class Player
 {
+    // $02:B10C copies the horizontal dash before the terrain pass.
+    // A scene-controlled step does not integrate the ordinary gun socket.
+    internal Vector SpeedBurnerOrigin =>
+        sceneControlPrepared && sceneControlPose == PlayerState.DASH && Engine.UpdatePlayerPhysicsBeforeActors &&
+        !Engine.IsPlayerUpdateHeld(this) ? RequestedPhysicsOrigin : Origin;
+
     internal void AdvanceSpeedBurnerAction(bool first)
     {
         // $5C/$5E replace motion but still advance the horizontal dash
