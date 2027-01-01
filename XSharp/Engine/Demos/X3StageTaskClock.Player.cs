@@ -24,9 +24,18 @@ internal sealed partial class X3StageTaskClock
             bool carried = before.Actors.Values.Any(a => a.Carried);
             bool freeArm = old.Image is >= 23 and <= 25 && before.Actors.Values.Any(a => a.WaitingForIce);
             bool idle = before.Movement == PlayerState.STAND;
-            if (idle && (old.Right != now.Right || old.Motion != now.Motion || old.Motion.Vx != 0 || carried ||
-                old.Image is < 0 or > 2 || now.Image is < 0 or > 2 || (input.Held & 0x0F80) != 0))
-                return false;
+            bool armedIdle = idle && old.Image is 49 or 50;
+            if (idle)
+            {
+                if (old.Right != now.Right || old.Motion != now.Motion || old.Motion.Vx != 0 ||
+                    (input.Held & 0x0F80) != 0) return false;
+                if (armedIdle)
+                {
+                    if (before.Ticks is not > 0 || (old.Image, now.Image) is not
+                        ((49, 49) or (49, 50) or (50, 50) or (50, 0))) return false;
+                }
+                else if (carried || old.Image is < 0 or > 2 || now.Image is < 0 or > 2) return false;
+            }
             bool cancel = before.Movement == PlayerState.JUMP && after.Movement == PlayerState.FALL;
             bool airborne = rise || cancel || fall || airDash;
             if (airDash && (before.Movement != PlayerState.FALL || after.Movement != PlayerState.FALL ||
@@ -55,10 +64,11 @@ internal sealed partial class X3StageTaskClock
                 return false;
             bool preWalk = before.Movement == PlayerState.PRE_WALK;
             bool walking = preWalk && after.Movement == PlayerState.WALK;
-            if (preWalk && (carried || now.Image != 81 || old.Right != now.Right ||
-                now.Motion.Vx != (now.Right ? 256 : -256) ||
-                (old.Image == 81 ? old.Motion.Vx != now.Motion.Vx :
-                    old.Image is not (0 or 50) || old.Motion.Vx != 0 || walking)))
+            bool entering = preWalk && old.Motion.Vx == 0;
+            if (preWalk && (old.Right != now.Right || now.Motion.Vx != (now.Right ? 256 : -256) ||
+                (now.Image != 49 && (carried || now.Image != 81)) ||
+                (entering ? old.Image is not (0 or 49 or 50) || walking :
+                    old.Image != now.Image || old.Motion.Vx != now.Motion.Vx)))
                 return false;
             bool release = after.Movement == PlayerState.POST_DASH;
             bool recover = before.Movement == PlayerState.POST_DASH;
@@ -171,8 +181,25 @@ internal sealed partial class X3StageTaskClock
             }
             if (idle)
             {
-                movement += X3PlayerIdleClock.Continuing(before.WalkingResume, firing: false);
-                Tick(PlayerPage, old, now);
+                if (armedIdle && now.Image == 0)
+                {
+                    // $04:A61F restores the neutral strip without a
+                    // second tick even when the old cell was expiring.
+                    movement += X3PlayerIdleClock.FiringExpiry(before.WalkingResume);
+                    display += X3AnimationStart.BaseCycles;
+                    // $A61F changes the player script but keeps the
+                    // armor followers initialized.
+                    return DisplayPlayer(old, now);
+                }
+                movement += X3PlayerIdleClock.Continuing(before.WalkingResume, armedIdle);
+                if (armedIdle && old.Image == 50 && before.Ticks == 1)
+                {
+                    // $3F:CF4E wraps to itself. A cache hit still pays
+                    // for the animation step and the relative word.
+                    if (after.Ticks != 2) return false;
+                    display += X3AnimationTick.MinimumCycles(PlayerPage, true) + X3AnimationTick.LoopCycles(PlayerPage);
+                }
+                else Tick(PlayerPage, old, now);
                 // Of the three returns from the blink to image zero
                 // only the last wraps to the first cell at $3F:CEBD.
                 if (old.Image == 1 && now.Image == 0 && x.CurrentAnimation?.CurrentFrame == 0)
@@ -215,11 +242,10 @@ internal sealed partial class X3StageTaskClock
                 // $04:8379 seeds one-pixel velocity on entry. At
                 // $83D2 the last decrement of +4E selects walking
                 // without advancing the position or strip.
-                bool startStrip = old.Image != 81;
-                bool armReturn = old.Image == 50;
+                bool armReturn = old.Image == 50 && now.Image == 81;
                 movement += walking ? 828 : 1062;
                 if (now.Right) movement += 54;
-                if (startStrip)
+                if (entering)
                 {
                     rebindArmor = true;
                     movement += 1542 - (now.Right ? 32 : 0);
@@ -232,7 +258,11 @@ internal sealed partial class X3StageTaskClock
                     movement += 194;
                     display += X3AnimationStart.BaseCycles;
                 }
-                else if (!walking) Tick(PlayerPage, old, now, startStrip);
+                else if (!walking)
+                {
+                    if (now.Image == 49) movement += 60;
+                    Tick(PlayerPage, old, now, entering);
+                }
                 return DisplayPlayer(old, now);
             }
 
@@ -368,7 +398,7 @@ internal sealed partial class X3StageTaskClock
         8 => [15, 10],
         9 => [15, 12],
         10 or 14 => [16, 16],
-        0 or 1 or 11 or 15 or 16 or 22 or 23 or 32 => [16, 16, 1],
+        0 or 1 or 11 or 15 or 16 or 22 or 23 or 32 or 49 or 50 => [16, 16, 1],
         24 or 33 or 36 => [16, 16, 5],
         54 or 55 or 56 or 57 or 58 => [16, 16, 7],
         59 => [16, 16, 9],

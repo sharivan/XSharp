@@ -74,3 +74,35 @@ class IdleChecks(unittest.TestCase):
                 self.assertEqual(before - data["Idle"]["Other"], expected)
                 if n in (14, 79):
                     self.assertEqual(data["Idle"]["Other"], 0)
+
+    def test_armed_idle_repeats_only_the_last_cell_and_restores_before_ticking(self):
+        for pose, ticks, firing, work, next_pose, next_ticks in (
+                (49, 2, 13, 1286, 49, 1), (49, 1, 12, 1860, 50, 2),
+                (50, 2, 11, 1286, 50, 1), (50, 1, 2, 1968, 50, 2),
+                (50, 1, 0, 2366, 0, 80)):
+            with self.subTest(pose=pose, ticks=ticks, firing=firing):
+                fields = {2: 0, 3: 2, 0x37: 0, 0x57: 0, 0x58: 0, 0x6F: 0, 0x11: 0x62,
+                          0x50: firing, 0x0F: 0 if pose == 49 else 128, 0x13: ticks,
+                          0x14: 0x4B if pose == 49 else 0x4E, 0x15: 0xCF, 0x17: pose}
+                trace, clocks, _ = actions.PlayerActionChecks.visit(self, fields)
+                begin, end = (trace.index(pc) for pc in (0x048241, 0x048244))
+                self.assertEqual(work, sum(clocks[begin+1:end]))
+                self.assertEqual((next_pose, next_ticks, (firing-1) & 255),
+                                 (trace.cpu.byte(0x09EF) & 127, trace.cpu.byte(0x09EB), trace.cpu.byte(0x0A28)))
+                self.assertEqual(bool(firing), 0x04B94A in trace)
+
+    def test_firing_lead_in_rebinds_image_49_only_on_entry(self):
+        for right in (False, True):
+            for count, work, remaining in ((0, 4454, 4), (3, 1734, 1), (1, 828, 2)):
+                with self.subTest(right=right, count=count):
+                    fields = {2: 2, 3: 2 if count else 0, 0x37: 1 if right else 2, 0x57: 0,
+                              0x58: 0, 0x6F: 0, 0x69: 64 if right else 0, 0x11: 0x62 if right else 0x22,
+                              0x50: 13, 0x4E: count, 0x13: 2, 0x14: 0x4B, 0x15: 0xCF, 0x17: 49,
+                              0x1A: 0, 0x1B: (1 if right else 255) if count else 0}
+                    trace, clocks, _ = actions.PlayerActionChecks.visit(self, fields)
+                    begin, end = (trace.index(pc) for pc in (0x048241, 0x048244))
+                    extra = {0: 16, 3: 48, 1: 54}[count] if right else 0
+                    self.assertEqual(work + extra, sum(clocks[begin+1:end]))
+                    self.assertEqual((49, remaining, 13 if count == 1 else 12),
+                                     (trace.cpu.byte(0x09EF) & 127, trace.cpu.byte(0x09EB), trace.cpu.byte(0x0A28)))
+                    self.assertEqual(int(count == 0), trace.count(0x04B967))

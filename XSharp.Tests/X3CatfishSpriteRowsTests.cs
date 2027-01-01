@@ -55,7 +55,7 @@ public sealed class X3CatfishSpriteRowsTests
     public void EveryVerticalOriginUsesTheSameClippingAsTheComponentWalk()
     {
         byte[] source = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
-        byte[] player = [0, 1, 2, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 33, 34, 35, 36, 81];
+        byte[] player = [0, 1, 2, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 33, 34, 35, 36, 49, 50, 81];
         (byte sheet, byte[] poses)[] groups =
         [
             (0, player), (0x5D, player), (0x5F, player),

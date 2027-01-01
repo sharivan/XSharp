@@ -32,7 +32,7 @@ internal readonly record struct X3PlayerIdleClock(byte Phase, byte Resume, byte 
             if (tick.HasValue)
                 throw new NotSupportedException("Firing expiry installs a new script.");
             // $A61F..A626, including the $B8F4 wrapper. The timer wraps.
-            clocks = BeforeFire(Resume != 0) + 106 + 138 + 130;
+            clocks = FiringExpiry(Resume != 0);
             return this with
             {
                 Resume = resume, Fire = 255, Offset = 0x50, Selector = 0x50,
@@ -48,6 +48,8 @@ internal readonly record struct X3PlayerIdleClock(byte Phase, byte Resume, byte 
     }
 
     private static int BeforeFire(bool resuming) => 326 + (resuming ? 90 : 52) + 216 + 136 + 84;
+
+    internal static int FiringExpiry(bool resuming) => BeforeFire(resuming) + 106 + 138 + 130;
 
     internal static int Continuing(bool resuming, bool firing) =>
         BeforeFire(resuming) + (firing ? 112 : 52) + 24 + 62 + 42;
