@@ -167,17 +167,16 @@ public sealed partial class X3CameraSequenceTests
             Assert.Equal(sample, row.Sample);
             Assert.Equal(row.Player, run.NextPlayerAt);
             var bus = buses.GetValueOrDefault(sample);
-            var markers = X3EventClockTests.Catfish;
-            Assert.Equal(markers.Length, row.Links.Length);
-            var live = markers.Select((entry, n) => entry with { Linked = row.Links[n] != 0 }).ToArray();
             var current = run.Current;
             var admitted = current.NormalHandler;
             CheckPost(admitted.First, admitted.Second, current.TaskCounter, admitted.VideoCounter);
             var request = game.Visit(sample, scene.AsSpan(8192 * sample, 8192));
             Assert.Equal(row.Group, request);
             capsule.Produce(row.Memory, run.MessageRunning, game.Window);
+            var live = game.Events.BeforeScan(row.Links, sample);
             var visit = run.Advance(row.Front, row.Memory, live, request,
                 Joy(sample), Joy(sample + 1), portReady: true, actorBus: bus?.Widths ?? []);
+            game.Events.AfterScan(visit.Events);
             if (visit.MessageCycles != 0) messages++;
             messageCpu += visit.MessageCycles;
             Assert.Equal((row.Stalls, bus?.TotalHdma ?? 0), (visit.ActorHdma, visit.TotalHdma));
@@ -201,6 +200,15 @@ public sealed partial class X3CameraSequenceTests
                 sample++;
             }
         }
+        var links = game.Events;
+        var expectedLinks = key switch
+        {
+            "HC" => (6, 4, 1, 1),
+            "NC" => (5, 18, 17, 0),
+            "AC" => (8, 16, 18, 1),
+            _ => throw new InvalidDataException("Unexpected placement control.")
+        };
+        Assert.Equal(expectedLinks, (links.InitialOwners, links.Added, links.Released, links.Retained));
         Assert.Equal(key == "NC" ? 2 : 1, game.Requests);
         Assert.Equal(expectedHolds, holds);
         Assert.Equal((visits, sprites, transfers, bytes), (count, records, dma, payload));

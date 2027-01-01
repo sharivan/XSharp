@@ -13,6 +13,7 @@ public sealed partial class X3CameraSequenceTests
         private readonly PackagedStage stage = new(true);
         private BaseEngine Game => stage.Game;
         private int lastObject;
+        public Placements Events { get; }
         public X3CapsuleDialogueHUD? Window { get; private set; }
         public int Requests { get; private set; }
 
@@ -28,6 +29,7 @@ public sealed partial class X3CameraSequenceTests
                 lastObject = Game.CurrentResourceState.ObjectTile;
                 Assert.Equal(movie.BizHawk!.LowRam.Span[0x1F18], lastObject);
                 Assert.Equal(0, Game.Demo.CapturedHolds);
+                Events = new(Game, movie.BizHawk);
             }
             catch
             {
