@@ -17,10 +17,12 @@ public sealed partial class X2LockedFallStageTasks
         if (ram.Length != 0x20000)
             throw new ArgumentException("Expected the map pages in X2 work RAM.", nameof(ram));
         var x = ram.Slice(X2SceneMemory.PlayerAddress, 0xB0);
+        bool entering = x[0xA3] == 0x98 && x[2] is 8 or 0x22 && x[3] == 2 &&
+            x[0x6A] == x[2] && x[0xA6] == x[3];
         if (ram[0x1F24] != 0 || ram[0x1F25..0x1F29].Contains((byte) 0) || ram[0x1F2B] != 0 ||
             ram[0x1F35] != 0 || ram[0x1F36] != 0 || Word(ram, 0x1F40) != 0 || ram[0xCC8] != 0 ||
             (ram[0xCD8] & 64) != 0 || (ram[0x1FD0] & 2) != 0 || ram[0xEA] >= 32 ||
-            x[1] != 2 || Word(x, 2) != 0x18 || x[0x6E] == 0 || x[0xA3] != 0 ||
+            x[1] != 2 || (!entering && (Word(x, 2) != 0x18 || x[0xA3] != 0)) || x[0x6E] == 0 ||
             Word(x, 0x20) != 0xA153 || Word(x, 0x2B) != 0 || x[0x2E] != 0 || Word(x, 0x1A) != 0 ||
             x[0x27] is 0 or >= 128 || x[0x33] != 0 || x[0x6B] != 0 || x[0x70] != 0 ||
             x[0x74] != 0 || x[0x7C] != 0 || x[0x7D] != 0 || x[0x7E] is not (0 or 0x40) ||
@@ -50,6 +52,13 @@ public sealed partial class X2LockedFallStageTasks
         ram[0x1F1E] = 0;
         long player = clock.MasterCycles;
         Spend(StationaryPlayer(ram, x, image));
+        if (entering)
+        {
+            // $08:9611 calls $B99E before $C664 changes the mode.
+            PutHatchWord(x, 2, 0x18);
+            x[0xA3] = 0;
+            Spend(474);
+        }
         long afterPlayer = clock.MasterCycles;
         x[0x2C] = 0;
 
@@ -134,6 +143,13 @@ public sealed partial class X2LockedFallStageTasks
         int bias = selector == 0 ? 0 : 32;
         if (selector == 0)
             selector = 0x100;
+        LoadGatePalette(ram, image, selector, bias);
+        ram[0xA1] = 0;
+        ram[0xA2]++;
+    }
+
+    private static void LoadGatePalette(Span<byte> ram, ReadOnlySpan<byte> image, int selector, int bias)
+    {
         int pointer = Word(HatchRom(image, 6, 0x817A + selector, 2), 0);
         var row = HatchRom(image, 6, pointer, 5);
         if (row[0] != 16 || row[4] != 0)
@@ -146,8 +162,7 @@ public sealed partial class X2LockedFallStageTasks
         PutHatchWord(ram, 0x10, pointer + 4);
         PutHatchWord(ram, 0x14, source);
         ram[0x16] = 5;
-        ram[0xA1] = 0;
-        ram[0xA2]++;
+        ram[0xA1] = 1;
     }
 
     private static int VisitHeldParticle(X2ChargeParticleTask task, Span<byte> x, Span<byte> ram)

@@ -51,7 +51,7 @@ public sealed partial class X2LockedFallStageTasks
             Word(ram, 0x1E58) != 0x0201 || Word(ram, 0x1E98) != 0x0201 ||
             ram[0x1F23] != 4 || health == 0 || health > maximum || maximum > 32 ||
             ram[0x1F71] != 0 || ram[0xEB] != (moving ? 0 : 1) || ram[0xEC] != 0 || ram[0xED] != 0 ||
-            ram[0x90] != 0 || (opening && moving
+            ram[0x90] != 0 || (opening
                 ? Word(ram, 0xA6) > 96 || Word(ram, 0xA6) % 16 != 0
                 : Word(ram, 0xA6) != 0))
             throw new NotSupportedException("Expected the held camera and the ordinary hatch priority lists.");
@@ -90,6 +90,19 @@ public sealed partial class X2LockedFallStageTasks
         if (fg.X != cx || fg.PlayerX != x || bg.X != bx || Word(ram, 0x1E7A) != cx ||
             fg.Y < cy || bg.Y < by || (cx >> 5) + 9 > 256)
             throw new NotSupportedException("Only a vertical descent can precede the hatch wait.");
+        if (opening)
+        {
+            // $00:B803 replaces the foreground map context installed
+            // by the six terrain changes, even with no pending BG row.
+            PutHatchWord(ram, 0x1FDE, 0x5800);
+            PutHatchWord(ram, 0x1FE0, bg.X);
+            PutHatchWord(ram, 0x1FE2, bg.Y);
+            PutHatchWord(ram, 0x1FE4, bx);
+            PutHatchWord(ram, 0x1FE6, by);
+            PutHatchWord(ram, 0x1FE8, 0xA600);
+            ram.AsSpan(0x9C8, 3).CopyTo(ram.AsSpan(0x1FEA));
+            PutHatchWord(ram, 0x1FED, 0xEC00);
+        }
         if (moving)
         {
             bounds.CompleteUpdate(fg.X, fg.Y, fg.PlayerX, y, Word(ram, player + 0x22), Word(ram, player + 0x24));
@@ -97,17 +110,6 @@ public sealed partial class X2LockedFallStageTasks
             PutHatchWord(ram, 0x1E6C, bounds.Effective.MaxY);
             PutHatchWord(ram, 0x1E60, fg.Y);
             PutHatchWord(ram, 0x1EA0, bg.Y);
-            if (opening)
-            {
-                // $00:B803 replaces the foreground map context installed
-                // by the six terrain changes, even with no pending BG row.
-                PutHatchWord(ram, 0x1FDE, 0x5800);
-                PutHatchWord(ram, 0x1FE0, bg.X);
-                PutHatchWord(ram, 0x1FE4, bx);
-                PutHatchWord(ram, 0x1FE8, 0xA600);
-                ram.AsSpan(0x9C8, 3).CopyTo(ram.AsSpan(0x1FEA));
-                PutHatchWord(ram, 0x1FED, 0xEC00);
-            }
             PutHatchWord(ram, 0x1FE2, bg.Y);
             ram[0xB7] = (byte) fg.Y;
             ram[0xBB] = (byte) bg.Y;

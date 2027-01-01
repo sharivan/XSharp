@@ -415,6 +415,109 @@ public sealed class X2GateHatchTests
         }
     }
 
+    private static (byte[] Ram, byte[] Image) Approach(int slot)
+    {
+        var (ram, image) = Waiting(slot, 0);
+        int door = Slot + slot * 48;
+        Put(ram, door, 0x0201);
+        Put(ram, door + 8, 0x2F7);
+        Put(ram, door + 32, 0xE361);
+        Put(ram, 0x1E60, 0x220);
+        ram.AsSpan(0x1F25, 6).Clear();
+        ram[0xA46] = 0;
+        Put(ram, 0x9DA, 0x0208);
+        Put(ram, 0x9E0, 0x2DD);
+        Put(ram, 0x9FC, 0x2D7);
+        Put(ram, 0x9F4, 0xFA40);
+        const int table = 6 * 0x8000;
+        Put(image, table + 0x2153, 0xFF00);
+        Put(image, table + 0x2155, 0x0E06);
+        Put(image, table + 0x6363, 0x0D0C);
+        Put(image, table + 0x027A, 0x859D);
+        image[table + 0x059D] = 16;
+        Put(image, table + 0x059E, 0x8000);
+        image[table + 0x05A0] = 0x90;
+        image.AsSpan(5 * 0x8000, 32).Fill(0xF3);
+        image[table + 0x2F56] = 3;
+        return (ram, image);
+    }
+
+    [Theory]
+    [InlineData(0, 0x2DC, null)]
+    [InlineData(0, 0x2DD, 3036)]
+    [InlineData(18, 0x2DD, 3090)]
+    [InlineData(-18, 0x2DD, 3036)]
+    [InlineData(19, 0x2DD, null)]
+    [InlineData(-19, 0x2DD, null)]
+    [InlineData(1, 0x313, 3144)]
+    [InlineData(1, 0x314, null)]
+    public void TheHatchAcceptsTheLastPixelOfBothSignedDescriptors(int dx, int y, int? clocks)
+    {
+        var (ram, image) = Approach(0);
+        Put(ram, 0x9DD, 0x1C88 + dx);
+        Put(ram, 0x9E0, y);
+        Assert.Equal(clocks, X2LockedFallStageTasks.HatchContactWork(ram.AsSpan(0x9D8), ram.AsSpan(Slot), image));
+    }
+
+    [Theory]
+    [InlineData(0, 1, 92956)]
+    [InlineData(1, 0, 93042)]
+    [InlineData(15, 2, 92870)]
+    public void FirstContactErasesLivePoolsAndPreservesChargeByType(int slot, int saved, int ticks)
+    {
+        var (ram, image) = Approach(slot);
+        int door = Slot + slot * 48;
+        ram[0x9D3] = 30;
+        ram[0x9D4] = 30;
+        ram[0x1F32] = ram[0x1F45] = ram[0x1F64] = 1;
+        ram[0xD18] = ram[0xD3F] = ram[0x10D8] = ram[0x1318] = 0xFF;
+        ram[0xD18 + 14] = 0x81;
+        ram[0xB68] = ram[0xB88] = 0xFF;
+        for (int i = 0; i < saved; i++)
+            ram[0xB52 + 32 * i] = 1;
+        var clock = new SnesNtscCpuClock();
+        var expected = new SnesNtscCpuClock();
+        expected.AdvanceCpuWork(ticks);
+        X2LockedFallStageTasks.EnterGateHatch(clock, ram, image, slot);
+        Assert.Equal(expected.MasterCycles, clock.MasterCycles);
+        ushort Word(int i) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(i));
+        Assert.Equal(0x0208, Word(0x9DA));
+        Assert.Equal(8, ram[0xA42]);
+        Assert.Equal(2, ram[0xA7E]);
+        Assert.Equal(0x98, ram[0xA7B]);
+        Assert.Equal(1, ram[0xA46]);
+        Assert.Equal(0x04FF, Word(door));
+        Assert.Equal(0xFA40, Word(door + 28));
+        Assert.Equal(door, Word(0x7C0));
+        Assert.Equal(1, ram[0xEB]);
+        Assert.Equal(96, Word(0xA6));
+        Assert.Equal(1, ram[0xA1]);
+        Assert.Equal(0, ram[0xA2]);
+        Assert.True(ram.AsSpan(0x420, 32).IndexOfAnyExcept((byte)0xF3) < 0);
+        Assert.True(ram.AsSpan(0x1F25, 6).IndexOfAnyExcept((byte)1) < 0);
+        Assert.Equal(3, ram[0xA3F]);
+        foreach (int a in new[] { 0x1F32, 0x1F45, 0x1F64, 0xD18, 0xD26, 0xD3F, 0x10D8, 0x1318, 0xB88 })
+            Assert.Equal(0, ram[a]);
+        Assert.Equal(saved == 2 ? 255 : 0, ram[0xB68]);
+        Assert.Equal(0x1F6, Word(0x9C0));
+        Assert.Equal(0x1F1, Word(0x9A2));
+        Assert.Equal(0x36, Word(0x9A4));
+        Assert.Equal(4, ram[0x9D3]);
+        Assert.Equal(30, ram[0x9D4]);
+    }
+
+    [Fact]
+    public void TheSampleBeforeContactDoesNotConsumeTheDoor()
+    {
+        var (ram, image) = Approach(0);
+        Put(ram, 0x9E0, 0x2DC);
+        var original = (byte[])ram.Clone();
+        var clock = new SnesNtscCpuClock();
+        Assert.Throws<NotSupportedException>(() => X2LockedFallStageTasks.EnterGateHatch(clock, ram, image, 0));
+        Assert.Equal(0, clock.MasterCycles);
+        Assert.True(ram.AsSpan().SequenceEqual(original));
+    }
+
     private static (byte[] Ram, byte[] Image) Waiting(int item, int enemy)
     {
         var (ram, image) = Before(item);

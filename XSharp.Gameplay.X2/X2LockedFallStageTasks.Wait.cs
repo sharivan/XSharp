@@ -4,7 +4,7 @@ namespace XSharp.Gameplay.X2;
 
 public sealed partial class X2LockedFallStageTasks
 {
-    private enum HatchPhase { Opening = 4, Descending = 6, Closing = 8 }
+    private enum HatchPhase { Contact = 2, Opening = 4, Descending = 6, Closing = 8 }
 
     internal readonly record struct HatchWait(long Enemies, long AfterEnemies, long Contact, long AfterContact);
 
@@ -37,18 +37,21 @@ public sealed partial class X2LockedFallStageTasks
         var door = ram.AsSpan(address, 48);
         var x = ram.AsSpan(X2SceneMemory.PlayerAddress, 0xB0);
         bool moving = phase == HatchPhase.Descending;
-        if (door[0] != 0xFF || door[1] != (byte)phase || Word(door, 10) != 0x8006 ||
+        bool entering = phase == HatchPhase.Contact;
+        if (door[0] != (entering ? 1 : 0xFF) || door[1] != (byte)phase || Word(door, 10) != 0x8006 ||
             ((door[15] & 128) != 0) != moving ||
-            door[18] != 4 || ram[0xEB] > 32 || ram[0x1F27] == 0 || ram[0x1F28] == 0 ||
+            door[18] != 4 || ram[0xEB] > 32 || (!entering && (ram[0x1F27] == 0 || ram[0x1F28] == 0)) ||
             ram[0x1F35] != 0 || ram[0x1F2B] != 0 || ram[0x1F2E] != 0 ||
-            x[1] != 2 || Word(x, 2) != 0x18 || x[0x6E] == 0 || x[0xA3] != 0 ||
+            x[1] != 2 || (!entering && (Word(x, 2) != 0x18 || x[0x6E] == 0 || x[0xA3] != 0)) ||
             Word(x, 0x20) != 0xA153 || x[0x64] != 0 || x[0x2F] == 0 || (short)Word(x, 0x1C) > 0 ||
-            Word(x, 5) != Word(x, 0x22) || Word(x, 8) != Word(x, 0x24))
+            Word(x, 5) != Word(x, 0x22) || (!entering && Word(x, 8) != Word(x, 0x24)))
             throw new NotSupportedException("Expected a held player and the current hatch phase.");
 
+        int beforeReturn = entering ? StartHatchHold(ram, image, itemSlot) : 0;
         int items = HeldTail(ram, address + 48, 0x1818, 48);
         int enemies = HeldTail(ram, 0xD18, 0x10D8, 64);
-        int beforeReturn = moving ? MoveWithHatch(ram, image, itemSlot) : 0;
+        if (moving)
+            beforeReturn = MoveWithHatch(ram, image, itemSlot);
         bool startRide = false;
         if (phase == HatchPhase.Opening)
         {
@@ -94,9 +97,19 @@ public sealed partial class X2LockedFallStageTasks
                 PutHatchWord(ram, 0x7C0 + 2 * ram[0xEB]++, address);
             beforeReturn += 62 + draw;
         }
+        if (entering)
+        {
+            // $01:DD3A sends two parameterized effects and one bare
+            // command. Each pair wraps independently at $20.
+            EnqueueHatchCommand(ram, 0x01F6);
+            EnqueueHatchCommand(ram, 0x01F1);
+            EnqueueHatchCommand(ram, 0x0036);
+            beforeReturn += 610 + 594 + 544;
+        }
         // Three returns, held item tail and exit. The enemy branch has
         // its own prologue before the same per-slot test.
-        Spend(beforeReturn + 42 + 44 + 42 + 256 + items);
+        // $CFB3 branches to the held loop on the transition visit.
+        Spend(beforeReturn + 42 + 44 + 42 + (entering ? 266 : 256) + items);
         long enemyEntry = clock.MasterCycles;
         Spend(70 + 92 - 6 + 64 + enemies);
         long afterEnemies = clock.MasterCycles;
@@ -162,8 +175,7 @@ public sealed partial class X2LockedFallStageTasks
             PutHatchWord(door, 8, Word(door, 26) + 16);
             PutHatchWord(ram, 12, door[22]);
             PutHatchWord(ram, 14, (cameraY & 0xFF00) | 3);
-            PutHatchWord(ram, 0x9A2 + head, 0x37);
-            ram[0x9D3] = (byte) ((head + 2) & 30);
+            EnqueueHatchCommand(ram, 0x37);
         }
         int position = (Word(x, 8) << 8 | x[7]) - speed;
         x[7] = (byte) position;

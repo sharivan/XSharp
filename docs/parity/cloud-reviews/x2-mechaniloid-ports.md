@@ -114,13 +114,44 @@ observations are assertions only. The measured cases require
 stationary bounds, resident command pages, no intervening transfer
 slot or blocked NMI, and the hatch as the final submission.
 
+## First contact with the hatch
+
+Extending the opening check back one more item sweep originally stopped
+on a live player and an unheld door in both entrances. At $01:DCD1 the
+door tests the player with $08:D865. Its box has radii 12 and 13, the
+player has 6 and 14, and the player's center is one pixel above the
+stored Y. Contact includes equality. At Y = 732 there is still a gap
+of one pixel to the door at 759. At 733 it closes. The two calls that
+latch the hatch are at 5155 and 6602, from actions $08 and $22.
+
+* $08:DC64 saves the current action, substate and descent speed. The
+  mode stays unchanged until $08:9611 consumes the pending $98 on the
+  next player pass. This path costs 474 additional CPU clocks.
+* $01:8011 restores the normal player palette. $01:DD1B clears the
+  enemy, auxiliary, item and weapon headers, then restores the hatch
+  as $04FF. $08:DF3D preserves type one in the short pool, even with
+  an inactive header. Skipping the two clears costs 86 fewer clocks.
+* $01:DE92 writes the six maps here as well as at the end of the
+  opening. The visibility pass publishes the hatch before $01:DD3A
+  submits three command pairs. Their offsets wrap separately.
+* The first item pass changes from active to held at $00:CFB3. Both
+  entries cost 75,300 CPU clocks up to $00:CEE4 and 92,956 through
+  $00:CF26 before refresh. Moving the item to another empty slot
+  shifts time from the held tail to the active scan.
+
+Starting with this live item pass, the two checks carry one clock and
+one working copy of WRAM per route to 5391 and 6837. All subsequent
+snapshots outside the stack are assertions. The three command-ready
+bits and the closing acknowledgement still come from outside the
+simulation. The approach before contact is a separate interval.
+
 ## Opening script before motion
 
-The two `--approach` checks now start from $00:CED7 at 5156 and 6603,
-before either descent. They carry the same clock and non-stack memory
+The two `--approach` checks reach the held state at $00:CED7 at 5156
+and 6603. They carry the same clock and non-stack memory
 through the two openings, 203 moving visits, 162 stationary waits and
-the releases. Each opening consumes 52 visits at $01:DD4F. The first
-two interrupts acknowledge the pending command pairs. The queue starts
+the releases. Each opening consumes 52 visits at $01:DD4F. The next
+two interrupts acknowledge the remaining command pairs. The queue starts
 with read and write offsets $16 and $1A on entry, $06 and $0A on retry.
 
 * In each route, 36 visits count down and 15 advance to another pose.
@@ -141,9 +172,8 @@ with read and write offsets $16 and $1A on entry, $06 and $0A on retry.
 
 The checks compare the intermediate display and the next item sweep
 against independent observations. No later capture replaces the working
-memory. The initial player contact at 5155 or 6602 precedes this interval.
-The external acknowledgement bits and the timing of the boss graphics
-loader still need independent derivation.
+memory. The timing of the boss graphics loader still needs independent
+derivation.
 
 ## Moving hatch before the stationary wait
 

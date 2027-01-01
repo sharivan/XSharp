@@ -127,7 +127,7 @@ public partial class CommonEnemyIntegrationTests
             6837 => 6655,
             _ => throw new InvalidDataException("No moving hatch interval for this release.")
         };
-        int start = approach ? rideStart - 52 : first;
+        int start = approach ? rideStart - 53 : first;
         var pads = File.ReadLines(Path.Combine(root, "pad.tsv")).Skip(start - 1).Take(release - start + 1)
             .Select(ParseGatePad).ToArray();
         var log = File.ReadLines(Path.Combine(root, "interrupts.csv")).Skip(1).Select(l => l.Split(','))
@@ -160,9 +160,9 @@ public partial class CommonEnemyIntegrationTests
         {
             if (field > start)
             {
-                // The two queued opening commands and the first closing
+                // The three queued opening commands and the first closing
                 // command are each accepted at the next NMI on both routes.
-                bool? ready = approach && (field <= start + 2 || field == first) ? true : null;
+                bool? ready = approach && (field <= start + 3 || field == first) ? true : null;
                 var next = X2LockedFallStageTasks.AdmitGateDisplay(clock, ram, pads[field - start], ready);
                 Assert.Equal(At(field, 0x7E2000), next.NmiEntry);
                 Assert.Equal(At(field, 0xCE75), clock.MasterCycles);
@@ -175,7 +175,8 @@ public partial class CommonEnemyIntegrationTests
             if (field < first)
             {
                 bool opening = field < rideStart;
-                var ride = opening ? X2LockedFallStageTasks.OpenGateHatch(clock, ram, image, 0)
+                var ride = field == start ? X2LockedFallStageTasks.EnterGateHatch(clock, ram, image, 0)
+                    : opening ? X2LockedFallStageTasks.OpenGateHatch(clock, ram, image, 0)
                     : X2LockedFallStageTasks.DescendWithHatch(clock, ram, image, 0);
                 Assert.Equal(At(field, 0xCEE4), ride.Enemies);
                 Assert.Equal(At(field, 0xCEF1), ride.AfterEnemies);
