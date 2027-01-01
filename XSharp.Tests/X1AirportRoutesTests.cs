@@ -1,5 +1,8 @@
 using XSharp.Bosses.X1;
 using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Sound;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies.GunVolt;
 using XSharp.Engine.Entities.Weapons;
@@ -96,11 +99,14 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Theory]
-    [InlineData(39, -1, false)]
-    [InlineData(39, 1, true)]
-    [InlineData(46, -1, true)]
-    [InlineData(46, 1, false)]
-    public void X1AirportGlassAcceptsOneFreshPelletFromEitherSide(int index, int side, bool slots)
+    [InlineData(39, -1, true, 31)]
+    [InlineData(46, 1, true, 31)]
+    [InlineData(39, 1, true, 30)]
+    [InlineData(39, -1, false, 0)]
+    [InlineData(39, 1, true, 0)]
+    [InlineData(46, -1, true, 0)]
+    [InlineData(46, 1, false, 0)]
+    public void X1AirportGlassAcceptsOneFreshPelletFromEitherSide(int index, int side, bool slots, int occupied)
     {
         var glass = Assert.IsType<X1AirportGlass>(AdmitAirport(index, slots));
         TickRecoveryActor(glass);
@@ -117,9 +123,14 @@ public partial class CommonEnemyIntegrationTests
         var left = layout.GetMapFrom(anchor - (16, 0) + Consts.WORLD_OFFSET);
         var right = layout.GetMapFrom(anchor + (16, 0) + Consts.WORLD_OFFSET);
         var before = layout.GetMapFrom(anchor + Consts.WORLD_OFFSET);
+        for (int i = 0; i < occupied; i++)
+            Assert.NotNull(engine.CreateExplosionEffect((100, 100), ExplosionEffectSound.NONE, OriginalGame.X1).Target);
+        var requests = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += requests.Add;
         shot.Origin = glass.Origin + (13 * side, 0);
         TickRecoveryActor(glass);
         Assert.False(glass.Cleared);
+        Assert.DoesNotContain(requests, r => r.Command == 0x1B);
         Assert.Equal((FixedSingle)2, glass.Health);
         Assert.Same(before, layout.GetMapFrom(anchor + Consts.WORLD_OFFSET));
         shot.Origin = glass.Origin + (12 * side, 0);
@@ -135,6 +146,33 @@ public partial class CommonEnemyIntegrationTests
             layout.GetMapFrom(anchor + Consts.WORLD_OFFSET));
         Assert.Same(engine.ResolveLevelMap("ForegroundTilemap", index == 39 ? 20 : 48),
             layout.GetMapFrom(anchor + (0, 80) + Consts.WORLD_OFFSET));
+        var sounds = requests.Where(r => r.Command == 0x1B).ToArray();
+        if (occupied == 31)
+        {
+            Assert.Empty(sounds);
+            Assert.Empty(engine.Entities.OfType<X1AirportShatter>());
+            return;
+        }
+        var cue = Assert.Single(sounds);
+        Assert.Equal(OriginalGame.X1, cue.Game);
+        Assert.Equal("Common", cue.Context);
+        Assert.Equal(typeof(X1AirportGlass).FullName, cue.Source);
+        var debris = Assert.Single(engine.Entities.OfType<X1AirportShatter>());
+        Assert.Equal(new Vector(1912, 604), debris.Origin);
+        Assert.Equal(index == 39 ? Direction.LEFT : Direction.RIGHT, debris.Direction);
+        engine.spawnedEntities.Remove(debris);
+        FinishSpawn(debris);
+        engine.Camera.SetOrigin(1912, 604, false);
+        long start = engine.FrameCounter;
+        for (int t = 0; t <= 9; t++)
+        {
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, start + t);
+            TickRecoveryActor(debris);
+            Assert.Equal(t == 9, debris.MarkedToRemove);
+            Assert.Equal(t is > 0 and < 9, debris.Visible);
+            if (debris.Visible) Assert.Equal(6 + System.Math.Min(3, t / 2), debris.CurrentAnimation.CurrentFrame);
+        }
+        Assert.Single(requests, r => r.Command == 0x1B);
     }
 
     [Theory]

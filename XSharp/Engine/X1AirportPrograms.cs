@@ -19,6 +19,7 @@ public sealed class X1AirportPrograms
     public const string CircuitSheet = "X1 Airport circuit";
     public const string LiftSheet = "X1 Airport lift";
     public const string GateSheet = "X1 Airport gate";
+    public const string GlassSheet = "X1 Airport glass";
     public const string BoardingSheet = "X1 Airport boarding";
     public const string Resource = "Objects/X1/Airport.Programs.bin";
     public enum Sequence { Open, Close, Unfold, Depart, Fold, Circuit, Ascend, Wait, Descend }
@@ -97,11 +98,13 @@ public abstract partial class BaseEngine
             0x29 => X1AirportPrograms.BoardingSheet,
             0x5B => X1AirportPrograms.CircuitSheet,
             0x5C => X1AirportPrograms.LiftSheet,
+            0x7E => X1AirportPrograms.GlassSheet,
             _ => throw new ArgumentOutOfRangeException(nameof(group))
         };
         if (GetSpriteSheetByName(sheet) != null)
             return;
         using var stream = OpenAssetForPrecache($"Objects/X1/Airport.{group:X2}.bin");
-        UploadObjectGroup(CreateSpriteSheet(sheet, true, true), ReadX1OceanGroup(stream));
+        var art = group == 0x7E ? ReadObjectGroup(stream, maxHeight: 96) : ReadX1OceanGroup(stream);
+        UploadObjectGroup(CreateSpriteSheet(sheet, true, true), art);
     }
 }

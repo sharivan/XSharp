@@ -96,6 +96,8 @@
                    Digest="9A0D31D5728640B0BF2D1257C53CD1C9D82E760587D9C8EBB2B9548CE9EF6216" />
     <X1AirportPose Include="5C" Group="92" Graphics="91" Palette="282" Count="19"
                    Digest="DE01C64C6717F9BE9FDE5B7A667F5AFB9C75CEEC2D4B9F341B888923C5854185" />
+    <X1AirportPose Include="7E" Group="126" Graphics="117" Palette="338" Count="13"
+                   Digest="12857E5D74A048A26F830DB9D048FB346E589A8F34BBF940FE266E1898B4DCD9" />
   </ItemGroup>
   <Target Name="ExtractX1AirportSprites"
           Inputs="$(X1AirportSource);$(MSBuildThisFileFullPath);$(MSBuildThisFileDirectory)X1ActorResources.targets"

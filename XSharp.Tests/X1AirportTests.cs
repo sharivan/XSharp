@@ -29,11 +29,12 @@ public sealed class X1AirportArtTests
     [InlineData(0x29, 0x26, 0x80, 10)]
     [InlineData(0x5B, 0x5A, 0x118, 8)]
     [InlineData(0x5C, 0x5B, 0x11A, 19)]
+    [InlineData(0x7E, 0x75, 0x152, 13)]
     public void PosesMatchTheStageDirectoryAndIndependentCompositor(int group, int graphics, int palette, int count)
     {
         using var stream = GetType().Assembly.GetManifestResourceStream($"Objects/X1/Airport.{group:X2}.bin");
         Assert.NotNull(stream);
-        X1OceanArtTests.CompareArt(stream, 5, group, graphics, palette, count);
+        X1OceanArtTests.CompareArt(stream, 5, group, graphics, palette, count, maxHeight: group == 0x7E ? 96 : 64);
     }
 }
 
@@ -67,7 +68,7 @@ public partial class CommonEnemyIntegrationTests
         engine.RegisterAssetAssembly(GetType().Assembly);
         engine.PrecacheX1Airport();
         foreach (var type in new[] { typeof(PathPlatformPoint), typeof(PathPlatform), typeof(X1FallingPlatform),
-            typeof(X1AirportGate), typeof(X1AirportGlass), typeof(GunVolt), typeof(EagleBoarding), typeof(Eagle),
+            typeof(X1AirportGate), typeof(X1AirportGlass), typeof(X1AirportShatter), typeof(GunVolt), typeof(EagleBoarding), typeof(Eagle),
             typeof(BossHealthHUD), typeof(X1LemonImpact) })
             actions[type.AssemblyQualifiedName!] = new(type) { Called = true };
         void Sheet(string name, int count, params string[] names)
@@ -85,6 +86,7 @@ public partial class CommonEnemyIntegrationTests
         }
         Sheet(X1AirportPrograms.CircuitSheet, 8, "Original");
         Sheet(X1AirportPrograms.LiftSheet, 19, "Original");
+        Sheet(X1AirportPrograms.GlassSheet, 13, "Original");
         Sheet(X1AirportPrograms.GateSheet, 9, "Original");
         Sheet(X1AirportPrograms.BoardingSheet, 10, "Original");
         Sheet("GunVolt", 60, "Idle", "PreShooting", "Shooting", "BetweenShootingMissiles", "PostShooting");

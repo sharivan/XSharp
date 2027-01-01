@@ -135,6 +135,30 @@ class GlassContact(unittest.TestCase):
                     calls = list(map(q.trace.index, order))
                     self.assertEqual(calls, sorted(calls))
 
+    def test_endpoint_shatter_requests_sound_only_after_allocating_the_effect(self):
+        from test_x1_effect_tables import BODY, FIRST, EffectProbe
+        image = load_game("X1")
+        for side, x in enumerate((1416, 1912)):
+            for free in (0, 1, 31):
+                p = EffectProbe(image, BODY, free=free, x=x, y=608)
+                p.a = side
+                entry.layers._camera(p, 1792, 512, x)
+                p.run(0x87B69F, limit=1000)
+                self.assertEqual((p.word(BODY + 5), p.word(BODY + 8)), (x, 608))
+                self.assertEqual((p.trace.count(0x8088A2), p.byte(0xBA3)), (1, 2) if free else (0, 0))
+                if not free:
+                    self.assertFalse(p.ordinals())
+                    continue
+                self.assertEqual((p.byte(0xB72), p.byte(0xB73)), (0x1B, 127 if not side else 0))
+                self.assertEqual((p.word(FIRST + 10), p.byte(FIRST + 17)), (0x1310, 0x30 + 64 * side))
+                self.assertEqual((p.word(FIRST + 5), p.word(FIRST + 8)), (1912, 604))
+                for t, pose in enumerate((6, 6, 7, 7, 8, 8, 9, 9, 9)):
+                    p.visit(t)
+                    self.assertEqual((p.byte(FIRST + 22), p.byte(FIRST + 23) & 127), (0x7E, pose))
+                    self.assertEqual(p.queued(), (FIRST,) if t else ())
+                p.visit(9)
+                self.assertEqual((p.ordinals(), p.byte(0xBA3)), ((), 2))
+
     def test_no_guard_slot_and_no_retry(self):
         p = fork(self.start)
         slot = claim(p, self.rows, 44)

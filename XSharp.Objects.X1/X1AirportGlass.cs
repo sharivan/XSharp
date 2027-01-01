@@ -1,4 +1,5 @@
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
@@ -32,6 +33,8 @@ public sealed class X1AirportGlass : Enemy, ICameraShakeSource, IMovieActorState
     internal static void Precache()
     {
         Engine.PrecacheX1Airport();
+        Engine.PrecacheEntityAssets<X1AirportShatter>();
+        Engine.PrecacheNativeSoundContext(OriginalGame.X1);
         Engine.PrecacheEntityAssets<GunVolt>();
     }
 
@@ -132,6 +135,15 @@ public sealed class X1AirportGlass : Enemy, ICameraShakeSource, IMovieActorState
         base.OnTakeDamagePost(attacker, damage);
         if (Center || damage <= 0 || Cleared) return;
         Engine.AirportPrograms.ApplyMap(Engine, Subtype, PixelOrigin - (8, 48));
+        // $87:B6C6 saves the pane X over the side selector. Both nonzero
+        // origins therefore use the right endpoint, even on a left hit.
+        var effect = X1OceanActors.CreateSmall<X1AirportShatter>(Engine, (1912, 604),
+            slot => new { NativeSlot = slot });
+        if (effect is not null)
+        {
+            effect.Target.Direction = Subtype == 0 ? Direction.LEFT : Direction.RIGHT;
+            Engine.PlayNativeSound(OriginalGame.X1, 0x1B, "Airport window", GetType().FullName);
+        }
         Cleared = true;
         Respawnable = false;
         Kill();
