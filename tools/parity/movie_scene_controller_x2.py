@@ -72,6 +72,27 @@ def script_fields(data, controller):
                 x2BodyScriptImage=(data[slot+0x17] & 127, cell['image']))
 
 
+def graphics_fields(data, controller):
+    """The base player owns the cache even when all three armor slots are empty."""
+    signal = controller.get('x2Dispatch')
+    if signal is None:
+        return {}
+    require(isinstance(signal, dict), 'Invalid X2 dispatcher')
+    if 'cachedFrame' not in signal and 'framePending' not in signal:
+        return {}
+    frame, pending = signal.get('cachedFrame'), signal.get('framePending')
+    require('cachedFrame' in signal and 'framePending' in signal and
+            ((frame is None and pending is None) or
+             (type(frame) is int and 0 <= frame <= 255 and (pending is None or type(pending) is bool))),
+            'Invalid X2 body cache')
+    if frame is None or data is None:
+        return {}
+    fields = dict(x2BodyCachedFrame=(data[0x9D8 + 0xA4], frame))
+    if pending is not None:
+        fields['x2BodyFramePending'] = (bool(data[0x9D8 + 23] & 128), pending)
+    return fields
+
+
 def action_fields(state, step, data, controller, movement):
     expected = native_family(state, step, data)
     if not expected and not movement:

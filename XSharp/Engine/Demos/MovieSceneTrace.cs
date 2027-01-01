@@ -302,6 +302,8 @@ public sealed class MovieSceneTrace
             x2BodyScript = engine.CurrentGame == OriginalGame.X2 ? x.X2BodyScript : null,
             x2Dispatch = engine.CurrentGame == OriginalGame.X2 ? new
             {
+                cachedFrame = engine.Demo.PlayerDispatched ? x.X2Followers?.CachedFrame : null,
+                framePending = engine.Demo.PlayerDispatched ? x.X2Followers?.FramePending : null,
                 heartHold = engine.DispatchingX2HeartTank,
                 airBurner = engine.GetPlayerControlSource(x) is Entities.Weapons.X2SpeedBurnerWeapon
                     { DispatchingAirBurner: true },

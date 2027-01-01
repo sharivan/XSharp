@@ -95,7 +95,13 @@ internal sealed class X2ArmorFollowers
     private byte attributes = 0x22, field19;
     private byte? previousImage = 0, previousTicks;
     private bool? pending = false;
+    // Preserve the snapshot field that originally tracked arm scripts only.
     private ushort previousArmScript;
+
+    // The player's graphics cache and +$17.7 also exist without any
+    // armor slots. Unsupported poses leave their observations unknown.
+    internal byte? CachedFrame => previousImage;
+    internal bool? FramePending => pending;
 
     internal IEnumerable<X2ArmorFollower> Active
     {
@@ -167,13 +173,21 @@ internal sealed class X2ArmorFollowers
         Legs.Visit(pose);
     }
 
+    // $08:B76F selects the firing script on a successful shot even
+    // while the same cell is active. A changed image will consume the
+    // request at $08:949C. A held firing timer alone makes no request.
+    internal void RequestFrame()
+    {
+        if (previousImage.HasValue) pending = true;
+    }
+
     internal void Advance(Vector origin, bool visible, bool right, byte? image, byte? ticks, bool rebind,
-        ushort armScript = 0)
+        ushort scriptAddress = 0)
     {
         // $2F:A3A6/A3A9 and A3D1/A3D4 use consecutive one-tick cells
         // with the same image. The script address distinguishes them.
-        rebind |= armScript != 0 && armScript != previousArmScript;
-        previousArmScript = armScript;
+        rebind |= scriptAddress != 0 && scriptAddress != previousArmScript;
+        previousArmScript = scriptAddress;
 
         // $08:949C..94B1 consumes bit 7 on a changed image. Selecting another
         // entry with the same image sets it and the cache leaves it pending.

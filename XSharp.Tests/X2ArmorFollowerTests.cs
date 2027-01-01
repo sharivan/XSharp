@@ -58,6 +58,39 @@ public sealed class X2ArmorFollowerTests
     }
 
     [Fact]
+    public void BaseBodyRetainsARepeatedImageRequestWithoutAnyArmorSlots()
+    {
+        var followers = new X2ArmorFollowers();
+        Assert.Empty(followers.Active);
+        followers.Advance(default, true, true, 55, 1, false);
+        Assert.Equal((byte)55, followers.CachedFrame);
+        Assert.False(followers.FramePending);
+        followers.Advance(default, true, true, 55, 1, true);
+        Assert.True(followers.FramePending);
+        followers.Advance(default, true, true, 55, 1, false);
+        Assert.True(followers.FramePending);
+        followers.Advance(default, true, true, 56, 1, false);
+        Assert.Equal((byte)56, followers.CachedFrame);
+        Assert.False(followers.FramePending);
+        followers.Advance(default, true, true, 25, 3, false, 0xA51D);
+        Assert.False(followers.FramePending);
+        followers.Advance(default, true, true, 25, 3, false, 0xA52A);
+        Assert.True(followers.FramePending);
+        followers.Advance(default, true, true, 35, 3, false, 0xA5D6);
+        Assert.False(followers.FramePending);
+        followers.RequestFrame();
+        followers.Advance(default, true, true, 35, 2, false, 0xA5D6);
+        Assert.True(followers.FramePending);
+        followers.Advance(default, true, true, null, null, false);
+        Assert.Null(followers.CachedFrame);
+        Assert.Null(followers.FramePending);
+        followers.Advance(default, true, true, 56, 1, false);
+        Assert.Equal((byte)56, followers.CachedFrame);
+        Assert.Null(followers.FramePending);
+        Assert.Empty(followers.Active);
+    }
+
+    [Fact]
     public void CapsuleMarkersIncrementAnExistingBodyAndEachVisitCopiesAllPoseBits()
     {
         var followers = new X2ArmorFollowers();

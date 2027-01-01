@@ -167,6 +167,8 @@ public partial class Player
             // the finished dash context but keep both chip budget flags.
             if (UsesX3DashRecoveryFallRow)
                 armorAirDashControl.Cancel();
+            if (UsesX2BaseCharge)
+                x2ArmorFollowers?.RequestFrame();
             Shooting = true;
             shotFrameCounter = 0;
             if (OnLadderOnly)

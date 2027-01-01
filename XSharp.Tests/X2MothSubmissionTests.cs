@@ -145,6 +145,10 @@ public sealed class X2MothSubmissionTests
                 Assert.Null(cell);
                 return;
             }
+            var graphics = game.Player.X2Followers;
+            Assert.NotNull(graphics);
+            Assert.Equal(current[Player + 0xA4], graphics.CachedFrame);
+            Assert.Equal((current[Player + 23] & 128) != 0, graphics.FramePending);
             var script = Assert.IsType<XSharp.Engine.Entities.Player.X2ScriptCell>(cell);
             Assert.Equal(BinaryPrimitives.ReadUInt16LittleEndian(current[(Player + 0x14)..]), script.Address);
             Assert.Equal(current[Player + 0x0F], script.Flags);

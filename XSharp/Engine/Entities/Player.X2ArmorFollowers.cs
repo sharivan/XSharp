@@ -66,9 +66,10 @@ public partial class Player
 
         var scene = X2ScenePresentation;
         var (image, ticks) = scene is { } pose ? ((byte?)pose.Image, (byte?)pose.Ticks) : X2FollowerCell();
-        // $2F:A617 and A61A both draw 55. On dash tick three the script
-        // advances to the other one-tick entry. $08:C43E and B76F can also
-        // reselect a firing image while the chain sustains the shot timer.
+        // Changing scripts can retain the same tile and countdown.
+        // $2F:A51D -> A52A does this on the rise-to-slide path.
+        // $08:B76F can also select the current shooting cell again,
+        // preserving the countdown even on an ordinary Buster shot.
         // The second arrival visit selects the beam again. The dash stop
         // selects a fresh row even if the outgoing startup image survives.
         bool rebind = reloadArrival || scene?.Rebind == true ||
@@ -78,7 +79,7 @@ public partial class Player
             Shooting && shotFrameCounter <= 1 && UsesX2ChainFiringTimer ||
             Falling && x1FallGunAge == 1;
         x2ArmorFollowers.Advance(Origin, Visible, Direction == Direction.RIGHT, image, ticks, rebind,
-            NativeArmFiringState.Script);
+            X2BodyScript?.Address ?? NativeArmFiringState.Script);
     }
 
     private (byte? Image, byte? Ticks) X2FollowerCell()

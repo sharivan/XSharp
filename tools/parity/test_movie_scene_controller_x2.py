@@ -124,3 +124,34 @@ class X2PlayerDispatcherTests(unittest.TestCase):
             pose[key] = value
             with self.assertRaisesRegex(ValueError, 'Invalid X2 body script'):
                 x2_controller_fields(6, 2, dict(controllerName='GOING_UP', x2BodyScript=pose), bytes(8192))
+
+    def test_body_cache_is_independent_of_the_script_and_visible_followers(self):
+        data = bytearray(8192)
+        data[0x9D8 + 0xA4] = 55
+        data[0x9D8 + 23] = 55 | 128
+        observed = player('DASH')
+        self.assertNotIn('x2BodyCachedFrame', x2_controller_fields(0x14, 1, observed, data))
+        observed['x2Dispatch'].update(cachedFrame=54, framePending=False)
+        fields = x2_controller_fields(0x14, 1, observed, data)
+        self.assertNotIn('x2BodyScriptImage', fields)
+        self.assertEqual((55, 54), fields['x2BodyCachedFrame'])
+        self.assertEqual((True, False), fields['x2BodyFramePending'])
+        observed['x2Dispatch'].update(cachedFrame=55, framePending=True)
+        fields = x2_controller_fields(0x14, 1, observed, data)
+        self.assertEqual((55, 55), fields['x2BodyCachedFrame'])
+        self.assertEqual((True, True), fields['x2BodyFramePending'])
+        observed['x2Dispatch'].update(framePending=None)
+        fields = x2_controller_fields(0x14, 1, observed, data)
+        self.assertNotIn('x2BodyFramePending', fields)
+        self.assertEqual((55, 55), fields['x2BodyCachedFrame'])
+        observed['x2Dispatch'].update(cachedFrame=None)
+        self.assertNotIn('x2BodyCachedFrame', x2_controller_fields(0x14, 1, observed, data))
+
+    def test_body_cache_rejects_malformed_or_partial_snapshots(self):
+        for fields in (dict(cachedFrame=2), dict(framePending=False), dict(cachedFrame=None, framePending=False),
+                       dict(cachedFrame=0, framePending=0), dict(cachedFrame=False, framePending=True),
+                       dict(cachedFrame=-1, framePending=True), dict(cachedFrame=256, framePending=False)):
+            observed = player()
+            observed['x2Dispatch'].update(fields)
+            with self.subTest(fields=fields), self.assertRaisesRegex(ValueError, 'Invalid X2 body cache'):
+                x2_controller_fields(8, 2, observed, bytes(8192))
