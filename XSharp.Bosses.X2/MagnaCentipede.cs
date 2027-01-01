@@ -15,7 +15,7 @@ using Contact = XSharp.Bosses.X2.MagnaCentipedeContact;
 
 namespace XSharp.Bosses.X2;
 
-public sealed class MagnaCentipede : X2Maverick, IMagneticDrainSource, IVerticalAnimationScale
+public sealed class MagnaCentipede : X2Maverick, IMagneticDrainSource
 {
     public override byte RematchCheckpoint => 6;
     private const string Overlay = "Overlay-5B";
@@ -28,7 +28,6 @@ public sealed class MagnaCentipede : X2Maverick, IMagneticDrainSource, IVertical
     private readonly record struct PendingHit(byte Health, byte Weapon, bool FacingRight);
 
     public MagnaCentipedeControl Control { get; private set; } = new();
-    public FixedSingle? VerticalScale { get; private set; }
     public int MagneticDrain => Alive && !MarkedToRemove && Control.State is >= Phase.Idle and < Phase.Defeat ? Control.DrainCount : 0;
     public int AnimationAge { get; private set; }
     public MagnaCentipedeTail? Tail => tail?.Target;
@@ -180,17 +179,13 @@ public sealed class MagnaCentipede : X2Maverick, IMagneticDrainSource, IVertical
         Visible = !Control.Hidden && !step.BeginDefeat;
         if (step.SetAnimation) AnimationAge = 0;
         if (step.AdvanceAnimation && (!step.SetAnimation || step.AdvanceAfterSet)) AnimationAge++;
-        SetCurrentAnimationByName("Body", MagnaCentipedeAnimation.Pose(Control.Assembly, Control.Animation, AnimationAge));
+        int pose = MagnaCentipedeAnimation.Pose(Control.Assembly, Control.Animation, AnimationAge);
         if (step.Transform)
-        {
-            CurrentAnimation.Scale = (FixedSingle)256 / step.TransformScaleX;
-            VerticalScale = (FixedSingle)256 / step.TransformScaleY;
-        }
-        else if (!Control.WeaponGateClosed)
-        {
-            CurrentAnimation.Scale = 1;
-            VerticalScale = null;
-        }
+            SetCurrentAnimationByName("Body", MagnaCentipedeAtlas.TeleportFrame(pose, step.TransformScaleX));
+        else if (Control.Assembly != 0x42)
+            SetCurrentAnimationByName("Body", pose);
+        // A held $42 pose keeps the last uploaded tiles, including on
+        // the first visible visit after movement through the room.
         Animating = false;
         PaletteName = combat && Control.HitWait > 0 && (Engine.FrameCounter & 2) != 0
             ? "flashingPalette" : MagnaCentipedeAtlas.Sheet;

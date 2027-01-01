@@ -144,8 +144,79 @@ public static class MagnaCentipedeAtlas
             var body = sheet.AddFrameSquence("Body");
             foreach (var c in Cuts)
                 body.AddFrame(c.HotspotX, c.HotspotY, c.X, c.Y, c.Width, c.Height, 1);
+            AppendTeleportFrames(body, sheet.CurrentTexture);
         }
         finally { sheet.ReleaseCurrentTexture(); }
+    }
+
+    // $04:B740 issues CX4 page $0B for a 40x56 source. At entry and on
+    // return the command walks the even samples backwards. Departure
+    // visits 0..59. Existing pose numbers (including projectiles) stay put.
+    private const int Width = 40, Height = 56, Samples = 61, Columns = 16;
+    internal static int TeleportFrame(int pose, int scaleX) =>
+        Cuts.Length + (pose - 99) * Samples + (scaleX - 256) / 30;
+
+    private static void AppendTeleportFrames(XSharp.Engine.Graphics.SpriteSheet.FrameSequence body, ITexture texture)
+    {
+        // The original 101 frames have already been copied. Reuse the top
+        // of the disposable atlas, away from both source cuts at the bottom.
+        if (texture is { Width: >= 850, Height: >= 1070 })
+        {
+            var data = texture.LockRectangle();
+            try
+            {
+                if (data.DataPointer != IntPtr.Zero)
+                {
+                    int background = Marshal.ReadInt32(data.DataPointer);
+                    int[] source = new int[Width * Height], target = new int[Width * Height];
+                    for (int variant = 0; variant < 2; variant++)
+                    {
+                        var cut = Cuts[99 + variant];
+                        Array.Fill(source, background);
+                        // Both PNG crops omit the two empty rows above the pose.
+                        for (int y = 0; y < cut.Height; y++)
+                            Marshal.Copy(data.DataPointer + (cut.Y + y) * data.Pitch + cut.X * 4,
+                                source, (y + 2) * Width, cut.Width);
+                        for (int i = 0; i < Samples; i++)
+                        {
+                            Scatter(source, target, background, variant == 0, i);
+                            int frame = variant * Samples + i;
+                            int left = frame % Columns * Width, top = frame / Columns * Height;
+                            for (int y = 0; y < Height; y++)
+                                Marshal.Copy(target, y * Width, data.DataPointer + (top + y) * data.Pitch + left * 4, Width);
+                        }
+                    }
+                }
+            }
+            finally { texture.UnlockRectangle(); }
+        }
+
+        for (int frame = 0; frame < Samples * 2; frame++)
+            body.AddFrame(7, 35, frame % Columns * Width, frame / Columns * Height, Width, Height, 1);
+    }
+
+    private static void Scatter(int[] source, int[] pixels, int empty, bool tail, int sample)
+    {
+        Array.Fill(pixels, empty);
+        int scaleX = 256 + sample * 30, scaleY = 256 + sample * 42;
+        for (int y = 0; y < Height; y++)
+        {
+            int v = 28 + (((y - 28) * scaleY) >> 8);
+            if ((uint)v >= Height) continue;
+            for (int x = 0; x < Width; x++)
+            {
+                int u = 20 + (((x - 20) * scaleX) >> 8);
+                if ((uint)u >= Width) continue;
+                // $0B:2D selects the destination tile, *not* the bit in
+                // that tile. Each write shifts in one pixel at the right.
+                // $0D:97BE only draws the two middle feet tiles on row 6
+                // and only the tailed assembly includes column 4, rows 3..5.
+                if (v >= 48 ? u is < 8 or >= 24 : u >= 32 && (!tail || v < 24)) continue;
+                int start = v * Width + (u & ~7);
+                Array.Copy(pixels, start + 1, pixels, start, 7);
+                pixels[start + 7] = source[y * Width + x];
+            }
+        }
     }
 
     private readonly record struct Region(int X, int Y, int Width, int Height, int Left = 0, int Top = 0);

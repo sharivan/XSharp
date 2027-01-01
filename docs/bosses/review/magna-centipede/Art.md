@@ -39,9 +39,12 @@ assemblies including all visible pixels, transparent gaps and origins.
 Unused selector 7 has two poses (14 and 15) missing from the sheet.
 Selectors 21 and 22 reference empty tile zero. The atlas uses transparent
 placeholders for those cases. The two $42 source images come from the
-bottom-left of the sheet, with and without the tail. They use a provisional
-(6,33) hotspot based on the assembly bounds. Exact Cx4 particle dispersion,
-scaling, palette cycling and frame-by-frame rendered parity remain open.
+bottom-left of the sheet, with and without the tail. The untrimmed inputs are
+40 by 56 with two empty top rows. Frames 101 through 222 follow page
+$0B with a (7,35) origin and the two masks from $0D:97BE. Each destination
+tile row shifts left once per accepted sample. No scaling follows the
+transformation. See [B237](../../../parity/cloud-reviews/prioridades-2027-01-01.md)
+for the device comparison, remaining palette and queue checks.
 
 `X2MagnaCentipedeAtlasTests` checks 256 ages per selector in table order,
 writing the mapped pose and flags as two bytes. The cut digest covers

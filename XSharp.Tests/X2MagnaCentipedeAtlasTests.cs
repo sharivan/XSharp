@@ -10,6 +10,54 @@ using Xunit;
 
 namespace XSharp.Tests;
 
+[Collection("Engine singleton")]
+public sealed class X2MagnaCentipedeTeleportTests
+{
+    [Fact]
+    public void ArrivalDisplaysEveryOtherSampleBeforeSwitchingBackToBody()
+    {
+        using var stage = new PackagedStage(true, keepFrames: true);
+        stage.LoadX2(5, 0, levelTest: true);
+        var boss = Assert.Single(stage.Game.Entities.OfType<MagnaCentipede>());
+        for (int i = 0; i < 300; i++) stage.Tick();
+        boss.Origin = stage.Game.Camera.LeftTop + (180, 96);
+        boss.Spawn();
+        for (int i = 0; i < 10 && boss.Control.State == MagnaCentipedeState.Inactive; i++) stage.Tick();
+        for (int i = 60; i >= 0; i -= 2)
+        {
+            Assert.Equal(MagnaCentipedeState.Arriving, boss.Control.State);
+            Assert.True(boss.Visible);
+            Assert.Equal(101 + i, boss.CurrentAnimation.CurrentFrame);
+            Assert.Equal(1, boss.CurrentAnimation.Scale.Floor());
+            Assert.Null(boss.CurrentAnimation.VerticalScale);
+            stage.Tick();
+        }
+        Assert.Equal(MagnaCentipedeState.Waiting, boss.Control.State);
+        Assert.InRange(boss.CurrentAnimation.CurrentFrame, 0, 98);
+    }
+
+    [Fact]
+    public void BothPosesMatchAllCx4OutputsAfterAssembly()
+    {
+        using var stage = new PackagedStage(true, keepFrames: true);
+        stage.LoadX2(5, 0, levelTest: true);
+        var frames = stage.Game.GetSpriteSheetByName(MagnaCentipedeAtlas.Sheet).GetFrameSequence("Body");
+        Assert.Equal(101 + 2 * 61, frames.Count);
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        for (int i = 101; i < frames.Count; i++)
+        {
+            var frame = frames[i];
+            Assert.Equal((-7, -35), (frame.BoundingBox.Left.Floor(), frame.BoundingBox.Top.Floor()));
+            var texture = Assert.IsType<LevelReaderTests.MemoryTexture>(frame.Texture);
+            for (int y = 0; y < 56; y++) hash.AppendData(texture.Bytes, y * texture.Pitch, 40);
+        }
+        // test_x2_centipede_teleport executes $0B on both packed inputs
+        // and follows the actual eleven/eight object records of group $42.
+        Assert.Equal("A01620A92AEA6B466846A8B6E59D16D806D93786FCD3FF6F060EAA65A4ED7FEF",
+            Convert.ToHexString(hash.GetHashAndReset()));
+    }
+}
+
 public sealed class X2MagnaCentipedeAtlasTests
 {
     [Fact]
