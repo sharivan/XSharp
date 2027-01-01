@@ -69,6 +69,10 @@ internal sealed partial class X3StageTaskClock
                 ((input.Pressed & 0x80) == 0 || start))
             {
                 int setup = X3PlayerActionClock.Prepare(charge.Phase, charge.Counter, out byte phase, out byte counter, start);
+                // The live input parser also advances during a held dash
+                // or a charge. An accepted double tap keeps its timer.
+                if (before.Command.Remaining == after.Command.Remaining + 1)
+                    movement += X3PlayerTapClock.CountdownCycles(after.Command.Remaining);
                 // $AB61 with a carried shield returns via $AEBD
                 // before charge accumulation. Price the three JSRs,
                 // the guard and return. Leave the palette to $AF13.
@@ -94,8 +98,11 @@ internal sealed partial class X3StageTaskClock
                 byte budget = start ? (byte)0 : before.DashDust;
                 if (((logic & 3) == 0 && budget < 6) == dust.HasValue)
                     movement += X3PlayerActionClock.Dash(start, budget, logic, false, false, dust, out _);
+                // $04:8A91 and $04:B576 each take ten more clocks
+                // when heading left. The carried shield shares this path.
+                if (!start && !now.Right) movement += 20;
                 if (carried && !start && old.Image is >= 57 and <= 59)
-                    movement += now.Right ? 122 : 142;
+                    movement += 122;
                 if (dust.HasValue)
                 {
                     Direct(0, 34);

@@ -53,7 +53,10 @@ public sealed class X3StageClockEvidenceTests
             883, 885, 890, 892,             // Held full charge rewrites the counter to 201.
             267, 740,                       // The walking tail crosses a page.
             343, 835, 837, 1631, 1643,       // Both recovery sizes and their loop words.
-            758, 759, 760, 2672             // Item ticks around the repeated dash image.
+            758, 759, 760, 2672,            // Item ticks around the repeated dash image.
+            319, 320, 337, 338, 2658, 2663,  // Direction window and expiration.
+            374, 376, 389, 391,              // Sustained leftward dash.
+            3953, 3984, 4018                 // Negative vertical gun offset.
         ];
         foreach (int task in exact) Assert.Contains(task, measured.Keys);
         Assert.Contains(2910, measured.Keys);

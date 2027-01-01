@@ -8,6 +8,7 @@ using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Parity;
+using XSharp.Engine.Players;
 using XSharp.Gameplay;
 
 namespace XSharp.Engine.Demos;
@@ -265,7 +266,11 @@ internal sealed partial class X3StageTaskClock
                 visited++;
             }
             bodies += 624 + 162 + 1830 + 110 * visited;
-            bodies += now.Right ? 976 : 944;
+            // $01:8C24 sign-extends each gun offset before mirroring
+            // the horizontal coordinate. Use the unmirrored pair.
+            byte image = (byte)after.Actors[PlayerPage].Image;
+            if (!X3BusterControl.TryGunOrigin(default, image, false, out var gun)) return false;
+            bodies += (now.Right ? 958 : 926) + (gun.X < 0 ? 18 : 0) + (gun.Y < 0 ? 18 : 0);
             Draw(page, now, now);
             return true;
         }

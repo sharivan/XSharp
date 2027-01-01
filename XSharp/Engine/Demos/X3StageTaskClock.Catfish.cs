@@ -139,8 +139,7 @@ internal sealed partial class X3StageTaskClock
                 if (before.Command.Remaining != 0)
                 {
                     if (before.Command.Remaining != after.Command.Remaining + 1) return false;
-                    prepare += 30 + 30 + 22 + 44 + 22 - (30 + 16 + 22);
-                    if (after.Command.Remaining == 0) prepare += 30 - 6;
+                    prepare += X3PlayerTapClock.CountdownCycles(after.Command.Remaining);
                 }
             }
             movement = body + prepare + X3PlayerActionClock.Cleanup(0, out _);

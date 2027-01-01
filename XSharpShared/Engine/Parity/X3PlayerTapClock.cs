@@ -11,6 +11,10 @@ internal readonly record struct X3ChargeEffect(byte Next, byte Latch, ushort? Co
 /// keep their own preparation cost.</summary>
 internal readonly record struct X3PlayerTapClock(byte Window, byte Mask, byte Phase, byte Timer, byte Level, byte Flags)
 {
+    // $04:A8ED checks the previous direction. $A938 counts down.
+    // Reaching zero performs the extra store to clear the parser.
+    internal static int CountdownCycles(byte remaining) => remaining == 0 ? 104 : 80;
+
     public X3PlayerTapClock Advance(bool held, byte pressed, bool locked, X3ChargeStart? threshold,
         out X3ChargeEffect? effect, out int clocks)
     {
@@ -62,7 +66,7 @@ internal readonly record struct X3PlayerTapClock(byte Window, byte Mask, byte Ph
         if (Phase == 2)
         {
             byte window = unchecked((byte)(Window - 1));
-            clocks += window == 0 ? 104 : 80;
+            clocks += CountdownCycles(window);
             return next with { Window = window, Phase = (byte)(window == 0 ? 0 : 2) };
         }
         int edge = pressed & 0x0B;

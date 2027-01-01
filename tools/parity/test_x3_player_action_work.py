@@ -69,6 +69,36 @@ class PlayerActionChecks(unittest.TestCase):
         self.assertNotIn(0x04AD32, released)
         self.assertEqual(0, released.cpu.byte(0x0A30))
 
+    def test_left_dash_executes_both_sign_adjustments(self):
+        for left in (False, True):
+            trace, clocks, _ = self.visit({
+                2: 0x14, 3: 1, 5: 56, 8: 56, 0x11: 0x22 if left else 0x62,
+                0x36: 128, 0x37: 2 if left else 1, 0x52: 8, 0x57: 0, 0x58: 0,
+                0x69: 0 if left else 64, 0x6F: 0x50, 0x75: 6, 0x9CC: 3})
+            self.assertEqual(left, 0x048A93 in trace)
+            self.assertEqual(left, 0x04B578 in trace)
+            begin, end = (trace.index(pc) for pc in (0x048241, 0x048244))
+            move, moved, tick, ticked = (trace.index(pc, begin, end) for pc in
+                (0x02D7F3, 0x04B866, 0x04B94A, 0x04B8FF))
+            work = sum(clocks[begin+1:move]) + sum(clocks[moved:tick]) + sum(clocks[ticked:end])
+            self.assertEqual(1574 if left else 1554, work)
+
+    def test_held_shield_sign_extends_both_offsets_before_horizontal_mirroring(self):
+        for pose, up in ((57, True), (58, True), (59, False), (32, True)):
+            for right in (False, True):
+                with self.subTest(pose=pose, right=right):
+                    cpu = Probe(self.image, d=0x10D8, db=6, s=0x130)
+                    cpu.put(0x09EF, pose)
+                    cpu.put(0x09E9, 0x62 if right else 0x22)
+                    cpu.trace = trace = CameraTrace(cpu)
+                    cpu.run(0x018C24, limit=100)
+                    self.assertEqual(up, 0x018C51 in trace)
+                    self.assertIn(0x018C66, trace)
+                    self.assertEqual(up, cpu.word(cpu.d+8) >= 0x8000)
+                    self.assertEqual(right, cpu.word(cpu.d+5) < 0x8000)
+                    clocks = sum(cost(*op, pc) for op, pc in zip(trace.operations, trace[1:] + [0x01BBF7]))
+                    self.assertEqual((976 if right else 944) + (18 if up else 0), clocks)
+
     def test_facing_velocity_and_terrain_thresholds_change_the_walk_body(self):
         for fields, expected in (({0x37: 0x42}, 5488), ({0x2E: 0}, 5312), ({0x2E: 3}, 5432),
                                  ({0x2E: 9}, 5536), ({0x1B: 0xFF}, 5520), ({0x1A: 0, 0x1B: 0}, 5526)):
