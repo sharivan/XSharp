@@ -34,10 +34,10 @@ public sealed class X1RayBitControl
     public NativeSpriteAnimation Animation { get; } = new();
     public Vector Velocity => new(FixedSingle.FromSubpixels(Horizontal),FixedSingle.FromSubpixels(-Upward));
     public static X1TerrainCollider Collider => new(0,-1,12,11,13);
-    public void Initialize(Vector origin,Vector target)
+    public void Initialize(Vector origin,Vector target,byte previousSide = 0)
     {
         Origin=Quantize(origin);homeX=(ushort)origin.X.Floor();Phase=2;Counter=1;Choice=1;
-        JumpChoices=Contact=Below=Side=0;Airborne=255;emitted=falling=patrolTurn=preJumpStarted=false;
+        JumpChoices=Contact=Below=0;Side=previousSide;Airborne=255;emitted=falling=patrolTurn=preJumpStarted=false;
         Alive=true;Visible=false;Face(target);Select(5);
     }
     private void Face(Vector target) { Right=(ushort)target.X.Floor()>=(ushort)Origin.X.Floor();PrepareMotion(); }

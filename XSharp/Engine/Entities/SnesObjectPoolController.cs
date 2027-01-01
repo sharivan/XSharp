@@ -47,7 +47,7 @@ public sealed partial class SnesObjectPoolController : Entity
     {
         if (!Pool.TryAllocate(actor.Index, out slot))
             return false;
-        ReadX1DisplaySelector(actor);
+        ReadX1Record(actor);
         actor.DeathEvent += ReleaseSlot;
         return true;
     }
@@ -96,7 +96,7 @@ public sealed partial class SnesObjectPoolController : Entity
             Engine.CurrentGame == OriginalGame.X1 && BelongsToGame(OriginalGame.X1))
         {
             RetainX1EffectFacing(actor);
-            ReadX1DisplaySelector(actor);
+            ReadX1Record(actor);
         }
         if (actor is Sprite sprite and IX1MovingPoolEffect)
         {
@@ -112,7 +112,7 @@ public sealed partial class SnesObjectPoolController : Entity
         if (!Pool.TryRestoreOwner(actor.Index, address, record))
             return false;
         actor.CameraEventSlotAddress = address;
-        ReadX1DisplaySelector(actor);
+        ReadX1Record(actor);
         actor.DeathEvent += ReleaseSlot;
         return true;
     }

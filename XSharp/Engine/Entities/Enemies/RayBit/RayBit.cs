@@ -69,6 +69,7 @@ public class RayBit : Enemy, IFSMEntity<RayBitState>
         sheet.ReleaseCurrentTexture();
     }
     private long initializedFrame;
+    internal byte RetainedSide { get; set; }
     public X1RayBitControl OriginalControl { get; } = new();
     public RayBitState State
     {
@@ -134,7 +135,8 @@ public class RayBit : Enemy, IFSMEntity<RayBitState>
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();initializedFrame=Engine.FrameCounter;
-        OriginalControl.Initialize(Origin,Engine.Player?.Origin??Origin);
+        OriginalControl.Initialize(Origin,Engine.Player?.Origin??Origin,RetainedSide);
+        RetainedSide = 0;
         OriginalControl.UpdateViewport(Engine.Camera.Left.Floor(),Engine.Camera.Top.Floor(),Engine.Camera.Width.Floor(),Engine.Camera.Height.Floor(),false);
         Sync();
     }

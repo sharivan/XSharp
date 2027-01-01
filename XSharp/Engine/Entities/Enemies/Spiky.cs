@@ -76,6 +76,8 @@ public class Spiky : Enemy, IFSMEntity<SpikyState>
 
     private long initializedFrame;
     private bool deferFatalBreak, finishingDestruction;
+    internal byte RetainedSide { get; set; }
+    internal bool HitMarker { get; private set; }
     public X1SpikyControl OriginalControl { get; } = new();
     public SpikyState State
     {
@@ -104,6 +106,7 @@ public class Spiky : Enemy, IFSMEntity<SpikyState>
     {
         // $84:9B51 tests the previous $0E before $82:80B4 publishes this visit.
         // PostSpawn also computes visibility, but a fresh slot has no prior submission.
+        HitMarker = false;
         bool initialized = Engine.FrameCounter != initializedFrame;
         bool previouslyVisible = initialized && OriginalControl.Visible;
         if (initialized) OriginalControl.Advance(ReadTerrain);
@@ -141,7 +144,7 @@ public class Spiky : Enemy, IFSMEntity<SpikyState>
     {
         base.OnSpawn(); Health = HEALTH; ContactDamage = CONTACT_DAMAGE;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
-        Animating = false; deferFatalBreak = finishingDestruction = false;
+        Animating = false; deferFatalBreak = finishingDestruction = HitMarker = false;
         NothingDropOdd = 9000; SmallHealthDropOdd = 300; BigHealthDropOdd = 100;
         SmallAmmoDropOdd = 400; BigAmmoDropOdd = 175; LifeUpDropOdd = 25;
         SetState(SpikyState.WHEELING);
@@ -149,7 +152,9 @@ public class Spiky : Enemy, IFSMEntity<SpikyState>
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn(); bool bare = State == SpikyState.SKIDDING;
-        OriginalControl.Initialize(Origin, Engine.Player?.Origin ?? Origin, ReadTerrain, Direction == Direction.RIGHT);
+        OriginalControl.Initialize(Origin, Engine.Player?.Origin ?? Origin, ReadTerrain, Direction == Direction.RIGHT,
+            RetainedSide);
+        RetainedSide = 0;
         if (bare) OriginalControl.ShedShell();
         initializedFrame = Engine.FrameCounter;
         OriginalControl.UpdateViewport(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(),
@@ -159,6 +164,9 @@ public class Spiky : Enemy, IFSMEntity<SpikyState>
     protected override void OnDamaged(Sprite attacker, FixedSingle damage)
     {
         base.OnDamaged(attacker, damage);
+        // $84:9EA2 sets HP bit 7 for a hit. $82:9BEF overwrites the
+        // whole byte only when the spent shell releases the wheel.
+        HitMarker = Health != 0 || State == SpikyState.SKIDDING;
         if (Health != 0) return;
         if (State != SpikyState.SKIDDING)
         {

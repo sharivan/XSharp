@@ -222,6 +222,17 @@ public sealed class X1PenguinEndingRouteTests
             var row = capture.AsSpan(t * Size, Size);
             CameraLimits(t, row, engine);
             CapsuleAction(t, row, engine);
+            // +$2D survives a placement without a horizontal probe. Compare
+            // the selected slot, including offscreen visits and reuse.
+            for (int k = 0xE68; k < 0x1228; k += 64)
+            {
+                if (row[k] == 0 || row[k + 1] == 0 || row[k + 10] != 0x15)
+                    continue;
+                var wheel = Assert.Single(engine.Entities.OfType<Spiky>(),
+                    actor => actor.CameraEventSlotAddress == k && actor.Alive && !actor.MarkedToRemove);
+                Assert.Equal((t, k, row[k + 0x2D]), (t, k, wheel.OriginalControl.Side));
+                Assert.Equal((t, k, (row[k + 0x27] & 0x80) != 0), (t, k, wheel.HitMarker));
+            }
         });
     }
 

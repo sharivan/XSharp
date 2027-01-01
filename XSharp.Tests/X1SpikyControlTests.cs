@@ -14,6 +14,28 @@ public sealed class X1SpikyControlTests
         var c=new X1SpikyControl();c.Initialize((100,109),(200,109),sample??Floor);return c;
     }
     [Theory]
+    [InlineData(-1)]
+    [InlineData(1)]
+    public void AReusedWheelRetainsTheSideByteUntilTheFirstHorizontalProbe(int direction)
+    {
+        var wheel = new X1SpikyControl();
+        var queries = new List<byte>();
+        byte Sample(X1TerrainSample sample)
+        {
+            queries.Add(sample.Phase);
+            return sample.Phase == 1 ? (byte)2 : Floor(sample);
+        }
+        wheel.Initialize((100,109), (100 + direction,109), Sample, previousSide: 9);
+        Assert.DoesNotContain((byte)1, queries);
+        Assert.Equal(9, wheel.Side);
+        wheel.Advance(Sample);
+        Assert.Contains((byte)1, queries);
+        Assert.Equal(2, wheel.Side);
+        wheel.Initialize((100,109), (100 + direction,109), Sample);
+        Assert.Equal(0, wheel.Side);
+    }
+
+    [Theory]
     [InlineData(624, 368, 0, 0, 0x34, 364, 4)]
     [InlineData(3936, 342, 0xC0, 0x58, 0, 342, 0)]
     public void FirstHighwayDispatchClassifiesTheResolvedSurfaceBeforeRolling(

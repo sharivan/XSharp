@@ -12,9 +12,18 @@ public sealed partial class SnesObjectPoolController
 {
     // The dash spark and Snowball do not initialize +$12. Retain it
     // separately from the palette at +$11 and the animation cursor.
-    private void ReadX1DisplaySelector(Entity actor)
+    private void ReadX1Record(Entity actor)
     {
         if (!Pool.UsesNativeSlots || Engine.CurrentGame != Content.OriginalGame.X1) return;
+        // +$2D is written only by a horizontal terrain probe. A new
+        // placement can run its floor check before it moves sideways.
+        if (StartAddress == 0x0E68 && SlotSize == 64 && Capacity == 15)
+        {
+            if (actor is Spiky wheel)
+                wheel.RetainedSide = Pool.ReadRetainedByte(actor.Index, 0x2D);
+            else if (actor is Enemies.RayBit.RayBit rabbit)
+                rabbit.RetainedSide = Pool.ReadRetainedByte(actor.Index, 0x2D);
+        }
         if (StartAddress == 0x0E68 && actor is Enemies.Snowball.Snowball snow)
             snow.RetainedQueue = Pool.ReadRetainedByte(actor.Index, 0x12);
         if (StartAddress == 0x1928 && actor is X1MovementFlash spark)
@@ -36,6 +45,12 @@ public sealed partial class SnesObjectPoolController
         {
             case (0x0E68, 64, 15) when actor is X1ArmorCapsuleHologramEffect or HUD.X1CapsulePortraitHUD:
                 return Objects.X1CapsuleSceneSlots.Retain(Pool, actor, slot);
+            case (0x0E68, 64, 15) when actor is Spiky { Alive: true } wheel:
+                Pool.WriteRetainedByte(actor.Index, 0x2D, wheel.OriginalControl.Side);
+                break;
+            case (0x0E68, 64, 15) when actor is Enemies.RayBit.RayBit { Alive: true } rabbit:
+                Pool.WriteRetainedByte(actor.Index, 0x2D, rabbit.OriginalControl.Side);
+                break;
             case (0x0E68, 64, 15) when actor is Jamminger body:
                 RetainJamminger(body);
                 RetainX1Placement(body, 3, 0x36, 0);

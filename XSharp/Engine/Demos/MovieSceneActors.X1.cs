@@ -147,11 +147,11 @@ internal static partial class MovieSceneActors
             body.SlowdownHorizontal, body.SlowdownUpward, jamminger.PendingContact,
             script = X1Script(body.Animation)
         },
-        Spiky { OriginalControl: var wheel } => new
+        Spiky { OriginalControl: var wheel } spiky => new
         {
             wheel.Phase, wheel.Subphase, wheel.SlopePhase, wheel.Grade, wheel.Contact, wheel.Below,
             wheel.Side, wheel.Airborne, wheel.Gravity, wheel.DeathCounter, wheel.Destruction,
-            wheel.SuppressDrop, script = X1Script(wheel.Animation)
+            wheel.SuppressDrop, spiky.HitMarker, script = X1Script(wheel.Animation)
         },
         GunVolt { OriginalControl: var cannon } => new
         {

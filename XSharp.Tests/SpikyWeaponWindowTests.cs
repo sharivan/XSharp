@@ -43,5 +43,9 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(body.OriginalControl.Bare); // Standard lemon removes one shell HP.
         Assert.Equal((FixedSingle)1, body.Health);
         Assert.Equal(LemonState.EXPLODING, shot.State);
+        Assert.True(X1RegistrationState(body).GetProperty("hitMarker").GetBoolean());
+        TickSpiky(body);
+        Assert.Equal((FixedSingle)1, body.Health);
+        Assert.False(X1RegistrationState(body).GetProperty("hitMarker").GetBoolean());
     }
 }

@@ -39,13 +39,15 @@ public sealed class X1SpikyControl
     public NativeSpriteAnimation Animation { get; } = new();
     public static X1TerrainCollider Collider => new(0, 3, 13, 16, 13);
 
-    public void Initialize(Vector origin, Vector target, Func<X1TerrainSample, byte> sample, bool presetRight = false)
+    public void Initialize(Vector origin, Vector target, Func<X1TerrainSample, byte> sample, bool presetRight = false,
+        byte previousSide = 0)
     {
         x = Wrap(origin.X.RawValue >> 8); y = Wrap(origin.Y.RawValue >> 8);
         bool towardRight = (ushort) target.X.Floor() >= (ushort) origin.X.Floor();
         Right = presetRight || towardRight;
         Horizontal = (short) (towardRight ? 384 : -384); Upward = -1024; savedHorizontal = 384;
-        Phase = 2; Subphase = SlopePhase = Grade = Contact = Below = Side = Gravity = DeathCounter = 0;
+        Phase = 2; Subphase = SlopePhase = Grade = Contact = Below = Gravity = DeathCounter = 0;
+        Side = previousSide;
         slopeMode = 6; previousSlope = accelerationX = 0; accelerateRight = false;
         Destruction = SuppressDrop = false; Alive = true; Visible = false; Airborne = 255;
         Terrain((ushort) (x >> 8), (ushort) (y >> 8), sample);

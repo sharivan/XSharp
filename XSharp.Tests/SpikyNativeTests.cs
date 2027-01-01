@@ -63,7 +63,9 @@ public partial class CommonEnemyIntegrationTests
     {
         var body=(SpikyLifecycleProbe)PrepareNativeSpiky(true);
         body.ReceiveFatalHit();Assert.Equal(1,body.Health);Assert.Equal(SpikyState.SKIDDING,body.State);Assert.False(body.MarkedToRemove);
+        Assert.False(X1RegistrationState(body).GetProperty("hitMarker").GetBoolean());
         body.ReceiveFatalHit();Assert.Equal(0,body.Health);Assert.False(body.MarkedToRemove);Assert.Equal(0,body.Explosions);
+        Assert.True(X1RegistrationState(body).GetProperty("hitMarker").GetBoolean());
         TickSpiky(body);Assert.True(body.MarkedToRemove);Assert.Equal(1,body.Explosions);Assert.Equal(1,body.Drops);
     }
     [Fact]

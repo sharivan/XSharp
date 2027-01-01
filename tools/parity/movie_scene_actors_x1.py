@@ -318,7 +318,14 @@ def enemy_fields(actor, slot, details, fields):
         fields['deathCounter'] = slot[0x34] if slot[0x3B] else 0, death
         fields['destruction'] = bool(slot[0x3D]), details.get('destruction')
         fields['suppressDrop'] = bool(slot[0x3E]), details.get('suppressDrop')
-        spent = actor.get('health') == 0 and death > 0 if type(death) is int and type(actor.get('health')) is int else None
+        # $84:9EA2 also marks a surviving shell. Older exports can
+        # identify a lethal wheel hit but not a one-HP shell hit.
+        spent = details.get('hitMarker')
+        if 'hitMarker' in details:
+            if type(spent) is not bool:
+                raise ValueError('Invalid X1 Spiky hit marker')
+        elif type(death) is int and actor.get('health') == 0 and death > 0:
+            spent = True
         fields['spentHealth'] = bool(slot[0x27] & 128), spent
     elif code == 0x19:
         # x1_bomb_carrier: the countdown changes storage with the attack.

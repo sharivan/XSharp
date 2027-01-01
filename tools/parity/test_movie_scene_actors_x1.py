@@ -160,6 +160,26 @@ class MovieSceneActorsX1Tests(unittest.TestCase):
         slot[0x3B] = 0
         self.assertEqual((0, 4), measurements('enemy', actor, slot)['deathCounter'])
 
+    def test_wheel_hit_marker_is_independent_of_shell_health_and_countdown(self):
+        slot = record(0x15)
+        slot[0x27] = 0x81
+        details = dict(phase=2, deathCounter=0, hitMarker=True)
+        actor = entity('Enemies.Spiky', details=details)
+        actor['health'] = 1 << 16
+        def marker():
+            return measurements('enemy', actor, slot)['spentHealth']
+
+        self.assertEqual((True, True), marker())
+        details['hitMarker'] = False
+        self.assertEqual((True, False), marker())
+        slot[0x27] = 1
+        self.assertEqual((False, False), marker())
+        del details['hitMarker']
+        self.assertEqual((False, None), marker())
+        details['hitMarker'] = 1
+        with self.assertRaises(ValueError):
+            marker()
+
     def test_event_controller_scratch_bytes_are_not_coordinates(self):
         light = entity('Logical.HighwayLight', visible=None, details=dict(
             phase=0, level=1, left=0x1234, gap=0x5678, wait=0, parameter=1))
