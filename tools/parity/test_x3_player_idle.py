@@ -86,6 +86,35 @@ class IdleChecks(unittest.TestCase):
                 if n in (14, 79):
                     self.assertEqual(data["Idle"]["Other"], 0)
 
+    @unittest.skipUnless(ROOT, "Requires Frost Shield")
+    def test_walk_release_retains_the_old_cell_and_speed_until_idle_setup(self):
+        scene = load_scene(ROOT, FROST)
+        for n, speed, pose, next_pose in (
+                (286, 376, 9, 0), (322, -376, 6, 0), (4066, 376, 15, 49),
+                (4086, -376, 17, 49), (5013, 376, 3, 0)):
+            with self.subTest(sample=n):
+                previous = scene.sample(n - 1)
+                for task in (n, n + 1):
+                    p = TaskProbe(self.image, scene.sample(task - 1))
+                    begin = p.admit(scene.pad(task), word(scene.sample(task), 0x02FD))
+                    p.run(begin, stop=(0x9987,), limit=20000)
+                    p.trace = t = CameraTrace(p)
+                    p.run(0x9987, stop=(0x9C54,), limit=45000)
+                    counts = [cost(*op, pc) for op, pc in zip(t.operations, t[1:] + [p.pc])]
+                    j = t.index(0x048241) + 1
+                    end = t.index(0x048244, j)
+                    self.assertEqual((0, 10), (p.byte(0x9DA), p.byte(0xA27)))
+                    self.assertEqual(word(previous, 0x9DD), p.word(0x9DD))
+                    if task == n:
+                        self.assertEqual((0x0483E3, 888), (t[j], sum(counts[j:end])))
+                        self.assertEqual((0, pose, previous[0x9EB], speed & 65535),
+                                         (p.byte(0x9DB), p.byte(0x9EF) & 127, p.byte(0x9EB), p.word(0x9F2)))
+                        self.assertNotIn(0x04B94A, t[j:end])
+                    else:
+                        self.assertEqual((0x0482C7, 3430 if speed > 0 else 3462), (t[j], sum(counts[j:end])))
+                        self.assertEqual((2, next_pose, 0), (p.byte(0x9DB), p.byte(0x9EF) & 127, p.word(0x9F2)))
+                        self.assertIn(0x04A680, t[j:end])
+
     def test_armed_idle_repeats_only_the_last_cell_and_restores_before_ticking(self):
         for pose, ticks, firing, work, next_pose, next_ticks in (
                 (49, 2, 13, 1286, 49, 1), (49, 1, 12, 1860, 50, 2),

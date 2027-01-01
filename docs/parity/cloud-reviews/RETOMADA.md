@@ -103,10 +103,11 @@ lógica com as chamadas da CPU, sem deslocar o filme. Preserve a
    de disparo. A espera em 734 já ocorre. Preserve a ordem das esferas e dos
    fragmentos. Após a [formação e as transferências do escudo](p02-x3-formation.md),
    o [disparo em repouso](p02-x3-idle-orbit.md) cobre 1128 a 1205.
-   Compare as saídas da caminhada em 286 e 322 e o retorno ao repouso em
-   287 e 323. Faltam também a criação das esferas em 1127 e as duas
-   chamadas de desenho na criação do escudo. Ainda faltam 543 visitas
-   para cobrir o custo das 5.481 visitas ordinárias da CPU.
+   A [recuperação do dash, caminhada e salto](p02-x3-walk-recovery.md)
+   inclui 286, 287, 322 e 323. Faltam 376 de 5.481 visitas ordinárias.
+   Comece pela criação do escudo comum em 168, 1295 e 4212. Confira
+   separadamente o desenho duplo na versão carregada. Restam a criação
+   das esferas em 1127 e o Crablaster com a descarga presa ao corpo a partir de 5032.
    O [mapa de rotinas](p02-x3-live-actors.md#final-sweeps-before-the-first-hold)
    e o [limite em 734](p02-x3-phase-margin.md) registram os ensaios anteriores.
 3. Em P01, preserve a [comparação visual das duas entradas de X2](p01-x2-moth-heart-video.md).
@@ -366,8 +367,9 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   O [início do salto](p02-x3-ground-jump.md) e os [contatos verticais](p02-x3-vertical-response.md)
   cobrem mais 43. A [formação do escudo e o repouso depois do tiro](p02-x3-formation.md)
   acrescentam 194 e 123, respectivamente. As [esferas e seus rastros](p02-x3-idle-orbit.md)
-  cobrem outras 78. Conferem 4.938 das 5.481 e há 543 sem estimativa.
-  Os bytes de DMA conferem nas 4.918 visitas com
+  cobrem outras 78. [Caminhada, salto e recuperação do dash](p02-x3-walk-recovery.md)
+  acrescentam 167. Conferem 5.105 das 5.481 e há 376 sem estimativa.
+  Os bytes de DMA conferem nas 5.084 visitas com
   cálculo e com a visita anterior disponível na exportação.
   A direção e o temporizador coincidem nas 5.481 visitas disponíveis.
   Com o [recorte dos fragmentos](p02-x3-fragment-clipping.md),

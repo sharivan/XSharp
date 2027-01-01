@@ -34,11 +34,32 @@ internal sealed partial class X3StageTaskClock
             bool fromWalk = rise && before.Movement == PlayerState.WALK;
             bool takeoff = fromDash || fromIdle || fromWalk;
             bool idle = before.Movement == PlayerState.STAND && !fromIdle;
-            bool walkRequest = idle && after.Movement == PlayerState.PRE_WALK;
+            bool walkStop = before.Movement == PlayerState.WALK && after.Movement == PlayerState.STAND;
+            bool idleSetup = idle && old.Motion.Vx != 0 && after.Movement == PlayerState.STAND;
+            bool resumeWalk = idle && after.Movement == PlayerState.WALK;
+            bool walkRequest = resumeWalk || idle && after.Movement == PlayerState.PRE_WALK;
+            bool stopOnEntry = walkStop && old.Image is 81 or 57 && now.Image is 3 or 13;
             bool armRecovery = before.IdleOrbit && old.Image is 84 or 85;
             bool armedIdle = idle && old.Image is 49 or 50;
-            if (idle)
+            if (walkStop || idleSetup)
             {
+                if (old.Right != now.Right || (old.Motion with { Vx = now.Motion.Vx }) != now.Motion ||
+                    (input.Held & 0x0F00) != 0 || (input.Pressed & 0x80) != 0) return false;
+                if (walkStop)
+                {
+                    int speed = x.Physics.WalkingSpeed.RawValue >> 8;
+                    if (after.WalkingResume != x.Physics.WalkingSpeedPreservationFrames ||
+                        now.Motion.Vx != (now.Right ? speed : -speed)) return false;
+                    if (!stopOnEntry && (old.Motion.Vx != now.Motion.Vx || old.Image is < 3 or > 22 ||
+                        now.Image != old.Image || before.Ticks != after.Ticks)) return false;
+                }
+                else if (now.Motion.Vx != 0 || now.Image is not (0 or 49) ||
+                    old.Image is not (>= 3 and <= 22 or 54 or 57)) return false;
+            }
+            else if (idle)
+            {
+                if (walkRequest && (resumeWalk != (before.WalkingResume > 1) ||
+                    resumeWalk && (old.Image != now.Image || before.Ticks != after.Ticks))) return false;
                 if (!walkRequest && old.Right != now.Right || old.Motion != now.Motion || old.Motion.Vx != 0 ||
                     (input.Held & 0x0F80) != (walkRequest ? now.Right ? 0x100 : 0x200 : 0)) return false;
                 if (armedIdle)
@@ -51,13 +72,14 @@ internal sealed partial class X3StageTaskClock
                 else if (!armRecovery && (old.Image is < 0 or > 2 || now.Image is < 0 or > 2 ||
                     !walkRequest && carried && !before.Actors.Values.Any(a => a.Carried && a.WaitingForIce))) return false;
             }
-            bool cancel = before.Movement == PlayerState.JUMP && after.Movement == PlayerState.FALL;
+            bool enterFall = before.Movement is PlayerState.JUMP or PlayerState.GOING_UP &&
+                after.Movement == PlayerState.FALL;
             bool hurt = before.Movement == PlayerState.TAKING_DAMAGE;
             if (hurt && (old.Right != now.Right || old.Motion.Vx != now.Motion.Vx || before.Protection != 0 ||
                 old.Motion.Vy <= -1408 || now.Motion.Vy != old.Motion.Vy - 64 || old.Image is < 51 or > 53 ||
                 before.Ticks is not > 0 || !carried || charge.Phase != 0 || after.Charge.Phase != 0))
                 return false;
-            bool airborne = rise || cancel || fall || airDash || airRecovery || hurt;
+            bool airborne = rise || enterFall || fall || airDash || airRecovery || hurt;
             if (airRecovery && (before.Movement != PlayerState.FALL || after.Movement != PlayerState.FALL ||
                 !carried || old.Right != now.Right || now.Motion.Vx != 0 ||
                 old.Image != (firstRecovery ? 59 : 57) || now.Image != 57 ||
@@ -72,7 +94,7 @@ internal sealed partial class X3StageTaskClock
                 !before.Actors.Values.Any(a => a.Owner is X3FrostShieldWeapon) ||
                 charge.Phase != 0 || after.Charge.Phase != 0 || dashExpiry != (x.ArmorAirDashState.Timer == 255)))
                 return false;
-            bool coast = (fall || airRecovery || neutralRise) && now.Motion.Vx == 0 && !steering;
+            bool coast = (fall || airRecovery || rise || enterFall) && now.Motion.Vx == 0 && !steering;
             bool neutralFall = fall && old.Image is >= 25 and <= 27 && now.Image is >= 25 and <= 27;
             bool resumeFall = fall && old.Image == 57 && now.Image == 27 && old.Motion.Vx == 0;
             if (fall)
@@ -89,10 +111,16 @@ internal sealed partial class X3StageTaskClock
                         !carried || old.Image is < 34 or > 36 || now.Image is < 34 or > 36))
                     return false;
             }
-            if (cancel && (!carried || old.Right != now.Right || old.Motion.Vy <= 0 || now.Motion.Vy != -64 ||
-                old.Motion.Vx != now.Motion.Vx || old.Image is not (32 or 33) || now.Image != 34 ||
-                (input.Held & 0x8800) != 0 || (input.Previous & 0x8000) == 0))
-                return false;
+            bool pastApex = enterFall && old.Motion.Vy < 0;
+            bool neutralEntry = enterFall && old.Image == 25 && now.Image == 25 && !before.Shooting;
+            if (enterFall)
+            {
+                if (now.Motion.Vy != -64 || after.Ticks != 3 ||
+                    !neutralEntry && (!carried || old.Image is < 32 or > 34 || now.Image != 34) ||
+                    !steering && now.Right != old.Right || (input.Held & 0x800) != 0 ||
+                    !pastApex && (old.Motion.Vy == 0 || (input.Held & 0x8000) != 0 ||
+                        (input.Previous & 0x8000) == 0)) return false;
+            }
             int jumpSpeed = x.Physics.JumpSpeed.RawValue >> 8;
             bool firstRise = fromWalk || rise && old.Motion.Vx == 0 && old.Image is >= 54 and <= 59;
             if (takeoff && (old.Right != now.Right || old.Motion.Vy != 0 ||
@@ -118,33 +146,40 @@ internal sealed partial class X3StageTaskClock
             bool preWalk = before.Movement == PlayerState.PRE_WALK;
             bool walking = preWalk && after.Movement == PlayerState.WALK;
             bool entering = preWalk && old.Motion.Vx == 0;
+            // Once the firing strip expires, a fragment can still own
+            // a slot while the ordinary pre-walk uses pose 81.
             if (preWalk && (old.Right != now.Right || now.Motion.Vx != (now.Right ? 256 : -256) ||
-                (now.Image != 49 && (carried || now.Image != 81)) ||
+                (now.Image != 49 && (now.Image != 81 || carried && before.Shooting && after.Shooting)) ||
                 (entering ? old.Image is not (0 or 49 or 50) || walking :
                     old.Image != now.Image || old.Motion.Vx != now.Motion.Vx)))
                 return false;
-            bool release = after.Movement == PlayerState.POST_DASH;
             bool recover = before.Movement == PlayerState.POST_DASH;
-            // Neither short exit calls the horizontal integrator. The
-            // first keeps the old image and the second binds the
-            // corresponding recovery cell before the next walk entry.
+            bool release = !recover && after.Movement == PlayerState.POST_DASH;
             if ((release || recover) && (old.Motion != now.Motion || old.Right != now.Right ||
-                old.Image is not (56 or 59) || now.Image != old.Image - (recover ? 2 : 0) ||
-                (input.Held & 0x80) != 0))
-                return false;
+                (input.Held & 0x80) != 0)) return false;
+            if (release && (old.Image is not (56 or 59) || now.Image != old.Image)) return false;
             bool dash = release || !idle && !airborne && !recover && x.Dashing;
             bool start = dash && before.Movement == PlayerState.WALK;
-            byte action = (byte)(hurt ? 0x0E : airDash ? 0x54 : airRecovery ? exitRecovery ? 8 : 0x56 : idle ? walkRequest ? 2 : 0 : fall || cancel ? 8 : rise ? 6 : release ? 0x20 : dash ? 0x14 : preWalk && !walking ? 2 : 4);
+            byte action = (byte)(hurt ? 0x0E : airDash ? 0x54 : airRecovery ? exitRecovery ? 8 : 0x56 :
+                idle ? resumeWalk ? 4 : walkRequest ? 2 : 0 :
+                fall || enterFall ? 8 : rise ? 6 : release || recover ? 0x20 :
+                dash ? 0x14 : preWalk && !walking ? 2 : 4);
             byte facing = (byte)(now.Right ? 0x62 : 0x22);
             ushort box = (ushort)(dash || airDash ? 0xB418 : 0xB404);
+            bool needsDirection = !(release || recover || walkStop || idle || fromIdle || coast || airDash || hurt);
             if (x.PlayingX3Zero || x.MountedVehicle != null || x.Underwater || x.InputLocked ||
                 (!airborne || firstRise || takeoff) && Material(old.X, old.Y + 17) != 0x3B ||
-                !idle && !fromIdle && !coast && !airDash && !hurt && (input.Held & 0x300) != (now.Right ? 0x100 : 0x200) ||
+                needsDirection && (input.Held & 0x300) != (now.Right ? 0x100 : 0x200) ||
                 (input.Pressed & (before.IdleOrbit ? 0xC000 : 0xC030)) != (takeoff ? 0x8000 : 0))
                 return false;
             target = Box(now, facing, box);
-            var startMotion = old.Motion with { Vx = now.Motion.Vx, Vy = fromWalk ? (short)jumpSpeed : cancel || firstRecovery ? (short)0 : old.Motion.Vy };
-            var step = fromIdle || fromDash || idle || release || recover || walking || exitRecovery ? old.Motion : Move(PlayerPage, startMotion,
+            var startMotion = old.Motion with
+            {
+                Vx = now.Motion.Vx,
+                Vy = fromWalk ? (short)jumpSpeed : enterFall || firstRecovery ? (short)0 : old.Motion.Vy
+            };
+            bool skipMotion = fromIdle || fromDash || idle || walkStop || release || recover || walking || exitRecovery;
+            var step = skipMotion ? old.Motion : Move(PlayerPage, startMotion,
                 airborne && !airDash ? X3MotionKind.SubtractBoth : X3MotionKind.HorizontalOnly, ay: (byte)(airborne ? 64 : 0));
             if (step.X != now.Motion.X || airborne && ((step.Y ^ now.Motion.Y) & 255) != 0) return false;
             // $04:C0F7 resolves the whole Y after motion. A floor or
@@ -170,7 +205,7 @@ internal sealed partial class X3StageTaskClock
             byte active = (byte)before.Actors.Keys.Count(p => p is >= 0x10D8 and < 0x1318);
             byte shards = (byte)before.Actors.Values.Count(a => a.Owner is X3FrostFragment);
             byte prior = (byte)(fromDash ? 0x14 : fromWalk ? 4 : fromIdle || walkRequest ? 0 :
-                exitRecovery ? 0x56 : cancel ? 6 : action);
+                exitRecovery ? 0x56 : enterFall ? 6 : action);
             var guard = new X3PlayerShoulderClock(prior, after.Selection, active, (byte)(input.Held >> 8),
                 (byte)input.Pressed, charge.Phase, charge.PaletteLevel, 0, 0, shards, 0, 0, 0, 0, 0, 0, 0, 0, 0);
             shoulders = guard.Selection(out _) + guard.Cursor() + guard.Fang();
@@ -199,7 +234,8 @@ internal sealed partial class X3StageTaskClock
             bool firstTap = !start && before.Command.Remaining == 0 && after.Command.Remaining == 12 &&
                 (input.Pressed & 0x4B80) == Joy(after.Command.Direction);
             if (!start && !carried && (charge.Phase == 2 && (!fire || charge.Counter <= 19) ||
-                charge.Phase == 0 && fire && after.Charge.Phase == 2) && (input.Pressed & 0x4B80) == 0)
+                charge.Phase == 0 && fire && after.Charge.Phase == 2) &&
+                ((input.Pressed & 0x4B80) == 0 || firstTap))
             {
                 byte window = before.Command.Remaining;
                 var tap = new X3PlayerTapClock(window, (byte)(Joy(before.Command.Direction) >> 8),
@@ -255,14 +291,31 @@ internal sealed partial class X3StageTaskClock
                 movement += X3PlayerActionClock.GroundJump(prior, old.Right, before.DashDust, logic, dust);
                 if (!fromWalk) return DisplayPlayer(old, now);
             }
+            if (walkStop)
+            {
+                // $04:83E3..8441. Release establishes +$4F and phase zero.
+                // No motion or animation tick until the next player visit.
+                movement += 888;
+                if (stopOnEntry)
+                {
+                    // $83EC can initialize the strip and seed speed on
+                    // the same visit as the release at $8441.
+                    rebindArmor = true;
+                    movement += 1658 + (old.Right ? 0 : 32);
+                    display += X3AnimationStart.BaseCycles;
+                }
+                return DisplayPlayer(old, now);
+            }
             if (idle)
             {
+                if (idleSetup) return StartIdle(old, now);
                 if (armRecovery) return RecoverArm(old, now);
                 bool expiry = now.Image == 0 && (armedIdle || walkRequest && x.X3IdleRestart(after.Ticks));
                 movement += walkRequest
-                    ? X3PlayerIdleClock.WalkRequest(old.Right, now.Right, armedIdle, expiry)
-                    : expiry ? X3PlayerIdleClock.FiringExpiry(before.WalkingResume)
-                    : X3PlayerIdleClock.Continuing(before.WalkingResume, armedIdle);
+                    ? X3PlayerIdleClock.WalkRequest(old.Right, now.Right, armedIdle, expiry, before.WalkingResume)
+                    : expiry ? X3PlayerIdleClock.FiringExpiry(before.WalkingResume != 0)
+                    : X3PlayerIdleClock.Continuing(before.WalkingResume != 0, armedIdle);
+                if (resumeWalk) return DisplayPlayer(old, now);
                 if (expiry)
                 {
                     // $04:A61F restores the neutral strip without a
@@ -341,7 +394,9 @@ internal sealed partial class X3StageTaskClock
             {
                 // $04:8BB3 clears the current speed. The steering
                 // branch at $8508 can still use the saved dash speed.
-                int speed = resumeFall ? x.Physics.DashSpeed.RawValue >> 8 : System.Math.Abs((int)old.Motion.Vx);
+                int speed = System.Math.Abs((int)old.Motion.Vx);
+                if (resumeFall || enterFall && speed == 0 && steering)
+                    speed = x.Physics.DashSpeed.RawValue >> 8;
                 var air = new X3AirActionClock(action, (byte)(input.Held >> 8 & 3), 0, (ushort)speed,
                     old.Motion.Vx, startMotion.Vy, -1408, 0);
                 var next = air.Advance(out int work);
@@ -349,8 +404,8 @@ internal sealed partial class X3StageTaskClock
                 // $04:A5DE decrements the held arm timer before the tick.
                 // The firing timer at +$50 may still be running after
                 // the arm has returned to the unarmed fall script.
-                movement += work + (neutralRise || neutralFall && !before.Shooting ? 0 : 60);
-                if (cancel) movement += air.JumpRelease(now.Right);
+                movement += work + (neutralRise || neutralEntry || neutralFall && !before.Shooting ? 0 : 60);
+                if (enterFall) movement += air.JumpRelease(now.Right, pastApex);
                 if (resumeFall)
                 {
                     // $04:84DA consumes +$87 bit two. Select the final
@@ -439,15 +494,8 @@ internal sealed partial class X3StageTaskClock
                     movement += X3MovementSparkClock.GroundRequest(spark, dust);
             }
 
-            if (recover)
-            {
-                // $04:8B30 installs the recovery image through $B8F4,
-                // reloads armor and selects the next walk without ticking.
-                movement += 1976;
-                display += X3AnimationStart.BaseCycles;
-                rebindArmor = true;
-            }
-            if (release || recover) return DisplayPlayer(old, now);
+            if (recover) return RecoverGroundDash(old, now, steering);
+            if (release) return DisplayPlayer(old, now);
 
             // D041/D044 and D071/D074 are neighboring one-tick cells
             // with identical images. Only the last two-tick cell loops.
@@ -462,13 +510,55 @@ internal sealed partial class X3StageTaskClock
             {
                 // $04:A680..A686 clear +01 on all three armor slots
                 // when the player installs a new movement script.
-                rebindArmor = firstRise || cancel || resumeFall || start || enterWalk;
+                rebindArmor = firstRise || enterFall || resumeFall || start || enterWalk;
                 Tick(PlayerPage, old, now, rebindArmor);
                 // The walk reaches $3F:CEFE. Only the image read at
                 // $04:B9A7 crosses the page on that three-byte entry.
                 if (before.Movement == PlayerState.WALK && old.Image == 11 && now.Image == 12)
                     display += 6;
             }
+            return DisplayPlayer(old, now);
+        }
+
+        private bool RecoverGroundDash(Actor old, Actor now, bool steering)
+        {
+            // $04:8B30 installs the recovery strip before decrementing
+            // +$4E. Velocity survives this entire action without moving X.
+            bool first = old.Image is 56 or 59;
+            if (now.Image is not (54 or 57) || now.Image != old.Image - (first ? 2 : 0)) return false;
+            if (first)
+            {
+                rebindArmor = true;
+                movement += 1396;
+                display += X3AnimationStart.BaseCycles;
+            }
+
+            if (after.Movement == PlayerState.STAND)
+            {
+                if (first || before.Ticks != 1 || before.Ticks != after.Ticks) return false;
+                movement += 464;
+            }
+            else if (steering)
+            {
+                if (after.Movement != PlayerState.WALK) return false;
+                movement += 580;
+            }
+            else
+            {
+                if (after.Movement != PlayerState.POST_DASH) return false;
+                movement += now.Image == 57 ? 648 : 588;
+                // Both cells use the same image. Only the second cell
+                // needs the full step, even when no graphics are queued.
+                display += X3AnimationTick.MinimumCycles(PlayerPage, !first && before.Ticks == 1);
+            }
+            return DisplayPlayer(old, now);
+        }
+
+        private bool StartIdle(Actor old, Actor now)
+        {
+            rebindArmor = true;
+            movement += X3PlayerIdleClock.Setup(old.Right);
+            display += X3AnimationStart.BaseCycles;
             return DisplayPlayer(old, now);
         }
 
@@ -479,10 +569,7 @@ internal sealed partial class X3StageTaskClock
                 // $04:82D0 installs the idle strip one visit after
                 // the arm action ends. $A63C restarts the followers.
                 if (after.Arm.Active || old.Image != 85 || now.Image != 0) return false;
-                rebindArmor = true;
-                movement += X3PlayerIdleClock.Setup(old.Right);
-                display += X3AnimationStart.BaseCycles;
-                return DisplayPlayer(old, now);
+                return StartIdle(old, now);
             }
 
             // $04:93FC after the first ground shot, with no buffered shot.

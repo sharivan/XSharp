@@ -305,7 +305,8 @@ internal sealed partial class X3StageTaskClock
         public CommandDashControl.State Command;
         public SnesBusterChargeControl.State Charge;
         public byte FirstReserve;
-        public bool WalkingResume, Shooting;
+        public int WalkingResume;
+        public bool Shooting;
         public int Protection;
         public PlayerState Movement;
 
@@ -318,7 +319,7 @@ internal sealed partial class X3StageTaskClock
             Frozen = game.Freezing;
             Left = camera.Left.Floor();
             Top = camera.Top.Floor();
-            WalkingResume = player.WalkingResumeUpdatesRemaining != 0;
+            WalkingResume = player.WalkingResumeUpdatesRemaining;
             Shooting = player.Shooting;
             Protection = player.RemainingInvincibilityFrames;
             // $01:D809 starts with the first imported tank. Do not
@@ -404,16 +405,18 @@ internal sealed partial class X3StageTaskClock
     private bool Eligible()
     {
         static bool Ground(PlayerState state) => state is PlayerState.WALK or PlayerState.PRE_DASH or PlayerState.DASH;
-        bool idle = before.Movement == PlayerState.STAND && after.Movement is PlayerState.STAND or PlayerState.PRE_WALK;
+        bool idle = (before.Movement, after.Movement) is
+            (PlayerState.STAND, PlayerState.STAND or PlayerState.PRE_WALK or PlayerState.WALK) or
+            (PlayerState.WALK, PlayerState.STAND);
         if (before.IdleOrbit && (after.Movement != PlayerState.STAND || after.FullShots != 0 ||
             before.Charge.Phase != 0 || after.Charge.Phase != 0)) return false;
         bool airborne = (before.Movement, after.Movement) is
             (PlayerState.PRE_DASH or PlayerState.DASH or PlayerState.STAND or PlayerState.WALK, PlayerState.JUMP) or
             (PlayerState.JUMP, PlayerState.JUMP or PlayerState.GOING_UP or PlayerState.FALL) or
-            (PlayerState.GOING_UP, PlayerState.GOING_UP) or (PlayerState.FALL, PlayerState.FALL) or
+            (PlayerState.GOING_UP, PlayerState.GOING_UP or PlayerState.FALL) or (PlayerState.FALL, PlayerState.FALL) or
             (PlayerState.TAKING_DAMAGE, PlayerState.TAKING_DAMAGE);
         bool dashExit = (before.Movement, after.Movement) is
-            (PlayerState.DASH, PlayerState.POST_DASH) or (PlayerState.POST_DASH, PlayerState.WALK);
+            (PlayerState.DASH, PlayerState.POST_DASH) or (PlayerState.POST_DASH, PlayerState.WALK or PlayerState.POST_DASH or PlayerState.STAND);
         bool walkEntry = before.Movement == PlayerState.PRE_WALK &&
             after.Movement is PlayerState.PRE_WALK or PlayerState.WALK;
         if (before.Frozen || !idle && !airborne && !dashExit && !walkEntry && (!Ground(before.Movement) || !Ground(after.Movement)) ||

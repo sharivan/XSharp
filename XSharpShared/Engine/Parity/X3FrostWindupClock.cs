@@ -13,6 +13,14 @@ internal readonly record struct X3FrostWindupVisit(int CpuMasterCycles, byte Res
 /// and the visibility check have their own clocks.</summary>
 internal readonly record struct X3FrostWindupClock(ushort Page, byte Resident, byte Cursor, byte Queue)
 {
+    // $01:A702..A72D. The second request also clears the hit gate.
+    internal static int UploadCycles(int pending) => pending switch
+    {
+        1 => 1868,
+        0 => 1868 + 24,
+        _ => throw new NotSupportedException("Expected one of the two pending shield requests.")
+    };
+
     // $01:A702 excluding pending graphics transfers. The launch
     // branch owns the speed and collision descriptor changes.
     // The caller installs the flight strip separately.
@@ -64,13 +72,9 @@ internal readonly record struct X3FrostWindupClock(ushort Page, byte Resident, b
             {
                 // Final upload clears the gate before the common DEC.
                 cursor = unchecked((byte)(cursor + 8));
-                clocks += 1868;
+                clocks += UploadCycles(shot[56]);
                 shot[56] = unchecked((byte)(shot[56] - 1));
-                if (shot[56] == 255)
-                {
-                    shot[48] = 0;
-                    clocks += 24;
-                }
+                if (shot[56] == 255) shot[48] = 0;
             }
             bool disabled = shot[48] != 0;
             if (disabled) shot[48]--;

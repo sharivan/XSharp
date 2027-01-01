@@ -177,6 +177,29 @@ class PlayerActionChecks(unittest.TestCase):
                     self.assertEqual((speed & 65535, vy-64), (trace.cpu.word(0x09F2), trace.cpu.word(0x09F4)))
                     self.assertEqual(33 if not first and ticks == 1 else 32, trace.cpu.byte(0x09EF) & 127)
 
+    def test_stationary_shield_rechecks_steering_on_the_first_fall(self):
+        for left in (False, True):
+            for direction in (0, 1, 2):
+                for vy, held in ((147, False), (-45, True), (-45, False), (19, True)):
+                    with self.subTest(left=left, direction=direction, vy=vy, held=held):
+                        trace, clocks, _ = self.visit({
+                            2: 6, 3: 2, 5: 20, 8: 40, 0x0F: 130, 0x11: 34 if left else 98,
+                            0x13: 2, 0x14: 0xD9, 0x15: 0xCF, 0x17: 34, 0x1A: 0, 0x1B: 0,
+                            0x1C: vy & 255, 0x1D: vy >> 8 & 255, 0x1E: 64, 0x20: 4, 0x21: 0xB4,
+                            0x2E: 0, 0x2F: 8, 0x37: 128 * held + direction, 0x50: 19, 0x57: 0,
+                            0x58: 0, 0x5C: 117, 0x5D: 3, 0x5E: 0, 0x5F: 128, 0x60: 250,
+                            0x69: 0 if left else 64, 0x6F: 0, 0x75: 1, 0x7D: 1, 0x1F35: 1})
+                        begin, end = (trace.index(pc) for pc in (0x048241, 0x048244))
+                        fall = vy < 0 or not held
+                        work = ((7318 + 32 * left, 7702, 7698)[direction] - 68 * (vy < 0)
+                                if fall else (3168, 3360, 3346)[direction])
+                        self.assertEqual(work, sum(clocks[begin+1:end]))
+                        self.assertEqual(vy < 0, 0x0484A4 in trace)
+                        self.assertEqual(fall, 0x04A680 in trace)
+                        self.assertEqual(1 + fall, trace.count(0x04AFA6))
+                        self.assertEqual((0, 885, -885)[direction] & 65535, trace.cpu.word(0x09F2))
+                        self.assertEqual(65472 if fall else 65491, trace.cpu.word(0x09F4))
+
     def test_carried_jump_release_cancels_before_the_fall_integrator(self):
         for left in (False, True):
             for magnitude in (376, 885):
@@ -246,6 +269,30 @@ class PlayerActionChecks(unittest.TestCase):
                         self.assertEqual(0x20 if release else 4, trace.cpu.word(0x09DA))
                         self.assertEqual(velocity & 0xFFFF, trace.cpu.word(0x09F2))
                         self.assertEqual((56 if release else 54) + 3 * carried, trace.cpu.byte(0x09EF) & 127)
+
+    def test_ground_recovery_timeout_and_steering_precede_fire_and_tick(self):
+        for left in (False, True):
+            for firing in (False, True):
+                for count, ticks, steer, work in ((0, 2, 0, 3394), (7, 1, 0, 1394),
+                                                  (6, 6, 0, 820), (1, 1, 0, 464), (4, 4, 1, 580)):
+                    with self.subTest(left=left, firing=firing, count=count, steer=steer):
+                        speed = -885 if left else 885
+                        script = (0x96 if firing else 0x66) + (3 if count == 6 else 0)
+                        trace, clocks, _ = self.visit({
+                            2: 32, 3: int(count != 0), 5: 20, 8: 40, 0x0F: 1, 0x11: 34 if left else 98,
+                            0x13: ticks, 0x14: script, 0x15: 0xD0, 0x17: 57 if firing else 54,
+                            0x1A: speed & 255, 0x1B: speed >> 8 & 255, 0x20: 4, 0x21: 0xB4,
+                            0x37: steer, 0x4E: count, 0x50: 15 if firing else 255, 0x57: 0,
+                            0x58: 0, 0x69: 0 if left else 64, 0x6F: 0 if firing else 0x50, 0x75: 6})
+                        begin, end = (trace.index(pc) for pc in (0x048241, 0x048244))
+                        tick = not steer and count != 1
+                        self.assertEqual(work + 60 * (tick and firing), sum(clocks[begin+1:end]))
+                        self.assertEqual(tick, 0x04B94A in trace)
+                        self.assertEqual(count == 0, 0x04A680 in trace)
+                        self.assertEqual(32 if tick else 4 if steer else 0, trace.cpu.byte(0x9DA))
+                        self.assertEqual((count or 8)-1, trace.cpu.byte(0xA26))
+                        self.assertEqual(speed & 65535, trace.cpu.word(0x9F2))
+                        self.assertNotIn(0x02D7F3, trace)
 
     def test_left_dash_executes_both_sign_adjustments(self):
         for left in (False, True):
@@ -486,6 +533,42 @@ class PlayerActionChecks(unittest.TestCase):
                         self.assertEqual(timer == 0, 0x04B967 in trace)
                         self.assertEqual(timer != 0, 0x04B94A in trace)
                         self.assertEqual(80 if timer == 0 else 1, trace.cpu.byte(0x09EB))
+
+    def test_walk_stop_installs_the_first_cell_only_on_entry(self):
+        for left in (False, True):
+            for phase in (0, 2):
+                for timer in (255, 13, 0):
+                    with self.subTest(left=left, phase=phase, timer=timer):
+                        trace, clocks, _ = self.visit({
+                            2: 4, 3: phase, 5: 20, 8: 40, 0x11: 0x22 if left else 0x62, 0x13: 2,
+                            0x1A: 0, 0x1B: 0, 0x2E: 0x3B, 0x2F: 4, 0x37: 0, 0x4F: 1,
+                            0x50: timer, 0x57: 0, 0x58: 0, 0x69: 0 if left else 64, 0x6F: 0x50})
+                        begin, end = (trace.index(pc) for pc in (0x048241, 0x048244))
+                        self.assertEqual(888 if phase else 3724 + 32 * left, sum(clocks[begin+1:end]))
+                        self.assertEqual((0, 0, 10, timer),
+                                         tuple(trace.cpu.byte(0x09D8+i) for i in (2, 3, 0x4F, 0x50)))
+                        self.assertEqual(phase == 0, 0x04A680 in trace)
+                        self.assertNotIn(0x04B94A, trace)
+
+    def test_walk_resume_tests_the_decremented_window_before_the_firing_tick(self):
+        for was_left in (False, True):
+            for right in (False, True):
+                for resume in (1, 2, 10):
+                    with self.subTest(was_left=was_left, right=right, resume=resume):
+                        old = 0x22 if was_left else 0x62
+                        trace, clocks, _ = self.visit({
+                            2: 0, 3: 2, 5: 20, 8: 40, 0x11: old, 0x13: 2, 0x14: 0x4B, 0x15: 0xCF,
+                            0x17: 49, 0x1A: 0, 0x1B: 0, 0x37: 1 if right else 2, 0x4F: resume,
+                            0x50: 13, 0x57: 0, 0x58: 0, 0x69: 0 if was_left else 64, 0x6F: 0x50})
+                        begin, end = (trace.index(pc) for pc in (0x048241, 0x048244))
+                        expired = resume == 1
+                        self.assertEqual((7066 if expired else 6510) + 88 * was_left + 54 * right,
+                                         sum(clocks[begin+1:end]))
+                        self.assertEqual((2 if expired else 4, 0, old, 2 - expired, resume - 1,
+                                          13 - expired, 64 * right), tuple(trace.cpu.byte(0x09D8+i)
+                                          for i in (2, 3, 0x11, 0x13, 0x4F, 0x50, 0x69)))
+                        self.assertEqual(expired, 0x04B94A in trace)
+                        self.assertEqual(0, trace.cpu.word(0x09F2))
 
     def test_unarmed_rise_releases_steering_even_when_the_same_image_loops(self):
         for left in (False, True):

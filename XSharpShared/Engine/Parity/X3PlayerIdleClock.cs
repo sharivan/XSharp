@@ -50,14 +50,18 @@ internal readonly record struct X3PlayerIdleClock(byte Phase, byte Resume, byte 
 
     private static int BeforeFire(bool resuming) => 326 + (resuming ? 90 : 52) + 216 + 136 + 84;
 
-    internal static int WalkRequest(bool wasRight, bool right, bool firing, bool expiry)
+    internal static int WalkRequest(bool wasRight, bool right, bool firing, bool expiry, int remaining)
     {
         // $04:A62A stores the request in +$69. $C9E3 still reads the
         // incoming facing from +$11 for both corner probes. Terrain
         // owns their lookups. $8331..8363 commits action 2, phase 0.
         int select = 98 + (right ? 188 : 134);
         int corners = 78 + (wasRight ? 450 : 474) + 336 + 114;
-        return 326 + select + corners + 78 + 102 + 120 + 68 + 84 + FireTail(firing, expiry);
+        // $8338 uses the decremented +$4F. With time remaining
+        // $833E returns directly to walking, without a tick or DEC +$50.
+        int request = 326 + select + corners;
+        return remaining > 1 ? request + 406 :
+            request + (remaining == 1 ? 38 : 0) + 78 + 102 + 120 + 68 + 84 + FireTail(firing, expiry);
     }
 
     private static int FireTail(bool firing, bool expiry) =>

@@ -104,6 +104,14 @@ public sealed class X3StageClockEvidenceTests
             1385, 1386, 1393, 1793, 1794, 1795, 1801, 1802, 4314, 4315, // Crablaster patrol pauses.
             2861, 2862, 2918, 2919, 2922, 3102, 3107, 4032, 4033, 4034, // Rising with the shield.
             4138, 4139, 4140, 4141, 4142, // Fragments still active as jump is released.
+            286, 287, 322, 323, 562, 563, 4066, 4067, 4086, 4087, // Walk release, retained speed and idle setup.
+            176, 459, 1281, 4515, 4765, // Stopping on entry and after a dash.
+            326, 937, 1790, 4074, 4768, 4799, // Resume before the window expires.
+            360, 424, 1296, 1297, 4213, 4214, // Reversal, deferred graphics and steering during early charge.
+            169, 170, 174, 175, 425, 426, 427, 451, 452, 457, 458, // Dash recovery while standing and late steering.
+            89, 2939, 3002, 3064, 3123, 3341, 3558, 3642, 5201, 5359, // Rebind the first fall cell even if the image repeats.
+            3060, 3061, 3063, 3517, 3518, 3519, 3544, 3547, 3557, 4091, 5347, 5351, 5358, // Vertical rise while carrying ice.
+            3216, 3217, 3219, 3220, // Neutral lead-in with ice still active.
             1128, 1129, 1134, 1135, 1136, 1137, // Stored arm shot recovery and return to idle.
             1138, 1139, 1142, 1143, 1144, 1153, 1158, 1159, 1160, // Rightward orbit and the acceleration latch.
             1171, 1172, 1173, 1174, 1175, 1176, 1177, 1178, 1179, // Window exits, sentinels and readers.
@@ -213,11 +221,11 @@ public sealed class X3StageClockEvidenceTests
                 $"Task {task}, projected device {work.Device} exceeds {device.DeviceCycles}.");
         }
         Assert.Empty(measured);
-        Assert.True(transfers >= 4918, $"Only {transfers} consecutive upload budgets compared.");
+        Assert.True(transfers >= 5084, $"Only {transfers} consecutive upload budgets compared.");
         Assert.True(commandVisits >= 5481, $"Only {commandVisits} player command visits compared.");
         // Future projections can still have conservative estimates.
-        Assert.True(exactCpu >= 4938, $"Only {exactCpu} supported sweeps matched the CPU budget.");
-        Assert.True(exactDevice >= 4938, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
+        Assert.True(exactCpu >= 5105, $"Only {exactCpu} supported sweeps matched the CPU budget.");
+        Assert.True(exactDevice >= 5105, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
     }
 
     private static ushort Word(byte[] ram, int at) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(at));

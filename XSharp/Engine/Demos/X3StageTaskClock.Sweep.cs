@@ -491,7 +491,14 @@ internal sealed partial class X3StageTaskClock
             display += X3AnimationTick.MinimumCycles(page, s.Remaining == 1);
             if (s.Remaining == 1) display += X3AnimationTick.PageCrossing(s.Animation + 3);
             if ((cue.Flags & 128) != 0) display += X3AnimationStart.BaseCycles;
-            bodies += X3FrostWindupClock.TickCycles(s.Disabled != 0, s.Right, cue.Flags, s.PreviousFlags, cue.Queued);
+            if (s.Upload >= 0)
+            {
+                if (now.GraphicsRequest != 0x62 + s.Upload * 2 || now.Flight.Upload != s.Upload - 1) return false;
+                bodies += X3FrostWindupClock.UploadCycles(s.Upload);
+            }
+            // The last request clears +$30 before the countdown.
+            bodies += X3FrostWindupClock.TickCycles(s.Upload != 0 && s.Disabled != 0, s.Right,
+                cue.Flags, s.PreviousFlags, cue.Queued);
             if (!Draw(page, now, now)) bodies += 40;
             return true;
         }
@@ -543,8 +550,9 @@ internal sealed partial class X3StageTaskClock
         private bool Shield(ushort page, Actor old, Actor now, (byte Flags, bool Queued) cue)
         {
             var s = old.Flight;
-            if (s.Variant != 0 || s.Upload >= 0) return false;
+            if (s.Variant != 0) return false;
             if (s.Routine == 2 && s.Phase == 0) return Windup(page, old, now, cue);
+            if (s.Upload >= 0) return false;
             if (s.Routine is 4 or 6 && s.Fragments != 0)
             {
                 // A second impact reaches $01:A871 before any

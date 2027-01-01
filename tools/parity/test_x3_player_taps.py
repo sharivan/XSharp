@@ -92,7 +92,7 @@ class TapChecks(unittest.TestCase):
         scene = load_scene(ROOT, FROST)
         for n, expected in ((80, None), (81, 3264), (82, 3180), (93, 3204), (168, 3262),
                             (169, 3242), (176, 3094), (220, 3180), (351, 2870),
-                            (358, 3034), (359, None), (609, 3342), (683, 4538), (733, None)):
+                            (358, 3034), (359, None), (609, 3342), (683, 4538), (733, None), (4214, 3406)):
             with self.subTest(sample=n):
                 p = TaskProbe(self.image, scene.sample(n - 1))
                 begin = p.admit(scene.pad(n), word(scene.sample(n), 0x02FD))
