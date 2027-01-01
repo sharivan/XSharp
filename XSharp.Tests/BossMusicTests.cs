@@ -111,7 +111,7 @@ public sealed class BossMusicTests : IDisposable
             XSharp.Bosses.X3.ToxicSeahorse or XSharp.Bosses.X3.VoltCatfish or XSharp.Bosses.X3.CrushCrawfish or
             XSharp.Bosses.X3.TunnelRhino or XSharp.Bosses.X3.NeonTiger or XSharp.Bosses.X3.PressDisposer or
             XSharp.Bosses.X3.Godkarmachine or XSharp.Bosses.X3.VileMkII or XSharp.Bosses.X3.VoltKurageil or
-            XSharp.Bosses.X3.DoctorDoppler)
+            XSharp.Bosses.X3.DoctorDoppler or XSharp.Bosses.X3.Maoh)
         {
             Assert.True(boss.ControlsDoorIntroduction);
             Assert.Equal(0, engine.DelayedActionFrames);
