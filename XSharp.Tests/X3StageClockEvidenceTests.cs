@@ -47,7 +47,10 @@ public sealed class X3StageClockEvidenceTests
 
         // Open the reference work and source only after recording the
         // entire unassisted pass. An unsupported sweep has no estimate.
-        Assert.Contains(733, measured.Keys);
+        // Shield, walking, charge, rotor, and two scripts looping in
+        // one task. Compare to independent totals after playback.
+        int[] loops = [268, 270, 726, 733, 832, 2913];
+        foreach (int task in loops) Assert.Contains(task, measured.Keys);
         Assert.Contains(2910, measured.Keys);
         Assert.Contains(4011, measured.Keys);
         Assert.Contains(4354, measured.Keys);
@@ -60,6 +63,7 @@ public sealed class X3StageClockEvidenceTests
             if (!measured.Remove(task, out var work)) continue;
             var ram = row.GetProperty("Memory").GetBytesFromBase64();
             int reference = row.GetProperty("Front").GetInt32();
+            if (loops.Contains(task)) Assert.Equal(reference, work.Front);
             Assert.True(work.Front <= reference, $"Task {task}, projected CPU {work.Front} exceeds {reference}.");
             var records = Records(ram).ToArray();
             Assert.Equal(records.Length, work.Records);

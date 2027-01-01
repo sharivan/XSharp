@@ -143,7 +143,7 @@ public sealed class X3StageTaskAdmissionTests
                     Assert.NotNull(game.Demo.X3TaskWork);
                 }
                 if (n == 734)
-                    Assert.Equal(new X3StageTaskClock.Work(278198, 8899, 14, 0), game.Demo.X3TaskWork);
+                    Assert.Equal(new X3StageTaskClock.Work(278306, 8899, 14, 0), game.Demo.X3TaskWork);
                 observations.Position = n * ram.Length;
                 observations.ReadExactly(ram);
                 var player = game.Player;

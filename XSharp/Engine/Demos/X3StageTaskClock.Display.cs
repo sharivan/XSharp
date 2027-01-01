@@ -2,8 +2,10 @@ using System;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Items;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Parity;
+using XSharp.Engine.Players;
 
 namespace XSharp.Engine.Demos;
 
@@ -151,8 +153,28 @@ internal sealed partial class X3StageTaskClock
                 actor.Owner is Sprite { UpsideDown: true });
         }
 
-        private void Tick(ushort page, Actor old, Actor now, bool rebound = false) =>
-            display += X3AnimationTick.MinimumCycles(page, !rebound && old.Image != now.Image);
+        private void Tick(ushort page, Actor old, Actor now, bool rebound = false)
+        {
+            bool expired = !rebound && old.Image != now.Image;
+            display += X3AnimationTick.MinimumCycles(page, expired);
+            if (!expired) return;
+
+            // $04:B95F reads a relative word only at the end of a loop.
+            // A lower image number alone is insufficient. For instance
+            // the stationary platform has seven ordinary 4 -> 3 steps.
+            bool loop = (old.Image, now.Image) switch
+            {
+                (12, 3) => page == PlayerPage,
+                (22, 20) => old.Owner is X3FrostShieldWeapon { Charged: false },
+                (NativeChargeParticles.Images - 1, 0) => old.Owner is ChargingEffect,
+                (4, 0) => old.Owner is X3GravityWellPlatform,
+                (8, 4) => old.Enemy.Family == 3,   // Earth Commander rotor
+                (31, 0) => old.Enemy.Family == 6,  // Earth Commander body
+                (33, 11) => old.Enemy.Family == 9, // Crablaster spark
+                _ => false
+            };
+            if (loop) display += X3AnimationTick.LoopCycles(page);
+        }
 
         private bool Check(ushort page, Actor actor, X3WindowKind kind)
         {

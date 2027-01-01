@@ -102,7 +102,7 @@ internal sealed partial class X3StageTaskClock
 
             if (dash && old.Image == now.Image && now.Image is 56 or 59 &&
                 before.DashTicks == 1 && after.DashTicks == 2)
-                display += X3AnimationTick.MinimumCycles(PlayerPage, true) + 108;
+                display += X3AnimationTick.MinimumCycles(PlayerPage, true) + X3AnimationTick.LoopCycles(PlayerPage);
             else Tick(PlayerPage, old, now, rise || start || now.Image == 3 && old.Image is < 3 or > 12);
             return DisplayPlayer(old, now);
         }
