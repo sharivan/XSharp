@@ -13,6 +13,7 @@ public sealed partial class X3CameraSequenceTests
         private readonly PackagedStage stage = new(true);
         private BaseEngine Game => stage.Game;
         private int lastObject;
+        public Palettes Colors { get; }
         public Commands Port { get; }
         public DrawLists Draw { get; }
         public MeterInputs Meters { get; }
@@ -38,6 +39,7 @@ public sealed partial class X3CameraSequenceTests
                 Meters = new(Game, movie.BizHawk.LowRam.Span);
                 Draw = new(Game, image, movie.BizHawk.LowRam);
                 Port = new(Game, movie.BizHawk.LowRam.Span);
+                Colors = new(Game);
             }
             catch
             {

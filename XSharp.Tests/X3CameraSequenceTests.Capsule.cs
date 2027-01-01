@@ -47,14 +47,11 @@ public sealed partial class X3CameraSequenceTests
             scene.AsSpan(0x902, 160).Clear();
             scene.AsSpan(0x1F46, 9).Clear();
             scene.AsSpan(0x1F50, 2).Clear();
-            scene[0xA3] &= 0xFB;
             if (controller.State.Phase == Phase.WaitForFont)
             {
                 scene[0xA4] = 0;
                 scene.AsSpan(0x500, 8).Clear();
             }
-            if (controller.State.Phase is Phase.Initialize or Phase.Cleanup)
-                scene[0xA1] = 0;
 
             var result = controller.Advance(scene, reading);
             Assert.Equal(controller.Active, hud != null);
@@ -67,7 +64,7 @@ public sealed partial class X3CameraSequenceTests
             Assert.Equal(expected[0x60] == 2, reading);
             Assert.Equal((expected[0xC4], expected[0x8D1], expected[0x8D8]),
                 (scene[0xC4], scene[0x8D1], scene[0x8D8]));
-            Assert.Equal(expected[0xA1..0xA6], scene[0xA1..0xA6]);
+            Assert.Equal(expected[0xA4], scene[0xA4]);
             Assert.Equal(expected[0x60] == 1, result.BeginText);
             if (result.BeginText)
             {

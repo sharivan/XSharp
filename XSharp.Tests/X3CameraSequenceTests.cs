@@ -185,7 +185,7 @@ public sealed partial class X3CameraSequenceTests
             game.Meters.Produce(row.Memory, sample);
             game.Draw.Produce(row.Memory, sample);
             game.Port.Produce(sample, row.Memory);
-            capsule.Produce(row.Memory, run.MessageRunning, game.Window);
+            game.Colors.Produce(row.Memory, sample, capsule, run.MessageRunning, game.Window);
             game.Draw.PublishUploads(row.Memory, sample, capsule.RequestedFont);
             var live = game.Events.BeforeScan(row.Links, sample);
             var visit = run.Advance(row.Front, row.Memory, live, request,
@@ -232,6 +232,13 @@ public sealed partial class X3CameraSequenceTests
             "AC" => (558, 64, 1, 232288),
             _ => throw new InvalidDataException("Unexpected upload route.")
         }, game.Draw.Uploads);
+        Assert.Equal(key switch
+        {
+            "HC" => (147, 223, 0, 47),
+            "NC" => (215, 204, 0, 56),
+            "AC" => (369, 393, 2, 42),
+            _ => throw new InvalidDataException("Unexpected palette route.")
+        }, game.Colors.Totals);
         var drawTotals = key switch
         {
             "HC" => (855, 0, 0, 0, 1947),
