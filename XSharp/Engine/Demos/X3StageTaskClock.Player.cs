@@ -73,11 +73,11 @@ internal sealed partial class X3StageTaskClock
                 // or a charge. An accepted double tap keeps its timer.
                 if (before.Command.Remaining == after.Command.Remaining + 1)
                     movement += X3PlayerTapClock.CountdownCycles(after.Command.Remaining);
-                // $AB61 with a carried shield returns via $AEBD
-                // before charge accumulation. Price the three JSRs,
-                // the guard and return. Leave the palette to $AF13.
-                if (carried && !fire && !start && charge.Phase == 0 && after.Charge.Phase == 0)
-                    movement += 670 + 342 + 234 + 158 + 206 + 248 + 3 * 46 + 266 + 142 + 32;
+                // $04:C9ED uses the incoming facing, before the dash
+                // selects its direction at $AF79.
+                if (start && !old.Right) movement += 24;
+                if (carried && !fire && charge.Phase == 0 && after.Charge.Phase == 0)
+                    movement += X3PlayerActionClock.PrepareCarried(start);
                 else if (!carried && phase == after.Charge.Phase && counter == after.Charge.Counter)
                     movement += setup;
             }
@@ -85,7 +85,7 @@ internal sealed partial class X3StageTaskClock
             {
                 // $04:845C, the first leftward rise after a dash jump.
                 // Price the steering calls around the script installation.
-                movement += 62 + 168 + 500 + 78 + 466 + 46 + 586 + 106 + 92 + 42;
+                movement += 168 + 500 + 78 + 466 + 46 + 586 + 106 + 92 + 42;
                 movement += 318 + 500 + 204 + 62 + 42 + 46 + 354 + 40 + 168 + 62 + 42;
                 display += X3AnimationStart.BaseCycles;
             }
@@ -98,11 +98,12 @@ internal sealed partial class X3StageTaskClock
                 byte budget = start ? (byte)0 : before.DashDust;
                 if (((logic & 3) == 0 && budget < 6) == dust.HasValue)
                     movement += X3PlayerActionClock.Dash(start, budget, logic, false, false, dust, out _);
-                // $04:8A91 and $04:B576 each take ten more clocks
-                // when heading left. The carried shield shares this path.
-                if (!start && !now.Right) movement += 20;
-                if (carried && !start && old.Image is >= 57 and <= 59)
-                    movement += 122;
+                // $04:AF79 spends 32 more clocks on the first left
+                // dash. $8A91 and $B576 each add ten on every visit.
+                if (!now.Right) movement += (start ? 32 : 0) + 20;
+                // $04:A5DE reads the arm timer before decrementing it.
+                if (carried && (start || old.Image is >= 57 and <= 59))
+                    movement += 60;
                 if (dust.HasValue)
                 {
                     Direct(0, 34);

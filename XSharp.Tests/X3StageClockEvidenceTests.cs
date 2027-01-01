@@ -70,7 +70,9 @@ public sealed class X3StageClockEvidenceTests
             842, 849, 856, 884, 898,         // Hover reversal and clockwise turns.
             1626, 4360,                     // Braking reaches the wait state.
             332, 756, 827, 889, 2670, 2704, // Ground dash entry reloads active armor.
-            2916, 3101                      // The rising jump also reloads it.
+            2916, 3101,                     // The rising jump also reloads it.
+            2857, 2884, 3091,               // Leftward dash with the shield.
+            2968, 3982, 4004, 4017, 4028    // Rightward counterparts.
         ];
         foreach (int task in exact) Assert.Contains(task, measured.Keys);
         Assert.Contains(2910, measured.Keys);

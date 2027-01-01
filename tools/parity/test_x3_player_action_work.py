@@ -83,6 +83,33 @@ class PlayerActionChecks(unittest.TestCase):
                         self.assertEqual(start, pc in trace)
                         self.assertEqual(0 if start else value, trace.cpu.byte(address))
 
+    def test_dash_entry_uses_the_old_facing_before_selecting_its_heading(self):
+        for carried in (False, True):
+            for facing_left in (False, True):
+                for left in (False, True):
+                    with self.subTest(carried=carried, facing_left=facing_left, left=left):
+                        fields = {5: 20, 8: 40, 0x11: 0x22 if facing_left else 0x62,
+                                  0x36: 128, 0x37: 2 if left else 1, 0x3A: 128,
+                                  0x57: 0, 0x58: 0, 0x69: 0 if left else 64, 0x9CC: 3}
+                        if carried:
+                            fields.update({0x50: 18, 0x57: 201, 0x6F: 0, 0x7D: 1, 0x1F35: 1})
+                        trace, clocks, _ = self.visit(fields)
+                        self.assertEqual(facing_left, 0x04C9EF in trace)
+                        self.assertEqual(left, 0x04AF7B in trace)
+                        self.assertEqual(carried, 0x04AB60 in trace)
+                        self.assertEqual(carried, 0x04A5E0 in trace)
+                        begin, select, palette, resume, end = (trace.index(pc) for pc in
+                            (0x048054, 0x048241, 0x04AF13, 0x04AB6A, 0x048244))
+                        terrain = PlayerActionTrace.terrain(trace, clocks, begin, select,
+                                                             (0x04CA04, 0x04CA20))
+                        self.assertIsNotNone(terrain)
+                        prepare = sum(clocks[begin:palette]) + sum(clocks[resume:select+1]) - terrain
+                        self.assertEqual((4076 if carried else 4678) + 24 * facing_left, prepare)
+                        move, moved, tick, ticked = (trace.index(pc, select, end) for pc in
+                            (0x02D7F3, 0x04B866, 0x04B94A, 0x04B8FF))
+                        body = sum(clocks[select+1:move]) + sum(clocks[moved:tick]) + sum(clocks[ticked:end])
+                        self.assertEqual(5316 + 60 * carried + 52 * left, body)
+
     def test_left_dash_executes_both_sign_adjustments(self):
         for left in (False, True):
             trace, clocks, _ = self.visit({

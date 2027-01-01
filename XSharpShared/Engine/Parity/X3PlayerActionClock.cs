@@ -9,10 +9,7 @@ namespace XSharp.Engine.Parity;
 /// </summary>
 internal static class X3PlayerActionClock
 {
-    // The ordinary helper exits require unlocked X, no competing request,
-    // a dry ground weapon and the standard arm charge path. The caller
-    // owns both indexed JSRs. The selected action starts at callee entry.
-    public static int Prepare(byte level, byte timer, out byte nextLevel, out byte nextTimer, bool startingDash = false)
+    private static int Dispatch(bool startingDash)
     {
         // $81D0..8241 and the short $AA46, $A8C8, $A994, $B104, $A9E0 paths.
         // $A994 accepts a rightward ground dash through $C9E3. Leave
@@ -20,26 +17,39 @@ internal static class X3PlayerActionClock
         int dispatch = 670 + 342 + 234 + (startingDash ? 1736 : 158) + 206 + 248;
         // $AB61 issues three JSRs. Exclude the body and RTS of $AF13.
         const int guards = 3 * 46 + 266 + 142;
+        return dispatch + guards;
+    }
+
+    // $04:AB6A reads +$7D. A carried shield returns through $AB60
+    // without changing the charge counter or checking held fire.
+    internal static int PrepareCarried(bool startingDash) => Dispatch(startingDash) + 30 + 22 + 42;
+
+    // The ordinary helper exits require unlocked X, no competing request,
+    // a dry ground weapon and the standard arm charge path. The caller
+    // owns both indexed JSRs. The selected action starts at callee entry.
+    public static int Prepare(byte level, byte timer, out byte nextLevel, out byte nextTimer, bool startingDash = false)
+    {
+        int dispatch = Dispatch(startingDash);
         nextLevel = level;
         if (level == 0)
         {
             // $ABC3 with fire released.
             nextTimer = 0;
-            return dispatch + guards + 696;
+            return dispatch + 696;
         }
         if (level == 10)
         {
             // $04:AD28 rewrites +$57 before checking held fire. The
             // release branch at $AD38 is outside this preparation.
             nextTimer = 201;
-            return dispatch + guards + 788;
+            return dispatch + 788;
         }
         if (level is not (4 or 6 or 8))
             throw new NotSupportedException("Expected idle or an ordinary held-charge level.");
 
         // INC $57 precedes the comparison. An overflow restarts the byte.
         nextTimer = unchecked((byte)(timer + 1));
-        int work = dispatch + guards + 838;
+        int work = dispatch + 838;
         if (nextTimer >= (level switch { 4 => 0x50, 6 => 0x8C, _ => 0xC8 }))
         {
             nextLevel += 2;
