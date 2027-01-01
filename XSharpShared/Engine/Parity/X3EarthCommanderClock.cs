@@ -37,8 +37,7 @@ internal readonly record struct X3EarthCommanderClock(ushort Page)
         int work = Ground(ref s, call, unchecked((short)(call.Player - call.X)),
             (short)(call.Home - call.Y), out var move);
         if (move == null) throw Unsupported();
-        int horizontal = 512 + 612 - (right ? 0 : 24);
-        work += DefeatAdjustment(shieldVx, horizontal, 114 + 220);
+        work += DefeatAdjustment(new X3DefeatFeedbackClock(shieldVx, right).Cycles(impact, 10, 17));
         return new(s with { Routine = 4, Phase = 0, Side = 0, Volley = (byte)(s.Volley - 1) }, move, 0, work);
     }
 
@@ -54,21 +53,13 @@ internal readonly record struct X3EarthCommanderClock(ushort Page)
             x is < -20 or 0 or > 20 || y is < -16 or 0 or > 16) throw Unsupported();
 
         int work = Fly(ref s, unchecked((short)(call.Player - call.X)), (short)(call.Home - call.Y), out var move);
-        // $04:D794 and $D81A compare the penetration depth on each
-        // axis with the corresponding radius from $06:BAD8. Deeper
-        // contacts copy the ice origin and skip the facing adjustment.
-        int horizontal = System.Math.Abs((int)x) > 11 ? 586 : 512 + 612 - (right ? 0 : 24) - (x > 0 ? 72 : 0);
-        int vertical = System.Math.Abs((int)y) > 7 ? 114 + 220 : 702 + 72 + (y < 0 ? 72 : 0);
-        work += DefeatAdjustment(iceVx, horizontal, vertical);
+        work += DefeatAdjustment(new X3DefeatFeedbackClock(iceVx, right).Cycles(impact, 11, 7));
         return new(s with { Routine = 4, Phase = 0, Volley = (byte)(s.Volley - 1) }, move, 0, work);
     }
 
-    private static int DefeatAdjustment(short vx, int horizontal, int vertical)
+    private static int DefeatAdjustment(int feedback)
     {
         const int normal = 208 + 372 + 82 + 156;
-        // $04:CFA8 reads the weapon's retained horizontal velocity.
-        int recoil = vx switch { < 0 => 256 + 200, > 0 => 192 + 200, _ => 176 + 306 };
-        int feedback = 668 + 244 + 154 + recoil + horizontal + vertical + 374;
         return 124 + feedback + 38 + 118 - normal;
     }
 

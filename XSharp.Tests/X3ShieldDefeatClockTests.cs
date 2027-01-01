@@ -83,6 +83,24 @@ public sealed class X3ShieldDefeatClockTests
     }
 
     [Fact]
+    public void AHitOnTheRaisedRotorLeavesItWaitingForBreakup()
+    {
+        var rotor = new X3RotorClock(0x1358, 2, 0);
+        foreach (var (x, y, right, vx, clocks) in new (short, short, bool, short, int)[]
+        {
+            (-1, 4, false, 160, 4418), (-3, 3, true, -160, 4506), (-5, 7, true, 0, 4532),
+            (-6, 7, true, -160, 3968), (-5, 8, true, -160, 4082), (-6, 8, true, -160, 3544),
+            (-5, -7, true, -160, 4578), (5, 7, true, -160, 4434), (5, -8, true, -160, 4010)
+        })
+            Assert.Equal(new X3ActorBodyStep(1, 4, 0, clocks), rotor.FrostDefeat(new(true, x, y), vx, right));
+
+        var hit = new X3PairResult(true, -1, 4);
+        Assert.Throws<System.NotSupportedException>(() => rotor.FrostDefeat(hit with { OverlapX = -19 }, 0, true));
+        Assert.Throws<System.NotSupportedException>(() => rotor.FrostDefeat(hit with { OverlapY = 13 }, 0, true));
+        Assert.Throws<System.NotSupportedException>(() => (rotor with { Routine = 4 }).FrostDefeat(hit, 0, true));
+    }
+
+    [Fact]
     public void DefeatBypassesThePlayerPairAndTheLateScanStopsAtTheFirstClear()
     {
         var body = new X3EarthCommanderClock(0x0D58);

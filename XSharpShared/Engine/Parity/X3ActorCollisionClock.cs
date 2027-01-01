@@ -64,6 +64,27 @@ internal readonly record struct X3ActorPairClock(ushort Page, X3ActorCollider Fi
     }
 }
 
+// Lethal feedback for the two Earth Commander receivers. The
+// repeated comparison at $04:D784 belongs to X3ActorPairClock.
+internal readonly record struct X3DefeatFeedbackClock(short Vx, bool Right)
+{
+    public int Cycles(X3PairResult impact, int radiusX, int radiusY, bool raised = false)
+    {
+        if (impact is not { Hit: true, OverlapX: short x, OverlapY: short y } || x == 0 || y == 0)
+            throw new ArgumentException("Expected a confirmed contact.", nameof(impact));
+        // $04:CFA8 reads the retained horizontal speed. $04:D794 and
+        // $D81A compare the penetration depths with the weapon radii.
+        // Deeper contacts copy the weapon origin directly.
+        int recoil = Vx switch { < 0 => 256 + 200, > 0 => 192 + 200, _ => 176 + 306 };
+        int horizontal = System.Math.Abs((int)x) > radiusX ? 586 :
+            512 + 612 - (Right ? 0 : 24) - (x > 0 ? 72 : 0);
+        // Only the rotor's receiver has a negative vertical offset.
+        int vertical = System.Math.Abs((int)y) > radiusY ? 114 + 220 :
+            702 + 72 + (y < 0 ? 72 : 0) - (raised ? 16 : 0);
+        return 668 + 244 + 154 + recoil + horizontal + vertical + 374;
+    }
+}
+
 internal readonly record struct X3ReceiverWeapon(byte Family, byte Disabled, X3ActorCollider Collider);
 
 /// <summary>$04:CB74 through the empty return or the jump to $CEDC.

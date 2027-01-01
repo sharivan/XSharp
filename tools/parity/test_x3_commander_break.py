@@ -53,3 +53,43 @@ class CommanderBreak(unittest.TestCase):
         self.assertEqual((554, []), self.run_break(True, 0, 20, 4))
         self.assertEqual((636, []), self.run_break(False, 0, 20, 4))
         self.assertEqual((784, []), self.run_break(False, 0, 20, 4, linked=True))
+
+    def test_rotor_contact_reloads_its_facing_and_omits_the_draw_window(self):
+        page, shot, owner = 0x1358, 0x10D8, 0x0D98
+        for dx, dy, facing, vx, work in (
+                (17, 4, 43, 160, 4418), (15, 3, 107, -160, 4506), (13, 7, 107, 0, 4532),
+                (12, 7, 107, -160, 3968), (13, 8, 107, -160, 4082), (12, 8, 107, -160, 3544),
+                (13, 17, 107, -160, 4578), (-13, 7, 107, -160, 4434), (-13, 16, 107, -160, 4010)):
+            with self.subTest(dx=dx, dy=dy, facing=facing, vx=vx):
+                p = Probe(self.image, d=page, db=6)
+                for slot, family in ((page, 3), (shot, 13), (owner, 6)):
+                    p.put(slot, 1)
+                    p.put(slot + 1, 2)
+                    p.put(slot + 10, family)
+                p.put(page + 62, owner, 2)
+                for slot, x, y, hp, shape in ((page, 96 + dx, 96 + dy, 12, 0xD14D), (shot, 96, 96, 255, 0xB9EA)):
+                    p.put(slot + 5, x, 2)
+                    p.put(slot + 8, y, 2)
+                    p.put(slot + 14, 0x81)
+                    p.put(slot + 19, 2)
+                    p.put(slot + 32, shape, 2)
+                    p.put(slot + 39, hp)
+                    p.put(slot + 40, 3)
+                p.put(page + 16, facing)
+                p.put(page + 17, facing ^ 64)
+                p.put(shot + 2, 4)
+                p.put(shot + 17, 38)
+                p.put(shot + 26, vx & 65535, 2)
+                p.put(shot + 59, 2)
+                p.trace = trace = CameraTrace(p)
+                p.run(0x04EB26, limit=3000)
+                clocks = [cost(*op, pc) for op, pc in zip(trace.operations, trace[1:] + [p.pc])]
+                services = sum(sum(clocks[a:b]) for service in (trace.collisions, trace.display, trace.visibility)
+                               for a, b, *_ in service.calls)
+                self.assertEqual(work, sum(clocks) - services)
+                self.assertEqual((4, 0, facing, 128, 6), (p.byte(page + 1), p.byte(page + 2),
+                                                         p.byte(page + 17), p.byte(page + 39), p.byte(shot + 1)))
+                self.assertEqual(2, trace.count(0x04CC5C))
+                self.assertIn(0x02D58A, trace)
+                self.assertNotIn(0x02D636, trace)
+                self.assertNotIn(0x02D9C0, trace)

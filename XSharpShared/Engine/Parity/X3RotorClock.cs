@@ -44,12 +44,28 @@ internal readonly record struct X3CommanderBreakClock(bool Rotor, ushort X, usho
 /// receiver scan and draw window. Damaging contacts need their own model.</summary>
 internal readonly record struct X3RotorClock(ushort Page, byte Routine, byte Phase)
 {
-    public X3ActorBodyStep Advance(byte ownerRoutine, bool? inRange = null,
-        ushort? weapon = null, bool? submitted = null)
+    private void CheckPage()
     {
         if (Page is < 0x1318 or >= 0x1518 || (Page - 0x1318) % 64 != 0)
             throw new ArgumentOutOfRangeException(nameof(Page));
+    }
 
+    public X3ActorBodyStep FrostDefeat(X3PairResult impact, short vx, bool right)
+    {
+        CheckPage();
+        if (Routine != 2 || Phase != 0 || impact is not { Hit: true, OverlapX: short x, OverlapY: short y } ||
+            x is < -18 or 0 or > 18 || y is < -12 or 0 or > 12)
+            throw new NotSupportedException("Expected an ordinary ice hit on an active rotor.");
+        // $04:EBB6 jumps to $EBCB before the draw window. The
+        // explosion is deferred to the next projectile dispatch.
+        int feedback = new X3DefeatFeedbackClock(vx, right).Cycles(impact, 5, 7, raised: true);
+        return new(1, 4, 0, 114 + 414 + feedback + 38 + 118 + 44);
+    }
+
+    public X3ActorBodyStep Advance(byte ownerRoutine, bool? inRange = null,
+        ushort? weapon = null, bool? submitted = null)
+    {
+        CheckPage();
         return (Routine, Phase, ownerRoutine, inRange, weapon, submitted) switch
         {
             (0, 0, 2, null, null, null) => new(1, 2, 0, 2086),

@@ -708,7 +708,19 @@ internal sealed partial class X3StageTaskClock
                         bodies += new X3RotorClock(page, 2, 0).Advance(4, true).CpuMasterCycles;
                         return true;
                     }
-                    if (!Scan(page, old, Box(old, (byte)(old.Right ? 0x6B : 0x2B), 0xD14D))) return false;
+                    var rotor = Box(old, (byte)(old.Right ? 0x6B : 0x2B), 0xD14D);
+                    ushort winner = Winner(page, old, rotor);
+                    if (winner != 0)
+                    {
+                        if (old.Health != 12 || now.Health != 0 || now.Enemy.Phase != 4 ||
+                            shots[(winner - 0x10D8) / 64] is not { Family: 0x0D, Collider.Descriptor: 0xB9EA } frost ||
+                            !after.Actors.TryGetValue(winner, out var shot) ||
+                            shot.Flight is not { Routine: 6, Phase: 4 }) return false;
+                        var hit = new X3ActorPairClock(page, rotor, frost.Collider).Advance(Boxes, out int repeated);
+                        collisions += repeated;
+                        bodies += new X3RotorClock(page, 2, 0).FrostDefeat(hit, shot.Motion.Vx, old.Right).CpuMasterCycles;
+                        return true;
+                    }
                     bool draw = Draw(page, old, now);
                     bodies += new X3RotorClock(page, 2, 0).Advance(2, true, 0, draw).CpuMasterCycles;
                     return true;
