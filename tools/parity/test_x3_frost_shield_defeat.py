@@ -67,3 +67,31 @@ class ShieldDefeat(unittest.TestCase):
                     if position < 7:
                         self.assertEqual(1, p.word(target+64))
                     self.assertEqual(676 + 202*position + 110*previous, sum(clocks) - pairs)
+
+    def test_crablaster_feedback_uses_the_second_pair_for_either_form(self):
+        for family, box, side, speed, dx, dy, work, turn in (
+                (13, 0xB9F4, 38, -200, -42, 5, 3258, 24),
+                (13, 0xB9F4, 102, 200, 44, 5, 3266, 24),
+                (22, 0xBACA, 38, -200, -34, 0, 3258, 24),
+                (22, 0xBACA, 38, -200, -20, 28, 3328, 0),
+                (22, 0xBACA, 38, 0, -20, -28, 3368, 0),
+                (22, 0xBACA, 38, 0, -6, 0, 2928, 0),
+                (22, 0xBACA, 38, 0, 0, 0, 2928, 0),
+                (22, 0xBACA, 38, 0, 6, 0, 2842, 0),
+                (22, 0xBACA, 102, 200, 34, 0, 3266, 24)):
+            for facing in (45, 109):
+                with self.subTest(family=family, speed=speed, dx=dx, dy=dy, facing=facing):
+                    p = deepcopy(self.ready)
+                    p.put(ARM+10, family)
+                    p.put(ARM+17, side)
+                    p.put(ARM+26, speed & 65535, 2)
+                    p.put(ARM+32, box, 2)
+                    receiver(p, BODY, 12, dx=dx, dy=dy)
+                    p.put(BODY+17, facing)
+                    trace, clocks = measured(p, BODY, 0x04CB74)
+                    begin = trace.index(0x04CEDC)
+                    pair = trace.index(0x04CC5C, begin)
+                    end = trace.index(0x04D788, pair)
+                    self.assertEqual((2, 128, 6), (trace.count(0x04CC5C), p.byte(BODY+39), p.byte(ARM+1)))
+                    self.assertEqual(work + (turn if facing == 109 else 0),
+                                     sum(clocks[begin:pair]) + sum(clocks[end:]))

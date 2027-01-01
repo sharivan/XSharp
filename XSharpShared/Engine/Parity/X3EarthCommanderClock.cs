@@ -24,7 +24,7 @@ internal readonly record struct X3EarthCommanderClock(ushort Page)
     // dispatches $04:CEDC instead of comparing the player and
     // testing the display window. Exclude the repeated pair at $D784.
     public X3CommanderStep ShieldDefeat(X3CommanderState s, X3CommanderServices call,
-        X3PairResult impact, short shieldVx, bool right)
+        X3PairResult impact, short shieldVx, bool right, bool weaponAtOrRight = false)
     {
         if (Page is < 0x0D18 or >= 0x10D8 || (Page - 0x0D18) % 64 != 0)
             throw new ArgumentOutOfRangeException(nameof(Page));
@@ -37,12 +37,12 @@ internal readonly record struct X3EarthCommanderClock(ushort Page)
         int work = Ground(ref s, call, unchecked((short)(call.Player - call.X)),
             (short)(call.Home - call.Y), out var move);
         if (move == null) throw Unsupported();
-        work += DefeatAdjustment(new X3DefeatFeedbackClock(shieldVx, right).Cycles(impact, 10, 17));
+        work += DefeatAdjustment(new X3DefeatFeedbackClock(shieldVx, right, weaponAtOrRight).Cycles(impact, 10, 17));
         return new(s with { Routine = 4, Phase = 0, Side = 0, Volley = (byte)(s.Volley - 1) }, move, 0, work);
     }
 
     public X3CommanderStep IceDefeat(X3CommanderState s, X3CommanderServices call,
-        X3PairResult impact, short iceVx, bool right)
+        X3PairResult impact, short iceVx, bool right, bool weaponAtOrRight = false)
     {
         if (Page is < 0x0D18 or >= 0x10D8 || (Page - 0x0D18) % 64 != 0)
             throw new ArgumentOutOfRangeException(nameof(Page));
@@ -53,7 +53,7 @@ internal readonly record struct X3EarthCommanderClock(ushort Page)
             x is < -20 or 0 or > 20 || y is < -16 or 0 or > 16) throw Unsupported();
 
         int work = Fly(ref s, unchecked((short)(call.Player - call.X)), (short)(call.Home - call.Y), out var move);
-        work += DefeatAdjustment(new X3DefeatFeedbackClock(iceVx, right).Cycles(impact, 11, 7));
+        work += DefeatAdjustment(new X3DefeatFeedbackClock(iceVx, right, weaponAtOrRight).Cycles(impact, 11, 7));
         return new(s with { Routine = 4, Phase = 0, Volley = (byte)(s.Volley - 1) }, move, 0, work);
     }
 

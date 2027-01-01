@@ -6,6 +6,23 @@ namespace XSharp.Tests;
 public sealed class X3ShieldDefeatClockTests
 {
     [Fact]
+    public void CrablasterFeedbackUsesBothShieldRadiiAndTheRetainedSpeed()
+    {
+        foreach (bool right in new[] { false, true })
+        {
+            int turn = right ? 24 : 0;
+            var clock = new X3DefeatFeedbackClock(-200, right);
+            Assert.Equal(3258 + turn, clock.Cycles(new(true, 3, -15), 14, 7));
+            Assert.Equal(3258 + turn, clock.Cycles(new(true, 3, -30), 10, 17));
+            Assert.Equal(3266 + turn, (clock with { Vx = 200 }).Cycles(new(true, -1, -15), 14, 7));
+            Assert.Equal(3328, clock.Cycles(new(true, 17, -2), 10, 17));
+            var still = clock with { Vx = 0 };
+            Assert.Equal(3282, still.Cycles(new(true, -19, 6), 10, 17));
+            Assert.Equal(3368, (still with { WeaponAtOrRight = true }).Cycles(new(true, 17, 6), 10, 17));
+        }
+    }
+
+    [Fact]
     public void TheDetachedHitUsesTheOldIcePositionAndBothPenetrationDepths()
     {
         var clock = new X3EarthCommanderClock(0x0D18);

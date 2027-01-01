@@ -262,7 +262,8 @@ internal sealed partial class X3StageTaskClock
 
         private bool IntactCrab(ushort page, Actor old, Actor now)
         {
-            if (old.Enemy.Phase != 2 || now.Health != 12 || now.Health != old.Health ||
+            bool defeated = now.Enemy.Phase == 4;
+            if (old.Enemy.Phase != 2 || old.Health != 12 || now.Health != (defeated ? 0 : 12) ||
                 !CrabReady(old) || !now.Visible || !Check(page, old, X3WindowKind.Ordinary)) return false;
             var destination = old.Motion;
             bool start = false;
@@ -275,7 +276,7 @@ internal sealed partial class X3StageTaskClock
                     countdown = 330;
                     break;
                 case (null, null) when old.Enemy is { Volley: 1, Stage: 0 } &&
-                    now.Enemy is { Volley: 48, Stage: 1 }:
+                    now.Enemy.Volley == 48 && (defeated || now.Enemy.Stage == 1):
                     if (!FireSparks(page, old)) return false;
                     countdown = 330;
                     break;
@@ -322,10 +323,12 @@ internal sealed partial class X3StageTaskClock
             }
             if (now.Motion != destination) return false;
             var box = Box(now, Facing(now), 0xBDC3);
-            if (!Scan(page, now, box) || TouchesPlayer(page, box)) return false;
             Tick(page, old, now, start);
-            bodies += 228 + 108 + countdown + 434 + 190;
+            bodies += 228 + 108 + countdown;
             Submit(0x20, now.Image, now.Y, now.Right, now.Owner is Sprite { UpsideDown: true });
+            if (defeated) return ShieldStrike(page, old, now, box);
+            if (!Scan(page, now, box) || TouchesPlayer(page, box)) return false;
+            bodies += 434 + 190;
             return true;
         }
 

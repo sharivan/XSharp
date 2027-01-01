@@ -19,7 +19,8 @@ public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget, IMovieA
         phase == Phase.Volley ? timer : 0, Stage: pendingDeath ? dropRow : (byte)stage)
     {
         PatrolShifted = shifted,
-        PatrolPause = pendingDeath || retiring || ShellBroken || DrillTicks != 0 ? null :
+        // A queued defeat still has the patrol result from this visit.
+        PatrolPause = retiring || ShellBroken || DrillTicks != 0 ? null :
             phase == Phase.Rest ? (byte)rest : phase == Phase.Walk ? (byte)0 : null
     };
 

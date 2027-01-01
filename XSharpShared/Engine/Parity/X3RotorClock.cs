@@ -50,7 +50,7 @@ internal readonly record struct X3RotorClock(ushort Page, byte Routine, byte Pha
             throw new ArgumentOutOfRangeException(nameof(Page));
     }
 
-    public X3ActorBodyStep FrostDefeat(X3PairResult impact, short vx, bool right)
+    public X3ActorBodyStep FrostDefeat(X3PairResult impact, short vx, bool right, bool weaponAtOrRight = false)
     {
         CheckPage();
         if (Routine != 2 || Phase != 0 || impact is not { Hit: true, OverlapX: short x, OverlapY: short y } ||
@@ -58,7 +58,7 @@ internal readonly record struct X3RotorClock(ushort Page, byte Routine, byte Pha
             throw new NotSupportedException("Expected an ordinary ice hit on an active rotor.");
         // $04:EBB6 jumps to $EBCB before the draw window. The
         // explosion is deferred to the next projectile dispatch.
-        int feedback = new X3DefeatFeedbackClock(vx, right).Cycles(impact, 5, 7, raised: true);
+        int feedback = new X3DefeatFeedbackClock(vx, right, weaponAtOrRight).Cycles(impact, 5, 7, raised: true);
         return new(1, 4, 0, 114 + 414 + feedback + 38 + 118 + 44);
     }
 

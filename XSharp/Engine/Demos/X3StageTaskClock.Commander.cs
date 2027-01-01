@@ -109,10 +109,12 @@ internal sealed partial class X3StageTaskClock
                 var impact = pair.Advance(Boxes, out int repeated);
                 collisions += repeated;
                 if (ground && arm.Carried && shield.Family == 0x16)
-                    step = clock.ShieldDefeat(start, service, impact, arm.Motion.Vx, now.Right);
+                    step = clock.ShieldDefeat(start, service, impact, arm.Motion.Vx, now.Right,
+                        shield.Collider.X >= box.X);
                 else if (!ground && !iceHit && winner == breakingIce && shield.Family == 0x21)
                 {
-                    step = clock.IceDefeat(start, service, impact, arm.Motion.Vx, now.Right);
+                    step = clock.IceDefeat(start, service, impact, arm.Motion.Vx, now.Right,
+                        shield.Collider.X >= box.X);
                     iceHit = true;
                 }
                 else return false;

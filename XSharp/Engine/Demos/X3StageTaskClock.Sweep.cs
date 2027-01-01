@@ -640,42 +640,26 @@ internal sealed partial class X3StageTaskClock
             return true;
         }
 
-        // $07:B714, after updating the volley timer. The receiver scan
-        // hands off the winning slot to $04:CEDC. That code calls the pair
-        // service again at $D784. The ordinary shield has already
-        // moved. A carried shield still uses the earlier position.
-        private bool ShieldStrike(ushort page, Actor old, Actor now)
+        // $07:B714 calls the receiver after the volley or patrol step.
+        // The ordinary shield has moved, while a carried shield still
+        // supplies the position and speed from the previous dispatch.
+        private bool ShieldStrike(ushort page, Actor old, Actor now, X3ActorCollider receiver)
         {
-            if (old.Enemy.Phase != 2 || old.Enemy.Volley is <= 0 or > 48 ||
-                old.Motion != now.Motion || old.Health != 12 || now.Health != 0 ||
-                old.Right || !CrabReady(old) || !Draw(page, old, now)) return false;
-            Tick(page, old, now);
-            if (old.Enemy.Volley == 1)
-            {
-                if (old.Enemy.Stage == 1) bodies += 106;
-                else if (!FireSparks(page, old)) return false;
-            }
-            var receiver = Box(old, 0x2D, 0xBDC3);
             var scan = new X3ReceiverScanClock(page, old.Health, 0, 0x81, 0, receiver);
             var winner = scan.Advance(Boxes, shots, out int cost);
             collisions += cost;
             if (winner.Slot == 0 || shots[(winner.Slot - 0x10D8) / 64] is not { Family: 0x0D or 0x16 } shield)
                 return false;
+            bool carried = shield.Family == 0x16;
+            if (!(carried ? before : after).Actors.TryGetValue(winner.Slot, out var shot) ||
+                (carried ? !shot.Carried : shot.Flight.Routine != 6)) return false;
+            // $04:D784 repeats the pair before choosing the impact point.
             var hit = new X3ActorPairClock(page, receiver, shield.Collider).Advance(Boxes, out cost);
-            if (shield.Family == 0x0D)
-            {
-                if (X3CrablasterClock.ImpactInset(shield.Collider, hit, Boxes) == null ||
-                    !after.Actors.TryGetValue(winner.Slot, out var shot) || shot.Flight.Routine != 6) return false;
-                collisions += cost;
-                bodies += 228 + 108 + 330 + X3CrablasterClock.FrostImpact(old.Right);
-                return true;
-            }
-            if (!hit.Hit || hit.OverlapX >= 0 || -hit.OverlapX > 10 || System.Math.Abs((int)hit.OverlapY) <= 17)
-                return false;
+            if (!hit.Hit || hit.OverlapX is null or 0 || hit.OverlapY is null or 0) return false;
             collisions += cost;
-            // Entry, visible dispatch, countdown, $CEDC..$CFC8,
-            // $D781..$D88B around the pair, return and pending death.
-            bodies += 228 + 108 + 330 + 460 + 1062 + 106 + 878 + 450 + 374 + 178 + 44;
+            var shape = shield.Collider.Read(Boxes);
+            var feedback = new X3DefeatFeedbackClock(shot.Motion.Vx, now.Right, shield.Collider.X >= receiver.X);
+            bodies += feedback.Cycles(hit, shape[2], shape[3]) + 178 + 44;
             return true;
         }
 
@@ -698,7 +682,7 @@ internal sealed partial class X3StageTaskClock
                         display += X3AnimationStart.BaseCycles;
                         return true;
                     }
-                    return now.Enemy.Phase == 4 ? ShieldStrike(page, old, now) : IntactCrab(page, old, now);
+                    return IntactCrab(page, old, now);
                 case 0x18:
                     return Gunner(page, old, now);
                 case 3:
@@ -734,7 +718,8 @@ internal sealed partial class X3StageTaskClock
                             shot.Flight is not { Routine: 6, Phase: 4 }) return false;
                         var hit = new X3ActorPairClock(page, rotor, frost.Collider).Advance(Boxes, out int repeated);
                         collisions += repeated;
-                        bodies += new X3RotorClock(page, 2, 0).FrostDefeat(hit, shot.Motion.Vx, old.Right).CpuMasterCycles;
+                        bodies += new X3RotorClock(page, 2, 0).FrostDefeat(hit, shot.Motion.Vx, old.Right,
+                            frost.Collider.X >= rotor.X).CpuMasterCycles;
                         return true;
                     }
                     bool draw = Draw(page, old, now);
