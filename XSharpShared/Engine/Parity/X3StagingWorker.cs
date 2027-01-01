@@ -25,6 +25,7 @@ internal readonly record struct X3StagingSlice(int CpuMasterCycles, X3TaskInterr
 /// </summary>
 internal sealed class X3StagingWorker
 {
+    internal const int DirectoryCount = 221;
     private readonly byte[] compressed;
     private readonly int sourceOffset;
     private readonly bool matchingLength;
@@ -42,10 +43,10 @@ internal sealed class X3StagingWorker
     // spans both halves and the worker still pays the bank change cost.
     public static X3StagingWorker FromDirectory(ReadOnlySpan<byte> image, int request)
     {
-        const int start = 0x37732, count = 221;
-        if ((uint)request >= count)
+        const int start = 0x37732;
+        if ((uint)request >= DirectoryCount)
             throw new ArgumentOutOfRangeException(nameof(request));
-        if (image.Length < start + count * 5)
+        if (image.Length < start + DirectoryCount * 5)
             throw new InvalidDataException("The staging directory is incomplete.");
         var entry = image.Slice(start + 5 * request, 5);
         int pointer = BinaryPrimitives.ReadUInt16LittleEndian(entry);

@@ -15,7 +15,8 @@ public sealed partial class X3StagingWorkerTests
     private readonly record struct Post(int Display, int Handler, int Transfers, int Bytes, int Dma,
         int Resume, int Elapsed);
 
-    private static void CheckPosts(string title, string sceneHash, string movieHash, Action<AtVector> run, Post[] posts)
+    private static void CheckPosts(string title, string sceneHash, string movieHash, Action<AtVector, AtGrant> run,
+        Grant[] grants, Post[] posts)
     {
         string root = Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CAPTURES")!, title);
         string input = Path.Combine(root, "source.bk2");
@@ -29,9 +30,16 @@ public sealed partial class X3StagingWorkerTests
             Digest(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!));
         Assert.Equal(movieHash, Digest(input));
         var movie = Bk2MovieFile.Read(input);
+        var image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
         byte[] data = File.ReadAllBytes(Path.Combine(root, "scene-memory.bin"));
         Assert.Equal(sceneHash, Convert.ToHexString(SHA256.HashData(data)));
-        int index = 0;
+        int index = 0, next = 0;
+        SnesNtscCpuClock FromYield(long at, int id, bool restored)
+        {
+            var row = grants[next++];
+            return row.Verify(data, image, at, id, restored);
+        }
+
         run((clock, slice) =>
         {
             var post = posts[index++];
@@ -51,7 +59,8 @@ public sealed partial class X3StagingWorkerTests
             Assert.Equal(data[at + 0x9CF], handler.VideoCounter);
             Assert.Equal(data[at + 0x9CB], result.TaskCounter);
             Assert.Equal(0x13D, result.StackPointer);
-        });
+        }, FromYield);
+        Assert.Equal(grants.Length, next);
         Assert.Equal(posts.Length, index);
     }
 
@@ -60,6 +69,22 @@ public sealed partial class X3StagingWorkerTests
         CheckPosts("Catfish Stage (heart tank)",
             "1287DB69CA97760A820B49A9CEAA895EF07670C69D87D690E1398E6C5B8C5D62",
             "DB12B9814498B394EE71602B56E59CED531697E8B23489EF496A8FAFF85B71DE", HeartTankJobs,
+        [
+            new(305, 4_908_903_218L, 4_908_907_142L, 2),
+            new(306, 4_909_241_510L, 4_909_244_190L),
+            new(307, 4_909_586_620L, 4_909_589_300L),
+            new(308, 4_910_013_510L, 4_910_016_190L),
+            new(309, 4_910_328_570L, 4_910_331_250L),
+            new(310, 4_910_675_082L, 4_910_677_762L),
+            new(311, 4_911_037_888L, 4_911_040_568L),
+            new(316, 4_912_824_730L, 4_912_828_300L),
+            new(317, 4_913_210_738L, 4_913_213_418L),
+            new(318, 4_913_527_188L, 4_913_529_868L),
+            new(320, 4_914_310_108L, 4_914_313_678L),
+            new(321, 4_914_616_962L, 4_914_619_642L),
+            new(322, 4_914_983_912L, 4_914_986_592L),
+            new(323, 4_915_318_048L, 4_915_320_728L),
+        ],
         [
             new(306, 9596, 4, 1184, 9576, 4128, 24020),
             new(307, 7538, 1, 544, 4384, 1266, 13588),
@@ -79,6 +104,27 @@ public sealed partial class X3StagingWorkerTests
         CheckPosts("Catfish Stage (neons to heart tank)",
             "19AD540E9F2F1E0BCA3E0006D7050A4F4B5A33855BC536281973AA3A42B5F636",
             "931BFD02446D98FFE459958B1D9695802CA5B7F9514EEC58163419E7AE38BE88", NeonsJobs,
+        [
+            new(433, 4_667_082_404L, 4_667_086_328L, 2),
+            new(434, 4_667_364_720L, 4_667_367_400L),
+            new(435, 4_667_787_530L, 4_667_790_210L),
+            new(436, 4_668_078_064L, 4_668_080_744L),
+            new(437, 4_668_496_878L, 4_668_499_558L),
+            new(438, 4_668_863_766L, 4_668_866_446L),
+            new(439, 4_669_147_502L, 4_669_150_182L),
+            new(440, 4_669_492_590L, 4_669_495_270L),
+            new(441, 4_669_840_384L, 4_669_843_064L),
+            new(442, 4_670_215_444L, 4_670_218_124L),
+            new(443, 4_670_583_722L, 4_670_586_402L),
+            new(447, 4_671_984_538L, 4_671_988_068L),
+            new(448, 4_672_314_624L, 4_672_317_304L),
+            new(449, 4_672_666_552L, 4_672_669_232L),
+            new(451, 4_673_401_764L, 4_673_405_294L),
+            new(452, 4_673_738_684L, 4_673_741_364L),
+            new(453, 4_674_123_330L, 4_674_126_010L),
+            new(620, 4_733_812_978L, 4_733_816_902L, 3),
+            new(621, 4_734_123_978L, 4_734_126_658L),
+        ],
         [
             new(434, 14460, 10, 928, 7696, 2604, 25520),
             new(435, 7822, 2, 1056, 8496, 2372, 19250),
@@ -102,6 +148,17 @@ public sealed partial class X3StagingWorkerTests
         CheckPosts("Catfish Stage (climbing to body armor)",
             "8CDC4C7D5EB87E242F32628E42290283900E7D37C261E7BA64A7DC842FAFBCDB",
             "C1BBD12A24A9358A47CAF0CC04A63EB63F93CCE5D0CAEBBF18477EFAA48F5B9A", ClimbJobs,
+        [
+            new(528, 5_160_543_428L, 5_160_547_352L, 4),
+            new(529, 5_160_847_654L, 5_160_850_334L),
+            new(531, 5_161_656_452L, 5_161_659_982L),
+            new(532, 5_161_915_640L, 5_161_918_320L),
+            new(533, 5_162_271_606L, 5_162_274_286L),
+            new(534, 5_162_618_084L, 5_162_620_764L),
+            new(536, 5_163_328_720L, 5_163_332_250L),
+            new(537, 5_163_686_096L, 5_163_688_776L),
+            new(538, 5_164_025_730L, 5_164_028_410L),
+        ],
         [
             new(529, 14854, 10, 1344, 10992, 1240, 27926),
             new(532, 16084, 12, 1056, 8744, 2488, 28156),

@@ -12,8 +12,40 @@ from native_x3_catfish_workers import WORKERS
 ROOT = os.environ.get("XSHARP_TEST_X3_CAPTURES")
 
 
+class GrantTrace(list):
+    """Count only the two yields and the loader between them."""
+
+    def __init__(self, p):
+        super().__init__()
+        self.p = p
+        self.loader = None
+
+    def append(self, pc):
+        super().append(pc)
+        p = self.p
+        if pc == 0x998C and p.byte(0x40):
+            self.loader = Trace(p)
+        if self.loader is None:
+            return
+        if pc in (0x8159, 0xB730) and p.byte(0xA0) == 0x60:
+            visit = self.loader.start
+            p.grant = (visit[0x8131], self.loader.elapsed, pc, p.s)
+            if p.byte(0x9CE) or p.byte(0x90) != 3:
+                raise AssertionError("The staging worker must follow the post clear")
+            self.loader = None
+        elif pc == WAIT:
+            self.loader = None
+        else:
+            self.loader.append(pc)
+
+
 class WorkerClock(TaskProbe):
     """Keep both stacks live through the actual NMI and player restart."""
+
+    def step(self, pc, vector):
+        self.grant = None
+        self.trace = GrantTrace(self)
+        super().step(pc, vector)
 
     def continue_at(self, pad, vector, t):
         task, logic = self.byte(0x9CB), self.byte(0x9CC)
@@ -51,11 +83,13 @@ class WorkerIntervals(unittest.TestCase):
     def run_workers(self, name, spans):
         scene = load_scene(ROOT, name)
         vectors = WORKERS[name]
-        covered, work = [], []
+        covered, work, grants = [], [], []
         for first, last, destination in spans:
             previous = scene.sample(first - 1)
             task, logic = previous[0x09CB], previous[0x09CC]
             for t, p in replay_tasks(self.image, scene, first, last, vectors, prepare=WorkerClock):
+                if p.grant:
+                    grants.append(p.grant)
                 if t in vectors:
                     work.append(p.post)
                 self.assertEqual(((p.byte(0x09CB) - task) & 255, (p.byte(0x09CC) - logic) & 255), (1, 1))
@@ -76,6 +110,10 @@ class WorkerIntervals(unittest.TestCase):
                 if name == NEONS and t == 441:
                     self.assertEqual((p.pc, p.s), (0x00B762, 0x2BC))
             self.assertEqual((p.word(0xF9), p.byte(0x40), p.byte(0x90), p.byte(0xF5)), (destination, 0, 0, 0))
+        first, next_record = {CLIMB: (1, 2), HEART: (1, 2), NEONS: (2, 2)}[name]
+        self.assertCountEqual(grants, [(3804, 4082, 0xB730, 0x2BF)] * first +
+                              [(3450, 3728, 0xB730, 0x2BF)] * next_record +
+                              [(2600, 2928, 0x8159, 0x2BA)] * len(vectors))
         self.assertEqual(covered, list(vectors))
         expected = {CLIMB: (64392, 33, 6976, 14098), HEART: (102922, 40, 12992, 24550),
                     NEONS: (153944, 73, 17024, 36394)}

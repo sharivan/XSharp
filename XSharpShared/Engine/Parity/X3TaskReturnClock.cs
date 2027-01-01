@@ -124,11 +124,14 @@ internal ref partial struct X3TaskReturnClock
         Step(0x00998C, 42, 6, stackDelta: 2);
     }
 
-    private X3TaskReturn Yield()
+    private X3TaskReturn Yield(bool loader = false)
     {
         Step(0x8162, 46, stackDelta: -2);
-        Step(0x8163, 22, stackDelta: -1); // PHX
-        Step(0x8164, 22, stackDelta: -1); // PHY
+        // The player saves byte indexes. The object loader at $B292
+        // saves both words before switching the scheduler to byte width.
+        int width = loader ? 2 : 1;
+        Step(0x8163, 14 + 8 * width, stackDelta: -width); // PHX
+        Step(0x8164, 14 + 8 * width, stackDelta: -width); // PHY
         Step(0x8165, 22, stackDelta: -1); // PHP
         Step(0x8167, 22, 6);
         Step(0x8169, 22, 6);
@@ -141,7 +144,7 @@ internal ref partial struct X3TaskReturnClock
         Step(0x8181, 22, 6);
         Step(0x811B, 22, 6);
 
-        for (int offset = 0x10; ; offset += 0x10)
+        for (int offset = loader ? 0x20 : 0x10; ; offset += 0x10)
         {
             Step(0x811C, 14, 6, implied: true); // TXA
             Step(0x811D, 14, 6, implied: true); // CLC
