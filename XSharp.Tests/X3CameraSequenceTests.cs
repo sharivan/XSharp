@@ -222,6 +222,13 @@ public sealed partial class X3CameraSequenceTests
             _ => throw new InvalidDataException("Unexpected list control.")
         };
         Assert.Equal(drawTotals, game.Draw.Totals);
+        Assert.Equal(key switch
+        {
+            "HC" => (1443, 0, 729),
+            "NC" => (2103, 134, 585),
+            "AC" => (4065, 63, 1065),
+            _ => throw new InvalidDataException("Unexpected fixed submissions.")
+        }, game.Draw.FixedImages);
         var camera = game.Scrolling;
         Assert.Equal(key == "HC" ? 89 : 0, camera.Held);
         string scroll = Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor", "x3-camera-scroll.json");

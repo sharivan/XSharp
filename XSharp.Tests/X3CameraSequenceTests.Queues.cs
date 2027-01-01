@@ -9,7 +9,7 @@ namespace XSharp.Tests;
 
 public sealed partial class X3CameraSequenceTests
 {
-    private sealed class DrawLists(BaseEngine game)
+    private sealed partial class DrawLists(BaseEngine game)
     {
         private readonly Dictionary<Sprite, BaseEngine.MovieDraw> queues = new();
         private readonly byte[] state = new byte[8192];
@@ -95,6 +95,7 @@ public sealed partial class X3CameraSequenceTests
                 CheckAndPublish(state, scene, sample, part.Address, 1);
                 CheckAndPublish(state, scene, sample, part.Address + 14, 1);
             }
+            ProjectPlayer(scene, sample);
             CheckAndPublish(state, scene, sample, 0x9E6, 1);
             CheckAndPublish(state, scene, sample, 0xE8, 6);
             for (int i = 0; i < 6; i++)
