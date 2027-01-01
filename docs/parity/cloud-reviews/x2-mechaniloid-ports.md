@@ -6,6 +6,27 @@ different clock phases. Neither route uses a fixed display delay.
 
 ## Closing the hatch
 
+From $00:CED7 the [item sweep](../../../XSharp.Gameplay.X2/X2LockedFallStageTasks.Hatch.cs)
+advances the held door's script. The six terrain cells use the saved Y
+coordinate. The closing sprite is 16 pixels lower. Applying the release
+alone at this earlier entry left the saved action at zero instead of $88
+with zero HP. The first action request runs before the health test.
+
+| Measured interval | Intrinsic clocks on both routes |
+| --- | ---: |
+| Item sweep to $01:DDBB, slot zero | 624 |
+| Final marker to $01:DDC8 | 920 |
+| Six visible maps to $01:DDCB | 40,226 |
+| Queue saved action to $01:DDCF | 352 |
+
+For the 1,434 instructions across these four intervals, 42,122 clocks
+plus 31 or 32 refreshes give 43,362 on first entry and 43,402 on return.
+The [camera controls](../../../XSharp.Tests/X2GateHatchTests.cs) cover
+full, partial and empty transfer lists. Clipping suppresses both VRAM
+rows for a cell while preserving collision. The long terrain store at
+$08:CBDE can cross a bank even though the tile read at $00:B742 uses
+bank $7E. A separate case covers that distinction.
+
 The [release](../../../XSharp.Gameplay.X2/X2LockedFallStageTasks.Door.cs)
 starts at [$01:DDCF](../native-code/x2/x2-intro-door.md), after the
 saved action request. The second player check masks the health byte.
@@ -102,7 +123,29 @@ python3 tools/parity/linux_x2_mechaniloid_clock.py "$XSHARP_TEST_X2_CF0_INTERRUP
 python3 tools/parity/linux_x2_mechaniloid_clock.py "$XSHARP_TEST_X2_CF0_PORTS" --ports --compare "$CF0_NORMAL"
 ```
 
-The test initializes the work area once at $01:DDCF. It checks the clock
+To add the earlier sweep, choose a fresh private directory. The original
+port observer remains usable without hatch samples.
+
+```sh
+export XSHARP_TEST_X2_CF0_PORTS="$CF0_HATCH"
+python3 tools/parity/linux_x2_mechaniloid_clock.py "$XSHARP_TEST_X2_CF0_PORTS" --hatch \
+    --capture --emulator "$EMUHAWK" --rom "$XSHARP_TEST_ROM_X2" --compare "$CF0_NORMAL"
+python3 tools/parity/test_x2_mechaniloid_recording.py
+python3 tools/parity/test_x2_gate_selection.py
+dotnet test XSharp.Tests --filter 'FullyQualifiedName~X2GateHatch|FullyQualifiedName~X2GateDoorRelease|FullyQualifiedName~X2MechaniloidCarriesThePortWait'
+```
+
+The muted BSNES run with `--hatch` started at power-on. Its 6,870 inputs,
+five domain histories, interrupt and comparison logs and all 110 earlier
+samples matched the original observer byte for byte. The additional
+20 samples have a distinct digest. Both control windows matched the
+independent normal run. There were two X11 BadMatch warnings and no
+Waterbox hash mismatch.
+
+With these samples the test initializes the work area at $00:CED7,
+checks three intermediate clocks and compares memory outside the CPU
+stack and the clock at $01:DDCF. The older trace starts at $01:DDCF.
+In either case the test uses the same work area to check the clock
 at $00:CEE4 and the clock and memory outside the CPU stack at $07:934F.
 The same work area carries the actor request to the wrapper check.
 The subsequent control bits choose each comparison branch. Branch
@@ -112,7 +155,7 @@ from later observations to correct a difference. The named snapshot
 round trip during the fall retains the active task.
 
 Remaining work includes deriving the initial receiving-side state and
-each comparison from control timing alone, prehistory before $01:DDCF,
+each comparison from control timing alone, prehistory before $00:CED7,
 automatic integration in the ordinary gameplay host and the full set
 of graphics and actor fields. The wrapper supports nonzero heads and
 uninterrupted walks between transfers. An unsupported interruption in

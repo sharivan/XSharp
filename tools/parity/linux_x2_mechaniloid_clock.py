@@ -20,6 +20,8 @@ PORT_DOMAINS = "56a16cf020685acae3fa239efa4e4e98f466dbc577dcc7fdb3aa9474c573627a
 PORT_INTERRUPTS = "d95dedac6f1f874b41568e9601f6d51778a377d048f994bc9d80eaf0a732ed3e"
 PORT_COMPARISONS = "aaa09ea90b31ce42177bf886921343cb56d6548100cc542d37c646efdea9b3d5"
 PORT_SNAPSHOTS = "f530cb3a8cc319e0e551bd3c9eab98bae8dc646b84efc4b5d954c7997e714f59"
+HATCH_CLOCKS = "56441986c216a9367a2007bb2778420720d85a463c14ac1c7e6cf0fa3414584d"
+HATCH_SNAPSHOTS = "5bbbb4befd751b9b182d71391ad24a06e4aab2c490a780e710025bc5eb65ded1"
 # Record only the control comparison bit. Never inspect a transfer's payload.
 PORT_OPEN = r""" local f=assert(io.open(out.."pad.tsv","w"))
  local irqs=assert(io.open(out.."interrupts.csv","w"))
@@ -101,11 +103,45 @@ OBSERVE = r"""   f:write(n,'\t',token=='-' and '' or token,'\n')
    if n%100==0 then hashes:flush();f:flush() end"""
 
 
+HATCH_OPEN = r""" local door=assert(io.open(out.."hatch.csv","w"))
+ door:write("field,site,cycles,d,sp,p,db,a,x,y\n")
+ local function hatch(pc,r)
+   if pc~=0x00CED7 and pc~=0x01DDBB and pc~=0x01DDC8 and pc~=0x01DDCB then return false end
+   if b(0x1518)==0xFF and b(0x1519)==8 then
+     door:write(table.concat({field,pc,emu.totalexecutedcycles(),r.D,r.S or r.SP,r.P,r.B,r.A,r.X,r.Y},","),"\n")
+     dump("hatch_"..field.."_"..pc,"WRAM",131072)
+   end
+   return pc~=0x00CED7
+ end
+"""
+
+
+def observe_hatch(lua):
+    """Add control probes without inserting extra rows in the pinned port histories."""
+    lua = lua.replace(" local function mark(pc)", HATCH_OPEN + " local function mark(pc)")
+    lua = lua.replace("   local r=emu.getregisters()\n   if pc==0x83B9",
+                      "   local r=emu.getregisters()\n   if hatch(pc,r) then return end\n   if pc==0x83B9")
+    lua = lua.replace("0x01DDCF,0x00AD18", "0x01DDBB,0x01DDC8,0x01DDCB,0x01DDCF,0x00AD18")
+    lua = lua.replace(" hand:close()", " door:close()\n hand:close()")
+    require(lua.count("if hatch(pc,r)") == 1 and lua.count("door:close()") == 1 and
+            lua.count("0x01DDBB,0x01DDC8,0x01DDCB") == 1, "Unexpected hatch observer")
+    return lua
+
+
+def snapshots(folder, pattern):
+    observed = sha256()
+    for name in sorted(folder.glob(pattern)):
+        observed.update(name.name.encode("ascii"))
+        observed.update(name.read_bytes())
+    return observed.hexdigest()
+
+
 def pads(ports=False):
     return list(islice(pad_lines(read_pad()), PORT_LENGTH if ports else LENGTH))
 
 
-def script(folder, ports=False):
+def script(folder, ports=False, hatch=False):
+    ports = ports or hatch
     tokens = (line.split("\t")[1].strip() for line in pads(ports))
     commands = " ".join(str(len(list(group))) + (button or "-") for button, group in groupby(tokens))
     if ports:
@@ -124,10 +160,10 @@ def script(folder, ports=False):
         lua = lua.replace(" hashes:close()", " hand:close()\n hashes:close()")
     require("client.screenshot(" not in lua and lua.count("observe_window(n)") == 2 and
             lua.count(" irqs:close()") == 1, "Unexpected controller template")
-    return lua
+    return observe_hatch(lua) if hatch else lua
 
 
-def capture(folder, emulator, rom, firmware, timeout, ports=False):
+def capture(folder, emulator, rom, firmware, timeout, ports=False, hatch=False):
     folder = private(folder)
     require(not folder.exists() and sys.platform == "linux" and emulator.name == "EmuHawk.exe" and timeout > 0,
             "Choose a fresh private directory and BizHawk 2.11 on Linux")
@@ -137,14 +173,15 @@ def capture(folder, emulator, rom, firmware, timeout, ports=False):
     require(firmware is not None, "Missing CX4 in the active installation and no private fallback supplied")
     check_inputs("X2", rom, firmware)
     audit.capture(folder, emulator, None, rom, firmware, "X2", "normal", timeout,
-                  script_text=script(folder, ports), x11_shm=False)
+                  script_text=script(folder, ports, hatch), x11_shm=False)
 
 
-def verify(folder, compare=None, ports=False):
+def verify(folder, compare=None, ports=False, hatch=False):
+    ports = ports or hatch
     length, samples = (PORT_LENGTH, PORT_SAMPLES) if ports else (LENGTH, SAMPLES)
     folder = private(folder)
     check_inputs("X2", folder / "source.sfc", folder / "emulator/Firmware/SNES_cx4.rom")
-    require((folder / "read.lua").read_text(encoding="utf-8") == script(folder, ports), "Unexpected observer")
+    require((folder / "read.lua").read_text(encoding="utf-8") == script(folder, ports, hatch), "Unexpected observer")
     warnings = audit.playback_checks(folder, "normal", "X2")
     require((folder / "pad.tsv").read_text(encoding="ascii") == "".join(pads(ports)), "Controller input differs")
     hashes = (folder / "domains.csv").read_bytes()
@@ -154,11 +191,11 @@ def verify(folder, compare=None, ports=False):
     if ports:
         require(sha256((folder / "handshake.csv").read_bytes()).hexdigest() == PORT_COMPARISONS,
                 "Different port comparison results")
-        observed = sha256()
-        for name in sorted(folder.glob("*-*-WRAM.bin")):
-            observed.update(name.name.encode("ascii"))
-            observed.update(name.read_bytes())
-        require(observed.hexdigest() == PORT_SNAPSHOTS, "Different state at the observed calls")
+        require(snapshots(folder, "*-*-WRAM.bin") == PORT_SNAPSHOTS, "Different state at the observed calls")
+    if hatch:
+        require(sha256((folder / "hatch.csv").read_bytes()).hexdigest() == HATCH_CLOCKS,
+                "Different hatch dispatch")
+        require(snapshots(folder, "hatch_*-WRAM.bin") == HATCH_SNAPSHOTS, "Different state at hatch dispatch")
     rows = hashes.decode("ascii").splitlines()
     if compare is not None:
         compare = private(compare)
@@ -181,6 +218,8 @@ def main():
     parser.add_argument("--capture", action="store_true", help="Request a fresh controller-only replay")
     parser.add_argument("--ports", action="store_true",
                         help="Read the comparison bit during the two original control-port waits")
+    parser.add_argument("--hatch", action="store_true",
+                        help="Include the earlier item and map visits in both port windows (implies --ports)")
     parser.add_argument("--emulator", type=Path)
     parser.add_argument("--rom", type=Path)
     parser.add_argument("--firmware", type=Path, help="Private fallback if the active CX4 is missing")
@@ -189,8 +228,8 @@ def main():
     if args.capture:
         if not args.emulator or not args.rom:
             parser.error("Capture requires --emulator and --rom")
-        capture(args.output, args.emulator, args.rom, args.firmware, args.timeout, args.ports)
-    print(verify(args.output, args.compare, args.ports))
+        capture(args.output, args.emulator, args.rom, args.firmware, args.timeout, args.ports, args.hatch)
+    print(verify(args.output, args.compare, args.ports, args.hatch))
 
 
 if __name__ == "__main__":

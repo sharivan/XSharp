@@ -17,6 +17,63 @@ class GateSelectionTests(unittest.TestCase):
     def setUpClass(cls):
         cls.image = load_game("X2")
 
+    def test_held_hatch_restores_the_saved_origin_before_the_second_player_check(self):
+        # Vary the occupied slot, camera cutoff in both axes and script phase.
+        # The 16-bit tile read in $00:B742 is distinct from the long write.
+        for item, earlier, cx, cy, ticks, script, page, work, queued in (
+                (0, 0, 0x1C00, 0x2FF, 1, 0xC94B, 1, 42122, 96),
+                (1, 0, 0x1C00, 0x2FF, 1, 0xC94B, 1, 42364, 96),
+                (3, 1, 0x1C00, 0x2FF, 1, 0xC94B, 1, 42916, 96),
+                (15, 0, 0x1C00, 0x2FF, 1, 0xC94B, 1, 45752, 96),
+                (0, 0, 0x1C99, 0x2FF, 1, 0xC94B, 1, 27498, 32),
+                (0, 0, 0x1D00, 0x2FF, 1, 0xC94B, 1, 20186, 0),
+                (0, 0, 0x1B50, 0x2FF, 1, 0xC94B, 1, 20462, 0),
+                (0, 0, 0x1C00, 0x308, 1, 0xC94B, 1, 31730, 48),
+                (0, 0, 0x1C00, 0x200, 1, 0xC94B, 1, 21614, 0),
+                (0, 0, 0x1C00, 0x208, 1, 0xC94B, 1, 31868, 48),
+                (0, 0, 0x1C00, 0x320, 1, 0xC94B, 1, 21338, 0),
+                (0, 0, 0x1C00, 0x2FF, 1, 0xC94B, 112, 42122, 96),
+                (0, 0, 0x1C00, 0x2FF, 2, 0xC94B, 1, 964, 0),
+                (0, 0, 0x1C00, 0x2FF, 1, 0xC948, 1, 1538, 0)):
+            with self.subTest(item=item, camera=(cx, cy), ticks=ticks, script=script, page=page):
+                p = Probe(self.image, db=6, d=0x14D8, s=0x136, p=0x37)
+                door = 0x1518 + item * 48
+                p.put(0x1518, earlier)
+                for offset, value in ((0, 0x08FF), (5, 0x1C88), (8, 0x307),
+                                      (10, 0x8006), (14, 0x81), (20, script),
+                                      (26, 0x2F7), (28, 0xFA40)):
+                    p.put(door + offset, value, 2)
+                p.put(door + 19, ticks)
+                p.put(door + 23, 0x1B)
+                p.put(0x1F28, 1)
+                p.put(0x1E5D, cx, 2)
+                p.put(0x1E60, cy, 2)
+                p.put(0x9C5, 0x188000, 3)
+                p.put(0x7EE85C, page)
+                p.put(0x7EE87C, 2)
+                p.put(0x09EE, 2, 2)
+                p.put(0xA42, 8)
+                p.put(0xA7D, 0x12)
+                p.put(0xA46, 1)
+                p.put(0xA6, 24, 2)
+                p.trace = PlayerTrace(p)
+                p.run(0x00CED7, stop={0x01DDCF, 0x01DDC3}, limit=3000)
+                cycles = [cost(*op, pc) for op, pc in zip(p.trace.operations, p.trace[1:] + [p.pc])]
+                self.assertEqual((work, 24 + queued), (sum(cycles), p.word(0xA6)))
+                if ticks > 1 or script == 0xC948:
+                    self.assertEqual((0x01DDC3, 0, 1), (p.pc, p.byte(0xA7B), p.byte(0xA46)))
+                    continue
+                self.assertEqual((0x01DDCF, 0x88, 0x92, 0),
+                                 (p.pc, p.byte(0xA7B), p.byte(0xA7D), p.byte(0xA46)))
+                for column in range(3):
+                    first = 0x7E2800 + page * 512 + 0x1EE + column * 2
+                    second = 0x7E2C0E + column * 2
+                    self.assertEqual(p.word(0x06E375 + column * 2), p.word(first))
+                    self.assertEqual(p.word(first), p.word(second))
+                if page == 112:
+                    self.assertEqual(2, p.word(0x09EE))
+                    self.assertEqual(p.word(0x188010), p.word(0x7EF01C))
+
     def test_hatch_release_reaches_the_first_gate_after_the_remaining_item_slots(self):
         # $01:DDCF is inside the hatch handler, its bank trampoline and
         # the frozen item sweep. Restore only these nested continuations.

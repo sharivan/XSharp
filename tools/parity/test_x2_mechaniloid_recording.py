@@ -12,6 +12,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import linux_x2_mechaniloid as live
+import linux_x2_mechaniloid_clock as timing
 import linux_x3_tunnel as ppu
 
 
@@ -48,6 +49,40 @@ class ControllerReference(unittest.TestCase):
             self.assertIn(token, normal)
         self.assertEqual(10350, sum(1 for _ in live.pad_lines(live.read_pad())))
         self.assertEqual(live.CONTROLLER, sha256(live.read_pad().encode("ascii")).hexdigest())
+
+    def test_hatch_observer_preserves_the_controller_and_keeps_site_samples_separate(self):
+        with TemporaryDirectory() as directory:
+            folder = Path(directory)
+            ports = timing.script(folder, ports=True)
+            hatch = timing.script(folder, hatch=True)
+            self.assertEqual(hatch, timing.script(folder, ports=True, hatch=True))
+            self.assertNotIn("hatch.csv", ports)
+            self.assertIn("hatch.csv", hatch)
+            for token in ("memory.write", "savestate.", "movie.load", "client.screenshot("):
+                self.assertNotIn(token, hatch)
+            for token in ("emu.framecount()==0", "emu.framecount()==n", "not client.GetSoundOn()",
+                          "0x01DDBB,0x01DDC8,0x01DDCB,0x01DDCF", "if hatch(pc,r) then return end"):
+                self.assertIn(token, hatch)
+            self.assertEqual(hatch[hatch.index(" local handles={}"):].replace(" door:close()\n", ""),
+                             ports[ports.index(" local handles={}"):])
+            base = folder / "7-11-WRAM.bin"
+            extra = folder / "hatch_7_11-WRAM.bin"
+            base.write_bytes(b"original")
+            first = timing.snapshots(folder, "*-*-WRAM.bin")
+            extra.write_bytes(b"earlier")
+            self.assertEqual(first, timing.snapshots(folder, "*-*-WRAM.bin"))
+            second = timing.snapshots(folder, "hatch_*-WRAM.bin")
+            extra.write_bytes(b"Earlier")
+            self.assertNotEqual(second, timing.snapshots(folder, "hatch_*-WRAM.bin"))
+            extra.write_bytes(b"earlier")
+            extra.rename(folder / "hatch_7_10-WRAM.bin")
+            self.assertNotEqual(second, timing.snapshots(folder, "hatch_*-WRAM.bin"))
+
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_CF0_PORTS"), "Requires a private X2 control trace")
+    def test_control_visits_match_the_pinned_memory_and_clocks(self):
+        folder = Path(os.environ["XSHARP_TEST_X2_CF0_PORTS"])
+        result = timing.verify(folder, ports=True, hatch=(folder / "hatch.csv").is_file())
+        self.assertEqual((6870, 66), (result["fields"], result["samples"]))
 
     def test_missing_or_mismatched_inputs_domains_and_pixels_fail(self):
         with TemporaryDirectory() as directory, patch.object(ppu, "pixels", Path.read_bytes):

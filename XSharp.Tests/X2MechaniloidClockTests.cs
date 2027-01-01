@@ -33,8 +33,30 @@ public partial class CommonEnemyIntegrationTests
             .Where(r => r.Field >= request && r.Field <= palette).ToArray();
         long Arrival(int pc) => Assert.Single(sites.Where(r => r.Pc == pc)).Cycle;
 
-        byte[] initial = Sample(request, 0x01DDCF);
-        var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(Arrival(0x01DDCF));
+        byte[] initial;
+        SnesNtscCpuClock clock;
+        string hatch = Path.Combine(root, "hatch.csv");
+        if (File.Exists(hatch))
+        {
+            // Start at the item sweep. All later samples are assertions only.
+            var marks = File.ReadLines(hatch).Skip(1).Select(l => l.Split(','))
+                .Where(r => int.Parse(r[0]) == request).ToDictionary(r => int.Parse(r[1]), r => long.Parse(r[2]));
+            initial = File.ReadAllBytes(Path.Combine(root, $"hatch_{request}_{0x00CED7}-WRAM.bin"));
+            clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(marks[0x00CED7]);
+            var pass = X2LockedFallStageTasks.AdvanceGateHatch(clock, initial, image, 0);
+            Assert.Equal(marks[0x01DDBB], pass.Script);
+            Assert.Equal(marks[0x01DDC8], pass.Maps);
+            Assert.Equal(marks[0x01DDCB], pass.Action);
+            Assert.Equal(Arrival(0x01DDCF), clock.MasterCycles);
+            var atRelease = Sample(request, 0x01DDCF);
+            Assert.True(initial.AsSpan(0, 256).SequenceEqual(atRelease.AsSpan(0, 256)));
+            Assert.True(initial.AsSpan(512).SequenceEqual(atRelease.AsSpan(512)));
+        }
+        else
+        {
+            initial = Sample(request, 0x01DDCF);
+            clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(Arrival(0x01DDCF));
+        }
         long enemies = X2LockedFallStageTasks.ReleaseGateDoor(clock, initial.AsSpan(0, X2SceneMemory.BytesPerFrame), 0);
         Assert.Equal(Arrival(0xCEE4), enemies);
         Assert.Equal(Arrival(0x07934F), clock.MasterCycles);
