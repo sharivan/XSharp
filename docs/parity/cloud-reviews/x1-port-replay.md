@@ -12,7 +12,7 @@ ensaio. Nenhum desses resultados certifica um filme inteiro.
 | Paredes de Kuwanger, controle com três inimigos derrotados | 1.150 | 46.068 / 0 | 3.546 / 3.546 | 18.645 / 0 |
 | Início de Penguin e caverna | 3.830 | 144.245 / 0 | 19.889 / 20.016 | 141.190 / 0 |
 | Cápsula de Penguin, início independente | 1.610 | 58.769 / 0 | 9.916 / 9.916 | 65.336 / 0 |
-| Saída da cápsula, Ride Armor, portas e luta | 5.413 | 204.387 / 0 | 32.616 / 36.217 | 264.532 / 2.748 |
+| Saída da cápsula, Ride Armor, portas e luta | 5.413 | 204.387 / 0 | 32.616 / 36.217 | 264.588 / 2.692 |
 
 Uma ocupação é um endereço ocupado durante uma amostra. O leitor exige um
 único proprietário ativo no endereço e o mesmo seletor de rotina. As
@@ -97,9 +97,15 @@ câmera só pode tornar o efeito visível outra vez quando o controle voltar
 a executar. O [teste da poeira](../../../XSharp.Tests/X1SnowballDustSlotTests.cs)
 exercita o limite de 32 pixels e o retorno durante a suspensão.
 
+Na entrada da luta, $81:B545 interrompe a visita antes da passagem dos
+efeitos em $80:D380. A pilha de $0100 mantém o retorno até a amostra 2.515.
+A visita da poeira de dash se completa em 2.516, com o mesmo contador de
+lógica de 2.512. O teste confere as posições, velocidades e animações de
+2.510 a 2.518. Foram eliminadas as 56 divergências desse intervalo.
+
 Na última rota, o total de ocupações identificadas subiu de 31.116 para
-32.616. As 2.748 diferenças de campos restantes estão nos efeitos a partir
-da amostra 2.512. Ainda faltam vínculos para 2.369 ocupações de objetos
+32.616. As 2.692 diferenças de campos restantes estão nas posições
+dos efeitos a partir da amostra 3.501. Ainda faltam vínculos para 2.369 ocupações de objetos
 filhos e 1.232 de efeitos.
 
 ## Reprodução

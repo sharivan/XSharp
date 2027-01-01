@@ -3674,13 +3674,13 @@
             "emptyLinked": 4206
           },
           "fields": {
-            "equal": 73785,
-            "different": 2748,
+            "equal": 73841,
+            "different": 2692,
             "unavailable": 0,
             "byField": {
               "animationCursor": [
-                6441,
-                4,
+                6445,
+                0,
                 0
               ],
               "animationFlags": [
@@ -3704,13 +3704,13 @@
                 0
               ],
               "image": [
-                6441,
-                4,
+                6445,
+                0,
                 0
               ],
               "imageTimer": [
-                6429,
-                16,
+                6445,
+                0,
                 0
               ],
               "impactAge": [
@@ -3729,8 +3729,8 @@
                 0
               ],
               "position": [
-                6333,
-                2708,
+                6349,
+                2692,
                 0
               ],
               "renderedImage": [
@@ -3759,8 +3759,8 @@
                 0
               ],
               "verticalVelocity": [
-                3399,
-                16,
+                3415,
+                0,
                 0
               ],
               "visible": [
@@ -3770,11 +3770,7 @@
               ]
             },
             "firstDifference": {
-              "position": 2512,
-              "image": 2512,
-              "imageTimer": 2512,
-              "animationCursor": 2512,
-              "verticalVelocity": 2512
+              "position": 3501
             }
           }
         },

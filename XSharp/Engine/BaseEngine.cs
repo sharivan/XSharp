@@ -2433,17 +2433,40 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     internal void AdvanceAfterCameraControllers(bool spritesFrozen)
     {
         effectScrollPending = true;
+        if (pendingMusic is { Command: PenguinEntryCue } entry)
+            entry.ResumeSmallEffects = true;
+        RunAfterCameraControllers(spritesFrozen, resumeSmallEffects: false);
+    }
+
+    private void RunAfterCameraControllers(bool spritesFrozen, bool resumeSmallEffects)
+    {
         bool CanUpdate(Entity entity) => !spritesFrozen || entity is not Sprite || freezingSpriteExceptions.Contains(entity);
         foreach (var entity in aliveEntities.OrderBy(entity => entity.ControllerPriority))
         {
-            if (!CanUpdateGameplayEntity(entity) || entity == Player || entity == Camera)
+            if (!CanUpdateGameplayEntity(entity) || entity == Player || entity == Camera || !InAfterCameraPass(entity, resumeSmallEffects))
                 continue;
             if (spritesFrozen && entity is IX1SmallPoolEffect && !CanUpdate(entity))
                 CheckHeldX1EffectVisibility(entity);
             else if (entity.UpdateAfterCamera && CanUpdate(entity))
                 entity.DoFrame();
         }
-        InitializeLateSpawns(CanUpdate, afterCamera: true);
+        InitializeLateSpawns(entity => InAfterCameraPass(entity, resumeSmallEffects) && CanUpdate(entity), afterCamera: true);
+    }
+
+    private bool InAfterCameraPass(Entity entity, bool resumeSmallEffects) =>
+        resumeSmallEffects ? entity is IX1SmallPoolEffect :
+        pendingMusic is not { ResumeSmallEffects: true } || entity is not IX1SmallPoolEffect;
+
+    private void FinishAfterCameraControllers(bool resumeSmallEffects)
+    {
+        foreach (var entity in aliveEntities.Where(entity => !IsInterfaceEntity(entity) && entity.UpdateAfterCamera &&
+                     entity != Camera && entity is not HUD).ToArray())
+        {
+            if (!InAfterCameraPass(entity, resumeSmallEffects))
+                continue;
+            if (CrystalHunterAllowsUpdate(entity) && (!FreezingSprites || entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite)))
+                CompleteEntityPostThink(entity);
+        }
     }
 
     private void InitializeLateSpawns(Func<Entity, bool> canUpdate, bool afterCamera = false)
@@ -3730,9 +3753,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 AdvanceAfterCameraControllers(FreezingSprites);
                 SubmitWaterScroll();
                 FinishX1HighwayGraphics();
-                foreach (var entity in aliveEntities.Where(entity => !IsInterfaceEntity(entity) && entity.UpdateAfterCamera && entity != Camera && entity is not HUD).ToArray())
-                    if (CrystalHunterAllowsUpdate(entity) && (!FreezingSprites || entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite)))
-                        CompleteEntityPostThink(entity);
+                FinishAfterCameraControllers(resumeSmallEffects: false);
             }
             else if (Freezing && x3RecoveryStarted && !AcquiringX3HeartTank)
                 AdvanceX3RecoveryEffects(contact: true);

@@ -2,6 +2,7 @@ using System.IO.Compression;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin;
 using XSharp.Engine.Entities.Enemies.Flammingle;
@@ -236,6 +237,28 @@ public sealed class X1PenguinEndingRouteTests
         });
     }
 
+    private static void DashDust(int t, ReadOnlySpan<byte> row, BaseEngine engine)
+    {
+        // $80:D380 runs after the door and its blocking entry call.
+        // The first resumed visit consumes the old speed and image once.
+        var live = engine.Entities.OfType<X1DashDust>()
+            .Where(dust => dust.Alive && !dust.MarkedToRemove).ToArray();
+        int occupied = 0;
+        for (int k = 0x1928; k < 0x1D08; k += 32)
+        {
+            if (row[k] == 0 || row[k + 10] != 0x31 || row[k + 11] != 0) continue;
+            occupied++;
+            var dust = Assert.Single(live, owner => 0x1928 + owner.NativeSlot * 32 == k);
+            Assert.Equal((t, k, Coordinate(row, k + 4), Coordinate(row, k + 7)),
+                (t, k, dust.Origin.X.RawValue >> 8, dust.Origin.Y.RawValue >> 8));
+            Assert.Equal((t, k, (short)Word(row, k + 26), (short)Word(row, k + 28)),
+                (t, k, dust.Velocity.X.RawValue >> 8, -(dust.Velocity.Y.RawValue >> 8)));
+            Assert.Equal((t, k, row[k + 23] & 127, (int)row[k + 19], Word(row, k + 20), (row[k + 14] & 128) != 0),
+                (t, k, dust.Image, dust.Remaining, dust.Cursor, dust.Visible));
+        }
+        Assert.Equal((t, occupied), (t, live.Length));
+    }
+
     private static void SnowballFragments(int t, ReadOnlySpan<byte> row, BaseEngine engine)
     {
         // $87:E213 copies only integer pixels. Even hidden $2B fragments
@@ -335,6 +358,9 @@ public sealed class X1PenguinEndingRouteTests
             Assert.NotEqual(0, row[0x1F26]);
             ReusedCapsuleSlot(count, row, engine);
             SnowballFragments(count, row, engine);
+            // Door release, four blocked displays, return and first new visits.
+            if (count is >= 2510 and <= 2518)
+                DashDust(count, row, engine);
             LeverRecord(count, row, engine);
             // Script dispatch and high-level movement are independent.
             // Holds belonging to a pickup or boss keep their own mapping.

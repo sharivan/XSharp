@@ -46,6 +46,7 @@ public abstract partial class BaseEngine
         public int Remaining { get; set; }
         public bool InitialFreeze { get; init; }
         public bool SpritesFrozen { get; init; }
+        public bool ResumeSmallEffects { get; set; }
         public bool PlayerHeld { get; init; }
         public List<int> Later { get; init; } = [];
         public int[] Completed { get; init; }
@@ -257,7 +258,8 @@ public abstract partial class BaseEngine
     // Rev 1 $81:B537 sets +$34 to 60 before the optional $2E call.
     // $81:B546 decrements it for the first time on return. The host
     // receives the room handoff at the end of the door's PostThink, while
-    // the placed boss is still dormant. There is no actor pass to resume.
+    // the placed boss is still dormant. Only the later small-effect pass
+    // has yet to run. The player and earlier actors must not run twice.
     private const byte PenguinEntryCue = 0x2E;
     private static readonly X1TransferBudget PenguinEntryTransfer = new(4, 4);
 
@@ -382,6 +384,13 @@ public abstract partial class BaseEngine
                 PlayBossIntroOST();
                 DoDelayedAction(Boss.IntroSpawnDelay, Boss.Spawn);
                 ResumePenguinDoorGraphics();
+                if (call.ResumeSmallEffects)
+                {
+                    // $80:D380 follows the blocked $81:B545. Finish this
+                    // visit now, before polling another gameplay input.
+                    RunAfterCameraControllers(FreezingSprites, resumeSmallEffects: true);
+                    FinishAfterCameraControllers(resumeSmallEffects: true);
+                }
             }
             return false;
         }
@@ -450,6 +459,7 @@ public abstract partial class BaseEngine
                 state.MissedDispatches != cost.HeldTicks - cost.UploadTicks ||
                 Missing(call.Owner) || Entities[call.Owner] is not IX1MusicTransferClient owner ||
                 !(call.Command == PenguinEntryCue ? CanResumePenguinEntry(call) : owner.CanResumeMusicTransfer(call.Command)) ||
+                call.ResumeSmallEffects && call.Command != PenguinEntryCue ||
                 call.Later == null || call.Completed == null || call.Completed.Any(Missing) ||
                 call.Later.Contains(call.Owner) || call.Later.Any(Missing) ||
                 call.Later.Distinct().Count() != call.Later.Count)
