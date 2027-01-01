@@ -84,7 +84,8 @@ internal readonly record struct X3EarthCommanderClock(ushort Page)
                 call.First.HasValue || call.Last.HasValue)
                 throw Unsupported();
             if (s.Routine == 4 && s.Phase == 4)
-                return new(s with { Active = 0, Routine = 0, Phase = 0, Side = 0 }, null, 0, 784);
+                return new(s with { Active = 0, Routine = 0, Phase = 0, Side = 0 }, null, 0,
+                    X3CommanderBreakClock.ReleaseBody(linked: true));
             if (s.Routine != 0 || s.Phase != 0) throw Unsupported();
             int setup = dx < 0 ? 4884 : 4868;
             byte rotor = 0;

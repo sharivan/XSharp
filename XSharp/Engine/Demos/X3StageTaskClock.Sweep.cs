@@ -473,6 +473,18 @@ internal sealed partial class X3StageTaskClock
             var s = old.Flight;
             if (s.Variant != 0 || s.Upload >= 0) return false;
             if (s.Routine == 2 && s.Phase == 0) return Windup(page, old, now, cue);
+            if (s.Routine is 4 or 6 && s.Fragments != 0)
+            {
+                // A second impact reaches $01:A871 before any
+                // animation, motion, terrain or visibility service.
+                if (now.Visible || old.Motion != now.Motion ||
+                    now.Flight is not { Routine: 10, Disabled: 8 } || now.Flight.Phase != s.Phase)
+                    return false;
+                var terminal = new X3FrostBodyClock(page, s.Routine, s.Phase, s.Disabled,
+                    s.Fragments, s.Timer, s.PreviousFlags, s.NativeVy, s.Ay, s.Right, s.Limit);
+                bodies += terminal.CpuMasterCycles(0, 0, false);
+                return true;
+            }
             if (s.Routine == 6 && s.Fragments == 0)
             {
                 var entry = new X3FrostBurstClock(page, small, iceCount);
@@ -674,6 +686,8 @@ internal sealed partial class X3StageTaskClock
                 case 0x18:
                     return Gunner(page, old, now);
                 case 3:
+                    if (old.Enemy.Phase == 4)
+                        return Shatter(old, now, rotor: true);
                     if (now.Age < 3)
                     {
                         // $04:EB26 initializes on the projectile pass
@@ -684,7 +698,17 @@ internal sealed partial class X3StageTaskClock
                         return true;
                     }
                     Tick(page, old, now);
-                    if (!Check(page, old, X3WindowKind.Lifetime) || !Scan(page, old, Box(old, (byte)(old.Right ? 0x6B : 0x2B), 0xD14D))) return false;
+                    if (!Check(page, old, X3WindowKind.Lifetime)) return false;
+                    // The projectile pass sees a defeated owner's
+                    // header before the later body can release it.
+                    if (before.Actors.TryGetValue(old.Enemy.Parent, out var parent) &&
+                        parent.Enemy.Family == 6 && parent.Age >= 2 && parent.Health == 0)
+                    {
+                        if (now.Enemy.Phase != 4 || now.Visible || now.Health != old.Health) return false;
+                        bodies += new X3RotorClock(page, 2, 0).Advance(4, true).CpuMasterCycles;
+                        return true;
+                    }
+                    if (!Scan(page, old, Box(old, (byte)(old.Right ? 0x6B : 0x2B), 0xD14D))) return false;
                     bool draw = Draw(page, old, now);
                     bodies += new X3RotorClock(page, 2, 0).Advance(2, true, 0, draw).CpuMasterCycles;
                     return true;

@@ -4,6 +4,42 @@ namespace XSharp.Engine.Parity;
 
 internal readonly record struct X3ActorBodyStep(byte Active, byte Routine, byte Phase, int CpuMasterCycles);
 
+/// <summary>X3 $04:EBD2 and $07:9B5E. Both dispatches make the
+/// fragment requests before the positional explosion.</summary>
+internal readonly record struct X3CommanderBreakClock(bool Rotor, ushort X, ushort PlayerX)
+{
+    public static int ReleaseBody(bool linked) => linked ? 784 : 636;
+
+    public (ulong Pieces, ulong Explosion) Advance(ulong occupied, out int clocks)
+    {
+        if (occupied >> 40 != 0) throw new ArgumentOutOfRangeException(nameof(occupied));
+        clocks = Rotor ? 564 : 770;
+        ulong pieces = 0;
+        for (int i = 0; i < (Rotor ? 2 : 4); ++i)
+        {
+            int index = System.Numerics.BitOperations.TrailingZeroCount(~(occupied | pieces));
+            // Each $02:D9C0 starts at the beginning of the pool and
+            // keeps the selector supplied by the dying actor.
+            if (index == 40) clocks += 7398;
+            else
+            {
+                clocks += 1330 + 174 * index;
+                pieces |= 1UL << index;
+            }
+        }
+        // $04:D6E0 emits the positional cue before looking for a slot.
+        clocks += unchecked((short)(X - PlayerX)) switch
+        {
+            < -254 => 58,
+            < 0 or >= 254 => 18,
+            _ => 0
+        };
+        int blast = System.Numerics.BitOperations.TrailingZeroCount(~(occupied | pieces));
+        clocks += blast == 40 ? 8456 : 2026 + 174 * blast;
+        return (pieces, blast == 40 ? 0 : 1UL << blast);
+    }
+}
+
 /// <summary>X3 $04:EB26. Exclude the animation, lifetime check,
 /// receiver scan and draw window. Damaging contacts need their own model.</summary>
 internal readonly record struct X3RotorClock(ushort Page, byte Routine, byte Phase)

@@ -47,6 +47,42 @@ public sealed class X3ShieldDefeatClockTests
     }
 
     [Fact]
+    public void BodyAndRotorClaimTheirOwnPiecesBeforeTheExplosion()
+    {
+        foreach (var (used, rotorWork, bodyWork) in new[]
+        {
+            (0, 5772, 9856), (10, 10992, 18556), (16, 14124, 23776),
+            (36, 24564, 40646), (37, 25086, 40450), (38, 25078, 40080),
+            (39, 24534, 39536), (40, 23816, 38818)
+        })
+        {
+            foreach (bool rotor in new[] { false, true })
+            {
+                ulong occupied = (1UL << used) - 1;
+                int count = System.Math.Min(40 - used, rotor ? 2 : 4);
+                ulong pieces = ((1UL << count) - 1) << used;
+                ulong blast = used + count == 40 ? 0 : 1UL << (used + count);
+                var clock = new X3CommanderBreakClock(rotor, 1020, 1000);
+                Assert.Equal((pieces, blast), clock.Advance(occupied, out int work));
+                Assert.Equal(rotor ? rotorWork : bodyWork, work);
+            }
+        }
+        const ulong full = (1UL << 40) - 1;
+        foreach (var (x, expected) in new[] { (745, 58), (746, 18), (999, 18), (1000, 0), (1253, 0), (1254, 18) })
+        {
+            var clock = new X3CommanderBreakClock(true, (ushort)x, 1000);
+            Assert.Equal((0UL, 0UL), clock.Advance(full, out int work));
+            Assert.Equal(23816 + expected, work);
+        }
+        var gaps = new X3CommanderBreakClock(true, 0, 0);
+        Assert.Equal((0xAUL, 0x20UL), gaps.Advance(0x15, out int search));
+        Assert.Equal(5772 + 6 * 174, search);
+        Assert.Throws<System.ArgumentOutOfRangeException>(() => gaps.Advance(1UL << 40, out _));
+        Assert.Equal(636, X3CommanderBreakClock.ReleaseBody(false));
+        Assert.Equal(784, X3CommanderBreakClock.ReleaseBody(true));
+    }
+
+    [Fact]
     public void DefeatBypassesThePlayerPairAndTheLateScanStopsAtTheFirstClear()
     {
         var body = new X3EarthCommanderClock(0x0D58);

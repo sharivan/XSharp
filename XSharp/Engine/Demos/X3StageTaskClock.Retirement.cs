@@ -52,6 +52,17 @@ internal sealed partial class X3StageTaskClock
                         bodies += X3CrablasterShotClock.Release;
                         return true;
                     }
+                    if (old.Enemy is { Family: 3, Phase: 4 } && !old.Visible)
+                    {
+                        byte phase = (byte)(old.Health == 0 ? 1 : 4);
+                        bodies += new X3RotorClock(page, 4, phase).Advance(0).CpuMasterCycles;
+                        return true;
+                    }
+                    if (old.Enemy.Family == 6 && old.Age >= 2 && old.Health == 0 && !old.Visible)
+                    {
+                        bodies += X3CommanderBreakClock.ReleaseBody(old.Owner.UseX3CameraEventSlot);
+                        return true;
+                    }
                     if (old.Enemy.Family != 4) return false;
                     if (page == clearedArc)
                     {

@@ -1,3 +1,4 @@
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Parity;
 
 namespace XSharp.Engine.Demos;
@@ -34,8 +35,29 @@ internal sealed partial class X3StageTaskClock
             return true;
         }
 
+        private bool Shatter(Actor old, Actor now, bool rotor)
+        {
+            if (old.Health != 0 || now.Health != 0 || now.Visible || old.X != now.X || old.Y != now.Y)
+                return false;
+            var clock = new X3CommanderBreakClock(rotor, old.X, after.Actors[PlayerPage].X);
+            var (pieces, blast) = clock.Advance(small, out int work);
+            for (int i = 0; i < 40; ++i)
+            {
+                ulong bit = 1UL << i;
+                if (((pieces | blast) & bit) == 0) continue;
+                if (!after.Actors.TryGetValue((ushort)(0x1818 + 32 * i), out var effect) ||
+                    (bit == blast ? effect.Owner is not X3SmallExplosionEffect :
+                        effect.Enemy is not { Family: 0x2B, Stage: 9 }))
+                    return false;
+            }
+            small |= pieces | blast;
+            bodies += work;
+            return true;
+        }
+
         private bool Commander(ushort page, Actor old, Actor now, byte side)
         {
+            if (old.Age >= 2 && old.Health == 0) return Shatter(old, now, rotor: false);
             if (old.Age == 0 && now.Age == 1)
                 return CommanderSetup(page, old, now);
             if (now.Age < 2 || old.Enemy.Phase is not (0 or 2 or 4 or 6)) return false;
@@ -48,7 +70,9 @@ internal sealed partial class X3StageTaskClock
                 // accelerates before the first check. A landing installs
                 // the run speed only after the second check.
                 bool running = old.Enemy.Phase == 6;
-                if (rotor != 0 || running && old.Enemy.Flight.Wait <= 1) return false;
+                // The rotor retains its slot through the first fall
+                // step while $04:EBD2 emits the fragments.
+                if (running ? rotor != 0 || old.Enemy.Flight.Wait <= 1 : rotor is not (0 or 4)) return false;
                 byte reach = (byte)(running ? 0 : 1);
                 var startActor = running ? old with { Motion = old.Motion with { Vx = now.Motion.Vx } } : old;
                 first = Terrain(page, old, startActor, 0xBCD3, reach);
