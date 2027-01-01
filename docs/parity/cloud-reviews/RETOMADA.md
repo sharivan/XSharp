@@ -77,7 +77,9 @@ O [contato do satélite](p01-x2-moth-satellite-wall.md) e a [retirada
 do Disk Boy e do escudo](p01-x2-moth-retirement.md) estendem o teste
 a 1.299 chegadas da CPU em 433 visitas até 623. A [coleta de vida](p01-x2-moth-grant.md)
 fecha o relógio de Neons em 917, com 2.181 chegadas em 727 visitas e os
-48 bytes de cada item ativo conferidos. Prossiga por Burner após 340.
+48 bytes de cada item ativo conferidos. Em Burner, a [troca de arma](p01-x2-moth-switching.md),
+o [congelamento](p01-x2-moth-frozen.md) e o [campo magnético ativo](p01-x2-moth-steady-field.md)
+levam o controle até 606, com 1.254 chegadas em 418 visitas.
 A validação dos demais campos de cena continua.
 O [diagnóstico por entrada](p01-x2-moth-dispatch.md) cruza o contador da
 lógica com as chamadas da CPU, sem deslocar o filme. Preserve a
@@ -199,7 +201,10 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   desde o reset, normal e quadro a quadro,
   repetiram 10.350 atualizações cada. Os controles independentes de
   [interrupção](x2-mechaniloid-clock.md) e de portas cobriram 6.920 e
-  6.870 atualizações. Faltam o percurso anterior, as respostas do
+  6.870 atualizações. Em seis chamadas, a [retomada a partir de
+  `$00:812B`](x2-mechaniloid-ports.md#the-previous-scheduler-post) chega
+  a `$00:CE75` no ciclo exato. Falta ligar o jogador à varredura dos itens.
+  Faltam também o restante do percurso anterior, as respostas do
   receptor derivadas do tempo, a integração comum e a confirmação visual.
 * **P02, X3.** A partir do primeiro estado de Frost Shield, as 21 esperas
   mantêm a posição, a velocidade, a câmera, a vida, o RNG e os contadores
@@ -218,7 +223,10 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   crescimento](p02-x3-ice-cues.md) completam as 398 tarefas medidas.
   Com o [gelo no chão](p02-x3-standing-ice.md), há 143 novas visitas
   avaliáveis. A CPU coincide em 530 de 541 e CX4 e os registros em 541.
-  A direção e o temporizador coincidem nas 5.481 visitas disponíveis.
+  Com a [carga inicial](p02-x3-early-charge.md), a [faísca lateral](p02-x3-lateral-spark.md),
+  a [saída do dash](p02-x3-dash-release.md) e o [reuso dos arcos](p02-x3-arc-reuse.md),
+  são 726 de 728 na CPU e 728 de 728 em CX4 e registros. Ainda faltam
+  4.753 orçamentos. A direção e o temporizador coincidem nas 5.481 visitas disponíveis.
   Com o [recorte dos fragmentos](p02-x3-fragment-clipping.md),
   o custo de CX4 coincide nas 398 tarefas. Os 11.032 pedidos do braço coincidem.
   Após corrigir as [trilhas](p02-x3-frost-trail-order.md), a [ordem de desenho](p02-x3-frost-live-order.md)
@@ -246,14 +254,14 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   cobre as 164 ocupações em Catfish e nos dois inícios de Morph Moth.
   O [controle de relógio](../native-x3-catfish-wait/README.md) repete três
   medições pareadas no BizHawk. No trecho até o coração, os [1.404 pedidos
-  do braço](p04-x3-arm-repeat-pose.md) e 44.492 campos de atores coincidem.
-  Ainda há 3.244 campos sem comparação. Na [subida de Catfish](p04-x3-catfish-climb-actor-slots.md)
+  do braço](p04-x3-arm-repeat-pose.md) e 47.230 campos de atores coincidem.
+  Ainda há 506 campos sem comparação. Na [subida de Catfish](p04-x3-catfish-climb-actor-slots.md)
   até 249, [4.174 registros e 6.482 pares ativos](p04-x3-catfish-climb-kick.md) coincidem.
   Até 320, são [5.072 registros e 7.471 pares ativos](p04-x3-catfish-climb-charges.md).
   A [espera da cápsula](p04-x3-catfish-capsule-wait.md) preserva as oito
   esperas e alinha posição, velocidade, câmera e animação nos 1.364 estados.
-  As [15.451 ocupações](p04-x3-catfish-capsule-slots.md) têm 97.573 campos
-  iguais e 4.602 sem leitura. Nas listas salvas, 8.430 pares conferem e 2.964
+  As [15.451 ocupações](p04-x3-catfish-capsule-slots.md) têm 100.361 campos
+  iguais e 1.814 sem leitura. Nas listas salvas, 8.430 pares conferem e 2.964
   não têm leitura. A [fila observada na CPU](p04-x3-catfish-climb-live.md)
   confirma todos os 10.787 pares ativos. A [proteção durante a espera](p04-x3-catfish-capsule-dispatch.md)
   e o controlador coincidem nos 1.364 estados. A família de estado bruta
@@ -261,7 +269,11 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   A gravação termina antes da aquisição. No [percurso do coração](p04-x3-catfish-heart-actors.md),
   os 5.120 registros e os 159 estados de posição do item estão associados.
   As listas ativas confirmam 1.174 pares nesse trecho e 3.104 em Neons.
-  Restam diferenças de posição, paleta e orientação em outros atores.
+  O [contato com os itens](p04-x3-catfish-heart-pass.md), a [orientação da
+  armadura](p04-x3-catfish-wall-facing.md) e as [referências de câmera](p04-x3-camera-marker-links.md)
+  deixam 28.512 campos iguais e 136 sem leitura nesse percurso. O [estado
+  salvo](p04-x3-spawn-saved-movement.md) confere nos 89 pedidos de movimento
+  do coração e 37 de Frost. Faltam os estados sem referência.
 * **B275.** Duas execuções do poço de Sigma em X2 coincidiram nas 1.016
   imagens, com 985 atualizações e 31 esperas. O grupo de testes do poço
   passou nos dez casos com as capturas locais.
