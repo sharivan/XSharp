@@ -12,7 +12,11 @@ public sealed class X2DashEffectControl
     private int age, dustCount;
 
     public X2DashEffectRequests Step(bool wasDashing, bool isDashing, bool submerged, byte logicCounter,
-        Vector beforeMotion, Vector afterMotion, bool freeSlot, bool waterSurface)
+        Vector beforeMotion, Vector afterMotion, bool freeSlot, bool waterSurface) =>
+        Step(wasDashing, isDashing, submerged, logicCounter, beforeMotion, afterMotion, freeSlot, waterSurface, false);
+
+    internal X2DashEffectRequests Step(bool wasDashing, bool isDashing, bool submerged, byte logicCounter,
+        Vector beforeMotion, Vector afterMotion, bool freeSlot, bool waterSurface, bool airborne)
     {
         if (!wasDashing && isDashing)
         {
@@ -25,7 +29,7 @@ public sealed class X2DashEffectControl
             return default;
         }
         age++;
-        bool emitDust = !submerged && !waterSurface && (logicCounter & 3) == 0 && dustCount < 6 && freeSlot;
+        bool emitDust = !airborne && !submerged && !waterSurface && (logicCounter & 3) == 0 && dustCount < 6 && freeSlot;
         if (emitDust)
             dustCount++;
         return new(emitDust, isDashing && age == 4,

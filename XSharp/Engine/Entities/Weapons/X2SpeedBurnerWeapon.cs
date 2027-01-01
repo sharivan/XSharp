@@ -39,6 +39,7 @@ public sealed class X2SpeedBurnerWeapon : X2SpecialWeapon,INativeWeaponAttack,IX
     public override WeaponAttackIdentity AttackIdentity=>new("speed_burner",Charged?"charged":"normal");
     public X2SpeedBurnerControl.State OrdinaryState=>fire.Snapshot;
     public bool Burning=>Charged&&dash.Active;
+    public bool GroundedStart => dash.GroundedStart;
     // $02:B06D/B078 sets player +$30. $02:B0FB clears it on immersion.
     // Alternating aura hit checks and the subsequent dry graphics are separate.
     internal bool ProtectsFromEnemyContact => Burning && !extinguished;

@@ -18,6 +18,7 @@ public sealed partial class PlayerWeaponController : Entity, IPlayerUpdateObserv
     private X2WallKickDustControl wallKickDust = new();
     private X2DashEffectControl dashEffects = new();
     private bool beforePlayerDashing;
+    [XSharp.Serialization.NotSerializable] private bool beforeAirDash;
     private byte initialCounter;
     private long initialFrame;
     public bool EnableNativeDust
@@ -42,11 +43,15 @@ public sealed partial class PlayerWeaponController : Entity, IPlayerUpdateObserv
     {
         movieAnimation?.BeforeUpdate(player, Engine.Demo);
         beforePlayerOrigin = player.Origin;
-        beforePlayerDashing = player.Dashing && !AirborneDash(player);
+        beforePlayerDashing = player.Dashing || player.AirDashing;
+        beforeAirDash = AirborneDash(player);
         poseClock.BeforeUpdate(player.State, player.Velocity.Y);
     }
-    private static bool AirborneDash(Player player) => player.AirDashing ||
-        Engine.Entities.OfType<X2SpeedBurnerWeapon>().Any(weapon => weapon.ControlsPlayer(player));
+    internal static X2SpeedBurnerWeapon? ActiveBurner(Player player) => player.Dashing
+        ? Engine.Entities.OfType<X2SpeedBurnerWeapon>().FirstOrDefault(weapon => weapon.ControlsPlayer(player))
+        : null;
+
+    private static bool AirborneDash(Player player) => player.AirDashing || ActiveBurner(player) is { GroundedStart: false };
 
     public void AfterPlayerMotion(Player player)
     {
@@ -59,8 +64,13 @@ public sealed partial class PlayerWeaponController : Entity, IPlayerUpdateObserv
         byte Tile(int x, int y) => (byte) (Engine.World.ForegroundLayout.GetMapFrom(new Vector(x, y) + Consts.WORLD_OFFSET)?.CollisionData ?? 0);
         bool waterSurface = Tile(beforePlayerOrigin.X.Floor(), beforePlayerOrigin.Y.Floor() + 34) == 17 ||
             Tile(beforePlayerOrigin.X.Floor(), beforePlayerOrigin.Y.Floor() + 16) == 17;
-        var dash = dashEffects.Step(beforePlayerDashing, player.Dashing && !AirborneDash(player), player.Underwater, counter,
-            beforePlayerOrigin, player.Origin, small.HasFree, waterSurface);
+        // $08:9CAB attempts ground smoke before the opposite-input exit.
+        // The player can enter $14 and leave it for $20 without moving.
+        bool enteredAndStopped = !beforePlayerDashing && player.PostDashing && player.PressedDash;
+        bool dashing = player.Dashing || player.AirDashing || enteredAndStopped;
+        bool airborne = dashing ? AirborneDash(player) : beforeAirDash;
+        var dash = dashEffects.Step(beforePlayerDashing && airborne == beforeAirDash, dashing,
+            player.Underwater, counter, beforePlayerOrigin, player.Origin, small.HasFree, waterSurface, airborne);
         void SpawnDust(NativeWallSlideDust particle)
         {
             if (!small.TryAllocate(particle.Index, out var nativeSlot))
@@ -78,6 +88,7 @@ public sealed partial class PlayerWeaponController : Entity, IPlayerUpdateObserv
             SpawnDust(Engine.Entities.Create<NativeDashSpark>(new
             {
                 Origin = dash.SparkOrigin,
+                Airborne = airborne,
                 PlayerOwner = player,
                 FacingRight = player.Direction == XSharp.Engine.Direction.RIGHT
             }));

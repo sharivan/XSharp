@@ -51,6 +51,8 @@ public sealed class NativeDashSpark : NativeWallSlideDust
     {
         get => playerOwner; set => playerOwner = Engine.Entities.GetReferenceTo(value);
     }
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    public bool Airborne { get; set; }
     public NativeDashSpark() : base(96, 1) { }
     public override byte NativeDispatchId => 0x0B;
     protected override byte AnimationSheet => 96;
@@ -59,7 +61,11 @@ public sealed class NativeDashSpark : NativeWallSlideDust
     protected override int VisualFrame => System.Math.Min(OriginalState.AnimationFrame - 5, 6);
     protected override void OnThink()
     {
-        if (PlayerOwner?.Dashing != true)
+        // $01:EB52 checks $14 or $54 only after initialization. The
+        // $5C/$5E Burner scripts also emit sparks but fail that next visit.
+        var owner = PlayerOwner;
+        if (owner == null || (Airborne ? !owner.AirDashing : !owner.Dashing) ||
+            PlayerWeaponController.ActiveBurner(owner) != null)
         {
             Kill();
             return;
