@@ -218,6 +218,13 @@ public sealed partial class SnesObjectPoolController : Entity
     internal static SnesObjectPoolController FindX2PlayerWeapons(BaseEngine engine) =>
         FindPlayerWeapons(engine, OriginalGame.X2);
 
+    // $CEBA visits weapons before the lower-address $0B48 readers.
+    // $CF00 visits late weapons after enemies, before the small-object pass.
+    internal static int? X2WeaponSubmissionIndex(Weapons.Weapon shot, bool late = false) =>
+        Engine.CurrentGame == OriginalGame.X2 && Engine.UseOriginalObjectSlots &&
+        FindX2PlayerWeapons(Engine)?.Pool.TryGetOwnedSlot(shot.Index, out var slot) == true
+            ? slot.Address - (late ? 0 : 0x1318) : null;
+
     internal static SnesObjectPoolController FindX3PlayerWeapons(BaseEngine engine) =>
         FindPlayerWeapons(engine, OriginalGame.X3);
 

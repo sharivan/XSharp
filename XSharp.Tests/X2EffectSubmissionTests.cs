@@ -1,7 +1,11 @@
 using System.Buffers.Binary;
 using System.Globalization;
+using XSharp.Enemies.X2;
+using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.IO;
 using XSharp.Gameplay.X2;
 using Xunit;
 using Presentation = XSharp.Tests.X2AirborneSearchTests.Presentation;
@@ -53,6 +57,42 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Null(new NativeDashDust().ReleasedQueue);
         Assert.Null(new NativeDashSpark().ReleasedQueue);
         Assert.Null(new ChargingEffect().ReleasedQueue);
+    }
+
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    public void X2EffectSubmissionOrdersTheStrikeChainHookAgainstSmokeAndSpark(bool charged, bool bounded)
+    {
+        var player = PrepareX2WeaponSlots(bounded, BaseEngine.StrikeChainWeaponId);
+        var fixture = LevelPackageTests.Fixture();
+        fixture["level.json"]["game"] = "X2";
+        using var archive = LevelPackageTests.Archive(fixture);
+        Set("customLevel", new JsonLevelLoader(LevelPackage.Read(archive)));
+        Assert.True(engine.TryFireSelectedWeapon(player, charged));
+        var hook = Assert.Single(engine.Entities.OfType<X2StrikeChainWeapon>());
+        if (!bounded)
+        {
+            Assert.Null(hook.ReleasedQueue);
+            return;
+        }
+
+        var smoke = X2SmallImage<NativeDashDust>(0x1838);
+        var spark = X2SmallImage<NativeDashSpark>(0x1858);
+        CheckX2EffectOrder(charged ? [smoke, hook, spark, player] : [hook, smoke, spark, player]);
+        if (!charged)
+        {
+            var shield = new DiskBoyShield();
+            shield.Initialize(engine.Entities.Create<DiskBoyControl>().Target, new(0x0D58, 0, 0));
+            hook.NotifySpawn();
+            hook.PostSpawn();
+            // $CEBA and $CF00 both submit on launch. Only $CF00 remains
+            // after that, behind the shield but still ahead of small smoke.
+            CheckX2EffectOrder([hook, shield, smoke]);
+            AdvanceSpecialSlot(hook);
+            CheckX2EffectOrder([shield, hook, smoke]);
+        }
     }
 
     private sealed class EffectCaptureAttribute : FactAttribute

@@ -33,6 +33,12 @@ public sealed class X2StrikeChainWeapon : X2SpecialWeapon, INativeWeaponAttack, 
     public override WeaponAttackIdentity AttackIdentity=>new("strike_chain",Charged?"charged":"normal");
     public X2StrikeChainControl Control => control;
     internal ushort OriginalSlotAddress => WeaponSlot.Address;
+    // The first of the two launch submissions wins overlaps. Later visits
+    // submit only in the late pass, behind enemies in the same queue.
+    protected override int? ObjectSubmissionIndex => SnesObjectPoolController.X2WeaponSubmissionIndex(
+        this, late: Alive && !Spawning && initializedFrame != Engine.FrameCounter);
+    protected override byte? OriginalObjectQueue => ObjectSubmissionIndex.HasValue
+        ? (byte)(Charged ? 2 : 0) : base.OriginalObjectQueue;
     internal byte? OriginalLaunchPose => LaunchPose;
     internal int? CarriedItemIndex => carriedItem?.TargetIndex;
     public bool HoldsFiringPose(Player player)=>player==PlayerOwner&&control.Alive&&
@@ -72,6 +78,8 @@ public sealed class X2StrikeChainWeapon : X2SpecialWeapon, INativeWeaponAttack, 
         base.OnThink();
         if (PlayerOwner == null || !PlayerOwner.Alive || PlayerOwner.MarkedToRemove || (!Engine.AllowSimultaneousWeaponFamilies && Engine.SelectedSpecialWeapon?.Id != BaseEngine.StrikeChainWeaponId))
         { control.Cancel(this); Kill(); return; }
+        if (initializedFrame != Engine.FrameCounter && WeaponSlot.Address != 0)
+            RefreshObjectOrder();
         // A native reservation has already initialized the script when
         // $00:D0F0 makes the first active visit in the same update.
         if (initializedFrame != Engine.FrameCounter || currentGunPose.HasValue)

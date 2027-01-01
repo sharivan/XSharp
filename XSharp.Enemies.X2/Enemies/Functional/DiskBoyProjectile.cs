@@ -19,6 +19,13 @@ internal sealed class DiskBoyProjectile : Enemy, INativeProjectileContact
     private SnesObjectSlot slot;
     private long initializedFrame;
     public override OriginalGame SoundGame => OriginalGame.X2;
+    protected override byte? OriginalObjectQueue => slot.Address == 0 ? base.OriginalObjectQueue : (byte)4;
+
+    // $00:CED4 visits the eight hostile shots before $00:CEEE visits
+    // enemies. Give them ranks immediately before the first enemy slot.
+    protected override int? ObjectSubmissionIndex => slot.Address == 0
+        ? base.ObjectSubmissionIndex : 0x0D18 - 8 + (slot.Address - 0x1318) / 64;
+
     public override int ControllerPriority => -100 + (slot.Address == 0 ? 0 : (slot.Address - 0x1318) / 64);
     [Precache]
     internal static void Precache()

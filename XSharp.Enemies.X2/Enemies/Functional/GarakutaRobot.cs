@@ -23,6 +23,8 @@ public sealed class GarakutaRobot : ContentEnemy
     } = new(typeof(GarakutaRobot), new(EnemyMotion.Stationary, EnemyAttack.None,
         EnemyDefense.Normal, Health: 6, Damage: 1, Speed: 0.5, Range: 160, Period: 64, Active: 75, JumpSpeed: 0, ShotSpeed: 2), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
+    protected override byte? OriginalObjectQueue => ObjectSubmissionIndex.HasValue ? (byte)4 : base.OriginalObjectQueue;
+    protected override int? ObjectSubmissionIndex => X2ActorDispatcher.CameraEnemyAddress(this);
     public override bool ReflectCrystalHunter => true; // Class 3, column 7.
     public override bool UsesGenericController => false;
     [Precache]

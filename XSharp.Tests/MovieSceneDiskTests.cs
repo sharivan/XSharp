@@ -49,6 +49,7 @@ public partial class CommonEnemyIntegrationTests
 
         CompleteDiskSpawns();
         Assert.True(shot.Visible);
+        Assert.Equal(0, shot.GetSpawnPriority([player]));
         Assert.Equal(new Vector(right ? 136 : 64, 90), shot.Origin);
         var initial = X2MovieActor(shot, dispatcher).GetProperty("controller");
         Assert.Equal(-3, initial.GetProperty("reference")[0].GetInt32());
