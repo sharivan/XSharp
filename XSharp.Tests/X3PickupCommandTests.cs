@@ -38,6 +38,7 @@ public sealed partial class PlayerWeaponSchedulingTests
         engine.HealthCapacity = 16;
         player.Health = 8;
         player.Heal(2);
+        player.RestoreCommandDash(new(default, false, false, false, false, 6));
 
         void Sample(Keys input, byte expected, bool paused = false)
         {
@@ -49,6 +50,7 @@ public sealed partial class PlayerWeaponSchedulingTests
             Set("paused", false);
             var state = player.CommandDashSnapshot;
             Assert.Equal(new CommandDashControl.State(Keys.RIGHT, expected), state.Parser);
+            Assert.Equal((byte)6, state.WallRemaining);
             Assert.False(state.Active);
             Assert.False(state.Started);
         }
