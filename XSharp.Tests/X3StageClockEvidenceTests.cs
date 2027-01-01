@@ -68,7 +68,9 @@ public sealed class X3StageClockEvidenceTests
             809, 838, 2891, 2914, 3988, 4356, // Counterclockwise turn.
             839,                            // Rotor loss starts the rotating pair.
             842, 849, 856, 884, 898,         // Hover reversal and clockwise turns.
-            1626, 4360                       // Braking reaches the wait state.
+            1626, 4360,                     // Braking reaches the wait state.
+            332, 756, 827, 889, 2670, 2704, // Ground dash entry reloads active armor.
+            2916, 3101                      // The rising jump also reloads it.
         ];
         foreach (int task in exact) Assert.Contains(task, measured.Keys);
         Assert.Contains(2910, measured.Keys);

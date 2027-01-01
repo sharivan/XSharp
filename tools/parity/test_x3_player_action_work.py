@@ -69,6 +69,20 @@ class PlayerActionChecks(unittest.TestCase):
         self.assertNotIn(0x04AD32, released)
         self.assertEqual(0, released.cpu.byte(0x0A30))
 
+    def test_ground_dash_resets_all_armor_controls_before_the_follower_pass(self):
+        for start in (False, True):
+            for left in (False, True):
+                with self.subTest(start=start, left=left):
+                    markers = {0x0AE9: 1, 0x0B09: 2, 0x0B29: 255}
+                    fields = {5: 20, 8: 40, 0x11: 0x22 if left else 0x62,
+                              0x37: 0x42 if left else 0x41, 0x69: 0 if left else 64}
+                    if start:
+                        fields.update({0x36: 128, 0x3A: 128})
+                    trace, _, _ = self.visit(fields | markers)
+                    for pc, (address, value) in zip((0x04A680, 0x04A683, 0x04A686), markers.items()):
+                        self.assertEqual(start, pc in trace)
+                        self.assertEqual(0 if start else value, trace.cpu.byte(address))
+
     def test_left_dash_executes_both_sign_adjustments(self):
         for left in (False, True):
             trace, clocks, _ = self.visit({

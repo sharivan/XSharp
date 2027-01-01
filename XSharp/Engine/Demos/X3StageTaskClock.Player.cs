@@ -121,7 +121,10 @@ internal sealed partial class X3StageTaskClock
                 display += X3AnimationTick.MinimumCycles(PlayerPage, true) + X3AnimationTick.LoopCycles(PlayerPage);
             else
             {
-                Tick(PlayerPage, old, now, rise || start || now.Image == 3 && old.Image is < 3 or > 12);
+                // $04:A680..A686 clear +01 on all three armor slots
+                // when the player installs a new movement script.
+                rebindArmor = rise || start || now.Image == 3 && old.Image is < 3 or > 12;
+                Tick(PlayerPage, old, now, rebindArmor);
                 // The walk reaches $3F:CEFE. Only the image read at
                 // $04:B9A7 crosses the page on that three-byte entry.
                 if (before.Movement == PlayerState.WALK && old.Image == 11 && now.Image == 12)
