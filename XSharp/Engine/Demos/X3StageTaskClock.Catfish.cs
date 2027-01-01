@@ -106,14 +106,9 @@ internal sealed partial class X3StageTaskClock
             var (vx, vy, _) = entry.Advance(out int body);
             if (release)
             {
-                // $04:84B0 cancels the rise and installs the fall script.
-                // $8508 steers again, bypassing the second indexed JMP.
                 // $04:A680..A686 clear +01 before the equipment pass.
                 rebindArmor = true;
-                int turn = entry.Direction switch { 0 => 330, 1 => 522, _ => 500 };
-                int cancel = 52 + 62 + 46 + 38 + 46 + 60 + 42 + 46 + 42 + 24;
-                int enter = 76 + 46 + 74 + 232 + 238 + 42 + 108 + 46 + 490 + 42 + 22 + 60 + 46;
-                body += 394 + turn + cancel + enter + 30 + 62 + 1178 + 42 - 76;
+                body += entry.JumpRelease(now.Right);
             }
             var step = Move(PlayerPage, old.Motion with { Vx = vx, Vy = vy }, X3MotionKind.SubtractBoth, ay: 64);
             // $04:C529 adds reach only when the airborne flag is clear.
