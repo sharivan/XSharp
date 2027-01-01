@@ -61,6 +61,8 @@ internal sealed class X2EntryMovement
             charge = new();
             charge.Restore(teleport.Charge);
         }
+        if (Burner is { Active: false })
+            return VisitSelection(clock, tile, arms);
         if ((clock.Pressed & 0x30) != 0)
             throw new NotSupportedException("The X2 entrance charge changed weapon.");
         if (Burner is { Active: true }) return VisitBurner(clock, tile, arms);
@@ -111,6 +113,32 @@ internal sealed class X2EntryMovement
             weapons: flame.Carrier is { } carrier ? [carrier] : []);
         clock.ResolveChargingPlayer(floorState, 0, tile, Particle, charge!.Snapshot, Inventory.Health, arms,
             enemies[..count], [flame.HandlerMasterCycles]);
+        return PendingCommand();
+    }
+
+    private X2NmiAudioState VisitSelection(X2NormalGameplayClock clock, Func<ushort, ushort, byte> tile, bool arms)
+    {
+        var prior = clock.Player;
+        var next = clock.DispatchEntrySelection(Occupied, tile, arms, Arm.WeaponMask, Particle);
+        Occupied = next.SmallSlots;
+        X2NormalStageTasks.AllocateEffects(prior, next, effects, fractions);
+        if (next.SelectionSound is byte sound) commands.Enqueue(sound);
+        if (next.RefreshArmor && next.Player.Mode is 0x54 or 0x14) commands.Enqueue(10);
+        if (next.ChargeParticleRequested) commands.Enqueue(2);
+        if (prior.Mode is 8 or 6 && next.Player.Mode is 4 or 10)
+        {
+            floorState = 0;
+            commands.Enqueue(9);
+        }
+        if (prior is { Mode: 6 or 0x10, Substate: 0 }) commands.Enqueue(8);
+        if (prior is { Mode: 0x12, Substate: 0 }) commands.Enqueue(0x12);
+        if (next.Player.Mode == 0x12) floorState = 0;
+        if (next.Player.Mode == 6 && prior.Mode is not (6 or 0x10) || next.Player.Mode == 8 && prior.Mode != 8)
+            floorState = 8;
+        Span<int> enemies = stackalloc int[15];
+        int count = Actors.Visit(clock, tile, ref Occupied, enemies, commands, floorState);
+        clock.ResolveChargingPlayer(floorState, 0, tile, Particle, clock.Player.ArmCharge, Inventory.Health,
+            arms, enemies[..count]);
         return PendingCommand();
     }
 

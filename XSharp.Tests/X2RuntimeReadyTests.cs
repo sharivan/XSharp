@@ -51,7 +51,7 @@ public sealed class X2RuntimeReadyTests
 
     [BizHawkCaptureTheory("XSHARP_TEST_MOVIES")]
     [InlineData("Moth Stage (begin with neons)", null, 2295702470L, 288, 917)]
-    [InlineData("Moth Stage (begin with burner)", "item_tracer", 2295723112L, 287, 367)]
+    [InlineData("Moth Stage (begin with burner)", "item_tracer", 2295723112L, 287, 400)]
     [InlineData("Moth Stage (slope jumps)", null, null, 0, 0)]
     public void OnlyAnUnassistedBlockedStartResumesTheTransfer(
         string name, string? weapon, long? playerReturn, int firstEnemy, int through)
@@ -132,6 +132,7 @@ public sealed class X2RuntimeReadyTests
         using var scene = Environment.GetEnvironmentVariable("XSHARP_TEST_X2_CAPTURES") is { Length: > 0 } rootPath
             ? File.OpenRead(Path.Combine(rootPath, name, "scene-memory.bin")) : null;
         var arrivals = new List<(int Display, int Address, long Ticks)>();
+        bool burner = name == "Moth Stage (begin with burner)";
         int held = 0;
         for (int display = 189; display <= through; ++display)
         {
@@ -243,7 +244,7 @@ public sealed class X2RuntimeReadyTests
                 Assert.Equal(1, body.Support!.Value.Slot);
                 Assert.Equal(8, body.Support.Value.Timer);
             }
-            if (name == "Moth Stage (begin with burner)" && display is >= 340 and <= 367)
+            if (burner && display is >= 340 and <= 367)
             {
                 bool active = display is >= 341 and < 367;
                 Assert.Equal(active, stage.Burner?.Active == true);
@@ -255,7 +256,21 @@ public sealed class X2RuntimeReadyTests
                 if (display == 367)
                     Assert.Equal(0x10D8, stage.Burner!.ReleasedSlot.Address);
             }
-            if (display is >= 396 and < 607)
+            if (burner && display is >= 368 and <= 400)
+            {
+                Assert.Equal(display switch { < 377 => 16, < 379 => 12, < 395 => 0, _ => 2 },
+                    clock.Player.Arm.Weapon33);
+                Assert.Equal(display < 394 ? 8 : 0x54, clock.Player.Mode);
+                Assert.Equal(0, clock.Player.Shot.Active35);
+                if (display >= 382)
+                {
+                    var guard = Assert.IsType<X2EntryDiskBoy>(stage.Actors.Disk);
+                    Assert.Equal(new X2PendingEnemy(0, 0x49, 0, 720, 896, 0xFA1B), guard.Placement);
+                    Assert.Equal(display == 382 ? -1 : 3, guard.ShieldSlot);
+                    if (display >= 384) Assert.Equal(59 - (display - 384), guard.Timer);
+                }
+            }
+            if (!burner && display is >= 396 and < 607)
             {
                 var guard = Assert.IsType<X2EntryDiskBoy>(stage.Actors.Disk);
                 Assert.Equal(new X2PendingEnemy(0, 0x49, 0, 720, 896, 0xFA1B), guard.Placement);

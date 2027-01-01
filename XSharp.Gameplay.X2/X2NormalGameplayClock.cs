@@ -245,7 +245,16 @@ public sealed partial class X2NormalGameplayClock
     {
         if (bank06.Length != 0x8000 || weaponStock.Length != 21)
             throw new ArgumentException("A live X2 inventory and bank $06 are required.");
-        var work = DispatchPlayerCore(smallSlots, readTile, false, weaponSlots, null, armUpgrade, bank06);
+        return DispatchEntrySelection(smallSlots, readTile, armUpgrade, weaponSlots, particle, bank06);
+    }
+
+    internal X2PlayerDispatchWork DispatchEntrySelection(ulong smallSlots, Func<ushort, ushort, byte> readTile,
+        bool armUpgrade, ushort weaponSlots, X2ChargeParticleTask particle, ReadOnlySpan<byte> bank06 = default)
+    {
+        if (weaponStock.Length != 21)
+            throw new NotSupportedException("The X2 selector needs the live weapon inventory.");
+        var work = DispatchPlayerCore(smallSlots, readTile, false, weaponSlots, null, armUpgrade, bank06,
+            selectWeapon: true);
         if (work.ChargeParticleRequested)
             Player = Player with { Arm = Player.Arm with { TriggerA5 = particle.Request(Player.Arm.TriggerA5) } };
         return work;
@@ -253,7 +262,7 @@ public sealed partial class X2NormalGameplayClock
 
     private X2PlayerDispatchWork DispatchPlayerCore(ulong smallSlots, Func<ushort, ushort, byte> readTile,
         bool canStartDashShot, ushort? weaponSlots, X2BusterChargeControl? charge, bool armUpgrade = false,
-        ReadOnlySpan<byte> selectionBank = default)
+        ReadOnlySpan<byte> selectionBank = default, bool selectWeapon = false)
     {
         Start(X2NormalGameplayPhase.Player);
         bool held = heldSubstateA6.HasValue && lockedFall.Lock6E != 0;
@@ -280,7 +289,7 @@ public sealed partial class X2NormalGameplayClock
                 lockedFall = lockedFall with { ActionA3 = 0 };
             }
         }
-        else if (!selectionBank.IsEmpty)
+        else if (selectWeapon)
         {
             ushort inventory = 0;
             for (int slot = 1; slot <= 10; slot++)
