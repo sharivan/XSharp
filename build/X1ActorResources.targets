@@ -13,6 +13,7 @@
       <Group ParameterType="System.Int32" Required="true" />
       <Graphics ParameterType="System.Int32" Required="true" />
       <OverlayGraphics ParameterType="System.String" />
+      <RequestedBytes ParameterType="System.Int32" />
       <Palette ParameterType="System.Int32" Required="true" />
       <Count ParameterType="System.Int32" Required="true" />
       <Digest ParameterType="System.String" Required="true" />
@@ -41,6 +42,14 @@
                 int graphics = 0x86F6F7 + 5 * resource;
                 int size = word(graphics), cursor = offset(pointer(graphics + 2));
                 if (size == 0 || size % 32 != 0) throw new InvalidDataException("Partial X1 actor tile.");
+                // A staging stream can hold more graphics than the active
+                // scatter script transfers. Read only the verified prefix.
+                if (RequestedBytes != 0)
+                {
+                    if (RequestedBytes < 0 || RequestedBytes > size || RequestedBytes % 32 != 0 || transfers.Length != 1)
+                        throw new InvalidDataException("Invalid X1 transfer prefix.");
+                    size = RequestedBytes;
+                }
                 var tiles = new byte[size];
                 // Eight decoded bytes per X1 control byte, MSB first.
                 for (int row = 0; row < size / 8; row++)

@@ -13,7 +13,27 @@ namespace XSharp.Enemies.X1;
 /// native RNG branching and script-driven transformations.</summary>
 public sealed class RollingGabyoall : OriginalAnimatedEnemy, IEntitySnapshotListener
 {
-    public static EnemyDefinition Data { get; } = new(typeof(RollingGabyoall), new(EnemyMotion.Fly, EnemyAttack.None, EnemyDefense.Armored, Health: 1, Damage: 3), nativeAnimation: true);
+    public static EnemyDefinition Data { get; } = new(typeof(RollingGabyoall), new(EnemyMotion.Fly, EnemyAttack.None, EnemyDefense.Armored, Health: 1, Damage: 3), nativeAnimation: true)
+    {
+        PreparePalette = () =>
+        {
+            using var stream = OpenCrawler();
+            return Array.ConvertAll(BaseEngine.ReadX1ObjectPalette(stream), XSharp.Graphics.Color.FromBgra);
+        },
+        PrepareTexture = texture =>
+        {
+            using var stream = OpenCrawler();
+            var crops = Data.Art.Frames.Select(f =>
+                new Box(f.Left + f.OriginX, f.Top + f.OriginY, f.Left, f.Top, f.Width, f.Height)).ToArray();
+            BaseEngine.CopyX1ObjectPoses(stream, texture, crops);
+        }
+    };
+
+    private static Stream OpenCrawler() =>
+        typeof(RollingGabyoall).Assembly.GetManifestResourceStream("X1Crawler.15.bin")
+        ?? throw new InvalidDataException("Missing X1 crawler graphics.");
+
+    public override byte? OriginalObjectPalette => 5;
     public override EnemyDefinition Definition => Data;
     [Precache]
     internal static void Precache()

@@ -1,0 +1,20 @@
+<Project>
+  <Import Project="X1ActorResources.targets" Condition="'$(X1ActorResourcesImported)' != 'true'" />
+  <PropertyGroup>
+    <X1CrawlerSource>$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx</X1CrawlerSource>
+  </PropertyGroup>
+  <!-- Resource $15 moves two strips of ten and eight tiles from a larger stream. -->
+  <Target Name="ExtractX1Crawler"
+          Inputs="$(X1CrawlerSource);$(MSBuildThisFileFullPath);$(MSBuildThisFileDirectory)X1ActorResources.targets"
+          Outputs="$(IntermediateOutputPath)X1Crawler.15.bin">
+    <ReadX1ActorSprites Source="$(X1CrawlerSource)" Group="21" Graphics="21" Palette="38" Count="8" RequestedBytes="576"
+                        Digest="E5CF7D283406A0733786B4EFA30A22B92C512623654E0B3588C627E0615782BA"
+                        Destination="$(IntermediateOutputPath)X1Crawler.15.bin" />
+  </Target>
+  <Target Name="IncludeX1Crawler" BeforeTargets="PrepareForBuild" DependsOnTargets="ExtractX1Crawler">
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)X1Crawler.15.bin" LogicalName="X1Crawler.15.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)X1Crawler.15.bin" />
+    </ItemGroup>
+  </Target>
+</Project>

@@ -124,6 +124,8 @@ public sealed class EnemyDefinition
     public Func<ushort, Vector, object> PlacementParameters { get; init; }
     /// <summary>Optional preparation of the in-memory sheet before its frames are indexed.</summary>
     public Action<ITexture>? PrepareTexture { get; init; }
+    /// <summary>Runtime colors for replaced pixels. Art.Palette describes the source PNG.</summary>
+    public Func<Color[]>? PreparePalette { get; init; }
     public string Key => ActorType.FullName;
     public Box Hitbox => new(0, 0, Art.Hitbox[0], Art.Hitbox[1],
         Art.Hitbox[2] - Art.Hitbox[0], Art.Hitbox[3] - Art.Hitbox[1]);
@@ -160,7 +162,7 @@ public sealed class EnemyDefinition
         // Original-game identity belongs to the definition, not the host assembly's name.
         // This also prepares deferred actors imported into a stage from another game.
         engine.PrecacheNativeSoundContext(Enum.Parse<XSharp.Engine.Content.OriginalGame>(definition.Art.Game, true));
-        var colors = definition.Art.Palette.Select(c => new Color(c[0], c[1], c[2], c[3])).ToArray();
+        var colors = definition.PreparePalette?.Invoke() ?? definition.Art.Palette.Select(c => new Color(c[0], c[1], c[2], c[3])).ToArray();
         colors[0] = Color.Transparent;
         var palette = engine.PrecachePalette(definition.Key, colors);
         var sheet = engine.CreateSpriteSheet(definition.Key, true, true);

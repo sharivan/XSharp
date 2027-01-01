@@ -20,3 +20,12 @@ boundaries, stored velocity, direction, decision timing, animation, contact
 boxes and shot responses using the existing headless fixture. This review
 does not establish weapon damage table equivalence, native collision order,
 slot lifetime, visual fidelity or whole-scene parity.
+
+## Stage 04 graphics, B309
+
+The [transfer review](../../../parity/cloud-reviews/b309-factory-colors.md)
+identifies palette $0026 and two runs from the start of resource $15.
+The stage package test now counts all eight poses at each of the seven
+placements facing both ways. The texture test verifies the assembled
+colors and transparency against an independent digest. This leaves the
+$4C emitter, its falling drops and normal camera transitions to check.

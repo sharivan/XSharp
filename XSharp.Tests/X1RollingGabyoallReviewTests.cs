@@ -1,4 +1,6 @@
+using System.Security.Cryptography;
 using XSharp.Enemies.X1;
+using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -7,6 +9,39 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Fact]
+    public void X1RollingGabyoallUsesBothTransferRowsAndTheStagePalette()
+    {
+        var data = RollingGabyoall.Data;
+        using var texture = new LevelReaderTests.MemoryTexture(256, 31, Format.A8R8G8B8);
+        Array.Fill(texture.Bytes, (byte)0xAD);
+        data.PrepareTexture!(texture);
+        using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var opaque = new List<int>();
+        var palette = data.PreparePalette!().Select(c => ((int)c.B, (int)c.G, (int)c.R, (int)c.A)).ToHashSet();
+        foreach (var frame in data.Art.Frames)
+        {
+            int count = 0;
+            for (int y = 0; y < frame.Height; y++)
+            {
+                int start = (frame.Top + y) * texture.Pitch + frame.Left * 4;
+                digest.AppendData(texture.Bytes, start, frame.Width * 4);
+                for (int x = start; x < start + frame.Width * 4; x += 4)
+                {
+                    var b = texture.Bytes;
+                    if (b[x + 3] == 0) continue;
+                    count++;
+                    Assert.Contains(((int)b[x], (int)b[x + 1], (int)b[x + 2], (int)b[x + 3]), palette);
+                }
+            }
+            opaque.Add(count);
+        }
+        // Stage 04, set 3. Independent composition from the two CPU transfers.
+        Assert.Equal(new[] { 308, 328, 302, 328, 210, 210, 0, 308 }, opaque);
+        Assert.Equal("89FAA1BEDC4F84C4C34E51A83DF401031331A15C6EC3D06A4D8F4D79C1F2403F",
+            Convert.ToHexString(digest.GetHashAndReset()));
+    }
+
     private RollingGabyoall SpawnRollingGabyoall(int playerX, ushort seed)
     {
         Prepare(typeof(RollingGabyoall));

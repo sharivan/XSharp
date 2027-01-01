@@ -31,6 +31,15 @@ public abstract partial class BaseEngine
         return indexed ? group with { Palette = colors } : group;
     }
 
+    public static int[] ReadX1ObjectPalette(Stream source)
+    {
+        using var reader = new BinaryReader(source, System.Text.Encoding.UTF8, true);
+        reader.ReadUInt16(); // pose count
+        int bytes = reader.ReadUInt16();
+        source.Seek(bytes, SeekOrigin.Current);
+        return NativeObjectArt.ReadColors(reader);
+    }
+
     /// <summary>Apply scattered OBJ transfers to a legacy atlas while preserving
     /// its sequence indices, crop positions, pivots and shared palette.</summary>
     public static void CopyX1ObjectPoses(Stream source, ITexture texture, ReadOnlySpan<Box> crops)
