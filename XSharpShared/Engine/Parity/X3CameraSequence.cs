@@ -1,0 +1,112 @@
+using System;
+using System.Buffers.Binary;
+using System.Collections.Generic;
+
+namespace XSharp.Engine.Parity;
+
+internal sealed record X3CameraVisit(long PlayerAt, long CameraAt, long ClearedAt, X3Cx4Command Command,
+    IReadOnlyList<X3SpriteCall> Records, X3BlockedNmi? Discarded, X3TaskInterrupt? Interrupt,
+    X3StagingTransfer? Transfer);
+
+internal ref partial struct X3TaskReturnClock
+{
+    /// <summary>
+    /// Consecutive ordinary X3 visits beginning in a verified scheduler
+    /// load. The actor producer supplies its CPU work, event links, display
+    /// records and competing uploads. No subsequent timestamp, controller
+    /// history, worker descriptor or hold decision is an input.
+    /// </summary>
+    internal sealed class CameraSequence
+    {
+        private readonly X3Cx4Program program;
+        private readonly byte stage;
+        private StagingSequence? staging;
+
+        public X3TaskLoad Current { get; private set; }
+        public long? NextPlayerAt { get; private set; }
+
+        public CameraSequence(X3Cx4Program program, long edge, int remaining, ReadOnlySpan<byte> initial,
+            X3PadSample first, bool? portReady = null)
+        {
+            var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(edge);
+            Current = ResumeFromPendingLoad(clock, initial, remaining, first, portReady);
+            NextPlayerAt = clock.MasterCycles;
+            this.program = program;
+            stage = initial[0x1FAE];
+        }
+
+        /// <summary>
+        /// The first available pad belongs to the next physical display.
+        /// Only a blocked post consumes a second one. With no further pad
+        /// the final ordinary visit can end at the acknowledgement.
+        /// </summary>
+        public X3CameraVisit Advance(int actorCycles, ReadOnlySpan<byte> scene, ReadOnlySpan<X3EventMarker> directory,
+            byte? request, X3PadSample? next, X3PadSample? following = null, bool? portReady = null)
+        {
+            if (NextPlayerAt is not long playerAt)
+                throw new InvalidOperationException("The last player visit has already returned.");
+            if (actorCycles is <= 0 or >= 262 * 1364 || (actorCycles & 1) != 0)
+                throw new ArgumentOutOfRangeException(nameof(actorCycles));
+            if (scene.Length != 8192 || scene[0x1FAE] != stage)
+                throw new ArgumentException("Expected a producer from this stage.", nameof(scene));
+            if (scene[0x40] != 0 || scene[0x90] != 0 || scene[0xF5] != 0 || staging != null && request.HasValue)
+                throw new NotSupportedException("An overlapping loader cannot provide a scene.");
+            var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(playerAt);
+            if (clock.AdvanceCpuWork(actorCycles).VBlankEdges != 0)
+                throw new NotSupportedException("An interrupt during actor work needs a separate continuation.");
+            long cameraAt = clock.MasterCycles;
+            byte[] state = scene.ToArray();
+            state[0x9CB] = Current.TaskCounter;
+            state[0x9CF] = Current.NormalHandler.VideoCounter;
+            WritePad(state.AsSpan(0xA8), Current.NormalHandler.First);
+            WritePad(state.AsSpan(0xAE), Current.NormalHandler.Second);
+
+            var group = request is byte id ? new StagingSequence(program, stage, id) : staging;
+            if (group != null)
+            {
+                if (next is not X3PadSample sample)
+                    throw new NotSupportedException("A pending object load needs the following post.");
+                var visit = group.Advance(cameraAt, state, directory, sample, portReady);
+                Current = new(visit.Handler, 0x13D, visit.TaskCounter);
+                NextPlayerAt = visit.NextPlayerAt;
+                staging = group.Released ? null : group;
+                return new(playerAt, cameraAt, visit.ClearedAt, visit.Command, visit.Records,
+                    null, visit.Interrupt, visit.Transfer);
+            }
+
+            var pending = next.GetValueOrDefault();
+            var path = new X3TaskReturnClock(clock, state, pending.First, pending.Second, Entry.CameraEvents, 0x13B);
+            var work = path.SubmitFromCameraEvents(state, directory, default, program);
+            if (work.Sprites.Command is not { } command || path.stack != 0x13D)
+                throw new NotSupportedException("Expected the ordinary player return.");
+            var acknowledgement = path.Yield();
+            if (!acknowledgement.PostCleared)
+                throw new NotSupportedException("Another task ran before the post was cleared.");
+            long cleared = clock.MasterCycles;
+            if (!next.HasValue)
+            {
+                if (following.HasValue || acknowledgement.Interrupt.HasValue || clock.Scanline >= 225)
+                    throw new NotSupportedException("The final task needs another physical display.");
+                NextPlayerAt = null;
+                return new(playerAt, cameraAt, cleared, command, work.Sprites.Records, null, null, null);
+            }
+
+            var admitted = acknowledgement.Interrupt?.BlockedHandler == null ? pending :
+                following ?? throw new NotSupportedException("A blocked post needs another controller sample.");
+            var strips = X3CameraStripClock.FromOrdinaryScan(state);
+            var transfers = path.PlanNormal(strips.Payloads, admitted, portReady);
+            var task = path.AfterAcknowledgement(acknowledgement, transfers, admitted, path.stack + 5);
+            Current = new(task.NormalHandler, task.StackPointer, task.TaskCounter);
+            NextPlayerAt = clock.MasterCycles;
+            return new(playerAt, cameraAt, cleared, command, work.Sprites.Records, task.DiscardedPost,
+                task.NormalInterrupt, null);
+        }
+
+        private static void WritePad(Span<byte> state, X3Pad value)
+        {
+            BinaryPrimitives.WriteUInt16LittleEndian(state, value.Current);
+            BinaryPrimitives.WriteUInt16LittleEndian(state[2..], value.Previous);
+            BinaryPrimitives.WriteUInt16LittleEndian(state[4..], value.Pressed);
+        }
+    }
+}

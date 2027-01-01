@@ -150,7 +150,7 @@ public sealed partial class X3StagingTransferTests
     private sealed record Visit(string Key, int Sample, long Camera, byte[] Memory, byte[] Links, long Yield,
         long Clear, int Device, int Pages, int Reads, long Next, long? Grant = null);
 
-    private static byte[] ReadImage()
+    internal static byte[] ReadImage()
     {
         var image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
         Assert.Equal("65B03268AFAC296330E8FF8D60DD0825879E13ED658B37713C034A3BD074F1D7",
@@ -171,7 +171,7 @@ public sealed partial class X3StagingTransferTests
     private static List<Visit> TransferVisits() =>
         ReadVisits(Capture, "CEE4F04B4E18B14766D9F73922D374CFB6B62CE63FEC25F5BA4E447372E29418");
 
-    private static (byte[] Scene, DemoMovie Movie) ReadRecording(string key)
+    internal static (byte[] Scene, DemoMovie Movie) ReadRecording(string key)
     {
         var (title, sceneHash, movieHash) = key switch
         {

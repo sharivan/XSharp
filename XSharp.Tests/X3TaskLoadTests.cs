@@ -12,7 +12,7 @@ public sealed class X3TaskLoadTests
 {
     private const long Edge = 225 * 1364;
 
-    private static byte[] Waiting()
+    internal static byte[] Waiting()
     {
         var ram = new byte[8192];
         Convert.FromHexString("0201000038013F01").CopyTo(ram, 0x30);
