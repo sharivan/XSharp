@@ -1,6 +1,7 @@
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Games;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Tools.Enemies;
@@ -17,6 +18,13 @@ public sealed class RideArmorPilotSourceTests
             if (!File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_" + game)))
                 Skip = $"Set XSHARP_TEST_ROM_{game} to the supplied {game} image.";
         }
+    }
+
+    [PilotSource("X1")]
+    public void X1PilotFollowsAllTwentyThreeRiderImagesIncludingBoardingAndPunches()
+    {
+        var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X1")!);
+        Check(rom, OriginalGame.X1, 23, 23);
     }
 
     [PilotSource("X3")]
@@ -48,7 +56,7 @@ public sealed class RideArmorPilotSourceTests
             bool Has(int tile) => pieces.Any(p => p.Tile == tile);
             bool punching = Has(2);
             var expected = punching
-                ? Has(18) ? PilotCell.Windup : game == OriginalGame.X2 ? PilotCell.StrikeX2 : PilotCell.StrikeX3
+                ? Has(18) ? PilotCell.Windup : game == OriginalGame.X3 ? PilotCell.StrikeX3 : PilotCell.StrikeX2
                 : Has(21) ? PilotCell.Wide : Has(5) ? PilotCell.Middle : PilotCell.Narrow;
             Assert.Equal(expected, pose.Cell);
             // Two strike images split the central 16x16 piece into 8x8 pieces.
@@ -82,7 +90,12 @@ public sealed class RideArmorPilotSourceTests
             Assert.True(RideArmorPilotPose.TryGet(OriginalGame.X2, image, out var pose));
             Assert.NotEqual(PilotCell.StrikeX3, pose.Cell);
         }
-        Assert.False(RideArmorPilotPose.TryGet(OriginalGame.X1, 0, out _));
+        for (int image = 0; image < 23; image++)
+        {
+            Assert.True(RideArmorPilotPose.TryGet(OriginalGame.X1, image, out var pose));
+            Assert.NotEqual(PilotCell.StrikeX3, pose.Cell);
+        }
+        Assert.False(RideArmorPilotPose.TryGet(OriginalGame.X1, 23, out _));
         Assert.False(RideArmorPilotPose.TryGet(OriginalGame.X2, 36, out _));
         Assert.False(RideArmorPilotPose.TryGet(OriginalGame.X3, 47, out _));
     }
@@ -90,6 +103,52 @@ public sealed class RideArmorPilotSourceTests
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Fact]
+    public void X1PilotAtlasSilhouettesMatchTheOriginalRiderInBothDirections()
+    {
+        string root = NativeLevelAnimationTests.Root;
+        string rider = Path.Combine(root, "XSharp.Objects.X1", "Assets", "Objects", "RideArmorRider");
+        var frames = System.Text.Json.JsonSerializer.Deserialize<XSharp.Objects.Common.OriginalObjectArt>(
+            File.ReadAllBytes(rider + ".json"))!.Frames;
+        using var png = File.OpenRead(rider + ".png");
+        using var sheet = File.OpenRead(Path.Combine(root, "XSharp", "Assets", "Sprites", "X", "X.png"));
+        byte[] native = RgbSheetReader.ReadRgba(png, 192, 72);
+        byte[] atlas = RgbSheetReader.ReadRgba(sheet, 1420, 3294);
+        using var art = new MemorySheet();
+        engine.BuildNativePlayerArmorGraphics(art);
+
+        Assert.Equal(23, frames.Length);
+        for (int image = 0; image < frames.Length; image++)
+        {
+            Assert.True(RideArmorPilotPose.TryGet(OriginalGame.X1, image, out var pose));
+            Assert.True(engine.TryGetRideArmorPilotLayers(pose.Cell, ArmorLoadout.Empty, out var layers));
+            var crop = layers.Base.SourceBox;
+            var frame = frames[image];
+            foreach (var facing in new[] { Direction.LEFT, Direction.RIGHT })
+            {
+                var expected = new HashSet<(int, int)>();
+                var actual = new HashSet<(int, int)>();
+                for (int y = 0; y < frame.Height; y++)
+                for (int x = 0; x < frame.Width; x++)
+                {
+                    if (native[4 * ((frame.Top + y) * 192 + frame.Left + x) + 3] == 0) continue;
+                    int dx = x - frame.OriginX;
+                    expected.Add((facing == Direction.LEFT ? dx : -1 - dx, y - frame.OriginY));
+                }
+                var pivot = pose.Pivot(Vector.NULL_VECTOR, facing);
+                for (int y = crop.Top.Floor(); y < crop.Bottom.Floor(); y++)
+                for (int x = crop.Left.Floor(); x < crop.Right.Floor(); x++)
+                {
+                    if (atlas[4 * (y * 1420 + x) + 3] == 0) continue;
+                    int dx = x - crop.Origin.X.Floor();
+                    actual.Add((pivot.X.Floor() + (facing == Direction.RIGHT ? dx : -1 - dx),
+                        pivot.Y.Floor() + y - crop.Origin.Y.Floor()));
+                }
+                Assert.True(expected.SetEquals(actual), $"Image {image} facing {facing}");
+            }
+        }
+    }
+
     [Fact]
     public void RideArmorPilotSupportsAllMixedArmorCombinationsWithoutRebuildingTheAtlas()
     {

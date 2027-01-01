@@ -1,5 +1,6 @@
 using XSharp.Engine;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Objects;
@@ -529,6 +530,18 @@ internal sealed partial class RideArmorRider : OriginalObjectSprite
             Priority = body.Priority;
         }
     }
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        // Keep the original blue rider when only boots (hidden by the
+        // cockpit) are equipped or when the player atlas is unavailable.
+        var gear = Engine.PlayerArmorEquipment;
+        if (!Engine.Editing && animation.Visible && Owner?.Rider is { Alive: true } pilot &&
+            pilot.MountedVehicle == Owner && (gear.Helmet != null || gear.Arms != null || gear.Body != null) &&
+            pilot.TryRenderRideArmorPilot(target, OriginalGame.X1, clock.Frame, animation.DrawOrigin, Direction))
+            return;
+        base.RenderAnimation(target, animation);
+    }
+
     internal void SelectPose(byte next)
     {
         selector = next;

@@ -1,6 +1,9 @@
 using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Text.Json;
+using Moq;
+using XSharp.Engine.Games;
+using XSharp.Engine.Players;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Demos;
@@ -13,6 +16,48 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
+    [Fact]
+    public void X1PilotDrawsOnlyEquippedUpperBodyLayersWithoutChangingTheRiderClock()
+    {
+        using var trace = OpenRideTrace();
+        var ram = new byte[8192];
+        trace.ReadExactly(ram);
+        PrepareX2Boots("x1");
+        var (player, body) = ImportOccupiedRide(ram);
+        var pilot = Assert.Single(engine.Entities.OfType<Sprite>().Where(e => e.GetType().Name == "RideArmorRider"));
+        var textures = new List<LevelReaderTests.MemoryTexture>();
+        var mock = Mock.Get(engine);
+        LevelReaderTests.PrepareMemoryGraphics(mock, textures);
+        try
+        {
+            var normal = engine.PrecachePalette("x1NormalPalette", Player.PALETTE);
+            player.PaletteName = normal.Name;
+            using var cockpit = new PlayerColorSheet { CurrentPalette = normal };
+            engine.BuildNativePlayerArmorGraphics(cockpit);
+            var image = pilot.CurrentAnimation.CurrentFrame;
+            foreach (var direction in new[] { Direction.RIGHT, Direction.LEFT })
+            foreach (var game in new[] { OriginalGame.X1, OriginalGame.X2, OriginalGame.X3 })
+            foreach (var parts in new[] { ArmorParts.Helmet, ArmorParts.Body, ArmorParts.Arms,
+                ArmorParts.Helmet | ArmorParts.Arms | ArmorParts.Body | ArmorParts.Legs })
+            {
+                var gear = ArmorLoadout.FromParts(parts, game);
+                engine.EquipArmor(gear);
+                pilot.Direction = direction;
+                mock.Invocations.Clear();
+                pilot.Render(null!);
+                int draws = mock.Invocations.Count(c => c.Method.Name == nameof(BaseEngine.RenderSprite));
+                Assert.Equal(1 + (gear.Arms != null ? 1 : 0) + (gear.Body != null ? 1 : 0), draws);
+                Assert.Equal(image, pilot.CurrentAnimation.CurrentFrame);
+                Assert.Same(body, player.MountedVehicle);
+                Assert.Equal(gear, engine.PlayerArmorEquipment);
+            }
+        }
+        finally
+        {
+            foreach (var texture in textures) texture.Dispose();
+        }
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

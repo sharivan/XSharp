@@ -6,7 +6,7 @@ namespace XSharp.Engine.Players;
 
 internal enum PilotCell { Narrow, Middle, Wide, Windup, StrikeX2, StrikeX3 }
 
-/// <summary>Offsets for the existing right-facing cockpit cells. Both games' $6A
+/// <summary>Offsets for the existing right-facing cockpit cells. All three games' $6A
 /// assemblies face left. X is the horizontal centre of the native head piece
 /// and Y is the top visible row, including the six blank rows in a strike's
 /// upper 8x8 piece. Only the head and shoulders are above the cockpit.</summary>
@@ -17,6 +17,33 @@ internal readonly record struct RideArmorPilotPose(PilotCell Cell, int X, int Y,
 
     internal static bool TryGet(OriginalGame game, int image, out RideArmorPilotPose pose)
     {
+        // X1 advances the rider's $6A images independently of the chassis.
+        // Its extended fist uses the same 20-pixel cell as X2.
+        if (game == OriginalGame.X1 && image is >= 0 and <= 22)
+        {
+            pose = image switch
+            {
+                0 => new(PilotCell.Wide, 3, -37),
+                1 => new(PilotCell.Narrow, 3, -41),
+                2 => new(PilotCell.Middle, 3, -40),
+                3 => new(PilotCell.Windup, 1, -37),
+                4 or 5 => new(PilotCell.StrikeX2, 4 - image, -37),
+                6 or 19 => new(PilotCell.Wide, 3, -39),
+                7 => new(PilotCell.Windup, 1, -39),
+                8 or 9 => new(PilotCell.StrikeX2, 8 - image, -39),
+                10 => new(PilotCell.Wide, 1, -36),
+                11 => new(PilotCell.Wide, -1, -35),
+                12 => new(PilotCell.Wide, -2, -33),
+                13 => new(PilotCell.Windup, -4, -33),
+                14 or 15 => new(PilotCell.StrikeX2, 9 - image, -33),
+                16 => new(PilotCell.Wide, 19, -24),
+                17 => new(PilotCell.Wide, 17, -29),
+                18 => new(PilotCell.Wide, 13, -33),
+                _ => new(PilotCell.Wide, 3, image - 56) // 20..22
+            };
+            return true;
+        }
+
         // $0D:A3C7 in X2. The entries after 35 are vehicle effects.
         if (game == OriginalGame.X2 && image is >= 0 and <= 35)
         {
