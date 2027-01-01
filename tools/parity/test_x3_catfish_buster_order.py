@@ -140,9 +140,10 @@ class BusterLists(unittest.TestCase):
         for key in ("queue", "animationFrame", "inTransit", "returning", "delay"):
             self.assertEqual(42, deck[key], key)
         self.assertEqual(41, deck["objPriority"])
+        self.assertEqual((0, 0), measured["advances"][538])
         self.assertEqual((1, 1), measured["advances"][833])
         if measured["firstPosition"]:
-            self.assertGreater(measured["firstPosition"]["frame"], 537)
+            self.assertGreater(measured["firstPosition"]["frame"], 877)
 
 
 def opening_order():

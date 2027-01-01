@@ -87,6 +87,11 @@ public sealed class VerticalLift : Sprite, IPlayerSolidContactSource
         importedLock = (ram[0x1FD8] & 0x30) != 0;
     }
 
+    internal X3LiftWaitClock? WaitingClock(ushort page) =>
+        !initializingDeck && !retiring && !InTransit && !Narrow && !Locked && importedWeapons is int count
+            ? new(page, RequiresProgress, Returning, (byte)count, importedLock, (byte)Delay)
+            : null;
+
     internal void RetireImportedLift() => RetireForProximity();
 
     internal void RestoreTrip(bool moving, bool returning, int delay, bool supportingPlayer, bool exiting,

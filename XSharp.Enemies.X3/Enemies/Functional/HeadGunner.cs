@@ -58,8 +58,10 @@ public sealed class HeadGunner : HeadGunnerBase, IX3CameraEnemyImport
 public enum HeadGunnerFacing { Player, Right, Left }
 
 /// <summary>X3 USA $07:C43F..C776. The volley variant replaces the long reload with a mortar cycle.</summary>
-public abstract class HeadGunnerBase : ContentEnemy, IX3WeaponTarget, IMovieActorState
+public abstract class HeadGunnerBase : ContentEnemy, IX3WeaponTarget, IMovieActorState, IX3TaskActor
 {
+    X3TaskActor IX3TaskActor.Visit => new(0x18, (byte)ActionCode,
+        AnimationSelector == 1 && !retiring && !pendingDeath && DrillTicks == 0 ? AttackTicks : 0);
     object IMovieActorState.DescribeMovieActor() => new
     {
         action = ActionCode, submitted, AttackTicks, AnimationFrame, animationRemaining = AnimationTicks,

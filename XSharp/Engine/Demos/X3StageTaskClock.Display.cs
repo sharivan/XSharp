@@ -16,12 +16,12 @@ internal sealed partial class X3StageTaskClock
         0 => pose switch
         {
             3 or 4 or 8 => 5, 5 => 6, 6 or 9 or 11 => 9, 7 => 7,
-            10 or 12 => 10, 54 or 56 => 8, 55 => 12, _ => 0
+            10 or 12 => 10, 26 or 54 or 56 => 8, 55 => 12, _ => 0
         },
-        0x5D => pose switch { 4 or 11 or 54 or 55 => 3, >= 3 and <= 12 or 56 => 2, _ => 0 },
+        0x5D => pose switch { 4 or 11 or 54 or 55 => 3, >= 3 and <= 12 or 26 or 56 => 2, _ => 0 },
         0x5F => pose switch
         {
-            3 or 8 or 9 => 1, 4 or 54 or 55 => 2, 5 or 6 or 7 or 10 or 11 or 12 or 56 => 6, _ => 0
+            3 or 8 or 9 => 1, 4 or 26 or 54 or 55 => 2, 5 or 6 or 7 or 10 or 11 or 12 or 56 => 6, _ => 0
         },
         0x10 => pose switch
         {
@@ -37,7 +37,9 @@ internal sealed partial class X3StageTaskClock
             0 or 1 or 3 or 30 or 31 => 9, 2 or 4 or 15 or 16 => 4, 5 or 8 => 3,
             6 or 7 or 13 or 14 => 2, _ => 0
         },
-        0x20 when pose is >= 17 and <= 20 => 2,
+        0x20 => pose switch { 0 => 22, >= 17 and <= 20 => 2, 33 => 1, _ => 0 },
+        0x41 when pose == 1 => 4,
+        0x2A when pose == 1 => 20,
         8 => pose switch { 5 or 6 or 8 or 9 or 10 => 4, 7 => 5, 11 => 6, 13 => 2, _ => 0 },
         0x12 => pose switch { >= 2 and <= 5 => 4, 6 => 2, _ => 0 },
         0x17 => pose switch { >= 3 and <= 7 => 1, 31 => 2, _ => 0 },

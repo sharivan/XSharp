@@ -5,6 +5,7 @@ using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Entities.Objects;
+using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Parity;
 using XSharp.Gameplay;
@@ -20,6 +21,7 @@ internal sealed partial class X3StageTaskClock
         private readonly byte[] state;
         private readonly X3MainInput input;
         private readonly int decode, camera;
+        private readonly bool opening;
         private ulong small;
         private byte iceCount;
         private int pools, wrappers, display, motion, visibility, collisions, terrain, bodies;
@@ -32,6 +34,7 @@ internal sealed partial class X3StageTaskClock
             this.decode = decode;
             this.camera = camera;
             game = clock.game;
+            opening = clock.opening;
             state = clock.state;
             input = clock.input;
             before = clock.before;
@@ -40,7 +43,7 @@ internal sealed partial class X3StageTaskClock
 
         public bool Measure()
         {
-            if (!Player()) return false;
+            if (!(opening ? Air() : Player())) return false;
             services = X3SweepServiceClock.EmptyVehicle(0) + X3SweepServiceClock.ApplyScrollAnchor(state);
             foreach (var (page, actor) in before.Actors)
             {
@@ -92,6 +95,10 @@ internal sealed partial class X3StageTaskClock
                 return old.Owner is X3DashDust or X3GroundDashSpark or X3SmallExplosionEffect || old.Enemy.Family == 4;
             switch (now.Owner)
             {
+                case VerticalLift:
+                    return had && Deck(page, old, now);
+                case CameraLockTrigger region:
+                    return had && Region(page, region);
                 case X3GravityWellPlatform:
                     if (!had || now.Motion != old.Motion) return false;
                     Tick(page, old, now);
@@ -262,6 +269,12 @@ internal sealed partial class X3StageTaskClock
             byte side = (byte)(now.Right ? 0x6B : 0x2B);
             switch (old.Enemy.Family)
             {
+                case 9:
+                    return Spark(page, old, now);
+                case 0x11:
+                    return Volley(page, old, now);
+                case 0x18:
+                    return Gunner(page, old, now);
                 case 3:
                     if (now.Age < 3) return true;
                     Tick(page, old, now);

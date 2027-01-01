@@ -78,6 +78,13 @@ internal sealed partial class X3StageTaskClock
             }
 
             Tick(PlayerPage, old, now, start || now.Image == 3 && old.Image is < 3 or > 12);
+            return DisplayPlayer(old, now);
+        }
+
+        private bool DisplayPlayer(Actor old, Actor now)
+        {
+            var charge = before.Charge;
+            var x = game.Player;
             var palette = new X3ChargePaletteClock(charge.PaletteLevel, charge.PaletteTimer, charge.PaletteIndex,
                 after.Selection, false, 0, charge.FirstStored, charge.SecondStored, charge.SaberStored, now.Health, x.X3LogicCounter);
             display += palette.Advance().CpuMasterCycles;
@@ -108,6 +115,7 @@ internal sealed partial class X3StageTaskClock
     internal static ReadOnlySpan<byte> PoseUploads(int pose) => pose switch
     {
         3 => [13, 11],
+        26 => [16, 16, 3],
         4 => [15, 13],
         5 or 6 or 12 => [16, 15],
         7 => [15, 14],

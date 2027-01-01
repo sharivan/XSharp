@@ -15,7 +15,7 @@ namespace XSharp.Enemies.X3;
 /// <summary>X3 USA $07:B68F..B9C4. The ring is a separate damage receiver.</summary>
 public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget, IMovieActorState, IX3DrillReceiver, IX3TaskActor
 {
-    X3TaskActor IX3TaskActor.Visit => new(0x11, (byte)(pendingDeath ? 4 : 2));
+    X3TaskActor IX3TaskActor.Visit => new(0x11, (byte)(pendingDeath ? 4 : 2), phase == Phase.Volley ? timer : 0);
 
     object IMovieActorState.DescribeMovieActor() => new
     {
@@ -350,8 +350,10 @@ public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget, IMovieA
 }
 
 /// <summary>X3 USA $04:F02E..F23C. Side zero denotes the attached discharge.</summary>
-public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileContact, IMovieActorState
+public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileContact, IMovieActorState, IX3TaskActor
 {
+    X3TaskActor IX3TaskActor.Visit => new(9, 0,
+        Side != 0 && drillTicks == 0 && !retiring ? lifetime : 0);
     object IMovieActorState.DescribeMovieActor() => new
     {
         variant = Side == 0 ? 1 : 0,
