@@ -49,8 +49,10 @@ pontos abaixo.
    faltam o diagnóstico dessa diferença e a confirmação do vídeo no Windows.
    Confira também Violen em Release, lava e pilares de Stag e as portas de X3.
 
-As verificações por controle no BizHawk usam som desligado, 100% de velocidade,
-sem salto de quadros e imagem de 256 × 224. Compare plano gráfico e ordem no
+Em qualquer análise no BizHawk use o [modo mais rápido que preserva as
+medições](../parity/cloud-reviews/bizhawk-capture-speed.md). As verificações
+visuais usam som desligado, 100% de velocidade, renderização ativa, sem
+salto de quadros e imagem de 256 × 224. Compare plano gráfico e ordem no
 mesmo plano, inclusive no caso de sobreposição parcial. Consulte
 [regressões](regression-testing.md) para as variáveis de entrada privadas.
 O firmware CX4, as ROMs, os BK2, os estados e os diretórios de capturas

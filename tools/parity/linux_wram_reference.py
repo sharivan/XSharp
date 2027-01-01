@@ -69,17 +69,19 @@ def references(root=ROOT):
     return rows
 
 
-def script(root, game, count, *, scheduler_window=None):
+def script(root, game, count, *, scheduler_window=None, fast=False):
     lua = windows.lua_script(root, count, scene_memory=True, scheduler_window=scheduler_window, x3=game == "X3")
     require(lua.count('  client.SetSoundOn(false)') == lua.count("0x1FAD,") == lua.count("done.txt") == 1,
             "Review upstream capture changes")
     lua = lua.replace("done.txt", "result.txt")
     if game == "X3":
         lua = lua.replace("0x1FAD,", "0x1FAE,")
-    return lua.replace("  client.SetSoundOn(false)", f'''  client.SetSoundOn(false)
+    clock = "not cfg.ClockThrottle and cfg.Unthrottled" if fast else "cfg.ClockThrottle and not cfg.Unthrottled"
+    hidden = "\n  client.invisibleemulation(true)" if fast else ""
+    return lua.replace("  client.SetSoundOn(false)", f'''  client.SetSoundOn(false){hidden}
   client.speedmode(100)
   local cfg=client.getconfig()
-  assert(not client.GetSoundOn() and cfg.ClockThrottle and not cfg.Unthrottled and cfg.FrameSkip==0)
+  assert(not client.GetSoundOn() and {clock} and cfg.FrameSkip==0)
   assert(movie.getreadonly() and movie.startsfromsavestate() and movie.getheader()["Core"]=="BSNESv115+")
   assert(gameinfo.getromhash():upper()=="{REVISIONS[game].upper()}")''')
 
@@ -173,16 +175,16 @@ def write_adapter(folder, ref, row, executable):
             out.write(json.dumps(meta, indent=2)+"\n")
 
 
-def verify(folder, ref, adapter=False):
+def verify(folder, ref, adapter=False, *, fast=False):
     game = ref["game"].upper()
     portable = folder / "emulator"
     movie = folder / "recording.bk2"
     require(digest(movie) == ref["movie_sha256"], "Private movie mismatch")
     require(audit.inspect(movie, folder / "source.sfc", portable / "Firmware/SNES_cx4.rom")
             == (game, ref["inputs"]), "Private recording metadata mismatch")
-    require((folder / "read.lua").read_text(encoding="utf-8") == script(folder, game, ref["inputs"]),
+    require((folder / "read.lua").read_text(encoding="utf-8") == script(folder, game, ref["inputs"], fast=fast),
             "Unexpected capture script or relocated private directory")
-    warnings = audit.playback_checks(folder, "normal", game)
+    warnings = audit.playback_checks(folder, audit.FAST_WRAM if fast else "normal", game)
     row = check_samples(folder, ref)
     row["warnings"] = warnings
     executable = digest(portable / "EmuHawk.exe")
@@ -200,9 +202,10 @@ def capture(folder, ref, opt):
     require(audit.inspect(movie, rom, opt.cx4) == (game, ref["inputs"]), "Movie header mismatch")
     sources = (movie, rom, opt.cx4, opt.emulator)
     before = list(map(digest, sources))
+    mode = audit.FAST_WRAM if opt.fast else "normal"
     try:
-        audit.capture(folder, opt.emulator, movie, rom, opt.cx4, game, "normal", opt.timeout,
-                      script_text=script(folder, game, ref["inputs"]))
+        audit.capture(folder, opt.emulator, movie, rom, opt.cx4, game, mode, opt.timeout,
+                      script_text=script(folder, game, ref["inputs"], fast=opt.fast))
     finally:
         require(before == list(map(digest, sources)), "Private source changed")
 
@@ -356,7 +359,7 @@ def run(opt):
         require(not folder.is_symlink() and not (folder / ".git").exists(), "Expected private folder")
         if opt.capture:
             capture(folder, ref, opt)
-        row, executable, core = verify(folder, ref, opt.adapter)
+        row, executable, core = verify(folder, ref, opt.adapter, fast=opt.fast)
         results.append(row)
         builds.add((executable, core))
     require(len(builds) == 1, "Mixed builds")
@@ -370,7 +373,7 @@ def run(opt):
                 core=CORES["X2"], romSha1={g: REVISIONS[g] for g in ("X2", "X3")}, cx4Sha1=audit.CX4,
                 emuhawkSha256=executable, waterboxFileSha256=core, bytesPerSample=SIZE, firstFrame=0,
                 lowWramReferenceStates=sum(row["samples"] for row in results if row["lowWramReference"]),
-                recordings=results, seaCanthller=sea,
+                recordings=results, seaCanthller=sea, fastWram=opt.fast,
                 fixtureHashes=verify_fixtures(base) if opt.adapter else None)
 
 
@@ -378,6 +381,8 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--output", type=Path, required=True, help="Private capture directory")
     cli.add_argument("--capture", action="store_true", help="Create captures before checking")
+    cli.add_argument("--fast", action="store_true",
+                     help="Run or verify movie WRAM without video or clock waits. Sea Canthller stays at normal speed.")
     cli.add_argument("--sea-memory", action="store_true", help="Also read WRAM during the Sea Canthller observer")
     cli.add_argument("--adapter", action="store_true", help="Add private metadata and source copies for tests")
     cli.add_argument("--timeout", type=int, default=1200)

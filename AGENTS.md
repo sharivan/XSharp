@@ -42,16 +42,16 @@ before acting on an older worktree or transfer note.
 - Reuse existing reverse-engineering notes, source receipts, ROM code/tables and
   captures before starting another live-original investigation. Use BizHawk only
   for a concrete unresolved behavior/PPU association or a necessary regression
-  reference. Run every BizHawk graphics analysis muted at normal speed (100%,
-  clock throttle on, fast-forward and frame skipping off). Use consecutive
-  frame advances for visual timing and retain the video buffer associated with
-  each update. Unthrottled playback is only for non-visual measurements, such
-  as logic counters and CPU traces. Never infer visual timing from screenshots
-  recorded while fast-forwarding. Reuse prepared states where possible.
-  For a frame-advance experiment, keep fast-forward and turbo disabled,
-  pause before reading each frame and compare the complete image sequence
-  and available memory domains against a normal-speed run on the same core.
-  The X1 Intro result does not validate other cores or capture paths.
+  reference. Use the fastest validated path for any BizHawk analysis. Keep
+  sound off. For graphics, use consecutive frame advances with rendering on,
+  speed 100%, fast-forward, turbo and frame skipping off. Retain every video
+  buffer. Benchmark with or without host clock waits and with or without
+  a pause before each sample. Compare the complete image sequence and all
+  available memory domains against normal playback on the same core and
+  capture path. Fall back to normal playback if the results differ.
+  Reserve Unthrottled and invisible emulation for non-visual measurements.
+  Check these against the corresponding reference traces before use.
+  See docs/parity/cloud-reviews/bizhawk-capture-speed.md.
 - For new X1 live-original analyses use Snes9x; retain BSNES for X2/X3. Record
   the actual core in evidence manifests. States are core-specific: retain older
   BSNES X1 captures as offline evidence and recreate prepared states in Snes9x

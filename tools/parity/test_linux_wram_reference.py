@@ -106,6 +106,17 @@ class LowWramTests(unittest.TestCase):
             check.script(self.folder / "bad]]", "X3", 66)
 
 
+    def test_fast_low_memory_keeps_every_input_and_excludes_video(self):
+        for game in ("X2", "X3"):
+            fast = check.script(self.folder, game, 66, fast=True)
+            self.assertIn("client.invisibleemulation(true)", fast)
+            self.assertIn("not cfg.ClockThrottle and cfg.Unthrottled", fast)
+            self.assertIn("emu.framecount() == frame", fast)
+            self.assertNotIn("screenshot", fast)
+            self.assertIn("first == 0", fast)
+            self.assertIn("client.SetSoundOn(false)", fast)
+            self.assertIn("cfg.ClockThrottle and not cfg.Unthrottled", check.script(self.folder, game, 66))
+
     def test_offline_adapter_creates_only_expected_files_and_rejects_divergence(self):
         row = check.check_samples(self.folder, self.ref)
         private = self.folder / "recording.bk2"

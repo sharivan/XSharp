@@ -1,4 +1,7 @@
-"""Replay 60 SNES inputs twice with paused sampling and once at normal speed on Linux.
+"""Audit SNES movie playback on Linux. The default compares 60 inputs three times.
+
+Use --benchmark-inputs to compare clocked and unpaced video capture. All
+measurements must agree with continuous playback at normal speed.
 
 Only the printed receipt is suitable for the research handoff. Keep the output
 directory private. Requires the original BizHawk 2.11 Linux release, Mono, Xvfb,
@@ -16,6 +19,7 @@ import signal
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from time import perf_counter
 from zipfile import ZipFile
 
 from audit_research_symbols import REVISIONS, ROOT
@@ -28,6 +32,8 @@ MODULES = {"Snes9x": "snes9x.wbx", "BSNESv115+": "bsnes.wbx"}
 CX4 = "a002f4efba42775a31185d443f3ed1790b0e949a"
 VISITS = 61
 MODES = ("paused-a", "paused-b", "normal")
+NO_WAIT_VIDEO = ("paused-no-wait", "normal-no-wait")
+FAST_WRAM = "wram-no-wait"
 FIELDS = "frame,lag,stage,x256,y256,action,step,hp,rng,cameraX,cameraY".split(",")
 SIZES = {"WRAM": 131072, "VRAM": 65536, "CGRAM": 512, "OAM": 544}
 LUA = r"""
@@ -37,7 +43,7 @@ local function main()
 local STEP = @STEP@
 local CORE = "@CORE@"
 local SHA1 = "@SHA1@"
-local LAST = 60
+local LAST = @LAST@
 client.SetSoundOn(false)
 client.pause()
 client.speedmode(100)
@@ -76,7 +82,7 @@ local function t(a) return memory.read_u24_le(a,"WRAM") end
 local function sample(i)
  assert(emu.framecount()==i and not client.isturbo() and not client.isseeking(),"Nonconsecutive, turbo or seek")
  assert(client.ispaused()==(STEP or i==0),"Unexpected pause status")
- assert(not client.GetSoundOn() and cfg.ClockThrottle and not cfg.Unthrottled and cfg.SpeedPercent==100 and cfg.FrameSkip==0 and not cfg.AutoMinimizeSkipping,"Unexpected sound or clock settings")
+ assert(not client.GetSoundOn() and @CLOCK@ and not cfg.Unthrottled and cfg.SpeedPercent==100 and cfg.FrameSkip==0 and not cfg.AutoMinimizeSkipping,"Unexpected sound or clock settings")
  assert(movie.isloaded() and (movie.mode()=="PLAY" or (i==LAST and movie.length()==i)),"Movie stopped early")
  file:write(i)
  for _,name in ipairs(dom) do file:write(",",memory.hash_region(0,present[name],name)) end
@@ -164,9 +170,11 @@ def through_last_input(script):
     return script.replace(old, new)
 
 
-def render(root, game, mode):
-    require(mode in MODES and "]]" not in root.as_posix(), "Invalid mode or Lua path")
-    values = dict(STEP="false" if mode == "normal" else "true", CORE=CORES[game],
+def render(root, game, mode, *, inputs=VISITS-1):
+    require(type(inputs) is int and inputs >= VISITS - 1, "Invalid input count")
+    require(mode in MODES + NO_WAIT_VIDEO and "]]" not in root.as_posix(), "Invalid mode or Lua path")
+    values = dict(LAST=str(inputs), STEP="false" if mode in ("normal", "normal-no-wait") else "true", CORE=CORES[game],
+                  CLOCK="not cfg.ClockThrottle" if mode in NO_WAIT_VIDEO else "cfg.ClockThrottle",
                   SHA1=REVISIONS[game].upper(), PLAYER="0xBA8" if game == "X1" else "0x9D8",
                   CAMERA="0x1E4D" if game == "X1" else "0x1E5D",
                   STAGE={"X1": "0x1F7A", "X2": "0x1FAD", "X3": "0x1FAE"}[game],
@@ -185,7 +193,7 @@ def selected_core(game, override=None):
     return CORES[game]
 
 
-def settings_for(game, *, core_override=None):
+def settings_for(game, *, core_override=None, mode="normal"):
     config = dict(LastWrittenFromDetailed="Version 2.11", LastWrittenFrom="2.11",
                   PreferredCores={"SNES": selected_core(game, core_override)}, SoundEnabledNormal=False,
                   SoundEnabledRWFF=False, DisplayFPS=False, DisplayFrameCounter=False,
@@ -193,6 +201,10 @@ def settings_for(game, *, core_override=None):
                   DisplayMovieInfo=False, DisplayStatusBar=False, SaveWindowPosition=False,
                   CheckForUpdates=False)
     LAUNCH["configure_visual_capture"](config)
+    # Unthrottled can reuse the previous video buffer even with FrameSkip=0.
+    if mode in NO_WAIT_VIDEO or mode == FAST_WRAM:
+        config["ClockThrottle"] = False
+        config["Unthrottled"] = mode == FAST_WRAM
     return config
 
 
@@ -215,7 +227,10 @@ def capture(root, emulator, movie, rom, firmware, game, mode, timeout, *, script
             core_override=None, x11_shm=True):
     """Use a new display, home, core process and portable directory per trial."""
     require(movie is None or core_override is None, "Cannot override the recording core")
-    config_data = settings_for(game, core_override=core_override)
+    config_data = settings_for(game, core_override=core_override, mode=mode)
+    if mode == FAST_WRAM:
+        require(script_text and "client.invisibleemulation(true)" in script_text
+                and "screenshot" not in script_text.lower(), "Expected a logic-only WRAM observer")
     if movie is None:
         require(script_text is not None and mode == "normal", "Cold starts require a normal-speed observer")
     root.mkdir(mode=0o700)
@@ -269,10 +284,12 @@ def playback_checks(root, mode, game, *, core_override=None):
     require(core_override is None or not (root/"recording.bk2").exists(), "Recording core changed")
     core = selected_core(game, core_override)
     config = json.loads((root/"config.json").read_text(encoding="utf-8-sig"))
-    for key in ("SoundEnabled", "SoundThrottle", "SkipLagFrame", "Unthrottled",
+    for key in ("SoundEnabled", "SoundThrottle", "SkipLagFrame",
                 "TurboSeek", "FrameSkip", "AutoMinimizeSkipping", "AcceptBackgroundInput"):
         require(not config[key], f"{mode} unexpected {key}")
-    require(config["ClockThrottle"] and config["SpeedPercent"] == 100 and
+    require(config["Unthrottled"] is (mode == FAST_WRAM) and
+            config["ClockThrottle"] is (mode not in (*NO_WAIT_VIDEO, FAST_WRAM)) and
+            config["SpeedPercent"] == 100 and
             config["PreferredCores"]["SNES"] == core and config["StartPaused"],
             f"{mode} clock, core or startup changed")
     log = (root/"process.log").read_text(encoding="utf-8", errors="replace")
@@ -287,15 +304,18 @@ def playback_checks(root, mode, game, *, core_override=None):
 
 def read_run(root, mode, game, count, *, visits=VISITS):
     """Read the legacy 61 samples or an explicit contiguous prefix of a longer movie."""
+    require(mode != FAST_WRAM, "Expected a video observer")
     require(type(visits) is int and VISITS <= visits <= count+1, "Invalid movie prefix")
     from PIL import Image
 
     warnings = playback_checks(root, mode, game)
     proof = (root/"runtime.txt").read_text(encoding="utf-8").splitlines()
     core = CORES[game]
+    pause = "normal" if mode in ("normal", "normal-no-wait") else "paused"
+    throttle = "false" if mode in NO_WAIT_VIDEO else "true"
     expected = ("version 2.11 Lua 5.4", f"image SNES {REVISIONS[game].upper()}",
                 f"movie true true {count} PLAY true", f"core {core} {core}",
-                f"verified {visits} {'normal' if mode == 'normal' else 'paused'} false 100 true 0")
+                f"verified {visits} {pause} false 100 {throttle} 0")
     require(all(line in proof for line in expected), f"{mode} invalid Lua receipt")
     fields, rows = read_trace(root/"domains.csv", mode, visits)
     labels, states = read_trace(root/"frames.csv", mode, visits)
@@ -352,12 +372,12 @@ def framebuffer(root, primary):
             return "match" if sha256(saved.convert("RGBA").tobytes()).hexdigest() == primary["pixels"][0] else "different"
 
 
-def summarize(root, game, count):
-    first = read_run(root/MODES[0], MODES[0], game, count)
+def summarize(root, game, count, *, modes=MODES, visits=VISITS):
+    first = read_run(root/modes[0], modes[0], game, count, visits=visits)
     require(first["rom"] == REVISIONS[game], "Unexpected private ROM")
-    warnings = {MODES[0]: first["warnings"]}
-    for mode in MODES[1:]:
-        other = read_run(root/mode, mode, game, count)
+    warnings = {modes[0]: first["warnings"]}
+    for mode in modes[1:]:
+        other = read_run(root/mode, mode, game, count, visits=visits)
         warnings[mode] = other["warnings"]
         compare(first, other, mode)
     fields, rows = first["fields"], first["rows"]
@@ -367,13 +387,13 @@ def summarize(root, game, count):
     return dict(game=game, romSha1=first["rom"], core=CORES[game],
                 cx4Sha1=CX4 if game != "X1" else None, warnings=warnings,
                 movieSha256=first["movie"], movieInputs=count, emuhawkSha256=first["emulator"],
-                waterboxFileSha256=first["core"], inputs=VISITS-1, samplesPerRun=VISITS, runs=MODES,
-                initialFramebuffer=framebuffer(root/MODES[0], first),
+                waterboxFileSha256=first["core"], inputs=visits-1, samplesPerRun=visits, runs=modes,
+                initialFramebuffer=framebuffer(root/modes[0], first),
                 domainDistinctHashes=different, imageSizes=sorted(set(first["dimensions"])),
                 distinctImages=len(set(first["pixels"])),
                 repeats=repeated_images(first["images"], fields, rows),
-                domainsCsvSha256=digest(root/MODES[0]/"domains.csv"),
-                statesCsvSha256=digest(root/MODES[0]/"frames.csv"),
+                domainsCsvSha256=digest(root/modes[0]/"domains.csv"),
+                statesCsvSha256=digest(root/modes[0]/"frames.csv"),
                 pngSequenceSha256=sequence(first["images"].values()),
                 rgbaSequenceSha256=sequence(first["pixels"]))
 
@@ -384,9 +404,15 @@ def main():
         args.add_argument("--"+name, type=Path, required=True)
     args.add_argument("--cx4", type=Path)
     args.add_argument("--timeout", type=int, default=120)
+    args.add_argument("--benchmark-inputs", type=int, metavar="N",
+                      help="Compare N inputs at normal speed and without clock waits, with and without pausing")
     opt = args.parse_args()
     require(sys.platform == "linux" and opt.emulator.name == "EmuHawk.exe", "Use EmuHawk.exe on Linux")
     game, count = inspect(opt.movie, opt.rom, opt.cx4)
+    benchmark = opt.benchmark_inputs is not None
+    inputs = opt.benchmark_inputs if benchmark else VISITS - 1
+    require(VISITS - 1 <= inputs <= count, "Choose a prefix from 60 to the movie length")
+    modes = ("normal", "paused-a", *NO_WAIT_VIDEO) if benchmark else MODES
     sources = [opt.rom, opt.movie, opt.emulator]
     if game != "X1":
         sources.append(opt.cx4)
@@ -396,9 +422,18 @@ def main():
             "Place the private audit outside any Git checkout")
     root.mkdir(mode=0o700, parents=True, exist_ok=False)
     try:
-        for mode in MODES:
-            capture(root/mode, opt.emulator, opt.movie, opt.rom, opt.cx4, game, mode, opt.timeout)
-        receipt = summarize(root, game, count)
+        seconds = {}
+        for mode in modes:
+            script = render(root/mode, game, mode, inputs=inputs)
+            if inputs == count:
+                script = through_last_input(script)
+            start = perf_counter()
+            capture(root/mode, opt.emulator, opt.movie, opt.rom, opt.cx4, game, mode, opt.timeout,
+                    script_text=script)
+            seconds[mode] = round(perf_counter() - start, 3)
+        receipt = summarize(root, game, count, modes=modes, visits=inputs + 1)
+        if benchmark:
+            receipt["captureSeconds"] = seconds
         require(receipt["movieSha256"] == before[1], "Unexpected private movie")
     finally:
         require(list(map(digest, sources)) == before, "A source file changed during capture")

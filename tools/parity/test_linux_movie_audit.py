@@ -1,5 +1,6 @@
 """Private Linux playback contract and first-difference diagnostics."""
 from copy import deepcopy
+import json
 from hashlib import sha1, sha256
 from pathlib import Path
 import sys
@@ -139,12 +140,12 @@ class LinuxMovieAudit(unittest.TestCase):
                 audit.read_trace(path, "test", 61)
 
 
-    def lua(self, mode, skip=-1):
+    def lua(self, mode, skip=-1, *, clock=True):
         from lupa.lua54 import LuaRuntime
         runtime = LuaRuntime(unpack_returned_tuples=True)
         runtime.globals().skip = skip
         runtime.globals().revision = audit.REVISIONS["X2"].upper()
-        runtime.execute(HOST)
+        runtime.execute(HOST if clock else HOST.replace("ClockThrottle=true", "ClockThrottle=false"))
         runtime.execute(audit.render(Path("/private"), "X2", mode))
         return runtime.globals().result()
 
@@ -160,6 +161,67 @@ class LinuxMovieAudit(unittest.TestCase):
             rows = domains.splitlines()
             self.assertEqual(rows[0], "frame,WRAM:131072,VRAM:65536,CGRAM:512,OAM:544")
             self.assertEqual([r.split(",")[0] for r in rows[1:]], list(map(str, range(61))))
+
+    def test_unpaced_video_requires_rendering_and_the_requested_pause_policy(self):
+        for mode, pause in (("paused-no-wait", True), ("normal-no-wait", False)):
+            with self.subTest(mode=mode):
+                cfg = audit.settings_for("X2", mode=mode)
+                for flag in ("ClockThrottle", "Unthrottled", "TurboSeek", "SoundEnabled", "FrameSkip"):
+                    self.assertFalse(cfg[flag])
+                status, log, _ = self.lua(mode, clock=False)
+                self.assertEqual(status, "OK")
+                self.assertEqual(len(log), 61)
+                for i in range(len(log)):
+                    self.assertEqual((log[i+1][1], log[i+1][2]), (i, pause or i == 0))
+                self.assertNotEqual(self.lua(mode, clock=True)[0], "OK")
+                self.assertNotEqual(self.lua(mode, skip=28, clock=False)[0], "OK")
+        self.assertNotEqual(self.lua("normal", clock=False)[0], "OK")
+
+    def test_timed_prefix_keeps_the_first_frame_and_only_permits_an_end_pause(self):
+        for mode in ("normal", "paused-a", *audit.NO_WAIT_VIDEO):
+            with self.subTest(mode=mode):
+                script = audit.render(self.root, "X3", mode, inputs=300)
+                self.assertIn("local LAST = 300", script)
+                self.assertIn("client.invisibleemulation(false)", script)
+                self.assertIn("not cfg.Unthrottled", script)
+                self.assertLess(script.index("sample(0)"), script.index("emu.frameadvance()"))
+                self.assertIn("movie.length()==i", script)
+        for bad in (59, None, False, 60.5):
+            with self.assertRaises(ValueError):
+                audit.render(self.root, "X2", "paused-no-wait", inputs=bad)
+
+    def test_benchmark_compares_the_full_prefix_to_normal_before_writing_times(self):
+        exe = self.root / "EmuHawk.exe"
+        exe.write_bytes(b"test emulator")
+        output = self.root / "trial"
+        args = ["audit", "--movie", str(self.movie), "--rom", str(self.rom), "--cx4", str(self.firmware),
+                "--emulator", str(exe), "--output", str(output), "--benchmark-inputs", "80"]
+        self.movie.write_bytes(b"trial")
+        expected = ("normal", "paused-a", "paused-no-wait", "normal-no-wait")
+        with (patch.object(sys, "argv", args), patch.object(sys, "platform", "linux"),
+              patch.object(audit, "inspect", return_value=("X3", 80)),
+              patch.object(audit, "capture") as launch, patch("builtins.print"),
+              patch.object(audit, "summarize", return_value={"movieSha256": audit.digest(self.movie)}) as verify):
+            audit.main()
+        self.assertEqual(tuple(call.args[6] for call in launch.call_args_list), expected)
+        for call in launch.call_args_list:
+            script = call.kwargs["script_text"]
+            self.assertIn("local LAST = 80", script)
+            self.assertIn("local last=i==LAST", script)
+        verify.assert_called_once_with(output, "X3", 80, modes=expected, visits=81)
+        result = json.loads((output / "receipt.json").read_text())
+        self.assertEqual(tuple(result["captureSeconds"]), expected)
+
+    def test_logic_only_never_uses_the_video_sampler(self):
+        self.assertRaises(ValueError, audit.render, self.root, "X2", "wram-no-wait")
+        cfg = audit.settings_for("X3", mode="wram-no-wait")
+        self.assertTrue(cfg["Unthrottled"])
+        self.assertFalse(cfg["ClockThrottle"])
+        self.assertFalse(cfg["SoundEnabled"])
+        for mode in ("normal", "paused-no-wait"):
+            with self.assertRaisesRegex(ValueError, "logic"):
+                audit.capture(self.root, None, self.movie, self.rom, self.firmware,
+                              "X2", "wram-no-wait", 60, script_text=audit.render(self.root, "X2", mode))
 
     def test_lua_reports_skipped_frame_before_screenshot(self):
         for mode in audit.MODES:
