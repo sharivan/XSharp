@@ -125,6 +125,30 @@ public partial class CommonEnemyIntegrationTests
         Assert.Empty(engine.Entities.OfType<SnesObjectPoolController>());
     }
 
+    [Fact]
+    public void X3MoviePaletteKeepsItsProgramWhileTheMenuBorrowsTheRecord()
+    {
+        PrepareTerrainGroup(true, 0);
+        var actor = CatfishPalette(0x36);
+        engine.ForegroundPalette = engine.BackgroundPalette = new AnimationPalette();
+        actor.Spawn();
+        FinishSpawn(actor);
+        var initial = actor.Origin;
+        actor.RestoreClock(1, 3, false);
+        actor.HoldX3PauseRecord(2, (208.5, 49.25));
+        TickPalette(actor);
+        Assert.Equal((1, 3), (actor.AnimationFrame, actor.Remaining));
+        Assert.Equal("animations/palette-36.json", actor.Program);
+        Assert.Equal((byte?)2, actor.X3PauseSelector);
+        Assert.Equal(new Vector(208.5, 49.25), actor.Origin);
+        actor.HoldX3PauseRecord(3, (209.5, 50.25));
+        actor.ReleaseX3PauseRecord();
+        Assert.Null(actor.X3PauseSelector);
+        Assert.Equal(initial, actor.Origin);
+        TickPalette(actor);
+        Assert.Equal((1, 2), (actor.AnimationFrame, actor.Remaining));
+    }
+
     [Theory]
     [InlineData(0x14, 0x9B)]
     [InlineData(0x13, 64)]

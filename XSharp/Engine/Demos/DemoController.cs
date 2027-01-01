@@ -142,6 +142,8 @@ public sealed partial class DemoController
             // world is being restored, before playback consumes the first row.
             ImportedStart = movie.BizHawk;
             engine.ApplyBizHawkStart(movie.BizHawk, position);
+            if (x3PauseReturn != null)
+                engine.HoldX3PauseRecords(movie.BizHawk);
         }
         catch (Exception original)
         {
@@ -236,6 +238,8 @@ public sealed partial class DemoController
         // A cancelled READY must not leave the player suspended at the top of the map.
         if (ImportingReady && ReadyRemaining >= -1 && host is BaseEngine { Player: { Alive: true } player })
             player.BeginImportedTeleport();
+        if (x3PauseReturn != null && host is BaseEngine engine)
+            engine.ReleaseX3PauseRecords();
         EndReady();
         ImportedStart = null;
         captureClock = null;

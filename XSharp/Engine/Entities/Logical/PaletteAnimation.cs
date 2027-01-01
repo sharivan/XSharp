@@ -254,9 +254,30 @@ public sealed partial class PaletteAnimation : LogicalEntity
         AdvanceSequence();
     }
 
+    // X3 $00:CD7C temporarily borrows a gameplay effect record. The
+    // selector in +$0B describes a menu part while +$01 is latched.
+    [XSharp.Serialization.NamedSnapshotOnly] private byte? x3PauseSelector;
+    [XSharp.Serialization.NamedSnapshotOnly] private Vector x3StageOrigin;
+    internal byte? X3PauseSelector => x3PauseSelector;
+
+    internal void HoldX3PauseRecord(byte selector, Vector origin)
+    {
+        if (!x3PauseSelector.HasValue) x3StageOrigin = Origin;
+        x3PauseSelector = selector;
+        Origin = origin;
+    }
+
+    internal void ReleaseX3PauseRecord()
+    {
+        if (!x3PauseSelector.HasValue) return;
+        Origin = x3StageOrigin;
+        x3StageOrigin = default;
+        x3PauseSelector = null;
+    }
+
     internal void AdvanceSequence()
     {
-        if (!Enabled || data == null || MarkedToRemove) return;
+        if (!Enabled || data == null || MarkedToRemove || x3PauseSelector.HasValue) return;
         // X3 $33 checks $1F5F bit 7 before testing the bounds or
         // decrementing the clock. A restore can replace colors while held.
         if (DeferCameraAdmission && Engine.Boss is { Alive: true, MarkedToRemove: false, PausesX3PaletteCycles: true })

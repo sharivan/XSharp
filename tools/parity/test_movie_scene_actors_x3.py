@@ -335,6 +335,21 @@ class X3MovieSceneActorsTests(unittest.TestCase):
         self.assertEqual((14, 14), fields['animationFrame'])
         self.assertEqual((7, 7), fields['ordinal'])
 
+    def test_paused_body_borrows_the_selector_byte_from_the_palette_record(self):
+        slot = bytearray(32)
+        slot[0], slot[1], slot[10], slot[11] = 0x81, 1, 0x33, 4
+        overlay = managed(ENGINE + 'Logical.PaletteAnimation', 0x1818, visible=None, pauseSelector=4)
+        fields = measurements('effect', overlay, slot)
+        self.assertEqual((4, 4), fields['pauseSelector'])
+        self.assertNotIn('paletteProgram', fields)
+        self.assertEqual((True, True), fields['pauseOverlay'])
+        stale = managed(ENGINE + 'Logical.PaletteAnimation', 0x1818, visible=None, program=54)
+        self.assertEqual((True, False), measurements('effect', stale, slot)['pauseOverlay'])
+        slot[11] = 3
+        self.assertEqual((3, 4), measurements('effect', overlay, slot)['pauseSelector'])
+        slot[1], slot[11] = 4, 54
+        self.assertEqual((54, None), measurements('effect', overlay, slot)['paletteProgram'])
+
     def test_logical_palette_and_placed_health_use_different_strides(self):
         memory = bytearray(8192)
         for address, selector in ((0x17E8, 2), (0x1818, 0x33)):

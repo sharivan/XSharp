@@ -100,7 +100,19 @@ public sealed class X3PauseEffectImportTests
                 observations.ReadExactly(ram);
                 if (frame < 3)
                 {
-                    if (slots != null) Assert.Equal(0, slots.VacantRecord(2)[4]);
+                    if (slots != null)
+                    {
+                        Assert.Equal(0, slots.VacantRecord(2)[4]);
+                        Assert.True(slots.TryGetOwner(0x1818, out int owner));
+                        var borrowed = Assert.IsType<PaletteAnimation>(game.Entities[owner]);
+                        Assert.Equal((BinaryPrimitives.ReadInt32LittleEndian(ram.AsSpan(0x181C)) & 0xFFFFFF,
+                                      BinaryPrimitives.ReadInt32LittleEndian(ram.AsSpan(0x181F)) & 0xFFFFFF),
+                            (borrowed.Origin.X.RawValue >> 8, borrowed.Origin.Y.RawValue >> 8));
+                        Assert.Equal(ram[0x1823], borrowed.X3PauseSelector);
+                        Assert.Equal($"animations/palette-{start.InitialX3PauseEffects.Span[11]:X2}.json", borrowed.Program);
+                        Assert.True(slots.TryGetOwner(0x1838, out int neighbor));
+                        Assert.Null(Assert.IsType<PaletteAnimation>(game.Entities[neighbor]).X3PauseSelector);
+                    }
                     continue;
                 }
                 if (frame == 3)
@@ -115,6 +127,7 @@ public sealed class X3PauseEffectImportTests
                         string program = $"animations/palette-{ram[address + 11]:X2}.json";
                         var palette = game.Entities.OfType<PaletteAnimation>().Single(p =>
                             p.Alive && !p.MarkedToRemove && p.Program == program);
+                        Assert.Null(palette.X3PauseSelector);
                         Assert.Equal(ram[address + 19], palette.Remaining);
                     }
                     if (!originalSlots) break;
@@ -143,6 +156,7 @@ public sealed class X3PauseEffectImportTests
                     {
                         int id = ram[address + 11];
                         Assert.Equal($"animations/palette-{id:X2}.json", palette.Program);
+                        Assert.Null(palette.X3PauseSelector);
                         Assert.Equal(ram[address + 19], palette.Remaining);
                         Assert.Equal(BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(address + 20)),
                             BaseEngine.X3PaletteStarts[id] + 3 * palette.AnimationFrame);

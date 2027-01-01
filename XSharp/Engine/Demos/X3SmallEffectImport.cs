@@ -58,8 +58,37 @@ public abstract partial class BaseEngine
         RefreshEntityCameraShake();
     }
 
+    internal void HoldX3PauseRecords(BizHawkStart start)
+    {
+        // $00:C679 saves seven records. The menu refreshes the first six,
+        // leaving the gameplay ID at +$0A and overwriting the selector,
+        // coordinates and script only in slots with a warm +$01 latch.
+        var saved = start.InitialX3PauseEffects.Span;
+        if (!UseOriginalObjectSlots || saved.Length != 7 * 32) return;
+        foreach (var palette in Entities.OfType<PaletteAnimation>())
+        {
+            int address = palette.CameraEventSlotAddress;
+            int offset = address - 0x1818;
+            if (!palette.Alive || palette.MarkedToRemove || IsInterfaceEntity(palette) ||
+                offset is < 0 or >= 6 * 32 || offset % 32 != 0) continue;
+            var menu = start.LowRam.Span.Slice(address, 32);
+            var owner = saved.Slice(offset, 32);
+            if (menu[0] == 0 || menu[1] != 1 || menu[10] != 0x33 ||
+                owner[0] != menu[0] || owner[10] != menu[10] ||
+                palette.Program != $"animations/palette-{owner[11]:X2}.json") continue;
+            palette.HoldX3PauseRecord(menu[11], (Coordinate(menu[4..]), Coordinate(menu[7..])));
+        }
+    }
+
+    internal void ReleaseX3PauseRecords()
+    {
+        foreach (var palette in Entities.OfType<PaletteAnimation>())
+            palette.ReleaseX3PauseRecord();
+    }
+
     internal void RestoreX3PauseEffects(BizHawkStart start)
     {
+        ReleaseX3PauseRecords();
         // The stage has not dispatched since import. Reconstruct the WRAM
         // seen by the slot allocator without changing the original movie.
         byte[] ram = start.LowRam.ToArray();

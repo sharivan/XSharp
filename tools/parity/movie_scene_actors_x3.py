@@ -361,7 +361,16 @@ def measurements(pool, actor, slot):
     if pool == 'event':
         return event(actor, slot, details)
     if actor['type'] == PALETTE:
-        return palette(actor, slot)
+        fields = palette(actor, slot)
+        # $00:CE33 borrows +$0B for a menu selector while +$01 is one.
+        # The stage program resumes from the saved record at $00:CB54.
+        overlay = (actor.get('nativeActor') or {}).get('pauseSelector')
+        if slot[1] == 1 or overlay is not None:
+            fields['pauseOverlay'] = (slot[1] == 1, overlay is not None)
+        if slot[1] == 1:
+            target, _ = fields.pop('paletteProgram')
+            fields['pauseSelector'] = (target, overlay)
+        return fields
     if actor['type'] == ORB_TRAIL:
         # Even the sampled coordinates require a verified producer and subtype.
         return {}

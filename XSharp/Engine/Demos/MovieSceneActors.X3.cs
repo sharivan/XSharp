@@ -11,6 +11,7 @@ internal static partial class MovieSceneActors
 {
     private static object X3(Entity actor) => actor switch
     {
+        PaletteAnimation { X3PauseSelector: byte selector } => new { pauseSelector = selector },
         PaletteAnimation p when p.CameraEventSlotAddress is >= 0x1818 and < 0x1D18 =>
             Palette(p, BaseEngine.X3PaletteStarts),
         ChangeDynamicPropertyTrigger trigger => DynamicPropertyState(trigger),

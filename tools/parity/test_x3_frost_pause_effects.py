@@ -25,6 +25,12 @@ class FrostPauseEffects(unittest.TestCase):
         rows = slice(0x1818, 0x18F8)
         tail = slice(0x18F8, 0x1D18)
         saved = Path(os.environ[INITIAL]).read_bytes()[0x1C840:0x1C920]
+        # $00:CD89 and $00:CE33 reuse the first palette slot for a
+        # body part. The second armor part is absent, leaving its latch clear.
+        self.assertEqual((initial[0x1819], initial[0x1822], initial[0x1823]), (1, 0x33, 4))
+        self.assertEqual((word(initial, 0x181D), word(initial, 0x1820)), (208, 49))
+        self.assertEqual((saved[1], saved[10], saved[11]), (4, 0x33, 0x36))
+        self.assertEqual((initial[0x1839], initial[0x1843]), (0, 0x35))
         # from_pause authenticates the full memory and only loads the
         # documented high-WRAM spans into the CPU before the first visit.
         for t, cpu in replay_tasks(self.image, self.scene, 1, 3, FROST_VECTORS, prepare=from_pause):
