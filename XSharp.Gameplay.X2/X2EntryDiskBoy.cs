@@ -6,6 +6,10 @@ namespace XSharp.Gameplay.X2;
 internal sealed class X2EntryDiskBoy(X2PendingEnemy placement, byte fractionX, byte fractionY)
 {
     private bool right, shieldReceiver;
+    private byte guardStep;
+    internal bool ShieldLost => guardStep != 0;
+    internal short ShieldUpward { get; private set; }
+    internal int ShieldYRaw { get; private set; }
     private X2DiskBoyHopWork? departure;
     private X2PlayerAnimationState pose, shieldPose;
 
@@ -25,7 +29,8 @@ internal sealed class X2EntryDiskBoy(X2PendingEnemy placement, byte fractionX, b
     internal X2Cx4SpriteRecord? Shield { get; private set; }
 
     internal int Visit(X2NormalGameplayClock clock, ushort occupied, ReadOnlySpan<X2ArmFlightActor> weapons,
-        Func<ushort, ushort, byte> tile, byte floorState, byte launch)
+        Func<ushort, ushort, byte> tile, byte floorState, byte launch,
+        X2CrystalHunterTask? crystal = null)
     {
         X2DiskBoyGuardWork work;
         Landed = false;
@@ -43,6 +48,17 @@ internal sealed class X2EntryDiskBoy(X2PendingEnemy placement, byte fractionX, b
             departure = exit;
             Body = null;
             return exit.BodyMasterCycles;
+        }
+        else if (ShieldLost)
+        {
+            // $8D65 freezes the waiting timer as soon as the owner
+            // observes the shield's write on the following pass.
+            if (crystal == null)
+                throw new NotSupportedException("The unshielded X2 guard needs a live crystal task.");
+            work = X2DiskBoyGuardWork.Unshielded(placement.X, y, right, Body.HasValue, clock.CameraX,
+                clock.CameraY, guardStep, pose, [], clock.Player, crystal.Weapon, out bool hit);
+            if (hit) throw new NotSupportedException("The X2 guard was captured by Crystal Hunter.");
+            guardStep = (byte)((work.Animation.Flags & 128) == 0 ? 4 : 6);
         }
         else if (Recovering)
         {
@@ -99,7 +115,8 @@ internal sealed class X2EntryDiskBoy(X2PendingEnemy placement, byte fractionX, b
         return work.HandlerMasterCycles;
     }
 
-    internal int VisitShield(X2NormalGameplayClock clock, ReadOnlySpan<X2ArmFlightActor> weapons)
+    internal int VisitShield(X2NormalGameplayClock clock, ReadOnlySpan<X2ArmFlightActor> weapons,
+        X2CrystalHunterTask? crystal = null, byte shieldFraction = 0)
     {
         if (departure is { } exit)
         {
@@ -112,9 +129,43 @@ internal sealed class X2EntryDiskBoy(X2PendingEnemy placement, byte fractionX, b
             Shield = null;
             return X2DiskBoyHopWork.HiddenShieldMasterCycles;
         }
-        var work = shieldPose.Remaining == 0
-            ? X2DiskBoyGuardWork.InitializeShield([])
-            : X2DiskBoyGuardWork.Follow(placement.X, (ushort)(YRaw >> 8), right, shieldReceiver,
+        ushort y = (ushort)(YRaw >> 8);
+        X2DiskBoyGuardWork work;
+        if (shieldPose.Remaining == 0)
+            work = X2DiskBoyGuardWork.InitializeShield([]);
+        else if (ShieldLost)
+        {
+            // $8F3D sets the launch velocity first. Gravity starts
+            // on the next visit and the shield keeps its own fraction.
+            byte step = ShieldUpward == 0 ? (byte)0 : (byte)2;
+            if (step == 0)
+            {
+                ShieldYRaw = (y << 8) | shieldFraction;
+                ShieldUpward = 0x480;
+            }
+            else
+            {
+                ShieldUpward -= 0x18;
+                if (ShieldUpward <= 0)
+                    throw new NotSupportedException("The X2 guard shield reached its apex.");
+                ShieldYRaw = (ShieldYRaw - ShieldUpward) & 0xFFFFFF;
+            }
+            ushort x = unchecked((ushort)(placement.X + (right ? 12 : -12)));
+            work = X2DiskBoyGuardWork.LiftShield(x, (ushort)(ShieldYRaw >> 8), right,
+                clock.CameraX, clock.CameraY, step, shieldPose, []);
+        }
+        else if (crystal != null)
+        {
+            work = X2DiskBoyGuardWork.ShieldContact(placement.X, y, right, shieldReceiver,
+                clock.CameraX, clock.CameraY, shieldPose, clock.Player, crystal.Weapon, out bool lost);
+            if (lost)
+            {
+                crystal.DepleteShield(placement.X, y, right);
+                guardStep = 2;
+            }
+        }
+        else
+            work = X2DiskBoyGuardWork.Follow(placement.X, y, right, shieldReceiver,
                 clock.CameraX, clock.CameraY, shieldPose, clock.Player, weapons);
         shieldPose = work.Animation;
         Shield = work.Sprite?.InEnemySlot(ShieldSlot);

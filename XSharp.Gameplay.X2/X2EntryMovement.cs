@@ -21,6 +21,8 @@ internal sealed class X2EntryMovement
     internal X2Cx4SpriteRecord? Pickup { get; private set; }
 
     private readonly SnesObjectSlot firstWeapon;
+    internal X2CrystalHunterTask? Crystal { get; private set; }
+    internal X2ImpactSparkTask? Impact { get; private set; }
     internal X2AirborneBurnerTask? Burner { get; private set; }
     internal X2AirborneBusterTask Arm { get; }
     internal X2ChargeParticleTask Particle { get; private set; }
@@ -52,8 +54,9 @@ internal sealed class X2EntryMovement
     }
 
     internal X2NmiAudioState Dispatch(X2NormalGameplayClock clock, X2TeleportPlayer teleport,
-        Func<ushort, ushort, byte> tile, bool arms)
+        Func<ushort, ushort, byte> tile, byte equipment)
     {
+        bool arms = (equipment & 2) != 0;
         if (charge == null)
         {
             if (teleport.Contacts != 4 || teleport.Action != 0 || teleport.Step != 0)
@@ -62,7 +65,7 @@ internal sealed class X2EntryMovement
             charge.Restore(teleport.Charge);
         }
         if (Burner is { Active: false })
-            return VisitSelection(clock, tile, arms);
+            return VisitSelection(clock, tile, equipment);
         if ((clock.Pressed & 0x30) != 0)
             throw new NotSupportedException("The X2 entrance charge changed weapon.");
         if (Burner is { Active: true }) return VisitBurner(clock, tile, arms);
@@ -116,10 +119,17 @@ internal sealed class X2EntryMovement
         return PendingCommand();
     }
 
-    private X2NmiAudioState VisitSelection(X2NormalGameplayClock clock, Func<ushort, ushort, byte> tile, bool arms)
+    private X2NmiAudioState VisitSelection(X2NormalGameplayClock clock, Func<ushort, ushort, byte> tile, byte equipment)
     {
+        bool arms = (equipment & 2) != 0;
         var prior = clock.Player;
-        var next = clock.DispatchEntrySelection(Occupied, tile, arms, Arm.WeaponMask, Particle);
+        X2CrystalHunterTask? crystal = null;
+        if (prior.Arm.Weapon33 == 2 && (clock.Pressed & 0x30) == 0 &&
+            (Crystal != null || (clock.Pressed & 0x4000) != 0))
+            crystal = Crystal ??= new(Burner!.ReleasedSlot, tile);
+        var next = crystal != null
+            ? clock.DispatchEntryCrystal(crystal, Occupied, tile, equipment, Particle)
+            : clock.DispatchEntrySelection(Occupied, tile, arms, Crystal?.WeaponMask ?? Arm.WeaponMask, Particle);
         Occupied = next.SmallSlots;
         X2NormalStageTasks.AllocateEffects(prior, next, effects, fractions);
         if (next.SelectionSound is byte sound) commands.Enqueue(sound);
@@ -135,10 +145,18 @@ internal sealed class X2EntryMovement
         if (next.Player.Mode == 0x12) floorState = 0;
         if (next.Player.Mode == 6 && prior.Mode is not (6 or 0x10) || next.Player.Mode == 8 && prior.Mode != 8)
             floorState = 8;
+        if (crystal?.Cue is byte cue) commands.Enqueue(cue);
+        if (crystal?.CreatedImpact is { } impact)
+        {
+            if (Impact != null) throw new NotSupportedException("Overlapping X2 Crystal Hunter impacts.");
+            Impact = impact;
+        }
         Span<int> enemies = stackalloc int[15];
-        int count = Actors.Visit(clock, tile, ref Occupied, enemies, commands, floorState);
+        int count = Actors.Visit(clock, tile, ref Occupied, enemies, commands, floorState,
+            weapons: crystal?.Weapon is { } shot ? [shot] : [], crystal: crystal);
+        int weapon = crystal?.HandlerMasterCycles ?? 0;
         clock.ResolveChargingPlayer(floorState, 0, tile, Particle, clock.Player.ArmCharge, Inventory.Health,
-            arms, enemies[..count]);
+            arms, enemies[..count], weapon == 0 ? [] : [weapon]);
         return PendingCommand();
     }
 
@@ -239,6 +257,19 @@ internal sealed class X2EntryMovement
             if (sound.HasValue) commands.Enqueue(sound.Value);
         }
         return count;
+    }
+
+    internal int VisitImpact(X2NormalGameplayClock clock, out X2Cx4SpriteRecord? sprite)
+    {
+        var impact = Impact!;
+        int work = impact.Visit(clock.CameraX, clock.CameraY);
+        sprite = impact.Sprite;
+        if (impact.Released)
+        {
+            Occupied &= ~(1UL << impact.Slot);
+            Impact = null;
+        }
+        return work;
     }
 
     internal int VisitBurst(X2NormalGameplayClock clock, Span<int> handlers, Span<X2Cx4SpriteRecord> sprites,

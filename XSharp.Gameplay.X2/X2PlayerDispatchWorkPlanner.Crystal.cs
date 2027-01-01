@@ -13,6 +13,13 @@ internal readonly record struct X2CrystalEmission(int MasterCycles, ushort Energ
     {
         if (bank06.Length != 0x8000 || slots >= 0x200)
             throw new ArgumentException("Expected bank $06 and the X2 nine-slot weapon mask.");
+        return TryEmitEntry(energy, equipment, slots, active, total, pending, trigger, gate, bank06);
+    }
+
+    internal static X2CrystalEmission TryEmitEntry(ushort energy, byte equipment, ushort slots, byte active,
+        byte total = 0, byte pending = 0, byte trigger = 0, byte gate = 0, ReadOnlySpan<byte> bank06 = default)
+    {
+        if (slots >= 0x200) throw new ArgumentOutOfRangeException(nameof(slots));
         if (active >= 1) return new(254, energy, pending);
         if (pending != 0) return new(302, energy, pending);
         if ((trigger & 4) != 0) return new(410, energy);
@@ -20,8 +27,8 @@ internal readonly record struct X2CrystalEmission(int MasterCycles, ushort Energ
         if (index == 9) return new(2244, energy);
         int search = 174 * index;
         if (total >= 3) return new(search + 1038, energy);
-        int cost = BinaryPrimitives.ReadUInt16LittleEndian(bank06[0x2F2A..]);
-        if (cost == 0 || bank06[0x2F62] != 7)
+        int cost = bank06.IsEmpty ? 0x100 : BinaryPrimitives.ReadUInt16LittleEndian(bank06[0x2F2A..]);
+        if (cost == 0 || !bank06.IsEmpty && bank06[0x2F62] != 7)
             throw new InvalidDataException("Unexpected X2 Crystal Hunter cost or actor.");
         if ((equipment & 5) == 5)
         {
@@ -70,7 +77,7 @@ public static partial class X2PlayerDispatchWorkPlanner
         emission = new(0, energy);
         if (press)
         {
-            emission = X2CrystalEmission.TryEmit(bank06, energy, equipment, slots, shot.Active35);
+            emission = X2CrystalEmission.TryEmitEntry(energy, equipment, slots, shot.Active35, bank06: bank06);
             work += 10 + emission.MasterCycles;
             if (emission.Slot.HasValue)
             {
@@ -121,10 +128,19 @@ public sealed partial class X2NormalGameplayClock
         ulong smallSlots, Func<ushort, ushort, byte> readTile, byte equipment, ReadOnlySpan<byte> image,
         X2ChargeParticleTask particle)
     {
+        if (image.Length < 7 * 32768)
+            throw new NotSupportedException("Expected the X2 Crystal Hunter transfer and cost banks.");
+        return DispatchEntryCrystal(task, smallSlots, readTile, equipment, particle,
+            image.Slice(5 * 32768, 32768), image.Slice(6 * 32768, 32768));
+    }
+
+    internal X2PlayerDispatchWork DispatchEntryCrystal(X2CrystalHunterTask task, ulong smallSlots,
+        Func<ushort, ushort, byte> readTile, byte equipment, X2ChargeParticleTask particle,
+        ReadOnlySpan<byte> bank05 = default, ReadOnlySpan<byte> bank06 = default)
+    {
         ArgumentNullException.ThrowIfNull(task);
         ArgumentNullException.ThrowIfNull(particle);
-        if (selectedWeapon != 2 || selectedEnergy is not byte energy || weaponStock.Length != 21 ||
-            image.Length < 7 * 32768)
+        if (selectedWeapon != 2 || selectedEnergy is not byte energy || weaponStock.Length != 21)
             throw new NotSupportedException("Expected a live X2 Crystal Hunter inventory.");
         Start(X2NormalGameplayPhase.Player);
         previousX = X;
@@ -135,7 +151,7 @@ public sealed partial class X2NormalGameplayClock
             WeaponSlots: task.WeaponMask);
         ushort available = (ushort)((energy << 8) | weaponStock[selectedWeapon - 1]);
         var work = X2PlayerDispatchWorkPlanner.MeasureCrystal(Player, input, readTile, equipment,
-            image.Slice(6 * 32768, 32768), available, task.Captured, out var emission);
+            bank06, available, task.Captured, out var emission);
         // $B8C6 sets bit 15 until the HUD consumes the change.
         weaponStock[selectedWeapon - 1] = (byte)emission.Energy;
         selectedEnergy = weaponStock[selectedWeapon] = (byte)((emission.Energy >> 8) & 127);
@@ -146,7 +162,7 @@ public sealed partial class X2NormalGameplayClock
         Loader.Queue.Append(work.Transfers);
         Charge(work.IntrinsicMasterCycles);
         if (work.RefreshArmor) pendingArmor = activeArmor;
-        Player = task.Visit(work, emission, CameraX, CameraY, Loader.Queue, image.Slice(5 * 32768, 32768));
+        Player = task.Visit(work, emission, CameraX, CameraY, Loader.Queue, bank05);
         if (work.ChargeParticleRequested)
             Player = Player with { Arm = Player.Arm with { TriggerA5 = particle.Request(Player.Arm.TriggerA5) } };
         Phase = X2NormalGameplayPhase.Terrain;

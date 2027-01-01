@@ -51,7 +51,7 @@ public sealed class X2RuntimeReadyTests
 
     [BizHawkCaptureTheory("XSHARP_TEST_MOVIES")]
     [InlineData("Moth Stage (begin with neons)", null, 2295702470L, 288, 917)]
-    [InlineData("Moth Stage (begin with burner)", "item_tracer", 2295723112L, 287, 400)]
+    [InlineData("Moth Stage (begin with burner)", "item_tracer", 2295723112L, 287, 418)]
     [InlineData("Moth Stage (slope jumps)", null, null, 0, 0)]
     public void OnlyAnUnassistedBlockedStartResumesTheTransfer(
         string name, string? weapon, long? playerReturn, int firstEnemy, int through)
@@ -159,9 +159,10 @@ public sealed class X2RuntimeReadyTests
             Assert.Equal(clock.CameraX, game.Camera.Left.Floor());
             Assert.Equal(clock.CameraY, game.Camera.Top.Floor());
             Assert.Equal(display is > 210 and < 669 or >= 840, clock.CameraY != start.CameraY);
-            if (display >= 467)
+            int marker = burner ? 408 : 467;
+            if (display >= marker)
             {
-                Assert.Equal(new X2TracerPlacement(1, 816, 768, 0xFA25), stage.Marker);
+                Assert.Equal(new X2TracerPlacement((byte)(burner ? 2 : 1), 816, 768, 0xFA25), stage.Marker);
                 Assert.Equal(display >= 553 ? 4 : display >= 482 ? 3 : 2, stage.Triggers.Length);
                 if (display >= 553)
                 {
@@ -183,7 +184,7 @@ public sealed class X2RuntimeReadyTests
                 Assert.All(stage.Display.Triggers, visit => Assert.Equal(paused, visit.Held));
                 if (paused)
                     Assert.All(stage.Display.Triggers, visit => Assert.Null(visit.CameraScratch));
-                else if (display >= 468)
+                else if (display > marker)
                     Assert.Equal(0xEF4D, stage.Display.Triggers[1].CameraScratch!.Value.Pointer);
                 if (display >= 623)
                 {
@@ -268,6 +269,22 @@ public sealed class X2RuntimeReadyTests
                     Assert.Equal(new X2PendingEnemy(0, 0x49, 0, 720, 896, 0xFA1B), guard.Placement);
                     Assert.Equal(display == 382 ? -1 : 3, guard.ShieldSlot);
                     if (display >= 384) Assert.Equal(59 - (display - 384), guard.Timer);
+                }
+            }
+            if (burner && display is >= 401 and <= 418)
+            {
+                var guard = Assert.IsType<X2EntryDiskBoy>(stage.Actors.Disk);
+                var crystal = Assert.IsType<X2CrystalHunterTask>(stage.Crystal);
+                Assert.Equal(0x5B, clock.SelectedEnergy!.Value);
+                Assert.Equal(display < 403, crystal.Weapon.HasValue);
+                Assert.Equal(display < 403 ? 1 : 0, clock.Player.Shot.Active35);
+                Assert.Equal(display >= 402, guard.ShieldLost);
+                Assert.Equal(display == 401 ? 42 : 41, guard.Timer);
+                Assert.Equal(display is >= 403 and < 410, stage.Impact != null);
+                if (display >= 403)
+                {
+                    Assert.Equal((ushort)708, guard.Shield!.Value.X);
+                    Assert.Equal(0x480 - (display - 403) * 0x18, guard.ShieldUpward);
                 }
             }
             if (!burner && display is >= 396 and < 607)
@@ -482,6 +499,34 @@ public sealed class X2RuntimeReadyTests
             Assert.Equal(weapon[48] != 0, carried.InhibitContact);
         }
         else Assert.Null(stage.Burner?.Carrier);
+        if (weapon[0] != 0 && weapon[10] == 7)
+        {
+            var crystal = Assert.IsType<X2CrystalHunterTask>(stage.Crystal);
+            var shot = crystal.Weapon!.Value;
+            Assert.Equal(0x10D8, shot.Address);
+            Assert.Equal((Word(weapon, 5) << 8) | weapon[4], shot.XRaw);
+            Assert.Equal((Word(weapon, 8) << 8) | weapon[7], shot.YRaw);
+            Assert.Equal((weapon[14] & 128) != 0, shot.Submitted);
+            Assert.Equal(weapon[17], shot.Flags);
+            Assert.Equal(weapon[19], shot.Remaining);
+            Assert.Equal(weapon[22], shot.Group);
+            Assert.Equal(weapon[23] & 127, shot.Image);
+        }
+        else Assert.Null(stage.Crystal?.Weapon);
+        if (stage.Impact is { } impact)
+        {
+            var spark = ram.Slice(0x1818 + 32 * impact.Slot, 32);
+            Assert.Equal(9, spark[10]);
+            Assert.Equal(1, spark[11]);
+            Assert.Equal((spark[14] & 128) != 0, impact.Sprite.HasValue);
+            if (impact.Sprite is { } draw)
+            {
+                Assert.Equal(Word(spark, 5), draw.X);
+                Assert.Equal(Word(spark, 8), draw.Y);
+                Assert.Equal(spark[22], draw.Group);
+                Assert.Equal(spark[23] & 127, draw.Frame);
+            }
+        }
         var effect = ram.Slice(0x0B48, 32);
         Assert.Equal(effect[0] != 0 && effect[10] == 1, stage.Particle.Active);
         if (stage.Particle.Active)
@@ -608,6 +653,11 @@ public sealed class X2RuntimeReadyTests
         var shield = ram.Slice(0x0D18 + 64 * guard.ShieldSlot, 64);
         Assert.Equal(0x4A, shield[10]);
         Pose(shield, guard.ShieldPose);
+        if (guard.ShieldLost && shield[3] == 2)
+        {
+            Assert.Equal((Word(shield, 8) << 8) | shield[7], guard.ShieldYRaw);
+            Assert.Equal(unchecked((short)Word(shield, 28)), guard.ShieldUpward);
+        }
         Assert.Equal((shield[14] & 128) != 0, guard.Shield.HasValue);
         if (guard.Shield is { } sprite)
         {

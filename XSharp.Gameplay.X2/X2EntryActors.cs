@@ -45,7 +45,7 @@ internal sealed class X2EntryActors
 
     internal int Visit(X2NormalGameplayClock clock, Func<ushort, ushort, byte> tile, ref ulong small,
         Span<int> handlers, Queue<byte> commands, byte floorState, X2AirborneBusterTask? arm = null,
-        ReadOnlySpan<X2ArmFlightActor> weapons = default, byte launch = 0)
+        ReadOnlySpan<X2ArmFlightActor> weapons = default, byte launch = 0, X2CrystalHunterTask? crystal = null)
     {
         linked = 0;
         // $0D18 posts cues in the same order as the enemy scan.
@@ -75,7 +75,7 @@ internal sealed class X2EntryActors
                         Occupied ^= bit;
                         continue;
                     }
-                    handlers[count++] = disk.Visit(clock, Occupied, weapons, tile, floorState, launch);
+                    handlers[count++] = disk.Visit(clock, Occupied, weapons, tile, floorState, launch, crystal);
                     if (disk.Landed) commands.Enqueue(9);
                     Occupied |= (ushort)(1 << disk.ShieldSlot);
                     links[linked++] = disk.Placement.PlacementAddress;
@@ -83,7 +83,9 @@ internal sealed class X2EntryActors
                 }
                 if (slot == disk.ShieldSlot)
                 {
-                    handlers[count++] = disk.VisitShield(clock, weapons);
+                    bool lost = disk.ShieldLost;
+                    handlers[count++] = disk.VisitShield(clock, weapons, crystal, fractionY[slot]);
+                    if (!lost && disk.ShieldLost) commands.Enqueue(0x3E);
                     if (disk.Retiring) retiringShields |= bit;
                     continue;
                 }

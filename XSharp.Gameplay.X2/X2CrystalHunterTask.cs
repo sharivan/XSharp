@@ -56,6 +56,13 @@ internal sealed class X2CrystalHunterTask
         this.slot = slot;
     }
 
+    // $05:9D28, normal flight. These are DMA requests only.
+    internal static IReadOnlyList<X2SpriteTileTransfer> EntryTransfers(byte image) => image switch
+    {
+        3 => [new(128, 0x62A0, 0x2CC320, 160), new(128, 0x63A0, 0x2CC3C0, 32)],
+        _ => throw new NotSupportedException("Unknown Crystal Hunter transfer.")
+    };
+
     internal X2PlayerDispatchState Visit(X2PlayerDispatchWork work, X2CrystalEmission emission,
         ushort cameraX, ushort cameraY, X2GraphicsTransferQueue queue, ReadOnlySpan<byte> bank05)
     {
@@ -156,15 +163,16 @@ internal sealed class X2CrystalHunterTask
         slot = new(slot.Address, (byte)state.X, (byte)state.Y);
         if (launch || attach || formed || before.Remaining == 1)
         {
-            var update = graphics.Step((byte)(state.Image | 128), true, 0, 0x9D28, 0, bank05);
-            queue.Append(update.Transfers);
+            var transfers = bank05.IsEmpty ? EntryTransfers(state.Image) :
+                graphics.Step((byte)(state.Image | 128), true, 0, 0x9D28, 0, bank05).Transfers;
+            queue.Append(transfers);
             if (!launch)
             {
                 // $C673 loads the next record. $C9B8 also visits an
                 // empty transfer list when the new frame is resident.
                 if (!attach && !formed)
                     HandlerMasterCycles += 574 + (before.Script is 0xBA7B or 0xBA9D ? 108 : 0);
-                HandlerMasterCycles += update.Transfers.Count == 0 ? 712 : 694 + 1060 * update.Transfers.Count;
+                HandlerMasterCycles += transfers.Count == 0 ? 712 : 694 + 1060 * transfers.Count;
             }
         }
         ushort x = (ushort)(state.X >> 8), y = (ushort)(state.Y >> 8);

@@ -135,6 +135,9 @@ public sealed class X2ReadyAdmissionTests
     [InlineData(0x7D, 0)]
     [InlineData(0x7D, 2)]
     [InlineData(0x7D, 3)]
+    [InlineData(0x7D, 4)]
+    [InlineData(0x7D, 5)]
+    [InlineData(0x7D, 6)]
     [InlineData(0x7D, 8)]
     [InlineData(0x7D, 9)]
     public void EveryEntryEnemyScriptMatchesTheSourceAcrossCountdownAndLoop(byte sheet, byte id)
@@ -183,8 +186,28 @@ public sealed class X2ReadyAdmissionTests
     }
 
     [WithSource]
+    [InlineData(0)]
+    [InlineData(5)]
+    [InlineData(7)]
+    public void CrystalHunterMatchesTheEquipmentCostAndFlightTransfers(int equipment)
+    {
+        var image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
+        var bank = image.AsSpan(6 * 32768, 32768);
+        foreach (ushort slots in new ushort[] { 0, 1, 0xFF, 0x1FF })
+        foreach (ushort energy in new ushort[] { 0x4000, 0x4100, 0x5C00 })
+        {
+            var source = X2CrystalEmission.TryEmit(bank, energy, (byte)equipment, slots);
+            Assert.Equal(source, X2CrystalEmission.TryEmitEntry(energy, (byte)equipment, slots, 0));
+        }
+        var graphics = new X2SpriteGraphicsControl();
+        var flight = graphics.Step(0x83, true, 0, 0x9D28, 0, image.AsSpan(5 * 32768, 32768));
+        Assert.Equal(flight.Transfers.ToArray(), X2CrystalHunterTask.EntryTransfers(3).ToArray());
+    }
+
+    [WithSource]
     [InlineData(0x11, 0)]
     [InlineData(0x11, 1)]
+    [InlineData(0x10, 3)]
     [InlineData(0x11, 2)]
     [InlineData(0x26, 0)]
     [InlineData(0x26, 1)]

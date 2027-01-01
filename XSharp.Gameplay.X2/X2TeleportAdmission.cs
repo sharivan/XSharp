@@ -22,6 +22,8 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
     internal byte Lives => movement.Lives;
     internal X2HeartInventory Inventory => movement.Inventory;
     internal byte Acquisition => movement.Acquisition;
+    internal X2CrystalHunterTask? Crystal => movement.Crystal;
+    internal X2ImpactSparkTask? Impact => movement.Impact;
     internal X2AirborneBurnerTask? Burner => movement.Burner;
     internal X2ArmFlightWork? Flight => movement.Flight;
     internal ReadOnlySpan<byte> SmallFractions => movement.SmallFractions;
@@ -99,7 +101,7 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
             PendingEnemy = null;
             if (player.Action != 0x22)
             {
-                audio = movement.Dispatch(Clock, player, tile, (equipment & 2) != 0);
+                audio = movement.Dispatch(Clock, player, tile, equipment);
                 return Finish();
             }
             byte step = player.Step, phase = player.Charge.Phase;
@@ -153,8 +155,15 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
                 (ushort)(Clock.Player.Motion.YRaw >> 8), Clock.Loader.Queue);
             if (field.Owner.Retired) Field = null;
         }
-        if (movement.Pickup is { } pickup) sprites[count++] = pickup;
+        if (Impact != null)
+        {
+            small[handlers++] = movement.VisitImpact(Clock, out var spark);
+            if (spark.HasValue) sprites[count++] = spark.Value;
+            counts[0] = (byte)count;
+        }
+        if (Crystal?.Sprite is { } crystal) sprites[count++] = crystal;
         if (Burner?.Sprite is { } flame) sprites[count++] = flame;
+        if (movement.Pickup is { } pickup) sprites[count++] = pickup;
         if (Flight is { } arm)
         {
             arm.PriorityCounts.CopyTo(counts);
@@ -191,7 +200,7 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
         if (guard.HasValue) sprites[count++] = guard.Value;
         chips[..fragments].CopyTo(sprites[count..]);
         count += fragments + sparks;
-        counts[1] = (byte)front;
+        counts[1] = (byte)(front - counts[0]);
         counts[2] = (byte)(count - front);
         Span<ushort> links = stackalloc ushort[3];
         int linked = 0;

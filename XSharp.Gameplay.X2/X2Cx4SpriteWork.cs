@@ -99,7 +99,8 @@ public readonly struct X2Cx4SpriteWork
                 foreach (int dy in body)
                     if (origin + dy is >= -15 and < 224) ++accepted;
             }
-            else if (record.Group == 0x11 && frame <= 2 || record.Group == 0x38 && frame <= 3)
+            else if (record.Group == 0x10 && frame == 3 || record.Group == 0x11 && frame <= 2
+                || record.Group == 0x38 && frame <= 3)
             {
                 // Two components in each row. The upper row can still
                 // be clipped as the camera admits the lower row.
