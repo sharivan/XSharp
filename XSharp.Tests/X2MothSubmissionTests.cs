@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Globalization;
 using XSharp.Enemies.X2;
 using XSharp.Engine;
@@ -91,17 +92,17 @@ public sealed class X2MothSubmissionTests
     [BizHawkCaptureTheory("XSHARP_TEST_X2_NEONS_VIDEO")]
     [InlineData(442, 465, 56)]
     public void StoredShotShieldAndExplosion(int first, int last, int calls) =>
-        CheckWindow("XSHARP_TEST_X2_NEONS_VIDEO", first, last, calls);
+        CheckWindow("XSHARP_TEST_X2_NEONS_VIDEO", first, last, calls, (727, 284, 117920));
 
     [BizHawkCaptureTheory("XSHARP_TEST_X2_BURNER_VIDEO")]
     [InlineData(565, 598, 105)]
     public void HeartAndSmoke(int first, int last, int calls) =>
-        CheckWindow("XSHARP_TEST_X2_BURNER_VIDEO", first, last, calls);
+        CheckWindow("XSHARP_TEST_X2_BURNER_VIDEO", first, last, calls, (609, 224, 91072));
 
     [BizHawkCaptureTheory("XSHARP_TEST_X2_SLOPE_VIDEO")]
     [InlineData(690)]
     public void LinksBehindTheEnemiesAndPlayer(int calls) =>
-        CheckWindow("XSHARP_TEST_X2_SLOPE_VIDEO", 1, 568, calls, links: true);
+        CheckWindow("XSHARP_TEST_X2_SLOPE_VIDEO", 1, 568, calls, (568, 262, 112576), links: true);
 
     // The item and effect pools reuse records. The first owner of $18D8
     // in the Burner window is a different effect, before the smoke.
@@ -114,9 +115,80 @@ public sealed class X2MothSubmissionTests
         _ => false
     };
 
+    // $00:D36D sees the shared DMA queue before the sprite command.
+    // A blocked command may reach this site on the following display.
+    // Consume one record per admitted player visit and check +$09CC.
+    private sealed class BodyUploads
+    {
+        private const int Player = 0x9D8;
+        private readonly byte[] queues;
+        private readonly X2SpriteGraphicsControl graphics = new();
+        private int offset, visits, requests, bytes;
+
+        internal BodyUploads(string root, string[] rows, BizHawkStart start)
+        {
+            queues = File.ReadAllBytes(Path.Combine(root, "normal", "queues.bin"));
+            Assert.True(queues.AsSpan().SequenceEqual(File.ReadAllBytes(Path.Combine(root, "paused-a", "queues.bin"))));
+            int calls = rows.Count(line => int.Parse(line.Split(',')[1], CultureInfo.InvariantCulture) == 0xD36D);
+            Assert.Equal(calls * 8192, queues.Length);
+            // READY has its own commands before the player slot is initialized.
+            while (offset < queues.Length && queues[offset + Player + 1] == 0) offset += 8192;
+            graphics.Reset(start.LowRam.Span[Player + 0xA4]);
+        }
+
+        internal void Check(BaseEngine game, ReadOnlySpan<byte> current)
+        {
+            Assert.Equal(current[Player + 1] == 2, game.Demo.PlayerDispatched);
+            if (!game.Demo.PlayerDispatched) return;
+            byte image = Assert.IsType<byte>(game.Player.X2TransferImage);
+            Assert.Equal(current[Player + 23] & 127, image);
+            if (!game.Demo.TaskHeld)
+            {
+                var queue = queues.AsSpan(offset, 8192);
+                offset += queue.Length;
+                visits++;
+                Assert.Equal(2, queue[Player + 1]);
+                Assert.Equal(current[0x9CC], queue[0x9CC]);
+                Assert.Equal(current[Player + 23], queue[Player + 23]);
+                // $08:949C skips an unchanged image even if bit 7 remains set.
+                byte request = graphics.CachedFrame == image ? image : (byte)(image | 128);
+                var update = graphics.Step(request, false, 0, 0x9609, 0, X2PlayerGraphicsData.Bank05);
+                CheckQueue(queue, update.Transfers);
+            }
+            Assert.Equal(current[Player + 0xA4], graphics.CachedFrame);
+        }
+
+        private void CheckQueue(ReadOnlySpan<byte> queue, IReadOnlyList<X2SpriteTileTransfer> predicted)
+        {
+            Assert.Equal(0, queue[0xA4] % 8);
+            int count = 0;
+            for (int i = 0; i < queue[0xA4]; i += 8)
+            {
+                var entry = queue.Slice(0x500 + i, 8);
+                ushort destination = BinaryPrimitives.ReadUInt16LittleEndian(entry[1..]);
+                // The weapon page starts at $6280. Include every descriptor
+                // in the body page, in order, even on weapon switch visits.
+                if (destination is < 0x6000 or >= 0x6280) continue;
+                ushort size = BinaryPrimitives.ReadUInt16LittleEndian(entry[3..]);
+                int source = BinaryPrimitives.ReadUInt16LittleEndian(entry[5..]) | entry[7] << 16;
+                Assert.Equal(new X2SpriteTileTransfer(entry[0], destination, source, size), predicted[count++]);
+                requests++;
+                bytes += size;
+            }
+            Assert.Equal(count, predicted.Count);
+        }
+
+        internal void Finish((int Visits, int Requests, int Bytes) expected)
+        {
+            Assert.Equal(queues.Length, offset);
+            Assert.Equal(expected, (visits, requests, bytes));
+        }
+    }
+
     // Compare only the selected owners and the neighboring updates. The
     // independent host gets the initial BK2 and input stream, never the calls.
-    private static void CheckWindow(string variable, int first, int last, int calls, bool links = false)
+    private static void CheckWindow(string variable, int first, int last, int calls,
+        (int Visits, int Requests, int Bytes) body, bool links = false)
     {
         string root = Environment.GetEnvironmentVariable(variable)!;
         string normal = Path.Combine(root, "normal");
@@ -128,6 +200,8 @@ public sealed class X2MothSubmissionTests
             .ToLookup(row => int.Parse(row[0], CultureInfo.InvariantCulture), row => int.Parse(row[3], CultureInfo.InvariantCulture));
         var movie = Bk2MovieFile.Read(Path.Combine(normal, "recording.bk2"));
         var start = MovieSceneTrace.RequireStartup(movie);
+        var uploads = new BodyUploads(root, rows, start);
+        Assert.Equal((movie.FrameCount + 1) * 8192, memory.Length);
         using var stage = new PackagedStage(true, nativeCameraBounds: true);
         stage.LoadMovie(start);
         var game = stage.Game;
@@ -137,11 +211,12 @@ public sealed class X2MothSubmissionTests
         {
             var draws = new Dictionary<Sprite, BaseEngine.MovieDraw>();
             int checkedCalls = 0;
-            for (int sample = 1; sample <= last; sample++)
+            for (int sample = 1; sample <= movie.FrameCount; sample++)
             {
                 game.AdvanceMovieLogic();
                 Assert.Equal(sample, game.Demo.Position);
-                if (sample < first) continue;
+                uploads.Check(game, memory.AsSpan(sample * 8192, 8192));
+                if (sample < first || sample > last) continue;
                 var expected = commands[sample].Where(slot =>
                 {
                     // On link visits compare the whole command except the fixed
@@ -195,6 +270,7 @@ public sealed class X2MothSubmissionTests
                 checkedCalls += actual.Count;
             }
             Assert.Equal(calls, checkedCalls);
+            uploads.Finish(body);
         }
         finally
         {
