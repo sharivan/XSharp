@@ -26,7 +26,9 @@ internal sealed partial class X3StageTaskClock
                 case X3GroundDashSpark spark:
                     // $01:F613 first checks the player action, then the
                     // previous marker. A surviving ground dash takes both.
-                    if (spark.Subtype == 1 && before.Movement == PlayerState.DASH && after.Movement == PlayerState.POST_DASH)
+                    if (spark.Subtype == 2 && before.HorizontalAirDash && game.Player.ArmorAirDashAction == 0x56)
+                        bodies += new X3MovementSparkClock(page, 1, 2, 0).Advance(0x56).CpuMasterCycles;
+                    else if (spark.Subtype == 1 && before.Movement == PlayerState.DASH && after.Movement == PlayerState.POST_DASH)
                         bodies += new X3MovementSparkClock(page, 1, 1, (byte)(old.Image == 11 ? 128 : 0))
                             .Advance(0x20).CpuMasterCycles;
                     else if (spark.Subtype == 1 && old.Image == 11 && after.Movement == PlayerState.DASH && game.Player.Dashing)

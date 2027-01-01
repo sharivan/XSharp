@@ -18,14 +18,23 @@ internal sealed partial class X3StageTaskClock
             var now = after.Actors[PlayerPage];
             var charge = before.Charge;
             bool rise = after.Movement is PlayerState.JUMP or PlayerState.GOING_UP;
-            bool fall = before.Movement == PlayerState.FALL;
+            bool airDash = before.HorizontalAirDash;
+            bool dashExpiry = airDash && x.ArmorAirDashAction == 0x56;
+            bool fall = !airDash && before.Movement == PlayerState.FALL;
             bool carried = before.Actors.Values.Any(a => a.Carried);
             bool idle = before.Movement == PlayerState.STAND;
             if (idle && (old.Right != now.Right || old.Motion != now.Motion || old.Motion.Vx != 0 || carried ||
                 old.Image is < 0 or > 2 || now.Image is < 0 or > 2 || (input.Held & 0x0F80) != 0))
                 return false;
             bool cancel = before.Movement == PlayerState.JUMP && after.Movement == PlayerState.FALL;
-            bool airborne = rise || cancel || fall;
+            bool airborne = rise || cancel || fall || airDash;
+            if (airDash && (before.Movement != PlayerState.FALL || after.Movement != PlayerState.FALL ||
+                !after.HorizontalAirDash && !dashExpiry || old.Right != now.Right || old.Motion.Vx != now.Motion.Vx ||
+                old.Motion.Vy != now.Motion.Vy || old.Image is < 57 or > 59 || now.Image is < 57 or > 59 ||
+                (input.Held & 0x4880) != 0x80 || (input.Held & (now.Right ? 0x200 : 0x100)) != 0 ||
+                !before.Actors.Values.Any(a => a.Owner is X3FrostShieldWeapon) ||
+                charge.Phase != 0 || after.Charge.Phase != 0 || dashExpiry != (x.ArmorAirDashState.Timer == 255)))
+                return false;
             bool coast = fall && now.Motion.Vx == 0 && (input.Held & 0x300) == 0;
             if (fall && (!carried || old.Right != now.Right || old.Motion.Vy >= 0 || old.Motion.Vy < -1408 ||
                 now.Motion.Vy != old.Motion.Vy - 64 || (input.Held & 0x800) != 0 ||
@@ -59,17 +68,17 @@ internal sealed partial class X3StageTaskClock
                 return false;
             bool dash = release || !idle && !airborne && !recover && x.Dashing;
             bool start = dash && before.Movement == PlayerState.WALK;
-            byte action = (byte)(idle ? 0 : fall || cancel ? 8 : rise ? 6 : release ? 0x20 : dash ? 0x14 : preWalk && !walking ? 2 : 4);
+            byte action = (byte)(airDash ? 0x54 : idle ? 0 : fall || cancel ? 8 : rise ? 6 : release ? 0x20 : dash ? 0x14 : preWalk && !walking ? 2 : 4);
             byte facing = (byte)(now.Right ? 0x62 : 0x22);
-            ushort box = (ushort)(dash ? 0xB418 : 0xB404);
+            ushort box = (ushort)(dash || airDash ? 0xB418 : 0xB404);
             if (x.PlayingX3Zero || x.MountedVehicle != null || x.Underwater || x.InputLocked ||
                 (!airborne || firstRise) && Material(old.X, old.Y + 17) != 0x3B ||
-                !idle && !coast && (input.Held & 0x300) != (now.Right ? 0x100 : 0x200) || (input.Pressed & 0xC030) != 0)
+                !idle && !coast && !airDash && (input.Held & 0x300) != (now.Right ? 0x100 : 0x200) || (input.Pressed & 0xC030) != 0)
                 return false;
             target = Box(now, facing, box);
             var startMotion = old.Motion with { Vx = now.Motion.Vx, Vy = cancel ? (short)0 : old.Motion.Vy };
             var step = idle || release || recover || walking ? old.Motion : Move(PlayerPage, startMotion,
-                airborne ? X3MotionKind.SubtractBoth : X3MotionKind.HorizontalOnly, ay: (byte)(airborne ? 64 : 0));
+                airborne && !airDash ? X3MotionKind.SubtractBoth : X3MotionKind.HorizontalOnly, ay: (byte)(airborne ? 64 : 0));
             if (step.X != now.Motion.X || airborne && step.Y != now.Motion.Y ||
                 Terrain(PlayerPage, old, now, box, (byte)(airborne ? 8 : 0)) != (airborne ? 0 : 4)) return false;
             Direct(0, 8);
@@ -126,7 +135,7 @@ internal sealed partial class X3StageTaskClock
                 // $04:C9ED uses the incoming facing, before the dash
                 // selects its direction at $AF79.
                 if (start && !old.Right) movement += 24;
-                if (carried && !fire && charge.Phase == 0 && after.Charge.Phase == 0)
+                if ((carried || airDash) && !fire && charge.Phase == 0 && after.Charge.Phase == 0)
                     movement += X3PlayerActionClock.PrepareCarried(start);
                 else if (!carried && phase == after.Charge.Phase && counter == after.Charge.Counter)
                     movement += setup;
@@ -149,6 +158,18 @@ internal sealed partial class X3StageTaskClock
                 movement += 168 + turn + 78 + 466 + 46 + 586 + 106 + 92 + 42;
                 movement += 318 + turn + 204 + 62 + 42 + 46 + 354 + 40 + 168 + 62 + 42;
                 display += X3AnimationStart.BaseCycles;
+            }
+            else if (airDash)
+            {
+                movement += X3PlayerActionClock.HorizontalAirDash(now.Right, dashExpiry, firing: true);
+                if (dashExpiry) return DisplayPlayer(old, now);
+                if (old.Image == 58 && now.Image == 59)
+                {
+                    if (NewEffect<X3AirDashSpark>() is not int slot) return false;
+                    // Both horizontal dashes call $04:B497. The air
+                    // path has no preceding dust allocation.
+                    movement += X3MovementSparkClock.GroundRequest(slot, null);
+                }
             }
             else if (airborne)
             {
@@ -237,7 +258,7 @@ internal sealed partial class X3StageTaskClock
 
             // D041/D044 and D071/D074 are neighboring one-tick cells
             // with identical images. Only the last two-tick cell loops.
-            bool sameDash = dash && old.Image == now.Image && before.DashTicks == 1;
+            bool sameDash = (dash || airDash) && old.Image == now.Image && before.DashTicks == 1;
             // The last cells of the armed rise and fall both loop
             // to themselves. A same-image tick alone is insufficient.
             if ((rise && now.Image == 34 || fall && now.Image == 36) && old.Image == now.Image &&

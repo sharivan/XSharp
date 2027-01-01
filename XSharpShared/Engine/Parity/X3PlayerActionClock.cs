@@ -96,6 +96,16 @@ internal static class X3PlayerActionClock
         return (startup ? 4996 : 1298) + Dust(budget, logic, blocked, ceiling, firstFree, out nextBudget);
     }
 
+    // $04:8AB6..8B2D, after setup with Dash held. $B862 owns the
+    // motion wrapper only. $8B1E underflow selects recovery after
+    // this move, bypassing the spark, arm decrement and script tick.
+    internal static int HorizontalAirDash(bool right, bool underflow, bool firing)
+    {
+        int move = 52 + 366 + 52 + 212 + 68 + 104 - (right ? 20 : 0);
+        if (underflow) return move + 90 + 124 + 102;
+        return move + 152 + (firing ? 144 : 84) + 24 + 104;
+    }
+
     // $04:8A5D calls $B42F before testing release. On the short
     // $A7A8 exit there is no movement or script tick.
     internal static int DashRelease(byte budget, byte logic, int? firstFree) =>
