@@ -1,4 +1,5 @@
 """B242 and B243, both X2 stage-seven placements, vehicle followed by player."""
+import hashlib
 import os
 from pathlib import Path
 import sys
@@ -61,20 +62,52 @@ class ChaserContact(unittest.TestCase):
         p.run(0x08D752)
         self.assertNotIn(0x08DA72, p.trace)
         p.d = 0
+        p.put(0x7F8323, 0x7E)
         dispatch(p, 21)
+        self.assertEqual(p.byte(V+17), 0x70)
         self.assertEqual((p.byte(V+38), p.byte(V+39)), (120 if hp else 0, hp))
         self.assertEqual((p.byte(V+62), p.byte(V+63)), (0, 0) if hp else (29, 30))
+        dispatch(p, 22)
+        self.assertEqual(p.byte(V+17), 0x7E)
+
+    def test_motor_starts_on_the_next_ground_clock_after_startup(self):
+        for index in (15, 68):
+            for held, motor in ((0, 0x76), (0x80, 0x77)):
+                p = self.stage.start(index, 0)
+                cues = []
+                p.trace = n.Watch(lambda pc: cues.append((tick, pc, p.a & 255))
+                                  if pc in (0x851E, 0x8549) else None)
+                for tick in range(33):
+                    dispatch(p, tick, held if tick >= 21 else 0)
+                self.assertEqual(cues, [(2, 0x8549, 0x75), (2, 0x8549, 3), (32, 0x851E, motor)])
+
+    def test_hull_and_flash_pairs(self):
+        def rgb(offset):
+            color = int.from_bytes(self.stage.image[offset:offset+2], "little")
+            return bytes(((color >> shift) & 31) * 8 for shift in (0, 5, 10))
+
+        pairs = sorted(rgb(0x2B500+i) + rgb(0x2B240+i) for i in range(2, 32, 2))
+        self.assertEqual(hashlib.sha256(b"".join(pairs)).hexdigest().upper(),
+                         "DBE1BA977E47DD42623327F494264E6A9C28BC8A702FDE0871D66C6568D98CA1")
 
     def test_warning_countdown(self):
         p = Probe(self.stage.image, db=6, d=V)
         p.put(V+1, 2)
         p.put(V+62, 30)
         p.put(V+63, 30)
+        pulses = []
         for tick in range(1, 495):
+            p.put(V+17, 0x7E)  # Phase two restores the hull attributes at $02:A07D.
             p.run(0x02A810)
+            if 0x02A81A in p.trace:
+                pulses.append(tick)
+            self.assertEqual(p.byte(V+17), 0x70 if 0x02A81A in p.trace else 0x7E)
             self.assertEqual(p.byte(V+1), 2 if tick < 494 else 4)
             if tick == 30:
                 self.assertEqual((p.byte(V+62), p.byte(V+63)), (30, 29))
+        self.assertEqual([30, 60, 89, 117, 144, 170, 195, 219, 242, 264, 285, 305, 324,
+                          342, 359, 375, 390, 404, 417, 429, 440, 450, 459, 467, 474,
+                          480, 485, 489, 492, 494], pulses)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using XSharp.Engine;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Graphics;
 
 namespace XSharp.Objects.X2;
@@ -11,6 +12,7 @@ namespace XSharp.Objects.X2;
 internal static class RideChaserVisuals
 {
     internal const string Sheet = "X2 Cheval";
+    internal const string Flash = Sheet + " Flash";
     private readonly record struct Cell(int Left, int Top, int Width, int Height, int X, int Y);
 
     // Assembly 0, 1, 2, 25, 50, 49, 14, 15, 16, 17, 18.
@@ -60,6 +62,13 @@ internal static class RideChaserVisuals
         Read(rider, Mounted, 0x00FF00);
         var sheet = engine.CreateSpriteSheet(Sheet, false, true);
         sheet.CurrentPalette = engine.PrecachePalette(Sheet, colors.ToArray());
+        // The first fifteen opaque entries belong to the empty hull. Map
+        // their sheet order to $85:B500 before selecting OBJ 0 ($85:B240).
+        // Retain the extra colors used by the legacy combined pilot.
+        ReadOnlySpan<byte> hullIndices = [15, 3, 6, 1, 2, 7, 11, 12, 10, 13, 5, 14, 4, 9, 8];
+        for (int i = 0; i < hullIndices.Length; i++)
+            colors[i + 1] = Enemy.FLASHING_PALETTE[hullIndices[i]];
+        engine.PrecachePalette(Flash, colors.ToArray());
         var bodies = sheet.AddFrameSquence("Original");
         sheet.CurrentTexture = hull;
         foreach (var c in Empty) bodies.AddFrame(c.X, c.Y, c.Left, c.Top, c.Width, c.Height);

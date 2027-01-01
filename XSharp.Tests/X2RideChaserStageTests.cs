@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using Moq;
+using XSharp.Enemies.X2;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
@@ -25,6 +26,47 @@ public sealed class X2RideChaserStageTests
         "CE1E6684C4FB0C2B0A47ED3C16A143B69BE7D28CA46E7CC302E9B1FD081A20A5",
         "C3AE09FFF8377DB9026F745A404ACA1EBEA43859403B507ED9A88D8015155915"
     ];
+
+    [Fact]
+    public void RoadRiderHitsTheHullAndFlashesItsOwnColorsForOneUpdate()
+    {
+        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true);
+        stage.LoadX2(7, 1);
+        var game = stage.Game;
+        for (int tick = 0; tick < 720 && game.Player?.MountedVehicle == null; tick++)
+            stage.Tick(Keys.RIGHT);
+        var x = game.Player;
+        var machine = Assert.IsType<RideChaser>(x.MountedVehicle);
+        for (int t = 0; t < 20; t++) stage.Tick(Keys.RIGHT);
+        var normal = machine.Palette;
+        Assert.NotNull(normal);
+        var hp = x.Health;
+        Assert.Equal(10, machine.Health.Floor());
+        // Place an actual $47 in the path after the startup protection expires.
+        var enemy = game.Entities.Create<RoadRider>(new { Origin = machine.Origin + (16, 0) }).Target;
+        enemy.Spawn();
+        for (int t = 0; t < 8 && machine.Health.Floor() == 10; t++) stage.Tick(Keys.RIGHT);
+        Assert.Equal(8, machine.Health.Floor());
+        Assert.Same(normal, machine.Palette);
+        stage.Tick(Keys.RIGHT);
+        Assert.Same(machine, x.MountedVehicle);
+        Assert.Equal(hp, x.Health);
+        Assert.True(machine.Visible);
+        Assert.NotNull(machine.Palette);
+        Assert.NotSame(normal, machine.Palette);
+        // Sort by the normal RGB so a sheet-specific index permutation cannot
+        // conceal a swapped pair. The digest comes from test_x2_chaser_contact.
+        var pairs = Enumerable.Range(1, 15)
+            .Select(i => (Body: normal.GetColor(i), Hit: machine.Palette.GetColor(i)))
+            .OrderBy(p => (p.Body.R, p.Body.G, p.Body.B))
+            .SelectMany(p => new[] { p.Body.R, p.Body.G, p.Body.B, p.Hit.R, p.Hit.G, p.Hit.B });
+        Assert.Equal("DBE1BA977E47DD42623327F494264E6A9C28BC8A702FDE0871D66C6568D98CA1",
+            Convert.ToHexString(SHA256.HashData(pairs.ToArray())));
+        stage.Tick(Keys.RIGHT);
+        Assert.Same(normal, machine.Palette);
+        Assert.False(machine.Visible);
+        Assert.Equal(8, machine.Health.Floor());
+    }
 
     [Theory]
     [InlineData(false)]

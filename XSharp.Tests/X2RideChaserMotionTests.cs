@@ -111,8 +111,41 @@ public sealed partial class LadderGapPhysicsTests
             VisitChaser(vehicle, player, tick);
             Assert.Equal(8, vehicle.Health.Floor());
             Assert.Equal((tick & 1) == 1, vehicle.Visible);
+            Assert.Equal(tick == 21 ? "X2 Cheval Flash" : "X2 Cheval", vehicle.PaletteName);
+            Assert.Equal(tick == 21 ? 0 : 7, (int)vehicle.OriginalObjectPalette!.Value);
         }
         Assert.Single(cues, c => c.Command == 0x0D);
+    }
+
+    [Fact]
+    public void X2RideChaserWarningFlashesOnAcknowledgementAndThirtyPulses()
+    {
+        var (player, vehicle) = ChaserArena();
+        for (int t = 0; t <= 20; t++) VisitChaser(vehicle, player, t);
+        var enemy = engine.Entities.Create<RabbitTarget>().Target;
+        enemy.Alive = true;
+        enemy.Origin = vehicle.Origin;
+        enemy.Hurt(vehicle, 10);
+        Assert.Equal(0, vehicle.Health.Floor());
+        var flashes = new List<int>();
+        for (int u = 1; u <= 494; u++)
+        {
+            // Hold the terrain sample fixed to isolate the full sequence from wall impacts.
+            vehicle.Origin = enemy.Origin;
+            VisitChaser(vehicle, player, u + 20);
+            Assert.True(vehicle.Visible);
+            if (vehicle.OriginalObjectPalette == 0)
+            {
+                Assert.Equal("X2 Cheval Flash", vehicle.PaletteName);
+                flashes.Add(u);
+            }
+            else
+            {
+                Assert.Equal("X2 Cheval", vehicle.PaletteName);
+            }
+        }
+        Assert.Equal(new[] { 1, 30, 60, 89, 117, 144, 170, 195, 219, 242, 264, 285, 305, 324,
+            342, 359, 375, 390, 404, 417, 429, 440, 450, 459, 467, 474, 480, 485, 489, 492, 494 }, flashes);
     }
 
     [Fact]
@@ -139,7 +172,11 @@ public sealed partial class LadderGapPhysicsTests
             VisitChaser(vehicle, player, t, t >= 21 ? Keys.LEFT : Keys.NONE, t == 21 ? Keys.LEFT : Keys.NONE);
             byte[] expected = t switch { 2 => [0x75, 3], 23 => [0x75], _ => [] };
             Assert.Equal(expected, cues.Select(c => c.Command).ToArray());
-            foreach (var cue in cues) Assert.Equal(cue.Command == 3 ? "Common" : "Song-17", cue.Context);
+            foreach (var cue in cues)
+            {
+                Assert.Equal(cue.Command == 3 ? "Common" : "Song-17", cue.Context);
+                Assert.Equal(t == 2 && cue.Command == 0x75 ? (byte?)3 : null, cue.SupersededBy);
+            }
         }
     }
 
@@ -298,7 +335,9 @@ public sealed partial class LadderGapPhysicsTests
         engine.NativeSoundRequested += cues.Add;
         for (int tick = 0; tick <= 32; tick++)
             VisitChaser(vehicle, player, tick, held);
-        Assert.Contains(cues, c => c.Command == command && c.Context == "Song-17");
+        Assert.Equal(new byte[] { 0x75, 3, command }, cues.Select(c => c.Command).ToArray());
+        Assert.Equal(32, cues[^1].Frame);
+        Assert.Equal("Song-17", cues[^1].Context);
         Assert.All(cues.Where(c => c.Command is 0x76 or 0x77), c =>
         {
             Assert.Equal(0, c.Frame & 15);

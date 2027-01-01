@@ -39,7 +39,7 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
     public Vector IntegerDisplacement { get; private set; }
     public bool CameraShakeActive => shake.Active;
     public Vector CameraShakeOffset => new(shake.Offset, 0);
-    public override byte? OriginalObjectPalette => 7;
+    public override byte? OriginalObjectPalette => PaletteName == RideChaserVisuals.Flash ? (byte)0 : (byte)7;
     protected override byte? OriginalObjectQueue => 4;
     object IMovieActorState.DescribeMovieActor() => new
     {
@@ -86,6 +86,7 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         Direction = Direction.RIGHT;
         Health = 10;
+        if (PaletteName == RideChaserVisuals.Flash) PaletteName = RideChaserVisuals.Sheet;
         damageTimer = warningTick = warningPeriod = 0;
         phase = Phase.Setup;
         age = horizontal = upward = shotTimer = pitch = 0;
@@ -167,7 +168,8 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
         }
 
         // $02:A083 acknowledges the hit on the following vehicle visit.
-        if (damageTimer == 121)
+        bool flash = damageTimer == 121;
+        if (flash)
         {
             Cue(0x0D);
             if (Health == 0)
@@ -214,6 +216,11 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
         Resolve(before);
         SynchronizeRider();
         if (damageTimer > 0) damageTimer--;
+        // $02:A07D restores the normal row every visit. $02:A095 and
+        // $02:A81A clear the palette bits for exactly one submission.
+        flash |= !hitWall && warningTick == 1;
+        if (flash) PaletteName = RideChaserVisuals.Flash;
+        else if (PaletteName == RideChaserVisuals.Flash) PaletteName = RideChaserVisuals.Sheet;
         if (hitWall || RideChaserDrive.AdvanceWarning(ref warningTick, ref warningPeriod)) Enter(Phase.Terminal);
         ClampHull();
         IntegerDisplacement = PixelOrigin - before.RoundToFloor();
@@ -399,7 +406,9 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
         SelectPilot(PilotAction.Level);
         Enter(Phase.Start);
         SynchronizeRider();
-        Cue(0x75);
+        // Both requests enter the same queue. $03 takes the voice on the
+        // following NMI, before the sustained portion of the turn sound.
+        Engine.ReportSupersededNativeSound(OriginalGame.X2, 0x75, 3, "Ride Chaser", GetType().FullName, "Song-17");
         Cue(3);
     }
 
