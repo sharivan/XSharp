@@ -17,7 +17,7 @@ class GateHoldTests(unittest.TestCase):
     def setUpClass(cls):
         cls.image = load_game("X2")
 
-    def visit(self, *, life=16, face=64, direction=0, ticks=0, cell=None, color=2,
+    def before(self, *, life=16, face=64, direction=0, ticks=0, cell=None, color=2,
               camera=(0x1C00, 0x2FF), warning=0, lock=8):
         # Construct a stationary player with a fall pending, not a save state.
         p = Probe(self.image, db=6, s=0x136, p=0x36)
@@ -45,6 +45,11 @@ class GateHoldTests(unittest.TestCase):
                 p.put(slot + offset, value)
             p.put(slot + 20, 0xD3A5 + cell * 3, 2)
 
+        return p
+
+    def visit(self, **kwargs):
+        p = self.before(**kwargs)
+        x = 0x9D8
         p.trace = PlayerTrace(p)
         p.run(0xCE75, stop={0xCED7}, limit=5000)
         durations = [cost(*op, end) for op, end in zip(p.trace.operations, p.trace[1:] + [p.pc])]
@@ -54,6 +59,51 @@ class GateHoldTests(unittest.TestCase):
         self.assertEqual([0x88, 0x1C, 0x29, 3], [p.byte(i) for i in range(x + 0x22, x + 0x26)])
         self.assertEqual([0x40, 0xFF], [p.byte(x + i) for i in (0x1C, 0x1D)])
         return p, sum(parts)
+
+    def test_unfinished_hatch_submits_before_the_late_player(self):
+        for item, foe, ticks, queue, cx, cy, work, visible in (
+                (0, 0, 2, 0, 0x1C00, 0x2FF, 23682, True),
+                (15, 14, 2, 0, 0x1C00, 0x2FF, 23682, True),
+                (3, 2, 2, 0, 0x1C00, 0x2FF, 23886, True),
+                (0, 0, 1, 0, 0x1C00, 0x2FF, 24256, True),
+                (0, 0, 2, 31, 0x1CA8, 0x317, 23682, True),
+                (0, 0, 2, 32, 0x1C00, 0x2FF, 23510, True),
+                (0, 0, 2, 0, 0x1CA9, 0x2FF, 23134, False),
+                (0, 0, 2, 0, 0x1B68, 0x2FF, 23134, False),
+                (0, 0, 2, 0, 0x1C00, 0x318, 23298, False),
+                (0, 0, 2, 0, 0x1C00, 0x217, 23298, False)):
+            with self.subTest(item=item, foe=foe, camera=(cx, cy), queue=queue, ticks=ticks):
+                p = self.before(camera=(cx, cy))
+                p.d, p.p = 0x14D8, 0x37
+                p.put(0xEB, queue)
+                p.put(0x9FA, 0x1C88, 2)
+                p.put(0x9FC, 0x329, 2)
+                p.put(0xA01, 0x800, 2)
+                p.put(0xA07, 8)
+                p.put(0xD18 + 64 * foe, 1)
+                p.put(0xD22 + 64 * foe, 14)
+                if item == 3:
+                    # Hidden owners on both sides of the hatch plus a second enemy.
+                    for a in (0x1518, 0x1518 + 48 * 5, 0xD18 + 64 * 3):
+                        p.put(a, 1)
+                door = 0x1518 + 48 * item
+                for offset, value in ((0, 0x8FF), (5, 0x1C88), (8, 0x307), (10, 0x8006), (14, 0x81),
+                                      (18, 4 | ticks << 8), (20, 0xC948 if ticks == 1 else 0xC94B)):
+                    p.put(door + offset, value, 2)
+                p.put(door + 23, 0x8E)
+                p.trace = PlayerTrace(p)
+                p.run(0xCED7, stop={0xCF26}, limit=3500)
+                costs = [cost(*op, end) for op, end in zip(p.trace.operations, p.trace[1:] + [p.pc])]
+                self.assertEqual(work, sum(costs))
+                self.assertEqual(13652, sum(costs[p.trace.index(0xCF1A):p.trace.index(0xCF1E)]))
+                self.assertEqual((6, 16, 0, 0), tuple(p.byte(i) for i in range(0xA01, 0xA05)))
+                self.assertEqual((1, 0, 0), (p.byte(0x1F28), p.byte(0xA7B), p.byte(0x1F2E)))
+                self.assertEqual(129 if visible else 0, p.byte(door + 14))
+                self.assertEqual(4 if ticks == 1 else 1, p.byte(door + 19))
+                submitted = visible and queue < 32
+                self.assertEqual(queue + submitted, p.byte(0xEB))
+                if submitted:
+                    self.assertEqual(door, p.word(0x7C0 + 2 * queue))
 
     def test_health_boundary_warning_and_input_timers(self):
         for args, clocks, warning in ((dict(life=2), 16836, 30), (dict(life=4), 16836, 30),

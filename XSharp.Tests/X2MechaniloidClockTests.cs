@@ -63,6 +63,21 @@ public partial class CommonEnemyIntegrationTests
         var sweep = File.ReadAllBytes(Path.Combine(root, $"hatch_{field}_{0xCED7}-WRAM.bin"));
         Assert.True(ram.AsSpan(0, 256).SequenceEqual(sweep.AsSpan(0, 256)));
         Assert.True(ram.AsSpan(512).SequenceEqual(sweep.AsSpan(512)));
+        var hatch = X2LockedFallStageTasks.AdvanceGateHatch(clock, ram, image, 0);
+        if (hatch.Action.HasValue)
+            return;
+        var wait = X2LockedFallStageTasks.WaitForHatch(clock, ram, image, 0);
+        Assert.Equal(long.Parse(At(0xCEE4)[2]), wait.Enemies);
+        Assert.Equal(long.Parse(At(0xCEF1)[2]), wait.AfterEnemies);
+        Assert.Equal(long.Parse(At(0xCF1A)[2]), wait.Contact);
+        Assert.Equal(long.Parse(At(0xCF1E)[2]), wait.AfterContact);
+        Assert.Equal(long.Parse(At(0xCF26)[2]), clock.MasterCycles);
+        Assert.Equal(1, ram[0xEB]);
+        Assert.Equal(0x1518, BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(0x7C0)));
+        var post = File.ReadAllBytes(Path.Combine(root, $"{field}-{0x812B}-WRAM.bin"));
+        const int x = X2SceneMemory.PlayerAddress;
+        Assert.True(ram.AsSpan(x, 0xB0).SequenceEqual(post.AsSpan(x, 0xB0)));
+        Assert.True(ram.AsSpan(0x1518, 48).SequenceEqual(post.AsSpan(0x1518, 48)));
     }
 
     private static ushort GatePad(string root, int field) =>

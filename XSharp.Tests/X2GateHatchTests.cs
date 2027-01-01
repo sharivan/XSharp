@@ -154,4 +154,95 @@ public sealed class X2GateHatchTests
         Assert.Throws<NotSupportedException>(() => X2LockedFallStageTasks.AdvanceGateHatch(clock, ram, image, 1));
         Assert.Equal(0, clock.MasterCycles);
     }
+
+    [Theory]
+    [InlineData(0, 0, 2, 0, 0x1C00, 0x2FF, 23682, true)]
+    [InlineData(15, 14, 2, 0, 0x1C00, 0x2FF, 23682, true)]
+    [InlineData(3, 2, 2, 0, 0x1C00, 0x2FF, 23886, true)]
+    [InlineData(0, 0, 1, 0, 0x1C00, 0x2FF, 24256, true)]
+    [InlineData(0, 0, 2, 31, 0x1CA8, 0x317, 23682, true)]
+    [InlineData(0, 0, 2, 32, 0x1C00, 0x2FF, 23510, false)]
+    [InlineData(0, 0, 2, 0, 0x1CA9, 0x2FF, 23134, false)]
+    [InlineData(0, 0, 2, 0, 0x1B68, 0x2FF, 23134, false)]
+    [InlineData(0, 0, 2, 0, 0x1C00, 0x318, 23298, false)]
+    [InlineData(0, 0, 2, 0, 0x1C00, 0x217, 23298, false)]
+    public void WaitingHatchReachesCameraWithoutReleasingTheOwner(
+        int item, int enemy, byte ticks, byte count, ushort cameraX, ushort cameraY, int clocks, bool submitted)
+    {
+        var (ram, image) = Waiting(item, enemy);
+        int door = Slot + item * 48;
+        if (item == 3)
+            ram[Slot] = ram[Slot + 5 * 48] = ram[0xD18 + 3 * 64] = 1;
+        if (ticks == 1)
+        {
+            Put(ram, door + 20, 0xC948);
+            image[0x2F * 0x8000 + 0x494B] = 4;
+        }
+        ram[door + 19] = ticks;
+        ram[0xEB] = count;
+        Put(ram, 0x1E5D, cameraX);
+        Put(ram, 0x1E60, cameraY);
+        var clock = new SnesNtscCpuClock();
+        var expected = new SnesNtscCpuClock();
+        expected.AdvanceCpuWork(clocks);
+        var pass = X2LockedFallStageTasks.AdvanceGateHatch(clock, ram, image, item);
+        Assert.Null(pass.Action);
+        X2LockedFallStageTasks.WaitForHatch(clock, ram, image, item);
+        Assert.Equal(expected.MasterCycles, clock.MasterCycles);
+        Assert.Equal(submitted ? count + 1 : count, ram[0xEB]);
+        if (submitted)
+            Assert.Equal(door, BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(0x7C0 + count * 2)));
+        Assert.Equal(count == 32 || submitted ? 0x81 : 0, ram[door + 14]);
+        Assert.Equal(ticks == 1 ? 4 : 1, ram[door + 19]);
+        Assert.Equal(1, ram[0x1F28]);
+        Assert.Equal(1, ram[0xA46]);
+        Assert.Equal(0, ram[0xA7B]);
+        Assert.Equal(0x1006, BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(0xA01)));
+        Assert.Equal(0, ram[0xA03]);
+        Assert.Equal(0, ram[0x1F2E]);
+    }
+
+    private static (byte[] Ram, byte[] Image) Waiting(int item, int enemy)
+    {
+        var (ram, image) = Before(item);
+        ram.AsSpan(0x1F25, 6).Fill(1);
+        int door = Slot + item * 48;
+        ram[door + 18] = 4;
+        ram[door + 19] = 2;
+        ram[0xD18] = 0;
+        ram[0xD18 + enemy * 64] = 1;
+        ram[0xD22 + enemy * 64] = 14;
+        ram[0x9D9] = 2;
+        ram[0x9DA] = 0x18;
+        ram[0x9E9] = 0x62;
+        ram[0xA07] = 8;
+        Put(ram, 0x9DD, 0x1C88);
+        Put(ram, 0x9E0, 0x329);
+        Put(ram, 0x9F4, 0xFF40);
+        Put(ram, 0x9F8, 0xA153);
+        Put(ram, 0x9FA, 0x1C88);
+        Put(ram, 0x9FC, 0x329);
+        Put(ram, 0x9C2, 0xE000);
+        ram[0x9C4] = 0x16;
+        return (ram, image);
+    }
+
+    [Theory]
+    [InlineData(0x1548, 0xFF)]
+    [InlineData(0xD18, 0x80)]
+    [InlineData(0x1F35, 1)]
+    [InlineData(0x1F2B, 1)]
+    [InlineData(0x1F27, 0)]
+    [InlineData(0xA7B, 0x88)]
+    [InlineData(0x152A, 0)]
+    public void UnsupportedHeldDispatchesCannotAdvanceTheCamera(int address, byte value)
+    {
+        var (ram, image) = Waiting(0, 0);
+        var clock = new SnesNtscCpuClock();
+        X2LockedFallStageTasks.AdvanceGateHatch(clock, ram, image, 0);
+        long before = clock.MasterCycles;
+        ram[address] = value;
+        Assert.Throws<NotSupportedException>(() => X2LockedFallStageTasks.WaitForHatch(clock, ram, image, 0));
+        Assert.Equal(before, clock.MasterCycles);
+    }
 }

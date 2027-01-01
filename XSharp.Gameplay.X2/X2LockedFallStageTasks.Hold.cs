@@ -114,11 +114,8 @@ public sealed partial class X2LockedFallStageTasks
     {
         // $08:C051 leaves the probe at (0,+8). $CB60 retains the
         // alignment bytes even though the player cannot move.
-        int page = 0xE800 + ((y >> 8 & 31) << 5) + (x >> 8 & 31);
-        int cell = ((y & 0xF0) << 1) + ((x & 0xF0) >> 3);
-        int offset = (ushort)(ram[page] * 512 + cell);
-        int tile = Word(ram, 0x2800 + offset);
-        if (HatchRom(image, ram[0x9C4], Word(ram, 0x9C2) + tile, 1)[0] == 14)
+        int cell = TerrainCell(x, y);
+        if (HatchTile(ram, image, x, y) == 14)
             throw new NotSupportedException("Water entry requires a separate player visit.");
         PutHatchWord(ram, 0, x);
         PutHatchWord(ram, 2, y);

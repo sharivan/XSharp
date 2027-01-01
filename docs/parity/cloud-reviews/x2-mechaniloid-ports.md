@@ -56,6 +56,30 @@ palette rows and exercise unsupported slots. The six recorded visits
 also check the absolute clocks at $00:CEA4, $00:CEA8, $00:CECA and
 $00:CED7 and all WRAM outside the CPU stack page at $00:CED7.
 
+## Waiting visits before the camera
+
+On an unfinished visit the hatch submits its address through `$01:DDC3`.
+A visible object with room in the queue costs 904 cycles including
+the call. Rejection on X or Y costs 356 or 520. With all 32 places
+occupied the visible flag survives and the 732-cycle path leaves
+both the count and the next array untouched. The remaining item and
+enemy slots still cost time while their dispatch is held.
+
+Across three consecutive visits on each approach, slot zero and
+the remaining sweeps take 624 + 5,258 + 3,918 cycles. After another
+150 cycles the ordinary terrain planner checks the stationary
+player for 13,652 cycles. The final 80 cycles reach `$00:CF26`.
+The clock therefore advances 23,682 CPU cycles and 24,402 elapsed
+cycles including refresh. No movie position is an input to this work.
+
+A local CPU replay from each of the six `$00:CED7` samples agrees
+with the planner outside the stack at `$00:CF26`. The five clock
+boundaries from `$00:CEE4` through `$00:CF26` agree with live
+measurements. The four visits that also have a preceding
+`$00:812B` capture check the player and the outstanding owner
+against the following post. The camera and the following display
+work remain separate checks.
+
 ## Closing the hatch
 
 From $00:CED7 the [item sweep](../../../XSharp.Gameplay.X2/X2LockedFallStageTasks.Hatch.cs)
