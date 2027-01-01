@@ -244,13 +244,38 @@ public sealed class X2MagneticFieldTask(byte slot, byte subtype, ushort x, ushor
     public int Visit(ulong occupied, ulong fields, ushort playerX, ushort playerY,
         ReadOnlySpan<byte> bank06, X2GraphicsTransferQueue queue)
     {
-        if (Retired || Slot >= 40 || occupied >> 40 != 0 || (fields & ~occupied) != 0 ||
-            (fields & (1UL << Slot)) == 0 || PlacementAddress == 0)
-            throw new InvalidOperationException("Expected a linked magnetic field in the live small pool.");
+        RequireLive(occupied, fields);
         if (bank06.Length != 0x8000 || Subtype >= 4)
             throw new ArgumentException("Expected X2 bank $06 and a stage-one field selector.");
 
         var table = bank06.Slice(0x69D9 + 9 * Subtype, 9);
+        return Visit(occupied, fields, playerX, playerY, table[0],
+            BinaryPrimitives.ReadUInt16LittleEndian(table[1..]), BinaryPrimitives.ReadUInt16LittleEndian(table[3..]),
+            BinaryPrimitives.ReadUInt16LittleEndian(table[5..]), BinaryPrimitives.ReadUInt16LittleEndian(table[7..]),
+            queue);
+    }
+
+    internal int VisitEntry(ulong occupied, ushort playerX, ushort playerY, XSharp.Math.Fixed.Geometry.Box bounds,
+        X2GraphicsTransferQueue queue)
+    {
+        ulong bit = 1UL << Slot;
+        RequireLive(occupied, bit);
+        if (Subtype != 0)
+            throw new NotSupportedException("Expected the steady X2 entrance field.");
+        return Visit(occupied, bit, playerX, playerY, 0, bounds.Left.Floor(), bounds.Right.Floor(),
+            bounds.Top.Floor(), bounds.Bottom.Floor(), queue);
+    }
+
+    private void RequireLive(ulong occupied, ulong fields)
+    {
+        if (Retired || Slot >= 40 || occupied >> 40 != 0 || (fields & ~occupied) != 0 ||
+            (fields & (1UL << Slot)) == 0 || PlacementAddress == 0)
+            throw new InvalidOperationException("Expected a linked magnetic field in the live small pool.");
+    }
+
+    private int Visit(ulong occupied, ulong fields, ushort playerX, ushort playerY, byte mode,
+        int left, int right, int top, int bottom, X2GraphicsTransferQueue queue)
+    {
         if (Routine == 0)
         {
             // $08:DEB4 always scans 40 words. D matches without incrementing Y.
@@ -263,7 +288,7 @@ public sealed class X2MagneticFieldTask(byte slot, byte subtype, ushort x, ushor
                 return work + 192 * peers - 92; // $29:CFEE -> $00:DB4B
             }
             Routine = 2;
-            Mode = table[0];
+            Mode = mode;
             Remaining = 10;
             EmissionDelay = 1;
             return work;
@@ -271,10 +296,10 @@ public sealed class X2MagneticFieldTask(byte slot, byte subtype, ushort x, ushor
 
         // $29:D25A compares player coordinates, not the camera or the
         // placement position. Each short circuit skips the later reads.
-        int exit = unchecked((ushort)(playerX + 192)) < BinaryPrimitives.ReadUInt16LittleEndian(table[1..]) ? 2050 :
-            unchecked((ushort)(playerX - 192)) >= BinaryPrimitives.ReadUInt16LittleEndian(table[3..]) ? 2136 :
-            playerY < BinaryPrimitives.ReadUInt16LittleEndian(table[5..]) ? 2238 :
-            playerY >= BinaryPrimitives.ReadUInt16LittleEndian(table[7..]) ? 2300 :
+        int exit = unchecked((ushort)(playerX + 192)) < left ? 2050 :
+            unchecked((ushort)(playerX - 192)) >= right ? 2136 :
+            playerY < top ? 2238 :
+            playerY >= bottom ? 2300 :
             throw new NotSupportedException("An in-range X2 field requires the gravity and emission tasks.");
         queue.Video?.StageColors(0xD01A, 0xBA, 3);
         queue.RequestPalette();

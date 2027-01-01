@@ -50,7 +50,7 @@ public sealed class X2RuntimeReadyTests
     }
 
     [BizHawkCaptureTheory("XSHARP_TEST_MOVIES")]
-    [InlineData("Moth Stage (begin with neons)", null, 2295702470L, 288, 515)]
+    [InlineData("Moth Stage (begin with neons)", null, 2295702470L, 288, 529)]
     [InlineData("Moth Stage (begin with burner)", "item_tracer", 2295723112L, 287, 340)]
     [InlineData("Moth Stage (slope jumps)", null, null, 0, 0)]
     public void OnlyAnUnassistedBlockedStartResumesTheTransfer(
@@ -263,6 +263,22 @@ public sealed class X2RuntimeReadyTests
                 Assert.Equal(0, clock.Loader.LoadSet);
                 Assert.Equal(display < 510 ? 0x36 : display < 513 ? 0x3A : 0x11, clock.Loader.Resource);
             }
+            if (display is 515 or 516)
+            {
+                var turning = Assert.IsType<X2EntryReploid>(stage.Actors[2]);
+                Assert.Equal(display == 515 ? 6 : 8, turning.Step);
+                Assert.Equal(0, turning.Cue);
+                Assert.Equal(display == 515 ? 0xADC3 : 0xADC8, turning.Pose.ScriptAddress);
+                Assert.Equal(644 << 8, turning.XRaw);
+            }
+            if (display is 517 or 518)
+            {
+                var field = Assert.IsType<X2EntryMagneticField>(stage.Field);
+                Assert.Equal((3, 0xFA3E), ((int)field.Owner.Slot, (int)field.Owner.PlacementAddress));
+                Assert.Equal(display == 517 ? 0 : 2, field.Owner.Routine);
+                Assert.Equal(0x10, stage.SmallFractions[field.Owner.Slot]);
+            }
+            else Assert.Null(stage.Field);
             if (display == 428)
             {
                 Assert.Equal(0x4E, clock.Player.Mode);

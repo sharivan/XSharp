@@ -26,6 +26,7 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
     private X2GraphicsTrigger[] triggers = [];
     private readonly X2EntryCameraLock?[] gates = new X2EntryCameraLock?[16];
     internal X2TracerPlacement? Marker { get; private set; }
+    internal X2EntryMagneticField? Field { get; private set; }
     internal X2EntryPalette? Palette { get; private set; }
     internal X2EntryCameraLock? Gate(int slot) => gates[slot];
     internal ReadOnlySpan<X2GraphicsTrigger> Triggers => triggers;
@@ -136,6 +137,12 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
                 Marker = null;
             }
         }
+        if (Field is { } field)
+        {
+            small[handlers++] = field.Visit(ref movement.Occupied, (ushort)(Clock.Player.Motion.XRaw >> 8),
+                (ushort)(Clock.Player.Motion.YRaw >> 8), Clock.Loader.Queue);
+            if (field.Owner.Retired) Field = null;
+        }
         if (movement.Pickup is { } pickup) sprites[count++] = pickup;
         if (Flight is { } arm)
         {
@@ -175,14 +182,16 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
         count += fragments + sparks;
         counts[1] = (byte)front;
         counts[2] = (byte)(count - front);
-        Span<ushort> links = stackalloc ushort[2];
+        Span<ushort> links = stackalloc ushort[3];
         int linked = 0;
         if (Palette != null) links[linked++] = Palette.Placement.PlacementAddress;
         if (Marker.HasValue) links[linked++] = Marker.Value.PlacementAddress;
+        if (Field != null) links[linked++] = Field.Owner.PlacementAddress;
         var placements = new X2TriggerPlacementBuffer(occupiedTriggers, Actors.Occupied, true, movement.Occupied,
             links[..linked])
         {
             Columns = columns,
+            CollectMagneticFields = true,
             EntryLocks = gates
         };
         Display = Clock.CompleteDisplay([], stage, small[..handlers], triggers, capacity, capacity, true,
@@ -219,6 +228,13 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
                 triggers[retained++] = actor;
             }
             Array.Sort(triggers, static (left, right) => left.Slot.CompareTo(right.Slot));
+        }
+        if (placements.Fields.Count != 0)
+        {
+            if (Field != null || placements.Fields.Count != 1) return false;
+            Field = X2EntryMagneticField.Read(engine, stage, placements.Fields[0]);
+            if (Field == null) return false;
+            movement.Occupied = placements.OccupiedSmall!.Value;
         }
         if (placements.Markers.Count != 0)
         {

@@ -7,8 +7,9 @@ namespace XSharp.Gameplay.X2;
 internal sealed class X2EntryReploid(X2PendingEnemy placement, byte fractionX, byte fractionY)
 {
     private int xRaw = (placement.X << 8) | fractionX, yRaw = (placement.Y << 8) | fractionY;
-    private short speedY;
-    private bool alerted;
+    private short speedX, speedY;
+    private byte hop, wait;
+    private bool alerted, right;
     private X2ReploidSupport? support;
     private X2PlayerAnimationState pose;
 
@@ -20,6 +21,7 @@ internal sealed class X2EntryReploid(X2PendingEnemy placement, byte fractionX, b
     internal bool Retiring { get; private set; }
     internal byte Action { get; private set; }
     internal byte Step { get; private set; }
+    internal byte Cue { get; private set; }
     internal int XRaw => xRaw;
     internal int YRaw => yRaw;
     internal X2PlayerAnimationState Pose => pose;
@@ -34,6 +36,7 @@ internal sealed class X2EntryReploid(X2PendingEnemy placement, byte fractionX, b
     internal int Visit(X2NormalGameplayClock clock, Func<ushort, ushort, byte> tile, ref ulong small,
         X2AirborneBusterTask? arm, ReadOnlySpan<X2ArmFlightActor> weapons)
     {
+        Cue = 0;
         ushort x = (ushort)(xRaw >> 8), y = (ushort)(yRaw >> 8);
         ushort left = clock.CameraX, top = clock.CameraY;
         var player = clock.Player;
@@ -71,11 +74,36 @@ internal sealed class X2EntryReploid(X2PendingEnemy placement, byte fractionX, b
                 out yRaw, out speedY, out bool landed, weapons);
             if (landed) Step = 4;
         }
-        else if (Action == 4 && Step == 4)
+        else if (Action == 4 && Step is 4 or 6 or 8 or 12)
         {
-            work = X2ReploidWork.PrepareHop(Step, x, y, false, visible, left, top, pose, [], player,
-                weapons, out byte next, out _);
+            work = X2ReploidWork.PrepareHop(Step, x, y, right, visible, left, top, pose, [], player,
+                weapons, out byte next, out right, hop: hop, wait: wait);
+            // $BFCA turns once at the start of the three jumps. $C043
+            // advances the five-byte speed-table index without turning.
+            if (next == 8 && Step != 8)
+            {
+                hop = Step == 6 ? (byte)0 : (byte)(hop + 5);
+                speedX = (short)((right ? 1 : -1) * (hop == 10 ? 768 : 384));
+                speedY = (short)(hop == 10 ? 896 : 512);
+            }
+            if (next == 10) Cue = 8;
+            if (Step == 12 && (pose.Flags & 128) != 0 && wait != 0) --wait;
             Step = next;
+        }
+        else if (Action == 4 && Step == 10)
+        {
+            work = X2ReploidWork.Jump(xRaw, yRaw, speedX, speedY, right, visible, left, top, pose, [],
+                player, tile, out var jump, weapons);
+            xRaw = jump.XRaw;
+            yRaw = jump.YRaw;
+            speedX = jump.VelocityX;
+            speedY = jump.VelocityY;
+            if (jump.Landed)
+            {
+                Cue = 9;
+                wait = hop == 10 ? (byte)120 : (byte)0;
+                Step = 12;
+            }
         }
         else throw new NotSupportedException("Unexpected X2 entrance Reploid action.");
 

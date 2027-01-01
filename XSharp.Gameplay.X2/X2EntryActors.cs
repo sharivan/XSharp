@@ -11,7 +11,6 @@ internal sealed class X2EntryActors
     private int linked;
 
     internal X2EntryBurst? Burst { get; private set; }
-    internal bool StartedBurst { get; private set; }
     internal X2EntryDiskBoy? Disk { get; private set; }
     internal ushort Occupied { get; private set; }
     internal ReadOnlySpan<ushort> Links => links.AsSpan(0, linked);
@@ -44,11 +43,11 @@ internal sealed class X2EntryActors
     }
 
     internal int Visit(X2NormalGameplayClock clock, Func<ushort, ushort, byte> tile, ref ulong small,
-        Span<int> handlers, byte floorState, X2AirborneBusterTask? arm = null,
+        Span<int> handlers, Queue<byte> commands, byte floorState, X2AirborneBusterTask? arm = null,
         ReadOnlySpan<X2ArmFlightActor> weapons = default, byte launch = 0)
     {
         linked = 0;
-        StartedBurst = false;
+        // $0D18 posts cues in the same order as the enemy scan.
         int count = 0;
         for (int slot = 0; slot < bodies.Length; ++slot)
         {
@@ -57,6 +56,7 @@ internal sealed class X2EntryActors
                 if (slot == disk.Placement.Slot)
                 {
                     handlers[count++] = disk.Visit(clock, Occupied, weapons, tile, floorState, launch);
+                    if (disk.Landed) commands.Enqueue(9);
                     Occupied |= (ushort)(1 << disk.ShieldSlot);
                     links[linked++] = disk.Placement.PlacementAddress;
                     continue;
@@ -85,9 +85,13 @@ internal sealed class X2EntryActors
                 Burst = new(clock, body, ref small, out int cost);
                 handlers[count++] = cost;
                 body.BeginBurst();
-                StartedBurst = true;
+                commands.Enqueue(0x23);
             }
-            else handlers[count++] = body.Visit(clock, tile, ref small, arm, weapons);
+            else
+            {
+                handlers[count++] = body.Visit(clock, tile, ref small, arm, weapons);
+                if (body.Cue != 0) commands.Enqueue(body.Cue);
+            }
             links[linked++] = body.Placement.PlacementAddress;
         }
         return count;

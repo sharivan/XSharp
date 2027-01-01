@@ -64,19 +64,18 @@ internal sealed class X2EntryMovement
         X2NormalStageTasks.AllocateEffects(prior, next, effects, fractions);
         if (released && next.Player is not { Mode: 0x4E, Arm: { Stock8E: 2, Stock8F: 2 } })
             throw new NotSupportedException("Expected both airborne X2 arm stocks.");
+        if (released) commands.Enqueue(3);
+        else if (next.RefreshArmor && next.Player.Mode is 0x14 or 0x54 or 6) commands.Enqueue(10);
+        // $97DB from a stride reaches $9827 on this same visit.
+        else if (prior.Mode == 4 && next.Player is { Mode: 6, Substate: 2 } || prior is { Mode: 6, Substate: 0 })
+            commands.Enqueue(8);
+        else if (prior is { Mode: 8, Contacts2B: 4 }) commands.Enqueue(9);
+
         byte floor = clock.Player.Mode is 6 or 8 or 0x4E or 0x54 or 0x5E or 0x56 ? (byte)8 : (byte)0;
         Span<int> enemies = stackalloc int[15];
-        int count = Actors.Visit(clock, tile, ref Occupied, enemies, floor);
+        int count = Actors.Visit(clock, tile, ref Occupied, enemies, commands, floor);
         clock.ResolveChargingPlayer(floor, 0, tile, particle, charge.Snapshot, health, arms, enemies[..count]);
-
-        // Only requests pending at the following NMI affect its work.
-        if (released) return new(true, true, 3);
-        if (next.RefreshArmor && next.Player.Mode is 0x14 or 0x54 or 6)
-            return new(true, true, 10);
-        // $97DB from a stride reaches $9827 on this same visit.
-        if (prior.Mode == 4 && next.Player is { Mode: 6, Substate: 2 } || prior is { Mode: 6, Substate: 0 })
-            return new(true, true, 8);
-        return prior is { Mode: 8, Contacts2B: 4 } ? new(true, true, 9) : default;
+        return PendingCommand();
     }
 
     private X2NmiAudioState VisitArm(X2NormalGameplayClock clock, Func<ushort, ushort, byte> tile, byte health)
@@ -93,14 +92,16 @@ internal sealed class X2EntryMovement
         Span<int> pickups = stackalloc int[1];
         int collected = VisitPickup(clock, tile, health, pickups);
         Span<int> enemies = stackalloc int[15];
-        int count = Actors.Visit(clock, tile, ref Occupied, enemies, 8, Arm,
+        int count = Actors.Visit(clock, tile, ref Occupied, enemies, commands, 8, Arm,
             Arm.WeaponMask == 0 ? [] : Flight.Weapons, Flight.Launch?.Posted1F1E ?? 0);
-        if (Actors.Disk is { Landed: true }) commands.Enqueue(9);
-        if (Actors.StartedBurst) commands.Enqueue(0x23);
         clock.ResolvePlayer(8, 0, tile, Flight.WeaponHandlers, Flight.EffectHandlers,
             pool1518: pickups[..collected], pool0D18: enemies[..count]);
-        return commands.TryDequeue(out byte command) ? new(true, true, command) : default;
+        return PendingCommand();
     }
+
+    // Only requests pending at the following NMI affect its work.
+    private X2NmiAudioState PendingCommand() =>
+        commands.TryDequeue(out byte command) ? new(true, true, command) : default;
 
     private int VisitPickup(X2NormalGameplayClock clock, Func<ushort, ushort, byte> tile, byte health,
         Span<int> handlers)
