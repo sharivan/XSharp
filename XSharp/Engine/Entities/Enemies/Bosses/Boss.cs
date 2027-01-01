@@ -550,6 +550,9 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
                 int dy = SignedHalf(Engine.RNG.NextValue() & 15);
                 smoke.Origin = center + (dx, dy);
                 smoke.NativeSlot = slot;
+                // Both defeat effects inherit the player's OBJ plane. Their
+                // queues then put smoke ($FF) ahead of the burst ($00).
+                smoke.Layer = Engine.Player.Layer;
                 // $84:AAB9/$84:AACD copy only the integer words. The
                 // native $09/$80 drift starts from the previous slot fractions.
                 Engine.RetainX1SmallEffectPosition(smoke, slot);

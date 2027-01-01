@@ -24,6 +24,7 @@ public sealed class Octopus : Boss, LaunchOctopusControl.IFrame
     public override bool ControlsDoorIntroduction => true;
     public override bool OwnsWeaponCollisionPass => true;
     protected override bool IsX1Maverick => true;
+    protected override byte? OriginalObjectQueue => 4;
     public override bool IsDoorRematchAt(Vector cameraLeftTop) => Fortress && Control?.State == Phase.Admission &&
         cameraLeftTop == Origin - new Vector(192, 0);
 

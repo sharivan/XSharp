@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using XSharp.Bosses.X1;
 using XSharp.Enemies.X1;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
@@ -64,6 +65,25 @@ public partial class CommonEnemyIntegrationTests
             Assert.Equal(9 + age / 6, trail.CurrentAnimation.CurrentFrame);
             Assert.Equal(new XSharp.Math.Fixed.Geometry.Vector(80, 80), trail.Origin);
         }
+    }
+
+    [Fact]
+    public void SigmaThreeBossesRespectTheSameLayerWhenLowBurstSlotsAreReused()
+    {
+        PrepareEventSpawning();
+        var smoke = new X1BossSmoke { NativeSlot = 1 };
+        var early = new X1SmallExplosionEffect { NativeSlot = 0 };
+        var late = new X1SmallExplosionEffect { NativeSlot = 2 };
+        var player = Target();
+        var octopus = new Octopus();
+        Sprite[] order = [octopus, player, late, early, smoke];
+        Assert.Equal(order, ObjectsBackToFront(smoke, early, player, octopus, late));
+        Assert.Equal(order, ObjectsBackToFront(octopus, late, player, smoke, early));
+
+        var mammoth = new Mammoth();
+        var trunk = new MammothTrunk();
+        Assert.Equal(new Sprite[] { mammoth, trunk, player, late, early, smoke },
+            ObjectsBackToFront(late, player, trunk, smoke, mammoth, early));
     }
 
     [Fact]

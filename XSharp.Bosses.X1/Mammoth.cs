@@ -31,6 +31,7 @@ public sealed class Mammoth : Boss, IMammothFrame, ICameraShakeSource
 
     public override bool OwnsWeaponCollisionPass => true;
     protected override bool IsX1Maverick => true;
+    protected override byte? OriginalObjectQueue => 6;
 
     public override bool IsDoorRematchAt(Vector cameraLeftTop) => Fortress && Control.Phase == Phase.Waiting &&
         cameraLeftTop == Origin - new Vector(255, 160);
@@ -38,8 +39,10 @@ public sealed class Mammoth : Boss, IMammothFrame, ICameraShakeSource
     internal FlameMammothControl Control { get; private set; }
     internal byte Pose => animation.Frame;
     // Child priority 1 observes the counter after the body's final scatter (tick 313).
-    internal bool RetireAttachedTrunk => UseX1DefeatSequence && Control?.Phase == Phase.Defeat &&
-        ExplodingFrameCounter >= 314;
+    // The ordinary defeat fades alpha instead of ending OBJ submission.
+    internal bool RetireAttachedTrunk => Control?.Phase == Phase.Defeat &&
+        (UseX1DefeatSequence ? ExplodingFrameCounter >= 314 : FadingControl.FadingLevel.W >= 1);
+    internal bool LastTrunkHold => UseX1DefeatSequence && Exploding && ExplodingFrameCounter == 1;
     private NativeSpriteAnimation animation = new();
     private X1HorizontalShakeControl shake = new();
     public Vector CameraShakeOffset => new(0, shake.Offset);
@@ -246,6 +249,10 @@ public sealed class Mammoth : Boss, IMammothFrame, ICameraShakeSource
         {
             ReleaseStun();
             MammothShot.Clear(this);
+            // Die freezes subsequent actors immediately, including the falling
+            // trunk which should finish the current pass on the lethal hit.
+            if (UseX1DefeatSequence && trunk?.Target is { Alive: true, Detached: true } falling)
+                falling.AdvanceFall();
             Die();
             return;
         }
@@ -254,6 +261,13 @@ public sealed class Mammoth : Boss, IMammothFrame, ICameraShakeSource
             var target = player.MountedVehicle ?? player;
             if (IntersectsHitboxes(target)) Hurt(target, ContactDamage);
         }
+    }
+
+    protected override void OnX1DefeatBody(bool holding, bool submit)
+    {
+        // The child still gets one normal pass before the restricted sweep.
+        if (holding && Engine.FreezingSpritesFrameCounter == 1)
+            trunk?.Target?.AdvanceBeforeHold();
     }
 
     private void ReleaseStun()

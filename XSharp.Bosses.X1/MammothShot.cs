@@ -156,6 +156,8 @@ public sealed class MammothTrunk : Sprite
     private EntityReference<Mammoth> owner;
     private NativeSpriteAnimation animation = new();
     internal bool Detached { get; private set; }
+    private bool cutting;
+    protected override byte? OriginalObjectQueue => 4;
     public override int ControllerPriority => 1;
 
     [Precache]
@@ -199,9 +201,11 @@ public sealed class MammothTrunk : Sprite
         var parent = owner.Target;
         if (detach)
         {
-            Detached = true;
-            Velocity = (0, 1);
-            selector = 18;
+            // The cut schedules the falling state. Finish the current
+            // picture in place and start selector 18 on the next pass.
+            Detached = cutting = true;
+            Velocity = Vector.NULL_VECTOR;
+            return;
         }
         else
         {
@@ -216,22 +220,53 @@ public sealed class MammothTrunk : Sprite
         Visible = true;
     }
 
+    internal void AdvanceBeforeHold()
+    {
+        if (!Alive || MarkedToRemove) return;
+        if (Detached) AdvanceFall();
+        else Follow(null, false);
+    }
+
+    internal void AdvanceFall()
+    {
+        if (Velocity == Vector.NULL_VECTOR)
+        {
+            Velocity = (0, 1);
+            animation.Set(MammothAtlas.Scripts, 18, MammothAtlas.Read);
+            SetCurrentAnimationByName("Body", animation.Frame);
+            Animating = false;
+        }
+        Velocity += Mammoth.Offset(0, 16);
+        PlaceWithoutCollision(Origin + Velocity);
+        Visible = (Engine.Player.X1LogicCounter & 1) != 0;
+        if (Visible && !InX1Viewport())
+        {
+            Visible = false;
+            Kill();
+        }
+    }
+
     protected override void OnThink()
     {
         base.OnThink();
         if (owner.Target is not { Alive: true } parent) { Kill(); return; }
         if (Detached)
         {
-            Velocity += Mammoth.Offset(0, 16);
-            PlaceWithoutCollision(Origin + Velocity);
-            Visible = (Engine.FrameCounter & 1) != 0;
-            if (Origin.Y > Engine.Camera.LeftTop.Y + 256) Kill();
+            // The last restricted pass still excludes a severed child.
+            if (!cutting && !parent.LastTrunkHold)
+                AdvanceFall();
+            cutting = false;
         }
         else if (parent.Exploding)
         {
             // $82:95F0..9607. Copy, snap and advance the attached child before
             // testing the updated parent step. Detached motion has its own exit.
             Follow(null, false);
+            // Both parts use OBJ palette 4. Copy just its current appearance,
+            // leaving the parent's clock and completion callback on the body.
+            FadingControl.Flags = parent.FadingControl.Flags;
+            FadingControl.FadingColor = parent.FadingControl.FadingColor;
+            FadingControl.FadingLevel = parent.FadingControl.FadingLevel;
             if (parent.RetireAttachedTrunk)
             {
                 Visible = false;
