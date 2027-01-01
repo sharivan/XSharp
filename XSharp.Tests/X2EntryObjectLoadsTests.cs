@@ -22,7 +22,7 @@ public sealed class X2EntryObjectLoadsTests
         Assert.Throws<InvalidDataException>(() => new X2GraphicsDecodeTask([0, 64], 65, true));
         Assert.Throws<InvalidDataException>(() => new X2GraphicsDecodeTask([0, 5], 4, true));
         Assert.Throws<NotSupportedException>(() => { _ = X2EntryObjectLoads.Read(0, 12); });
-        Assert.Throws<NotSupportedException>(() => { _ = X2EntryObjectLoads.Read(1, 0); });
+        Assert.Throws<NotSupportedException>(() => { _ = X2EntryObjectLoads.Read(1, 1); });
 
         var loader = new X2ObjectGraphicsLoader();
         loader.Queue.Video = new(default, new byte[65536], new byte[512], new byte[512]);
@@ -31,15 +31,33 @@ public sealed class X2EntryObjectLoadsTests
         Assert.Throws<NotSupportedException>(() => loader.VisitPrepared(X2EntryObjectLoads.Read(1, 12), 0));
     }
 
+    [Fact]
+    public void TheDescendingCrossingRegistersTheShortTransferAfterTheCommonFirstJob()
+    {
+        var rising = X2EntryObjectLoads.Read(1, 12);
+        var falling = X2EntryObjectLoads.Read(1, 0);
+        Assert.Equal(4, rising.Length);
+        Assert.Equal(5, falling.Length);
+        Assert.Equal(new X2ObjectGraphicsLoad(0x3A, 0x500, 0x9A, 0x40), falling[1].Load);
+        Assert.Equal(rising[0], falling[0]);
+        Assert.Equal(rising[1..].ToArray(), falling[2..].ToArray());
+    }
+
     [WithImage]
-    public void EveryTokenBoundaryAndResumeCostMatchesTheFourResources()
+    public void EveryTokenBoundaryAndResumeCostMatchesBothDirections()
     {
         var image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
+        CheckDecode(image, 12, 4);
+        CheckDecode(image, 0, 5);
+    }
+
+    private static void CheckDecode(byte[] image, byte selector, int count)
+    {
         var bank2A = image.AsSpan(0x2A * 32768, 32768);
         var bank06 = image.AsSpan(6 * 32768, 32768);
-        var jobs = X2EntryObjectLoads.Read(1, 12);
-        var list = X2ObjectGraphicsMetadata.ReadLoadSet(bank2A, 1, 12);
-        Assert.Equal(4, list.Length);
+        var jobs = X2EntryObjectLoads.Read(1, selector);
+        var list = X2ObjectGraphicsMetadata.ReadLoadSet(bank2A, 1, selector);
+        Assert.Equal(count, list.Length);
         Assert.Equal(list.Length, jobs.Length);
         for (int i = 0; i < list.Length; ++i)
         {
@@ -77,10 +95,16 @@ public sealed class X2EntryObjectLoadsTests
     public void SlotOnePublishesTheSamePagesTransferDescriptorsAndPaletteWork()
     {
         var image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
+        CheckUploads(image, 12, 4);
+        CheckUploads(image, 0, 5);
+    }
+
+    private static void CheckUploads(byte[] image, byte selector, int count)
+    {
         var source = new X2ObjectGraphicsLoader();
         var timer = new X2ObjectGraphicsLoader();
-        source.Request(1, 12);
-        timer.Request(1, 12);
+        source.Request(1, selector);
+        timer.Request(1, selector);
         int uploads = 0, passes = 0;
         while (source.Phase != X2ObjectGraphicsPhase.Inactive)
         {
@@ -90,7 +114,7 @@ public sealed class X2EntryObjectLoadsTests
             source.PostDisplaySignal();
             timer.PostDisplaySignal();
             var visit = source.Visit(image);
-            Assert.Equal(visit, timer.VisitPrepared(X2EntryObjectLoads.Read(1, 12), 0));
+            Assert.Equal(visit, timer.VisitPrepared(X2EntryObjectLoads.Read(1, selector), 0));
             Assert.Equal(source.LoadedBase, timer.LoadedBase);
             Assert.Equal(source.Queue.Transfers.ToArray(), timer.Queue.Transfers.ToArray());
             Assert.Equal(source.Queue.PalettePending, timer.Queue.PalettePending);
@@ -107,6 +131,6 @@ public sealed class X2EntryObjectLoadsTests
             Assert.Equal(source.DecoderState, timer.DecoderState);
             Assert.True(timer.Decoder.Output.IsEmpty);
         }
-        Assert.Equal(4, uploads);
+        Assert.Equal(count, uploads);
     }
 }

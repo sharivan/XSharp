@@ -8,8 +8,12 @@ namespace XSharp.Gameplay.X2;
 internal static class X2EntryObjectLoads
 {
     internal static ReadOnlySpan<X2ObjectGraphicsJob> Read(int stage, int selector) =>
-        (stage, selector) == (1, 12) ? Vertical :
-            throw new NotSupportedException("Unknown X2 entrance object load.");
+        (stage, selector) switch
+        {
+            (1, 12) => Vertical,
+            (1, 0) => Descending,
+            _ => throw new NotSupportedException("Unknown X2 entrance object load.")
+        };
 
     // Negative values count consecutive literals. A positive value
     // describes one copy, which may end a group or a complete job.
@@ -114,5 +118,20 @@ internal static class X2EntryObjectLoads
                 -1, 2, 4, 2, 2, 2, 2, 8, 2, 4, 4, 4, 2, -10, 2, 2, 4, 2, 4, -2, 2, 2, -14, 2,
                 2, 6, 6, -4, 2, 10, -1, 2, 3, 10, -2, 2, 12, -2, 14
             ])
+    ];
+
+    // The opposite crossing of the $C0 splitter requests a fresh
+    // slot-one list. The additional job follows the shared $36.
+    private static readonly X2ObjectGraphicsJob[] Descending =
+    [
+        Vertical[0],
+        Job(new(0x3A, 0x0500, 0x009A, 0x40), new(0x20EA8C, 0x0100),
+            [0x0C, 0x60, 0x04, 0xE1],
+            [
+                -16, 2, -12, 2, -16, 3, -11, 2, -16, 2, 2, -10, 2, -14, 2, 2, 2, -10, 2, -16, 2, -10, 4, -16,
+                2, -2, 3, 3, -2, 2, 2, -4, 2, -4, 2, -2, 2, 3, 2, 2, -3, 3, -1, 2, -16, 4, 3, 5,
+                -2, 2
+            ]),
+        Vertical[1], Vertical[2], Vertical[3]
     ];
 }

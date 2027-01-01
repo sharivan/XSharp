@@ -50,7 +50,7 @@ public sealed class X2RuntimeReadyTests
     }
 
     [BizHawkCaptureTheory("XSHARP_TEST_MOVIES")]
-    [InlineData("Moth Stage (begin with neons)", null, 2295702470L, 288, 505)]
+    [InlineData("Moth Stage (begin with neons)", null, 2295702470L, 288, 515)]
     [InlineData("Moth Stage (begin with burner)", "item_tracer", 2295723112L, 287, 340)]
     [InlineData("Moth Stage (slope jumps)", null, null, 0, 0)]
     public void OnlyAnUnassistedBlockedStartResumesTheTransfer(
@@ -234,7 +234,7 @@ public sealed class X2RuntimeReadyTests
                     Assert.Null(guard.Body);
                 }
                 if (display == 398) Assert.Equal(59, guard.Timer);
-                if (display >= 457)
+                if (display is >= 457 and < 513)
                 {
                     Assert.True(guard.Hopping);
                     Assert.Null(guard.Shield);
@@ -248,6 +248,20 @@ public sealed class X2RuntimeReadyTests
                         Assert.Equal(display < 501 ? 0xF2FE : 0xF301, guard.Pose.ScriptAddress);
                     }
                 }
+                if (display >= 513)
+                {
+                    Assert.False(guard.Hopping);
+                    Assert.False(guard.Recovering);
+                    Assert.False(guard.Landed);
+                    Assert.Equal(59 - (display - 513), guard.Timer);
+                    Assert.Equal(893, guard.Body!.Value.Y);
+                    Assert.Equal(893, guard.Shield!.Value.Y);
+                }
+            }
+            if (display is >= 506 and <= 515)
+            {
+                Assert.Equal(0, clock.Loader.LoadSet);
+                Assert.Equal(display < 510 ? 0x36 : display < 513 ? 0x3A : 0x11, clock.Loader.Resource);
             }
             if (display == 428)
             {
