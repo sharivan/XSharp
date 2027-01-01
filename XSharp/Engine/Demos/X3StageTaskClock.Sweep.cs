@@ -102,6 +102,8 @@ internal sealed partial class X3StageTaskClock
         private bool Visit(ushort page, Actor old, Actor now, bool had, bool has)
         {
             if (had && old.Fragment) return Fragment(page, old, now, has);
+            if (had && old.Owner is BigHealthRecover { X3LaunchedHealth: true } && old.Support < 0)
+                return ReserveDelay(page, old, now, has);
             if (!has && old.Enemy is { Family: 0x11, Phase: 4 })
                 return BreakShell(old);
             if (!has) return Retire(page, old);
@@ -377,6 +379,21 @@ internal sealed partial class X3StageTaskClock
             var body = new X3FrostBodyClock(page, s.Routine, s.Phase, s.Disabled, s.Fragments, s.Timer,
                 s.PreviousFlags, flight ? s.Vx : s.NativeVy, flight ? (byte)s.Ax : s.Ay, s.Right, s.Limit);
             bodies += body.CpuMasterCycles(flags, cue.Flags, !submitted);
+            return true;
+        }
+
+        private bool ReserveDelay(ushort page, Actor old, Actor now, bool has)
+        {
+            // $01:D921 runs after the lifetime check. A negative
+            // DurationFrameCounter counts down to the reserve cue.
+            // Neither retained velocity nor floor contact moves the item.
+            if (old.Support < -4 || !Check(page, old, X3WindowKind.Lifetime)) return false;
+            var item = new X3HealthItemClock(page, 0, old.Motion.Vy, 0);
+            var timer = new X3HealthItemState(1, 2, 6, 6, (byte)-old.Support, 0);
+            var step = item.Advance(timer, new(state[0x9FF], state[0x1FD2], 0, 0));
+            if (has != (step.State.Active != 0) || has && (now.Owner != old.Owner || now.Visible ||
+                old.Motion != now.Motion || now.Support != -step.State.Timer)) return false;
+            bodies += step.CpuMasterCycles;
             return true;
         }
 
