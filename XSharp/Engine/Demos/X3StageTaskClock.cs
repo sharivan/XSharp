@@ -173,13 +173,24 @@ internal sealed partial class X3StageTaskClock
         // Only the last completed task could have requested these DMA
         // transfers. The current producer contributes to the next post.
         if (!opening && !(armed ? EligibleAir(true) : Eligible())) return false;
-        var uploads = PoseUploads(before.Upload);
-        var shots = BusterUploads(before.BusterUpload);
-        state[0xA4] = (byte)(8 * (uploads.Length + shots.Length));
-        for (int index = 0; index < uploads.Length; index++)
-            Set(state, 0x503 + 8 * index, 32 * uploads[index]);
-        for (int index = 0; index < shots.Length; index++)
-            Set(state, 0x503 + 8 * (uploads.Length + index), 32 * shots[index]);
+        int bytes = 0, cursor = 0;
+        void Append(ReadOnlySpan<byte> lengths)
+        {
+            foreach (byte units in lengths)
+            {
+                Set(state, 0x503 + cursor, 32 * units);
+                cursor += 8;
+                bytes += 32 * units;
+            }
+        }
+        Append(RequestUploads(before.SelectionRequest));
+        Append(PoseUploads(before.Upload));
+        Append(BusterUploads(before.BusterUpload));
+        Append(FrostUploads(before.FrostUpload));
+        foreach (var actor in before.Actors.Values)
+            if (actor.GraphicsRequest is byte request)
+                Append(RequestUploads(request));
+        state[0xA4] = (byte)cursor;
         state[0x9CB] = player.X3TaskCounter;
         state[0x9CC] = player.X3LogicCounter;
         state[0x1FD2] = (byte)game.HealthCapacity.Floor();
@@ -192,9 +203,6 @@ internal sealed partial class X3StageTaskClock
         {
             var work = new Sweep(this, decode, camera);
             if (!work.Measure()) return false;
-            int bytes = 0;
-            foreach (int units in uploads) bytes += 32 * units;
-            foreach (int units in shots) bytes += 32 * units;
             var measured = new Work(work.Front, work.Device, work.Records, bytes);
             bool discarded = X3TaskReturnClock.MustDiscard(edge, state, measured.Front, measured.Device);
             LastWork = measured;
@@ -206,6 +214,19 @@ internal sealed partial class X3StageTaskClock
             return false;
         }
     }
+
+    // $00:872F reads $06:97AD. Selection lists precede the player's
+    // pose. Ordinary Frost Shield requests follow it in weapon order.
+    // As with PoseUploads, lengths count 32-byte units.
+    internal static ReadOnlySpan<byte> RequestUploads(int offset) => offset switch
+    {
+        0x4C => [2, 2],
+        0x4E => [32, 12, 8, 2, 2],
+        0x62 => [8],
+        0x64 => [24],
+        0x66 => [32],
+        _ => []
+    };
 
     private const ushort PlayerPage = 0x9D8;
     private static readonly (ushort First, int Stride, int Count)[] Pools =
@@ -223,6 +244,8 @@ internal sealed partial class X3StageTaskClock
         public X3ArmOrbState Orb { get; init; }
         public X3BusterState Buster { get; init; }
         public bool Fragment => Owner is X3FrostFragment || Enemy.Family == 0x2B;
+        public byte? GraphicsRequest { get; init; }
+        public byte? FormationPhase { get; init; }
         public bool WaitingForIce { get; init; }
         public SplitterTriggerDirection? MarkerSide { get; init; }
         public byte? DryReceiverLock { get; init; }
@@ -249,11 +272,14 @@ internal sealed partial class X3StageTaskClock
                 (entity as IX3TaskActor)?.Visit ?? default, (entity as X3FrostShieldWeapon)?.Flight ?? default,
                 entity is Item item ? item.DurationFrameCounter : entity is PaletteAnimation program ? program.Remaining :
                 entity is X3FrostShieldWeapon { Charged: true, Detached: false,
-                    TraceController: { Routine: 2 or 6, Phase: 4 } carried } ? carried.Timer :
+                    TraceController: { Routine: 2 or 6, Phase: 0 or 2 or 4 } carried } ? carried.Timer :
                 entity is X3FrostShieldWeapon { Charged: true, Detached: true,
                     TraceController: { Routine: 2, Phase: 12 } ice } ? ice.Timer : 0,
                 limit, (entity as Item)?.X3HealthClock ?? default)
             {
+                GraphicsRequest = (entity as X3FrostShieldWeapon)?.GraphicsRequest,
+                FormationPhase = entity is X3FrostShieldWeapon { Charged: true, Detached: false,
+                    TraceController: { Routine: 2, Phase: 0 or 2 } forming } ? forming.Phase : null,
                 DryReceiverLock = (entity as X3FrostShieldWeapon)?.DryReceiverLock,
                 WaitingForIce = entity is X3FrostShieldWeapon { Charged: true,
                     TraceController: { Routine: 10, Phase: 0 } }
@@ -265,7 +291,7 @@ internal sealed partial class X3StageTaskClock
     {
         public readonly Dictionary<ushort, Actor> Actors = [];
         public bool Frozen, HorizontalAirDash, InterruptedDash;
-        public int Left, Top, Upload, BusterUpload;
+        public int Left, Top, Upload, BusterUpload, FrostUpload, SelectionRequest;
         public X2CameraLimits Effective, Requested;
         public byte Selection, DashDust, Orbs, FullShots, ArmTrails;
         public byte ArmWeapons => (byte)(Orbs + FullShots);
@@ -283,7 +309,7 @@ internal sealed partial class X3StageTaskClock
         {
             Actors.Clear();
             Orbs = FullShots = ArmTrails = 0;
-            Upload = BusterUpload = -1;
+            Upload = BusterUpload = FrostUpload = -1;
             if (game.Player is not { } player || game.Camera is not { } camera) return false;
             Frozen = game.Freezing;
             Left = camera.Left.Floor();
@@ -304,6 +330,9 @@ internal sealed partial class X3StageTaskClock
                 Requested = bounds?.RequestedBounds;
             }
             Selection = game.X3ChargeSelection;
+            // $04:B024 returns to the Buster without the list at $B061.
+            SelectionRequest = Selection != 0 && previous != null && previous.Selection != Selection
+                ? 0x3E + Selection : -1;
             DashDust = player.X3DashDustBudget;
             DashTicks = player.HorizontalDashPresentation?.Ticks;
             Charge = player.NativeBusterChargeState;
@@ -347,6 +376,11 @@ internal sealed partial class X3StageTaskClock
                         if (shot is { Routine: 2, State: 2, Substate: 1, AnimationRemaining: 2 })
                             BusterUpload = shot.AnimationFrame;
                     }
+                    // $04:BCA2 queues the changed shield cell even if the
+                    // surrounding actor sweep cannot yet be priced.
+                    if (actor.FormationPhase.HasValue && previous != null &&
+                        (!previous.Actors.TryGetValue(slot, out var prior) || prior.Owner != entity || prior.Image != actor.Image))
+                        FrostUpload = actor.Image;
                     if (entity is VerticalLift lift)
                         actor = actor with { Deck = lift.WaitingClock(slot) };
                     if (entity is SplitterTrigger line)

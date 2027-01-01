@@ -142,6 +142,32 @@ class IcePass(unittest.TestCase):
                     self.assertEqual(count, p.byte(0x0A82))
                     self.assertEqual(work if page == ICE else work - 42 - 30*(count - 4), sum(clocks))
 
+    def test_dry_formation_changes_uploads_before_the_first_projectile_scan(self):
+        # Begin with the live allocation, then call the weapon directly.
+        # $01:BB81 tests the new timer. $01:BBDB tests the old marker.
+        base = charged(self.image)
+        tick(base, 0)
+        for side in (0, 64):
+            p = deepcopy(base)
+            p.put(0x09E9, 0x22 | side)
+            p.put(0x09EF, 36)
+            for visit in range(1, 44):
+                with self.subTest(side=side, visit=visit):
+                    p.put(0xA4, 0)
+                    trace, clocks = measured(p, ARM, 0x01BAC8)
+                    self.assertEqual((2, 0 if visit < 10 else 2 if visit < 43 else 4, 360),
+                                     (p.byte(ARM+1), p.byte(ARM+2), p.word(ARM+58)))
+                    self.assertNotIn(0x04CC0E, trace)
+                    self.assertEqual(1, trace.count(0x018C24))
+                    self.assertEqual(int(visit < 43), trace.count(0x04B94A))
+                    self.assertEqual(int(visit < 43) + int(visit == 10), trace.count(0x04BCA2))
+                    packets = {5: 4, 10: 1, 14: 2, 18: 2, 22: 2, 38: 2, 42: 2}
+                    self.assertEqual(8 * packets.get(visit, 0), p.byte(0xA4))
+                    expected = {2: 3186, 5: 7568, 8: 3248, 9: 1962, 10: 5946, 43: 1394}
+                    steady = 1900 if visit < 10 else 5378 if visit in packets else 1910
+                    self.assertEqual(expected.get(visit, steady) + (32 if side else 0),
+                                     sum(clocks[:trace.index(0x02D636)]))
+
     def test_dry_parent_reenters_feedback_only_after_a_hit(self):
         for routine in (2, 6):
             for side in (0, 64):

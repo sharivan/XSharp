@@ -101,7 +101,10 @@ lógica com as chamadas da CPU, sem deslocar o filme. Preserve a
    e a [apresentação do braço](p02-x3-frost-presentation.md). Rode
    `X3StageTaskAdmissionTests`, `X3StageClockEvidenceTests` e os controles
    de disparo. A espera em 734 já ocorre. Preserve a ordem das esferas e dos
-   fragmentos. Aprofunde os custos de CPU e as submissões sem referência.
+   fragmentos. Após a [formação e as transferências do escudo](p02-x3-formation.md),
+   investigue o repouso com disparos ativos a partir de 1128 e as duas
+   chamadas de desenho na criação do escudo. Ainda faltam 621 visitas
+   para cobrir o custo das 5.481 visitas ordinárias da CPU.
    O [mapa de rotinas](p02-x3-live-actors.md#final-sweeps-before-the-first-hold)
    e o [limite em 734](p02-x3-phase-margin.md) registram os ensaios anteriores.
 3. Em P01, preserve a [comparação visual das duas entradas de X2](p01-x2-moth-heart-video.md).
@@ -359,7 +362,10 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   [recorte de recuo](p02-x3-recoil-shield-rows.md) e a
   [subida sem arma](p02-x3-unarmed-rise.md) cobrem outras 145.
   O [início do salto](p02-x3-ground-jump.md) e os [contatos verticais](p02-x3-vertical-response.md)
-  cobrem mais 43. Conferem 4.543 das 5.481 e há 938 sem estimativa.
+  cobrem mais 43. A [formação do escudo e o repouso depois do tiro](p02-x3-formation.md)
+  acrescentam 194 e 123, respectivamente. Conferem 4.860 das 5.481 e há
+  621 sem estimativa. Os bytes de DMA conferem nas 4.840 visitas com
+  cálculo e com a visita anterior disponível na exportação.
   A direção e o temporizador coincidem nas 5.481 visitas disponíveis.
   Com o [recorte dos fragmentos](p02-x3-fragment-clipping.md),
   o custo de CX4 coincide nas 398 tarefas. Os 11.032 pedidos do braço coincidem.

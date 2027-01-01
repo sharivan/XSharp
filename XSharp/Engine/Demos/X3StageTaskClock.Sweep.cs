@@ -15,6 +15,17 @@ namespace XSharp.Engine.Demos;
 
 internal sealed partial class X3StageTaskClock
 {
+    // $05:E485, in 32-byte units. The empty lists on 42 and 44
+    // still pay for the directory lookup on a change of image.
+    internal static ReadOnlySpan<byte> FrostUploads(int pose) => pose switch
+    {
+        41 or 52 or 53 => [5, 5],
+        43 => [4, 4, 23, 3],
+        50 => [2],
+        51 => [4, 3],
+        _ => []
+    };
+
     private static ushort ProjectileBox(Actor actor) => actor.Enemy.Family switch
     {
         3 => 0xD14D,
@@ -352,6 +363,54 @@ internal sealed partial class X3StageTaskClock
             return true;
         }
 
+        private bool FormShield(ushort page, Actor old, Actor now)
+        {
+            // $01:BB25 precedes the active timer and the projectile scan.
+            // Receivers still see the lock inherited on allocation.
+            if (old.Support != 360 || now.Support != 360 || old.DryReceiverLock is null or 0 ||
+                old.DryReceiverLock != now.DryReceiverLock ||
+                !X3BusterControl.TryGunOrigin(default, (byte)after.Actors[PlayerPage].Image, false, out var gun))
+                return false;
+
+            bool changed = old.Image != now.Image;
+            bodies += (now.Right ? 958 : 926) + (gun.X < 0 ? 18 : 0) + (gun.Y < 0 ? 18 : 0);
+            if (old.FormationPhase == 0)
+            {
+                // $01:BB81 tests the marker after ticking. On the last
+                // marked countdown it also binds the dry script.
+                bodies += 198 + 130 + 62;
+                if (now.FormationPhase == 2 && old.Image == 44 && now.Image == 50)
+                {
+                    bodies += 230 + 348 + 254 + 62 + 32;
+                    display += X3AnimationStart.BaseCycles + 2026;
+                    changed = false; // the first tick only decremented image 44
+                }
+                else
+                {
+                    if (now.FormationPhase != 0 || now.Image is < 41 or > 44) return false;
+                    bodies += now.Image == 44 ? 146 : 84;
+                }
+            }
+            else if (now.FormationPhase == 2 && now.Image is >= 50 and <= 53)
+            {
+                // $01:BBE7 advances the strip before looking up the gun.
+                bodies += 260 + 62 + 114 + 48;
+            }
+            else
+            {
+                // The marker is already set on entry. No tick or scan
+                // until the following dispatch.
+                if (now.FormationPhase.HasValue || old.Image != 53 || changed) return false;
+                bodies += 384 + 48;
+                return Draw(page, now, now);
+            }
+            display += X3AnimationTick.MinimumCycles(page, changed);
+            // $04:BCA2 returns early for an unchanged pose.
+            int packets = FrostUploads(now.Image).Length;
+            display += !changed ? 232 : packets == 0 ? 944 : 944 + 1100 * packets - 18;
+            return Draw(page, now, now);
+        }
+
         // $1F35 delays a carried shield until after the projectile and
         // receiver passes. Receivers see the previous shield. $04:CC0E
         // then checks that old shape against each updated projectile.
@@ -359,8 +418,10 @@ internal sealed partial class X3StageTaskClock
         {
             var parent = (X3FrostShieldWeapon)now.Owner;
             if (!old.Carried || parent.DispatchRoutine is not (2 or 6) ||
-                parent.TraceController is not { Timer: int timer } || timer != old.Support - 1 ||
+                parent.TraceController is not { Timer: int timer } ||
                 shots[(page - 0x10D8) / 64] is not { } shot) return false;
+            if (old.FormationPhase.HasValue) return FormShield(page, old, now);
+            if (timer != old.Support - 1) return false;
             int visited = 0;
             int winner = parent.InterceptedSlot;
             int? clear = null;

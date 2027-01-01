@@ -129,6 +129,10 @@ public sealed class X3StageClockEvidenceTests
             1966, 1967, 1968, 1969, 1976, 2150, 4215, 4216, 4217, 4218, 4219, 4977, 5409, // Lead-in and expiry.
             369, 370, 397, 1492, 1493, 1612, 1613, 1639, 1640, 1826, 1827, // Spark impact and release.
             1842, 2162, 2163, 2195, 2196, 3612, 3613, 4230, 4231, 4257, 4258,
+            2761, 2762, 2765, 2766, 2768, 2769, 2770, 2771, // Charge cells, empty lists and dry bind.
+            2774, 2775, 2778, 2782, 2783, 2798, 2802, 2803, // Dry shield forming before the scan.
+            3598, 3605, 4161, 4191, 5410, 5461, // Neutral idle while the parent waits for fragments.
+            4978, 4984, 4990, 5005, 5015, 5023, // Two occupied weapon slots after firing expiry.
             3184, 3185, 3186, 3187, 3188, 3189, 3190, // Recoil marker and repeated image.
             3562, 3563, 3564, 3565, 3566, 3567, 3568, 3569, 3570, 3571, 3572, 3573, 3574,
             3575, 3576, 3577, 3578, 3579, 3580, 3581, 3582, 3583, 3584, 3585, 3586, 3587, 3588, 3589, 3590,
@@ -161,6 +165,7 @@ public sealed class X3StageClockEvidenceTests
         // clipped pair, and a spark crossing the upper edge.
         int[] clipped = [337, 364, 774, 835, 845, 1632];
         foreach (int task in clipped) Assert.Contains(task, measured.Keys);
+        int previousTask = -2, previousBytes = 0, transfers = 0;
         int exactCpu = 0, exactDevice = 0, commandVisits = 0;
         byte[] source = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
         foreach (var line in File.ReadLines(Clock("continuous")).Concat(File.ReadLines(Clock("continuation"))))
@@ -177,7 +182,20 @@ public sealed class X3StageClockEvidenceTests
             var expected = new CommandDashControl.State(direction, ram[0xA29]);
             Assert.True(expected == commands[task], $"Command at {task} expected {expected}, got {commands[task]}.");
             ++commandVisits;
-            if (!measured.Remove(task, out var work)) continue;
+            // This post consumes the preceding sweep's $A4 list. Do
+            // not bridge a hold or a gap in the independent CPU export.
+            bool priced = measured.Remove(task, out var work);
+            if (priced && previousTask + 1 == task)
+            {
+                Assert.True(work.PoseBytes == previousBytes,
+                    $"Task {task}, projected DMA {work.PoseBytes} bytes, expected {previousBytes}.");
+                transfers++;
+            }
+            previousTask = task;
+            previousBytes = 0;
+            for (int offset = 0; offset < ram[0xA4]; offset += 8)
+                previousBytes += Word(ram, 0x503 + offset);
+            if (!priced) continue;
             int reference = row.GetProperty("Front").GetInt32();
             if (exact.Contains(task)) Assert.Equal(reference, work.Front);
             if (work.Front == reference) ++exactCpu;
@@ -191,10 +209,11 @@ public sealed class X3StageClockEvidenceTests
                 $"Task {task}, projected device {work.Device} exceeds {device.DeviceCycles}.");
         }
         Assert.Empty(measured);
+        Assert.True(transfers >= 4840, $"Only {transfers} consecutive upload budgets compared.");
         Assert.True(commandVisits >= 5481, $"Only {commandVisits} player command visits compared.");
         // Future projections can still have conservative estimates.
-        Assert.True(exactCpu >= 4543, $"Only {exactCpu} supported sweeps matched the CPU budget.");
-        Assert.True(exactDevice >= 4543, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
+        Assert.True(exactCpu >= 4860, $"Only {exactCpu} supported sweeps matched the CPU budget.");
+        Assert.True(exactDevice >= 4860, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
     }
 
     private static ushort Word(byte[] ram, int at) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(at));

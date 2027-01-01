@@ -39,7 +39,8 @@ internal sealed partial class X3StageTaskClock
             0 => 2, 1 => 4, 2 or 3 or 4 => 8, 5 or 8 or 9 => 9, 6 => 1, 7 => 11, 10 => 5,
             11 or 14 => 10, 13 or 15 or 16 => 8, 17 => 13, 18 => 11,
             12 or 19 or 24 => 1, 20 or 40 => 7, 21 => 9, 22 => 8, 23 => 5, 25 or 26 => 3,
-            35 or 36 or 37 => 10, 38 or 39 => 11, 53 => 4, _ => 0
+            35 or 36 or 37 => 10, 38 or 39 => 11, 41 or 42 => 8, 43 => 12, 44 => 20,
+            50 or 51 or 52 or 53 => 4, _ => 0
         },
         0x6F or 0x70 or 0x71 => pose switch
         {
@@ -228,6 +229,14 @@ internal sealed partial class X3StageTaskClock
                 + Row(-7, 2) + Row(-5, 2) + Row(-1, 2),
             (0x10, 39 or 40) => Row(-19) + Row(-13, 1, 16) + Row(-9, 1, 16)
                 + Row(-6, 2) + Row(-1, 2) + (pose == 39 ? Row(-13, 2) + Row(-5, 2) : 0),
+            (0x10, 41) => Row(-28) + Row(-22, 2) + Row(-4, 2) + Row(14, 2) + Row(20),
+            (0x10, 42) => Row(-20) + Row(-16, 2) + Row(-4, 2) + Row(8, 2) + Row(12),
+            (0x10, 43) => Row(-19) + Row(-13, 2) + Row(-12) + Row(-4, 4) + Row(3) + Row(4, 2) + Row(10),
+            (0x10, 44) => Row(-17, 2) + Row(-14) + Row(-9, 4) + Row(-7) + Row(-4, 4) + Row(-3)
+                + Row(0, 4) + Row(4) + Row(8, 2),
+            (0x10, 50) => Row(-8, 2) + Row(-1, 2),
+            (0x10, 51) => Row(-12, 2) + Row(-4) + Row(-4, 1, 16),
+            (0x10, 52 or 53) => Row(-16, 1, 16) + Row(-4, 2) + Row(0, 1, 16),
             (0x20, 0) => Row(-18, 2) + Row(-10, 6) + Row(-2, 2, 16) + Row(1, 4) + Row(4, 4) + Row(8, 4),
             (0x20, 2) => Row(-18, 2) + Row(-10, 6) + Row(-2, 2, 16)
                 + Row(-1) + Row(1, 4) + Row(4, 3) + Row(5, 2) + Row(8, 2),

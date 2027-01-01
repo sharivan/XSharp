@@ -45,7 +45,10 @@ internal sealed partial class X3StageTaskClock
                     if (before.Ticks is not > 0 || (old.Image, now.Image) is not
                         ((49, 49) or (49, 50) or (50, 50) or (50, 0))) return false;
                 }
-                else if (!walkRequest && carried || old.Image is < 0 or > 2 || now.Image is < 0 or > 2) return false;
+                // +$7D can still hold one or two slots after +$50 expires.
+                // $AB6A skips charging, but $A617 ticks the neutral strip.
+                else if (old.Image is < 0 or > 2 || now.Image is < 0 or > 2 ||
+                    !walkRequest && carried && !before.Actors.Values.Any(a => a.Carried && a.WaitingForIce)) return false;
             }
             bool cancel = before.Movement == PlayerState.JUMP && after.Movement == PlayerState.FALL;
             bool hurt = before.Movement == PlayerState.TAKING_DAMAGE;

@@ -41,6 +41,17 @@ class IdleChecks(unittest.TestCase):
                     self.assertIsNone(row["Tick"])
                     self.assertEqual(row["After"]["Selector"], 0x50)
 
+    def test_fragment_wait_keeps_the_neutral_tick_with_one_or_two_slots(self):
+        for slots in (1, 2):
+            for fire in (0, 0x40):
+                with self.subTest(slots=slots, fire=fire):
+                    data = self.visit({0x7D: slots, 0x1F35: 1, 0x37: fire, 0x50: 255})
+                    idle = data["Idle"]
+                    # $AB6A returns early, but $A617 still sees the expired firing timer.
+                    self.assertEqual(idle["Other"], 2498)
+                    self.assertEqual(data["Action"]["Other"] - idle["Other"], 994)
+                    self.assertEqual((idle["Tick"], idle["After"]["Fire"]), (0, 255))
+
     def test_setup_skips_both_decrements_and_applies_facing_to_zero(self):
         for facing, clocks in ((0x40, 3430), (0, 3462)):
             data = self.visit({3: 0, 0x4F: 10, 0x50: 1, 0x69: facing})

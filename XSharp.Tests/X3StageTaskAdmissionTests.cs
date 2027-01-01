@@ -58,6 +58,28 @@ public sealed class X3StageTaskAdmissionTests
     }
 
     [SourceFact]
+    public void ShieldPacketsAndWeaponChangesUseTheNativeLengthLists()
+    {
+        byte[] source = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        foreach (byte pose in new byte[] { 41, 42, 43, 44, 50, 51, 52, 53 })
+        {
+            var queue = new X3ObjectUploadQueue();
+            queue.AppendPose(source.AsSpan(5 * 0x8000, 0x8000), 0xE485, pose);
+            var lengths = X3StageTaskClock.FrostUploads(pose);
+            Assert.Equal(queue.Sizes.Count, lengths.Length);
+            for (int i = 0; i < lengths.Length; i++) Assert.Equal(queue.Sizes[i], 32 * lengths[i]);
+        }
+        foreach (byte offset in new byte[] { 0x4C, 0x4E, 0x62, 0x64, 0x66 })
+        {
+            var queue = new X3ObjectUploadQueue();
+            queue.AppendRequest(source.AsSpan(6 * 0x8000, 0x8000), offset);
+            var lengths = X3StageTaskClock.RequestUploads(offset);
+            Assert.Equal(queue.Sizes.Count, lengths.Length);
+            for (int i = 0; i < lengths.Length; i++) Assert.Equal(queue.Sizes[i], 32 * lengths[i]);
+        }
+    }
+
+    [SourceFact]
     public void ReviewedImageBoundsAndTransferPacketsMatchTheirDirectories()
     {
         byte[] source = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
