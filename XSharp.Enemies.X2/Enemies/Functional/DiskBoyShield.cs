@@ -136,6 +136,9 @@ internal sealed class DiskBoyShield : Enemy
     }
     protected override bool OnBreak()
     {
+        // $05:8EE3 leaves the shield in palette seven on the lethal
+        // visit. Its release animation starts on the next dispatch.
+        ClearHitFlash();
         Motion.QueueLethalHit();
         Health = 1;
         return false;

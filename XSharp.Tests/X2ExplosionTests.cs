@@ -4,8 +4,39 @@ using Xunit;
 
 namespace XSharp.Tests;
 
+[Collection("Engine singleton")]
 public sealed class X2ExplosionTests
 {
+    [Fact]
+    public void SmallSlotUsesEveryIndexedBurstPoseAtTheOriginalAnchor()
+    {
+        using var stage = new PackagedStage(true, keepFrames: true);
+        stage.LoadX2(3, 1);
+        var host = stage.Game;
+        var sheet = host.GetSpriteSheetByName("X2DefeatEffects");
+        var effect = host.Entities.Create<X2EnemyExplosion>().Target;
+        effect.Origin = host.Camera.Origin;
+        effect.SetPreparedSound(true);
+        effect.Spawn();
+        effect.NotifySpawn();
+        effect.PostSpawn();
+        Assert.Same(sheet, effect.SpriteSheet);
+        Assert.Same(host.GetPaletteByName("X2DefeatEffects"), effect.Palette);
+        Assert.Equal("Explosion", effect.CurrentAnimationName);
+        var sequence = sheet.GetFrameSequence("Explosion");
+        Assert.Equal(22, sequence.Count);
+        for (int age = 0; age < sequence.Count; ++age)
+        {
+            Assert.Equal(age, effect.CurrentAnimation.CurrentFrame);
+            Assert.False(effect.Animating);
+            Assert.True(effect.Visible);
+            effect.PreThink();
+            effect.DoFrame();
+            effect.PostThink();
+        }
+        Assert.True(effect.MarkedToRemove);
+    }
+
     [Fact]
     public void AllSixDeathExplosionsMatchTheOriginalAnimationAndEndBeforeRenderingTheMarker()
     {

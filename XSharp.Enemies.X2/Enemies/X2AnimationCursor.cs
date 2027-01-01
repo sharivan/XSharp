@@ -23,6 +23,18 @@ internal abstract class X2AnimationCursor
     internal byte Flags => Script(Id).Entries[entry].Flags;
     internal bool EndMarker => (Flags & 0x80) != 0;
     internal ushort ScriptAddress => (ushort) (Script(Id).Address + entry * 3);
+    internal int Elapsed
+    {
+        get
+        {
+            var entries = Script(Id).Entries;
+            int ticks = entries[entry].Duration - Remaining;
+            for (int i = 0; i < entry; ++i)
+                ticks += entries[i].Duration;
+            return ticks;
+        }
+    }
+
     internal void Set(byte id)
     {
         Id = id;

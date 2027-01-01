@@ -65,8 +65,10 @@ public partial class CommonEnemyIntegrationTests
         shot.Hit(shield);
         Assert.Equal(1, shot.Reflections);
         Assert.Equal(1, (int) shield.Health);
+        string originalPalette = shield.PaletteName;
         shot = DiskDamageProbe(3);
         shot.Hit(shield);
+        Assert.Equal(originalPalette, shield.PaletteName);
         Assert.Equal(1, shot.Hits);
         Assert.Equal((FixedSingle) 8, shot.LastDamage);
         TickDisk();

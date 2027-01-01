@@ -12,6 +12,7 @@ public readonly record struct X2ExplosionOriginalState(byte AnimationRemaining, 
 /// <summary>Native death explosion with shared small-slot ownership and simulation-side lifetime.</summary>
 public sealed class X2EnemyExplosion : SpriteEffect
 {
+    private const string NativeSheet = "X2DefeatEffects";
     private X2ExplosionControl control = new();
     private SnesObjectSlot slot;
     private bool previouslyVisible;
@@ -43,18 +44,32 @@ public sealed class X2EnemyExplosion : SpriteEffect
     internal static void Precache()
     {
         var sheet = Engine.CreateSpriteSheet("X2 Enemy Explosion", true, true);
-        // Reuse the existing effect art while original frame/palette pixels are independently audited.
+        // Sheet $08 ($0D:CABF..CB42) anchors the burst above the slot.
+        // Keep the old hitbox while aligning the art within each 38x48 cell.
         sheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource(typeof(Player).Assembly, "Sprites.Effects.Explosion.png");
         var sequence = sheet.AddFrameSquence("Original");
-        foreach (var rectangle in new[] { (0, 0), (38, 0), (0, 0), (76, 0), (114, 0), (0, 48), (38, 48), (76, 48), (114, 48) })
-            sequence.AddFrame(rectangle.Item1, rectangle.Item2, 38, 48, 1, false, OriginPosition.CENTER);
+        sequence.Hitbox = new Box(-19, -24, 38, 48);
+        foreach (var (left, top, pivotY) in new[]
+        {
+            (0, 0, 37), (38, 0, 37), (0, 0, 37), (76, 0, 38), (114, 0, 37),
+            (0, 48, 37), (38, 48, 36), (76, 48, 39), (114, 48, 40)
+        })
+            sequence.AddFrame(19, pivotY, left, top, 38, 48, 1);
         sheet.ReleaseCurrentTexture();
     }
     protected override void OnCreate()
     {
         base.OnCreate();
-        SpriteSheetName = "X2 Enemy Explosion";
-        SetAnimationNames("Original");
+        if (Engine.GetSpriteSheetByName(NativeSheet)?.GetFrameSequence("Explosion") is { Count: 22 })
+        {
+            SpriteSheetName = PaletteName = NativeSheet;
+            SetAnimationNames("Explosion");
+        }
+        else
+        {
+            SpriteSheetName = "X2 Enemy Explosion";
+            SetAnimationNames("Original");
+        }
         DefaultDirection = Direction.LEFT;
     }
     protected override void OnSpawn()
@@ -97,6 +112,15 @@ public sealed class X2EnemyExplosion : SpriteEffect
 
     private void SyncVisual()
     {
+        // The indexed sequence includes the holds and the second $05.
+        // The simulation cursor owns timing, including after a restore.
+        if (SpriteSheetName == NativeSheet)
+        {
+            SetCurrentAnimationByName("Explosion", control.Animation.Elapsed);
+            Animating = false;
+            return;
+        }
+
         int frame = control.Animation.Frame switch
         {
             5 => 0,
