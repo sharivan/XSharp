@@ -54,6 +54,31 @@ class CommanderBreak(unittest.TestCase):
         self.assertEqual((636, []), self.run_break(False, 0, 20, 4))
         self.assertEqual((784, []), self.run_break(False, 0, 20, 4, linked=True))
 
+    def test_weapon_impact_ticks_before_checking_the_last_marker(self):
+        # Selector 09/01 at $01:F4DE. The final dispatch frees the
+        # slot with one remaining tick and never calls the draw window.
+        for image, ticks, next_image, left, body in (
+                (0, 3, 0, 2, 244), (0, 1, 1, 2, 244), (1, 2, 1, 1, 244),
+                (1, 1, 2, 2, 322), (2, 2, 2, 1, 508)):
+            with self.subTest(image=image, ticks=ticks):
+                page = 0x18D8
+                p = Probe(self.image, d=page, db=6)
+                for offset, value in ((0, 1), (1, 1), (5, 90), (8, 90), (10, 9), (11, 1),
+                                      (15, 128 if image == 2 else 0), (17, 36), (18, 255),
+                                      (19, ticks), (22, 23), (23, image | 128)):
+                    p.put(page + offset, value)
+                p.put(page + 20, 0xA9A5 + 3 * image, 2)
+                p.trace = trace = CameraTrace(p)
+                p.run(0x01F4DE)
+                self.assertEqual((int(image != 2), left, next_image | 128),
+                                 (p.byte(page), p.byte(page + 19), p.byte(page + 23)))
+                clocks = [cost(*op, pc) for op, pc in zip(trace.operations, trace[1:] + [p.pc])]
+                begin, end, *_ = trace.display.calls[0]
+                self.assertEqual(806 if ticks == 1 else 232, sum(clocks[begin:end]))
+                self.assertEqual(image != 2, 0x02D636 in trace)
+                stop = trace.index(0x02D636) if image != 2 else len(trace)
+                self.assertEqual(body, sum(clocks[:begin]) + sum(clocks[end:stop]))
+
     def test_rotor_contact_reloads_its_facing_and_omits_the_draw_window(self):
         page, shot, owner = 0x1358, 0x10D8, 0x0D98
         for dx, dy, facing, vx, work in (

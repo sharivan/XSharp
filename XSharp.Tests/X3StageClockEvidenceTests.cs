@@ -104,6 +104,12 @@ public sealed class X3StageClockEvidenceTests
             1385, 1386, 1393, 1793, 1794, 1795, 1801, 1802, 4314, 4315, // Crablaster patrol pauses.
             2861, 2862, 2918, 2919, 2922, 3102, 3107, 4032, 4033, 4034, // Rising with the shield.
             4138, 4139, 4140, 4141, 4142, // Fragments still active as jump is released.
+            3593, 3594, 3595, 3596, 3597, 4130, 4131, 4156, 4157, 4158, 4159, 4160, // Firing expiry and neutral landings.
+            105, 510, 882, 931, 3023, 3024, 3025, 3144, 3145, 3146, 3147, 3148, // Ground contact and landing recovery.
+            5034, 5035, 5036, 5037, 5038, 5039, // Impact tick, final marker and slot release.
+            396, 769, 848, 3028, 3682, 3972, 4026, 4369, 4467, 4741, 5108, // Health releases and offscreen Commanders.
+            103, 127, 264, 402, 516, 547, 907, 1377, 3330, 3375, 5060, 5112, // Palette, tile and background markers.
+            583, 590, 609, 620, 1426, 1960, 2157, 2370, 2424, 2434, 2442, // Second weapon and saturated requests.
             168, 573, 1295, 1925, 2134, 4212, // Ordinary shield setup with and without the initial upload.
             5058, 5065, 5066, 5067, 5068, 5069, 5071, 5072, 5095, 5096, 5097, // Broken shell and attached discharge.
             4759, 5105, 5110, 5115, 5119, 5120, 5121, 5122, // Patrol and the staggered exits of body and ring.
@@ -224,11 +230,11 @@ public sealed class X3StageClockEvidenceTests
                 $"Task {task}, projected device {work.Device} exceeds {device.DeviceCycles}.");
         }
         Assert.Empty(measured);
-        Assert.True(transfers >= 5169, $"Only {transfers} consecutive upload budgets compared.");
+        Assert.True(transfers >= 5286, $"Only {transfers} consecutive upload budgets compared.");
         Assert.True(commandVisits >= 5481, $"Only {commandVisits} player command visits compared.");
         // Future projections can still have conservative estimates.
-        Assert.True(exactCpu >= 5190, $"Only {exactCpu} supported sweeps matched the CPU budget.");
-        Assert.True(exactDevice >= 5190, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
+        Assert.True(exactCpu >= 5307, $"Only {exactCpu} supported sweeps matched the CPU budget.");
+        Assert.True(exactDevice >= 5307, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
     }
 
     private static ushort Word(byte[] ram, int at) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(at));

@@ -1,5 +1,7 @@
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Items;
+using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Parity;
 
@@ -15,6 +17,14 @@ internal sealed partial class X3StageTaskClock
         {
             switch (old.Owner)
             {
+                case Item { X3LaunchedHealth: true, Collected: true } item:
+                    // A direct pickup and a completed refill both release
+                    // through routine 04. The reserve cue has its own delay.
+                    var health = new X3HealthItemClock(page, (byte)(item is SmallHealthRecover ? 2 : 0), 0, 0);
+                    bodies += health.Advance(new(1, 4, 6, 0, 0, 0), new(state[0x9FF], state[0x1FD2], 0, 0)).CpuMasterCycles;
+                    return true;
+                case ChangeDynamicPropertyTrigger or BackgroundScrollTrigger:
+                    return Marker(page, old, null);
                 case X3ArmOrbWeapon when old.Orb is { Routine: 10, Variant: 0 }:
                     bodies += 492;
                     return true;
@@ -48,6 +58,11 @@ internal sealed partial class X3StageTaskClock
                     else if (spark.Subtype == 1 && old.Image == 11 && after.Movement == PlayerState.DASH && game.Player.Dashing)
                         bodies += new X3MovementSparkClock(page, 1, 1, 0x80).Advance(0x14).CpuMasterCycles;
                     return true;
+                case X3WeaponImpact when old.Image == 6 && old.Priority == 0xFF:
+                    // $01:F540 jumps to $02:D928 with one tick left.
+                    display += X3AnimationTick.MinimumCycles(page, false);
+                    bodies += 508;
+                    return true;
                 case X3SmallExplosionEffect:
                     // $01:F31C advances from $85B0 to the terminal cell
                     // before reading the marker. No submission follows.
@@ -75,7 +90,8 @@ internal sealed partial class X3StageTaskClock
                         bodies += new X3RotorClock(page, 4, phase).Advance(0).CpuMasterCycles;
                         return true;
                     }
-                    if (old.Enemy.Family == 6 && old.Age >= 2 && old.Health == 0 && !old.Visible)
+                    if (old.Enemy.Family == 6 && old.Age >= 2 && !old.Visible &&
+                        (old.Health == 0 || old.Enemy.CommanderReleasing))
                     {
                         bodies += X3CommanderBreakClock.ReleaseBody(old.Owner.UseX3CameraEventSlot);
                         return true;

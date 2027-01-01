@@ -10,6 +10,8 @@ public interface IX3TaskActor
 public readonly record struct X3TaskActor(byte Family, byte Phase = 0, int Volley = 0,
     ushort Parent = 0, byte Stage = 0)
 {
+    // $07:9B5E can retire a live body without the breakup dispatch.
+    public bool CommanderReleasing { get; init; }
     public X3CommanderFlight Flight { get; init; }
     public byte? ArcSegment { get; init; }
     // A late allocation already has its launch side before OnSpawn.

@@ -292,7 +292,7 @@ internal sealed partial class X3StageTaskClock
     private sealed class Scene
     {
         public readonly Dictionary<ushort, Actor> Actors = [];
-        public bool Frozen, HorizontalAirDash, InterruptedDash;
+        public bool Frozen, Resuming, HorizontalAirDash, InterruptedDash;
         public int Left, Top, Upload, BusterUpload, OrbUpload, FrostUpload, SelectionRequest;
         public X2CameraLimits Effective, Requested;
         public byte Selection, DashDust, Orbs, FullShots, ArmTrails;
@@ -318,6 +318,7 @@ internal sealed partial class X3StageTaskClock
             Upload = BusterUpload = OrbUpload = FrostUpload = -1;
             if (game.Player is not { } player || game.Camera is not { } camera) return false;
             Frozen = game.Freezing;
+            Resuming = !Frozen && previous?.Frozen == true;
             Left = camera.Left.Floor();
             Top = camera.Top.Floor();
             WalkingResume = player.WalkingResumeUpdatesRemaining;
@@ -425,11 +426,16 @@ internal sealed partial class X3StageTaskClock
             (PlayerState.DASH, PlayerState.POST_DASH) or (PlayerState.POST_DASH, PlayerState.WALK or PlayerState.POST_DASH or PlayerState.STAND);
         bool walkEntry = before.Movement == PlayerState.PRE_WALK &&
             after.Movement is PlayerState.PRE_WALK or PlayerState.WALK;
-        if (before.Frozen || !idle && !airborne && !dashExit && !walkEntry && (!Ground(before.Movement) || !Ground(after.Movement)) ||
-            before.Selection != after.Selection || game.Player.X3Followers == null ||
-            !before.Actors.TryGetValue(PlayerPage, out var old) || !after.Actors.TryGetValue(PlayerPage, out var now) ||
+        if (before.Frozen || before.Selection != after.Selection || game.Player.X3Followers == null ||
+            !before.Actors.TryGetValue(PlayerPage, out var old) || !after.Actors.TryGetValue(PlayerPage, out var now)) return false;
+        bool landing = (before.Movement, after.Movement) is
+            (PlayerState.FALL, PlayerState.LAND or PlayerState.WALK) or
+            (PlayerState.LAND, PlayerState.LAND or PlayerState.WALK or PlayerState.STAND) ||
+            idle && old.Image is 29 or 38;
+        if (!landing && !idle && !airborne && !dashExit && !walkEntry && (!Ground(before.Movement) || !Ground(after.Movement)) ||
             !old.Visible || !now.Visible || now.Image >= 128 || old.Image >= 128 || old.Health != now.Health ||
-            !idle && !airborne && now.Motion.Vx == 0 || !airborne && (old.Motion.Vy != 0 || now.Motion.Vy != 0 || old.Y != now.Y))
+            !landing && !idle && !airborne && now.Motion.Vx == 0 ||
+            !airborne && (old.Y != now.Y || !landing && (old.Motion.Vy != 0 || now.Motion.Vy != 0)))
             return false;
         foreach (var (slot, actor) in after.Actors)
         {

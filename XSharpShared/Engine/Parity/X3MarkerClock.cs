@@ -10,8 +10,14 @@ internal readonly record struct X3MarkerVisit(int CpuMasterCycles, byte Palette,
 internal readonly record struct X3MarkerClock(ushort Page, ushort PlayerX, ushort PlayerY, byte Stage)
 {
     // The repeated axis test and return, excluding the nested lifetime
-    // window. A crossing, initialization or retirement owns extra work.
-    internal static int Steady(bool background) => background ? 710 : 770;
+    // window. Setup samples the axis twice, without triggering a change.
+    internal static int AxisCycles(bool background, bool first, bool negative) =>
+        (background ? 710 : 770) + (first ? (background ? 324 : 384) + (negative ? 40 : 0) : 0);
+
+    internal static int PaletteCycles(bool negative, int records) =>
+        (negative ? 576 : 402) + 968 + 4284 * records;
+
+    internal static int ReleaseCycles(bool linked) => linked ? 510 : 362;
 
     public X3MarkerVisit Advance(Span<byte> slot, bool inside, byte link, byte palette,
         ushort uploadFlags, ReadOnlySpan<byte> bank06)
@@ -32,15 +38,13 @@ internal readonly record struct X3MarkerClock(ushort Page, ushort PlayerX, ushor
         int origin = BinaryPrimitives.ReadUInt16LittleEndian(slot[axis..]);
         bool negative = ((player - origin) & 0x8000) != 0;
         byte side = (byte)(negative ? 2 : 0);
-        int clocks = Steady(id == 4);
-        if (slot[1] == 0)
-            clocks += (id == 4 ? 324 : 384) + (negative ? 40 : 0);
-        else if (side != slot[2])
+        int clocks = AxisCycles(id == 4, slot[1] == 0, negative);
+        if (slot[1] != 0 && side != slot[2])
         {
             if (id != 0x17)
                 throw new NotSupportedException("A background or tile change needs its own transfer service.");
             palette = (byte)(negative ? parameter >> 4 : parameter & 15);
-            clocks += (negative ? 576 : 402) + PaletteWork(bank06, palette);
+            clocks += PaletteCycles(negative, PaletteRecords(bank06, palette));
             uploadFlags = unchecked((ushort)(uploadFlags + 1));
             if (!negative) slot[3] = 0; // STZ $02 uses a word. STX uses a byte.
         }
@@ -51,7 +55,7 @@ internal readonly record struct X3MarkerClock(ushort Page, ushort PlayerX, ushor
         {
             // $02:D917 can also clear the placement byte. $0C itself survives.
             bool linked = BinaryPrimitives.ReadUInt16LittleEndian(slot[12..]) != 0;
-            clocks += linked ? 510 : 362;
+            clocks += ReleaseCycles(linked);
             if (linked) link = 0;
             slot[..4].Clear();
             slot[14..].Clear();
@@ -59,7 +63,7 @@ internal readonly record struct X3MarkerClock(ushort Page, ushort PlayerX, ushor
         return new(clocks, palette, uploadFlags, link);
     }
 
-    private int PaletteWork(ReadOnlySpan<byte> bank06, byte selector)
+    private int PaletteRecords(ReadOnlySpan<byte> bank06, byte selector)
     {
         // $00:B67A, $00:B6B1. Both offsets are relative to $06:A172.
         // Each record copies sixteen words. The terminator has no destination.
@@ -72,7 +76,7 @@ internal readonly record struct X3MarkerClock(ushort Page, ushort PlayerX, ushor
         int list = BinaryPrimitives.ReadUInt16LittleEndian(table[index..]);
         for (int i = list; i + 2 <= table.Length; i += 3)
             if (BinaryPrimitives.ReadUInt16LittleEndian(table[i..]) == 0xFFFF)
-                return 968 + 4284 * ((i - list) / 3);
+                return (i - list) / 3;
         throw new NotSupportedException("Unterminated Catfish palette list.");
     }
 }

@@ -211,6 +211,15 @@ internal sealed partial class X3StageTaskClock
                     return had && PlacedHealth(page, old, now);
                 case BigHealthRecover or SmallHealthRecover:
                     return had && HealthItem(page, old, now);
+                case X3WeaponImpact:
+                    // $01:F528 ticks selector 09/01 before checking its
+                    // marker. Managed frames count the individual ticks.
+                    if (!had || old.Image is < 0 or >= 6 || now.Image != old.Image + 1 ||
+                        now.Priority != 0xFF || now.Motion != old.Motion) return false;
+                    int pose = now.Image < 4 ? 0 : now.Image < 6 ? 1 : 2;
+                    bodies += pose == 2 ? 322 : 244;
+                    display += X3AnimationTick.MinimumCycles(page, now.Image is 4 or 6);
+                    return Draw(page, now, now with { Image = pose });
                 case X3SmallExplosionEffect:
                     bodies += new X3SmallExplosionClock(page, (byte)(had ? 1 : 0))
                         .Advance(had ? (byte)0 : null).CpuMasterCycles;
@@ -484,7 +493,8 @@ internal sealed partial class X3StageTaskClock
         private bool LaunchShield(ushort page, Actor now)
         {
             var player = after.Actors[PlayerPage];
-            if (page != 0x10D8 || (input.Pressed & 0x4000) == 0 || now.Right != player.Right ||
+            if (page != (before.Actors.ContainsKey(0x10D8) ? 0x1118 : 0x10D8) ||
+                (input.Pressed & 0x4000) == 0 || now.Right != player.Right ||
                 now.Flight is not { Routine: 2, Phase: 0, Variant: 0, Disabled: 4, Remaining: 2 } ||
                 !X3BusterControl.TryGunOrigin(default, (byte)player.Image, false, out var gun) ||
                 now.X != player.X + (now.Right ? -gun.X : gun.X) || now.Y != player.Y + gun.Y)
@@ -795,7 +805,7 @@ internal sealed partial class X3StageTaskClock
                     // The projectile pass sees a defeated owner's
                     // header before the later body can release it.
                     if (before.Actors.TryGetValue(old.Enemy.Parent, out var parent) &&
-                        parent.Enemy.Family == 6 && parent.Age >= 2 && parent.Health == 0)
+                        parent.Enemy.Family == 6 && parent.Age >= 2 && (parent.Health == 0 || parent.Enemy.CommanderReleasing))
                     {
                         if (now.Enemy.Phase != 4 || now.Visible || now.Health != old.Health) return false;
                         bodies += new X3RotorClock(page, 2, 0).Advance(4, true).CpuMasterCycles;

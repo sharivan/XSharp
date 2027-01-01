@@ -22,9 +22,9 @@ class MarkerWork(unittest.TestCase):
     def setUpClass(cls):
         cls.image = asm.load_game("X3")
 
-    def marker(self, kind, phase, side, x, scroll, link):
+    def marker(self, kind, phase, side, x, scroll, link, palettes=1):
         p = Probe(self.image, d=0x1D18, db=6)
-        param = 0x10 if kind == 4 else 1
+        param = 0x10 if kind == 4 else palettes
         for offset, value in ((0, 1), (1, phase), (2, side), (3, 0xA5), (5, 90), (8, 90),
                               (10, kind), (11, param), (14, 0x81), (15, 0x42)):
             p.put(p.d + offset, value)
@@ -54,6 +54,16 @@ class MarkerWork(unittest.TestCase):
                             self.assertEqual(p.word(p.d + 14), 0 if extra else 0x4281)
                             self.assertEqual(p.byte(0x7EFA02), int(not (extra and link)))
                             self.assertEqual(p.word(0xA1), 255)
+
+    def test_each_catfish_selector_copies_one_palette_in_either_direction(self):
+        for selector in range(4):
+            for x, old_side, expected in ((89, 0, 6598), (90, 2, 6424)):
+                with self.subTest(selector=selector, x=x):
+                    choices = selector << 4 if not old_side else selector
+                    p, actual = self.marker(0x17, 2, old_side, x, 0, True, choices)
+                    self.assertEqual(expected, actual)
+                    self.assertEqual(selector, p.byte(0x1F1A))
+                    self.assertEqual(256, p.word(0xA1))
 
     def test_palette_crossing_precedes_retirement_and_carries_into_the_partial_byte(self):
         for x, side, work, selected in ((89, 0, 6598, 0), (90, 2, 6424, 1)):

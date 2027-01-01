@@ -270,6 +270,39 @@ class PlayerActionChecks(unittest.TestCase):
                         self.assertEqual(velocity & 0xFFFF, trace.cpu.word(0x09F2))
                         self.assertEqual((56 if release else 54) + 3 * carried, trace.cpu.byte(0x09EF) & 127)
 
+    def test_frost_limit_rejects_an_extra_press_without_resetting_the_pose(self):
+        # +35 is compared to +67 before allocation. Compare the action
+        # with an otherwise identical visit without a new press.
+        for action, pose, phase, vx, latch, extra in (
+                (0, 0, 2, 0, 0, 376), (2, 81, 2, 256, 0, 332),
+                (4, 6, 2, 376, 0, 416), (20, 55, 1, 885, 16, 416)):
+            with self.subTest(action=action):
+                fields = {2: action, 3: phase, 5: 40, 8: 40, 0x11: 98, 0x13: 4, 0x14: 0xBD, 0x15: 0xCE,
+                          0x17: pose, 0x1A: vx & 255, 0x1B: vx >> 8, 0x35: 2, 0x37: 65 if action else 64,
+                          0x4E: 4, 0x50: 255, 0x55: latch, 0x57: 0, 0x58: 0, 0x67: 2, 0x6F: 0x50,
+                          0x75: 6, 0x10D8: 1, 0x1118: 1}
+                costs = []
+                for pressed in (0, 64):
+                    trace, clocks, _ = self.visit(fields | {0x3B: pressed})
+                    start, end = (trace.index(pc) for pc in (0x048241, 0x048244))
+                    costs.append(sum(clocks[start+1:end]))
+                    self.assertNotIn(0x04A511, trace)
+                    self.assertEqual((2, 255, 0), tuple(trace.cpu.byte(a) for a in (0xA0D, 0xA28, 0x1158)))
+                self.assertEqual(extra, costs[1] - costs[0])
+
+    def test_second_frost_press_scans_the_occupied_slot_and_restarts_firing(self):
+        for armed in (False, True):
+            with self.subTest(armed=armed):
+                trace, clocks, _ = self.visit({
+                    2: 0, 3: 2, 0x0F: 1, 0x1FC8: 0x5C, 5: 40, 8: 40, 0x11: 98, 0x13: 1, 0x14: 0xBD, 0x15: 0xCE,
+                    0x17: 50 if armed else 0, 0x1A: 0, 0x1B: 0, 0x35: 1, 0x37: 64, 0x3B: 64,
+                    0x50: 6 if armed else 255, 0x57: 0, 0x58: 0, 0x67: 2, 0x6F: 0 if armed else 0x50,
+                    0x10D8: 1, 0x10E2: 13})
+                start, end = (trace.index(pc) for pc in (0x048241, 0x048244))
+                self.assertEqual(7114 + 174, sum(clocks[start+1:end]))
+                self.assertEqual((2, 15, 0x80 | 49, 4, 1, 13), tuple(trace.cpu.byte(a) for a in
+                                 (0xA0D, 0xA28, 0x9EF, 0x9EB, 0x1118, 0x1122)))
+
     def test_first_frost_press_reserves_slot_and_rebinds_before_the_tick(self):
         for left in (False, True):
             for dash, latch, resume, total in ((False, 0, 0, 7114), (False, 0, 1, 7152),
@@ -470,6 +503,69 @@ class PlayerActionChecks(unittest.TestCase):
                                             (0x02D7F3, 0x04B866, 0x04B94A, 0x04B8FF))
                 body = sum(clocks[select+1:move]) + sum(clocks[moved:tick]) + sum(clocks[ticked:end])
                 self.assertEqual(work, body)
+
+    def test_dash_release_checks_the_opposite_direction_before_recovery(self):
+        for left in (False, True):
+            for steer in (0, 1, 2):
+                with self.subTest(left=left, steer=steer):
+                    speed = -885 if left else 885
+                    trace, clocks, _ = self.visit({
+                        2: 20, 3: 1, 5: 40, 8: 40, 0x11: 34 if left else 98, 0x13: 2,
+                        0x17: 56, 0x1A: speed & 255, 0x1B: speed >> 8 & 255, 0x37: steer,
+                        0x55: 16, 0x57: 0, 0x58: 0, 0x69: 0 if left else 64, 0x75: 4, 0x9CC: 3})
+                    start, end = (trace.index(pc) for pc in (0x048241, 0x048244))
+                    opposite = steer == (1 if left else 2)
+                    self.assertEqual(opposite, 0x04B583 in trace)
+                    self.assertEqual(1286 + 20 * left - 24 * opposite, sum(clocks[start+1:end]))
+                    self.assertEqual(0x20, trace.cpu.word(0x9DA))
+
+    def test_refill_restores_dash_substate_but_restarts_walk(self):
+        for action, clocks, phase in ((4, 564, 0), (0x14, 678, 1)):
+            with self.subTest(action=action):
+                trace, costs, _ = self.visit({2: 0x18, 3: 0, 0x37: 1, 0x57: 0, 0x58: 0,
+                                              0xA3: 128 | action, 0xA5: 128 * phase, 0xA6: 1})
+                start, end = (trace.index(pc) for pc in (0x048215, 0x04823C))
+                self.assertEqual(clocks, sum(costs[start:end]))
+                self.assertEqual(bool(phase), 0x048238 in trace)
+                self.assertEqual(0, trace.cpu.byte(0x0A7B))
+                self.assertEqual(0, trace.cpu.byte(0x0A7D))
+                ordinary, base, _ = self.visit({})
+                start, end = (ordinary.index(pc) for pc in (0x048215, 0x04823C))
+                self.assertEqual(22, sum(base[start:end]))
+
+    def test_floor_contact_can_start_both_landing_and_walk_before_one_tick(self):
+        # $800C copies contact into +5E before the indexed action call.
+        for left in (False, True):
+            for timer in (255, 21, 0):
+                armed = timer != 255
+                for touch in (False, True):
+                    for walk in (False, True):
+                        with self.subTest(left=left, timer=timer, touch=touch, walk=walk):
+                            direction = (2 if left else 1) if walk else 0
+                            fields = {2: 8 if touch else 10, 5: 20, 8: 40, 0x11: 0x22 if left else 0x62,
+                                      0x13: 2, 0x14: 0xA8 if armed else 0x40, 0x15: 0xCF,
+                                      0x17: (36 if armed else 27) if touch else (37 if armed else 28),
+                                      0x1A: 0, 0x1B: 0, 0x1C: 0xC0, 0x1D: 0xFA, 0x1E: 64, 0x2B: 4,
+                                      0x37: direction, 0x50: timer, 0x57: 0, 0x58: 0,
+                                      0x6F: 0 if armed else 0x50, 0x5E: 4, 0x69: 0 if left else 64, 0x9CC: 3}
+                            trace, clocks, _ = self.visit(fields)
+                            p = trace.cpu
+                            self.assertEqual((4 if walk else 10, 2), (p.byte(0x09DA), p.byte(0x09DB)))
+                            self.assertEqual(((-376 if left else 376) if walk else 0) & 65535, p.word(0x09F2))
+                            self.assertEqual(0 if walk else 0xFAC0, p.word(0x09F4))
+                            self.assertEqual(touch + walk, trace.count(0x04A680))
+                            firing = armed and timer != 0
+                            self.assertEqual((13 if firing else 3) if walk else (37 if firing else 28),
+                                             p.byte(0x09EF) & 127)
+                            self.assertEqual((2 if armed else 1) if walk else (2 if touch else 1), p.byte(0x09EB))
+                            start, end = (trace.index(pc) for pc in (0x048241, 0x048244))
+                            moves = [sum(clocks[i:j]) for i, j, *_ in trace.motion.calls if start <= i < end]
+                            ticks = [sum(clocks[i:j]) for i, j, *_ in trace.display.calls if start <= i < end]
+                            self.assertEqual([232], ticks)
+                            self.assertEqual([380 if left else 374] if walk else [], moves)
+                            body = sum(clocks[start+1:end]) - sum(moves + ticks)
+                            expected = 3516 * touch + 60 * armed + 1614 * (timer == 0)
+                            self.assertEqual(expected + (5582 + 20 * left if walk else 644), body)
 
     def test_unarmed_fall_counts_a_live_timer_and_ticks_the_last_cell_once(self):
         for direction, speed, steer in ((0, 0, 330), (1, 885, 522), (2, -885, 500)):

@@ -17,6 +17,7 @@ internal sealed partial class X3StageTaskClock
     {
         0 => pose switch
         {
+            28 => 11, 29 or 38 => 8, 37 => 12,
             51 or 52 => 9, 53 => 6, 84 or 85 => 7,
             13 => 5, 14 or 18 or 20 => 7, 15 or 17 or 22 => 8, 16 or 21 => 6, 19 => 10,
             3 or 4 or 8 => 5, 5 => 6, 1 or 2 or 6 or 9 or 11 or 33 or 35 or 81 => 9, 7 => 7,
@@ -24,12 +25,14 @@ internal sealed partial class X3StageTaskClock
         },
         0x5D => pose switch
         {
+            28 or 29 or 37 or 38 => 2,
             51 or 52 => 2, 53 => 6, 84 or 85 => 1,
             16 => 5, 23 => 4, 4 or 11 or 14 or 15 or 18 or 25 or 32 or 34 or 43 or 49 or 50 or 54 or 55 or 57 or 58 => 3,
             >= 0 and <= 13 or 17 or (>= 19 and <= 22) or 24 or 26 or 27 or 33 or 35 or 36 or 56 or 59 or 81 => 2, _ => 0
         },
         0x5F => pose switch
         {
+            28 or 37 => 6, 29 or 38 => 7,
             51 or 52 => 3, 53 => 1, 84 or 85 => 6,
             13 or 18 or 19 => 1, 14 => 4, 15 or 16 or 17 or 20 or 21 or 22 => 6,
             3 or 8 or 9 => 1, 23 => 4, 4 or 24 or 26 or 33 or 35 or 43 or 54 or 55 or 57 or 58 => 2, 25 or 34 or 81 => 5, 27 or 32 or 36 => 4, 59 => 3, 0 or 1 or 2 or 5 or 6 or 7 or 10 or 11 or 12 or 49 or 50 or 56 => 6, _ => 0
@@ -71,7 +74,7 @@ internal sealed partial class X3StageTaskClock
         0x2A when pose is 19 or 20 => 3,
         8 => pose switch { 5 or 6 or 8 or 9 or 10 => 4, 7 => 5, 11 => 6, 13 => 2, _ => 0 },
         0x12 => pose switch { >= 2 and <= 5 => 4, >= 6 and <= 9 => 2, _ => 0 },
-        0x17 => pose switch { >= 3 and <= 7 => 1, 31 => 2, _ => 0 },
+        0x17 => pose switch { >= 0 and <= 2 => 4, >= 3 and <= 7 => 1, 31 => 2, _ => 0 },
         0x39 => pose switch { 0 or 2 => 4, 1 => 10, 3 or 4 or 5 => 6, _ => 0 },
         0x60 when pose is 0 or 1 or 2 => 3,
         0x60 when pose == 4 => 2,
@@ -176,6 +179,17 @@ internal sealed partial class X3StageTaskClock
             (0, 36) => Row(-24) + Row(-16, 2) + Row(-14) + Row(-10, 2)
                 + Row(-8, 2) + Row(-6) + Row(0, 1, 16) + Row(16, 2),
             (0x5D, 36) => Row(-16, 1, 16) + Row(-12),
+            (0, 28) => Row(-23) + Row(-15, 2) + Row(-7, 4) + Row(1) + Row(1, 1, 16) + Row(9) + Row(17),
+            (0, 29) => Row(-16, 1, 16) + Row(-8) + Row(-3, 2) + Row(0) + Row(0, 1, 16) + Row(8, 2),
+            (0, 37) => Row(-23) + Row(-15, 2) + Row(-8, 2) + Row(-7, 3) + Row(1) + Row(1, 1, 16) + Row(9) + Row(17),
+            (0, 38) => Row(-16, 1, 16) + Row(-8, 3) + Row(0) + Row(0, 1, 16) + Row(8, 2),
+            (0x5D, 28) => Row(-7, 2),
+            (0x5D, 29) => Row(-4) + Row(-3),
+            (0x5D, 37) => Row(-15, 1, 16) + Row(-7),
+            (0x5D, 38) => Row(-14, 1, 16) + Row(-4),
+            (0x5F, 28) => Row(0) + Row(5) + Row(6) + Row(8) + Row(13, 2),
+            (0x5F, 37) => Row(0) + Row(5, 2) + Row(8) + Row(13, 2),
+            (0x5F, 29 or 38) => Row(-4) + Row(0, 2) + Row(8, 4),
             (0x5F, 27 or 36) => Row(2) + Row(7) + Row(10) + Row(15),
             (0, 81) => Row(-24) + Row(-16) + Row(-16, 1, 16) + Row(-8, 2)
                 + Row(0) + Row(0, 1, 16) + Row(8, 2),
@@ -285,6 +299,8 @@ internal sealed partial class X3StageTaskClock
             (0x20, 19) => Row(-7) + Row(1),
             (0x20, 20) => Row(-10) + Row(-2),
             (0x20, 11 or 12 or 33) => Row(-8, 1, 16),
+            (0x17, 0) => Row(-8, 2) + Row(0, 2),
+            (0x17, 1 or 2) => Row(-8, 2) + Row(-1, 2),
             (0x17, 3) => Row(-4),
             (0x17, >= 4 and <= 7) => Row(-8, 1, 16),
             (0x17, 31) => Row(-8) + Row(-7),
@@ -354,6 +370,9 @@ internal sealed partial class X3StageTaskClock
                 case IX3TaskActor when actor.Enemy is { Family: 0x2B, Stage: 0x1F }:
                     sheet = 0x1F;
                     break;
+                case X3WeaponImpact:
+                    sheet = 0x17;
+                    break;
                 case X3SmallExplosionEffect:
                     sheet = 8;
                     break;
@@ -372,7 +391,7 @@ internal sealed partial class X3StageTaskClock
                     sheet = actor.Enemy.Family switch { 3 or 4 or 6 => 9, 0x2B or 0x11 => 0x20, _ => -1 };
                     break;
             }
-            Submit(sheet, frame, actor.Y, actor.Right && actor.Owner is not (Item or X3SmallExplosionEffect) && actor.Enemy.Family != 0x10,
+            Submit(sheet, frame, actor.Y, actor.Right && actor.Owner is not (Item or X3SmallExplosionEffect or X3WeaponImpact) && actor.Enemy.Family != 0x10,
                 actor.Owner is Sprite { UpsideDown: true });
         }
 

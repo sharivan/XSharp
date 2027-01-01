@@ -170,16 +170,26 @@ internal sealed partial class X3StageTaskClock
 
         // $39:BF8D and $03:C473 test the saved side before the
         // lifetime window. Setup and crossings may invoke transfers.
-        private bool Marker(ushort page, Actor old, Actor now)
+        private bool Marker(ushort page, Actor old, Actor? current)
         {
-            if (state[0x1FAE] != 5 || old.Motion != now.Motion || old.MarkerSide is not { } side ||
-                now.MarkerSide != side || now.Owner is not SplitterTrigger { Orientation: SplitterTriggerOrientation.VERTICAL } ||
-                now.Owner is ChangeDynamicPropertyTrigger { Property: not (DynamicProperty.OBJECT_TILE or DynamicProperty.PALETTE) })
+            if (state[0x1FAE] != 5 || old.Owner is not SplitterTrigger
+                { Orientation: SplitterTriggerOrientation.VERTICAL, SpawnOnNear: true, SpawnOnCameraColumn: true } ||
+                old.Owner is ChangeDynamicPropertyTrigger { Property: not (DynamicProperty.OBJECT_TILE or DynamicProperty.PALETTE) })
                 return false;
-            bool negative = (short)(after.Actors[PlayerPage].X - now.X) < 0;
-            if (negative != (side == SplitterTriggerDirection.BACKWARD) ||
-                !Check(page, now, X3WindowKind.Lifetime)) return false;
-            bodies += X3MarkerClock.Steady(now.Owner is BackgroundScrollTrigger);
+            bool negative = (short)(after.Actors[PlayerPage].X - old.X) < 0;
+            var side = negative ? SplitterTriggerDirection.BACKWARD : SplitterTriggerDirection.FORWARD;
+            if (current is { } now && (old.Motion != now.Motion || now.MarkerSide != side)) return false;
+            bodies += X3MarkerClock.AxisCycles(old.Owner is BackgroundScrollTrigger, old.MarkerSide == null, negative);
+            if (old.MarkerSide.HasValue && old.MarkerSide != side)
+            {
+                // $06:A172 has four Catfish selectors, each with one
+                // sixteen-word transfer. Tile changes have a different caller.
+                if (old.Owner is not ChangeDynamicPropertyTrigger { Property: DynamicProperty.PALETTE } palette ||
+                    (negative ? palette.Backward : palette.Forward) is < 0 or > 3) return false;
+                bodies += X3MarkerClock.PaletteCycles(negative, 1);
+            }
+            if (Check(page, old, X3WindowKind.Lifetime) != current.HasValue) return false;
+            if (!current.HasValue) bodies += X3MarkerClock.ReleaseCycles(linked: true);
             return true;
         }
 
