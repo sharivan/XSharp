@@ -105,9 +105,11 @@ public sealed class X1ElectricSparkTests
         var shot = new X1ElectricSparkControl();
         shot.Begin((144, 109), true, false);
         shot.Step(Program, Screen, NoSample);
-        // Keep the one-argument method available to existing callers.
+        // Keep the one-argument overload callable as a delegate. Its target
+        // is a boxed copy of the mutable controller, so follow that instance.
         Action<bool> contact = shot.Contact;
         contact(reflect);
+        shot = Assert.IsType<X1ElectricSparkControl>(contact.Target);
         Assert.False(shot.CanDamage);
         for (int t = 2; t <= last; t++)
         {
