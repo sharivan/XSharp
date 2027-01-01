@@ -109,6 +109,9 @@ public sealed class MetaCapsuleShot : ContentEnemy, INativeProjectileContact, IX
         if (initializeNextPass)
         {
             initializeNextPass = false;
+            // $00:DCB7 clears the previous request. A reflected copy
+            // behind the cursor already drew in its parent's sweep.
+            Visible = false;
             return;
         }
 

@@ -1,6 +1,5 @@
 """P04. Suspended projectile speeds, the belt controller and the capsule debris pass."""
-from collections import Counter
-from functools import lru_cache
+from collections import Counter, namedtuple
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -81,9 +80,39 @@ class ClimbActorSlots(unittest.TestCase):
             else:
                 self.assertEqual([0x2B] * 7, [p.byte(d + 10) for d in slots])
 
+    def test_reflected_spark_draws_before_its_delayed_first_dispatch(self):
+        for n, visible, site in ((268, True, 0x04F4B3), (269, False, 0x04F254), (270, True, 0x04F2B4)):
+            p = self.dispatch(n, lambda _: None)
+            self.assertIn(site, p.trace)
+            self.assertEqual(visible, bool(p.byte(0x1326) & 128))
+            self.assertEqual(visible, 0x1318 in self.entries(p, 4))
 
-@lru_cache(maxsize=1)
-def climb():
+    def test_both_caterkiller_charges_select_queue_two_before_first_emission(self):
+        def seed(p):
+            for d in (0x1318, 0x1358):
+                p.put(d + 18, 8)
+
+        p = self.dispatch(294, seed)
+        self.assertEqual(2, p.trace.count(0x04EDA1))
+        self.assertEqual([2, 2], [p.byte(d + 18) for d in (0x1318, 0x1358)])
+        self.assertEqual([0x0B48], self.entries(p, 2))
+        p = self.dispatch(295, lambda _: None)
+        self.assertEqual([0x1858], self.entries(p, 1))
+        self.assertEqual([0x0B48, 0x1318, 0x1358], self.entries(p, 2))
+
+    @staticmethod
+    def entries(p, queue):
+        index = (0, 1, 2, 4, 5, 6).index(queue)
+        return [p.word(0x700 + 64 * index + 2 * i) for i in range(p.byte(0xE8 + index))]
+
+
+OrderSample = namedtuple("OrderSample", "duplicates entries counts")
+
+
+def climb(*limits):
+    """Read and validate the whole trace once. Freeze each prefix before continuing."""
+    last = max(limits)
+    snapshots = {}
     scene = load_scene(ROOT, CLIMB)
     movie = Path(MOVIES) / (CLIMB + ".bk2")
     states, digest, archive = SCENES[CLIMB]
@@ -94,7 +123,7 @@ def climb():
     pauses = vectors(CLIMB)
 
     def admitted():
-        for frame, cpu in replay_tasks(asm.load_game("X3"), scene, 1, 236, pauses, prepare=DebrisProbe):
+        for frame, cpu in replay_tasks(asm.load_game("X3"), scene, 1, last, pauses, prepare=DebrisProbe):
             if not cpu.lists:
                 held.append(frame)
                 continue
@@ -122,37 +151,56 @@ def climb():
     audit = ActorComparison("x3", observer=record)
 
     def observe(n, row):
-        if n > 236:
+        if n > last:
             return
         audit.order = SubmissionOrder("x3") if n in pauses else live
         actors = include_followers(row["entities"], row["player"])
         player = row["player"] if row["other"]["timing"].get("dispatched") is not False else None
         audit.observe(n, actors, scene.sample(n), player)
+        if n in limits:
+            order = OrderSample(live.duplicates.copy(), live.entries, live.counts.copy())
+            snapshots[n] = outcomes.copy(), fields.copy(), issues.copy(), order, held.copy()
 
     result = compare(movie, Path(TRACE), None, [Path(ROOT)], observer=observe)
     if (result["comparedStates"], result["sceneSha256"]) != (states, digest) or next(tasks, None) is not None:
         raise ValueError("Incomplete Catfish observations")
-    return outcomes, fields, issues, live, held
+    return tuple(snapshots[n] for n in limits)
 
 
 @unittest.skipUnless(ROOT and TRACE and MOVIES and os.environ.get("XSHARP_TEST_ROM_X3"),
                      "Requires the unassisted climb trace, recording, captures and US X3")
 class ClimbLiveActors(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.before_split, cls.after_split = climb(236, 320)
+
     def test_separate_tread_records_match_the_owner_and_script(self):
-        outcomes, fields, _, _, _ = climb()
+        outcomes, fields, _, _, _ = self.before_split
         self.assertEqual({"matched": 3872}, outcomes)
         for field in ("position", "routine", "command", "ownerSlot", "queue", "drawRequested",
                       "animationFrame", "animationRemaining"):
             self.assertEqual(22, fields[field], field)
 
     def test_both_suspended_shots_and_the_anchored_buster_keep_their_speed(self):
-        _, fields, issues, _, _ = climb()
+        _, fields, issues, _, _ = self.before_split
         self.assertEqual(65, fields["retained"])
         self.assertEqual([], issues)
 
     def test_the_seven_pieces_follow_the_physical_slot_order_after_the_third_hold(self):
-        _, _, _, live, held = climb()
+        _, _, _, live, held = self.before_split
         self.assertEqual([155, 161, 192], held)
         self.assertEqual([], live.duplicates)
         self.assertEqual(1969, live.entries)
         self.assertEqual({"equal": 5692, "different": 0, "unavailable": 0}, live.counts)
+
+    def test_the_earlier_copy_has_one_initialization_visit_without_a_draw(self):
+        outcomes, _, issues, _, _ = self.after_split
+        self.assertEqual([], issues)
+        self.assertEqual({"matched": 5072}, outcomes)
+
+    def test_both_charges_follow_the_dust_and_keep_slot_order(self):
+        _, _, _, live, held = self.after_split
+        self.assertEqual([155, 161, 192, 237, 239, 242, 245, 249], held)
+        self.assertEqual([], live.duplicates)
+        self.assertEqual({"equal": 7471, "different": 0, "unavailable": 0}, live.counts)
+        self.assertEqual(2509, live.entries)

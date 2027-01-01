@@ -18,6 +18,12 @@ public sealed class CaterkillerShot : OriginalAnimatedEnemy, INativeProjectileCo
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 5;
     public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);
+    // $04:EDA1 requests queue two for both charges. The projectile
+    // pass visits their physical slots in ascending order.
+    protected override byte? OriginalObjectQueue => Engine?.CurrentGame == OriginalGame.X3
+        ? (byte)2 : base.OriginalObjectQueue;
+    protected override int? ObjectSubmissionIndex => Engine?.CurrentGame == OriginalGame.X3
+        ? X3SubmissionOrder(CameraEventSlotAddress) : base.ObjectSubmissionIndex;
     private bool retiring, submitted;
     public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
     public override bool OwnsPlayerCollisionPass => true;
