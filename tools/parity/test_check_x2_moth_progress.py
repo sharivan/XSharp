@@ -118,6 +118,13 @@ class MothProgressTests(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 gate.Timeline()(0, {**row(0, None), key: value})
         timeline(0, row(0, None))
+        current = row(0, None)
+        current['other']['timing']['readyTask'] = None
+        gate.Timeline()(0, current)
+        for task in (False, 0, {}, {'remaining': 0}):
+            current['other']['timing']['readyTask'] = task
+            with self.subTest(task=task), self.assertRaises(ValueError):
+                gate.Timeline()(0, current)
         good = row(1, 4)
         for path, wrong in (('other.timing.engineFrame', 30), ('other.timing.dispatched', False),
                             ('other.timing.scriptedInputs', [1]), ('other.level.originalSlots', False),
@@ -164,6 +171,48 @@ class MothProgressTests(unittest.TestCase):
         # A fully matched actor row cannot stand in for all occupied slots.
         with self.assertRaises(ValueError):
             actors.report({}, {})
+
+    def test_shield_rows_require_typed_modes_or_explicitly_missing_observations(self):
+        def observe(mode, status='equal', managed=2):
+            gate.ActorProgress()(dict(frame=41, address=0xD58, pool='enemy', outcome='matched',
+                nativeSelector=0x4A, managedSelector=0x4A, type=gate.x2.SHIELD, fields=dict(
+                    position=dict(status='equal', native=[0, 0], managed=[0, 0]),
+                    routine=dict(status=status, native=mode, managed=managed))))
+
+        observe(2)
+        observe(4, managed=4)
+        observe(2, 'unavailable', None)
+        for mode, status, managed in ((True, 'equal', True), (0, 'equal', 0), (2, 'equal', 4),
+                                      (2, 'different', 2), (4, 'unavailable', 4)):
+            with self.subTest(mode=mode, status=status, managed=managed), self.assertRaises(ValueError):
+                observe(mode, status, managed)
+
+    def test_shield_routine_scores_are_disjoint_from_the_original_318(self):
+        def metrics(equal, unavailable=0):
+            return dict(routine=dict(equal=equal, different=0, unavailable=unavailable),
+                        drawRequested=dict(equal=669, different=0, unavailable=0))
+
+        actors = gate.ActorProgress()
+        actors.shields.update({(2, 'equal'): 178, (4, 'equal'): 1})
+        current = metrics(497)
+        old = dict(routine=metrics(318)['routine'])
+        reread = metrics(318, 179)
+        self.assertEqual(actors.check_routines(current, current, 318), dict(equal=179, unavailable=0))
+        changed = metrics(497)
+        changed['routine']['different'] = 1
+        for receipt, result in ((current, changed), (current, metrics(496)), (metrics(498), current), (old, current),
+                                (current, reread), (metrics(497, 1), current)):
+            with self.subTest(receipt=receipt, result=result), self.assertRaises(ValueError):
+                actors.check_routines(receipt, result, 318)
+        actors.shields.clear()
+        actors.shields.update({(2, 'unavailable'): 178, (4, 'unavailable'): 1})
+        self.assertEqual(actors.check_routines(old, reread, 318), dict(equal=0, unavailable=179))
+        for receipt, result in ((current, reread), (old, metrics(318)), (old, metrics(317, 180))):
+            with self.subTest(receipt=receipt, result=result), self.assertRaises(ValueError):
+                actors.check_routines(receipt, result, 318)
+        actors.shields.update({(2, 'unavailable'): -1, (2, 'equal'): 1})
+        with self.assertRaises(ValueError):
+            actors.check_routines(old, metrics(319, 178), 318)
 
     def test_only_live_palette_phases_have_clocks(self):
         fields = dict(position=[0, 0], paletteProgram=3, palettePhase=2)
@@ -217,6 +266,7 @@ class LocalMothProgressTests(unittest.TestCase):
         self.assertEqual(result['actorSamples'], {'pool0AE8': 1707, 'pool0B48': 807, 'effect': 1387,
             'enemy': 677, 'weapon': 71, 'projectile': 101, 'event': 1017})
         self.assertEqual(result['actorComparisons'], 53078)
+        self.assertIn(result['shieldRoutines'], (dict(equal=179, unavailable=0), dict(equal=0, unavailable=179)))
         self.assertGreaterEqual(result['activePaletteClocks'], 888)
 
 

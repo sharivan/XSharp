@@ -77,6 +77,10 @@ class Timeline:
                      spriteFreezeClock=0, spriteFreezeFrames=0)
         profile = dict(game='X2', stage=1,
                        player='x2', physics='x2', buster='x2', originalSlots=True, x1TransferTiming=False)
+        # Current traces include the READY owner. This initialized run
+        # has no READY task on any display, including state zero.
+        if 'readyTask' in timing:
+            clock['readyTask'] = None
         require(timing.keys() == clock.keys() and matches(timing, clock) and matches(level, profile)
                 and level.keys() == profile.keys() | {'checkpoint'} and type(level['checkpoint']) is int
                 and (frame != 0 or level['checkpoint'] == 0) and scene.vector(row['camera'].get('foreground')),
@@ -141,6 +145,7 @@ class ActorProgress:
         self.counts = Counter()
         self.totals = Counter()
         self.palette_phases = Counter()
+        self.shields = Counter()
 
     def __call__(self, row):
         pool = row['pool']
@@ -154,6 +159,14 @@ class ActorProgress:
         require(matches(row, dict(outcome='matched', managedSelector=selector, type=kind)),
                 f'Incorrect actor match at {where}')
         fields = row['fields']
+        if kind == x2.SHIELD:
+            mode = fields.get('routine', {})
+            native, status = mode.get('native'), mode.get('status')
+            require(type(native) is int and native in (2, 4) and
+                    ((status == 'equal' and exact(native, mode.get('managed'))) or
+                     (status == 'unavailable' and 'managed' in mode and mode['managed'] is None)),
+                    f'Incorrect shield routine at {where}')
+            self.shields[native, status] += 1
         if kind == x2.PALETTE:
             phase = fields.get('palettePhase', {}).get('native')
             require(type(phase) is int and phase in (0, 2, 4), f'Unknown palette phase at {where}')
@@ -170,6 +183,19 @@ class ActorProgress:
         self.seen.add((frame, address))
         self.counts[pool, selector] += 1
 
+    def check_routines(self, stored, recomputed, base):
+        # Enemy draw requests entered the report with the shield mode.
+        # Older traces have no such mode. The reader marks all 179 absent.
+        legacy = 'drawRequested' not in stored
+        status = 'unavailable' if legacy else 'equal'
+        require(self.shields == {(2, status): 178, (4, status): 1}, 'Changed shield routines')
+        count = ACTORS['enemy', 0x4A][0]
+        measured, missing = (0, count) if legacy else (count, 0)
+        for scores, absent in ((stored, 0), (recomputed, missing)):
+            require(matches(scores.get('routine'), dict(equal=base + measured, different=0, unavailable=absent)),
+                    'Changed enemy routine scores')
+        return dict(equal=measured, unavailable=missing)
+
     def report(self, receipt, result):
         require(self.counts == {key: spec[0] for key, spec in ACTORS.items()}, 'Incomplete actor samples')
         require(self.palette_phases == {0: 3, 2: 42, 4: 888}, 'Unexpected palette activity')
@@ -179,6 +205,9 @@ class ActorProgress:
             for name, samples in required.items():
                 require(self.totals[pool, selector, name] == samples, f'Incomplete {pool} {selector:#x} {name}')
                 totals[pool, name] += samples
+        comparisons = sum(totals.values())
+        enemies = [source['actorComparison']['pools']['enemy']['metrics'] for source in (receipt, result)]
+        shields = self.check_routines(*enemies, totals.pop(('enemy', 'routine')))
         for source in (receipt, result):
             actors = source['actorComparison']
             require(matches(actors, dict(states=STATES, wholeSceneParity=False)), 'Invalid actor receipt')
@@ -196,7 +225,7 @@ class ActorProgress:
                 score = actors['pools'][pool]['metrics'].get(field)
                 require(matches(score, dict(equal=total, different=0, unavailable=0)),
                         f'Changed {pool} {field} scores')
-        return dict(actorSamples=dict(counts), actorComparisons=sum(totals.values()),
+        return dict(actorSamples=dict(counts), actorComparisons=comparisons, shieldRoutines=shields,
                     activePaletteClocks=self.palette_phases[4])
 
 
