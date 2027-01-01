@@ -216,6 +216,8 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
         return true;
     }
 
+    bool IPlayerVehicle.AllowsWeaponSwitch => true;
+
     public void ReadRiderInput(Player player, Keys input, Keys edge)
     {
         if (Rider != player || advancedBeforePlayer) return;

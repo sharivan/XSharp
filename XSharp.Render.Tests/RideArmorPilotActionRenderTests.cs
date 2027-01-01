@@ -294,7 +294,9 @@ public sealed partial class RideArmorPilotRenderTests
                 {
                     if (engine.PlayerArmorEquipment != gear) engine.EquipArmor(gear);
                     var expected = Composite(atlas, chassis, background, (int)anchor.X, (int)anchor.Y,
-                        crop, facing, gear, count, gear == gold ? goldColors : null);
+                        crop, facing, gear, count, gear == gold ? goldColors : null,
+                        // Keep the independent counts outside the hull, and compare all pilot pixels.
+                        pilotInFront: armor is RabbitRideArmor, countExposedOnly: true);
                     Check(expected, read(pair), $"{armor.CurrentAnimationName} {facing} body {bodyImage} pilot {pilotImage} {gear}");
                 }
             }

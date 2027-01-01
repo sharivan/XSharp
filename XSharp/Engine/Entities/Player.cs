@@ -2354,7 +2354,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                         Engine.PauseGame();
                 }
                 if (!Engine.Paused)
-                    ((IPlayerVehicle) vehicle).ReadRiderInput(this, Keys, pressed);
+                {
+                    var controller = (IPlayerVehicle)vehicle;
+                    if (controller.AllowsWeaponSwitch && !pressed.HasFlag(Keys.START))
+                        ReadWeaponSwitchInput(mounted: true);
+                    controller.ReadRiderInput(this, Keys, pressed);
+                }
                 if (MountedVehicle != null || !jumping)
                     return;
                 // X3 $03:A1E3 posts $86 before $04:845C runs. Steering and

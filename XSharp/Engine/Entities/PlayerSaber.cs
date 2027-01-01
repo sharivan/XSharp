@@ -60,20 +60,22 @@ public partial class Player
         AdvanceSaber(); return true;
     }
 
-    private void ReadWeaponSwitchInput()
+    private void ReadWeaponSwitchInput(bool mounted = false)
     {
         if (weaponSwitchConsumed) return;
         weaponSwitchConsumed = true;
-        if (!TakingDamage && !InputLocked && (PressedLWeaponSwitch || PressedRWeaponSwitch))
+        // X1 and X2 armor lock on-foot actions, but the shoulder edges still belong to X.
+        Keys pressed = Keys & ~LastKeys & (Keys.LWS | Keys.RWS);
+        if (!TakingDamage && (!InputLocked || mounted) && pressed != Keys.NONE)
         {
             // Include an already-held shoulder: the second press completes the
             // chord just as simultaneous L/R edges do. Holding it must not cycle.
-            if (PressingLWeaponSwitch && PressingRWeaponSwitch)
+            if ((Keys & (Keys.LWS | Keys.RWS)) == (Keys.LWS | Keys.RWS))
                 Engine.TrySelectWeaponFromShoulder(null);
             else
             {
                 string previous = Engine.SelectedSpecialWeapon?.Id;
-                Engine.CycleSpecialWeapon(PressedLWeaponSwitch ? -1 : 1);
+                Engine.CycleSpecialWeapon(pressed.HasFlag(Keys.LWS) ? -1 : 1);
                 PlayShoulderSound(previous);
             }
         }

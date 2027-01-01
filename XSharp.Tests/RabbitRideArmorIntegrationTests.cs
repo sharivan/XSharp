@@ -104,12 +104,12 @@ public sealed partial class LadderGapPhysicsTests
         protected override void OnDamaged(Sprite attacker, FixedSingle damage) => Invincible = true;
     }
 
-    private (Probe Player, RabbitRideArmor Armor) RabbitArena(int approach = 0, bool marker = true, Vector? placement = null)
+    private (Probe Player, RabbitRideArmor Armor) RabbitArena(int approach = 0, bool marker = true, Vector? placement = null, SpriteSheet? graphics = null)
     {
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
         T Field<T>(string name) => (T) typeof(BaseEngine).GetField(name, flags)!.GetValue(engine)!;
         var sheets = Field<List<SpriteSheet>>("spriteSheets");
-        var sheet = new Sheet();
+        var sheet = graphics ?? new Sheet();
         var sequence = sheet.AddFrameSquence(RabbitRideArmorVisuals.SequenceName);
         for (int i = 0; i < RabbitRideArmorVisuals.FrameCount; i++)
             sequence.AddFrame(new Box(0, 0, 64, 64), Box.EMPTY_BOX, 1, i == 0);
@@ -148,9 +148,9 @@ public sealed partial class LadderGapPhysicsTests
         armor.PostThink();
     }
 
-    private (Probe Player, RabbitRideArmor Armor) BoardRabbit()
+    private (Probe Player, RabbitRideArmor Armor) BoardRabbit(SpriteSheet? graphics = null)
     {
-        var (player, armor) = RabbitArena();
+        var (player, armor) = RabbitArena(graphics: graphics);
         player.Origin = (armor.Origin.X + 0.5, 292.25);
         for (int tick = 0; tick < 100 && armor.Phase != RabbitRideArmorState.Standing; tick++)
             AdvanceRabbit(armor);

@@ -11,6 +11,8 @@ public interface IPlayerVehicle
     Box? RiderHitbox => null;
     /// <summary>Whether boarding selects X1's separate pilot action.</summary>
     bool UsesX1PilotAction => false;
+    /// <summary>Read weapon selection while the vehicle owns movement and firing.</summary>
+    bool AllowsWeaponSwitch => false;
     /// <summary>Duration of the player's protection on release. Zero clears the timer.</summary>
     int DismountInvincibilityFrames => 64;
     void ReadRiderInput(Player player, Keys held, Keys pressed);

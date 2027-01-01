@@ -80,7 +80,7 @@ public sealed partial class RideArmorPilotRenderTests
                     BoardRabbit(x2);
                     Assert.Equal(0, x2.Control.Image);
                     Assert.Same(player, x2.Rider);
-                    Verify("Rabbit", 125, 132);
+                    Verify("Rabbit", 241, 248);
                     Assert.Null(x2.Rider);
                 }
                 else
@@ -150,7 +150,7 @@ public sealed partial class RideArmorPilotRenderTests
                         {
                             engine.EquipArmor(equipment);
                             var expected = Composite(atlas, chassis, background, (int)anchor.X, (int)anchor.Y,
-                                idle, facing, equipment, visible);
+                                idle, facing, equipment, visible, pilotInFront: rabbit);
                             var actual = Read(Pair);
                             Check(expected, actual, $"{model} {facing} {equipment}");
                             // X2 OBJ1 color 1 is absent from the shared palette.
@@ -210,9 +210,11 @@ public sealed partial class RideArmorPilotRenderTests
         var native = new ArmorPartEquipment(game);
         bool rabbit = game == OriginalGame.X2;
         yield return (ArmorLoadout.Empty, bluePixels, 0);
-        yield return (new ArmorLoadout { Arms = native }, bluePixels, rabbit ? 1 : 0);
-        yield return (new ArmorLoadout { Helmet = native }, helmetPixels, rabbit ? 4 : 0);
-        yield return (new ArmorLoadout { Helmet = native, Arms = native }, helmetPixels, rabbit ? 5 : 0);
+        yield return (new ArmorLoadout { Arms = native }, bluePixels, rabbit ? 9 : 0);
+        yield return (new ArmorLoadout { Helmet = native }, helmetPixels, rabbit ? 5 : 0);
+        yield return (new ArmorLoadout { Helmet = native, Arms = native }, helmetPixels, rabbit ? 14 : 0);
+        if (rabbit)
+            yield return (new ArmorLoadout { Helmet = native, Arms = native, Body = native, Legs = native }, 256, 18);
     }
 
     // $0D:A5AD (X3) and $0D:A3C7 (X2) place the pilot head. Record the
@@ -222,7 +224,7 @@ public sealed partial class RideArmorPilotRenderTests
 
     private static int[] Composite(Bitmap atlas, int[] chassis, int[] background, int anchorX, int anchorY,
         PilotCrop crop, Direction facing, ArmorLoadout equipment, int expectedVisible,
-        IReadOnlyDictionary<int, int>? palette = null)
+        IReadOnlyDictionary<int, int>? palette = null, bool pilotInFront = false, bool countExposedOnly = false)
     {
         static int Column(ArmorPartEquipment? part) => part?.Game switch
         {
@@ -240,7 +242,8 @@ public sealed partial class RideArmorPilotRenderTests
             int px = anchorX + (facing == Direction.RIGHT ? dx : -dx - 1);
             int py = anchorY + y + crop.OffsetY;
             int pixel = py * 256 + px;
-            if (chassis[pixel] != background[pixel]) continue;
+            bool exposed = chassis[pixel] == background[pixel];
+            if (!pilotInFront && !exposed) continue;
             var color = atlas.GetPixel(crop.Left + x + Column(equipment.Helmet), (equipment.Helmet == null ? 305 : 674) + y);
             // X3 $6C/$6D images 25 and 46 sit one column closer to the
             // back of the helmet. Mirror the finished composition. The first
@@ -267,7 +270,7 @@ public sealed partial class RideArmorPilotRenderTests
             if (color.A == 0) continue;
             int rgb = color.ToArgb() & 0xFFFFFF;
             expected[pixel] = palette == null ? rgb : palette[rgb];
-            visible++;
+            if (exposed || !countExposedOnly) visible++;
         }
         if (visible != expectedVisible)
             Assert.Fail($"{crop} {facing} expected {expectedVisible} visible pixels, got {visible}.");

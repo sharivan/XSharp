@@ -145,6 +145,8 @@ public sealed partial class RideArmor : OriginalObjectSprite, ILiftVehicle, IPla
         riderSprite = head;
         return head;
     }
+    bool IPlayerVehicle.AllowsWeaponSwitch => true;
+
     public void ReadRiderInput(Player player, Keys input, Keys edge)
     {
         if (Rider != player)

@@ -48,11 +48,11 @@ public sealed partial class RabbitRideArmor
 
     protected override void RenderAnimation(IRenderTarget target, Animation animation)
     {
-        // $1E and $6A/$6B share the script image. Draw the rider behind the
-        // cockpit without a second clock, and never pass a thrust variant ID.
+        // X2 submits the pilot before the hull to OAM, so it wins opaque
+        // overlaps. Draw it last here using the shared image, without thrust.
+        base.RenderAnimation(target, animation);
         if (!Engine.Editing && animation.Visible && Rider is { Alive: true, MarkedToRemove: false } pilot &&
             pilot.MountedVehicle == this)
             pilot.RenderRideArmorPilot(target, OriginalGame.X2, Control.Image, animation.DrawOrigin, Direction);
-        base.RenderAnimation(target, animation);
     }
 }

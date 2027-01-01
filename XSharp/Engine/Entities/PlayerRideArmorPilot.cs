@@ -8,7 +8,7 @@ namespace XSharp.Engine.Entities;
 
 public partial class Player
 {
-    /// <summary>Draws the pilot through X's palette before the vehicle masks the cockpit.
+    /// <summary>Draws the pilot through X's palette. The vehicle selects the cockpit depth.
     /// The vehicle supplies its own anchor and facing, independent of the hidden
     /// on-foot animation and the player's retained subpixels.</summary>
     public void RenderRideArmorPilot(IRenderTarget target, OriginalGame game, int image, Vector origin, Direction direction)
