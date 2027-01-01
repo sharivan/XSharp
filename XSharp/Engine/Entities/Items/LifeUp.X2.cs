@@ -10,6 +10,13 @@ public partial class LifeUp
 
     [NamedSnapshotOnly] private Visit x2Visit;
 
+    // $01:D921 clears +$12 during setup. The stage scan at $00:CEE1
+    // visits placed lives in slot order. Dynamic drops have no placement.
+    protected override int? ObjectSubmissionIndex => CameraEventSlotAddress != 0 && X2PlacedLife
+        ? X2PreEnemySubmissionOrder(CameraEventSlotAddress) : base.ObjectSubmissionIndex;
+    protected override byte? OriginalObjectQueue => CameraEventSlotAddress != 0 && X2PlacedLife
+        ? (byte)0 : base.OriginalObjectQueue;
+
     internal int X2Phase => Spawning || x2Visit == Visit.Setup ? 0 : Collected ? 4 : 2;
     internal int X2Movement => Spawning ? 0 : x2Visit switch
     {

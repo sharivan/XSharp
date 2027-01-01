@@ -3,6 +3,7 @@ using XSharp.Enemies.X2;
 using XSharp.Engine;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Gameplay.X2;
@@ -97,6 +98,11 @@ public sealed class X2MothSubmissionTests
     public void HeartAndSmoke(int first, int last, int calls) =>
         CheckWindow("XSHARP_TEST_X2_BURNER_VIDEO", first, last, calls);
 
+    [BizHawkCaptureTheory("XSHARP_TEST_X2_SLOPE_VIDEO")]
+    [InlineData(690)]
+    public void LinksBehindTheEnemiesAndPlayer(int calls) =>
+        CheckWindow("XSHARP_TEST_X2_SLOPE_VIDEO", 1, 568, calls, links: true);
+
     // The item and effect pools reuse records. The first owner of $18D8
     // in the Burner window is a different effect, before the smoke.
     private static bool Selected(int slot, byte id, byte subtype) => slot switch
@@ -110,7 +116,7 @@ public sealed class X2MothSubmissionTests
 
     // Compare only the selected owners and the neighboring updates. The
     // independent host gets the initial BK2 and input stream, never the calls.
-    private static void CheckWindow(string variable, int first, int last, int calls)
+    private static void CheckWindow(string variable, int first, int last, int calls, bool links = false)
     {
         string root = Environment.GetEnvironmentVariable(variable)!;
         string normal = Path.Combine(root, "normal");
@@ -138,10 +144,20 @@ public sealed class X2MothSubmissionTests
                 if (sample < first) continue;
                 var expected = commands[sample].Where(slot =>
                 {
+                    // On link visits compare the whole command except the fixed
+                    // armor records. They are part of X in the high-level host.
+                    if (links) return slot == 0x09D8 || slot >= 0x0B48;
                     int address = sample * 8192 + slot;
                     return Selected(slot, memory[address + 10], memory[address + 11]);
                 }).ToArray();
                 game.ObserveMovieDrawQueues(draws);
+                if (links && !expected.Any(slot => slot is >= 0x0B48 and < 0x0CC8 &&
+                        memory[sample * 8192 + slot + 10] == 3))
+                {
+                    Assert.DoesNotContain(draws.Keys, actor => actor is X2StrikeChainSegment &&
+                        actor.Alive && !actor.MarkedToRemove && actor.Visible);
+                    continue;
+                }
                 var actual = new List<int>();
                 foreach (var (actor, draw) in draws.OrderByDescending(entry => entry.Value.Order))
                 {
@@ -150,6 +166,10 @@ public sealed class X2MothSubmissionTests
                     {
                         X2StoredBuster when SnesObjectPoolController.FindX2PlayerWeapons(game)
                             ?.Pool.TryGetOwnedSlot(actor.Index, out var shot) == true => shot.Address,
+                        Player when links => 0x09D8,
+                        X2StrikeChainWeapon hook when links => hook.OriginalSlotAddress,
+                        X2StrikeChainSegment part when links => part.NativeSlot.Address,
+                        DiskBoy08 or GarakutaRobot or HangedReploid when links => X2ActorDispatcher.CameraEnemyAddress(actor),
                         DiskBoyShield => X2ActorDispatcher.CameraEnemyAddress(actor),
                         X2EnemyExplosion explosion => explosion.NativeSlotAddress,
                         HeartTank => actor.CameraEventSlotAddress,
@@ -157,8 +177,18 @@ public sealed class X2MothSubmissionTests
                         _ => null
                     };
                     if (slot == null) continue;
+                    // High-level actor visibility can survive setup or culling.
+                    // Compare order only for native enemy bodies requesting a
+                    // draw, as in objPriority. Always check every link.
+                    if (links && actor is DiskBoy08 or GarakutaRobot or HangedReploid &&
+                        (memory[sample * 8192 + slot.Value + 14] & 0x80) == 0)
+                    {
+                        Assert.DoesNotContain(slot.Value, expected);
+                        continue;
+                    }
                     Assert.Equal(("actors", 0), (draw.Group, draw.Layer));
-                    Assert.Equal(memory[sample * 8192 + slot.Value + 18], actor.ReleasedQueue);
+                    if (actor is not Player)
+                        Assert.Equal(memory[sample * 8192 + slot.Value + 18], actor.ReleasedQueue);
                     actual.Add(slot.Value);
                 }
                 Assert.True(expected.SequenceEqual(actual), $"Input {sample}: expected [{string.Join(',', expected)}], got [{string.Join(',', actual)}]");

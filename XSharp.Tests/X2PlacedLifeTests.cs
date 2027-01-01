@@ -51,6 +51,9 @@ public partial class CommonEnemyIntegrationTests
         scanner.OnCameraUpdated();
         Assert.Equal(0x1518, earlier.CameraEventSlotAddress);
         Assert.Equal(0x1548, last.CameraEventSlotAddress);
+        Assert.Equal((byte)0, earlier.ReleasedQueue);
+        Assert.Equal((byte)0, last.ReleasedQueue);
+        LadderGapPhysicsTests.CheckX2EffectOrder([earlier, last, engine.Player]);
         engine.Camera.SetOrigin(129, 175, false);
         scanner.OnCameraUpdated();
         Assert.Equal(14, slots.Pool.FreeCount);
@@ -138,6 +141,7 @@ public partial class CommonEnemyIntegrationTests
         var drop = engine.DropLifeUp((128, 176), Consts.ITEM_DURATION_FRAMES);
         Assert.False(drop.SpawnOnNear);
         Assert.Equal(0, drop.CameraEventSlotAddress);
+        Assert.Null(drop.ReleasedQueue);
         Assert.Null(MovieSceneActors.Describe(OriginalGame.X2, drop));
         Assert.Equal(slots.Capacity, slots.Pool.FreeCount);
     }

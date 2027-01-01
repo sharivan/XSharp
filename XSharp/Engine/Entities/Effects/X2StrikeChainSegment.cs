@@ -16,6 +16,14 @@ public sealed class X2StrikeChainSegment : SpriteEffect
     internal int? ChainIndex => chain?.TargetIndex;
     internal X2StrikeChainSegmentControl Control => control;
     public SnesObjectSlot NativeSlot { get; set; }
+    // $01:84A9 sets +$12 for both kinds of link. The active hook
+    // moves the $0B48 scan to $00:CF00, after the nine weapon slots
+    // ($10D8..$12D8) and before the small objects ($1818 onward).
+    protected override int? ObjectSubmissionIndex => NativeSlot.Address != 0 && !MarkedToRemove
+        ? 0x1318 + (NativeSlot.Address - 0x0B48) / 32 : base.ObjectSubmissionIndex;
+    protected override byte? OriginalObjectQueue => NativeSlot.Address != 0 && !MarkedToRemove
+        ? (byte)4 : base.OriginalObjectQueue;
+
     public override bool InitializeInCurrentUpdate => true;
     protected override void OnCreate() { base.OnCreate(); SpriteSheetName = BaseEngine.StrikeChainSheet; SetAnimationNames("Original"); }
     protected override void OnSpawn()

@@ -1,6 +1,7 @@
 using XSharp.Enemies.X2;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.IO;
 using XSharp.Math.Fixed.Geometry;
@@ -65,7 +66,13 @@ public partial class CommonEnemyIntegrationTests
         debris.AssignNativeSlot(new(0x1878, 0, 0));
 
         // $00:D42A emits earlier entries in front. The layer is painted in reverse.
-        Sprite[] frontToBack = [shield, standing, debris, player, projectile, hanging, garakuta, support];
+        // The active hook moves the $0B48 pool to the late pass. A reused
+        // lower link slot follows the enemy bodies and precedes the support.
+        var first = new X2StrikeChainSegment { NativeSlot = new(0x0B48, 0, 0) };
+        var last = new X2StrikeChainSegment { NativeSlot = new(0x0CA8, 0, 0) };
+        Assert.Null(new X2StrikeChainSegment().ReleasedQueue);
+        Assert.Equal((byte)4, first.ReleasedQueue);
+        Sprite[] frontToBack = [shield, standing, debris, player, projectile, hanging, garakuta, first, last, support];
         foreach (var entry in frontToBack)
         {
             var peers = frontToBack.Reverse().Where(actor => actor != entry).ToArray();
