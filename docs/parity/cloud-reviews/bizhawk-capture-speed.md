@@ -143,3 +143,49 @@ incluem o reuso do mesmo operando com bancos e dados diferentes,
 o deslocamento relativo negativo, as duas larguras e a troca de imagem.
 Para repetir esses controles, execute
 `python -B tools/parity/test_native_probe.py` na raiz do XSharp.
+
+## Releitura de replays locais
+
+Com Python 3.14, o [comparador de cena](../../../tools/parity/compare_movie_scene.py)
+também aceita `.jsonl.zst`. Use a pasta privada de replays ou indique
+o arquivo por `--trace`. Em lote, mantenha um único arquivo por filme,
+nomeado pelo título ou pelo SHA-256 do filme. Havendo mais de uma
+variante, a comparação aponta conflito. O executor continua escrevendo
+`.jsonl.gz`. Com Python anterior a 3.14, use esse formato ou `.jsonl`.
+
+No sandbox de 1º de janeiro, arquivei quatro saídas do XSharp com
+Zstandard nível 4 e checksum. Li cada uma duas vezes em cada formato,
+alternando a ordem entre as repetições. Em toda leitura conferi o número
+de linhas, o comprimento e o SHA-256 dos bytes descompactados.
+
+| Replay | Registros | Bytes gzip | Bytes Zstandard | CPU gzip (s) | CPU Zstandard (s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Begin with Neons | 918 | 10.823.136 | 288.926 | 0,4195 | 0,2274 |
+| Frost Shield | 5.516 | 66.702.615 | 2.249.457 | 2,6253 | 1,4125 |
+| Catfish Heart Tank | 482 | 5.432.750 | 141.704 | 0,2168 | 0,1188 |
+| Tornado Fang | 2.036 | 23.677.747 | 695.663 | 0,9277 | 0,5187 |
+
+A leitura com verificação caiu de 4,1893 s para 2,2774 s de CPU.
+A conversão única custou mais 1,615 s. O ganho compensa a partir
+da segunda releitura neste conjunto. A conta exclui a emulação, a
+análise do JSON e a comparação das entidades. Mantenha o gzip para
+ensaios avulsos ou ferramentas que o abrem diretamente.
+
+Para preparar uma cópia de um replay encerrado, use dois caminhos
+privados e distintos. O destino deve estar fora da pasta do original
+se ambos participarem de buscas por lote.
+
+```bash
+python3.14 - "$ORIGINAL_GZ" "$ARQUIVO_ZST" <<'PY'
+from compression import zstd
+import gzip, hashlib, shutil, sys
+source, target = sys.argv[1:]
+param = zstd.CompressionParameter
+options = {param.compression_level: 4, param.checksum_flag: 1}
+with gzip.open(source, 'rb') as src, zstd.open(target, 'xb', options=options) as dst:
+    shutil.copyfileobj(src, dst, 1024 * 1024)
+with gzip.open(source, 'rb') as src, zstd.open(target, 'rb') as dst:
+    if hashlib.file_digest(src, 'sha256').digest() != hashlib.file_digest(dst, 'sha256').digest():
+        raise ValueError("Conteúdo diferente após a conversão")
+PY
+```

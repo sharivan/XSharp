@@ -12,6 +12,11 @@ import re
 import zipfile
 import zlib
 
+try:
+    from compression import zstd
+except ImportError:  # Keep uncompressed and gzip traces available before Python 3.14.
+    zstd = None
+
 from movie_identity import inspect_movie
 from movie_scene_actors import claims
 from movie_scene_actor_fields import obj_priority, validate_draw
@@ -51,6 +56,8 @@ FIELDS = ('position', 'velocity', 'health', 'camera', 'rng', 'stage', 'checkpoin
           'image', 'imageTimer', 'bounds', 'requestedBounds', 'motionCameraHealthRng',
           'playerObjPriority') + movie_scene_globals.FIELDS
 ERRORS = (OSError, EOFError, ValueError, TypeError, KeyError, IndexError, AttributeError, zlib.error, zipfile.BadZipFile)
+if zstd is not None:
+    ERRORS += (zstd.ZstdError,)
 
 
 def document(path):
@@ -136,7 +143,11 @@ def reference(identity, entry, captures, root):
 
 
 def open_binary(path):
-    return gzip.open(path, 'rb') if path.suffix.lower() == '.gz' else path.open('rb')
+    suffix = path.suffix.lower()
+    if suffix == '.zst':
+        require(zstd is not None, 'Reading a Zstandard archive requires Python 3.14')
+        return zstd.open(path, 'rb')
+    return gzip.open(path, 'rb') if suffix == '.gz' else path.open('rb')
 
 
 # Player.cs builds these atlas rows. Each entry holds the exclusive frame
@@ -869,7 +880,7 @@ def batch(movies, traces, entries, captures, root=ROOT, *, single=None):
             result.update(source)
             key = source['movieSha256']
             paths = [single] if single else [traces / (label + ext) for label in (path.stem, key)
-                                             for ext in ('.jsonl', '.jsonl.gz')]
+                                             for ext in ('.jsonl', '.jsonl.gz', '.jsonl.zst')]
             candidates = [p for p in paths if p.is_file()]
             failure = traces / (path.stem + '.failure.json')
             require(len(candidates) + int(failure.is_file()) <= 1, 'Conflicting trace and failure artifacts')

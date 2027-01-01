@@ -182,6 +182,44 @@ class SceneComparisonTests(unittest.TestCase):
     def compare(self):
         return scene.compare(self.movie, self.trace, self.entry, [], self.root)
 
+    def test_archive_without_a_decoder_is_reported_separately_from_a_missing_trace(self):
+        from unittest.mock import patch
+        with patch.object(scene, 'zstd', None):
+            self.assertEqual(self.compare()['status'], 'compared')
+            self.trace.rename(self.trace.with_suffix('.zst'))
+            result = scene.batch([self.movie], self.root, {}, [], self.root)['movies'][0]
+            self.assertEqual(result['status'], 'invalid')
+            self.assertIn('Zstandard', result['reason'])
+
+    def test_archived_trace_retains_the_full_report_and_cannot_mask_conflicts(self):
+        try:
+            from compression import zstd
+        except ImportError:
+            self.skipTest("Zstandard trace reader requires Python 3.14")
+        entries = {self.identity['movieSha256']: self.entry}
+
+        def batch():
+            return scene.batch([self.movie], self.root, entries, [], self.root)
+
+        expected = batch()
+        archive = self.trace.with_suffix('.zst')
+        content = gzip.decompress(self.trace.read_bytes())
+        packed = zstd.compress(content, options={zstd.CompressionParameter.checksum_flag: 1})
+        archive.write_bytes(packed)
+        self.assertEqual(batch()['byStatus'], {'invalid': 1})
+        self.trace.unlink()
+        self.assertEqual(batch(), expected)
+        for invalid in (packed[:-1], packed[:-1] + bytes([packed[-1] ^ 1]), zstd.compress(content + b'{}\n')):
+            with self.subTest(length=len(invalid)):
+                archive.write_bytes(invalid)
+                report = batch()
+                self.assertEqual(report['byStatus'], {'invalid': 1})
+                self.assertEqual(report['movies'][0]['comparedStates'], 0)
+        archive.unlink()
+        archived_by_hash = self.root / (self.identity['movieSha256'] + '.jsonl.zst')
+        archived_by_hash.write_bytes(packed)
+        self.assertEqual(batch(), expected)
+
     def test_exact_only_for_measured_fields_including_zero_and_held_game_ticks(self):
         for game in ('x1', 'x2', 'x3'):
             with self.subTest(game=game):
