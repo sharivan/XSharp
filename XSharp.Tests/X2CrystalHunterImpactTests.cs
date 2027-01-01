@@ -133,6 +133,32 @@ public partial class CommonEnemyIntegrationTests
 [Collection("Engine singleton")]
 public sealed class X2ImpactArtTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WallKickUsesTheFirstImpactCellAndFollowsTheSlotFlip(bool right)
+    {
+        using var stage = new PackagedStage(true, keepFrames: true);
+        stage.LoadX2(3, 1);
+        var flash = stage.Game.Entities.Create<NativeWallKickDust>().Target;
+        flash.FacingRight = right;
+        flash.Origin = stage.Game.Camera.Origin;
+        flash.Spawn();
+        flash.NotifySpawn();
+        flash.PostSpawn();
+        Assert.Equal("X Weapons", flash.SpriteSheetName);
+        Assert.Equal("X2/LemonShotExplode", flash.CurrentAnimationName);
+        Assert.Equal(0, flash.CurrentAnimation.CurrentFrame);
+        Assert.True(flash.MirrorAnimationFromDirection);
+        Assert.Equal(right, flash.Direction != flash.DefaultDirection);
+        Assert.False(flash.Visible);
+        flash.PreThink();
+        flash.DoFrame();
+        flash.PostThink();
+        Assert.True(flash.Visible);
+        Assert.Equal(0, flash.CurrentAnimation.CurrentFrame);
+    }
+
     [Fact]
     public void ImpactSelectsTheThreeWeaponCellsForFourTwoAndOneTicks()
     {

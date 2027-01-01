@@ -152,10 +152,9 @@ public class NativeWallSlideDust : SpriteEffect
 }
 
 /// <summary>Short static flash from wall-kick initialization, original small dispatcher 10 / subtype 0E.</summary>
-public sealed class NativeWallKickDust : NativeWallSlideDust
+public sealed class NativeWallKickDust : NativeContactFlash
 {
     public NativeWallKickDust() : base(6) { }
     protected override byte AnimationId => 6;
-    protected override string VisualAnimation => "WallKickEffect";
     protected override int VisualFrame => 0;
 }

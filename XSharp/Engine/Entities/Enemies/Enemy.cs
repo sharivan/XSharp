@@ -50,8 +50,10 @@ public abstract partial class Enemy : Sprite
     internal void BindCrystal(X2CrystalHunterWeapon controller)
     {
         Engine.TrackCrystalHunterCapture(controller);
-        // Capture retains the current pose and visibility. Do not freeze the temporary damage flash into the crystal.
-        ClearHitFlash();
+        // A mode 06 receiver still submits the hit palette on contact.
+        // It restores the palette when the crystal first takes over its pose.
+        if (this is not IX2CrystalHunterCaptive)
+            ClearHitFlash();
     }
     private static readonly ConcurrentDictionary<Type, OriginalGame> defaultSoundGames = new();
     public virtual OriginalGame SoundGame => GetDefaultSoundGame(GetType());

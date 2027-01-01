@@ -134,6 +134,7 @@ public sealed class DiskBoy08 : ContentEnemy, IX2CrystalHunterCaptive
 
     void IX2CrystalHunterCaptive.RefreshCrystalPose()
     {
+        ClearHitFlash();
         if (Control?.Motion is not { } motion)
             return;
         motion.HoldCrystalPose();
