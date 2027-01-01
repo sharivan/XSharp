@@ -13,6 +13,21 @@ internal readonly record struct X3FrostWindupVisit(int CpuMasterCycles, byte Res
 /// and the visibility check have their own clocks.</summary>
 internal readonly record struct X3FrostWindupClock(ushort Page, byte Resident, byte Cursor, byte Queue)
 {
+    // $01:A702 excluding pending graphics transfers. The launch
+    // branch owns the speed and collision descriptor changes.
+    // The caller installs the flight strip separately.
+    internal static int TickCycles(bool disabled, bool right, byte flags, byte previous, bool queued)
+    {
+        int work = 1154 + (disabled ? 38 : 0);
+        return flags switch
+        {
+            0 => work,
+            1 or 2 => work + 46 + (flags == previous ? 0 : queued ? 614 : 92),
+            128 => work + (right ? 1282 : 1218),
+            _ => throw new NotSupportedException("Unknown ordinary Frost Shield windup marker.")
+        };
+    }
+
     public X3FrostWindupVisit Advance(Span<byte> shot, X3FrostLaunch? launch, X3AnimationTick? tick, bool inside,
         ReadOnlySpan<byte> bank06, ReadOnlySpan<byte> bank39, ReadOnlySpan<byte> bank3F)
     {
@@ -44,7 +59,7 @@ internal readonly record struct X3FrostWindupClock(ushort Page, byte Resident, b
             if (shot[1] != 2 || shot[57] != 0 || shot[56] is >= 2 and < 128 ||
                 tick is not { } current || current.Page != Page || current.Flags is not (0 or 1 or 2 or 128))
                 throw new NotSupportedException("Unexpected Frost Shield tick.");
-            clocks = 1154;
+            clocks = 0;
             if (shot[56] < 128)
             {
                 // Final upload clears the gate before the common DEC.
@@ -57,19 +72,14 @@ internal readonly record struct X3FrostWindupClock(ushort Page, byte Resident, b
                     clocks += 24;
                 }
             }
-            if (shot[48] != 0)
-            {
-                shot[48]--;
-                clocks += 38;
-            }
-
+            bool disabled = shot[48] != 0;
+            if (disabled) shot[48]--;
+            bool right = (shot[17] & 64) != 0;
             frame = current;
             if ((current.Flags & 128) != 0)
             {
                 // $A752 installs the flight script, acceleration, speed
                 // cap and hit descriptor before the visibility test.
-                bool right = (shot[17] & 64) != 0;
-                clocks += right ? 1282 : 1218;
                 shot[2] = 2;
                 shot[58] = 0;
                 shot[31] = unchecked((byte)(right ? -bank06[0x3A1C] : bank06[0x3A1C]));
@@ -79,17 +89,13 @@ internal readonly record struct X3FrostWindupClock(ushort Page, byte Resident, b
                 Put(shot, 32, 0xB9F4);
                 frame = X3AnimationStart.Install(Page, 16, bank06[0x3A24], bank3F, ref clocks);
             }
-            else if (current.Flags != 0)
+            else if (current.Flags != 0 && shot[55] != current.Flags)
             {
                 // $A9DE compares the whole flag byte to the last marker.
-                clocks += 46;
-                if (shot[55] != current.Flags)
-                {
-                    byte request = bank06[0x3A2E + current.Flags - 1];
-                    if (request < 128) command = request;
-                    clocks += command.HasValue ? 614 : 92;
-                }
+                byte request = bank06[0x3A2E + current.Flags - 1];
+                if (request < 128) command = request;
             }
+            clocks += TickCycles(disabled, right, current.Flags, shot[55], command.HasValue);
         }
 
         shot[1] = (byte)(inside ? 2 : 10);

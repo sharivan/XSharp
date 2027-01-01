@@ -27,6 +27,7 @@ internal sealed partial class X3StageTaskClock
         },
         0x10 => pose switch
         {
+            11 or 14 => 10, 13 or 15 or 16 => 8, 17 => 13, 18 => 11,
             19 or 24 => 1, 20 or 40 => 7, 21 => 9, 22 => 8, 25 or 26 => 3,
             35 or 36 or 37 => 10, 38 or 39 => 11, 53 => 4, _ => 0
         },
@@ -111,6 +112,13 @@ internal sealed partial class X3StageTaskClock
             (0x2A, 19 or 20) => Row(-5, 2) + Row(-3),
             // Ice chips, paired shell pieces and the Crablaster spark.
             // A pair can straddle a clip edge when its two heights differ.
+            // The ordinary windup shares one large tile across these poses.
+            (0x10, 11 or 16) => Row(-8, 1, 16) + Row(-8, 3) + Row(-1, 3)
+                + (pose == 11 ? Row(-6, 2) + Row(-3) : Row(-4)),
+            (0x10, 13 or 14 or 15) => Row(-8, 1, 16) + Row(-8, 2) + Row(-1, 2)
+                + (pose == 14 ? Row(-6, 2) + Row(-4, 2) + Row(-3) : Row(-4, 3)),
+            (0x10, 17 or 18) => Row(-8, 1, 16) + Row(-8, 4) + Row(-1, 2) + Row(0, 2)
+                + (pose == 17 ? Row(-6, 2) + Row(-4) + Row(-3) : Row(-4, 2)),
             (0x10, 19) => Row(-4),
             // Both tips recede before the standing shield settles.
             (0x10, 38) => Row(-19, 2) + Row(-13, 2) + Row(-9, 1, 16)

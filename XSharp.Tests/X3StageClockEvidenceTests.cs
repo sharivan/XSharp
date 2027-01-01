@@ -88,7 +88,9 @@ public sealed class X3StageClockEvidenceTests
             388, 395, 398, 1514, 1536,      // Last growth cells, including the standing shield.
             2372, 2373, 2374, 2375, 2376, 2377, // Early charge and release with a pending tap.
             2385, 2386, 2387, 2388,         // The same path after the window elapsed.
-            2495, 2496, 2497                // Two hidden health visits around a visible blink.
+            2495, 2496, 2497,               // Two hidden health visits around a visible blink.
+            1448, 1449, 1454, 1460, 1461,   // Slow windup alongside an earlier falling shield.
+            2491, 2493, 2494                // Repeated cue and installation of the flight strip.
         ];
         foreach (int task in exact) Assert.Contains(task, measured.Keys);
         Assert.Contains(2910, measured.Keys);
@@ -130,8 +132,8 @@ public sealed class X3StageClockEvidenceTests
         Assert.Empty(measured);
         Assert.True(commandVisits >= 5481, $"Only {commandVisits} player command visits compared.");
         // Future projections can still have conservative estimates.
-        Assert.True(exactCpu >= 543, $"Only {exactCpu} supported sweeps matched the CPU budget.");
-        Assert.True(exactDevice >= 543, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
+        Assert.True(exactCpu >= 605, $"Only {exactCpu} supported sweeps matched the CPU budget.");
+        Assert.True(exactDevice >= 607, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
     }
 
     private static ushort Word(byte[] ram, int at) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(at));

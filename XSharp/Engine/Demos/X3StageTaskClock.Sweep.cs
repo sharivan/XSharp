@@ -145,7 +145,7 @@ internal sealed partial class X3StageTaskClock
                         return had && Carry(page, old, now);
                     shots[(page - 0x10D8) / 64] = new(shot.NativeWeaponIndex, now.Flight.Disabled,
                         Box(now, (byte)(now.Right ? 0x66 : 0x26), shot.FlightBox));
-                    return had && Shield(page, old, now, shot.AnimationCueFlags);
+                    return had && Shield(page, old, now, shot.AnimationCue);
                 case ChargingEffect:
                     var x = game.Player;
                     var charge = after.Charge;
@@ -301,10 +301,31 @@ internal sealed partial class X3StageTaskClock
             return true;
         }
 
-        private bool Shield(ushort page, Actor old, Actor now, byte cueFlags)
+        private bool Windup(ushort page, Actor old, Actor now, (byte Flags, bool Queued) cue)
+        {
+            var s = old.Flight;
+            // $01:A72E reads material five pixels down and right before
+            // the horizontal step. Impact and recoil have their own path.
+            if (Material(old.X + 5, old.Y + 5) >= 0x33 || (s.PreviousFlags & 128) != 0)
+                return false;
+            Direct(5, 5);
+            var step = Move(page, old.Motion, X3MotionKind.HorizontalOnly);
+            if (step.X != now.Motion.X || (Terrain(page, old, now, 0xB9EA) & 3) != 0)
+                return false;
+
+            display += X3AnimationTick.MinimumCycles(page, s.Remaining == 1);
+            if (s.Remaining == 1) display += X3AnimationTick.PageCrossing(s.Animation + 3);
+            if ((cue.Flags & 128) != 0) display += X3AnimationStart.BaseCycles;
+            bodies += X3FrostWindupClock.TickCycles(s.Disabled != 0, s.Right, cue.Flags, s.PreviousFlags, cue.Queued);
+            if (!Draw(page, now, now)) bodies += 40;
+            return true;
+        }
+
+        private bool Shield(ushort page, Actor old, Actor now, (byte Flags, bool Queued) cue)
         {
             var s = old.Flight;
             if (s.Variant != 0 || s.Upload >= 0) return false;
+            if (s.Routine == 2 && s.Phase == 0) return Windup(page, old, now, cue);
             if (s.Routine == 6 && s.Fragments == 0)
             {
                 var entry = new X3FrostBurstClock(page, small, iceCount);
@@ -337,7 +358,7 @@ internal sealed partial class X3StageTaskClock
             bool submitted = Draw(page, now, now);
             var body = new X3FrostBodyClock(page, s.Routine, s.Phase, s.Disabled, s.Fragments, s.Timer,
                 s.PreviousFlags, flight ? s.Vx : s.NativeVy, flight ? (byte)s.Ax : s.Ay, s.Right, s.Limit);
-            bodies += body.CpuMasterCycles(flags, cueFlags, !submitted);
+            bodies += body.CpuMasterCycles(flags, cue.Flags, !submitted);
             return true;
         }
 

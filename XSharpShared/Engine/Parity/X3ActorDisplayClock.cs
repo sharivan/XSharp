@@ -18,6 +18,9 @@ internal readonly record struct X3AnimationTick(ushort Page, byte Timer, ushort 
     // $04:B95F. A loop reads the relative word after the current cell.
     internal static int LoopCycles(ushort page) => 96 + ((page & 255) == 0 ? 0 : 12);
 
+    // The byte-indexed reads at $B9A2 and $B9A7 can cross independently.
+    internal static int PageCrossing(int next) => (next & 255) switch { 255 => 12, 254 => 6, _ => 0 };
+
     public X3AnimationTick Advance(ReadOnlySpan<byte> bank3F, out int clocks)
     {
         clocks = MinimumCycles(Page, false);
@@ -38,8 +41,7 @@ internal readonly record struct X3AnimationTick(ushort Page, byte Timer, ushort 
         }
         if (next is < 0x8000 or > 0xFFFD)
             throw new NotSupportedException("The next X3 frame leaves the script bank.");
-        // The two byte-indexed reads at $B9A2/$B9A7 can cross pages independently.
-        clocks += (next & 255) switch { 255 => 12, 254 => 6, _ => 0 };
+        clocks += PageCrossing(next);
         var entry = bank3F[(next - 0x8000)..];
         return new(Page, entry[0], (ushort)next, entry[1], (byte)(entry[2] | 0x80));
     }
