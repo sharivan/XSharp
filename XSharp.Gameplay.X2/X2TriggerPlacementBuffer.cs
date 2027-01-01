@@ -139,8 +139,9 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
         {
             // $DD69 copies the heart mask as-is. The first $01:E345
             // visit checks ownership after the slot has been selected.
-            if ((bank[pos + 3], bank[pos + 4]) is not ((4, 0x80) or (0x0B, _)) || itemSlots.Length != 0x300)
-                throw new NotSupportedException("Expected a placed X2 extra life or heart and all sixteen item slots.");
+            bool gate = !HatchLinks.IsEmpty && bank[pos + 3] == 6 && bank[pos + 4] == 0x80;
+            if (itemSlots.Length != 0x300 || !gate && (bank[pos + 3], bank[pos + 4]) is not ((4, 0x80) or (0x0B, _)))
+                throw new NotSupportedException("Expected a supported X2 placement and all sixteen item slots.");
             items ??= itemSlots.ToArray();
         }
         else if (type == 1)

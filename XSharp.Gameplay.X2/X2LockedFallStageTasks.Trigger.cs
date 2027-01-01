@@ -8,9 +8,77 @@ public sealed partial class X2LockedFallStageTasks
     internal static HatchWait EnterGateHatch(SnesNtscCpuClock clock, byte[] ram, byte[] image, int itemSlot) =>
         VisitHeldHatch(clock, ram, image, itemSlot, HatchPhase.Contact);
 
+    // $00:CED7..CF26 with empty enemies and the one unfrozen hatch.
+    // The item appears with its previous slot contents still in WRAM.
+    internal static HatchWait ApproachGateHatch(SnesNtscCpuClock clock, byte[] ram, byte[] image, int itemSlot)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(ram);
+        ArgumentNullException.ThrowIfNull(image);
+        if (ram.Length != 0x20000)
+            throw new ArgumentException("Expected the two X2 work RAM banks.", nameof(ram));
+        if ((uint)itemSlot >= 16)
+            throw new ArgumentOutOfRangeException(nameof(itemSlot));
+        int address = 0x1518 + 48 * itemSlot;
+        var x = ram.AsSpan(X2SceneMemory.PlayerAddress, 0xB0);
+        var door = ram.AsSpan(address, 48);
+        if (ram.AsSpan(0x1F25, 7).ContainsAnyExcept((byte)0) || ram[0x1F35] != 0 ||
+            x[1] != 2 || x[2] is not (8 or 0x22) || x[3] != 2 || x[0x30] != 0 || x[0x2F] == 0 ||
+            Word(x, 0x20) != 0xA153 || x[0x64] != 0 || Word(x, 5) != Word(x, 0x22) ||
+            (short)Word(x, 0x1C) >= 0 || x[0x6E] != 0)
+            throw new NotSupportedException("Expected free descent above the Intro hatch.");
+        for (int i = 0xD18; i < 0x10D8; i += 64)
+            if (ram[i] != 0)
+                throw new NotSupportedException("The approaching player needs an active enemy visit.");
+        for (int i = 0x1518; i < 0x1818; i += 48)
+            if (i != address && ram[i] != 0)
+                throw new NotSupportedException("The approaching player needs another item visit.");
+        int items = X2MainActorWorkPlanner.NormalGateItems(0);
+        if (door[0] != 0)
+        {
+            if (door[0] != 1 || Word(door, 10) != 0x8006 || door[1] is not (0 or 2))
+                throw new NotSupportedException("Unexpected unfrozen hatch state.");
+            int handler;
+            if (door[1] == 0)
+            {
+                // $01:DCA3 reads the object attributes after placement.
+                door[1] = 2;
+                door[0x18] = ram[0x18238];
+                door[0x11] = (byte)(ram[0x18338] | 32);
+                door[0x12] = 4;
+                PutHatchWord(door, 0x1A, Word(door, 8));
+                PutHatchWord(door, 0x20, 0xE361);
+                door[22] = 0x1B;
+                int extra = SelectHatchPose(door, image, 2);
+                PutHatchWord(ram, 12, door[22]);
+                PutHatchWord(ram, 14, 0xE302);
+                handler = 2014 + extra;
+            }
+            else
+            {
+                var result = ProbeHatchContact(x, door, image);
+                if (result.Hit)
+                    return EnterGateHatch(clock, ram, image, itemSlot);
+                ram[9] = door[0x11];
+                PutHatchWord(ram, 12, Word(door, 5));
+                PutHatchWord(ram, 14, Word(door, 8));
+                handler = 420 + result.Clocks;
+            }
+            PutHatchWord(door, 0x22, Word(door, 5));
+            PutHatchWord(door, 0x24, Word(door, 8));
+            door[14] &= 127;
+            items = X2MainActorWorkPlanner.NormalGateItems(handler);
+        }
+        return FinishHatchContact(clock, ram, image, items, X2MainActorWorkPlanner.NormalGateEnemies);
+    }
+
     // $08:D865. Both boxes in this scene are centered horizontally and
     // the player's vertical offset is signed. A gap of zero still hits.
     internal static int? HatchContactWork(ReadOnlySpan<byte> x, ReadOnlySpan<byte> door, ReadOnlySpan<byte> image)
+        => ProbeHatchContact(x, door, image) is { Hit: true } result ? result.Clocks : null;
+
+    private static (bool Hit, int Clocks) ProbeHatchContact(ReadOnlySpan<byte> x, ReadOnlySpan<byte> door,
+        ReadOnlySpan<byte> image)
     {
         var body = HatchRom(image, 6, Word(x, 0x20), 4);
         var gate = HatchRom(image, 6, Word(door, 0x20), 4);
@@ -18,11 +86,13 @@ public sealed partial class X2LockedFallStageTasks
             throw new NotSupportedException("Unexpected X2 hatch collision descriptors.");
         int dx = (short)(Word(door, 5) - Word(x, 5));
         int dy = (short)(Word(door, 8) - Word(x, 8) - (sbyte)body[1]);
-        if (System.Math.Abs(dx) > body[2] + gate[2] || System.Math.Abs(dy) > body[3] + gate[3])
-            return null;
+
         // $D8FD and $D944 take an extra absolute-value path on the
         // negative side. $D8CB mirrors even a zero offset when facing right.
-        return 3036 + (dx < 0 ? 54 : 0) + (dy < 0 ? 54 : 0) - ((x[0x11] & 64) == 0 ? 32 : 0);
+        int cost = 2294 + (dx < 0 ? 54 : 0) - ((x[0x11] & 64) == 0 ? 32 : 0);
+        if (System.Math.Abs(dx) > body[2] + gate[2])
+            return (false, cost);
+        return (System.Math.Abs(dy) <= body[3] + gate[3], cost + 742 + (dy < 0 ? 54 : 0));
     }
 
     private static int StartHatchHold(Span<byte> ram, ReadOnlySpan<byte> image, int itemSlot)

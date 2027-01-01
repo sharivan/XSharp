@@ -4,6 +4,8 @@ namespace XSharp.Gameplay.X2;
 
 public sealed partial class X2LockedFallStageTasks
 {
+    private enum HatchView { Approach, Opening, LastOpening, Descent, Wait }
+
     internal readonly record struct HatchDisplay(long AfterCamera, long AfterTriggers, X2PostedSpriteTaskResult Task);
 
     /// <summary>
@@ -12,12 +14,15 @@ public sealed partial class X2LockedFallStageTasks
     /// No actor, palette, trigger or clock is read from a later sample.
     /// </summary>
     internal static HatchDisplay FinishGateWait(SnesNtscCpuClock clock, byte[] ram, byte[] image) =>
-        FinishGateDisplay(clock, ram, image, moving: false);
+        FinishGateDisplay(clock, ram, image, HatchView.Wait);
 
     // The moving handler never draws the hatch, even on the last step
     // when the script has already installed the closing pose.
     internal static HatchDisplay FinishGateMotion(SnesNtscCpuClock clock, byte[] ram, byte[] image) =>
-        FinishGateDisplay(clock, ram, image, moving: true);
+        FinishGateDisplay(clock, ram, image, HatchView.Descent);
+
+    internal static HatchDisplay FinishGateApproach(SnesNtscCpuClock clock, byte[] ram, byte[] image) =>
+        FinishGateDisplay(clock, ram, image, HatchView.Approach);
 
     internal static HatchDisplay FinishGateOpening(SnesNtscCpuClock clock, byte[] ram, byte[] image, int itemSlot)
     {
@@ -33,11 +38,10 @@ public sealed partial class X2LockedFallStageTasks
         if (Word(ram, door + 10) != 0x8006 ||
             !released && (Word(ram, door) != 0x04FF || Word(ram, 0x7C0) != door))
             throw new NotSupportedException("Expected the opening hatch in its active item slot.");
-        return FinishGateDisplay(clock, ram, image, moving: released, opening: true);
+        return FinishGateDisplay(clock, ram, image, released ? HatchView.LastOpening : HatchView.Opening);
     }
 
-    private static HatchDisplay FinishGateDisplay(SnesNtscCpuClock clock, byte[] ram, byte[] image, bool moving,
-        bool opening = false)
+    private static HatchDisplay FinishGateDisplay(SnesNtscCpuClock clock, byte[] ram, byte[] image, HatchView view)
     {
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentNullException.ThrowIfNull(ram);
@@ -45,9 +49,12 @@ public sealed partial class X2LockedFallStageTasks
         if (ram.Length != 0x20000)
             throw new ArgumentException("Expected complete X2 work RAM.", nameof(ram));
 
+        bool approaching = view == HatchView.Approach;
+        bool opening = view is HatchView.Opening or HatchView.LastOpening;
+        bool moving = view is HatchView.Approach or HatchView.LastOpening or HatchView.Descent;
         const int player = X2SceneMemory.PlayerAddress;
         byte health = ram[player + 0x27], maximum = ram[0x1FD1];
-        if (ram[0x1F29] == 0 || ram[0x1F2A] == 0 || ram[0x1F42] != 0 ||
+        if ((ram[0x1F29] == 0) != approaching || (ram[0x1F2A] == 0) != approaching || ram[0x1F42] != 0 ||
             Word(ram, 0x1E58) != 0x0201 || Word(ram, 0x1E98) != 0x0201 ||
             ram[0x1F23] != 4 || health == 0 || health > maximum || maximum > 32 ||
             ram[0x1F71] != 0 || ram[0xEB] != (moving ? 0 : 1) || ram[0xEC] != 0 || ram[0xED] != 0 ||
@@ -69,7 +76,7 @@ public sealed partial class X2LockedFallStageTasks
         if (moving)
         {
             bool atBound = Word(ram, 0x1E60) == Word(ram, 0x1E78);
-            if (atBound && ram[0x9D3] == ram[0x9D4] || ram[player + 22] != 0 || (ram[player + 23] & 128) == 0)
+            if (!approaching && atBound && ram[0x9D3] == ram[0x9D4] || ram[player + 22] != 0 || (ram[player + 23] & 128) == 0)
                 throw new NotSupportedException("Expected X as the final visible object and a command on arrival.");
         }
         else if (owner is < 0x1518 or >= 0x1818 || (owner - 0x1518) % 48 != 0 ||
@@ -111,8 +118,10 @@ public sealed partial class X2LockedFallStageTasks
             PutHatchWord(ram, 0x1E60, fg.Y);
             PutHatchWord(ram, 0x1EA0, bg.Y);
             PutHatchWord(ram, 0x1FE2, bg.Y);
-            ram[0xB7] = (byte) fg.Y;
-            ram[0xBB] = (byte) bg.Y;
+            // The foreground and half-speed plane can cross different
+            // page boundaries in the same update. Both shadows are words.
+            PutHatchWord(ram, 0xB7, fg.Y);
+            PutHatchWord(ram, 0xBB, bg.Y);
             WriteHatchRow(ram, image, cx, fg.Y, false, tiles.Sizes[..foregroundCount]);
             WriteHatchRow(ram, image, bx, bg.Y, true, tiles.Sizes[foregroundCount..]);
         }
@@ -136,12 +145,12 @@ public sealed partial class X2LockedFallStageTasks
             PutHatchWord(ram, 0x1FE6, by);
         }
         long afterCamera = clock.MasterCycles;
-        Spend(VisitHeldPalettes(ram, image, x, y, health));
+        Spend(VisitHatchPalettes(ram, image, x, y, health, approaching));
         long afterTriggers = clock.MasterCycles;
 
         var placements = cy == fg.Y ? null : HeldPlacements(ram);
         var task = X2SpriteCommandClock.FinishTriggerReturn(clock, ram.AsSpan(0, X2SceneMemory.BytesPerFrame),
-            image, previousResident: true, commandResident: true, placements: placements, held: true);
+            image, previousResident: true, commandResident: true, placements: placements, held: !approaching);
         if (task.BlockedNmi.HasValue)
             throw new NotSupportedException("The held sprite command crossed a display interrupt.");
         if (placements != null)
@@ -174,7 +183,8 @@ public sealed partial class X2LockedFallStageTasks
         return new(afterCamera, afterTriggers, task);
     }
 
-    private static int VisitHeldPalettes(Span<byte> ram, ReadOnlySpan<byte> image, ushort x, ushort y, byte health)
+    private static int VisitHatchPalettes(Span<byte> ram, ReadOnlySpan<byte> image, ushort x, ushort y, byte health,
+        bool approaching)
     {
         Span<int> handlers = stackalloc int[40];
         int count = 0, hidden = 0;
@@ -209,6 +219,39 @@ public sealed partial class X2LockedFallStageTasks
                 .CopyTo(ram.Slice(0x300, 512)[task.DestinationOffset..]);
             ram[2] = 0; // $08:C9AA consumes the color count only on an upload.
             ram[0xA1]++;
+        }
+        if (approaching)
+        {
+            if (hidden != 0)
+                throw new NotSupportedException("An unfrozen sprite needs an ordinary small object visit.");
+            var view = new X2TriggerView(ram[0x1FAD], x, y, Word(ram, 0x1E5D), Word(ram, 0x1E60));
+            Span<X2GraphicsTriggerVisit> triggers = stackalloc X2GraphicsTriggerVisit[16];
+            int triggerCount = 0;
+            for (int a = 0x1D18; a < 0x1E18; a += 16)
+            {
+                if (ram[a] == 0)
+                    continue;
+                if (ram[a + 10] is not (0 or 0x1A))
+                    throw new NotSupportedException("Expected a hatch lock or vertical palette splitter.");
+                var actor = new X2GraphicsTrigger(ram[a + 10], ram[a + 11], ram[a + 1], ram[a + 2],
+                    Word(ram, a + 5), Word(ram, a + 8), Word(ram, a + 12) != 0);
+                var visit = X2GraphicsTriggerWorkPlanner.Visit(actor, view,
+                    HatchRom(image, 2, 0x8000, 0x8000), limits, queue, colors, ram);
+                if (visit.Retired || visit.BoundWrites != 0)
+                    throw new NotSupportedException("The approach ends before the active camera lock changes.");
+                triggers[triggerCount++] = visit;
+                ram[a + 1] = 2;
+                if (visit.CameraScratch is { } scratch)
+                {
+                    PutHatchWord(ram, a + 4, scratch.Pointer);
+                    PutHatchWord(ram, a + 6, scratch.Far);
+                    PutHatchWord(ram, a + 8, scratch.Near);
+                }
+                else
+                    ram[a + 2] = visit.Side;
+            }
+            return 2 * X2GraphicsTriggerWorkPlanner.NormalPoolSelectionMasterCycles +
+                X2SmallObjectWorkPlanner.ScanNormal(handlers[..count]) + X2GraphicsTriggerWorkPlanner.ScanNormal(triggers[..triggerCount]);
         }
         return X2MainActorWorkPlanner.HeartPauseSmallPools(handlers[..count], hidden);
     }

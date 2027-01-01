@@ -33,6 +33,18 @@ public static class X2MainActorWorkPlanner
             Scan(8, pool1318) + Scan(16, pool1518) + Scan(15, pool0D18));
     }
 
+    // $CED7..CEE4 and $CEE4..CEF1, with each ordinary selector.
+    internal static int NormalGateItems(int handler) =>
+        54 + (handler == 0 ? Scan(16, []) : Scan(16, [handler]));
+
+    internal static int NormalGateEnemies => 54 + Scan(15, []);
+
+    internal static (int ThroughEffects, int Auxiliary) NormalGatePools(int particle)
+    {
+        int effects = particle == 0 ? Scan(12, [], true) : Scan(12, [particle], true);
+        return (134 + 54 + Scan(9, []) + effects, 54 + Scan(8, []));
+    }
+
     // $CEA8..CECA includes the first selector and the two taken branches
     // into $CF60 and $D14D. $CECA..CED7 selects the third held pass.
     // A live negative short header pays the extra sign and flag tests.

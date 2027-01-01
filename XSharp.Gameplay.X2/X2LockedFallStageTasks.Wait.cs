@@ -68,23 +68,6 @@ public sealed partial class X2LockedFallStageTasks
                 startRide = true;
             }
         }
-        ushort px = Word(x, 5), py = Word(x, 8);
-        byte ReadClear(ushort probeX, ushort probeY)
-        {
-            int tile = HatchTile(ram, image, probeX, probeY) & 63;
-            return tile == 0 ? (byte)0 : throw new NotSupportedException("The waiting player needs a clear probe.");
-        }
-        var contact = X2LatePlayerWorkPlanner.Measure(px, Word(x, 0x24), px, py, (short)Word(x, 0x1C), x[0x11],
-            x[0x2F], x[0x64], Word(x, 0x20), ReadClear);
-        if (contact.Contacts2B != 0 || contact.X != px || contact.Y != py)
-            throw new NotSupportedException("Unexpected terrain contact before the opening.");
-
-        void Spend(int work)
-        {
-            if (clock.AdvanceCpuWork(work).VBlankEdges != 0)
-                throw new NotSupportedException("Interrupted hatch wait.");
-        }
-
         if (!moving && !startRide)
         {
             // $D859 tests horizontal range first. A full queue leaves the
@@ -109,9 +92,34 @@ public sealed partial class X2LockedFallStageTasks
         // Three returns, held item tail and exit. The enemy branch has
         // its own prologue before the same per-slot test.
         // $CFB3 branches to the held loop on the transition visit.
-        Spend(beforeReturn + 42 + 44 + 42 + (entering ? 266 : 256) + items);
+        return FinishHatchContact(clock, ram, image, beforeReturn + 42 + 44 + 42 + (entering ? 266 : 256) + items,
+            70 + 92 - 6 + 64 + enemies);
+    }
+
+    private static HatchWait FinishHatchContact(SnesNtscCpuClock clock, byte[] ram, byte[] image,
+        int itemClocks, int enemyClocks)
+    {
+        var x = ram.AsSpan(X2SceneMemory.PlayerAddress, 0xB0);
+        ushort px = Word(x, 5), py = Word(x, 8);
+        byte ReadClear(ushort probeX, ushort probeY)
+        {
+            int tile = HatchTile(ram, image, probeX, probeY) & 63;
+            return tile == 0 ? (byte)0 : throw new NotSupportedException("The waiting player needs a clear probe.");
+        }
+        var contact = X2LatePlayerWorkPlanner.Measure(px, Word(x, 0x24), px, py, (short)Word(x, 0x1C), x[0x11],
+            x[0x2F], x[0x64], Word(x, 0x20), ReadClear);
+        if (contact.Contacts2B != 0 || contact.X != px || contact.Y != py)
+            throw new NotSupportedException("Unexpected terrain contact before the opening.");
+
+        void Spend(int work)
+        {
+            if (clock.AdvanceCpuWork(work).VBlankEdges != 0)
+                throw new NotSupportedException("Interrupted hatch wait.");
+        }
+
+        Spend(itemClocks);
         long enemyEntry = clock.MasterCycles;
-        Spend(70 + 92 - 6 + 64 + enemies);
+        Spend(enemyClocks);
         long afterEnemies = clock.MasterCycles;
         Spend(150);
         long contactEntry = clock.MasterCycles;
@@ -162,15 +170,7 @@ public sealed partial class X2LockedFallStageTasks
 
             // $08:C690 loads the first cell of action three in the item's
             // own script directory. This visit omits the visibility pass.
-            var directory = HatchRom(image, 0x2F, 0xA000 + door[22] * 3, 3);
-            int table = Word(directory, 0);
-            int offset = Word(HatchRom(image, directory[2], table + 6, 2), 0);
-            int cursor = (ushort) (table + offset);
-            var cell = HatchRom(image, directory[2], cursor, 3);
-            door[19] = cell[0];
-            door[15] = cell[1];
-            door[23] = (byte) (cell[2] | 128);
-            PutHatchWord(door, 20, cursor);
+            sweep += SelectHatchPose(door, image, 3);
             door[1] = 8;
             PutHatchWord(door, 8, Word(door, 26) + 16);
             PutHatchWord(ram, 12, door[22]);
@@ -183,6 +183,20 @@ public sealed partial class X2LockedFallStageTasks
         // To the common RTS at $01:DDB3. The final call includes
         // script selection, the height update and one $8549 command.
         return sweep + (closing ? 2788 : 744);
+    }
+
+    private static int SelectHatchPose(Span<byte> door, ReadOnlySpan<byte> image, int action)
+    {
+        var directory = HatchRom(image, 0x2F, 0xA000 + door[22] * 3, 3);
+        int table = Word(directory, 0);
+        int offset = Word(HatchRom(image, directory[2], table + 2 * action, 2), 0);
+        int cursor = (ushort) (table + offset);
+        var cell = HatchRom(image, directory[2], cursor, 3);
+        door[19] = cell[0];
+        door[15] = cell[1];
+        door[23] = (byte) (cell[2] | 128);
+        PutHatchWord(door, 20, cursor);
+        return HatchPageClocks(cursor);
     }
 
     private static int TerrainCell(int x, int y) =>

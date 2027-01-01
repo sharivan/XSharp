@@ -506,6 +506,46 @@ public sealed class X2GateHatchTests
         Assert.Equal(30, ram[0x9D4]);
     }
 
+    [Theory]
+    [InlineData(0, 0, 4076)]
+    [InlineData(1, 0, 6490)]
+    [InlineData(0x0201, 0, 7932)]
+    [InlineData(0x0201, 1, 7986)]
+    [InlineData(0x0201, -19, 7190)]
+    [InlineData(0x0201, 19, 7244)]
+    public void AnEmptyItemPlacementAndMissHaveDistinctSweepCosts(int header, int dx, int work)
+    {
+        var (ram, image) = Approach(0);
+        ram[0xD18] = 0;
+        Put(ram, Slot, header);
+        Put(ram, 0x9DD, 0x1C88 + dx);
+        Put(ram, 0x9FA, 0x1C88 + dx);
+        Put(ram, 0x9E0, 0x2D7);
+        Put(ram, 0x9FC, 0x2D1);
+        ram[0x18238] = 0x71;
+        ram[0x18338] = 4;
+        const int bank = 0x2F * 0x8000;
+        Put(image, bank + 0x2051, 0xC900);
+        image[bank + 0x2053] = 0x2F;
+        Put(image, bank + 0x4904, 0x4E);
+        var clock = new SnesNtscCpuClock();
+        var expected = new SnesNtscCpuClock();
+        expected.AdvanceCpuWork(work);
+        var visit = X2LockedFallStageTasks.ApproachGateHatch(clock, ram, image, 0);
+        Assert.Equal(expected.MasterCycles, visit.Enemies);
+        Assert.Equal(0, ram[0x1F28]);
+        Assert.Equal(0, ram[0xA7B]);
+        if (header != 0)
+            Assert.Equal(2, ram[Slot + 1]);
+        if (header == 1)
+        {
+            Assert.Equal(0x71, ram[Slot + 0x18]);
+            Assert.Equal(0x24, ram[Slot + 0x11]);
+            Assert.Equal(0x8D, ram[Slot + 23]);
+            Assert.Equal(0xC94E, BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(Slot + 20)));
+        }
+    }
+
     [Fact]
     public void TheSampleBeforeContactDoesNotConsumeTheDoor()
     {

@@ -67,7 +67,8 @@ public static class X2GraphicsTriggerWorkPlanner
         ReadOnlySpan<byte> bank02, ReadOnlySpan<byte> bank06) => Visit(actor, view, bank02, bank06, null);
 
     internal static X2GraphicsTriggerVisit Visit(X2GraphicsTrigger actor, X2TriggerView view,
-        ReadOnlySpan<byte> bank02, ReadOnlySpan<byte> bank06, X2GraphicsTransferQueue? queue)
+        ReadOnlySpan<byte> bank02, ReadOnlySpan<byte> bank06, X2GraphicsTransferQueue? queue,
+        ReadOnlySpan<byte> colors = default, Span<byte> memory = default)
     {
         if (actor.Id == 0x0B) return Checkpoint(actor, view);
         if (actor.Routine is not (0 or 2))
@@ -103,7 +104,7 @@ public static class X2GraphicsTriggerWorkPlanner
             else
             {
                 palette = selector;
-                clocks += PaletteCommand(bank06, view.Stage, selector, queue);
+                clocks += PaletteCommand(bank06, view.Stage, selector, queue, colors, memory);
             }
         }
 
@@ -144,7 +145,7 @@ public static class X2GraphicsTriggerWorkPlanner
     }
 
     internal static int PaletteCommand(ReadOnlySpan<byte> bank, int stage, int selector,
-        X2GraphicsTransferQueue? queue)
+        X2GraphicsTransferQueue? queue, ReadOnlySpan<byte> colors = default, Span<byte> memory = default)
     {
         // $00:B1A8 uses DB=$06 and jumps past the alternate-stage selection.
         // Every three-byte descriptor copies 16 colours. The terminator
@@ -161,10 +162,21 @@ public static class X2GraphicsTriggerWorkPlanner
             // shadow. $B236 only requests the upload at the next NMI.
             int index = Word(bank, offset + 2) & 0xFF;
             queue?.Video?.StageColors(source, 2 * index, 16);
+            if (!memory.IsEmpty)
+            {
+                colors.Slice(source - 0x8000, 32).CopyTo(memory.Slice(0x300, 512).Slice(2 * index));
+                BinaryPrimitives.WriteUInt16LittleEndian(memory[0x10..], source);
+                BinaryPrimitives.WriteUInt16LittleEndian(memory[0x12..], 5);
+            }
             clocks += 4284;
             offset += 3;
         }
         queue?.RequestPalette();
+        if (!memory.IsEmpty)
+        {
+            memory[0x1F1A] = (byte)selector;
+            memory[0xA1]++;
+        }
         return clocks;
     }
 

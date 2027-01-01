@@ -54,15 +54,46 @@ public sealed partial class X2LockedFallStageTasks
         for (int slot = 0; slot < 15; slot++)
             if (Word(ram, 0xD18 + 64 * slot) != 0)
                 occupied |= (ushort) (1 << slot);
-        return new X2TriggerPlacementBuffer(0, occupied) { HatchLinks = ram.AsMemory(0xFA02, 0x10000 - 0xFA02) };
+        ushort triggers = 0;
+        for (int slot = 0; slot < 16; slot++)
+            if (Word(ram, 0x1D18 + 16 * slot) != 0)
+                triggers |= (ushort)(1 << slot);
+        return new X2TriggerPlacementBuffer(triggers, occupied)
+        {
+            HatchLinks = ram.AsMemory(0xFA02, 0x10000 - 0xFA02)
+        };
     }
 
     // $DD57..DD98 publishes just the new header, integer coordinates,
     // selector and link. The enemy cannot run while the hatch owns X.
     private static void PublishHatchPlacements(Span<byte> ram, X2TriggerPlacementBuffer placements)
     {
-        if (placements.AllocationCount != placements.PendingEnemies.Count)
+        // The search may reserve a splitter or camera lock on the way
+        // to the hatch. Item initialization still belongs to the next scan.
+        int count = placements.PendingEnemies.Count + placements.Added.Count;
+        var items = placements.ItemSlots;
+        for (int offset = 0; offset < items.Length; offset += 48)
+        {
+            if (items[offset] == 0 || ram[0x1518 + offset] != 0)
+                continue;
+            if (Word(items, offset + 10) != 0x8006)
+                throw new NotSupportedException("Expected a placed hatch in the item pool.");
+            count++;
+            ram[Word(items, offset + 12)] = 1;
+            items.Slice(offset, 48).CopyTo(ram[(0x1518 + offset)..]);
+        }
+        if (placements.AllocationCount != count)
             throw new NotSupportedException("Unexpected allocation during the hatch ride.");
+        foreach (var actor in placements.Added)
+        {
+            int dest = 0x1D18 + actor.Slot * 16;
+            ram[actor.PlacementAddress] = ram[dest] = 1;
+            PutHatchWord(ram, dest + 5, actor.X);
+            PutHatchWord(ram, dest + 8, actor.Y);
+            ram[dest + 10] = actor.Id;
+            ram[dest + 11] = actor.Packed;
+            PutHatchWord(ram, dest + 12, actor.PlacementAddress);
+        }
         foreach (var actor in placements.PendingEnemies)
         {
             int dest = 0xD18 + actor.Slot * 64;

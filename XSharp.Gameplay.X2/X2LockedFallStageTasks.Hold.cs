@@ -11,47 +11,65 @@ public sealed partial class X2LockedFallStageTasks
     /// $00:CE75 to $00:CED7 while the gate holds the player in $18.
     /// A negative charge particle still runs in the frozen $0B48 pool.
     /// </summary>
-    internal static HoldPass HoldGatePlayer(SnesNtscCpuClock clock, Span<byte> ram, ReadOnlySpan<byte> image)
+    internal static HoldPass HoldGatePlayer(SnesNtscCpuClock clock, Span<byte> ram, ReadOnlySpan<byte> image) =>
+        GatePlayerPass(clock, ram, image, true);
+
+    /// <summary>$00:CE75..CED7 in free fall or the sustained airborne action before contact.</summary>
+    internal static HoldPass ApproachGatePlayer(SnesNtscCpuClock clock, Span<byte> ram, ReadOnlySpan<byte> image) =>
+        GatePlayerPass(clock, ram, image, false);
+
+    private static HoldPass GatePlayerPass(SnesNtscCpuClock clock, Span<byte> ram, ReadOnlySpan<byte> image, bool held)
     {
         ArgumentNullException.ThrowIfNull(clock);
         if (ram.Length != 0x20000)
-            throw new ArgumentException("Expected the map pages in X2 work RAM.", nameof(ram));
+            throw new ArgumentException("Expected the X2 scene and terrain pages.", nameof(ram));
         var x = ram.Slice(X2SceneMemory.PlayerAddress, 0xB0);
-        bool entering = x[0xA3] == 0x98 && x[2] is 8 or 0x22 && x[3] == 2 &&
+        bool entering = held && x[0xA3] == 0x98 && x[2] is 8 or 0x22 && x[3] == 2 &&
             x[0x6A] == x[2] && x[0xA6] == x[3];
-        if (ram[0x1F24] != 0 || ram[0x1F25..0x1F29].Contains((byte) 0) || ram[0x1F2B] != 0 ||
+        if (ram[0x1F24] != 0 || ram[0x1F2B] != 0 ||
             ram[0x1F35] != 0 || ram[0x1F36] != 0 || Word(ram, 0x1F40) != 0 || ram[0xCC8] != 0 ||
             (ram[0xCD8] & 64) != 0 || (ram[0x1FD0] & 2) != 0 || ram[0xEA] >= 32 ||
-            x[1] != 2 || (!entering && (Word(x, 2) != 0x18 || x[0xA3] != 0)) || x[0x6E] == 0 ||
+            x[1] != 2 || (x[0x6E] != 0) != held ||
             Word(x, 0x20) != 0xA153 || Word(x, 0x2B) != 0 || x[0x2E] != 0 || Word(x, 0x1A) != 0 ||
             x[0x27] is 0 or >= 128 || x[0x33] != 0 || x[0x6B] != 0 || x[0x70] != 0 ||
             x[0x74] != 0 || x[0x7C] != 0 || x[0x7D] != 0 || x[0x7E] is not (0 or 0x40) ||
             x[0x69] is not (0 or 64) || x[0xA5] > 1 || x[0xAB] != 0 || x[0x9C..0xA0].ContainsAnyExcept((byte) 0) ||
-            x[0xA4] != (x[0x17] & 127) || x[0x87] != 0 || (x[0x3A] & 128) != 0 ||
-            x[0x5B] is not (0 or 2) || x[0x5B] == 2 && (x[0x5A] is not (1 or 2) || x[0x58] != 6))
-            throw new NotSupportedException("Expected a stationary hatch hold with an ordinary buster.");
+            x[0xA4] != (x[0x17] & 127) || x[0x87] != 0 || (x[0x3A] & 128) != 0)
+            throw new NotSupportedException("Expected a gate player with an ordinary buster.");
+        if (held)
+        {
+            if (ram[0x1F25..0x1F29].Contains((byte)0) ||
+                (!entering && (Word(x, 2) != 0x18 || x[0xA3] != 0)) ||
+                x[0x5B] is not (0 or 2) || x[0x5B] == 2 && (x[0x5A] is not (1 or 2) || x[0x58] != 6))
+                throw new NotSupportedException("Expected a stationary hatch hold.");
+        }
+        else if (!IsGateDescent(x) || ram[0x1F25..0x1F29].ContainsAnyExcept((byte)0))
+            throw new NotSupportedException("Expected uninterrupted vertical motion above a gate.");
+
         for (int slot = 0x10D8; slot < 0x1518; slot += 64)
             if (ram[slot] != 0)
-                throw new NotSupportedException("A weapon or auxiliary object requires a separate frozen visit.");
+                throw new NotSupportedException("A weapon or auxiliary object requires a separate visit.");
 
         var particle = X2ChargeParticleTask.FromInitialState(ram[..X2SceneMemory.BytesPerFrame]);
+        if (!held && particle.Active != (x[2] == 0x22))
+            throw new NotSupportedException("Expected a matching charge effect.");
         if (particle.Active && (x[0x58] < 4 || ram[particle.Address + 15] != (particle.Image == 21 ? 128 : 0)))
             throw new NotSupportedException("Expected a continuing charge particle.");
 
         void Spend(int work)
         {
             if (clock.AdvanceCpuWork(work).VBlankEdges != 0)
-                throw new NotSupportedException("Interrupted X2 player hold.");
+                throw new NotSupportedException("Interrupted X2 player visit.");
         }
 
-        // $CE95 selects the alternate JSR and BRA for the vehicle.
-        Spend(X2MainActorWorkPlanner.NormalEntryMasterCycles - 6 + 22);
+        // $CE95 selects the alternate JSR and BRA for a held vehicle.
+        Spend(X2MainActorWorkPlanner.NormalEntryMasterCycles + (held ? 22 - 6 : 0));
         x[5..7].CopyTo(x[0x22..]);
         x[8..10].CopyTo(x[0x24..]);
         ram[0x9CC]++;
         ram[0x1F1E] = 0;
         long player = clock.MasterCycles;
-        Spend(StationaryPlayer(ram, x, image));
+        Spend(held ? VisitGateControls(ram, x, image) : MoveAboveGate(ram, x, image));
         if (entering)
         {
             // $08:9611 calls $B99E before $C664 changes the mode.
@@ -62,16 +80,65 @@ public sealed partial class X2LockedFallStageTasks
         long afterPlayer = clock.MasterCycles;
         x[0x2C] = 0;
 
-        // $CEA8, selectors, and the held weapon and short-slot sweeps.
-        // A live negative short header goes through $D14D and $FA05.
-        var pools = X2MainActorWorkPlanner.HeldGatePools(VisitHeldParticle(particle, x, ram));
+        int effect = VisitGateParticle(particle, x, ram);
+        var pools = held ? X2MainActorWorkPlanner.HeldGatePools(effect) : X2MainActorWorkPlanner.NormalGatePools(effect);
         Spend(pools.ThroughEffects);
         long afterEffects = clock.MasterCycles;
         Spend(pools.Auxiliary);
         return new(player, afterPlayer, afterEffects);
     }
 
-    private static int StationaryPlayer(Span<byte> ram, Span<byte> x, ReadOnlySpan<byte> image)
+    private static bool IsGateDescent(ReadOnlySpan<byte> x)
+    {
+        if (x[0xA3] != 0 || Word(x, 0x3A) != 0 || x[0x69] != 64 || x[0x11] != 0x62)
+            return false;
+        bool falling = Word(x, 2) == 0x0208 && Word(x, 0x1C) == 0xFA40 && Word(x, 0x36) == 0 &&
+            x[0x13] is >= 1 and <= 4 && Word(x, 0x14) == 0xA530 && x[0x17] == 0x9B &&
+            x[0x0F] == 0x82 && x[0x58] == 0 && x[0x5B] == 0;
+        bool charged = Word(x, 2) == 0x0222 && Word(x, 0x1C) == 0xF800 && Word(x, 0x36) == 0x4000 &&
+            x[0x13] == 255 && Word(x, 0x14) == 0xA49E && x[0x17] == 0xBC &&
+            x[0x5A] is 1 or 2 && x[0x0F] == 0x80 && x[0x57] < 139 &&
+            (x[0x58] == 4 && x[0x5B] == 4 || x[0x58] == 6 && x[0x5B] == 2);
+        return falling || charged;
+    }
+
+    private static int MoveAboveGate(Span<byte> ram, Span<byte> x, ReadOnlySpan<byte> image)
+    {
+        // $C475 performs the active control check. $BBD1 updates the
+        // previous palette before the fire counter can change its tier.
+        var previous = new SnesBusterChargeControl.State(x[0x57], x[0x58], x[0x5B], x[0x5A], x[0x82]);
+        int work = VisitGateControls(ram, x, image) + 500;
+        if (x[2] == 0x22)
+        {
+            var charge = new X2BusterChargeControl();
+            charge.Restore(previous);
+            charge.Step(true, false, frozen: false, canFire: false);
+            var state = charge.Snapshot;
+            work += 250 + 1636;
+            if (state.Phase != x[0x58]) work += 116;
+            x[0x57] = state.Counter;
+            x[0x58] = state.Phase;
+            x[0x5B] = state.PaletteLevel;
+        }
+        else
+        {
+            // $08:9611 dispatches the terminal fall. $C673 follows
+            // the animation jump only when the old timer expires.
+            work += 138 + 3880;
+            if (--x[0x13] == 0)
+            {
+                x[0x13] = 4;
+                work += 682;
+            }
+        }
+        PutHatchWord(ram, 0, 0);
+        int y = x[7] + (Word(x, 8) << 8) - (short)Word(x, 0x1C);
+        x[7] = (byte)y;
+        PutHatchWord(x, 8, y >> 8);
+        return work;
+    }
+
+    private static int VisitGateControls(Span<byte> ram, Span<byte> x, ReadOnlySpan<byte> image)
     {
         x[0x5E] = 0;
         x[0x8A] = (byte)(ram[0x1F1D] | x[0x30] | x[0x88]);
@@ -165,7 +232,7 @@ public sealed partial class X2LockedFallStageTasks
         ram[0xA1] = 1;
     }
 
-    private static int VisitHeldParticle(X2ChargeParticleTask task, Span<byte> x, Span<byte> ram)
+    private static int VisitGateParticle(X2ChargeParticleTask task, Span<byte> x, Span<byte> ram)
     {
         if (!task.Active) return 0;
         var charge = new SnesBusterChargeControl.State(x[0x57], x[0x58], x[0x5B], x[0x5A], x[0x82]);

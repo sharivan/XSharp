@@ -11,7 +11,13 @@ public sealed partial class X2LockedFallStageTasks
     /// port readiness bit when the command ring is nonempty.
     /// </summary>
     internal static X2MainAdmission AdmitGateDisplay(SnesNtscCpuClock clock, Span<byte> ram, ushort pad,
-        bool? commandReady = null)
+        bool? commandReady = null) => AdmitHatch(clock, ram, pad, commandReady, true);
+
+    internal static X2MainAdmission AdmitGateApproach(SnesNtscCpuClock clock, Span<byte> ram, ushort pad,
+        bool? commandReady = null) => AdmitHatch(clock, ram, pad, commandReady, false);
+
+    private static X2MainAdmission AdmitHatch(SnesNtscCpuClock clock, Span<byte> ram, ushort pad,
+        bool? commandReady, bool held)
     {
         ArgumentNullException.ThrowIfNull(clock);
         if (ram.Length != 0x20000)
@@ -20,7 +26,7 @@ public sealed partial class X2LockedFallStageTasks
         bool pending = read != written;
         if (pending != commandReady.HasValue || ((read | written) & ~0x1E) != 0)
             throw new NotSupportedException("Expected aligned command cursors and readiness only for a pending command.");
-        if (ram[0x1F28] == 0 || !ram[0xD0..].StartsWith<byte>([2, 4, 4]) ||
+        if ((ram[0x1F28] != 0) != held || !ram[0xD0..].StartsWith<byte>([2, 4, 4]) ||
             ram[0x30] != 2 || ram[0x31] != 1 || ram[0x90] != 0 || ram[0x9CE] != 255 ||
             ram[0x9D0] != 0 || ram[0x1F24] != 0 ||
             ram[0x1F32] >= 128 || ram[0x1F37] != 0 || ram[0x1F38] != 0 || ram[0xF5] != 0 ||

@@ -114,6 +114,40 @@ observations are assertions only. The measured cases require
 stationary bounds, resident command pages, no intervening transfer
 slot or blocked NMI, and the hatch as the final submission.
 
+## Before the hatch appears
+
+The two `--approach` runs start at the first item sweep ($00:CED7)
+in 5128 and 6580. The earlier test could enter only with the hatch
+already placed. Starting one field earlier also exposed a held-only
+player dispatch at $00:CE75. The checks now carry one clock and one
+WRAM copy in each run, including the 27 and 22 extra displays before
+contact. They compare the non-stack bytes at $00:CF26, $00:812B and
+the next $00:CED7. Later snapshots never supply inputs.
+
+* The active player enters after 596 CPU clocks, excluding refresh.
+  $08:9611 chooses the terminal fall with a fractional step or the
+  sustained $22 action. The first route pays 682 more clocks when the
+  animation jumps. On retry the action keeps charging. $BBD1 changes
+  the tier only after displaying the previous palette. In 6590 the
+  change costs 116 clocks and the short effect handler takes 26 more.
+* The empty item pass costs 4,076 through $00:CEE4. $00:DC50 places
+  the object in 5135 and 6587, after the item scan. $01:DCA3 first
+  consumes it in 5136 and 6588, selecting action two, reading the
+  two attributes from bank $7F and saving the vertical coordinate.
+  This takes 6,490 clocks for the measured script address. A miss on
+  the vertical axis costs 7,932. Horizontal misses skip the second
+  axis and retain the branch cost for the sign of the first.
+* The camera writes both bytes of the vertical shadows. The foreground
+  crosses a page together with the background in 5139 and 6590. The
+  palette trigger in 5150 and 6598 selects two rows. The first row
+  begins at $0320 and the second at $03C0. Queuing both still posts
+  one palette request.
+
+This covers two unobstructed descents. An unrelated active weapon,
+enemy or item requires its own visit. The initial state and external
+port acknowledgements are still inputs. No whole-movie claim follows
+from these checks.
+
 ## First contact with the hatch
 
 Extending the opening check back one more item sweep originally stopped
@@ -139,11 +173,10 @@ latch the hatch are at 5155 and 6602, from actions $08 and $22.
   $00:CF26 before refresh. Moving the item to another empty slot
   shifts time from the held tail to the active scan.
 
-Starting with this live item pass, the two checks carry one clock and
-one working copy of WRAM per route to 5391 and 6837. All subsequent
-snapshots outside the stack are assertions. The three command-ready
+From this item pass onward, each check keeps the clock and WRAM
+from the preceding approach through release at 5391 or 6837. The three command-ready
 bits and the closing acknowledgement still come from outside the
-simulation. The approach before contact is a separate interval.
+simulation.
 
 ## Opening script before motion
 

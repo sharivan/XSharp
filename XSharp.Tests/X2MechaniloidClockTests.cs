@@ -127,7 +127,8 @@ public partial class CommonEnemyIntegrationTests
             6837 => 6655,
             _ => throw new InvalidDataException("No moving hatch interval for this release.")
         };
-        int start = approach ? rideStart - 53 : first;
+        int contact = rideStart - 53;
+        int start = !approach ? first : release == 5391 ? 5128 : 6580;
         var pads = File.ReadLines(Path.Combine(root, "pad.tsv")).Skip(start - 1).Take(release - start + 1)
             .Select(ParseGatePad).ToArray();
         var log = File.ReadLines(Path.Combine(root, "interrupts.csv")).Skip(1).Select(l => l.Split(','))
@@ -162,11 +163,16 @@ public partial class CommonEnemyIntegrationTests
             {
                 // The three queued opening commands and the first closing
                 // command are each accepted at the next NMI on both routes.
-                bool? ready = approach && (field <= start + 3 || field == first) ? true : null;
-                var next = X2LockedFallStageTasks.AdmitGateDisplay(clock, ram, pads[field - start], ready);
+                bool? ready = approach && ((field > contact && field <= contact + 3) || field == first) ? true : null;
+                var next = field <= contact
+                    ? X2LockedFallStageTasks.AdmitGateApproach(clock, ram, pads[field - start], ready)
+                    : X2LockedFallStageTasks.AdmitGateDisplay(clock, ram, pads[field - start], ready);
                 Assert.Equal(At(field, 0x7E2000), next.NmiEntry);
                 Assert.Equal(At(field, 0xCE75), clock.MasterCycles);
-                X2LockedFallStageTasks.HoldGatePlayer(clock, ram, image);
+                if (field <= contact)
+                    X2LockedFallStageTasks.ApproachGatePlayer(clock, ram, image);
+                else
+                    X2LockedFallStageTasks.HoldGatePlayer(clock, ram, image);
                 Assert.Equal(At(field, 0xCED7), clock.MasterCycles);
                 Check($"hatch_{field}_{0xCED7}");
             }
@@ -175,7 +181,7 @@ public partial class CommonEnemyIntegrationTests
             if (field < first)
             {
                 bool opening = field < rideStart;
-                var ride = field == start ? X2LockedFallStageTasks.EnterGateHatch(clock, ram, image, 0)
+                var ride = field <= contact ? X2LockedFallStageTasks.ApproachGateHatch(clock, ram, image, 0)
                     : opening ? X2LockedFallStageTasks.OpenGateHatch(clock, ram, image, 0)
                     : X2LockedFallStageTasks.DescendWithHatch(clock, ram, image, 0);
                 Assert.Equal(At(field, 0xCEE4), ride.Enemies);
@@ -184,7 +190,8 @@ public partial class CommonEnemyIntegrationTests
                 Assert.Equal(At(field, 0xCF1E), ride.AfterContact);
                 Assert.Equal(At(field, 0xCF26), clock.MasterCycles);
                 Check($"{field}-{0xCF26}");
-                CheckDisplay(field, opening ? X2LockedFallStageTasks.FinishGateOpening(clock, ram, image, 0)
+                CheckDisplay(field, field < contact ? X2LockedFallStageTasks.FinishGateApproach(clock, ram, image)
+                    : opening ? X2LockedFallStageTasks.FinishGateOpening(clock, ram, image, 0)
                     : X2LockedFallStageTasks.FinishGateMotion(clock, ram, image));
                 continue;
             }
