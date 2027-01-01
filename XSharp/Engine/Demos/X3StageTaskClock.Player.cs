@@ -124,25 +124,40 @@ internal sealed partial class X3StageTaskClock
             // Before the first charge effect, $ABDC can release the
             // level with the old timer intact. The tap helper also
             // owns $A8C8, so this path never adds a second countdown.
-            if (!start && !carried && charge.Phase == 2 && (!fire || charge.Counter < 19) &&
-                (input.Pressed & 0x4B80) == 0)
+            bool firstTap = !start && before.Command.Remaining == 0 && after.Command.Remaining == 12 &&
+                (input.Pressed & 0x4B80) == Joy(after.Command.Direction);
+            if (!start && !carried && (charge.Phase == 2 && (!fire || charge.Counter <= 19) ||
+                charge.Phase == 0 && fire && after.Charge.Phase == 2) && (input.Pressed & 0x4B80) == 0)
             {
                 byte window = before.Command.Remaining;
                 var tap = new X3PlayerTapClock(window, (byte)(Joy(before.Command.Direction) >> 8),
                     (byte)(window == 0 ? 0 : 2), charge.Counter, charge.Phase, 0);
-                var next = tap.Advance(fire, (byte)(input.Pressed >> 8), false, null, out _, out int setup);
+                X3ChargeStart? threshold = null;
+                if (fire && charge.Phase == 2 && charge.Counter == 19)
+                {
+                    int slot = 0;
+                    while (slot < 12 && before.Actors.ContainsKey((ushort)(0x0B48 + slot * 32))) slot++;
+                    if (slot == 12 || !after.Actors.TryGetValue((ushort)(0x0B48 + slot * 32), out var actor) ||
+                        actor.Owner is not ChargingEffect) return false;
+                    // The first free slot controls the scan. The cue's
+                    // cursor and latch affect only the returned packet.
+                    threshold = new(0, 0, false, slot);
+                }
+                var next = tap.Advance(fire, (byte)(input.Pressed >> 8), false, threshold, out _, out int setup);
                 if (next.Level == after.Charge.Phase && next.Timer == after.Charge.Counter &&
                     next.Window == after.Command.Remaining)
                     movement += setup;
             }
-            else if ((input.Pressed & 0x4B00) == 0 &&
+            else if (((input.Pressed & 0x4B00) == 0 || firstTap) &&
                 (fire ? charge.Phase is 4 or 6 or 8 || full || carried && charge.Phase == 0 : charge.Phase == 0) &&
                 ((input.Pressed & 0x80) == 0 || start))
             {
                 int setup = X3PlayerActionClock.Prepare(charge.Phase, charge.Counter, out byte phase, out byte counter, start);
                 // The live input parser also advances during a held dash
                 // or a charge. An accepted double tap keeps its timer.
-                if (before.Command.Remaining == after.Command.Remaining + 1)
+                if (firstTap)
+                    movement += X3PlayerTapClock.FirstTapCycles(input.Pressed >> 8);
+                else if (before.Command.Remaining == after.Command.Remaining + 1)
                     movement += X3PlayerTapClock.CountdownCycles(after.Command.Remaining);
                 // $04:C9ED uses the incoming facing, before the dash
                 // selects its direction at $AF79.

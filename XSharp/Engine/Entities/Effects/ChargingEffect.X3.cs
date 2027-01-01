@@ -13,6 +13,9 @@ public partial class ChargingEffect
 
     internal bool HasX3ParticleSlot => x3ParticleSlot.Address != 0;
     internal X3ChargeParticleState X3Particle => x3Particle;
+    // +$1F belongs to this slot even on the first update.
+    [field: XSharp.Serialization.NotSerializable]
+    internal byte X3PreviousSelection { get; private set; }
     public override byte? OriginalObjectPriority => HasX3ParticleSlot ? (byte)2 : base.OriginalObjectPriority;
     public override byte? OriginalObjectPalette => HasX3ParticleSlot ? (byte)(x3Particle.Flags >> 1) : base.OriginalObjectPalette;
 
@@ -60,6 +63,7 @@ public partial class ChargingEffect
         if (Charger is not { Alive: true, MarkedToRemove: false } owner || owner.Health <= 0)
             return false;
         var charge = owner.NativeBusterChargeState;
+        X3PreviousSelection = x3Particle.Selection;
         x3Particle = x3Particle.Advance(owner.Health.Floor(), Engine.X3ChargeSelection, charge.Counter, charge.Phase,
             owner.HasNativeArmUpgrade, charge.SaberStored != 0);
         if (!x3Particle.Active) return false;

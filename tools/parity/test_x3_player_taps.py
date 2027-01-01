@@ -113,3 +113,15 @@ class TapChecks(unittest.TestCase):
                     self.assertEqual(data["Taps"]["Other"], 1154)
                 if n == 683:
                     self.assertEqual(data["Taps"]["Other"], 0)
+
+    def test_fresh_direction_starts_one_window_during_a_full_charge(self):
+        for edge, extra, direction in ((0, 0, 0), (1, 164, 1), (2, 164, 2), (8, 154, 8), (10, 164, 2)):
+            with self.subTest(edge=edge):
+                fields = {0x37: 0x40 | edge, 0x3B: edge, 0x57: 201, 0x58: 10}
+                trace, clocks, _ = actions.PlayerActionChecks.visit(self, fields)
+                start, end, arm, resume = (trace.index(pc) for pc in
+                                           (0x048054, 0x048241, 0x04AF13, 0x04AB6A))
+                self.assertEqual(3192 + extra, sum(clocks[start:arm]) + sum(clocks[resume:end+1]))
+                self.assertEqual((201, 10), (trace.cpu.byte(0x0A2F), trace.cpu.byte(0x0A30)))
+                if edge:
+                    self.assertEqual((12, direction, 2), tuple(trace.cpu.byte(0x09D8+n) for n in (0x51, 0x53, 0x54)))

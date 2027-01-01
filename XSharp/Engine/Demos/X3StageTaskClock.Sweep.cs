@@ -163,14 +163,21 @@ internal sealed partial class X3StageTaskClock
                     shots[(page - 0x10D8) / 64] = new(shot.NativeWeaponIndex, now.Flight.Disabled,
                         Box(now, (byte)(now.Right ? 0x66 : 0x26), shot.FlightBox));
                     return had && Shield(page, old, now, shot.AnimationCue);
-                case ChargingEffect:
+                case ChargingEffect effect:
                     var x = game.Player;
                     var charge = after.Charge;
                     var particle = new X3ChargeParticleClock(page, !had, state[0x9FF], after.Selection, charge.Counter,
                         charge.Phase, x.PlayingX3Zero, x.HasX3ArmUpgrade, charge.SaberStored != 0);
-                    particle.Advance(before.Selection, out int work);
+                    particle.Advance(effect.X3PreviousSelection, out int work);
                     bodies += work;
-                    Tick(page, old, now, !had);
+                    if (had) Tick(page, old, now);
+                    else
+                    {
+                        // $01:84C1 binds image zero with a one-tick
+                        // duration. The same visit advances to image one.
+                        if (now.Image != 1) return false;
+                        display += X3AnimationTick.MinimumCycles(page, true);
+                    }
                     Draw(page, now, now);
                     return true;
                 case BigHealthRecover { X3PlacedHealth: true }:

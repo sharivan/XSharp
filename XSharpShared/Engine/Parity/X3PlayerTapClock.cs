@@ -15,6 +15,14 @@ internal readonly record struct X3PlayerTapClock(byte Window, byte Mask, byte Ph
     // Reaching zero performs the extra store to clear the parser.
     internal static int CountdownCycles(byte remaining) => remaining == 0 ? 104 : 80;
 
+    // $04:A8D6 tests up separately before masking a horizontal edge.
+    internal static int FirstTapCycles(int pressed) => (pressed & 0x0B) switch
+    {
+        0 => 0,
+        8 => 154,
+        _ => 164
+    };
+
     public X3PlayerTapClock Advance(bool held, byte pressed, bool locked, X3ChargeStart? threshold,
         out X3ChargeEffect? effect, out int clocks)
     {
@@ -71,7 +79,7 @@ internal readonly record struct X3PlayerTapClock(byte Window, byte Mask, byte Ph
         }
         int edge = pressed & 0x0B;
         if (edge == 0) return next;
-        clocks += edge == 8 ? 154 : 164;
+        clocks += FirstTapCycles(edge);
         return next with { Window = 12, Mask = (byte)(edge == 8 ? 8 : edge & 3), Phase = 2 };
     }
 

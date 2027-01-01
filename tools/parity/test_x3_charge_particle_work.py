@@ -55,3 +55,24 @@ class X3ChargeParticleWork(unittest.TestCase):
                     with self.subTest(page=page, first=first, inputs=inputs):
                         result = sample(image, page, first, *inputs)
                         self.assertEqual((value, alive, steady + (setup if first else 0)), result)
+
+    def test_first_update_samples_the_vacant_slot_and_ticks_its_new_script(self):
+        image = asm.load_game("X3")
+        for page in (0x0B48, 0x0B68, 0x0CA8):
+            for previous in (0, 14, 16):
+                with self.subTest(page=page, previous=previous):
+                    p = Probe(image, d=page, db=6)
+                    for address, value in ((0x09FF, 21), (0x0A0B, 14), (0x0A2F, 20), (0x0A30, 4),
+                                           (0x1FD1, 2), (page, 255), (page+10, 1), (page+31, previous)):
+                        p.put(address, value)
+                    p.put(0x09DD, 88, 2)
+                    p.put(0x09E0, 109, 2)
+                    p.trace = trace = CameraTrace(p)
+                    p.run(0x0184C1, limit=2000)
+                    clocks = [cost(*op, pc) for op, pc in zip(trace.operations, trace[1:] + [p.pc])]
+                    (a, b, *_), = trace.display.calls
+                    (u, v, *_), = trace.visibility.calls
+                    self.assertEqual(806, sum(clocks[a:b]))
+                    self.assertEqual(1538 + 1216 + (64 if previous != 14 else 0),
+                                     sum(clocks) - sum(clocks[a:b]) - sum(clocks[u:v]))
+                    self.assertEqual((14, 1, 1), (p.byte(page+31), p.byte(page+23) & 127, p.byte(page+19)))
