@@ -1,0 +1,20 @@
+<Project>
+  <Import Project="X1ActorResources.targets" Condition="'$(X1ActorResourcesImported)' != 'true'" />
+  <PropertyGroup>
+    <X1CannonSource>$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx</X1CannonSource>
+  </PropertyGroup>
+  <!-- Stage 07, lists 05..07. $86:F45E sends tiles 0..11 to 0..11 and 12..22 to 16..26. -->
+  <Target Name="ExtractX1SlideCannon"
+          Inputs="$(X1CannonSource);$(MSBuildThisFileFullPath);$(MSBuildThisFileDirectory)X1ActorResources.targets"
+          Outputs="$(IntermediateOutputPath)X1SlideCannon.69.bin">
+    <ReadX1ActorSprites Source="$(X1CannonSource)" Group="105" Graphics="99" Palette="304" Count="10"
+                        Digest="6B8AF26AE3A3D6052ACB010041959606F63FBAB1E04B1E1D536E3151972917DC"
+                        Destination="$(IntermediateOutputPath)X1SlideCannon.69.bin" />
+  </Target>
+  <Target Name="IncludeX1SlideCannon" BeforeTargets="PrepareForBuild" DependsOnTargets="ExtractX1SlideCannon">
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)X1SlideCannon.69.bin" LogicalName="X1SlideCannon.69.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)X1SlideCannon.69.bin" />
+    </ItemGroup>
+  </Target>
+</Project>

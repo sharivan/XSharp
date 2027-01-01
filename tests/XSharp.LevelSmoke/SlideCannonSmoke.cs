@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Text;
 using XSharp.Enemies.Common;
 using XSharp.Enemies.X1;
@@ -22,23 +23,39 @@ internal static class SlideCannonSmoke
         foreach (SlideCannonPart part in new SlideCannonPart[] { platform, gun })
         {
             var type = part.GetType();
-            using var asset = type.Assembly.GetManifestResourceStream($"{type.Assembly.GetName().Name}.Assets.Enemies.{type.Name}.png")!;
-            using var atlas = new System.Drawing.Bitmap(asset);
+            using var atlas = engine.CreateImageTextureFromEmbeddedResource(type.Assembly, $"Enemies.{type.Name}.png");
+            part.Definition.PrepareTexture!(atlas);
             var frame = part.Definition.Art.Frames[part.CurrentAnimation.CurrentFrame];
+            var pixels = new int[frame.Width * frame.Height];
+            var data = atlas.LockRectangle();
+            try
+            {
+                for (int row = 0; row < frame.Height; row++)
+                    Marshal.Copy(data.DataPointer + (frame.Top + row) * data.Pitch + frame.Left * 4,
+                        pixels, row * frame.Width, frame.Width);
+            }
+            finally { atlas.UnlockRectangle(); }
             Vector center = part.Origin.RoundToFloor() - engine.Camera.LeftTop.RoundToFloor();
-            int compared = 0, mismatched = 0;
+            int compared = 0, mismatched = 0, hidden = 0, different = 0;
             for (int y = 0; y < frame.Height; y++)
             for (int x = 0; x < frame.Width; x++)
             {
-                var source = atlas.GetPixel(frame.Left + x, frame.Top + y);
-                if (source.A == 0) continue;
+                int source = pixels[y * frame.Width + x];
+                if ((source >> 24) == 0) continue;
                 int px = center.X.Floor() + frame.OriginX - 1 - x;
                 int py = center.Y.Floor() - frame.OriginY + y;
                 var pixel = screen.GetPixel((2 * px + 1) * screen.Width / 512, (2 * py + 1) * screen.Height / 448);
+                if (part.PixelOrigin.X + frame.OriginX - 1 - x < 1568)
+                {
+                    hidden++;
+                    if (pixel.ToArgb() != source) different++;
+                    continue;
+                }
                 compared++;
-                if (pixel.ToArgb() != source.ToArgb()) mismatched++;
+                if (pixel.ToArgb() != source) mismatched++;
             }
-            Require(compared > 0 && mismatched == 0, $"{type.Name} at {center}: {mismatched} of {compared} opaque pixels differ.");
+            Require(hidden == 0 || different > 0, $"{type.Name} visible through the wall.");
+            Require((part.PixelOrigin.X < 1568 ? compared == 0 && hidden > 0 : compared > 0) && mismatched == 0, $"{type.Name} at {center}: {mismatched} of {compared} opaque pixels differ.");
         }
     }
 
@@ -90,7 +107,11 @@ internal static class SlideCannonSmoke
                     bool fired = false;
                     for (int i = 0; i < trace.Length; i++)
                     {
-                        BaseEngine.RunSingleFrame();
+                        if (i == 159)
+                            LevelAnimationSmoke.CheckPresentedFrame(beforePresent, () => BaseEngine.RunSingleFrame(),
+                                () => CheckDrawing(engine, Part<SlideCannonBase>(), Part<SlideCannon>()));
+                        else
+                            BaseEngine.RunSingleFrame();
                         var p = Part<SlideCannonBase>();
                         var g = Part<SlideCannon>();
                         Require(g.CurrentAnimation.CurrentFrame == g.OriginalControl.Frame &&

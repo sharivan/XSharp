@@ -1,5 +1,10 @@
+using System;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
+
+using XSharp.Graphics;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine;
 
@@ -24,6 +29,37 @@ public abstract partial class BaseEngine
         if (stream.ReadByte() != -1)
             throw new InvalidDataException("Unexpected data after object poses.");
         return indexed ? group with { Palette = colors } : group;
+    }
+
+    /// <summary>Apply scattered OBJ transfers to a legacy atlas while preserving
+    /// its sequence indices, crop positions, pivots and shared palette.</summary>
+    public static void CopyX1ObjectPoses(Stream source, ITexture texture, ReadOnlySpan<Box> crops)
+    {
+        var frames = ReadX1OceanGroup(source).Frames;
+        if (texture.Format != Format.A8R8G8B8 || frames.Length != crops.Length)
+            throw new InvalidDataException("Incompatible X1 object atlas.");
+        for (int i = 0; i < frames.Length; i++)
+        {
+            var box = crops[i];
+            var frame = frames[i];
+            if (box.Left < 0 || box.Top < 0 || box.Right > texture.Width || box.Bottom > texture.Height ||
+                box.Width != frame.Width || box.Height != frame.Height ||
+                box.Origin.X - box.Left != frame.X || box.Origin.Y - box.Top != frame.Y)
+                throw new InvalidDataException($"Invalid X1 object crop for image {i}.");
+        }
+
+        var rect = texture.LockRectangle();
+        try
+        {
+            for (int i = 0; i < frames.Length; i++)
+            {
+                var frame = frames[i];
+                var address = rect.DataPointer + crops[i].Top.Floor() * rect.Pitch + 4 * crops[i].Left.Floor();
+                for (int y = 0; y < frame.Height; y++)
+                    Marshal.Copy(frame.Pixels, y * frame.Width, address + y * rect.Pitch, frame.Width);
+            }
+        }
+        finally { texture.UnlockRectangle(); }
     }
 
     public void PrecacheX1OceanGroup(Assembly assembly, string key, int group) =>

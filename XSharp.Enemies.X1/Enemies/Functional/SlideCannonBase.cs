@@ -13,7 +13,10 @@ public sealed class SlideCannonBase : SlideCannonPart, IEntitySnapshotListener
 {
     public static EnemyDefinition Data { get; } = new(typeof(SlideCannonBase),
         new(EnemyMotion.Slide, Defense: EnemyDefense.Armored, Health: 6, Damage: 0, Speed: 1, Solid: true),
-        nativeAnimation: true);
+        nativeAnimation: true)
+    {
+        PrepareTexture = texture => PrepareCannonTexture(texture, Data)
+    };
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
     public X1SlideCannonControl OriginalControl { get; private set; } = new();

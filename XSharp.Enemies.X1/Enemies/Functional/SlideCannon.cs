@@ -4,6 +4,7 @@ using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
+using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -14,6 +15,39 @@ public abstract class SlideCannonPart : ContentEnemy
 {
     [XSharp.Serialization.NamedSnapshotOnly] internal EntityReference<SlideCannonSpawner> Emitter;
     [XSharp.Serialization.NamedSnapshotOnly] internal ushort OwnerAddress;
+    protected static void PrepareCannonTexture(XSharp.Graphics.ITexture texture, EnemyDefinition definition)
+    {
+        const string path = "X1SlideCannon.69.bin";
+        using var source = typeof(SlideCannonPart).Assembly.GetManifestResourceStream(path)
+            ?? throw new InvalidDataException($"Missing {path}.");
+        var crops = definition.Art.Frames.Select(f =>
+            new Box(f.Left + f.OriginX, f.Top + f.OriginY, f.Left, f.Top, f.Width, f.Height)).ToArray();
+        BaseEngine.CopyX1ObjectPoses(source, texture, crops);
+    }
+
+    public override byte? OriginalObjectPriority => 2;
+
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        // On all eight tower rows the $38:03 part precedes both $3F actors
+        // in OAM. BG1 hides its ten opaque tiles. Trim the mirrored source
+        // at the right edge of that mask without moving the collision boxes.
+        if (FacesRight && Emitter?.Target is { } owner && !Engine.Editing &&
+            Engine.Entities.OfType<SlideCannonAnchor>().FirstOrDefault(a =>
+                a.Alive && !a.MarkedToRemove && a.FrameCounter > 0 && a.Emitter?.Target == owner) is { } mask)
+        {
+            var frame = animation.CurrentFrameBoundingBox;
+            var exposed = animation.DrawOrigin.X - frame.Mins.X - (mask.PixelOrigin.X + 40);
+            if (exposed <= 0) return;
+            if (exposed < frame.Width)
+            {
+                animation.RenderRegion(target, new Box(0, 0, exposed, frame.Height));
+                return;
+            }
+        }
+        base.RenderAnimation(target, animation);
+    }
+
     public abstract bool FacesRight { get; set; }
 
     // The owner executes after the regular actor pass. Standalone guns
@@ -35,6 +69,7 @@ public sealed class SlideCannon : SlideCannonPart, IEntitySnapshotListener
         new(EnemyMotion.Slide, EnemyAttack.Horizontal, Health: 6, Damage: 2, Speed: 1, ShotSpeed: 2,
             ChildType: typeof(SlideCannonBase)), nativeAnimation: true)
     {
+        PrepareTexture = texture => PrepareCannonTexture(texture, Data),
         PlacementParameters = (source, origin) => new { Origin = origin, FacesRight = (source & 255) != 0 }
     };
 

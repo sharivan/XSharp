@@ -117,7 +117,7 @@ public sealed class SlideCannonSpawner : Entity, IX1CameraEventController
 }
 
 // $38 linked mode occupies its own slot even when both regular children fail.
-// Only the lifetime and position are known. No substitute art is drawn.
+// Group $69 pose 9 masks the gun and platform before BG1 composition.
 internal sealed class SlideCannonAnchor : Entity, IX1SmallPoolEffect
 {
     internal EntityReference<SlideCannonSpawner> Emitter;
