@@ -58,9 +58,24 @@ class Opening(unittest.TestCase):
         census = Census(self.scene.sample(0))
         for t, p in opening(image, self.scene):
             census.visit(t, p)
+            # $00:DF3B scans the newly exposed band, even in forced blank.
+            # It allocates both records, but does not run either program.
+            requests = 2 if t == 33 else 0
+            self.assertEqual(p.trace.count(0x00DF3B), requests)
+            self.assertEqual(p.trace.count(0x02D859), requests)
+            self.assertNotIn(0x02FE6C, p.trace)
+            self.assertEqual(bool(p.byte(0x1818)), t >= 33)
+            self.assertEqual(bool(p.byte(0x1838)), t >= 33)
+            self.assertEqual(p.byte(0x1858), 0)
+            if t == 33:
+                self.assertEqual((p.word(0x1E60), p.word(0x1820), p.word(0x1840)), (2432, 2688, 2688))
+                self.assertEqual((p.byte(0x1823), p.byte(0x1843)), (0x36, 0x35))
+                self.assertEqual((p.byte(0x1819), p.byte(0x1839)), (0, 0))
             if t == 27:
                 self.assertEqual((p.pc, p.byte(0x137), p.a & 255), (0x0087F2, 2, 3))
         self.assertEqual(census.advances, {(1, 0): 36, (0, 0): 1})
         self.assertEqual(census.totals(), (0, 0, 0, 0, 0, 0, 0, 10, 0))
         for t, p in replay_tasks(image, self.scene, 75, 78, {}, prepare=after_external):
             self.assertEqual((p.byte(0x09CB), p.byte(0x09CC)), (190 + t - 74, 30))
+            self.assertEqual(p.trace.count(0x02FE6C), 0 if t == 75 else 2)
+            self.assertEqual((p.byte(0x1819), p.byte(0x1839)), (min(4, 2 * (t - 75)),) * 2)

@@ -182,11 +182,24 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
         return events;
     }
 
-    private void Scan(System.Predicate<Entity> include)
+    // Forced blank fills the map one row at a time. Keep this scan
+    // separate from the gameplay camera, which is still at the checkpoint.
+    internal void ScanX3OpeningPalettes(int step)
+    {
+        var fill = new CameraEventScanner();
+        if (step > 0)
+        {
+            var scroll = Engine.Camera.EventScroll;
+            fill.Reset((ushort)scroll.X.Floor(), unchecked((ushort)(scroll.Y.Floor() - step)));
+        }
+        Scan(static e => e is Logical.PaletteAnimation, fill);
+    }
+
+    private void Scan(System.Predicate<Entity> include, CameraEventScanner view = null)
     {
         if (Engine.IsInterfaceEntity(this)) return;
         var scroll = Engine.Camera.EventScroll;
-        var bands = scanner.Step((ushort) scroll.X.Floor(), (ushort) scroll.Y.Floor());
+        var bands = (view ?? scanner).Step((ushort) scroll.X.Floor(), (ushort) scroll.Y.Floor());
         if (bands.Length == 0)
             return;
         var candidates = Engine.Entities.Where(e => !e.Alive && !e.Spawning &&

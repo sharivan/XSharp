@@ -115,6 +115,8 @@ public sealed class X3StageOpeningTests
             var task = new X3StageOpening(239 - frame);
             Assert.Equal(frame < 38 ? 0 : frame < 239 ? 2 : 4, task.Phase);
             Assert.Equal(frame is >= 29 and <= 37 ? (frame - 37) * 32 : 0, task.ScrollOffset);
+            Assert.Equal(frame is >= 30 and <= 37 ? 32 : 0, task.CameraFillStep);
+            Assert.Equal(frame < 37, task.AwaitingCameraFill);
             Assert.Equal(frame is >= 75 and < 239, task.HasReady);
             Assert.Equal(frame is >= 109 and < 239, task.Enabled);
             Assert.Equal(frame >= 76, task.DispatchEffects);

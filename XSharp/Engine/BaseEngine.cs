@@ -2580,6 +2580,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (Demo.X3Opening is { } third)
         {
             if (third.StartsTask) Player.AdvanceImportedX3Task(teleport: false);
+            if (third.CameraFillStep > 0) ScanX3OpeningPalettes(third.CameraFillStep);
             if (third.DispatchEffects) AdvanceX3OpeningEffects();
             return false;
         }

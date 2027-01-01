@@ -53,6 +53,9 @@ public sealed partial class DemoController
         if (ImportingX1Ready && host is BaseEngine engine)
             engine.EndHighwayOpening();
         SetOpeningScroll(0);
+        // Cancelling the fill returns directly to the full checkpoint view.
+        if (X3Opening is { AwaitingCameraFill: true } && host is BaseEngine game)
+            game.ScanX3OpeningPalettes();
         readyFrames = 0;
         X2ReadyAdmission = null;
     }

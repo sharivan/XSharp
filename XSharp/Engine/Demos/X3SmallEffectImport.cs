@@ -19,6 +19,30 @@ public abstract partial class BaseEngine
         foreach (var actor in Entities.OfType<PaletteAnimation>().Where(p =>
             (p.Alive || p.Spawning) && !p.MarkedToRemove && !IsInterfaceEntity(p)).ToArray())
         {
+            // Import starts from a standing host. Return its camera
+            // placements to the scanner before the new map has been filled.
+            if (UseOriginalObjectSlots && actor.SpawnOnCameraColumn && actor.SpawnOnNear && actor.Respawnable)
+            {
+                actor.RetireForProximity();
+                spawnedEntities.Remove(actor);
+                if (removedEntities.Remove(actor)) RemoveEntity(actor);
+                continue;
+            }
+            EnsureImportedSpawn(actor);
+            actor.RestoreClock(0, 0, pending: true);
+        }
+    }
+
+    internal void ScanX3OpeningPalettes(int step = 0)
+    {
+        if (!UseOriginalObjectSlots) return;
+        foreach (var spawner in Entities.OfType<CameraEventSpawner>().ToArray())
+            spawner.ScanX3OpeningPalettes(step);
+        // $00:DF3B -> $02:D859 reserves the small slot. The script waits
+        // for $00:9C09, one visit after READY itself is allocated.
+        foreach (var actor in Entities.OfType<PaletteAnimation>().Where(p =>
+            p.Spawning && !p.MarkedToRemove && !IsInterfaceEntity(p)).ToArray())
+        {
             EnsureImportedSpawn(actor);
             actor.RestoreClock(0, 0, pending: true);
         }

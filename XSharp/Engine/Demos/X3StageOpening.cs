@@ -30,6 +30,9 @@ public readonly record struct X3StageOpening : IStageReady
     public int Script { get; }
     public int Ticks { get; }
     public int Image { get; }
+    // $00:DE43 scans descending rows only after the initial camera lift.
+    internal int CameraFillStep => Remaining is > Fill and < Graphics ? RowHeight : 0;
+    internal bool AwaitingCameraFill => Remaining > Fill + 1;
     internal bool DispatchEffects => Remaining < Allocated;
 
     // $00:8108 advances $09CB once per task scan. The last graphics
