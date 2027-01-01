@@ -53,6 +53,7 @@ class ActiveLists(SubmissionOrder):
             self.entries += len(slots)
         self.previous.positions.update(self.positions)
         cpu.claims.clear()
+        cpu.trace.clear()
 
     def add(self, frame, memory, address, actor, planes):
         super().add(frame, memory, address, actor, planes)
@@ -60,6 +61,35 @@ class ActiveLists(SubmissionOrder):
         # base class admits the player once at the start of each pass.
         if address != self.player and actor.get("type") not in MOVEMENT_EFFECTS:
             self.previous.add(frame, memory, address, actor, planes)
+
+
+def stage_lists(name, trace):
+    """Audit a route that completes one pack on every update after loading."""
+    scene = load_scene(ROOT, name)
+    movie = Path(MOVIES) / (name + ".bk2")
+    states, digest, archive = SCENES[name]
+    if sha256(movie.read_bytes()).hexdigest() != archive:
+        raise ValueError("Expected the pinned recording")
+    tasks = replay_tasks(asm.load_game("X3"), scene, 1, states - 1, vectors(name), prepare=DebrisProbe)
+    audit = ActorComparison("x3")
+    live = ActiveLists(tasks)
+    initial = audit.order
+
+    def observe(frame, row):
+        # The loaded state has no CPU sweep. Keep its pairs separate.
+        if frame == 1:
+            audit.order = live
+        actors = include_followers(row["entities"], row["player"])
+        player = row["player"] if row["other"]["timing"].get("dispatched") is not False else None
+        audit.observe(frame, actors, scene.sample(frame), player)
+
+    try:
+        report = compare(movie, Path(trace), None, [Path(ROOT)], observer=observe)
+        if (states, digest) != (report["comparedStates"], report["sceneSha256"]) or next(tasks, None) is not None:
+            raise ValueError("Incomplete stage observations")
+    finally:
+        tasks.close()
+    return report, initial, live
 
 
 @unittest.skipUnless(ROOT and TRACE and MOVIES and os.environ.get("XSHARP_TEST_ROM_X3"),

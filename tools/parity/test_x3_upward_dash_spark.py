@@ -7,12 +7,9 @@ import unittest
 
 import annotated_routines as asm
 from compare_movie_scene import compare
-from movie_scene_actors import ActorComparison
-from movie_scene_armor_x3 import include_followers
 from native_x3_catfish_replay import vectors
-from native_x3_catfish_scheduler import replay_tasks
 from native_x3_catfish_scenes import CLIMB, NEONS, SCENES, load_scene, word
-from test_x3_drill_live_order import ActiveLists
+from test_x3_drill_live_order import stage_lists
 from test_x3_drill_submission import DebrisProbe
 
 ROOT = os.environ.get("XSHARP_TEST_X3_CAPTURES")
@@ -102,26 +99,8 @@ class UpwardDashSpark(unittest.TestCase):
 
     @unittest.skipUnless(MOVIES and NEONS_TRACE, "Requires an unassisted Catfish neons trace")
     def test_the_full_neon_route_has_no_missing_or_inverted_pairs_in_the_active_lists(self):
-        scene = load_scene(ROOT, NEONS)
-        movie = Path(MOVIES) / (NEONS + ".bk2")
-        states, digest, archive = SCENES[NEONS]
-        self.assertEqual(archive, sha256(movie.read_bytes()).hexdigest())
-        tasks = replay_tasks(asm.load_game("X3"), scene, 1, states - 1, vectors(NEONS), prepare=DebrisProbe)
-        audit = ActorComparison("x3")
-        live = ActiveLists(tasks)
-        initial = audit.order
-
-        def observe(frame, row):
-            # The loaded state has no CPU sweep. Keep its pair separate.
-            if frame == 1:
-                audit.order = live
-            actors = include_followers(row["entities"], row["player"])
-            player = row["player"] if row["other"]["timing"].get("dispatched") is not False else None
-            audit.observe(frame, actors, scene.sample(frame), player)
-
-        report = compare(movie, Path(NEONS_TRACE), None, [Path(ROOT)], observer=observe)
-        self.assertEqual((states, digest), (report["comparedStates"], report["sceneSha256"]))
-        self.assertIsNone(next(tasks, None))
+        report, initial, live = stage_lists(NEONS, NEONS_TRACE)
+        self.assertEqual(1819, live.entries)
         self.assertEqual([], live.duplicates)
         self.assertEqual({"equal": 1, "different": 0, "unavailable": 0}, initial.counts)
         self.assertEqual({"equal": 3104, "different": 0, "unavailable": 0}, live.counts)

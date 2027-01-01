@@ -20,7 +20,8 @@ public abstract partial class Item
 
     // $01:D6D0 selects list zero for placed and dropped health.
     // $01:D3FF uses the same queue for both sizes of launched ammo.
-    private bool X3RecoveryQueue => x3LaunchedHealth || x3LaunchedAmmo || X3PlacedHealth;
+    // $01:E857 clears the same queue byte on the Heart Tank's first visit.
+    private bool X3RecoveryQueue => x3LaunchedHealth || x3LaunchedAmmo || X3PlacedHealth || X3PlacedHeart;
     protected override byte? OriginalObjectQueue => X3RecoveryQueue ? (byte)0 : base.OriginalObjectQueue;
     protected override int? ObjectSubmissionIndex =>
         X3RecoveryQueue ? X3SubmissionOrder(CameraEventSlotAddress) : base.ObjectSubmissionIndex;

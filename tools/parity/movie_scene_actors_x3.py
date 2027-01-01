@@ -32,6 +32,7 @@ EFFECT = ENTITIES + 'Effects.'
 WEAPON = ENTITIES + 'Weapons.'
 PALETTE = ENTITIES + 'Logical.PaletteAnimation'
 LIFT = ENTITIES + 'Objects.VerticalLift'
+HEART_TANK = ENTITIES + 'Items.HeartTank'
 GRAVITY_PLATFORM = ENTITIES + 'Objects.X3GravityWellPlatform'
 MOTOR = EFFECT + 'VerticalLiftMotor'
 TREAD = ENEMY + 'Caterkiller+TreadRecord'
@@ -93,7 +94,7 @@ STATIC = {
                    ENEMY + 'CaterkillerShot': 5, SPARK: 9, ENEMY + 'MetaCapsuleShot': 0x0A,
                    ENEMY + 'HeadGunnerShot': 0x0B},
     'weapon': {ORB: 0x1D},
-    'stage': {ENTITIES + 'Items.SmallAmmoRecover': 1, ENTITIES + 'Items.BigAmmoRecover': 1,
+    'stage': {HEART_TANK: 0x0B, ENTITIES + 'Items.SmallAmmoRecover': 1, ENTITIES + 'Items.BigAmmoRecover': 1,
               ENTITIES + 'Items.SmallHealthRecover': 2, ENTITIES + 'Items.BigHealthRecover': 2},
     'effect': {ENEMY + 'HellCrusherLink': 0x35, EFFECT + 'X3SmallExplosionEffect': 2, IMPACT: 9,
                EFFECT + 'X3WaterSplash': 0x0C,
@@ -445,6 +446,18 @@ def measurements(pool, actor, slot):
         fields.update(weapon(actor, slot, details))
     elif pool == 'effect':
         fields.update(effect(actor, slot, details))
+    elif pool == 'stage' and actor['type'] == HEART_TANK:
+        # $01:E884 selects $38. The four images in the shared HeartTank
+        # sequence each span eleven expanded engine frames. +02 stays
+        # at six after the pickup, including the final cleanup visit.
+        pose = actor.get('animation') or {}
+        if pose.get('sequence') != 'HeartTank':
+            pose = {}
+        frame = pose.get('frame')
+        fields.update(velocity=velocity(actor, slot), drawRequested=(bool(slot[14] & 128), actor['visible']),
+                      animationFrame=(slot[23] & 127, frame // 11 if type(frame) is int else None),
+                      animationRemaining=(slot[19], pose.get('timer')),
+                      queue=(slot[18], details.get('queue')), collected=(slot[2] == 6, details.get('collected')))
     elif pool == 'stage':
         # x3-pool-f49b-01.md and x3-shared-01d6cc.md. +0B bit seven
         # suppresses launch. Its low bits alone determine pickup size.

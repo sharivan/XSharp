@@ -1,0 +1,91 @@
+"""P04. Heart Tank admission and object order during the Neons and pickup recordings."""
+import os
+import unittest
+
+import annotated_routines as asm
+from native_x3_catfish_scenes import HEART, load_scene, word
+from native_x3_catfish_scheduler import TaskProbe
+from test_x3_drill_live_order import stage_lists
+
+ROOT = os.environ.get("XSHARP_TEST_X3_CAPTURES")
+MOVIES = os.environ.get("XSHARP_TEST_MOVIES")
+HEART_TRACE = os.environ.get("XSHARP_TEST_X3_CATFISH_HEART_TRACE")
+CPU = ROOT and os.environ.get("XSHARP_TEST_ROM_X3")
+
+
+@unittest.skipUnless(CPU, "Requires private X3 captures and US X3")
+class HeartStageObject(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.scene = load_scene(ROOT, HEART)
+        cls.image = asm.load_game("X3")
+
+    def dispatch(self, n, seed=False):
+        p = TaskProbe(self.image, self.scene.sample(n - 1))
+        pc = p.admit(self.scene.pad(n), word(self.scene.sample(n), 0x02FD))
+        if seed:
+            p.put(0x152A, 8)
+            p.put(0x1532, 336, 2)
+            p.put(0x1534, 64800, 2)
+        if n == 45:
+            p.step(pc, None)
+        else:
+            # Stop before the hold rereads its meter attributes in CX4 RAM.
+            p.run(pc, stop=(0x01EA26, 0x9C54), limit=60000)
+        return p
+
+    def test_the_camera_keeps_the_queue_and_velocity_until_separate_setup_visits(self):
+        for n, mode, queue, speed, request in (
+                (45, 0, 8, (336, 64800), False), (46, 2, 0, (336, 64800), True), (47, 2, 8, (0, 0), False)):
+            with self.subTest(display=n):
+                p = self.dispatch(n, seed=True)
+                self.assertEqual((1, mode, 11, 16), tuple(p.byte(0x1518 + i) for i in (0, 1, 10, 11)))
+                self.assertEqual(queue, p.byte(0x152A))
+                self.assertEqual(speed, (p.word(0x1532), p.word(0x1534)))
+                self.assertEqual(request, bool(p.byte(0x1526) & 128))
+                self.assertEqual(n == 46, 0x01E857 in p.trace)
+                self.assertEqual(n == 47, 0x01E8B1 in p.trace)
+
+    def test_four_images_then_the_last_contact_pose_through_cleanup(self):
+        for n, image, ticks, request in (
+                (46, 0, 11, True), (47, 0, 11, False), (48, 0, 11, True), (58, 0, 1, True),
+                (59, 1, 11, True), (70, 2, 11, True), (81, 3, 11, True), (92, 0, 11, True),
+                (113, 1, 1, True), (114, 1, 1, True), (115, 1, 1, False), (203, 1, 1, False)):
+            with self.subTest(display=n):
+                p = self.dispatch(n)
+                self.assertEqual((56, image, ticks, request), (p.byte(0x152E), p.byte(0x152F) & 127,
+                                  p.byte(0x152B), bool(p.byte(0x1526) & 128)))
+                self.assertEqual(n >= 114, p.byte(0x151A) == 6)
+
+    def test_hold_and_release_keep_the_item_until_the_following_pass(self):
+        for n, phase, delay, left, site in (
+                (114, 2, 4, 80, 0x01E9AC), (115, 2, 4, 79, 0x01E9B5), (194, 4, 4, 2, 0x01E9BF),
+                (201, 4, 1, 1, 0x01E9C9), (202, 6, 4, 0, 0x01E9F6), (203, 6, 4, 0, 0x01EA11)):
+            with self.subTest(display=n):
+                p = self.dispatch(n)
+                self.assertIn(site, p.trace)
+                self.assertEqual((phase, delay, left), (p.byte(0x151B), p.byte(0x153E), p.byte(0x153F)))
+                self.assertEqual(4 if n == 203 else 2, p.byte(0x1519))
+        p = self.dispatch(204)
+        self.assertIn(0x02D92A, p.trace)
+        self.assertEqual(0, p.word(0x1518))
+
+    @unittest.skipUnless(MOVIES and HEART_TRACE, "Requires the unassisted Heart Tank recording")
+    def test_heart_occupancy_pose_and_all_active_pairs(self):
+        report, initial, live = stage_lists(HEART, HEART_TRACE)
+        self.assertEqual([], live.duplicates)
+        self.assertEqual(855, live.entries)
+        self.assertEqual({"equal": 0, "different": 0, "unavailable": 0}, initial.counts)
+        self.assertEqual({"equal": 1174, "different": 0, "unavailable": 0}, live.counts)
+        pools = report["actorComparison"]["pools"]
+        self.assertEqual(5120, sum(pool["occupied"] for pool in pools.values()))
+        for pool in pools.values():
+            self.assertEqual(pool["occupied"], pool["matched"])
+            self.assertEqual(0, pool["emptyLinked"])
+        stage = pools["stage"]
+        self.assertEqual(159, stage["occupied"])
+        for field, count in dict(position=159, objPriority=68, velocity=158, drawRequested=158,
+                                 animationFrame=158, animationRemaining=158, queue=158, collected=158).items():
+            metric = stage["metrics"][field]
+            self.assertEqual((count, 0, 91 if field == "objPriority" else 0),
+                             (metric["equal"], metric["different"], metric["unavailable"]), field)

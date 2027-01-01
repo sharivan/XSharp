@@ -1,5 +1,6 @@
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Triggers;
@@ -30,6 +31,7 @@ internal static partial class MovieSceneActors
             facingRight = particles.Direction == Direction.RIGHT,
             chargeSample = particles.X3Particle.Sample, weapon = particles.X3Particle.Selection
         },
+        HeartTank { X3PlacedHeart: true } heart => new { queue = heart.ReleasedQueue, heart.Collected },
         VerticalLift lift => new { lift.Travel, lift.InTransit, lift.Returning, lift.Delay, queue = lift.ReleasedQueue },
         VerticalLiftMotor motor => new { animationFrame = motor.Image, animationRemaining = motor.Remaining, queue = motor.ReleasedQueue },
         ArmorCapsule { ControlState: { } world } capsule => new

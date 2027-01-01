@@ -80,6 +80,7 @@ public partial class CommonEnemyIntegrationTests
             int speed = frame switch { 46 => 220, 47 or 48 => 0, 49 => 55, _ => 110 };
             Assert.Equal(FixedSingle.FromSubpixels(y), heart.Origin.Y);
             Assert.Equal(FixedSingle.FromSubpixels(speed), heart.Velocity.Y);
+            Assert.Equal((byte?)0, heart.ReleasedQueue);
             Assert.Equal(new Box(heart.Origin, (-6, -8), (6, 8)), heart.Hitbox);
             Assert.Equal(new Vector(0, 8), heart.CurrentAnimation.Offset);
             Assert.Equal(frame != 47, heart.Visible);
@@ -122,6 +123,7 @@ public partial class CommonEnemyIntegrationTests
     {
         var (heart, _, slots) = PlaceX3Heart(nativeProfile: false);
         Assert.Equal(0, heart.CameraEventSlotAddress);
+        Assert.Null(heart.ReleasedQueue);
         Assert.Equal(new Vector(152, 184), heart.Origin);
         Assert.True(slots.Pool.IsVacant(0));
     }
