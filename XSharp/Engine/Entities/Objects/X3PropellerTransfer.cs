@@ -95,6 +95,7 @@ public sealed class X3PropellerTransfer : Sprite
 // $05:DB49 starts at duration four. The queue consumer runs before
 // the next actor sweep. Busy visits can show an already submitted page
 // even when they must leave the script cursor alone.
+[XSharp.Serialization.Serializable]
 internal struct X3PropellerClock
 {
     private int cursor;
