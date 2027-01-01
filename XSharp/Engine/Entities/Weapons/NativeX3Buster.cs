@@ -79,16 +79,18 @@ public sealed class NativeX3Buster : X3BusterWeapon
     }
     public override BusterProfile Profile => OverrideProfile ?? base.Profile;
     public BusterProfile OverrideProfile { get; set; }
-    // The first charge occupies the alternate page and list 0.
-    // $04:9CAD keeps the buffered shot in list 4 behind the trail.
+    // Keep the existing named snapshot field. $04:9CAD selects list 4
+    // for either pilot's active second shot. Ordinary and interrupted
+    // requests clear the selector at $04:A54C, including dash shots.
     [field: XSharp.Serialization.NamedSnapshotOnly]
     public bool ZeroFollowup { get; set; }
-    protected override byte? OriginalObjectQueue => UsesZeroBuster
+    private bool UsesX3Lists => Engine?.CurrentGame == OriginalGame.X3 || UsesZeroBuster;
+    protected override byte? OriginalObjectQueue => UsesX3Lists
         ? ZeroFollowup ? (byte)4 : (byte)0
-        : WeaponId == 3 && Engine.CurrentGame == OriginalGame.X3 ? (byte)0 : base.OriginalObjectQueue;
+        : base.OriginalObjectQueue;
     public override byte? OriginalObjectPriority => UsesZeroBuster ? (byte)2 : base.OriginalObjectPriority;
     public override byte? OriginalObjectPalette => UsesZeroBuster ? (byte)3 : base.OriginalObjectPalette;
-    protected override int? ObjectSubmissionIndex => (WeaponId == 3 || UsesZeroBuster) && ShotSlots is { } slots &&
+    protected override int? ObjectSubmissionIndex => UsesX3Lists && ShotSlots is { } slots &&
         slots.Pool.TryGetOwnedSlot(Index, out var slot) ? X3SubmissionOrder(slot.Address) : base.ObjectSubmissionIndex;
 
     public override bool IsDashBuster => WeaponId == 6;

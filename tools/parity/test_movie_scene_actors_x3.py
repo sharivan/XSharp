@@ -78,10 +78,12 @@ class X3MovieSceneActorsTests(unittest.TestCase):
         self.assertIsNone(dispatch('weapon', actor))
 
     def test_lift_motor_hidden_with_independent_image_clock(self):
-        motor = managed(EFFECT + 'VerticalLiftMotor', 0x1818, animationFrame=6, animationRemaining=1)
+        motor = managed(EFFECT + 'VerticalLiftMotor', 0x1818, animationFrame=6, animationRemaining=1, queue=4)
         slot = bytearray(32)
         slot[1], slot[10], slot[19], slot[23] = 2, 0x1E, 2, 0x86
+        slot[18] = 6
         fields = measurements('effect', motor, slot)
+        self.assertEqual((6, 4), fields['queue'])
         self.assertEqual((6, 6), fields['animationFrame'])
         self.assertEqual((2, 1), fields['animationRemaining'])
         self.assertEqual((False, False), fields['drawRequested'])
@@ -275,13 +277,45 @@ class X3MovieSceneActorsTests(unittest.TestCase):
     def test_lift_in_motion_and_retiring_keep_distinct_fields(self):
         slot = bytearray(64)
         slot[1], slot[2], slot[10], slot[53], slot[54] = 2, 2, 0x26, 1, 5
-        lift = managed(ENGINE + 'Objects.VerticalLift', 0x0D58, travel=-640, inTransit=True, returning=True, delay=5)
+        lift = managed(ENGINE + 'Objects.VerticalLift', 0x0D58, travel=-640, inTransit=True, returning=True, delay=5, queue=6)
+        slot[18] = 6
         fields = measurements('enemy', lift, slot)
+        self.assertEqual((6, 6), fields['queue'])
         self.assertEqual((True, True), fields['inTransit'])
         self.assertEqual((True, True), fields['returning'])
         self.assertEqual((5, 5), fields['delay'])
         slot[1] = 4
         self.assertNotIn('returning', measurements('enemy', lift, slot))
+
+    def test_stationary_impact_compares_its_atlas_cell_without_using_the_sheet_timer(self):
+        slot = bytearray(32)
+        slot[1], slot[10], slot[11], slot[14] = 1, 9, 1, 0x81
+        slot[18], slot[19], slot[22], slot[23] = 255, 2, 0x17, 0x82
+        impact = managed(EFFECT + 'X3WeaponImpact', 0x1898, visible=True, queue=255)
+        self.assertEqual(9, dispatch('effect', impact))
+        self.assertIsNone(dispatch('weapon', impact))
+        impact['animation'] = dict(sequence='Impact', frame=6, timer=1, cell=2)
+        fields = measurements('effect', impact, slot)
+        for key, expected in (('animationFrame', 2), ('drawRequested', True), ('queue', 255),
+                              ('sheet', 0x17), ('subtype', 1)):
+            self.assertEqual((expected, expected), fields[key])
+        self.assertNotIn('animationRemaining', fields)
+        slot[11], slot[22] = 0x81, 0x18
+        impact['animation']['sequence'] = 'Trail'
+        fields = measurements('effect', impact, slot)
+        self.assertEqual((0x81, 1), fields['subtype'])
+        self.assertEqual((0x18, 0x17), fields['sheet'])
+        self.assertEqual((2, None), fields['animationFrame'])
+
+    def test_buster_queue_is_taken_from_the_actual_shot_and_can_be_missing_in_old_traces(self):
+        slot = bytearray(64)
+        slot[1], slot[10], slot[18] = 2, 1, 4
+        shot = managed(WEAPON + 'NativeX3Buster', 0x10D8, dispatch=1)
+        self.assertEqual((4, None), measurements('weapon', shot, slot)['queue'])
+        shot['nativeActor']['queue'] = 0
+        self.assertEqual((4, 0), measurements('weapon', shot, slot)['queue'])
+        shot['nativeActor']['queue'] = 4
+        self.assertEqual((4, 4), measurements('weapon', shot, slot)['queue'])
 
     def test_buster_and_trail_timers_have_separate_meanings(self):
         slot = bytearray(64)

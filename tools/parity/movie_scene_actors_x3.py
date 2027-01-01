@@ -41,6 +41,7 @@ DRILL = WEAPON + 'X3TornadoFangWeapon'
 CROSS = WEAPON + 'X3CrossShotWeapon'
 BUSTER = WEAPON + 'NativeX3Buster'
 TRAIL = EFFECT + 'X3BusterTrailEffect'
+IMPACT = EFFECT + 'X3WeaponImpact'
 DASH_DUST = EFFECT + 'X3DashDust'
 WALL_DUST = EFFECT + 'X3WallSlideDust'
 WALL_FLASH = EFFECT + 'X3WallKickFlash'
@@ -77,7 +78,8 @@ STATIC = {
     'weapon': {ORB: 0x1D},
     'stage': {ENTITIES + 'Items.SmallAmmoRecover': 1, ENTITIES + 'Items.BigAmmoRecover': 1,
               ENTITIES + 'Items.SmallHealthRecover': 2, ENTITIES + 'Items.BigHealthRecover': 2},
-    'effect': {ENEMY + 'HellCrusherLink': 0x35, EFFECT + 'X3SmallExplosionEffect': 2, EFFECT + 'X3WaterSplash': 0x0C,
+    'effect': {ENEMY + 'HellCrusherLink': 0x35, EFFECT + 'X3SmallExplosionEffect': 2, IMPACT: 9,
+               EFFECT + 'X3WaterSplash': 0x0C,
                **{kind: code for kind, (code, _, _) in MOVEMENT_EFFECTS.items()},
                EFFECT + 'X3DrillDebris': 0x10, EFFECT + 'CurrentParticle': 0x10,
                EFFECT + 'X3FrostTrail': 0x10, ENEMY + 'X3MovementTrail': 0x10,
@@ -164,7 +166,9 @@ def weapon(actor, slot, details):
         fields.update(routine=(slot[1], control.get('routine')), state=(slot[2], control.get('state')))
         if kind != CROSS:
             fields['substate'] = (slot[3], control.get('substate'))
-        if kind != BUSTER:
+        if kind == BUSTER:
+            fields['queue'] = (slot[18], details.get('queue'))
+        else:
             fields.update(variant=(slot[11], control.get('variant')), damageFlags=(slot[48], control.get('damageFlags')))
         if kind == ORB:
             # x3-pool-f7a8-1d.md. The core and orbiters share +38.
@@ -241,6 +245,14 @@ def effect(actor, slot, details):
     kind = actor['type']
     if kind in MOVEMENT_EFFECTS:
         return movement_effect(kind, actor, slot, details)
+    if kind == IMPACT:
+        # $01:F4DE. Atlas indices 0..6 expand three images. The last
+        # image retires with one script tick left, so the atlas timer
+        # cannot be substituted for the native countdown.
+        animation = actor.get('animation') or {}
+        cell = animation.get('cell') if animation.get('sequence') == 'Impact' else None
+        return dict(subtype=(slot[11], 1), sheet=(slot[22], 0x17), queue=(slot[18], details.get('queue')),
+                    drawRequested=(bool(slot[14] & 128), actor['visible']), animationFrame=(slot[23] & 127, cell))
     fields = {}
     # extract_x23_movie_checks.py checks the shatter motion, flicker, and
     # detached trail. X3SmallEffectImport restores the motor's separate clock.
@@ -255,7 +267,8 @@ def effect(actor, slot, details):
         fields.update(ordinal=(slot[11], details.get('ordinal')),
                       animationFrame=(slot[23] & 127, frame + 12 if type(frame) is int else None))
     elif kind == MOTOR:
-        fields.update(animationFrame=(slot[23] & 127, details.get('animationFrame')),
+        fields.update(queue=(slot[18], details.get('queue')),
+                      animationFrame=(slot[23] & 127, details.get('animationFrame')),
                       animationRemaining=(slot[19], details.get('animationRemaining')))
     elif kind in SHARDS or kind in (EFFECT + 'X3FrostFragment', EFFECT + 'X3DrillDebris',
                                     EFFECT + 'X3FrostTrail', ENEMY + 'MetaCapsuleMount', ENEMY + 'TrapperLight'):
@@ -281,7 +294,8 @@ def body(actor, slot, details):
                           animationFrame=(slot[23] & 127, details.get('animationFrame')))
         return values
     if kind == LIFT:
-        fields = dict(animationFrame=(slot[23] & 127, image(actor, details, ('Wide', 'Narrow'))))
+        fields = dict(queue=(slot[18], details.get('queue')),
+                      animationFrame=(slot[23] & 127, image(actor, details, ('Wide', 'Narrow'))))
         # X3LiftStart: routine four no longer encodes the travel phase.
         if slot[1] == 2 and slot[2] in (0, 2, 4):
             travel = details.get('travel')

@@ -21,6 +21,10 @@ public sealed class VerticalLift : Sprite, IPlayerSolidContactSource
     [XSharp.Serialization.NamedSnapshotOnly] private bool initializingDeck;
     private bool NativePlacement => SpawnOnCameraColumn && Engine.CurrentGame == OriginalGame.X3;
 
+    // $07:E3F6 places the deck in list 6 alongside other enemies.
+    protected override byte? OriginalObjectQueue => NativePlacement ? (byte)6 : base.OriginalObjectQueue;
+    protected override int? ObjectSubmissionIndex => X3SubmissionOrder(CameraEventSlotAddress);
+
     [Property] public int Travel { get; set; }
     [Property] public bool Narrow { get; set; }
     [Property] public bool RequiresProgress { get; set; }

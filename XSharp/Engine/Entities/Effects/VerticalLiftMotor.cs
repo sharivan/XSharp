@@ -10,6 +10,11 @@ public sealed class VerticalLiftMotor : SpriteEffect
     private EntityReference<VerticalLift> lift;
     private Vector fraction;
     private bool retiring, initialVisibility;
+    // $07:E62D puts the motor in list 4. Its small-effect pass
+    // follows the hostile projectiles and precedes the deck in OBJ order.
+    protected override byte? OriginalObjectQueue => Engine?.CurrentGame == Content.OriginalGame.X3
+        ? (byte)4 : base.OriginalObjectQueue;
+    protected override int? ObjectSubmissionIndex => X3SubmissionOrder(CameraEventSlotAddress);
     public override bool InitializeInCurrentUpdate => true;
     public override bool UpdateAfterCamera => true;
     public int Image { get; private set; }

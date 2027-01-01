@@ -62,7 +62,7 @@ public abstract partial class BaseEngine
                 // $04:9C90 and $04:9CBC index distinct tables using the
                 // active pilot. Zero's second shot is full at both levels.
                 WeaponId = level == 1 && !(zero && second) ? (byte)1 : (byte)3,
-                ZeroFollowup = zero && second && owner.NativeArmFiringState.Active,
+                ZeroFollowup = second && owner.NativeArmFiringState.Active,
                 IsStoredArmShot = true,
                 InitialDirection = direction,
                 OverrideProfile = BusterProfile.X3
