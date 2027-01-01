@@ -23,11 +23,11 @@ public sealed class X2ImportedScanoutTests
     [EntranceVideo]
     [InlineData("neons", 1, 260, false)]
     [InlineData("burner", 1, 259, false)]
-    [InlineData("neons", 483, 484, false)]
+    [InlineData("neons", 483, 491, false)]
     [InlineData("burner", 380, 394, false)]
     [InlineData("neons", 1, 264, true)]
     [InlineData("burner", 1, 263, true)]
-    [InlineData("neons", 483, 484, true)]
+    [InlineData("neons", 483, 491, true)]
     public void X2ImportedScanoutComparesThePresentedStageAtTheSameDisplay(string route, int first, int last,
         bool playerBanks)
     {
@@ -68,8 +68,8 @@ public sealed class X2ImportedScanoutTests
                 Assert.Equal(display, game.Demo.Position);
                 if (display < first)
                     continue;
-                if (route == "neons" && display is 483 or 484)
-                    Assert.Equal(display == 484, game.Demo.TaskHeld);
+                if (route == "neons" && display is 483 or 484 or 485 or 490 or 491)
+                    Assert.Equal(display is 484 or 491, game.Demo.TaskHeld);
                 Assert.True(SHA256.HashData(raster.Scanout()).AsSpan().SequenceEqual(index.AsSpan(32 * display, 32)),
                     $"{route} RGB24 mismatch at display {display} with player banks {playerBanks}.");
             }

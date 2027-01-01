@@ -139,8 +139,11 @@ internal static class BusterSprites
         ArmFrame("CrossCore", 703, 667, 28, 28);
         ArmFrame("CrossRay", 608, 658, 14, 14);
         var x2Core = sheet.AddFrameSquence("X2/ArmCore", 0);
-        foreach (var box in new[] { new Box(200, 500, 186, 486, 28, 28), new Box(232, 500, 218, 484, 28, 32), new Box(266, 500, 252, 486, 28, 28) })
-            x2Core.AddFrame(box, Box.EMPTY_BOX);
+        // $54 images $02..$04 share a component pivot. The atlas repeats
+        // $02 before $04 and the two earlier crops are asymmetric.
+        x2Core.AddFrame(new Box(197, 500, 184, 488, 29, 24), Box.EMPTY_BOX);
+        x2Core.AddFrame(new Box(230, 500, 219, 484, 25, 32), Box.EMPTY_BOX);
+        x2Core.AddFrame(new Box(300, 500, 285, 485, 30, 30), Box.EMPTY_BOX);
         var satellite = new Box(151, 500, 143, 492, 16, 16);
         sheet.AddFrameSquence("X2/ArmSatellite", 0).AddFrame(satellite, Box.EMPTY_BOX);
         var trail = sheet.AddFrameSquence("X2/ArmTrail", 0);
