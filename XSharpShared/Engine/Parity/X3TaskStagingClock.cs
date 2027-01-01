@@ -7,10 +7,12 @@ internal readonly record struct X3StagingResume(X3NormalNmi NormalHandler, int R
 
 internal ref partial struct X3TaskReturnClock
 {
+    private enum PostSource { Staging, Released, IdleLoad }
+
     // Task zero has already yielded. $812E cleared $09CE before the final
     // descriptor started. Even a waiting $40 loader cannot run again until
     // the newly posted visit has returned from the player.
-    private X3TaskReturnClock(SnesNtscCpuClock phase, ReadOnlySpan<byte> state, bool retired = false)
+    private X3TaskReturnClock(SnesNtscCpuClock phase, ReadOnlySpan<byte> state, PostSource source = PostSource.Staging)
     {
         clock = phase;
         memory = state;
@@ -18,11 +20,12 @@ internal ref partial struct X3TaskReturnClock
             throw new ArgumentException("Expected X3 low WRAM.", nameof(state));
         if (Word(0x30) != 0x0102 || Word(0x34) != 0x138 || Word(0x36) != 0x13F ||
             (memory[0x139] & 0x34) != 0x34 || Word(0x13C) != 0x998E ||
-            memory[0x90] != (retired ? 0 : 3) || Word(0x96) != 0x2BF || memory[0xA0] != 0x60 ||
-            memory[0xF5] != (retired ? 0 : 1) ||
+            memory[0x90] != (source == PostSource.Staging ? 3 : 0) || Word(0x96) != 0x2BF ||
+            memory[0xA0] != (source == PostSource.IdleLoad ? 0 : 0x60) ||
+            memory[0xF5] != (source == PostSource.Staging ? 1 : 0) ||
             memory[0x9CE] != 0 || memory[0x9D0] != 0 || memory[0x9D1] is not (0 or 2) ||
             memory[0x9D5] != 0 || Word(0xC3) != 0xB1)
-            throw new NotSupportedException("Expected the matching staging descriptor and a saved player task.");
+            throw new NotSupportedException("Expected the matching scheduler descriptor and a saved player task.");
     }
 
     /// <summary>

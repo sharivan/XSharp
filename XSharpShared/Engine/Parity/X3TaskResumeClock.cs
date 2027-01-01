@@ -74,6 +74,8 @@ internal ref partial struct X3TaskReturnClock
 
     // $80FB is common to the ordinary empty descriptor and the exit of
     // the last live worker. The active task stack changes only at TXS.
+    private const int ResumePostedPlayer = 16 + 46 + 16 + 160 + 292;
+
     private (int Empty, X3TaskInterrupt Arrival) WaitForPlayer(NormalWork work)
     {
         WaitStep(work, 0x80FD, 22, 6); // REP
@@ -96,9 +98,8 @@ internal ref partial struct X3TaskReturnClock
 
         // $8106 untaken, INC $09CB, select $30. Its $0102 from the yield
         // resumes at $814B. The stacked RTS returns to BRA $9987.
-        const int resume = 16 + 46 + 16 + 160 + 292;
-        cpu += resume;
-        clock.AdvanceCpuWork(resume);
+        cpu += ResumePostedPlayer;
+        clock.AdvanceCpuWork(ResumePostedPlayer);
         return (empty, interrupt.Value);
     }
 

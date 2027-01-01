@@ -20,7 +20,7 @@ internal ref partial struct X3TaskReturnClock
             slice.RetiredAt != clock.MasterCycles || slice.Interrupt.HasValue ||
             slice.ResumeToBit.HasValue || slice.ResumeToRetire.HasValue)
             throw new ArgumentException("Expected the worker's uninterrupted retirement.", nameof(slice));
-        var path = new X3TaskReturnClock(clock, released, retired: true);
+        var path = new X3TaskReturnClock(clock, released, PostSource.Released);
         if (path.Word(0x92) != 0xB730)
             throw new NotSupportedException("Unexpected final worker entry.");
         return path.WorkerExit(admitted, portReady, path.Word(0x34) + 5);
