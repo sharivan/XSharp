@@ -18,14 +18,16 @@ internal static class X2EntrySpriteCounts
         6 => [-18],
         18 => [-6, 2, 10],
         19 or 20 => [1, 9, 17],
-        22 => [-4],
+        22 or 24 or 25 or 26 => [-4],
         23 => [-3],
+        27 => [-5],
         _ => throw new NotSupportedException("Unknown X2 Reploid frame.")
     };
 
     internal static ReadOnlySpan<sbyte> DiskBoy(int frame) => frame switch
     {
         4 => [-24, -18, -16, -14, -12, -11, -11, -10, -10, -9, -8, -8, -7, -7, -4, -3, -2, -2, -2, 0, 4, 5, 7],
+        12 or 13 => [-19, -14, -14, -11, -9, -8, -6, -6, -5, -4, -2, -2, 2, 2, 3, 3, 3],
         14 => [-20, -9, -9, -7, -7, -4, -4, -3, -3, -3, -3, 0, 2, 2, 2, 2, 4, 10, 10],
         21 => [-15, 1],
         _ => throw new NotSupportedException("Unknown X2 Disk Boy frame.")
@@ -42,6 +44,13 @@ internal static class X2EntrySpriteCounts
         12 => [-20, -20, -9, -9, -9, -6, -2, -1, 1, 1, 2, 4, 4, 6, 9],
         13 => [-20, -20, -9, -9, -6, -1, 1, 1, 4, 4, 6, 9],
         _ => throw new NotSupportedException("Unknown X2 Crystal Hunter pose.")
+    };
+
+    internal static ReadOnlySpan<sbyte> Scrap(int frame) => frame switch
+    {
+        1 => [-16, -15, -9, -9, -4, -4, 3],
+        2 => [-4],
+        _ => throw new NotSupportedException("Unknown X2 magnetic debris.")
     };
 
     internal static ReadOnlySpan<sbyte> Burner(int frame) => frame switch

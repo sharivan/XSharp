@@ -86,14 +86,16 @@ public readonly struct X2Cx4SpriteWork
                 for (int dy = -32; dy <= 8; dy += 8)
                     if (origin + dy is >= -15 and < 224) ++accepted;
             }
-            else if (record.Group == 0x0D && frame is <= 6 or 18 or 19 or 20 or 22 or 23
+            else if (record.Group == 0x0D && frame is <= 6 or >= 18 and <= 20 or >= 22 and <= 27
                 || record.Group == 0x10 && frame is >= 6 and <= 13
-                || record.Group == 0x26 && frame <= 2 || record.Group == 0x7D && frame is 4 or 14 or 21)
+                || record.Group == 0x26 && frame <= 2 || record.Group == 0x3B && frame is 1 or 2
+                || record.Group == 0x7D && frame is 4 or 12 or 13 or 14 or 21)
             {
                 var body = record.Group switch
                 {
                     0x10 => X2EntrySpriteCounts.Crystal(frame),
                     0x26 => X2EntrySpriteCounts.Burner(frame),
+                    0x3B => X2EntrySpriteCounts.Scrap(frame),
                     0x7D => X2EntrySpriteCounts.DiskBoy(frame),
                     _ => X2EntrySpriteCounts.Reploid(frame)
                 };

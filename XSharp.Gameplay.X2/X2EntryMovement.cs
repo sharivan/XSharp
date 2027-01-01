@@ -31,7 +31,7 @@ internal sealed class X2EntryMovement
     internal ulong Occupied;
     internal X2EntryActors Actors { get; }
     internal bool Active => charge != null;
-    internal ReadOnlySpan<byte> SmallFractions => fractions;
+    internal Span<byte> SmallFractions => fractions;
 
     internal X2EntryMovement(ReadOnlySpan<byte> ram)
     {

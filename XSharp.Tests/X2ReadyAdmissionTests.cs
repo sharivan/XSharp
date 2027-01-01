@@ -140,6 +140,7 @@ public sealed class X2ReadyAdmissionTests
     [InlineData(0x7D, 6)]
     [InlineData(0x7D, 8)]
     [InlineData(0x7D, 9)]
+    [InlineData(0xB5, 0)]
     public void EveryEntryEnemyScriptMatchesTheSourceAcrossCountdownAndLoop(byte sheet, byte id)
     {
         var bank = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!).AsSpan(0x2F * 32768, 32768);
@@ -222,6 +223,25 @@ public sealed class X2ReadyAdmissionTests
     }
 
     [WithSource]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void MagneticTransferUsesTheFieldPageAndSourceDescriptor(int page)
+    {
+        var image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
+        var metadata = image.AsSpan(6 * 32768, 32768);
+        int slot = 7;
+        Assert.Equal(0xB5, metadata[0x3B05 + slot]);
+        Assert.Equal(0, metadata[0x3B0D + slot]);
+        var bounds = metadata[(0x3B15 + 4 * slot)..];
+        Assert.Equal(0, BinaryPrimitives.ReadUInt16LittleEndian(bounds));
+        Assert.Equal(8191, BinaryPrimitives.ReadUInt16LittleEndian(bounds[2..]));
+        ushort table = BinaryPrimitives.ReadUInt16LittleEndian(metadata[(0x3B35 + 2 * slot)..]);
+        var update = new X2SpriteGraphicsControl().Step((byte)(page | 0x80), true, metadata[0x3AFD + slot],
+            table, 0, image.AsSpan(5 * 32768, 32768));
+        Assert.Equal(Assert.Single(update.Transfers), X2ObjectGraphicsLoader.MagneticPage(page));
+    }
+
+    [WithSource]
     [InlineData(0x11, 0)]
     [InlineData(0x11, 1)]
     [InlineData(0x10, 3)]
@@ -241,6 +261,14 @@ public sealed class X2ReadyAdmissionTests
     [InlineData(0x38, 1)]
     [InlineData(0x38, 2)]
     [InlineData(0x38, 3)]
+    [InlineData(0x3B, 1)]
+    [InlineData(0x3B, 2)]
+    [InlineData(0x7D, 12)]
+    [InlineData(0x7D, 13)]
+    [InlineData(0x0D, 24)]
+    [InlineData(0x0D, 25)]
+    [InlineData(0x0D, 26)]
+    [InlineData(0x0D, 27)]
     [InlineData(0x7D, 4)]
     [InlineData(0x7D, 14)]
     [InlineData(0x7D, 21)]

@@ -11,7 +11,8 @@ namespace XSharp.Gameplay.X2;
 /// pass can request its first transfer.</summary>
 internal sealed class X2EntryPalette
 {
-    private const ushort FirstInstruction = 0x8128;
+    private readonly ushort firstInstruction;
+    private readonly byte colors;
     private readonly Box gate;
     private readonly byte[] durations;
     private readonly byte destination;
@@ -41,9 +42,12 @@ internal sealed class X2EntryPalette
 
     internal X2EntryPalette(X2PalettePlacement placement, Box gate, PaletteAnimationData data)
     {
-        if (placement.Selector != 0x20 || placement.Slot >= 40 ||
-            data.LoopFrame != 0 || data.Frames.Length != 6 || data.FirstColor is < 0 or > 127 ||
-            data.Frames.Any(f => f.Duration is < 1 or > 255 || f.Colors.Length != 4))
+        bool field = placement.Selector == 0x1C;
+        firstInstruction = field ? (ushort)0x80F0 : (ushort)0x8128;
+        colors = field ? (byte)3 : (byte)4;
+        if (!field && placement.Selector != 0x20 || placement.Slot >= 40 ||
+            data.LoopFrame != 0 || data.Frames.Length != (field ? 4 : 6) || data.FirstColor is < 0 or > 127 ||
+            data.Frames.Any(f => f.Duration is < 1 or > 255 || f.Colors.Length != colors))
             throw new NotSupportedException("Expected the X2 entrance palette program.");
         Task = new(placement.Selector);
         Placement = placement;
@@ -64,13 +68,15 @@ internal sealed class X2EntryPalette
 
     internal X2PaletteFrame Next(ushort instruction)
     {
-        // $05:8126. The last two steps reuse the third and second rows.
-        // Source addresses retain the indexed page-crossing costs only.
-        ReadOnlySpan<ushort> sources = [0xEA46, 0xEA4E, 0xEA56, 0xEA5E, 0xEA56, 0xEA4E];
-        int index = instruction == 0 ? 0 : 1 + (instruction - FirstInstruction) / 3;
+        // $05:80EE and $05:8126. The latter reuses two earlier
+        // rows. Addresses retain the indexed page-crossing costs only.
+        ReadOnlySpan<ushort> sources = Placement.Selector == 0x1C
+            ? [0xE9F4, 0xE9FA, 0xEA00, 0xEA06]
+            : [0xEA46, 0xEA4E, 0xEA56, 0xEA5E, 0xEA56, 0xEA4E];
+        int index = instruction == 0 ? 0 : 1 + (instruction - firstInstruction) / 3;
         bool loop = index == durations.Length;
         if (loop) index = 0;
-        return new((ushort)(FirstInstruction + index * 3), sources[index], durations[index], destination, 4, loop);
+        return new((ushort)(firstInstruction + index * 3), sources[index], durations[index], destination, colors, loop);
     }
 
     internal int Visit(X2GraphicsTransferQueue queue, ushort x, ushort y, byte health)

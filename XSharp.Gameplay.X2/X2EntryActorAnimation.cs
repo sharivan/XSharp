@@ -31,7 +31,8 @@ internal static class X2EntryActorAnimation
         (0x7D, 5, new(0xF325, [new(127, 128, 2)], 0)),
         (0x7D, 6, new(0xF32A, [new(3, 0, 16), new(3, 0, 20), new(3, 0, 19), new(2, 0, 17), new(3, 128, 18)], 0)),
         (0x7D, 8, new(0xF346, [new(127, 128, 14)], 0)),
-        (0x7D, 9, new(0xF34B, [new(127, 128, 21)], 0))
+        (0x7D, 9, new(0xF34B, [new(127, 128, 21)], 0)),
+        (0xB5, 0, new(0xD6EC, [new(2, 0, 0), new(2, 128, 1)], 0))
     ];
 
     internal static int Start(byte sheet, byte id)

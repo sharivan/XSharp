@@ -25,6 +25,13 @@ internal sealed class X2SteadyMagneticField
     internal (ushort X, ushort Y, short Speed, short Target) Fragment(int slot) =>
         pieces[slot]?.State ?? throw new InvalidOperationException("Expected an active X2 magnetic fragment.");
     private X2PaletteUploadTask? palette;
+    private readonly PaletteAnimationData? entryProgram;
+    private X2EntryPalette? entryPalette;
+    internal X2PaletteUploadTask? Palette => palette;
+    // The graphics upload consumes the request bit. Retain the original
+    // script cell for Advance and expose the flags left in the actor slot.
+    internal X2PlayerAnimationState? Animation => firstGraphics || animation is not { } pose
+        ? animation : pose with { FrameFlags = (byte)(pose.FrameFlags & 127) };
     private X2PlayerAnimationState? animation;
     private bool firstGraphics = true;
     private readonly X2SpriteGraphicsControl graphics = new();
@@ -46,6 +53,16 @@ internal sealed class X2SteadyMagneticField
         control.Reset(downward: false, initialDelay: 10);
     }
 
+    internal X2SteadyMagneticField(X2MagneticFieldTask owner, Box area, PaletteAnimationData program)
+    {
+        if (owner.Subtype != 0 || owner.Routine != 0 || owner.Retired)
+            throw new NotSupportedException("Expected the X2 steady upward field before its first visit.");
+        Owner = owner;
+        bounds = area;
+        entryProgram = program;
+        control.Reset(downward: false, initialDelay: 10);
+    }
+
     private static ushort Word(ReadOnlySpan<byte> bank, int offset) =>
         BinaryPrimitives.ReadUInt16LittleEndian(bank[offset..]);
 
@@ -63,8 +80,9 @@ internal sealed class X2SteadyMagneticField
             graphicsReleased = true;
             return 518;
         }
-        var table = image.Slice(6 * 32768, 32768);
-        var scripts = image.Slice(0x2F * 32768, 32768);
+        bool entry = image.IsEmpty && entryProgram != null;
+        var table = entry ? default : image.Slice(6 * 32768, 32768);
+        var scripts = entry ? default : image.Slice(0x2F * 32768, 32768);
         const int variant = 7;
         int work;
         if (animation is not { } pose)
@@ -72,14 +90,15 @@ internal sealed class X2SteadyMagneticField
             // $ACC9 compares both header bytes and then ID and subtype.
             // Distinct owners of this field have already been excluded.
             work = 4726 - 1178 + 210 * (BitOperations.PopCount(occupied) - 1);
-            animation = X2ActorAnimationWork.Set(scripts, table[0x3B05 + variant], table[0x3B0D + variant], ref work);
+            animation = X2ActorAnimationWork.Set(scripts, entry ? (byte)0xB5 : table[0x3B05 + variant],
+                entry ? (byte)0 : table[0x3B0D + variant], ref work);
             return work;
         }
 
         int region = 0x3B15 + variant * 4;
-        if (cameraX < Word(table, region))
+        if (!entry && cameraX < Word(table, region))
             throw new NotSupportedException("Unexpected lower bound in the X2 field graphics row.");
-        if (cameraX >= Word(table, region + 2))
+        if (cameraX >= (entry ? 8191 : Word(table, region + 2)))
         {
             graphicsEnding = true;
             return 544;
@@ -88,11 +107,13 @@ internal sealed class X2SteadyMagneticField
         animation = X2ActorAnimationWork.Advance(pose, scripts, ref work);
         if (!firstGraphics && pose.Remaining > 1)
             return work;
-        var update = graphics.Step(animation.Value.FrameFlags, true, table[0x3AFD + variant],
-            Word(table, 0x3B35 + variant * 2), 0, image.Slice(5 * 32768, 32768));
+        IReadOnlyList<X2SpriteTileTransfer> transfers = entry
+            ? [X2ObjectGraphicsLoader.MagneticPage(animation.Value.FrameFlags & 127)]
+            : graphics.Step(animation.Value.FrameFlags, true, table[0x3AFD + variant],
+                Word(table, 0x3B35 + variant * 2), 0, image.Slice(5 * 32768, 32768)).Transfers;
         firstGraphics = false;
-        queue.Append(update.Transfers);
-        return work + 694 + 1060 * update.Transfers.Count;
+        queue.Append(transfers);
+        return work + 694 + 1060 * transfers.Count;
     }
 
     // $29:D25A uses X's coordinates. The horizontal lifetime margin
@@ -105,10 +126,12 @@ internal sealed class X2SteadyMagneticField
         if (Owner.Retired || (occupied & bit) == 0 || occupied >> 40 != 0 || enemies >= 0x8000)
             throw new InvalidOperationException("Expected the linked X2 field and both slot masks.");
         if (Owner.Routine == 0)
-            return Owner.Visit(occupied, bit, x, y, bank06, queue);
+            return entryProgram == null ? Owner.Visit(occupied, bit, x, y, bank06, queue)
+                : Owner.VisitEntry(occupied, x, y, bounds, queue);
         if (!MagneticFieldControl.InRange(bounds, x, y))
         {
-            int work = Owner.Visit(occupied, bit, x, y, bank06, queue);
+            int work = entryProgram == null ? Owner.Visit(occupied, bit, x, y, bank06, queue)
+                : Owner.VisitEntry(occupied, x, y, bounds, queue);
             occupied &= ~bit;
             if (PaletteSlot is int paletteIndex)
             {
@@ -190,8 +213,13 @@ internal sealed class X2SteadyMagneticField
                 if (palette == null)
                 {
                     handlers[count++] = X2SmallObjectWorkPlanner.StartPalette(slot, occupied).IntrinsicMasterCycles;
-                    palette = new(0x1C);
+                    if (entryProgram != null)
+                        entryPalette = new(new((byte)slot, 0x1C, Owner.X, Owner.Y, 0),
+                            new(0, 0, 4863, 8191), entryProgram);
+                    palette = entryPalette?.Task ?? new(0x1C);
                 }
+                else if (entryPalette != null)
+                    handlers[count++] = palette.Visit(queue, entryPalette, playerX, playerY, health).IntrinsicMasterCycles;
                 else
                     handlers[count++] = palette.Visit(queue, image.Slice(5 * 32768, 32768),
                         image.Slice(6 * 32768, 32768), 1, playerX, playerY, health).IntrinsicMasterCycles;

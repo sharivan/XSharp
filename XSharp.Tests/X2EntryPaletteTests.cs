@@ -18,12 +18,12 @@ public sealed class X2EntryPaletteTests
         }
     }
 
-    private static PaletteAnimationData Program()
+    private static PaletteAnimationData Program(byte selector = 0x20)
     {
         var path = Path.Combine(NativeLevelAnimationTests.Root, "XSharp.LevelSandbox", "Assets", "Levels",
             "X2", "01.xlevel");
         using var archive = ZipFile.OpenRead(path);
-        using var stream = archive.GetEntry("animations/palette-20.json")!.Open();
+        using var stream = archive.GetEntry($"animations/palette-{selector:X2}.json")!.Open();
         return JsonSerializer.Deserialize<PaletteAnimationData>(stream)!;
     }
 
@@ -46,13 +46,20 @@ public sealed class X2EntryPaletteTests
     }
 
     [WithImage]
-    public void ThePackageProgramMatchesEveryCountdownWriteAndLoopAcrossTheGate()
+    public void ThePackageProgramMatchesEveryCountdownWriteAndLoopAcrossTheGate() =>
+        Compare(Placement, 13);
+
+    [WithImage]
+    public void TheFieldChildUsesThreeColorsAndLoopsAfterFourSteps() =>
+        Compare(new(4, 0x1C, 896, 928, 0), 16);
+
+    private static void Compare(X2PalettePlacement placement, int expectedWrites)
     {
         var image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
         var bank05 = image.AsSpan(5 * 32768, 32768);
         var bank06 = image.AsSpan(6 * 32768, 32768);
-        var entry = new X2EntryPalette(Placement, Bounds, Program());
-        var expected = new X2PaletteUploadTask(0x20);
+        var entry = new X2EntryPalette(placement, Bounds, Program(placement.Selector));
+        var expected = new X2PaletteUploadTask(placement.Selector);
         var first = new X2GraphicsTransferQueue();
         var second = new X2GraphicsTransferQueue();
         int writes = 0;
@@ -72,6 +79,6 @@ public sealed class X2EntryPaletteTests
             first.Acknowledge();
             second.Acknowledge();
         }
-        Assert.Equal(13, writes);
+        Assert.Equal(expectedWrites, writes);
     }
 }

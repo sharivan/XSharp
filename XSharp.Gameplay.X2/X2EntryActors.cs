@@ -10,6 +10,8 @@ internal sealed class X2EntryActors
     private readonly ushort[] links = new ushort[15];
     private int linked;
     private ushort retiringShields;
+    private X2SteadyMagneticField? graphics;
+    private int graphicsSlot = -1;
 
     internal X2EntryBurst? Burst { get; private set; }
     internal X2EntryDiskBoy? Disk { get; private set; }
@@ -27,6 +29,24 @@ internal sealed class X2EntryActors
             if (ram[address + 1] != 0) Occupied |= (ushort)(1 << i);
             fractionX[i] = ram[address + 4];
             fractionY[i] = ram[address + 7];
+        }
+    }
+
+    internal void SyncFieldGraphics(X2SteadyMagneticField field)
+    {
+        if (field.GraphicsActive)
+        {
+            if (graphics != null && !ReferenceEquals(graphics, field))
+                throw new NotSupportedException("Overlapping X2 field graphics tasks.");
+            graphics = field;
+            graphicsSlot = field.GraphicsSlot!.Value;
+            Occupied |= (ushort)(1 << graphicsSlot);
+        }
+        else if (ReferenceEquals(graphics, field))
+        {
+            Occupied &= (ushort)~(1 << graphicsSlot);
+            graphics = null;
+            graphicsSlot = -1;
         }
     }
 
@@ -71,6 +91,12 @@ internal sealed class X2EntryActors
                 handlers[count++] = X2DiskBoyHopWork.Retire(false).ShieldMasterCycles;
                 retiringShields ^= bit;
                 Occupied ^= bit;
+                continue;
+            }
+            if (slot == graphicsSlot && graphics is { } field)
+            {
+                handlers[count++] = field.VisitGraphics(Occupied, clock.CameraX, [], clock.Loader.Queue);
+                SyncFieldGraphics(field);
                 continue;
             }
             if (Disk is { } disk)

@@ -16,6 +16,7 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
     private readonly X2CameraPlacementStream? columns;
     private readonly BaseEngine engine;
     private readonly X2EntryMovement movement;
+    private readonly X2ActorGraphics? initialScrap;
     internal X2EntryActors Actors => movement.Actors;
     internal X2ChargeParticleTask Particle => movement.Particle;
     internal ReadOnlySpan<byte> Items => movement.Items;
@@ -65,6 +66,7 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
             if (ram[address + 1] != 0)
                 throw new NotSupportedException("Stale X2 small-object headers require a duplicate scan.");
         movement = new(ram);
+        initialScrap = X2EntryMagneticField.InitialScrap(ram);
         player = new(spawn, inventory, (ushort)(start.PlayerX256 >> 8), start.PlayerY256, ram[0xA3C]);
         // READY installed normal tracking speed and targets after the
         // saved transfer. Only the two rectangles precede installation.
@@ -149,12 +151,6 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
                 Marker = null;
             }
         }
-        if (Field is { } field)
-        {
-            small[handlers++] = field.Visit(ref movement.Occupied, (ushort)(Clock.Player.Motion.XRaw >> 8),
-                (ushort)(Clock.Player.Motion.YRaw >> 8), Clock.Loader.Queue);
-            if (field.Owner.Retired) Field = null;
-        }
         if (Impact != null)
         {
             small[handlers++] = movement.VisitImpact(Clock, out var spark);
@@ -184,6 +180,14 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
             if (Actors.Burst?.Flash is { } flash) sprites[count++] = flash;
             handlers += movement.VisitEffects(Clock, small[handlers..], sprites, ref count, out sparks);
         }
+        if (!paused && Field is { } field)
+        {
+            handlers += field.Visit(Clock, Actors, ref movement.Occupied, movement.SmallFractions,
+                Inventory.Health, initialScrap, small[handlers..], behind[rear..], out int submitted);
+            rear += submitted;
+            counts[3] += (byte)submitted;
+            if (field.Owner.Retired && field.Active!.Fragments == 0) Field = null;
+        }
         // $E9 receives the pickup, arm, shield and dust in this order. $EA receives the fixed
         // charge and Disk Boy before small-pool sparks.
         int front = count - sparks;
@@ -206,7 +210,7 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
         int linked = 0;
         if (Palette != null) links[linked++] = Palette.Placement.PlacementAddress;
         if (Marker.HasValue) links[linked++] = Marker.Value.PlacementAddress;
-        if (Field != null) links[linked++] = Field.Owner.PlacementAddress;
+        if (Field is { Owner.Retired: false }) links[linked++] = Field.Owner.PlacementAddress;
         var placements = new X2TriggerPlacementBuffer(occupiedTriggers, Actors.Occupied, true, movement.Occupied,
             links[..linked])
         {

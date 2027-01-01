@@ -47,10 +47,14 @@ public sealed class X2ObjectGraphicsLoader : XSharp.Engine.IX2ObjectGraphicsTask
         if (Phase != X2ObjectGraphicsPhase.Inactive && Stage != stage) return;
         if (Stage != stage) Queue.ForgetObjectSources();
         Stage = stage;
-        // $06:BB43 selects the two $05:85E9 descriptors. Both replace
-        // 16 tiles at the same VRAM word address.
-        Queue.Append([new(0x80, 0x2800, 0x2BF300 + 512 * page, 512)]);
+        Queue.Append([MagneticPage(page)]);
     }
+
+    // $06:BB43 selects the two $05:85E9 descriptors. Both replace
+    // 16 tiles at the same VRAM word address.
+    internal static X2SpriteTileTransfer MagneticPage(int page) => (uint)page <= 1
+        ? new(0x80, 0x2800, 0x2BF300 + 512 * page, 512)
+        : throw new NotSupportedException("Expected one of the two X2 magnetic pages.");
 
     void XSharp.Engine.IX2ObjectGraphicsTask.RequestStagePalette(int stage, int selector)
     {

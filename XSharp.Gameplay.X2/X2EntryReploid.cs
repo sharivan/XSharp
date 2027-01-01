@@ -124,6 +124,9 @@ internal sealed class X2EntryReploid(X2PendingEnemy placement, byte fractionX, b
         }
         pose = work.Animation;
         Retiring = work.Retiring;
+        // $01:BE3B unlinks the support and writes four to both
+        // routine and action. The landing or jump step survives.
+        if (Retiring) Action = 4;
         Body = work.Sprite?.InEnemySlot(placement.Slot);
         return work.HandlerMasterCycles;
     }
