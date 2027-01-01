@@ -27,7 +27,7 @@ public abstract class Weapon : Sprite,IWeaponAttackIdentity
         spriteSheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource("Sprites.X.Weapons.png");
 
         AddSequences(spriteSheet);
-        Engine.PrecacheX2LifeImages(spriteSheet);
+        Engine.PrecacheX2PickupImages(spriteSheet);
         spriteSheet.ReleaseCurrentTexture();
     }
 

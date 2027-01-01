@@ -61,6 +61,10 @@ public abstract partial class BaseEngine
         {
             HealthCapacity++;
             Player.Health++;
+            // $01:E4CA updates $09FF and $1FD1 during the hold. The HUD
+            // does not run its usual post-think until the player resumes.
+            if (HP is { Alive: true, MarkedToRemove: false } meter && !IsInterfaceEntity(meter))
+                meter.RefreshPlayerHealth();
             PlayHealthRecoveryTick();
         }
 

@@ -109,7 +109,7 @@ public abstract partial class BaseEngine
         finally { texture.UnlockRectangle(); }
     }
 
-    internal void PrecacheX2LifeImages(SpriteSheet weapons)
+    internal void PrecacheX2PickupImages(SpriteSheet weapons)
     {
         if (weapons.CurrentTexture?.Format != Format.A8R8G8B8)
             return;
@@ -124,6 +124,40 @@ public abstract partial class BaseEngine
                 frame = AddX2AtlasFrame(weapons, weapons.CurrentTexture, source[i].SourceBox,
                     source[i].Hitbox, colors, lifeUp: true);
             indexed.Add(frame);
+        }
+        PrecacheX2Hearts(weapons);
+    }
+
+    private static void PrecacheX2Hearts(SpriteSheet weapons)
+    {
+        var source = weapons.GetFrameSequence("HeartTank");
+        if (source is not { Count: 44 }) return;
+        var images = weapons.AddFrameSquence("X2/HeartTank");
+        for (int i = 0; i < source.Count; i += 11)
+        {
+            // $0E:FEBD..FEF0. Tops relative to the slot are -8,-7,-6,-7.
+            // The placed tank's common draw offset already adds eight.
+            var crop = source[i].SourceBox;
+            var box = new Box(crop.Origin.X, crop.Origin.Y - 1, crop.Left, crop.Top, crop.Width, crop.Height);
+            var frame = images.AddFrame(box, source[i].Hitbox, 11, i == 0);
+            if (i < 22 || frame.Texture == null) continue;
+
+            // The shared atlas has a split rim on 02 and 03. Move just
+            // the misplaced segment left in these private X2 crops.
+            var pixels = frame.Texture.LockRectangle();
+            try
+            {
+                for (int y = 0; y < 2; ++y)
+                {
+                    var row = pixels.DataPointer + y * pixels.Pitch;
+                    int start = i == 22 ? 3 : 1;
+                    for (int x = start; x < start + 6; ++x)
+                        Marshal.WriteInt32(row, 4 * x, Marshal.ReadInt32(row, 4 * (x + 1)));
+                    if (i == 22)
+                        Marshal.WriteInt32(row, 4 * 9, 0);
+                }
+            }
+            finally { frame.Texture.UnlockRectangle(); }
         }
     }
 

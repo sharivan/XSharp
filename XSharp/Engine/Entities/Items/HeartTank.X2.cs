@@ -1,3 +1,5 @@
+using XSharp.Engine.Graphics;
+using XSharp.Graphics;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Serialization;
 
@@ -16,6 +18,15 @@ public partial class HeartTank
         ? X2PreEnemySubmissionOrder(CameraEventSlotAddress) : base.ObjectSubmissionIndex;
     protected override byte? OriginalObjectQueue => CameraEventSlotAddress != 0 && X2PlacedHeart
         ? (byte)0 : base.OriginalObjectQueue;
+
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        if (X2PlacedHeart && SpriteSheet.GetFrameSequence("X2/HeartTank") is { } images &&
+            (uint)animation.CurrentFrame < images.Count)
+            animation.Render(target, images[animation.CurrentFrame]);
+        else
+            base.RenderAnimation(target, animation);
+    }
 
     internal bool CanRestoreX2Opening => X2PlacedHeart && Alive && !MarkedToRemove && !Collected && !HasCollectionCarrier;
 
