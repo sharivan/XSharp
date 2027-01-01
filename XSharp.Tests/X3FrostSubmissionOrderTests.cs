@@ -49,7 +49,6 @@ public sealed class X3FrostSubmissionOrderTests
     private static Cx4SpriteRecord Geometry(Sprite sprite)
     {
         int frame = sprite.CurrentAnimation?.CurrentFrame ?? 0;
-        ReadOnlySpan<byte> explosion = [5, 6, 6, 5, 5, 5, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10, 10, 10, 11, 11, 13, 13];
         ReadOnlySpan<byte> health = [7, 8, 8, 9, 9, 8, 8, 7];
         var (sheet, image) = sprite switch
         {
@@ -58,9 +57,8 @@ public sealed class X3FrostSubmissionOrderTests
             EarthCommanderSprite => (9, frame),
             Crablaster or CrablasterShot or CrablasterShellPiece => (0x20, frame),
             X3FrostShieldWeapon or X3FrostFragment => (0x10, frame),
-            X3SmallExplosionEffect => (8, explosion[frame]),
-            X3DashDust => (0x17, frame switch { 0 => 3, 4 => 4, 9 => 5, 14 => 6, 17 => 7, 20 => 31,
-                _ => throw new InvalidDataException("Unexpected dash dust step.") }),
+            X3SmallExplosionEffect => (8, ExplosionImage(frame)),
+            X3DashDust => (0x17, DustImage(frame)),
             X3GroundDashSpark spark => (spark.Sheet, spark.Image),
             BigHealthRecover { CurrentAnimation.Name: "BigHealthRecoverDropping" } => (0x12, 2),
             SmallHealthRecover { CurrentAnimation.Name: "SmallHealthRecoverDropping" } => (0x12, 6),

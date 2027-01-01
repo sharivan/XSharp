@@ -16,7 +16,7 @@ public sealed partial class X3CameraSequenceTests
         private int pointers, orbiters, treads, released, pairs;
         internal (int, int, int, int, int) Totals => (pointers, orbiters, treads, released, pairs);
 
-        private readonly record struct Draw(ushort Slot, byte Selector)
+        private readonly record struct Draw(ushort Slot, byte Selector, Entity Actor)
         {
             public int Group => Sprite.ObjectDrawGroup(Selector)!.Value;
             public int Position => Sprite.X3SubmissionOrder(Slot)!.Value;
@@ -30,7 +30,7 @@ public sealed partial class X3CameraSequenceTests
             foreach (var (slot, sprite) in X3ActorSubmissions.FrontToBack(game, queues))
             {
                 bool player = sprite == game.Player;
-                var draw = new Draw(slot, player ? (byte)0 : sprite.ReleasedQueue!.Value);
+                var draw = new Draw(slot, player ? (byte)0 : sprite.ReleasedQueue!.Value, sprite);
                 int group = player ? Sprite.PlayerDrawGroup : draw.Group;
                 int position = player ? 0 : draw.Position;
                 int plane = queues[sprite].Layer + 2;
@@ -50,7 +50,7 @@ public sealed partial class X3CameraSequenceTests
             {
                 if (mount.ReleasedSubmission == 0) continue;
                 released++;
-                yield return new(mount.ReleasedSubmission, mount.ReleasedQueue!.Value);
+                yield return new(mount.ReleasedSubmission, mount.ReleasedQueue!.Value, mount);
             }
             // The history readers are logical effects. Caterkiller
             // draws the belt with its body. Both use separate records.
@@ -62,11 +62,11 @@ public sealed partial class X3CameraSequenceTests
                 {
                     case X3ArmOrbTrail { Submitted: true } trail:
                         orbiters++;
-                        yield return new(slot, trail.Selector);
+                        yield return new(slot, trail.Selector, trail);
                         break;
-                    case Caterkiller.TreadRecord { Submitted: true }:
+                    case Caterkiller.TreadRecord { Submitted: true } tread:
                         treads++;
-                        yield return new(slot, 6);
+                        yield return new(slot, 6, tread);
                         break;
                 }
             }
@@ -85,6 +85,7 @@ public sealed partial class X3CameraSequenceTests
                 BinaryPrimitives.WriteUInt16LittleEndian(state.AsSpan(at), draw.Slot);
                 state[draw.Slot + 18] = draw.Selector;
                 CheckAndPublish(state, scene, sample, draw.Slot + 18, 1);
+                PublishImage(scene, sample, draw.Slot, ProjectActor(draw.Actor));
                 pointers++;
             }
             var armor = game.Player.X3Followers;

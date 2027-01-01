@@ -45,7 +45,9 @@ public sealed class CrablasterShellPiece : SpriteEffect, IX3TaskActor
             piece.Origin = piece.slot.ApplyFractions(body.Origin);
             piece.Layer = body.Layer;
             piece.facing = (flip & 64) != 0 ? body.Direction.Oposite() : body.Direction;
-            piece.flipped = destroyed && (body.UpsideDown ^ ((flip & 128) != 0));
+            // $02:D9FE copies the parent's flags for a broken shell.
+            // Only the lethal path additionally XORs a random orientation.
+            piece.flipped = body.UpsideDown ^ ((flip & 128) != 0);
             piece.Spawn();
         }
     }

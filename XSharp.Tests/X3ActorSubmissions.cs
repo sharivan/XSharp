@@ -33,4 +33,17 @@ internal static class X3ActorSubmissions
             }
         }
     }
+
+    internal static byte ExplosionImage(int frame)
+    {
+        ReadOnlySpan<byte> explosion = [5, 6, 6, 5, 5, 5, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10, 10, 10, 11, 11, 13, 13];
+        return explosion[frame];
+    }
+
+    internal static byte DustImage(int frame) =>
+        frame switch
+        {
+            0 => 3, 4 => 4, 9 => 5, 14 => 6, 17 => 7, 20 => 31,
+            _ => throw new InvalidDataException("Unexpected dash dust step.")
+        };
 }
