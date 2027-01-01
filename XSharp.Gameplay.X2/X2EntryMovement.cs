@@ -202,14 +202,15 @@ internal sealed class X2EntryMovement
             floorState = 0;
         else if (dispatch.Player.Mode == 8 && prior.Mode != 8)
             floorState = 8;
-        scoped ReadOnlySpan<int> armEffects = Flight.EffectHandlers;
+        int particleCycles = 0;
         if (Particle.Active)
         {
-            if (!armEffects.IsEmpty)
+            if (!Flight.EffectHandlers.IsEmpty)
                 throw new NotSupportedException("The X2 arm trails still own the charge pool.");
             clock.VisitChargeParticle(Particle, Flight.Player.ArmCharge, Inventory.Health, true);
-            armEffects = Particle.HandlerMasterCycles == 0 ? [] : [Particle.HandlerMasterCycles];
+            particleCycles = Particle.HandlerMasterCycles;
         }
+        scoped ReadOnlySpan<int> armEffects = particleCycles == 0 ? Flight.EffectHandlers : [particleCycles];
         if (grant is { } heart)
             ResolveGrant(clock, heart, Flight.WeaponHandlers, armEffects, tile);
         else
