@@ -143,6 +143,11 @@ public abstract class BusterWeapon : Weapon, IBusterAttack
             return;
         }
         x1ShotPool = shots;
+        // The sprite was inserted before reservation. $80:D23D walks the
+        // shot records from $1228 up, including a newly reused lower slot.
+        if (shots.Pool.UsesNativeSlots)
+            RefreshObjectOrder();
+
         // $83:8C52 excludes full charge until the first visible muzzle.
         // $81:A576 clears the gate immediately for lemons and semi-charges.
         // Neither path resets the integer contact words.

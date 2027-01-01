@@ -12,6 +12,8 @@ import json
 from pathlib import Path
 
 import compare_movie_scene as scene
+from movie_scene_actors import SUBMISSION_GROUPS
+from movie_scene_actors_x1 import POOLS
 from verified_movies import ROOT, require
 
 
@@ -27,6 +29,43 @@ ROUTES = {
 ORDER = 'R L X A Right Left Down Up Start Select Y B'.split()
 OUTCOMES = ('matched', 'unlinked', 'ambiguous', 'selectorMismatch', 'unmappedSelector')
 COUNTS = ('equal', 'different', 'unavailable')
+
+
+# $80:D23D..D29D visits each pool in ascending address order. The
+# $0C98 group has no paired owner in these five port replays.
+SWEEPS = ('shot', 'child', 'item', 'enemy', 'effect')
+RANK = {slot: (SWEEPS.index(pool), slot)
+        for pool, start, end, size in POOLS if pool in SWEEPS for slot in range(start, end, size)}
+
+
+class SweepProjection:
+    """Separate diagnostic for X1 queues sampled after their count was cleared.
+
+    A normal sweep predicts submission order. It cannot prove that a given
+    pair was packed. Never add these pairs to the measured order totals.
+    """
+    def __init__(self, raw):
+        self.raw = raw
+        self.counts = dict(consistent=0, inverted=0, excluded=0)
+
+    def __call__(self, frame, address, peer, native, managed):
+        if native is not None and managed is not None:
+            return
+        base = frame * scene.SIZE
+
+        def queue(addr):
+            selector = self.raw[base + addr + 18]
+            return SUBMISSION_GROUPS.get(10 if selector & 128 else selector)
+
+        group = queue(address)
+        if (managed is None or address not in RANK or peer not in RANK or
+                group is None or group != queue(peer) or self.raw[base + 0xE7 + (group if group < 3 else group - 1)]):
+            self.counts['excluded'] += 1
+        elif int(RANK[address] < RANK[peer]) == managed:
+            self.counts['consistent'] += 1
+        else:
+            self.counts['inverted'] += 1
+            self.counts.setdefault('firstInversion', dict(frame=frame, address=address, peer=peer))
 
 
 def capture(route):
@@ -98,7 +137,8 @@ def compare(route, trace):
     # MovieSceneTrace requires an input identity. The port replay uses the
     # low-memory digest here and never publishes it as a movie digest.
     identity = dict(movieSha256=pin, game='x1', core='unspecified', inputs=len(pad) - 1)
-    report = scene.compare_records(trace, identity, pad, lambda: io.BytesIO(raw), pin)
+    projection = SweepProjection(raw)
+    report = scene.compare_records(trace, identity, pad, lambda: io.BytesIO(raw), pin, order_observer=projection)
     # Keep previously reviewed field counts independent from the additional
     # graphics comparisons, including pending and hidden owner visits.
     layers = {'player': report['metrics'].pop('playerObjPriority')}
@@ -112,7 +152,7 @@ def compare(route, trace):
                            emptyLinked=pool['emptyLinked'], firstMismatch=first, fields=fields(pool['metrics']))
     return dict(clips=list(ROUTES[route]), states=report['comparedStates'], sceneSha256=report['sceneSha256'],
                 unmapped=report['unmapped'], globals=fields(report['metrics']), layers=fields(layers),
-                order=report['actorComparison']['sameLayerOrder'], pools=pools)
+                order=report['actorComparison']['sameLayerOrder'], sweepProjection=projection.counts, pools=pools)
 
 
 def main():

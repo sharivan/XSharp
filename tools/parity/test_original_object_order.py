@@ -42,6 +42,38 @@ class OriginalObjectOrder(unittest.TestCase):
     def test_x1(self):
         self.scan("X1")
 
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X1"), "Supply X1 USA")
+    def test_x1_reused_shot_is_submitted_before_a_surviving_higher_record(self):
+        from test_x1_bank83_weapons import WEAPON, weapon, visit
+
+        image = asm.load_game("X1")
+        low, high, last = WEAPON, WEAPON + 64, WEAPON + 128
+        for selector in (0, 1, 3):
+            with self.subTest(selector=selector):
+                p = weapon(image, 0, True, pose=17)
+                p.put(high, 1)
+                p.put(high + 10, selector)
+                p.put(high + 60, 34)
+                visit(p, sweep=True)
+                # The full charge has no visible muzzle until the next visit.
+                self.assertEqual(p.byte(0xE8), 1 if selector == 3 else 2)
+                p.put(low, 0)
+                p.put(0xE8, 0)
+                visit(p, sweep=True)
+                self.assertEqual((p.byte(0xE8), p.word(0x960)), (1, high))
+
+                # Two new pellets bracket the live record. Read the counted
+                # prefix immediately after $80:D3F3, before the packer clears it.
+                for addr in (low, last):
+                    for field in range(64):
+                        p.put(addr + field, 0)
+                    p.put(addr, 1)
+                    p.put(addr + 60, 34)
+                p.put(0xE8, 0)
+                visit(p, sweep=True)
+                self.assertEqual(p.byte(0xE8), 3)
+                self.assertEqual([p.word(0x960 + 2 * i) for i in range(3)], [low, high, last])
+
     def test_x2(self):
         self.scan("X2")
 

@@ -82,6 +82,41 @@ class PortReplayTests(unittest.TestCase):
                 self.assertEqual(counts.get('firstDifference', {}).get('frame'), expected[3])
                 self.assertLess(counts['firstUnavailable']['frame'], self.report['routes'][key]['states'])
 
+    def test_ordinary_sweep_is_only_a_prediction_for_empty_lists(self):
+        for key, result in self.report['routes'].items():
+            with self.subTest(route=key):
+                self.assertEqual(result['sweepProjection'], dict(consistent=result['order']['unavailable'],
+                                                                inverted=0, excluded=0))
+
+    def test_sweep_does_not_consume_old_pointers_or_replace_a_measured_result(self):
+        memory = bytearray(port.scene.SIZE * 2)
+        low, high, enemy = 0x1228, 0x1268, 0x0E68
+        projection = port.SweepProjection(memory)
+        memory[0x960:0x964] = bytes.fromhex('68 12 28 12')
+        projection(0, low, high, 0, 1)  # measured, never included
+        projection(0, low, high, None, 1)
+        projection(0, high, low, None, 0)
+        projection(0, enemy, high, None, 0)  # enemy sweep follows all shots
+        projection(1, low, high, None, 0)
+        self.assertEqual(projection.counts, dict(consistent=3, inverted=1, excluded=0,
+                                                firstInversion=dict(frame=1, address=low, peer=high)))
+        memory[0xE8] = 1
+        projection(0, low, high, None, 1)
+        memory[0xE8] = 33
+        projection(0, low, high, None, 1)
+        memory[0xE8] = 0
+        projection(0, low, high, None, None)
+        projection(0, low + 1, high, None, 1)
+        projection(0, low, 0xBA8, None, 1)
+        memory[low + 18] = 2
+        projection(0, low, high, None, 1)
+        memory[low + 18] = memory[high + 18] = 0x0C
+        projection(0, low, high, None, 1)
+        memory[low + 18], memory[high + 18] = 0xFF, 0x0A
+        projection(0, low, high, None, 1)
+        self.assertEqual(projection.counts['excluded'], 7)
+        self.assertEqual(projection.counts['consistent'], 4)
+
     def test_opening_bat_trails_keep_their_slots_and_animation_clocks(self):
         route = self.report['routes']['opening']
         effects = route['pools']['effect']

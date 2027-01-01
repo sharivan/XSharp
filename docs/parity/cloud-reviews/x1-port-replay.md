@@ -69,6 +69,26 @@ incluem os rastros de Batton Bone, a alavanca de Penguin e os efeitos de gelo e 
 Essas medidas descrevem a ordem de desenho. A sobreposição de pixels
 depende também da imagem, do recorte e da posição de cada peça.
 
+### Reutilização das vagas de tiro
+
+A varredura comum de X1 em $80:D23D percorre cada grupo do endereço
+menor para o maior. Em Penguin, um tiro recém-criado podia ficar atrás
+do que sobreviveu em $1268 mesmo depois de reservar $1228. A inclusão
+na lista de desenho antecedia a reserva. Ao confirmar a vaga, o motor
+agora revê a posição na lista. O [teste da CPU](../../../tools/parity/test_original_object_order.py)
+lê a contagem em $E8 e as entradas em $0960 logo após $80:D3F3 com um
+tiro comum, uma meia carga e uma carga completa na vaga sobrevivente.
+O [teste do motor](../../../XSharp.Tests/X1ShotSubmissionTests.cs) cobre
+a substituição antes e depois de concluir a remoção do tiro antigo.
+
+O diagnóstico `sweepProjection` testa a ordem esperada pela varredura
+comum nos pares em que a contagem já voltou a zero. Ele ignora ponteiros
+antigos, listas inválidas e objetos sem posição conhecida. Identificou
+18 inversões entre tiros comuns no início e nenhuma após a correção.
+Todos os 46.548 pares são agora compatíveis com essa previsão. Continuam
+indeterminados em `order`, pois a memória preservada não mostra o envio
+efetivo de cada par.
+
 ### Rastro de Batton Bone
 
 A fase de Penguin contém 3.918 observações do efeito $10/$0C e 18 da

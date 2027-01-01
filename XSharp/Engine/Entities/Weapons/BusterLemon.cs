@@ -138,8 +138,8 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
 
     protected internal override int GetSpawnPriority(System.Collections.Generic.IReadOnlyList<Sprite> sprites)
     {
-        // X1 submits the earlier charged shot in front of later pellets.
-        if (UsesX1Impact)
+        // Without a physical slot, retain the original creation-order fallback.
+        if (UsesX1Impact && X1ShotAddress == 0)
             for (int i = 0; i < sprites.Count; i++)
                 if (sprites[i] is X1FullCharge or X1LemonImpact)
                     return i;

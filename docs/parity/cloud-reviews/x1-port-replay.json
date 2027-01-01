@@ -345,6 +345,11 @@
           "peer": 6440
         }
       },
+      "sweepProjection": {
+        "consistent": 220,
+        "inverted": 0,
+        "excluded": 0
+      },
       "pools": {
         "enemy": {
           "occupied": 710,
@@ -930,6 +935,11 @@
           "peer": 6440
         }
       },
+      "sweepProjection": {
+        "consistent": 88,
+        "inverted": 0,
+        "excluded": 0
+      },
       "pools": {
         "enemy": {
           "occupied": 1150,
@@ -1478,6 +1488,11 @@
           "address": 4712,
           "peer": 4648
         }
+      },
+      "sweepProjection": {
+        "consistent": 7618,
+        "inverted": 0,
+        "excluded": 0
       },
       "pools": {
         "enemy": {
@@ -2415,6 +2430,11 @@
           "peer": 4648
         }
       },
+      "sweepProjection": {
+        "consistent": 15284,
+        "inverted": 0,
+        "excluded": 0
+      },
       "pools": {
         "enemy": {
           "occupied": 2896,
@@ -3166,6 +3186,11 @@
           "address": 6440,
           "peer": 4648
         }
+      },
+      "sweepProjection": {
+        "consistent": 23338,
+        "inverted": 0,
+        "excluded": 0
       },
       "pools": {
         "enemy": {
