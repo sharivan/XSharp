@@ -489,10 +489,22 @@ def x2_controller_fields(state, substate, controller):
 
 
 def x3_controller_fields(state, substate, controller, data=None):
-    observed = controller_fields(X3.get(state), controller)
+    family = X3.get(state)
+    # $04:8101 posts the teleport. $04:9216..9224 selects its contact phase.
+    if state == 0x22 and substate in (0, 2, 4):
+        family = ('SPAWN_END',) if substate == 4 else ('SPAWN',)
+    observed = controller_fields(family, controller)
     action = movie_scene_controller_x3.dispatch(state, substate, data, controller, observed.get('controllerFamily'))
     if action is not None:
         observed['controllerFamily'] = action
+        # $04:D10F saves the request or action in +$6A. $04:D130..D138
+        # posts it again on release. Only a verified pickup owns that byte.
+        expected, actual = action
+        if state == 0x18 and expected in (('HEART_HOLD',), ('HEALTH_HOLD',)):
+            saved = X3.get(data[0xA42] & 0x7F)
+            if saved:
+                retained = controller.get('controllerName') if actual in expected else None
+                observed['x3SavedControllerFamily'] = saved, retained
     return observed
 
 
@@ -594,7 +606,8 @@ def score(metrics, frame, observed):
         if actual is None:
             record['unavailable'] += 1
             record.setdefault('firstUnavailable', frame)
-        elif (actual in expected if key in ('controllerFamily', 'rawStateFamily', 'x1SavedControllerFamily')
+        elif (actual in expected if key in ('controllerFamily', 'rawStateFamily',
+                                           'x1SavedControllerFamily', 'x3SavedControllerFamily')
               else type(actual) is type(expected) and actual == expected):
             record['equal'] += 1
         else:
@@ -755,6 +768,8 @@ def compare_records(trace, identity, inputs, read_native, pin, entry=None, root=
         actor_comparison = ActorComparison(identity['game'], actor_observer, order_observer=order_observer)
     metrics = {key: dict(equal=0, different=0, unavailable=0) for key in FIELDS}
     metrics['rawStateFamily'] = dict(equal=0, different=0, unavailable=0)
+    if identity['game'] == 'x3':
+        metrics['x3SavedControllerFamily'] = dict(equal=0, different=0, unavailable=0)
     if identity['game'] == 'x2':
         for field in movie_scene_globals.X2_BACKGROUND_FIELDS:
             metrics[field] = dict(equal=0, different=0, unavailable=0)
