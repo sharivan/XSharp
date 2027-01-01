@@ -117,7 +117,9 @@ public sealed class X3StageClockEvidenceTests
             125, 126, 128, 145, 146, 191, 682, 684, // Steady sides of the palette line.
             5489, 5493, 5501, 5505, 5513, 5514, // The three markers on return.
             4100, 4101, 4103, 4104, 4105, 4110, 4113, 4114, 4115, // Air dash, loop, last move and spark release.
-            2872, 2933, 2957, 3077, 4102, 4111, 4112 // Launches after the projectile pass.
+            2872, 2933, 2957, 3077, 4102, 4111, 4112, // Launches after the projectile pass.
+            3168, 3169, 3172, 3173, 3174, 3175, 3176, 3177, 3178, 5012, // Detached ice.
+            4138 // Cancellation without the timeout lock.
         ];
         foreach (int task in exact) Assert.Contains(task, measured.Keys);
         Assert.Contains(2910, measured.Keys);
@@ -159,8 +161,8 @@ public sealed class X3StageClockEvidenceTests
         Assert.Empty(measured);
         Assert.True(commandVisits >= 5481, $"Only {commandVisits} player command visits compared.");
         // Future projections can still have conservative estimates.
-        Assert.True(exactCpu >= 2813, $"Only {exactCpu} supported sweeps matched the CPU budget.");
-        Assert.True(exactDevice >= 2818, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
+        Assert.True(exactCpu >= 2823, $"Only {exactCpu} supported sweeps matched the CPU budget.");
+        Assert.True(exactDevice >= 2828, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
     }
 
     private static ushort Word(byte[] ram, int at) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(at));

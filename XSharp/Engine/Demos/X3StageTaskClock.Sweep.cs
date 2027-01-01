@@ -65,7 +65,7 @@ internal sealed partial class X3StageTaskClock
                 if (actor.Carried)
                 {
                     if (actor.Support <= 1 && !actor.WaitingForIce) return false;
-                    shots[(page - 0x10D8) / 64] = new(0x16, 0,
+                    shots[(page - 0x10D8) / 64] = new(0x16, state[page + 0x30],
                         Box(actor, (byte)(actor.Right ? 0x66 : 0x26), 0xBACA));
                 }
             }
@@ -158,6 +158,8 @@ internal sealed partial class X3StageTaskClock
                 case X3FrostShieldWeapon shot:
                     if (now.Carried)
                         return had && Carry(page, old, now);
+                    if (shot.Charged)
+                        return had && DetachedIce(page, old, now);
                     shots[(page - 0x10D8) / 64] = new(shot.NativeWeaponIndex, now.Flight.Disabled,
                         Box(now, (byte)(now.Right ? 0x66 : 0x26), shot.FlightBox));
                     return had && Shield(page, old, now, shot.AnimationCue);
@@ -387,6 +389,25 @@ internal sealed partial class X3StageTaskClock
             if ((cue.Flags & 128) != 0) display += X3AnimationStart.BaseCycles;
             bodies += X3FrostWindupClock.TickCycles(s.Disabled != 0, s.Right, cue.Flags, s.PreviousFlags, cue.Queued);
             if (!Draw(page, now, now)) bodies += 40;
+            return true;
+        }
+
+        private bool DetachedIce(ushort page, Actor old, Actor now)
+        {
+            // $01:BC9B decrements +$3A. The static image has no tick.
+            // The parent waits at $01:BD2A in its own slot.
+            bool capped = old.Motion.Vy <= -2048;
+            var start = capped ? old.Motion with { Vy = -2048 } : old.Motion;
+            if (old.Support != now.Support + 1 || !old.Visible ||
+                old.Image != 23 || now.Image != 23 || old.Right != now.Right ||
+                Move(page, start, X3MotionKind.SubtractBoth, ay: 32) != now.Motion ||
+                Terrain(page, old, now, 0xBAD8) != 0 || !Draw(page, now, now)) return false;
+            // The parent defers the entire weapon pass until after
+            // receiver scans. Once alone the child moves before them.
+            var shot = before.Actors.Values.Any(a => a.Carried) ? old : now;
+            shots[(page - 0x10D8) / 64] = new(0x21, 0,
+                Box(shot, (byte)(shot.Right ? 0x66 : 0x26), 0xBAD8));
+            bodies += 76 + 76 + 412 + (capped ? 32 : 0) + 22 + 240;
             return true;
         }
 

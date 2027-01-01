@@ -57,6 +57,7 @@ internal sealed partial class X3StageTaskClock
         Box(0xD17D, 12, 0, 12, 6);
         X3FrostShieldData.CollisionAndMotion.AsSpan(0, 50).CopyTo(result.AsSpan(0xB9EA - 0x8000));
         X3FrostShieldData.Charged.AsSpan(0, 5).CopyTo(result.AsSpan(0xBACA - 0x8000));
+        X3FrostShieldData.Charged.AsSpan(14, 10).CopyTo(result.AsSpan(0xBAD8 - 0x8000));
         return result;
     }
 

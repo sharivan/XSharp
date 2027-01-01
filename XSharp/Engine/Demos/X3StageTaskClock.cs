@@ -129,9 +129,16 @@ internal sealed partial class X3StageTaskClock
         // A later claimant can inherit the projectile descriptor even
         // when another part of this task cannot be priced.
         if (!opening)
+        {
             for (ushort slot = 0x1318; slot < 0x1518; slot += 64)
                 if (before.Actors.TryGetValue(slot, out var projectile))
                     Set(state, slot + 0x20, ProjectileBox(projectile));
+            // Early receivers see the previous weapon pass, including
+            // its lock even if all remaining slots were occupied.
+            foreach (var (slot, source) in before.Actors)
+                if (source.DryReceiverLock is byte value)
+                    state[slot + 0x30] = value;
+        }
         var body = after.Actors[PlayerPage];
         if (before.Actors.TryGetValue(PlayerPage, out var old) && body.Image != old.Image)
             after.Upload = body.Image;
@@ -217,6 +224,7 @@ internal sealed partial class X3StageTaskClock
         public bool Fragment => Owner is X3FrostFragment || Enemy.Family == 0x2B;
         public bool WaitingForIce { get; init; }
         public SplitterTriggerDirection? MarkerSide { get; init; }
+        public byte? DryReceiverLock { get; init; }
 
         public static Actor Read(Entity entity, ushort limit = 0)
         {
@@ -238,9 +246,13 @@ internal sealed partial class X3StageTaskClock
                 sprite?.Visible == true, sprite?.ReleasedQueue ?? 0, entity.FrameCounter, frame,
                 (entity as IX3TaskActor)?.Visit ?? default, (entity as X3FrostShieldWeapon)?.Flight ?? default,
                 entity is Item item ? item.DurationFrameCounter : entity is PaletteAnimation program ? program.Remaining :
-                entity is X3FrostShieldWeapon { Charged: true, TraceController: { Routine: 6, Phase: 4 } carried } ? carried.Timer : 0,
+                entity is X3FrostShieldWeapon { Charged: true, Detached: false,
+                    TraceController: { Routine: 6, Phase: 4 } carried } ? carried.Timer :
+                entity is X3FrostShieldWeapon { Charged: true, Detached: true,
+                    TraceController: { Routine: 2, Phase: 12 } ice } ? ice.Timer : 0,
                 limit, (entity as Item)?.X3HealthClock ?? default)
             {
+                DryReceiverLock = (entity as X3FrostShieldWeapon)?.DryReceiverLock,
                 WaitingForIce = entity is X3FrostShieldWeapon { Charged: true, Detached: false,
                     TraceController: { Routine: 10, Phase: 0 } }
             };
@@ -358,7 +370,7 @@ internal sealed partial class X3StageTaskClock
         foreach (var (slot, actor) in after.Actors)
         {
             if (actor.Owner is X3FrostShieldWeapon { Charged: true } &&
-                (!actor.Carried || actor.Support <= 0 && !actor.WaitingForIce) ||
+                actor.Support <= 0 && !actor.WaitingForIce ||
                 slot is >= 0x10D8 and < 0x1318 && actor.Owner is not X3FrostShieldWeapon ||
                 before.Actors.TryGetValue(slot, out var prior) && actor.Owner != prior.Owner &&
                 !ArcTransfer(slot, prior, actor, after))

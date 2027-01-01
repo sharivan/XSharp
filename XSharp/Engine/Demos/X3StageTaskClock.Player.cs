@@ -22,6 +22,7 @@ internal sealed partial class X3StageTaskClock
             bool dashExpiry = airDash && x.ArmorAirDashAction == 0x56;
             bool fall = !airDash && before.Movement == PlayerState.FALL;
             bool carried = before.Actors.Values.Any(a => a.Carried);
+            bool freeArm = old.Image is >= 23 and <= 25 && before.Actors.Values.Any(a => a.WaitingForIce);
             bool idle = before.Movement == PlayerState.STAND;
             if (idle && (old.Right != now.Right || old.Motion != now.Motion || old.Motion.Vx != 0 || carried ||
                 old.Image is < 0 or > 2 || now.Image is < 0 or > 2 || (input.Held & 0x0F80) != 0))
@@ -48,7 +49,9 @@ internal sealed partial class X3StageTaskClock
             if (rise && (!carried || old.Right != now.Right || old.Motion.Vy <= 0 ||
                 now.Motion.Vy != old.Motion.Vy - 64 || (input.Held & 0x8800) != 0x8000 ||
                 (firstRise ? old.Image is not (58 or 59) || now.Image != 32 || (input.Held & 0x80) == 0 :
-                    old.Motion.Vx != now.Motion.Vx || old.Image is < 32 or > 34 || now.Image is < 32 or > 34)))
+                    old.Motion.Vx != now.Motion.Vx || (freeArm
+                        ? old.Image is < 23 or > 25 || now.Image is < 23 or > 25
+                        : old.Image is < 32 or > 34 || now.Image is < 32 or > 34))))
                 return false;
             bool preWalk = before.Movement == PlayerState.PRE_WALK;
             bool walking = preWalk && after.Movement == PlayerState.WALK;
@@ -178,7 +181,7 @@ internal sealed partial class X3StageTaskClock
                 var next = air.Advance(out int work);
                 if (next.Vx != now.Motion.Vx) return false;
                 // $04:A5DE decrements the held arm timer before the tick.
-                movement += work + 60;
+                movement += work + (rise && freeArm ? 0 : 60);
                 if (cancel) movement += air.JumpRelease(now.Right);
             }
             if (preWalk)
@@ -328,8 +331,8 @@ internal sealed partial class X3StageTaskClock
         8 => [15, 10],
         9 => [15, 12],
         10 => [16, 16],
-        0 or 1 or 11 or 32 => [16, 16, 1],
-        33 or 36 => [16, 16, 5],
+        0 or 1 or 11 or 23 or 32 => [16, 16, 1],
+        24 or 33 or 36 => [16, 16, 5],
         34 => [16, 16, 2],
         54 or 55 or 56 or 57 or 58 => [16, 16, 7],
         59 => [16, 16, 9],
