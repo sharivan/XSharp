@@ -186,6 +186,7 @@ public sealed partial class X1Utuboros
             rightward = 0;
             upward = -384;
             Step = 2;
+            StartSand(16);
             pose = 6;
             elapsed = 0;
             return;
@@ -227,6 +228,7 @@ public sealed partial class X1Utuboros
                 {
                     Step = 4;
                     timer = 60;
+                    StartSand(-24);
                 }
                 MoveBody(verticalOnly: true);
                 break;
@@ -247,6 +249,24 @@ public sealed partial class X1Utuboros
                 break;
         }
         WaterSound();
+    }
+
+    // $82:C35C. Both actions advance even when the event bank is full.
+    private void StartSand(int dy)
+    {
+        var events = Engine.UseOriginalObjectSlots ? CameraEventSpawner.X1EventSlots(Engine) : null;
+        if (events is { Pool.HasFree: false } ||
+            !Engine.Entities.TryCreate<X1UtuborosSandEmitter>(out var reference))
+            return;
+        var emitter = reference.Target;
+        if (events != null)
+        {
+            if (!events.TryReserveUntilDeath(emitter, out var slot))
+                throw new InvalidOperationException("The X1 event pool changed during allocation.");
+            emitter.EventSlot = (slot.Address - 0x1D08) / 16;
+        }
+        emitter.Origin = PixelOrigin + (0, dy);
+        emitter.Spawn();
     }
 
     private void WaterSound()

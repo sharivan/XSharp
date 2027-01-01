@@ -22,7 +22,7 @@ public partial class CommonEnemyIntegrationTests
         engine.CameraConstraintsBox = engine.World.ForegroundLayout.BoundingBox;
         engine.Content.RegisterModule(new X1ObjectsModule());
         var actions = Get<Dictionary<string, PrecacheAction>>("precacheActions");
-        foreach (var type in new[] { typeof(X1UtuborosController), typeof(X1Utuboros), typeof(X1UtuborosLink),
+        foreach (var type in new[] { typeof(X1UtuborosController), typeof(X1Utuboros), typeof(X1UtuborosLink), typeof(X1AnglergeSand),
             typeof(X1LemonImpact), typeof(X1WaterFollower), typeof(X3WaterSplash), typeof(X1SmallExplosionEffect), typeof(ExplosionEffect) })
             actions[type.AssemblyQualifiedName!] = new(type) { Called = true };
         var sheet = new MemorySheet();
@@ -32,6 +32,12 @@ public partial class CommonEnemyIntegrationTests
         var sheets = Get<List<SpriteSheet>>("spriteSheets");
         Get<Dictionary<string, int>>("spriteSheetsByName")[X1Utuboros.Sheet] = sheets.Count;
         sheets.Add(sheet);
+        var sand = new MemorySheet();
+        var grains = sand.AddFrameSquence("Original");
+        for (int i = 0; i < 6; i++)
+            grains.AddFrame(new Box(16 * i, 0, 16, 16), Box.EMPTY_BOX);
+        Get<Dictionary<string, int>>("spriteSheetsByName")[X1AnglergeSand.Sheet] = sheets.Count;
+        sheets.Add(sand);
         engine.PlayerBuster = BusterProfile.X1Strict;
         engine.UpdatePlayerPhysicsBeforeActors = true;
         var marker = ocean.Value.Entries["events/native.json"][index];
@@ -97,6 +103,9 @@ public partial class CommonEnemyIntegrationTests
             }
         });
         Assert.Same(head.Tail, Assert.Single(links.Where(e => e.IsTail)));
+        // Equal OBJ priority. The first submitted piece covers later pieces at a crossing.
+        Assert.Equal(links.Reverse().Cast<Sprite>().Append(head),
+            engine.GetSprites(0).Where(e => e is X1Utuboros or X1UtuborosLink));
     }
 
     private X1Utuboros StartSerpent(X1UtuborosController actor)
@@ -158,6 +167,60 @@ public partial class CommonEnemyIntegrationTests
                     break;
             }
         }
+        Assert.Empty(engine.Entities.OfType<X1UtuborosSandEmitter>());
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void X1UtuborosSandUsesTwoIndependentWindowsAndTheSharedClock(bool slots)
+    {
+        var head = StartSerpent(AdmitSerpent(52, slots));
+        var issued = new List<int>();
+        engine.RNG.UpdateSeed(0);
+        for (int tick = 4; tick <= 400; tick++)
+        {
+            engine.CompleteGameplaySpawns();
+            SerpentVisit(head, tick);
+            foreach (var sand in engine.Entities.OfType<X1AnglergeSand>().Where(s => !s.MarkedToRemove).ToArray())
+                TickRecoveryActor(sand);
+            var emitter = engine.Entities.OfType<X1UtuborosSandEmitter>().SingleOrDefault(e => !e.MarkedToRemove);
+            if (tick is 4 or 280)
+            {
+                Assert.NotNull(emitter);
+                Assert.True(emitter.Spawning);
+                Assert.Equal(new Vector(6400, tick == 4 ? 752 : 695), emitter.Origin);
+            }
+            else if (emitter is not null)
+            {
+                TickRecoveryActor(emitter);
+                Assert.Equal(tick is 124 or 400, emitter.MarkedToRemove);
+            }
+            var grain = engine.Entities.OfType<X1AnglergeSand>().SingleOrDefault(s => s.Spawning);
+            if (grain != null)
+            {
+                issued.Add(tick);
+                Assert.Equal(emitter.PixelOrigin, grain.PixelOrigin);
+                Assert.False(grain.Visible);
+            }
+            if (tick is 9 or 289)
+                Assert.Equal(tick == 289, Assert.Single(engine.Entities.OfType<X1AnglergeSand>()
+                    .Where(s => !s.MarkedToRemove)).Visible);
+        }
+        Assert.Equal(Enumerable.Range(1, 15).Concat(Enumerable.Range(36, 14)).Select(n => n * 8), issued);
+    }
+
+    [Fact]
+    public void X1UtuborosFullEventPoolDoesNotBlockDiving()
+    {
+        var head = StartSerpent(AdmitSerpent(52, true));
+        var events = CameraEventSpawner.X1EventSlots(engine).Pool;
+        for (int i = 0; events.HasFree; i++)
+            Assert.True(events.TryAllocate(2000 + i, out _));
+        for (int tick = 4; tick <= 280; tick++)
+            SerpentVisit(head, tick);
+        Assert.Empty(engine.Entities.OfType<X1UtuborosSandEmitter>());
+        Assert.Equal((8, 4, 718), (head.Action, head.Step, head.Origin.Y.Floor()));
     }
 
     [Fact]

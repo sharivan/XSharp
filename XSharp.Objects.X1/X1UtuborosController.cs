@@ -71,3 +71,42 @@ public sealed class X1UtuborosController : Entity, IX1CameraEventController, IMo
         Kill();
     }
 }
+
+/// <summary>Dynamic event $12 at $82:FDC6. The event pass follows the
+/// small effects, so the first motion of each grain belongs to the next tick.</summary>
+public sealed class X1UtuborosSandEmitter : Entity, IX1CameraEventController, IMovieActorState
+{
+    public int EventSlot { get; internal set; }
+    private int remaining;
+    public override bool UpdateAfterCamera => true;
+    public override int ControllerPriority => 300 + EventSlot;
+    protected override bool ContactsEnabledByDefault => false;
+    protected override bool AutomaticallyRetireOffscreen => false;
+    protected override Box GetHitbox() => Box.EMPTY_BOX;
+    object IMovieActorState.DescribeMovieActor() => new { EventSlot, remaining };
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        KillOnOffscreen = false;
+        remaining = 120;
+    }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (Engine.Paused) return;
+        if (--remaining == 0)
+        {
+            Kill();
+            return;
+        }
+        if ((X1Utuboros.Clock & 7) != 0) return;
+        var grain = X1OceanActors.CreateSmall<X1AnglergeSand>(Engine, PixelOrigin, i => new { NativeSlot = i });
+        if (grain is not null)
+        {
+            grain.Target.Origin += (Engine.RNG.NextValue() & 31, 0);
+            grain.Target.Visible = false;
+        }
+    }
+}

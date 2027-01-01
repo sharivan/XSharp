@@ -37,6 +37,7 @@ public sealed partial class X1Utuboros : Enemy, IMovieActorState
     public int Step { get; private set; }
     public int Cursor { get; private set; }
     public X1UtuborosLink Tail => terminal?.Target;
+    protected override byte? OriginalObjectQueue => 4;
     public override bool OwnsWeaponCollisionPass => true;
     public override bool OwnsPlayerCollisionPass => true;
     internal static int Clock => Engine.Player?.X1LogicCounter ?? unchecked((byte)Engine.FrameCounter);
@@ -51,6 +52,7 @@ public sealed partial class X1Utuboros : Enemy, IMovieActorState
     {
         X1OceanArt.PrepareNative(Engine, Sheet, 0x30);
         Engine.PrecacheEntityAssets<X1UtuborosLink>();
+        Engine.PrecacheEntityAssets<X1AnglergeSand>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X1);
     }
 

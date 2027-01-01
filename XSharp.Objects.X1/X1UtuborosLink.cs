@@ -31,6 +31,7 @@ public sealed class X1UtuborosLink : Enemy, IPlayerSolidContactSource, IMovieAct
     public int Distance { get; private set; }
     public Vector? LastBlast { get; private set; }
     public override bool OwnsPlayerCollisionPass => true;
+    protected override byte? OriginalObjectQueue => 4;
     public override bool OwnsWeaponCollisionPass => true;
     public PlayerSolidContact GetPlayerSolidContact(Player player) =>
         player == Engine.Player ? new(contact) { CarriesUp = Velocity.Y < 0 && (contact & Direction.DOWN) != 0 } : default;

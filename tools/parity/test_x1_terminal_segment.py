@@ -15,6 +15,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import annotated_routines as asm
 import native_damage_rows as damage
+import native_x1_oam_order as oam
 import test_x1_anglerge as scene
 from test_x1_anglerge import ACTOR as HEAD, EVENT, SMALL, _require, select
 from test_x1_boss_victory import P, W, _queue_reset, weapon_visit
@@ -274,6 +275,14 @@ class TerminalSegment(unittest.TestCase):
             snapshots, init = _seeds(image, marker)
             with self.subTest(marker=marker, step="setup"):
                 self._tables(marker, init)
+            with self.subTest(marker=marker, step="first tail submission"):
+                p = snapshots[129 if marker == 46 else 435]
+                slots = tuple(range(HEAD, TAIL + 1, 64))
+                self.assertEqual({p.byte(slot + 18) for slot in slots}, {4})
+                packed = oam.pack(p)
+                oam.cross_check(p, packed)
+                self.assertEqual(packed.consumed, slots)
+                self.assertEqual({part.priority for part in packed.accepted}, {2})
             if marker == 46:
                 with self.subTest(marker=46, step="horizontal entry"):
                     p = snapshots[129]
@@ -393,6 +402,23 @@ class TerminalSegment(unittest.TestCase):
         self.assertEqual(init["old"][-1], (225, list(zip(range(0x7FD24C, 0x7FD251), (0, 25, 2, 3, 6)))))
         self.assertEqual((rows[56]["cursor"], rows[56]["distance"]), (77, 0))
         self.assertEqual(end, (537, 1539, 0x508))
+
+    def test_upper_slope_does_not_drop_the_last_body_submission(self):
+        image = asm.load_game("X1")
+        self.addCleanup(scene.water.cache_clear)
+        p = _first(image, 52)
+        for tick in range(1, 502):
+            _room_visit(p, tick, 52)
+        for tick in range(502, 671):
+            scene.entry.layers._camera(p, 6400, 536, 6400)
+            p.put(P + 8, 608, 2)
+            scene.sweep(p, tick)
+        packed = oam.pack(p)
+        oam.cross_check(p, packed)
+        for slot, y in ((BODY, 708), (TAIL, 684)):
+            self.assertEqual((p.word(slot + 5), p.word(slot + 8)), (6593, y))
+            self.assertIn(slot, packed.consumed)
+            self.assertEqual({part.priority for part in packed.accepted if part.owner == slot}, {2})
 
     @unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X2") and os.environ.get("XSHARP_TEST_ROM_X3"),
                          "Requires both other approved revisions")

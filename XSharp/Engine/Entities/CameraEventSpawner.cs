@@ -167,7 +167,7 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
 
     public void OnCameraUpdated() => Scan(null);
 
-    internal static SnesObjectPoolController X1EventSlots(BaseEngine engine)
+    public static SnesObjectPoolController X1EventSlots(BaseEngine engine)
         => engine.CurrentLevel == 0 ? IntroEventSlots(engine)
             : SnesObjectPoolController.GetOrCreate(engine, 0x1D08, 16, 16, Content.OriginalGame.X1);
 
