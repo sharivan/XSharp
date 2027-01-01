@@ -224,6 +224,11 @@ class FrostPost(Probe):
             if pc == WAIT:
                 self.run(WAIT + 3, stop=(WAIT,))
         self.interrupt(pc, first)
+        handler, transfers = self.handler_work()
+        self.run(pc, stop=(0x9987,), limit=20000)
+        return handler, transfers, self.trace.elapsed
+
+    def handler_work(self):
         # Include native-mode entry, vector JML and RTI separately.
         handler = 62 + 32 + self.trace.elapsed + 52
         transfers = []
@@ -244,8 +249,7 @@ class FrostPost(Probe):
                 transfers.append((62 + 32 + time, halted, size))
         if len(transfers) != len(self.trace.dma):
             raise ValueError("Unexpected DMA instruction count")
-        self.run(pc, stop=(0x9987,), limit=20000)
-        return handler, tuple(transfers), self.trace.elapsed
+        return handler, tuple(transfers)
 
     def normal(self, first, pc=WAIT):
         handler, transfers, resume = self.resume(first, pc)

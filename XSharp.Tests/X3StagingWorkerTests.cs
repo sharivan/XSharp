@@ -3,7 +3,7 @@ using Xunit;
 
 namespace XSharp.Tests;
 
-public sealed class X3StagingWorkerTests
+public sealed partial class X3StagingWorkerTests
 {
     private static readonly byte[] NineLiterals = [0, 1, 2, 3, 4, 5, 6, 7, 8, 0, 9];
 
@@ -111,10 +111,12 @@ public sealed class X3StagingWorkerTests
 
     private sealed class PrivateStagingFact : FactAttribute
     {
-        public PrivateStagingFact()
+        public PrivateStagingFact(bool captures = false)
         {
             if (!File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")))
                 Skip = "Requires the private X3 USA image.";
+            else if (captures && !Directory.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CAPTURES")))
+                Skip = "Requires the private X3 capture root.";
         }
     }
 
@@ -123,7 +125,9 @@ public sealed class X3StagingWorkerTests
     // end before the vector or at the scheduler's retirement instruction.
     private readonly record struct Entry(long At, int PC, int Stack, int Horizontal, int ToBit, int ToDispatch);
 
-    private static void Verify(byte[] image, int id, Entry[] interrupted, long last, long exit)
+    private delegate void AtVector(SnesNtscCpuClock clock, X3StagingSlice slice);
+
+    private static void Verify(byte[] image, int id, Entry[] interrupted, long last, long exit, AtVector? resume)
     {
         var worker = X3StagingWorker.FromDirectory(image, id);
         foreach (var row in interrupted)
@@ -139,6 +143,7 @@ public sealed class X3StagingWorkerTests
             Assert.Equal(row.ToBit, slice.ResumeToBit);
             Assert.Equal(row.ToDispatch, slice.ResumeToDispatch);
             Assert.False(worker.Retired);
+            resume?.Invoke(clock, slice);
         }
         var final = SnesNtscCpuClock.FromNonInterlacedPowerOn(last);
         Assert.Null(worker.Advance(final).Interrupt);
@@ -149,7 +154,9 @@ public sealed class X3StagingWorkerTests
     }
 
     [PrivateStagingFact]
-    public void HeartTankResumesEveryOriginalStagingJob()
+    public void HeartTankResumesEveryOriginalStagingJob() => HeartTankJobs(null);
+
+    private static void HeartTankJobs(AtVector? resume)
     {
         var image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
         Verify(image, 0x28,
@@ -160,22 +167,24 @@ public sealed class X3StagingWorkerTests
             new(4_910_016_518L, 0xB7B0, 0x2BC, 20, 728, 1200),
             new(4_910_331_578L, 0xB7AF, 0x2BC, 44, 1398, 1870),
             new(4_910_678_090L, 0xB7C1, 0x2BE, 42, 468, 940),
-        ], 4_911_040_896L, 4_911_187_600L);
+        ], 4_911_040_896L, 4_911_187_600L, resume);
         Verify(image, 0x29,
         [
             new(4_912_828_578L, 0xB7BA, 0x2BE, 26, 578, 1050),
             new(4_913_213_746L, 0xB7C6, 0x2BC, 32, 378, 850),
-        ], 4_913_530_196L, 4_913_673_570L);
+        ], 4_913_530_196L, 4_913_673_570L, resume);
         Verify(image, 0x08,
         [
             new(4_914_313_956L, 0xB7BD, 0x2BE, 18, 532, 1004),
             new(4_914_619_970L, 0x818E, 0x2BA, 24, 2218, 2690),
             new(4_914_986_920L, 0xB7E4, 0x2BE, 26, 3038, 3510),
-        ], 4_915_321_056L, 4_915_363_748L);
+        ], 4_915_321_056L, 4_915_363_748L, resume);
     }
 
     [PrivateStagingFact]
-    public void NeonsResumesEveryOriginalStagingJob()
+    public void NeonsResumesEveryOriginalStagingJob() => NeonsJobs(null);
+
+    private static void NeonsJobs(AtVector? resume)
     {
         var image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
         Verify(image, 0x28,
@@ -190,41 +199,43 @@ public sealed class X3StagingWorkerTests
             new(4_669_495_598L, 0xB7AC, 0x2BC, 46, 1108, 1580),
             new(4_669_843_392L, 0x8187, 0x2BA, 26, 22, 494),
             new(4_670_218_452L, 0x818C, 0x2BA, 42, 2124, 2596),
-        ], 4_670_586_730L, 4_670_658_346L);
+        ], 4_670_586_730L, 4_670_658_346L, resume);
         Verify(image, 0x29,
         [
             new(4_671_988_386L, 0xB798, 0x2BE, 16, 1152, 1624),
             new(4_672_317_632L, 0xB783, 0x2BE, 20, 1386, 1858),
-        ], 4_672_669_560L, 4_672_804_398L);
+        ], 4_672_669_560L, 4_672_804_398L, resume);
         Verify(image, 0x08,
         [
             new(4_673_405_612L, 0xB7AC, 0x2BC, 46, 1436, 1908),
             new(4_673_741_692L, 0xB7C7, 0x2BC, 18, 364, 836),
-        ], 4_674_126_338L, 4_674_290_516L);
+        ], 4_674_126_338L, 4_674_290_516L, resume);
         Verify(image, 0x36,
         [
             new(4_733_817_180L, 0xB793, 0x2BE, 12, 1238, 1710),
-        ], 4_734_126_986L, 4_734_203_356L);
+        ], 4_734_126_986L, 4_734_203_356L, resume);
     }
 
     [PrivateStagingFact]
-    public void ClimbResumesEveryOriginalStagingJob()
+    public void ClimbResumesEveryOriginalStagingJob() => ClimbJobs(null);
+
+    private static void ClimbJobs(AtVector? resume)
     {
         var image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
         Verify(image, 0x70,
         [
             new(5_160_547_630L, 0xB7D0, 0x2BC, 14, 254, 726),
-        ], 5_160_850_662L, 5_160_993_220L);
+        ], 5_160_850_662L, 5_160_993_220L, resume);
         Verify(image, 0x88,
         [
             new(5_161_660_300L, 0xB77B, 0x2BE, 22, 1502, 1974),
             new(5_161_918_648L, 0xB77B, 0x2BE, 16, 1912, 2384),
             new(5_162_274_614L, 0xB787, 0x2BE, 18, 1314, 1786),
-        ], 5_162_621_092L, 5_162_714_364L);
+        ], 5_162_621_092L, 5_162_714_364L, resume);
         Verify(image, 0x89,
         [
             new(5_163_332_568L, 0xB7A7, 0x2BC, 18, 1168, 1640),
             new(5_163_689_104L, 0xB779, 0x2BE, 20, 2032, 2504),
-        ], 5_164_028_738L, 5_164_202_054L);
+        ], 5_164_028_738L, 5_164_202_054L, resume);
     }
 }

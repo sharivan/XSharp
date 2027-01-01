@@ -85,12 +85,17 @@ internal ref partial struct X3TaskReturnClock
         const int resume = 16 + 46 + 16 + 160 + 292;
         cpu += resume;
         clock.AdvanceCpuWork(resume);
+        var normal = NormalHandler(work, admitted, discarded);
+        return new(acknowledgement, interrupt.Value, normal, cpu, empty, restoredStack, unchecked((byte)(memory[0x9CB] + 1)));
+    }
+
+    private X3NormalNmi NormalHandler(NormalWork work, X3PadSample admitted, X3BlockedNmi? discarded = null)
+    {
         X3Pad priorFirst = discarded?.First ?? FirstPad();
         X3Pad first = memory[0x1F63] != 0 ? priorFirst : Poll(priorFirst.Current, admitted.First);
         X3Pad second = Poll(discarded?.Second.Current ?? Word(0xAE), admitted.Second);
         byte video = unchecked((byte)((discarded?.VideoCounter ?? memory[0x9CF]) + 1));
-        var normal = new X3NormalNmi(work.CpuCycles, work.DmaCycles, work.Transfers, work.Bytes, video, first, second);
-        return new(acknowledgement, interrupt.Value, normal, cpu, empty, restoredStack, unchecked((byte)(memory[0x9CB] + 1)));
+        return new(work.CpuCycles, work.DmaCycles, work.Transfers, work.Bytes, video, first, second);
     }
 
     private void WaitStep(NormalWork work, int pc, int cycles, int last = 8, bool implied = false)
@@ -123,13 +128,13 @@ internal ref partial struct X3TaskReturnClock
             Bytes += bytes;
         }
 
-        internal void ValidateDuration()
+        internal void ValidateDuration(int extra)
         {
             // Even a late masked return vectors before line 227. Reserve
             // refresh for a whole field and the full $8131..9987 exit.
             // Each transfer has at most 8 sync + 16 startup + 8 resume.
             const int available = (262 - 2) * 1364 - 4 - 262 * 40 - (184 + 562);
-            if (CpuCycles + 8 * Bytes + 32 * Transfers > available)
+            if (CpuCycles + 8 * Bytes + 32 * Transfers + (long)extra > available)
                 throw new NotSupportedException("Cannot exclude another VBlank during transfer work.");
         }
 
@@ -155,6 +160,12 @@ internal ref partial struct X3TaskReturnClock
                 throw new NotSupportedException("An intervening descriptor can run before the acknowledgement.");
         if (memory[0x90] != 0)
             throw new NotSupportedException("The final descriptor starts or resumes after the acknowledgement.");
+        return PlanTransfers(tilePayloads, admitted, portReady);
+    }
+
+    private NormalWork PlanTransfers(ReadOnlySpan<byte> tilePayloads, X3PadSample admitted, bool? portReady,
+        int extra = 0)
+    {
         for (int i = 0; i < 7; i++)
             if (memory[0x8D1 + 7 * i] != 0)
                 throw new NotSupportedException("The display setup would enable HDMA.");
@@ -266,7 +277,7 @@ internal ref partial struct X3TaskReturnClock
 
         // Even the mandatory OAM transfer finishes after the JOY read.
         work.Cpu(60 + PortCycles(memory[0x1F63] != 0, admitted.First, admitted.Second) + 172 + 52);
-        work.ValidateDuration();
+        work.ValidateDuration(extra);
         return work;
     }
 }

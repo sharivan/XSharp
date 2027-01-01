@@ -1,0 +1,113 @@
+using System.Buffers.Binary;
+using System.Security.Cryptography;
+
+using XSharp.Engine.Demos;
+using XSharp.Engine.Parity;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public sealed partial class X3StagingWorkerTests
+{
+    // Handler work and the RTI path come from executing the CPU across
+    // the supplied vectors. DMA alignment and refresh use the original
+    // acceptance phase. None of these totals are worker inputs.
+    private readonly record struct Post(int Display, int Handler, int Transfers, int Bytes, int Dma,
+        int Resume, int Elapsed);
+
+    private static void CheckPosts(string title, string sceneHash, string movieHash, Action<AtVector> run, Post[] posts)
+    {
+        string root = Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CAPTURES")!, title);
+        string input = Path.Combine(root, "source.bk2");
+        static string Digest(string path)
+        {
+            using var file = File.OpenRead(path);
+            return Convert.ToHexString(SHA256.HashData(file));
+        }
+
+        Assert.Equal("65B03268AFAC296330E8FF8D60DD0825879E13ED658B37713C034A3BD074F1D7",
+            Digest(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!));
+        Assert.Equal(movieHash, Digest(input));
+        var movie = Bk2MovieFile.Read(input);
+        byte[] data = File.ReadAllBytes(Path.Combine(root, "scene-memory.bin"));
+        Assert.Equal(sceneHash, Convert.ToHexString(SHA256.HashData(data)));
+        int index = 0;
+        run((clock, slice) =>
+        {
+            var post = posts[index++];
+            int at = post.Display * 8192;
+            ushort Word(int offset) => BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(at + offset));
+            ushort joy = (ushort)X2OpeningCapture.Joy(movie[post.Display - 1]);
+            long accepted = clock.MasterCycles;
+            var result = X3TaskReturnClock.ResumeFromStaging(clock, slice, data.AsSpan(at - 8192, 8192),
+                new(joy), portReady: true);
+            var handler = result.NormalHandler;
+            Assert.Equal((post.Handler, post.Transfers, post.Bytes, post.Dma),
+                (handler.CpuMasterCycles, handler.DmaTransfers, handler.PayloadBytes, handler.DmaMasterCycles));
+            Assert.Equal(post.Resume, result.RtiToPlayer);
+            Assert.Equal(post.Elapsed, clock.MasterCycles - accepted);
+            Assert.Equal(new X3Pad(Word(0xA8), Word(0xAA), Word(0xAC)), handler.First);
+            Assert.Equal(new X3Pad(Word(0xAE), Word(0xB0), Word(0xB2)), handler.Second);
+            Assert.Equal(data[at + 0x9CF], handler.VideoCounter);
+            Assert.Equal(data[at + 0x9CB], result.TaskCounter);
+            Assert.Equal(0x13D, result.StackPointer);
+        });
+        Assert.Equal(posts.Length, index);
+    }
+
+    [PrivateStagingFact(captures: true)]
+    public void HeartTankPostsResumeExactlyOnePlayerVisit() =>
+        CheckPosts("Catfish Stage (heart tank)",
+            "1287DB69CA97760A820B49A9CEAA895EF07670C69D87D690E1398E6C5B8C5D62",
+            "DB12B9814498B394EE71602B56E59CED531697E8B23489EF496A8FAFF85B71DE", HeartTankJobs,
+        [
+            new(306, 9596, 4, 1184, 9576, 4128, 24020),
+            new(307, 7538, 1, 544, 4384, 1266, 13588),
+            new(308, 7814, 2, 640, 5168, 1930, 15352),
+            new(309, 12570, 7, 1568, 12728, 1714, 27852),
+            new(310, 9070, 4, 1952, 15720, 2384, 28014),
+            new(311, 7538, 1, 544, 4384, 1454, 13776),
+            new(317, 9334, 4, 1664, 13400, 1564, 25018),
+            new(318, 9596, 4, 1184, 9576, 1364, 21176),
+            new(321, 12732, 8, 1984, 16070, 1518, 31240),
+            new(322, 7822, 2, 1056, 8496, 3204, 20122),
+            new(323, 9312, 3, 672, 5456, 4024, 19352),
+        ]);
+
+    [PrivateStagingFact(captures: true)]
+    public void NeonsPostsResumeExactlyOnePlayerVisit() =>
+        CheckPosts("Catfish Stage (neons to heart tank)",
+            "19AD540E9F2F1E0BCA3E0006D7050A4F4B5A33855BC536281973AA3A42B5F636",
+            "931BFD02446D98FFE459958B1D9695802CA5B7F9514EEC58163419E7AE38BE88", NeonsJobs,
+        [
+            new(434, 14460, 10, 928, 7696, 2604, 25520),
+            new(435, 7822, 2, 1056, 8496, 2372, 19250),
+            new(436, 14460, 10, 928, 7664, 3326, 26210),
+            new(437, 7538, 1, 544, 4376, 1584, 13898),
+            new(438, 14460, 10, 928, 7664, 3536, 26420),
+            new(439, 14468, 10, 1344, 11024, 1104, 27396),
+            new(440, 9062, 4, 1632, 13154, 5150, 28206),
+            new(441, 7538, 1, 544, 4384, 2094, 14456),
+            new(442, 7814, 2, 640, 5168, 1008, 14430),
+            new(443, 9618, 5, 2240, 18046, 3110, 31694),
+            new(448, 9448, 4, 1536, 12386, 2138, 24692),
+            new(449, 7538, 1, 544, 4376, 2372, 14726),
+            new(452, 9996, 5, 1888, 15224, 2422, 28482),
+            new(453, 7538, 1, 544, 4376, 1350, 13664),
+            new(621, 12184, 7, 1728, 14002, 2224, 29290),
+        ]);
+
+    [PrivateStagingFact(captures: true)]
+    public void ClimbPostsResumeExactlyOnePlayerVisit() =>
+        CheckPosts("Catfish Stage (climbing to body armor)",
+            "8CDC4C7D5EB87E242F32628E42290283900E7D37C261E7BA64A7DC842FAFBCDB",
+            "C1BBD12A24A9358A47CAF0CC04A63EB63F93CCE5D0CAEBBF18477EFAA48F5B9A", ClimbJobs,
+        [
+            new(529, 14854, 10, 1344, 10992, 1240, 27926),
+            new(532, 16084, 12, 1056, 8744, 2488, 28156),
+            new(533, 7822, 2, 1056, 8496, 2898, 19816),
+            new(534, 7814, 2, 640, 5176, 2300, 15770),
+            new(537, 10004, 5, 2240, 18046, 2154, 31124),
+            new(538, 7814, 2, 640, 5176, 3018, 16488),
+        ]);
+}

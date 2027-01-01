@@ -4,11 +4,34 @@ import unittest
 
 import annotated_routines as asm
 from native_x3_catfish_scenes import CLIMB, HEART, NEONS, load_scene
-from native_x3_catfish_scheduler import WAIT, replay_tasks
+from native_x3_catfish_scheduler import WAIT, TaskProbe, replay_tasks
+from native_x3_frost_post import Trace
 from native_x3_catfish_workers import WORKERS
 
 
 ROOT = os.environ.get("XSHARP_TEST_X3_CAPTURES")
+
+
+class WorkerClock(TaskProbe):
+    """Keep both stacks live through the actual NMI and player restart."""
+
+    def continue_at(self, pad, vector, t):
+        task, logic = self.byte(0x9CB), self.byte(0x9CC)
+        self.trace = Trace(self)
+        pc = super().continue_at(pad, vector, t)
+        handler, transfers = self.handler_work()
+        self.run(pc, stop=(0x9987,), limit=20000)
+        visit = self.trace.start
+        # BIT sees the pending post. The saved player stack is restored
+        # before the waiting loader. $09CC advances later inside the player.
+        if (visit[0x8108] - visit[0x8189] != 472 or self.trace.elapsed - visit[0x8108] != 514 or
+                self.s != 0x13D or self.word(0x94) != 0x2B5 or self.word(0x90) != 0x0102 or
+                self.byte(0x30) != 3 or self.byte(0xA0) != 0 or self.byte(0x9CE) != 0xFF or
+                self.byte(0x9CB) != (task + 1) & 255 or self.byte(0x9CC) != logic):
+            raise AssertionError(f"Unexpected worker return at {t}")
+        self.post = (handler, len(transfers), sum(size for _, _, size in transfers), self.trace.elapsed)
+        self.trace = []
+        return self.pc
 
 
 class Measurements(unittest.TestCase):
@@ -28,11 +51,13 @@ class WorkerIntervals(unittest.TestCase):
     def run_workers(self, name, spans):
         scene = load_scene(ROOT, name)
         vectors = WORKERS[name]
-        covered = []
+        covered, work = [], []
         for first, last, destination in spans:
             previous = scene.sample(first - 1)
             task, logic = previous[0x09CB], previous[0x09CC]
-            for t, p in replay_tasks(self.image, scene, first, last, vectors):
+            for t, p in replay_tasks(self.image, scene, first, last, vectors, prepare=WorkerClock):
+                if t in vectors:
+                    work.append(p.post)
                 self.assertEqual(((p.byte(0x09CB) - task) & 255, (p.byte(0x09CC) - logic) & 255), (1, 1))
                 task, logic = p.byte(0x09CB), p.byte(0x09CC)
                 if t + 1 in vectors:
@@ -52,6 +77,10 @@ class WorkerIntervals(unittest.TestCase):
                     self.assertEqual((p.pc, p.s), (0x00B762, 0x2BC))
             self.assertEqual((p.word(0xF9), p.byte(0x40), p.byte(0x90), p.byte(0xF5)), (destination, 0, 0, 0))
         self.assertEqual(covered, list(vectors))
+        expected = {CLIMB: (64392, 33, 6976, 14098), HEART: (102922, 40, 12992, 24550),
+                    NEONS: (153944, 73, 17024, 36394)}
+        self.assertEqual(len(work), len(vectors))
+        self.assertEqual(tuple(map(sum, zip(*work))), expected[name])
 
     def test_climb_loads_the_group_that_publishes_the_gravity_platform(self):
         self.run_workers(CLIMB, [(526, 541, 0x0A20)])
