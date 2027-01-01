@@ -12,6 +12,9 @@ def validate_draw(actor):
                 and type(draw.get('layer')) is int and (draw['layer'] in (0, 1) or
                     draw['layer'] in (-2, -1) and draw['group'] == 'actors')
                 and type(draw.get('order')) is int and draw['order'] >= 0, 'Invalid managed draw queue')
+        selector = draw.get('x2Queue')
+        require(selector is None or (draw['group'] == 'actors' and type(selector) is int and 0 <= selector <= 255),
+                'Invalid X2 object queue selector')
 
 
 def obj_priority(actor, slot, *, player=False, x3=False):

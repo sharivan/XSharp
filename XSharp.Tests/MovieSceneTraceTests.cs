@@ -39,6 +39,8 @@ public sealed class MovieSceneTraceTests : IDisposable
 
     public sealed class Hidden : Sprite
     {
+        public byte? Selector { get; set; }
+        protected override byte? OriginalObjectQueue => Selector;
         protected override Box GetHitbox() => Box.EMPTY_BOX;
     }
 
@@ -206,6 +208,43 @@ public sealed class MovieSceneTraceTests : IDisposable
         Assert.Equal(2, order.FirstUnavailable);
         Assert.Equal(address, order.FirstDifference.Address);
         Assert.Equal(address + 64, audit.FirstOrderPeerAddress);
+    }
+
+    [Theory]
+    [InlineData(OriginalGame.X1)]
+    [InlineData(OriginalGame.X2)]
+    [InlineData(OriginalGame.X3)]
+    public void DrawSelectorIsReadFromTheLiveX2SpriteIndependentlyOfItsLayer(OriginalGame game)
+    {
+        var runtime = new Mock<IRomLevelRuntime>();
+        runtime.SetupGet(x => x.Type).Returns((byte)game);
+        SetField("mmx", runtime.Object);
+        Hidden image = Engine.Entities.Create<Hidden>(new { CheckTouchingEntities = false });
+        image.Alive = image.Visible = player.Visible = true;
+        image.Selector = 0;
+        SetField("sprites", new List<Sprite>[] { [image, player], [] });
+        Engine.Demo.StartInputPlayback(movie);
+        host.Protected().Setup<bool>("OnFrame").Returns(() =>
+        {
+            bool result = HoldTask();
+            image.Selector = Engine.Demo.Position == 2 ? null : (byte)6;
+            image.Visible = Engine.Demo.Position != 3;
+            return result;
+        });
+        Assert.Equal(4, Write());
+        var rows = Rows();
+        for (int i = 0; i < rows.Length; i++)
+        {
+            var row = rows[i];
+            Assert.False(row.GetProperty("player").GetProperty("draw").TryGetProperty("x2Queue", out _));
+            var draw = row.GetProperty("entities").GetProperty($"entity:{image.Index}:1").GetProperty("draw");
+            Assert.Equal(0, draw.GetProperty("order").GetInt32());
+            Assert.Equal(0, draw.GetProperty("layer").GetInt32());
+            Assert.Equal(game == OriginalGame.X2 && i != 3, draw.TryGetProperty("x2Queue", out var queue));
+            if (game != OriginalGame.X2 || i == 3) continue;
+            if (i == 2) Assert.Equal(JsonValueKind.Null, queue.ValueKind);
+            else Assert.Equal(i == 0 ? 0 : 6, queue.GetInt32());
+        }
     }
 
     [Fact]

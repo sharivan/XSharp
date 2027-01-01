@@ -115,6 +115,7 @@ class SubmissionOrder:
 class ActorComparison:
     def __init__(self, game, observer=None, *, order_observer=None):
         self.layout = profile(game)
+        self.x2 = game == 'x2'
         self.x3 = game == 'x3'
         self.order = SubmissionOrder(game, order_observer)
         self.related = getattr(self.layout, 'related_measurements', None)
@@ -214,6 +215,12 @@ class ActorComparison:
                             'enemy', 'shot', 'child', 'item', 'weapon', 'projectile', 'stage', 'effect'):
                         fields['objPriority'] = obj_priority(visual, slot, x3=self.x3)
                         self.order.add(frame, memory, address, visual, fields['objPriority'])
+                    # X2 +$12 selects a submission list independently of +$11.
+                    # Include the $0B48 readers without changing same-layer pair coverage.
+                    if (self.x2 and visual and 'x2Queue' in (visual.get('draw') or {}) and
+                            name in ('pool0B48', 'enemy', 'weapon', 'projectile', 'stage', 'effect')):
+                        visible = obj_priority(visual, slot)[0] is not None
+                        fields['objQueue'] = (slot[18] if visible else None, visual['draw']['x2Queue'])
                     # Some controllers retain a reference to another pool. Resolve it only
                     # after the current row's active claims and selector have been checked.
                     if self.related is not None:

@@ -120,6 +120,48 @@ class ActorComparisonTests(unittest.TestCase):
         self.run_frame(1, actor)
         self.assertEqual(self.pool('enemy')['metrics']['objPriority']['equal'], 1)
 
+    def test_x2_queue_is_independent_of_map_priority_and_pair_order(self):
+        slot = self.native(0xD18, 9)
+        slot[14], slot[17], slot[18] = 0x81, 0x29, 4
+        draw = dict(group='actors', layer=0, order=0)
+        owner = managed(ENEMY + 'Scriver', 0xD18, visible=True, draw=draw)
+        self.run_frame(0, owner)
+        self.assertNotIn('objQueue', self.pool('enemy')['metrics'])  # Old diagnostic
+        for frame, selector in enumerate((4, 0, None), 1):
+            draw['x2Queue'] = selector
+            self.run_frame(frame, owner)
+        draw['x2Queue'] = 4
+        self.run_frame(4, owner, owner)
+        self.run_frame(5, dict(owner, visible=False))
+        slot[14] = 0
+        self.run_frame(6, owner)
+        slot[1], slot[14] = 0, 0x81
+        self.run_frame(7, owner)
+        metric = self.pool('enemy')['metrics']['objQueue']
+        self.assertEqual([metric[k] for k in ('equal', 'different', 'unavailable')], [1, 1, 4])
+        self.assertEqual(2, metric['firstDifference']['frame'])
+        self.assertEqual(0, metric['firstDifference']['managed'])
+        self.assertEqual(4, self.pool('enemy')['metrics']['objPriority']['equal'])
+        self.assertEqual(dict(equal=0, different=0, unavailable=0), self.audit.report()['sameLayerOrder'])
+
+    def test_x2_particle_selector_does_not_add_the_special_pool_to_ordinary_pairs(self):
+        slot = self.native(0xB48, 1, 1)
+        slot[14], slot[18] = 0x81, 2
+        draw = dict(group='actors', layer=0, order=0, x2Queue=2)
+        particle = managed('XSharp.Engine.Entities.Effects.ChargingEffect', 0xB48, visible=True, draw=draw)
+        self.run_frame(0, particle)
+        metrics = self.pool('pool0B48')['metrics']
+        self.assertEqual(1, metrics['objQueue']['equal'])
+        self.assertNotIn('objPriority', metrics)
+
+    def test_optional_x2_queue_must_be_a_byte_or_unknown(self):
+        from movie_scene_actor_fields import validate_draw
+        for selector in (None, 0, 0x88, 255):
+            validate_draw(dict(draw=dict(group='actors', layer=0, order=1, x2Queue=selector)))
+        for selector in (True, -1, 256, '2'):
+            with self.subTest(selector=selector), self.assertRaises(ValueError):
+                validate_draw(dict(draw=dict(group='actors', layer=0, order=1, x2Queue=selector)))
+
     def test_obj_priority_follows_only_a_visible_initialized_unique_owner(self):
         slot = self.native(0xD18, 9)
         sprite = managed(ENEMY + 'Scriver', 0xD18, visible=True, draw=dict(group='actors', layer=0, order=2))

@@ -325,6 +325,18 @@ public sealed class MovieSceneTrace
         };
     }
 
+    private object Draw(Sprite sprite)
+    {
+        if (sprite == null || !drawQueues.TryGetValue(sprite, out var draw))
+            return null;
+        // X2 $D88C reads +$12 separately from map priority and insertion
+        // order. Keep an unclassified sprite distinct from a list-zero draw.
+        if (engine.CurrentGame == OriginalGame.X2 && draw.Group == "actors" &&
+            sprite is not Player && sprite.Alive && !sprite.Spawning && !sprite.MarkedToRemove && sprite.Visible)
+            return new { draw.Group, draw.Layer, draw.Order, x2Queue = sprite.ReleasedQueue };
+        return draw;
+    }
+
     private object Actor(Entity actor, MovieSceneActors.Frame actors = null)
     {
         if (actor == null) return null;
@@ -337,7 +349,7 @@ public sealed class MovieSceneTrace
             ownedSlots = actors?.OwnedSlots(actor), nativeActor = actors?.State(actor),
             position = Raw(actor.Origin), velocity = sprite == null ? null : Raw(sprite.Velocity),
             visible = sprite?.Visible, health = sprite?.Health.RawValue,
-            draw = sprite != null && drawQueues.TryGetValue(sprite, out var draw) ? draw : (BaseEngine.MovieDraw?)null,
+            draw = Draw(sprite),
             state = new
             {
                 id = actor.CurrentStateID, sub = state?.CurrentSubStateID,
