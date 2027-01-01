@@ -6,7 +6,8 @@ Only compare registers whose meaning is known for the particular controller.
 import movie_scene_armor_x3 as armor
 import movie_scene_ready as ready
 from movie_scene_actor_fields import palette, position, velocity
-from movie_scene_arm_orb_x3 import ORB, ORB_TRAIL, reader_selector, related_measurements
+from movie_scene_arm_orb_x3 import ORB, ORB_TRAIL, reader_selector, related_measurements as orb_measurements
+from movie_scene_event_links import marker as source_marker
 
 
 # x3-pool-f8a4-00.md and test_x3_vehicle_controls.py document the first
@@ -145,6 +146,28 @@ def dispatch(pool, actor):
 
 def word(slot, offset):
     return int.from_bytes(slot[offset:offset+2], 'little')
+
+
+def lock_marker(memory, address):
+    # $03:DD89 caches the rectangle pointer. $03:DDF3 leaves the
+    # vertical margins on success. +0C still identifies the placement.
+    slot = memory[address:address+16]
+    top = word(memory, 0x1E60)
+    if (slot[:4] != bytes((1, 2, 0, 0)) or slot[10] != 0 or not 0xE1EF <= word(slot, 4) < 0xF2CC
+            or word(slot, 6) != (top + 320) & 65535 or word(slot, 8) != (top - 64) & 65535):
+        return None
+    link = word(slot, 12)
+    # An unlinked second slot can still claim the same placement.
+    for other in range(0x1D18, 0x1E18, 16):
+        if other != address and memory[other] and word(memory, other + 12) == link:
+            return None
+    return source_marker('X3', memory[0x1FAE], link, 2, 0, slot[11])
+
+
+def related_measurements(pool, actor, address, memory, links):
+    if pool == 'event' and actor['type'] == LOCK and memory[address+1] == 2:
+        return dict(marker=(lock_marker(memory, address), actor['position']))
+    return orb_measurements(pool, actor, address, memory, links)
 
 
 def event(actor, slot, details):
