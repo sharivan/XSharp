@@ -60,6 +60,43 @@ public sealed class X2GateAdmissionTests
     }
 
     [Theory]
+    [InlineData(0, 0x385A)]
+    [InlineData(8, 8)]
+    [InlineData(40, 40)]
+    public void GateInterruptLeavesTheLastTileLengthOrItsOwnReturnByte(byte last, int expected)
+    {
+        var ram = Ready();
+        ram[0x2EC] = 0x5A;
+        ram[0x2ED] = 0xC3;
+        if (last != 0)
+        {
+            ram[0xF000] = ram[0xF044] = 0x80;
+            ram[0xF003] = 64;
+            ram[0xF047] = last;
+            ram[0xA6] = (byte) (72 + last);
+        }
+        var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(1925902586);
+        X2LockedFallStageTasks.AdmitGateDisplay(clock, ram, 0);
+        Assert.Equal(expected, BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(0x2EC)));
+        Assert.Equal(0, BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(0xA6)));
+        Assert.Equal(last, ram[0xF047]);
+    }
+
+    [Fact]
+    public void AnIncompleteRowCannotConsumeTheNextHatchDisplay()
+    {
+        var ram = Ready();
+        ram[0xF000] = 0x80;
+        ram[0xF003] = 8;
+        ram[0xA6] = 11;
+        var original = (byte[]) ram.Clone();
+        var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(1925902586);
+        Assert.Throws<ArgumentException>(() => X2LockedFallStageTasks.AdmitGateDisplay(clock, ram, 0));
+        Assert.Equal(1925902586, clock.MasterCycles);
+        Assert.Equal(original, ram);
+    }
+
+    [Theory]
     [InlineData(true, 2, 0)]
     [InlineData(false, 2, 30)]
     [InlineData(true, 0, 0)]

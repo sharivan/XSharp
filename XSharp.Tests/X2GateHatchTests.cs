@@ -14,6 +14,61 @@ public sealed class X2GateHatchTests
         BinaryPrimitives.WriteUInt16LittleEndian(data[offset..], (ushort) value);
 
     [Theory]
+    [InlineData(false, 0x5000)]
+    [InlineData(true, 0x5800)]
+    public void ADescendingRowCanSpanThreePagesAndWrapInVram(bool background, int layer)
+    {
+        byte[] ram = new byte[0x20000], image = new byte[0x8000];
+        const int x = 0xF0, y = 0x18;
+        int table = background ? 0xA600 : 0x2800;
+        Put(ram, 0x1FE8, 0xA600);
+        Put(ram, background ? 0x9C8 : 0x9C5, 0x8000);
+        for (int page = 0; page < 3; page++)
+        {
+            ram[(background ? 0xEC20 : 0xE820) + page] = (byte) page;
+            Put(ram, table + page * 512 + (page == 0 ? 30 : 0), page + 1);
+            image[8 * (page + 1)] = (byte) (page + 1);
+            image[8 * (page + 1) + 4] = (byte) (page + 4);
+        }
+        var tiles = new X2CameraTileQueue();
+        tiles.AppendLayer(x, y - 1, x, y, background);
+        X2LockedFallStageTasks.WriteHatchRow(ram, image, x, y, background, tiles.Sizes);
+        Assert.Equal(168, ram[0xA6]);
+        Assert.Equal(tiles.Sizes.ToArray(), X2CameraTileQueue.FromDescriptors(ram.AsSpan(0xF000, 168)).Sizes.ToArray());
+        Check(0xF000, layer + 30, 4, 1);
+        Check(0xF010, layer + 0x400, 64, 2);
+        Check(0xF098, layer, 4, 3);
+
+        void Check(int top, int destination, int bytes, int value)
+        {
+            int bottom = top + bytes + 4;
+            Assert.Equal(128, ram[top]);
+            Assert.Equal(128, ram[bottom]);
+            Assert.Equal(destination, BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(top + 1)));
+            Assert.Equal(destination + 32, BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(bottom + 1)));
+            Assert.Equal(value, ram[top + 4]);
+            Assert.Equal(value + 3, ram[bottom + 4]);
+        }
+    }
+
+    [Fact]
+    public void TheGateReservesTheSleepingMechaniloidOnlyOnceAndSkipsBusyHeaders()
+    {
+        byte[] directory = new byte[10];
+        directory[0] = 1;
+        var pool = new X2TriggerPlacementBuffer(0, 3) { HatchLinks = directory };
+        Assert.True(pool.Owns(0xFA02));
+        Assert.False(pool.Owns(0xFA07));
+        byte[] row = [3, 0x60, 3, 14, 0, 0x80, 0x1C];
+        pool.Allocate(row, 0, 0xFA07, 0, []);
+        Assert.Equal(new X2PendingEnemy(2, 14, 0, 0x1C80, 0x360, 0xFA07), Assert.Single(pool.PendingEnemies));
+        Assert.True(pool.Owns(0xFA07));
+        Assert.Equal(0, directory[5]);
+        var ordinary = new X2TriggerPlacementBuffer(0, 0, true);
+        Assert.Throws<NotSupportedException>(() => ordinary.Allocate(row, 0, 0xFA07, 0, []));
+    }
+
+    [Theory]
     [InlineData(0x1F29, 0)] // Normal small pool.
     [InlineData(0x1F2A, 0)] // Normal trigger pool.
     [InlineData(0x1F42, 1)] // Background adjustment.

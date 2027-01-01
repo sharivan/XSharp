@@ -25,6 +25,10 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
 {
     internal X2CameraPlacementStream? Columns { get; init; }
     internal X2EntryCameraLock?[]? EntryLocks { get; init; }
+    // The hatch can reserve the sleeping CF-0 during a vertical scan.
+    // Existing claims are still live in the five-byte placement directory,
+    // including records that do not have an active actor header.
+    internal ReadOnlyMemory<byte> HatchLinks { get; init; }
     private readonly ushort[] smallLinks = [];
 
     /// <summary>Include the live $1818 slot headers and existing links.
@@ -92,6 +96,8 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
 
     internal bool Owns(ushort address)
     {
+        if (!HatchLinks.IsEmpty && HatchLinks.Span[address - 0xFA02] != 0)
+            return true;
         if (smallLinks.AsSpan().Contains(address))
             return true;
         if (added != null)
@@ -166,7 +172,9 @@ public sealed class X2TriggerPlacementBuffer(ushort occupiedSlots, ushort? occup
             byte id = bank[pos + 3];
             if (type == 2 && id is not (0 or 0x0B or 0x15 or 0x17 or 0x18 or 0x1A))
                 throw new NotSupportedException("This X2 trigger needs another startup routine.");
-            if (type == 3 && (bank[pos + 4] != 0 || id != 9 && !(queuePendingEnemies && id is 0x11 or 0x16 or 0x20 or 0x2B or 0x49)))
+            bool deferred = queuePendingEnemies && id is 0x11 or 0x16 or 0x20 or 0x2B or 0x49;
+            bool mechaniloid = !HatchLinks.IsEmpty && id == 0x0E;
+            if (type == 3 && (bank[pos + 4] != 0 || id != 9 && !deferred && !mechaniloid))
                 throw new NotSupportedException("This X2 enemy needs another startup routine.");
             // $DD57..DD98 links the placement and writes packed coordinates.
             // $02:EB1C initializes the lock or $01:FD39 establishes a

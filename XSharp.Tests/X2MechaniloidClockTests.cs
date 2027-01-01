@@ -84,7 +84,7 @@ public partial class CommonEnemyIntegrationTests
     }
 
     // Isolate the moving item and terrain work upstream of the camera.
-    // The continuous check below starts at the last of these visits.
+    // The continuous check below shares one state across the same visits.
     [MechaniloidCaptureTheory(withApproach: true)]
     [InlineData(5208, 5309)]
     [InlineData(6655, 6755)]
@@ -114,15 +114,20 @@ public partial class CommonEnemyIntegrationTests
         }
     }
 
-    // Keep the last moving pass through the entire wait and release.
+    // Keep the first moving pass through the entire wait and release.
     // A shorter recording begins at the first available stationary sweep.
     private static (byte[] Ram, SnesNtscCpuClock Clock) RunWaitingHatchPasses(
         byte[] image, string root, int release)
     {
         bool approach = File.Exists(Path.Combine(root, "5128-WRAM.bin"));
         int first = release - (approach ? 81 : 3);
-        int start = approach ? first - 1 : first;
-        var pads = File.ReadLines(Path.Combine(root, "pad.tsv")).Skip(first - 1).Take(release - first + 1)
+        int start = !approach ? first : release switch
+        {
+            5391 => 5208,
+            6837 => 6655,
+            _ => throw new InvalidDataException("No moving hatch interval for this release.")
+        };
+        var pads = File.ReadLines(Path.Combine(root, "pad.tsv")).Skip(start - 1).Take(release - start + 1)
             .Select(ParseGatePad).ToArray();
         var log = File.ReadLines(Path.Combine(root, "interrupts.csv")).Skip(1).Select(l => l.Split(','))
             .Select(r => (Field: int.Parse(r[0]), Pc: int.Parse(r[1]), Cycle: long.Parse(r[2])))
@@ -150,24 +155,13 @@ public partial class CommonEnemyIntegrationTests
             Assert.Equal(At(field, 0x812B), clock.MasterCycles);
             Check($"{field}-{0x812B}");
         }
-        if (approach)
+        for (int field = start; field <= release; field++)
         {
-            var ride = X2LockedFallStageTasks.DescendWithHatch(clock, ram, image, 0);
-            Assert.Equal(At(start, 0xCEE4), ride.Enemies);
-            Assert.Equal(At(start, 0xCEF1), ride.AfterEnemies);
-            Assert.Equal(At(start, 0xCF1A), ride.Contact);
-            Assert.Equal(At(start, 0xCF1E), ride.AfterContact);
-            Assert.Equal(At(start, 0xCF26), clock.MasterCycles);
-            Check($"{start}-{0xCF26}");
-            CheckDisplay(start, X2LockedFallStageTasks.FinishGateArrival(clock, ram, image));
-        }
-        for (int field = first; field <= release; field++)
-        {
-            if (approach || field > first)
+            if (field > start)
             {
                 // The closing effect is accepted on the very next NMI on both routes.
                 bool? ready = approach && field == first ? true : null;
-                var next = X2LockedFallStageTasks.AdmitGateDisplay(clock, ram, pads[field - first], ready);
+                var next = X2LockedFallStageTasks.AdmitGateDisplay(clock, ram, pads[field - start], ready);
                 Assert.Equal(At(field, 0x7E2000), next.NmiEntry);
                 Assert.Equal(At(field, 0xCE75), clock.MasterCycles);
                 X2LockedFallStageTasks.HoldGatePlayer(clock, ram, image);
@@ -176,6 +170,18 @@ public partial class CommonEnemyIntegrationTests
             }
             if (field == release)
                 return (ram, clock);
+            if (field < first)
+            {
+                var ride = X2LockedFallStageTasks.DescendWithHatch(clock, ram, image, 0);
+                Assert.Equal(At(field, 0xCEE4), ride.Enemies);
+                Assert.Equal(At(field, 0xCEF1), ride.AfterEnemies);
+                Assert.Equal(At(field, 0xCF1A), ride.Contact);
+                Assert.Equal(At(field, 0xCF1E), ride.AfterContact);
+                Assert.Equal(At(field, 0xCF26), clock.MasterCycles);
+                Check($"{field}-{0xCF26}");
+                CheckDisplay(field, X2LockedFallStageTasks.FinishGateMotion(clock, ram, image));
+                continue;
+            }
             var visit = X2LockedFallStageTasks.AdvanceGateHatch(clock, ram, image, 0);
             Assert.False(visit.Action.HasValue);
             X2LockedFallStageTasks.WaitForHatch(clock, ram, image, 0);
@@ -211,7 +217,7 @@ public partial class CommonEnemyIntegrationTests
         string hatch = Path.Combine(root, "hatch.csv");
         if (File.Exists(hatch))
         {
-            // Keep one state through every captured stationary pass and the opening.
+            // Keep one state through the moving and stationary passes and the opening.
             var marks = File.ReadLines(hatch).Skip(1).Select(l => l.Split(','))
                 .Where(r => int.Parse(r[0]) == request).ToDictionary(r => int.Parse(r[1]), r => long.Parse(r[2]));
             (initial, clock) = RunWaitingHatchPasses(image, root, request);

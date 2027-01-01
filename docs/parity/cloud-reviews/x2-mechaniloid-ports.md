@@ -132,9 +132,34 @@ last submission. The hatch starts submitting on the next visit.
 
 For each of the 203 samples, start at the item sweep and check
 $CEE4, $CEF1, $CF1A, $CF1E and $CF26. Time agrees at every boundary
-and the memory at $CF26 agrees outside the CPU stack page. On both
-closing visits the test continues with the same memory and clock
-through the post, the stationary wait and the start of the fall.
+and the memory at $CF26 agrees outside the CPU stack page. The continuous check also starts at the first moving sweep of each
+route. It carries that state through 183 and 182 complete displays,
+respectively, until the next item sweep releases the player. The
+independent per-visit checks remain useful for isolating an error.
+
+### Downward scroll and first enemy reservation
+
+$B560..B699 takes an 18-block row at camera Y + $E8. The existing
+camera planner splits the row at map boundaries. Each segment produces
+a pair of transfers, one per tile row. The [row writer](../../../XSharp.Gameplay.X2/X2LockedFallStageTasks.HatchScroll.cs)
+uses both placement maps and both tile directories to fill the live
+$F000 queue. Across 203 displays, 149 enqueue nothing, 28 enqueue
+160 bytes and 26 enqueue 320 bytes. A synthetic case spans three
+pages and crosses the VRAM boundary on each layer.
+
+The descending band scans ten columns. At 5225 and 6673 the search
+finds the unclaimed $FB6A record. The first free enemy header is at
+$0D18. The placement flag changes now, while initialization has to
+wait until the gate releases the enemy pool. Using only actor headers
+would also admit an already claimed event on the first moving visit.
+
+The first attempt that carried the clock through the next player
+pass differed at $02EC and $02ED. A local instruction replay shows
+that the JSR at $7E:2236 leaves $38 at $02ED. If a tile upload runs,
+the PHA at $7E:243B replaces the pair with the final transfer length.
+Passing the live descriptor lengths to the normal NMI reproduces the
+DMA timing. The check includes those two stack bytes and the return
+at $02FD. Only the actor stack page $0100..01FF is excluded.
 
 ## The entire stationary wait
 
@@ -162,9 +187,8 @@ both wraps, invalid cursors and missing or unsolicited readiness.
 The same clock and memory now cross the 81 stationary displays on each
 route. This covers 162 full posts and 164 item sweeps outside the stack
 page. The 164 sweeps include the two releases. The observer supplies
-no replacement state in that interval. The continuous check derives the closing
-post from its moving item sweep. The earlier 201 moving visits are
-still measured independently up to the camera.
+no replacement state in that interval. The approach trace connects
+this wait to the two earlier moving sweeps at 5208 and 6655.
 
 ## Closing the hatch
 

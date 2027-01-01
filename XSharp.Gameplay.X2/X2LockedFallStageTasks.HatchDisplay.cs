@@ -12,14 +12,14 @@ public sealed partial class X2LockedFallStageTasks
     /// No actor, palette, trigger or clock is read from a later sample.
     /// </summary>
     internal static HatchDisplay FinishGateWait(SnesNtscCpuClock clock, byte[] ram, byte[] image) =>
-        FinishGateDisplay(clock, ram, image, closing: false);
+        FinishGateDisplay(clock, ram, image, moving: false);
 
-    // The closing script has installed its first pose, but the moving
-    // item handler returns before publishing the new graphics.
-    internal static HatchDisplay FinishGateArrival(SnesNtscCpuClock clock, byte[] ram, byte[] image) =>
-        FinishGateDisplay(clock, ram, image, closing: true);
+    // The moving handler never draws the hatch, even on the last step
+    // when the script has already installed the closing pose.
+    internal static HatchDisplay FinishGateMotion(SnesNtscCpuClock clock, byte[] ram, byte[] image) =>
+        FinishGateDisplay(clock, ram, image, moving: true);
 
-    private static HatchDisplay FinishGateDisplay(SnesNtscCpuClock clock, byte[] ram, byte[] image, bool closing)
+    private static HatchDisplay FinishGateDisplay(SnesNtscCpuClock clock, byte[] ram, byte[] image, bool moving)
     {
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentNullException.ThrowIfNull(ram);
@@ -32,9 +32,9 @@ public sealed partial class X2LockedFallStageTasks
         if (ram[0x1F29] == 0 || ram[0x1F2A] == 0 || ram[0x1F42] != 0 ||
             Word(ram, 0x1E58) != 0x0201 || Word(ram, 0x1E98) != 0x0201 ||
             ram[0x1F23] != 4 || health == 0 || health > maximum || maximum > 32 ||
-            ram[0x1F71] != 0 || ram[0xEB] != (closing ? 0 : 1) || ram[0xEC] != 0 || ram[0xED] != 0 ||
+            ram[0x1F71] != 0 || ram[0xEB] != (moving ? 0 : 1) || ram[0xEC] != 0 || ram[0xED] != 0 ||
             ram[0x90] != 0 || Word(ram, 0xA6) != 0)
-            throw new NotSupportedException("Expected the held camera, life bar and final hatch submission.");
+            throw new NotSupportedException("Expected the held camera and the ordinary hatch priority lists.");
         for (int address = 0x40; address <= 0x80; address += 16)
             if (ram[address] != 0)
                 throw new NotSupportedException("An active scheduler slot needs a separate display visit.");
@@ -45,12 +45,12 @@ public sealed partial class X2LockedFallStageTasks
             if (ram[address] >= 128)
                 throw new NotSupportedException("A running trigger needs its own visit during the hold.");
 
-        int owner = closing ? player : Word(ram, 0x7C0);
-        if (closing)
+        int owner = moving ? player : Word(ram, 0x7C0);
+        if (moving)
         {
-            if (ram[0x9D3] == ram[0x9D4] || Word(ram, 0x1E60) != Word(ram, 0x1E78) ||
-                ram[player + 22] != 0 || (ram[player + 23] & 128) == 0)
-                throw new NotSupportedException("Expected the closing post and X as the last visible object.");
+            bool atBound = Word(ram, 0x1E60) == Word(ram, 0x1E78);
+            if (atBound && ram[0x9D3] == ram[0x9D4] || ram[player + 22] != 0 || (ram[player + 23] & 128) == 0)
+                throw new NotSupportedException("Expected X as the final visible object and a command on arrival.");
         }
         else if (owner is < 0x1518 or >= 0x1818 || (owner - 0x1518) % 48 != 0 ||
             Word(ram, owner) != 0x08FF || Word(ram, owner + 10) != 0x8006)
@@ -64,11 +64,27 @@ public sealed partial class X2LockedFallStageTasks
         var tiles = new X2CameraTileQueue();
         var fg = X2TrackingCameraWorkPlanner.AppendForeground(tiles, bounds, cx, cy, x, y,
             Word(ram, player + 0x22), Word(ram, player + 0x24));
+        int foregroundCount = tiles.Sizes.Length;
         var bg = tiles.AppendHalfSpeedBackground(bx, by, fg.X, fg.Y,
             (short) Word(ram, 0x1EA2), (short) Word(ram, 0x1EA4));
-        if (bounds.Effective != bounds.Requested || fg.X != cx || fg.Y != cy || fg.PlayerX != x ||
-            bg.X != bx || bg.Y != by ||
-            Word(ram, 0x1E7A) != cx || (!closing && Word(ram, 0x1E7C) != cy) || tiles.QueueBytes != 0)
+        if (fg.X != cx || fg.PlayerX != x || bg.X != bx || Word(ram, 0x1E7A) != cx ||
+            fg.Y < cy || bg.Y < by || (cx >> 5) + 9 > 256)
+            throw new NotSupportedException("Only a vertical descent can precede the hatch wait.");
+        if (moving)
+        {
+            bounds.CompleteUpdate(fg.X, fg.Y, fg.PlayerX, y, Word(ram, player + 0x22), Word(ram, player + 0x24));
+            PutHatchWord(ram, 0x1E6A, bounds.Effective.MinY);
+            PutHatchWord(ram, 0x1E6C, bounds.Effective.MaxY);
+            PutHatchWord(ram, 0x1E60, fg.Y);
+            PutHatchWord(ram, 0x1EA0, bg.Y);
+            PutHatchWord(ram, 0x1FE2, bg.Y);
+            ram[0xB7] = (byte) fg.Y;
+            ram[0xBB] = (byte) bg.Y;
+            WriteHatchRow(ram, image, cx, fg.Y, false, tiles.Sizes[..foregroundCount]);
+            WriteHatchRow(ram, image, bx, bg.Y, true, tiles.Sizes[foregroundCount..]);
+        }
+        else if (bounds.Effective != bounds.Requested || fg.Y != cy || bg.Y != by ||
+            Word(ram, 0x1E7C) != cy || tiles.QueueBytes != 0)
             throw new NotSupportedException("The hatch camera must be stationary.");
 
         void Spend(int work)
@@ -78,7 +94,7 @@ public sealed partial class X2LockedFallStageTasks
         }
         Spend(fg.IntrinsicMasterCycles + X2TrackingCameraWorkPlanner.NoBackgroundAdjustmentMasterCycles +
             bg.IntrinsicMasterCycles);
-        if (closing)
+        if (moving)
         {
             // On the last moving visit both positions have reached their
             // bounds, while the saved vertical positions can still lag.
@@ -90,10 +106,20 @@ public sealed partial class X2LockedFallStageTasks
         Spend(VisitHeldPalettes(ram, image, x, y, health));
         long afterTriggers = clock.MasterCycles;
 
+        var placements = cy == fg.Y ? null : HeldPlacements(ram);
         var task = X2SpriteCommandClock.FinishTriggerReturn(clock, ram.AsSpan(0, X2SceneMemory.BytesPerFrame),
-            image, previousResident: true, commandResident: true, placements: null, held: true);
+            image, previousResident: true, commandResident: true, placements: placements, held: true);
         if (task.BlockedNmi.HasValue)
             throw new NotSupportedException("The held sprite command crossed a display interrupt.");
+        if (placements != null)
+        {
+            PublishHatchPlacements(ram, placements);
+            // Ten columns from X-32. The last pointer follows the tenth column.
+            PutHatchWord(ram, 2, fg.Y + 240);
+            PutHatchWord(ram, 4, 32);
+            PutHatchWord(ram, 6, 0);
+            PutHatchWord(ram, 0x10, Word(ram, 0xF800 + 2 * ((cx >> 5) + 9)));
+        }
         var loader = new X2ObjectGraphicsLoader();
         loader.PostDisplaySignal();
         Spend(loader.Visit(image).IntrinsicMasterCycles + X2ObjectGraphicsLoader.ScanInactiveSlotsToDecoderMasterCycles);
