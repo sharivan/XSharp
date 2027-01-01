@@ -1,0 +1,268 @@
+using System;
+using System.Buffers.Binary;
+using System.Collections.Generic;
+using System.Linq;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Items;
+using XSharp.Engine.Entities.Logical;
+using XSharp.Engine.Entities.Objects;
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Parity;
+using XSharp.Engine.Players;
+using XSharp.Gameplay;
+
+namespace XSharp.Engine.Demos;
+
+/// <summary>
+/// Time the work of a completed X3 stage task before admitting the
+/// next controller row. Every row consumes one physical field. A held
+/// row has no actor sweep to charge on the following visit.
+/// </summary>
+internal sealed partial class X3StageTaskClock
+{
+    private readonly BaseEngine game;
+    private readonly ReadOnlyMemory<byte> bindings;
+    private readonly byte[] state = new byte[8192];
+    private long edge;
+    private bool started, retired;
+    private Keys pad;
+    private int previousX, previousY;
+    private X3MainInput input;
+    private Scene before = new(), after = new();
+    public bool Held { get; private set; }
+    internal readonly record struct Work(int Front, int Device, int Records, int PoseBytes);
+    internal Work? LastWork { get; private set; }
+
+    public static X3StageTaskClock Start(BaseEngine game, BizHawkStart start)
+    {
+        if (!game.UseOriginalObjectSlots || start is not { Game: OriginalGame.X3, PlayerInitialized: true,
+            InitialMasterCycles: long cycles, InitialX3ControlBindings.Length: 6, LowRam.Length: 8192 } || cycles < 0)
+            return null;
+        var ram = start.LowRam.Span;
+        if (SnesNtscCpuClock.FromNonInterlacedPowerOn(cycles) is not { Scanline: 225, HorizontalMasterCycles: 0 } ||
+            ram[0x30] != 2 || Word(ram, 0x36) != 0x13F || Word(ram, 0x13C) is not (0x998B or 0x998E) ||
+            ram[0xC3] != 0xB1 || ram[0x9D1] != 0 || ram[0x1F22] != 0 || Word(ram, 0x1F24) != 0 ||
+            ram[0x1F35] != 0 || Word(ram, 0x1F40) != 0 || ram[0x1F63] != 0 || ram[0x1F66] != 0 ||
+            Word(ram, 0xA09) != 0xCE45)
+            return null;
+        return new(game, start, cycles);
+    }
+
+    private X3StageTaskClock(BaseEngine game, BizHawkStart start, long cycles)
+    {
+        this.game = game;
+        bindings = start.InitialX3ControlBindings;
+        edge = cycles;
+        var ram = start.LowRam.Span;
+        previousX = Word(ram, 0x9DD);
+        previousY = Word(ram, 0x9E0);
+        ram[0x1E58..0x1ED8].CopyTo(state.AsSpan(0x1E58));
+        foreach (int index in new[] { 0x36, 0x37, 0xC3, 0xA56, 0x1FAE })
+            state[index] = ram[index];
+        // $998C is the active return from the stage dispatcher.
+        // The suspended task can also be at the following $998F.
+        Set(state, 0x13C, 0x998B);
+        state[0x30] = 3;
+        state[0x9CE] = 255;
+    }
+
+    private static ushort Word(ReadOnlySpan<byte> block, int address) =>
+        BinaryPrimitives.ReadUInt16LittleEndian(block[address..]);
+
+    private static void Set(Span<byte> block, int address, int value) =>
+        BinaryPrimitives.WriteUInt16LittleEndian(block[address..], unchecked((ushort)value));
+
+    private static ushort Joy(Keys keys) => (ushort)(
+        (keys.HasJump() ? 0x8000 : 0) | (keys.HasShot() ? 0x4000 : 0) |
+        (keys.HasSelect() ? 0x2000 : 0) | (keys.HasStart() ? 0x1000 : 0) |
+        (keys.HasUp() ? 0x800 : 0) | (keys.HasDown() ? 0x400 : 0) |
+        (keys.HasLeft() ? 0x200 : 0) | (keys.HasRight() ? 0x100 : 0) |
+        (keys.HasDash() ? 0x80 : 0) | (keys.HasWeapon() ? 0x40 : 0) |
+        (keys.HasLeftWeaponSwitch() ? 0x20 : 0) | (keys.HasRightWeaponSwitch() ? 0x10 : 0));
+
+    internal void BeginDisplay(Keys next)
+    {
+        LastWork = null;
+        if (retired) return;
+        if (!started)
+        {
+            started = true;
+            before.Read(game);
+        }
+        else
+        {
+            bool completed = !Held;
+            Held = false;
+            if (completed)
+            {
+                after.Read(game);
+                if (game.Demo.PlayerDispatched)
+                    Held = Late();
+                (before, after) = (after, before);
+            }
+            bool odd = SnesNtscCpuClock.FromNonInterlacedPowerOn(edge).OddField;
+            edge += 262 * 1364 - (odd ? 4 : 0);
+        }
+        pad = next;
+    }
+
+    private bool Late()
+    {
+        var player = game.Player;
+        if (player == null || !player.Alive || !game.UseOriginalObjectSlots || game.CurrentGame != OriginalGame.X3)
+        {
+            retired = true;
+            return false;
+        }
+        input = new X3MainInputClock(Joy(pad), 0).Advance(input, bindings.Span, out int decode);
+        if (game.Freezing) return false;
+        var body = after.Actors[PlayerPage];
+        state[0x9FF] = body.Health;
+        Set(state, 0x9DD, body.X);
+        Set(state, 0x9E0, body.Y);
+        Set(state, 0x9FA, previousX);
+        Set(state, 0x9FC, previousY);
+        (previousX, previousY) = (body.X, body.Y);
+        int camera;
+        try
+        {
+            camera = X3CameraVisitClock.Advance(state).CpuMasterCycles;
+        }
+        catch (NotSupportedException)
+        {
+            retired = true;
+            return false;
+        }
+        // A new camera mode or a changed lock requires its own projection.
+        if (Word(state, 0x1E5D) != after.Left || Word(state, 0x1E60) != after.Top)
+        {
+            retired = true;
+            return false;
+        }
+        // Only the last completed task could have requested these DMA
+        // transfers. The current producer contributes to the next post.
+        if (before.Actors.TryGetValue(PlayerPage, out var old) && body.Image != old.Image)
+            after.Upload = body.Image;
+        if (!Eligible()) return false;
+        var uploads = PoseUploads(before.Upload);
+        state[0xA4] = (byte)(8 * uploads.Length);
+        for (int index = 0; index < uploads.Length; index++)
+            Set(state, 0x503 + 8 * index, 32 * uploads[index]);
+        state[0x9CB] = player.X3TaskCounter;
+        state[0x9CC] = player.X3LogicCounter;
+        state[0x1FD2] = (byte)game.HealthCapacity.Floor();
+        state[0xA0B] = after.Selection;
+        state[0x1F23] = (byte)(after.Selection == 0 ? 6 : 0);
+        if (game.SelectedSpecialWeapon is { } weapon)
+            state[0x1FBA + after.Selection] = (byte)(64 | (game.GetWeaponEnergy(weapon.Id) >> 8));
+        state.AsSpan(0xE8, 6).Clear();
+        state[0x9E6] = 1;
+        try
+        {
+            var work = new Sweep(this, decode, camera);
+            if (!work.Measure()) return false;
+            int bytes = 0;
+            foreach (int units in uploads) bytes += 32 * units;
+            var measured = new Work(work.Front, work.Device, work.Records, bytes);
+            bool discarded = X3TaskReturnClock.MustDiscard(edge, state, measured.Front, measured.Device);
+            LastWork = measured;
+            return discarded;
+        }
+        catch (NotSupportedException)
+        {
+            // An unpriced path cannot establish a discarded post.
+            return false;
+        }
+    }
+
+    private const ushort PlayerPage = 0x9D8;
+    private static readonly (ushort First, int Stride, int Count)[] Pools =
+        [(0x10D8, 64, 9), (0x0B48, 32, 12), (0x1318, 64, 8), (0x1518, 48, 16),
+         (0x0D18, 64, 15), (0x1818, 32, 40), (0x1D18, 16, 16), (0x0AE8, 32, 3)];
+
+    private readonly record struct Actor(Entity Owner, X3ActorMotion Motion, byte Health, bool Right, bool Visible,
+        byte Priority, long Age, int Image, X3TaskActor Enemy, X3FrostShieldControl.State Flight, int Support, ushort Limit)
+    {
+        public ushort X => (ushort)(Motion.X >> 8);
+        public ushort Y => (ushort)(Motion.Y >> 8);
+        public bool Fragment => Owner is X3FrostFragment || Enemy.Family == 0x2B;
+
+        public static Actor Read(Entity entity, ushort limit = 0)
+        {
+            var sprite = entity as Sprite;
+            var position = entity.Origin;
+            var velocity = sprite?.Velocity ?? default;
+            var motion = new X3ActorMotion((position.X.RawValue >> 8) & 0xFFFFFF, (position.Y.RawValue >> 8) & 0xFFFFFF,
+                (short)(velocity.X.RawValue >> 8), (short)-(velocity.Y.RawValue >> 8));
+            int frame = entity switch
+            {
+                Player p => p.X3Followers?.TransferImage ?? 255,
+                ChargingEffect particles => particles.NativeParticleImage,
+                X3GroundDashSpark spark => spark.Image,
+                X3SmallExplosionEffect => ExplosionImage(sprite.CurrentAnimation?.CurrentFrame ?? 0),
+                _ => sprite?.CurrentAnimation?.CurrentFrame ?? 0
+            };
+            return new(entity, motion, (byte)(sprite?.Health.Floor() ?? 0), sprite?.Direction == Direction.RIGHT,
+                sprite?.Visible == true, sprite?.ReleasedQueue ?? 0, entity.FrameCounter, frame,
+                (entity as IX3TaskActor)?.Visit ?? default, (entity as X3FrostShieldWeapon)?.Flight ?? default,
+                entity is Item item ? item.DurationFrameCounter : entity is PaletteAnimation program ? program.Remaining : 0, limit);
+        }
+    }
+
+    private sealed class Scene
+    {
+        public readonly Dictionary<ushort, Actor> Actors = [];
+        public bool Frozen;
+        public int Left, Top, Upload;
+        public byte Selection, DashDust;
+        public SnesBusterChargeControl.State Charge;
+        public PlayerState Movement;
+
+        public void Read(BaseEngine game)
+        {
+            Actors.Clear();
+            Upload = -1;
+            if (game.Player is not { } player) return;
+            Frozen = game.Freezing;
+            Left = game.Camera.Left.Floor();
+            Top = game.Camera.Top.Floor();
+            Selection = game.X3ChargeSelection;
+            DashDust = player.X3DashDustBudget;
+            Charge = player.NativeBusterChargeState;
+            Movement = player.State;
+            Actors.Add(PlayerPage, Actor.Read(player));
+            foreach (var controller in game.Entities.OfType<SnesObjectPoolController>())
+            {
+                if (!controller.BelongsToGame(OriginalGame.X3) || controller.StartAddress == 0xAE8) continue;
+                for (int i = 0; i < controller.Capacity; i++)
+                {
+                    ushort slot = (ushort)(controller.StartAddress + i * controller.SlotSize);
+                    if (!controller.Pool.TryGetOwner(slot, out int owner)) continue;
+                    ushort limit = controller.StartAddress == 0x1818 ? controller.Pool.ReadRetainedWord(owner, 12) : (ushort)0;
+                    Actors[slot] = Actor.Read(game.Entities[owner], limit);
+                }
+            }
+        }
+    }
+
+    private bool Eligible()
+    {
+        static bool Ground(PlayerState state) => state is PlayerState.WALK or PlayerState.PRE_DASH or PlayerState.DASH;
+        if (before.Frozen || !Ground(before.Movement) || !Ground(after.Movement) ||
+            before.Selection != after.Selection || game.Player.X3Followers == null ||
+            !before.Actors.TryGetValue(PlayerPage, out var old) || !after.Actors.TryGetValue(PlayerPage, out var now) ||
+            !old.Visible || !now.Visible || now.Image >= 128 || old.Image >= 128 || old.Health != now.Health ||
+            old.Motion.Vy != 0 || now.Motion.Vy != 0 || old.Y != now.Y || now.Motion.Vx == 0)
+            return false;
+        foreach (var (slot, actor) in after.Actors)
+        {
+            if (actor.Owner is X3FrostShieldWeapon { Charged: true } ||
+                slot is >= 0x10D8 and < 0x1318 && actor.Owner is not X3FrostShieldWeapon ||
+                before.Actors.TryGetValue(slot, out var prior) && actor.Owner != prior.Owner)
+                return false;
+        }
+        return true;
+    }
+}

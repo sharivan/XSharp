@@ -22,6 +22,18 @@ internal static class Cx4DeviceTiming
             (n % cpuHz * deviceHz + cpuHz - 1) / cpuHz;
     }
 
+    // An idle bus cannot publish completion in the middle of a scanline.
+    // Bound the earliest possible line across all divider and CPU phases,
+    // including a full six-clock step debited at the last synchronization.
+    internal static int EarliestCompletionLine(int deviceCycles)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(deviceCycles);
+        int lines = 1;
+        while (((1364L * lines + 6) * deviceHz + cpuHz - 1) / cpuHz <= deviceCycles)
+            lines++;
+        return lines;
+    }
+
     internal static long Completion(SnesNtscCpuClock clock, int deviceCycles, bool followsPageRead)
     {
         // The core defers coprocessor synchronization to scanline boundaries.

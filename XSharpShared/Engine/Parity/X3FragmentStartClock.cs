@@ -6,6 +6,12 @@ namespace XSharp.Engine.Parity;
 /// <summary>US X3 $02:FD32..FD94 including installation, before the first motion visit.</summary>
 internal readonly record struct X3FragmentStartClock(ushort Page, bool Checked, byte? Palette)
 {
+    private const int Entry = 402 + 62, Ice = 54 + 40, Setup = 106 + 164, Velocities = 1182;
+
+    // Direct selectors draw both velocities. Palette substitution and
+    // independent page crossings in the animation helper only add work.
+    internal int DirectMinimum => Entry + (Checked ? Ice : 0) + X3AnimationStart.BaseCycles + Setup + Velocities;
+
     public ushort Advance(Span<byte> slot, ushort seed, ReadOnlySpan<byte> bank06,
         ReadOnlySpan<byte> bank3F, out int clocks)
     {
@@ -16,11 +22,11 @@ internal readonly record struct X3FragmentStartClock(ushort Page, bool Checked, 
 
         // $FD23 checks $1F5F. Removal before setup belongs to X3FragmentClock.
         // $FD2B..FD5E includes the call to $04:B967 and excludes its body.
-        clocks = 402 + 62;
+        clocks = Entry;
         slot[1] = 1;
         if (Checked)
         {
-            clocks += 54 + 40;
+            clocks += Ice;
             slot[0] = 0x88;
         }
         if (Palette is byte palette)
@@ -35,11 +41,11 @@ internal readonly record struct X3FragmentStartClock(ushort Page, bool Checked, 
         slot[15] = frame.Flags;
         slot[23] = frame.Pose;
         slot[16] = 0;
-        clocks += 106 + 164;
+        clocks += Setup;
         if ((selector & 128) == 0)
         {
             // $FD6F and $FD7C advance the seed in X, then Y order.
-            clocks += 1182;
+            clocks += Velocities;
             BinaryPrimitives.WriteUInt16LittleEndian(slot[30..], 0x30);
             seed = SnesRandom.NextSeed(seed);
             bank06.Slice(0x5AE6 + (seed & 14), 2).CopyTo(slot[26..]);

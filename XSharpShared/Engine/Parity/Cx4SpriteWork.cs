@@ -74,6 +74,27 @@ internal readonly record struct Cx4SpriteWork(int DeviceCycles, int Examined, in
         return new(cycles, examined, used - reserved, unused);
     }
 
+    // When the object list cannot exhaust OAM, individual coordinates
+    // affect command time only through the number of accepted components.
+    // Each mirror axis adds one clock for every examined component.
+    // Supplying fewer guaranteed acceptances gives a lower bound because
+    // even the shortest store costs more than a clip and an unused slot.
+    internal static int MinimumCycles(int reserved, int records, int examined, int accepted, int mirrors)
+    {
+        if (reserved is < 0 or >= 128 || records is < 1 or > 64 || examined < records ||
+            examined >= 128 - reserved || accepted < 0 || accepted > examined ||
+            mirrors < 0 || mirrors > 2 * examined)
+            throw new NotSupportedException("Expected a nonempty command with space left in OAM.");
+
+        int used = reserved + accepted;
+        int setup = 32 + records * (59 + 11) - 2;
+        int components = (54 + 11) * examined - 2 * records + mirrors;
+        int stores = 2 * (examined - accepted) + (37 + 3 + 4 + 5) * accepted +
+            9 * (used / 4 - reserved / 4);
+        int close = 4 + (used % 4 == 0 ? 2 : 7) + 8 + 11 * (128 - used);
+        return setup + components + stores + close;
+    }
+
     // $20..57 selects the same component stream for timing and OAM output.
     internal static ReadOnlySpan<byte> ComponentData(ReadOnlySpan<byte> image, byte group, byte frame)
     {

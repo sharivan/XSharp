@@ -165,8 +165,10 @@ public sealed class EarthCommanderFragment : X3ShatterPiece
 }
 
 /// <summary>Projectile 03, $04:EB26. Its owner copies the body position each flight tick.</summary>
-public sealed class EarthCommanderRotor : EarthCommanderReceiver, INativeProjectileContact
+public sealed class EarthCommanderRotor : EarthCommanderReceiver, INativeProjectileContact, IX3TaskActor
 {
+    X3TaskActor IX3TaskActor.Visit => new(NativeProjectileId);
+
     // $04:EB4A
     public override bool IgnoresTriadThunderField => true;
 
@@ -255,8 +257,10 @@ public sealed class EarthCommanderRotor : EarthCommanderReceiver, INativeProject
 
 /// <summary>Projectile 04, $04:EC0A. The two modes share the owner projection
 /// at $04:ED4F but use different lifetimes, collision boxes and poses.</summary>
-public sealed class EarthCommanderArc : EarthCommanderSprite, INativeProjectileContact
+public sealed class EarthCommanderArc : EarthCommanderSprite, INativeProjectileContact, IX3TaskActor
 {
+    X3TaskActor IX3TaskActor.Visit => new(NativeProjectileId);
+
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 4;
     public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(CameraEventSlotAddress);

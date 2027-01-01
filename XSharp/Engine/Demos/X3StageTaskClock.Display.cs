@@ -1,0 +1,138 @@
+using System;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Items;
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Parity;
+
+namespace XSharp.Engine.Demos;
+
+internal sealed partial class X3StageTaskClock
+{
+    // Component counts for the reviewed whole images. No tile content,
+    // script addresses, object coordinates or device samples are needed.
+    internal static int Components(int sheet, int pose) => sheet switch
+    {
+        0 => pose switch
+        {
+            3 or 4 or 8 => 5, 5 => 6, 6 or 9 or 11 => 9, 7 => 7,
+            10 or 12 => 10, 54 or 56 => 8, 55 => 12, _ => 0
+        },
+        0x5D => pose switch { 4 or 11 or 54 or 55 => 3, >= 3 and <= 12 or 56 => 2, _ => 0 },
+        0x5F => pose switch
+        {
+            3 or 8 or 9 => 1, 4 or 54 or 55 => 2, 5 or 6 or 7 or 10 or 11 or 12 or 56 => 6, _ => 0
+        },
+        0x10 => pose switch
+        {
+            19 or 24 => 1, 20 => 7, 21 => 9, 22 => 8, 25 or 26 => 3, 35 or 36 or 37 => 10, _ => 0
+        },
+        0x6F or 0x70 or 0x71 => pose switch
+        {
+            0 or 1 or 20 or 21 => 2, 2 or 3 or 18 or 19 => 4, 4 or 5 or 16 or 17 => 6,
+            >= 6 and <= 15 => 8, _ => 0
+        },
+        9 => pose switch
+        {
+            0 or 1 or 3 or 30 or 31 => 9, 2 or 4 or 15 or 16 => 4, 5 or 8 => 3,
+            6 or 7 or 13 or 14 => 2, _ => 0
+        },
+        0x20 when pose is >= 17 and <= 20 => 2,
+        8 => pose switch { 5 or 6 or 8 or 9 or 10 => 4, 7 => 5, 11 => 6, 13 => 2, _ => 0 },
+        0x12 => pose switch { >= 2 and <= 5 => 4, 6 => 2, _ => 0 },
+        0x17 => pose switch { >= 3 and <= 7 => 1, 31 => 2, _ => 0 },
+        0x60 when pose == 5 => 4,
+        _ => 0
+    };
+
+    // The managed strip repeats a cell for its whole native duration.
+    private static int ExplosionImage(int step) => step switch
+    {
+        0 or >= 3 and <= 5 => 5,
+        1 or 2 => 6,
+        >= 6 and <= 19 => 7 + (step - 6) / 3,
+        20 or 21 => 13,
+        _ => -1
+    };
+
+    private sealed partial class Sweep
+    {
+        private int records, examined, accepted, mirrors;
+        public int Records => records;
+        public int Device => Cx4SpriteWork.MinimumCycles(16, records, examined, accepted, mirrors);
+
+        private void Submit(int sheet, int image, int y, bool right, bool inverted)
+        {
+            int count = Components(sheet, image);
+            if (count == 0)
+                throw new NotSupportedException("Unknown component count.");
+            records++;
+            examined += count;
+            mirrors += count * ((right ? 1 : 0) + (inverted ? 1 : 0));
+            // The supported component extents, including vertical mirroring,
+            // are contained in [-32,21]. Count ambiguous rows as clipped.
+            int dy = y - after.Top;
+            if (dy is >= 17 and <= 202) accepted += count;
+        }
+
+        private void Submit(Actor actor)
+        {
+            int frame = actor.Image;
+            int sheet;
+            switch (actor.Owner)
+            {
+                case ChargingEffect particle:
+                    sheet = 0x6E + particle.X3Particle.Stage;
+                    break;
+                case X3FrostShieldWeapon or X3FrostFragment:
+                    sheet = 0x10;
+                    break;
+                case X3DashDust:
+                    sheet = 0x17;
+                    frame = frame switch { 0 => 3, 4 => 4, 9 => 5, 14 => 6, 17 => 7, 20 => 31, _ => -1 };
+                    break;
+                case X3GroundDashSpark:
+                    sheet = 0x60;
+                    break;
+                case X3SmallExplosionEffect:
+                    sheet = 8;
+                    break;
+                case BigHealthRecover:
+                    sheet = 0x12;
+                    frame = 2; // Every reviewed large health image has four components.
+                    break;
+                case SmallHealthRecover when actor.Support == 0:
+                    sheet = 0x12;
+                    frame = 6;
+                    break;
+                default:
+                    sheet = actor.Enemy.Family switch { 3 or 4 or 6 => 9, 0x2B => 0x20, _ => -1 };
+                    break;
+            }
+            Submit(sheet, frame, actor.Y, actor.Right && actor.Owner is not (Item or X3SmallExplosionEffect),
+                actor.Owner is Sprite { UpsideDown: true });
+        }
+
+        private void Tick(ushort page, Actor old, Actor now, bool rebound = false) =>
+            display += X3AnimationTick.MinimumCycles(page, !rebound && old.Image != now.Image);
+
+        private bool Check(ushort page, Actor actor, X3WindowKind kind)
+        {
+            var camera = page < 0x1818 ? before : after;
+            var window = new X3ActorWindowClock(kind, page, actor.X, actor.Y, (ushort)camera.Left, (ushort)camera.Top,
+                0, actor.Priority);
+            bool result = window.Advance(state, out int cost);
+            visibility += cost;
+            return result;
+        }
+
+        private bool Draw(ushort page, Actor position, Actor now)
+        {
+            bool visible = Check(page, position, X3WindowKind.Ordinary);
+            if (visible != now.Visible)
+                throw new NotSupportedException("The projected window and actor visibility disagree.");
+            if (visible && now.Priority != 12) Submit(now);
+            return visible;
+        }
+    }
+}

@@ -108,6 +108,8 @@ public sealed partial class PaletteAnimation : LogicalEntity
     }
     public int AnimationFrame => clock.Frame;
     public int Remaining => clock.Remaining;
+    internal int CurrentColorCount => data != null && (uint)clock.Frame < data.Frames.Length
+        ? data.Frames[clock.Frame].Colors.Length : 0;
     protected override bool AutomaticallyRetireOffscreen => false;
 
     // X2 type 1 $33 shares the $1818 pass with dash and enemy effects.

@@ -6,6 +6,8 @@ namespace XSharp.Engine.Parity;
 /// <summary>$04:B967 on an ordinary non-aligned X3 direct page.</summary>
 internal static class X3AnimationStart
 {
+    internal const int BaseCycles = 1178;
+
     public static X3AnimationTick Install(ushort page, byte group, byte selector,
         ReadOnlySpan<byte> bank3F, ref int clocks)
     {
@@ -22,7 +24,7 @@ internal static class X3AnimationStart
         if (next > 0xFFFD)
             throw new NotSupportedException("Animation record leaves the script bank.");
         // $B9A2 and $B9A7 have separate page penalties.
-        clocks += 1178 + ((next & 255) switch { 255 => 12, 254 => 6, _ => 0 });
+        clocks += BaseCycles + ((next & 255) switch { 255 => 12, 254 => 6, _ => 0 });
         var entry = bank3F[(next - 0x8000)..];
         return new(page, entry[0], (ushort)next, entry[1], (byte)(entry[2] | 0x80));
     }

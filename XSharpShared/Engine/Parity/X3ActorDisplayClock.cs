@@ -6,17 +6,26 @@ namespace XSharp.Engine.Parity;
 /// <summary>X3 USA $04:B94A. The caller owns the JSL or JML.</summary>
 internal readonly record struct X3AnimationTick(ushort Page, byte Timer, ushort Pointer, byte Flags, byte Pose)
 {
+    // A changed script image proves that the old timer expired.
+    // A direct rebind is handled by the caller. A loop and either
+    // of the page-crossing penalties can only add clocks.
+    internal static int MinimumCycles(ushort page, bool expired)
+    {
+        int penalty = (page & 255) == 0 ? 0 : 6;
+        return expired ? 740 + 11 * penalty : 226 + penalty;
+    }
+
     public X3AnimationTick Advance(ReadOnlySpan<byte> bank3F, out int clocks)
     {
         int penalty = (Page & 255) == 0 ? 0 : 6;
-        clocks = 226 + penalty;
+        clocks = MinimumCycles(Page, false);
         byte timer = unchecked((byte)(Timer - 1));
         if (timer != 0) return this with { Timer = timer };
 
         int next = Pointer + 3;
         if (Pointer < 0x8000 || next > 0xFFFF || bank3F.Length != 0x8000)
             throw new NotSupportedException("Expected an X3 script in bank $3F.");
-        clocks = 740 + 11 * penalty;
+        clocks = MinimumCycles(Page, true);
         // $B95F tests the old flags. The relative word follows the
         // current three-byte record and uses its own address as base.
         if ((Flags & 0x80) != 0)

@@ -12,7 +12,9 @@ public sealed partial class DemoController
     private bool snapshotPlayback;
     internal bool PlayingSnapshot => snapshotPlayback && Mode == DemoMode.Playback;
     private PairedMovieClock captureClock;
-    public bool TaskHeld => captureClock?.IsHeld(Position) == true;
+    private X3StageTaskClock stageClock;
+    internal X3StageTaskClock.Work? X3TaskWork => stageClock?.LastWork;
+    public bool TaskHeld => captureClock?.IsHeld(Position) == true || stageClock?.Held == true;
     public int CapturedHolds => captureClock?.HoldCount ?? 0;
     public int CapturedScriptedInputs => captureClock?.ScriptedInputs ?? 0;
     private int readyFrames;
@@ -144,6 +146,7 @@ public sealed partial class DemoController
         readyFrames = movie.BizHawk.ReadyFrames;
         session.BeginPlayback(playback, inputsOnly: true);
         captureClock = clock;
+        stageClock = clock == null ? X3StageTaskClock.Start(engine, movie.BizHawk) : null;
         AlignX1TaskClock(movie.BizHawk);
     }
 
@@ -226,6 +229,7 @@ public sealed partial class DemoController
         EndReady();
         ImportedStart = null;
         captureClock = null;
+        stageClock = null;
         X1TaskCounter = null;
         snapshotPlayback = false;
         session.Stop();
@@ -236,6 +240,7 @@ public sealed partial class DemoController
     {
         if (!session.TryResolveInput(liveInput, out input))
             return false;
+        stageClock?.BeginDisplay(input);
         if (Opening is { } opening)
             SetOpeningScroll(opening.ScrollOffset);
         else if (X3Opening is { } third)

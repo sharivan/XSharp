@@ -9,8 +9,10 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X3;
 
 // X3 $07:B889 requests shell selectors 4..7 and $07:B7CB uses body selectors 8..11.
-public sealed class CrablasterShellPiece : SpriteEffect
+public sealed class CrablasterShellPiece : SpriteEffect, IX3TaskActor
 {
+    X3TaskActor IX3TaskActor.Visit => new(0x2B);
+
     private X2CrystalHunterFragmentControl motion = new();
     private SnesObjectSlot slot;
     private int image;

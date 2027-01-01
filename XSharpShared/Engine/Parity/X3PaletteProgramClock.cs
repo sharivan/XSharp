@@ -9,9 +9,12 @@ namespace XSharp.Engine.Parity;
 internal readonly record struct X3PaletteProgramClock(ushort Page, ushort X, ushort Y, byte Health,
     ushort Left, ushort Right, ushort Top, ushort Bottom, byte Count)
 {
-    public (byte Timer, ushort Cursor) Advance(byte timer, ushort cursor,
-        ReadOnlySpan<byte> programBank, out int clocks)
+    // The delay and rectangle alone determine whether there is a copy.
+    // The program displacement, if present, adds work after this gate.
+    internal int MinimumCycles(byte timer, out bool active)
     {
+        active = false;
+        int clocks;
         int extra = (Page & 255) == 0 ? 0 : 6;
         // $02:FEEF checks both half-open axes. An early exit preserves
         // the pending tick even at a record or loop boundary.
@@ -22,14 +25,22 @@ internal readonly record struct X3PaletteProgramClock(ushort Page, ushort X, ush
         else if (Y >= Bottom) clocks = 870 + 2 * extra;
         else
         {
-            timer = unchecked((byte)(timer - 1));
-            clocks = 1048 + 3 * extra;
-            if (timer != 0) return (timer, cursor);
+            active = true;
+            clocks = timer == 1 ? 1958 + 11 * extra + 242 * Count : 1048 + 3 * extra;
+        }
+        return clocks;
+    }
 
+    public (byte Timer, ushort Cursor) Advance(byte timer, ushort cursor,
+        ReadOnlySpan<byte> programBank, out int clocks)
+    {
+        int extra = (Page & 255) == 0 ? 0 : 6;
+        clocks = MinimumCycles(timer, out bool active);
+        if (active && unchecked(--timer) == 0)
+        {
             int next = cursor - 0x8000 + 3;
             if (cursor < 0x8000 || next >= programBank.Length || Count == 0)
                 throw new NotSupportedException("Invalid palette step.");
-            clocks = 1958 + 11 * extra + 242 * Count;
             if (programBank[next] == 0)
             {
                 // The displacement is relative to its first byte.

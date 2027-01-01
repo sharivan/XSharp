@@ -12,6 +12,10 @@ internal readonly record struct X3CrablasterBreakVisit(int CpuMasterCycles, usho
 internal readonly record struct X3CrablasterBreakClock(ushort Page, ushort PlayerX, byte StageState, byte Queue,
     ulong Effects, ushort Items)
 {
+    // The caller already knows the position of a successful allocation.
+    // Each first-free search visits every preceding occupied slot.
+    internal static int ClaimCycles(int index, bool explosion) => (explosion ? 2026 : 2414) + 174 * index;
+
     public X3CrablasterBreakVisit Advance(Span<byte> body, ushort seed, ReadOnlySpan<X3BreakSlot> slots,
         ReadOnlySpan<byte> bank06)
     {
@@ -40,7 +44,7 @@ internal readonly record struct X3CrablasterBreakClock(ushort Page, ushort Playe
                 clocks += 8482;
                 continue;
             }
-            clocks += 2414 + 174 * index;
+            clocks += ClaimCycles(index, false);
             effects |= 1UL << index;
             var piece = Claim(body, slots, ref next, 0x1818 + 32 * index, 32);
             piece[10] = 0x2B;
@@ -60,7 +64,7 @@ internal readonly record struct X3CrablasterBreakClock(ushort Page, ushort Playe
             clocks += 8456;
         else
         {
-            clocks += 2026 + 174 * explosion;
+            clocks += ClaimCycles(explosion, true);
             effects |= 1UL << explosion;
             var effect = Claim(body, slots, ref next, 0x1818 + 32 * explosion, 32);
             effect[10] = 2;
