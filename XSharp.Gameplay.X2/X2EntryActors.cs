@@ -9,6 +9,7 @@ internal sealed class X2EntryActors
     private readonly byte[] fractionX = new byte[15], fractionY = new byte[15];
     private readonly ushort[] links = new ushort[15];
     private int linked;
+    private ushort retiringShields;
 
     internal X2EntryBurst? Burst { get; private set; }
     internal X2EntryDiskBoy? Disk { get; private set; }
@@ -51,10 +52,29 @@ internal sealed class X2EntryActors
         int count = 0;
         for (int slot = 0; slot < bodies.Length; ++slot)
         {
+            // $8FB6 clears a shield on the visit after $8FD8 rejected
+            // its owner. An earlier shield saw the old mode first.
+            ushort bit = (ushort)(1 << slot);
+            if ((retiringShields & bit) != 0)
+            {
+                handlers[count++] = X2DiskBoyHopWork.Retire(false).ShieldMasterCycles;
+                retiringShields ^= bit;
+                Occupied ^= bit;
+                continue;
+            }
             if (Disk is { } disk)
             {
                 if (slot == disk.Placement.Slot)
                 {
+                    if (disk.Retiring)
+                    {
+                        handlers[count++] = X2DiskBoyHopWork.Retire(disk.Placement.PlacementAddress != 0).BodyMasterCycles;
+                        fractionX[slot] = (byte)disk.XRaw;
+                        fractionY[slot] = (byte)disk.YRaw;
+                        Disk = null;
+                        Occupied ^= bit;
+                        continue;
+                    }
                     handlers[count++] = disk.Visit(clock, Occupied, weapons, tile, floorState, launch);
                     if (disk.Landed) commands.Enqueue(9);
                     Occupied |= (ushort)(1 << disk.ShieldSlot);
@@ -64,6 +84,7 @@ internal sealed class X2EntryActors
                 if (slot == disk.ShieldSlot)
                 {
                     handlers[count++] = disk.VisitShield(clock, weapons);
+                    if (disk.Retiring) retiringShields |= bit;
                     continue;
                 }
             }

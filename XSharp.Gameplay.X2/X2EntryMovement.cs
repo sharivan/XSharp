@@ -12,7 +12,8 @@ internal sealed class X2EntryMovement
     private X2BusterChargeControl? charge;
     private readonly Queue<byte> commands = new();
     private bool released;
-    private byte lives, floorState;
+    private byte floorState;
+    internal byte Lives { get; private set; }
     internal byte[] Items { get; }
     internal X2Cx4SpriteRecord? Pickup { get; private set; }
 
@@ -32,7 +33,7 @@ internal sealed class X2EntryMovement
             fractionsX[i] = ram[0x1818 + 32 * i + 4];
             fractions[i] = ram[0x1818 + 32 * i + 7];
         }
-        lives = ram[0x1FB3];
+        Lives = ram[0x1FB3];
         Items = ram.Slice(0x1518, 0x300).ToArray();
         for (int i = 0; i < Items.Length; i += 48)
             if (Items[i] != 0)
@@ -141,10 +142,10 @@ internal sealed class X2EntryMovement
             if (Items[i] == 0) continue;
             if (count != 0) throw new NotSupportedException("Multiple X2 item visits.");
             var item = X2PlacedLifeWork.VisitEntry(Items.AsSpan(i, 48), clock.CameraX, clock.CameraY,
-                clock.Player, health, tile, lives);
+                clock.Player, health, tile, Lives);
             handlers[count++] = item.HandlerMasterCycles;
             if (item.Sprite is { } sprite) Pickup = sprite with { OwnerAddress = (ushort)(0x1518 + i) };
-            if (item.UpdatedLives.HasValue) lives = item.UpdatedLives.Value;
+            if (item.UpdatedLives.HasValue) Lives = item.UpdatedLives.Value;
             if (item.SoundRequest.HasValue) commands.Enqueue(item.SoundRequest.Value);
         }
         return count;

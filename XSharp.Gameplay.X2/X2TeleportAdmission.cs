@@ -19,6 +19,7 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
     internal X2EntryActors Actors => movement.Actors;
     internal X2ChargeParticleTask Particle => movement.Particle;
     internal ReadOnlySpan<byte> Items => movement.Items;
+    internal byte Lives => movement.Lives;
     internal X2ArmFlightWork? Flight => movement.Flight;
     internal ReadOnlySpan<byte> SmallFractions => movement.SmallFractions;
     internal X2PendingEnemy? PendingEnemy { get; private set; }

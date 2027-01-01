@@ -6,12 +6,14 @@ namespace XSharp.Gameplay.X2;
 internal sealed class X2EntryDiskBoy(X2PendingEnemy placement, byte fractionX, byte fractionY)
 {
     private bool right, shieldReceiver;
+    private X2DiskBoyHopWork? departure;
     private X2PlayerAnimationState pose, shieldPose;
 
     internal X2PendingEnemy Placement => placement;
     internal int XRaw { get; } = (placement.X << 8) | fractionX;
     internal int YRaw { get; private set; } = (placement.Y << 8) | fractionY;
     internal int ShieldSlot { get; private set; } = -1;
+    internal bool Retiring => departure.HasValue;
     internal bool Hopping { get; private set; }
     internal bool Recovering { get; private set; }
     internal bool Landed { get; private set; }
@@ -34,6 +36,13 @@ internal sealed class X2EntryDiskBoy(X2PendingEnemy placement, byte fractionX, b
             work = X2DiskBoyGuardWork.Initialize([], occupied, out int child);
             if (child < 0) throw new NotSupportedException("An X2 entrance guard could not claim its shield.");
             ShieldSlot = child;
+        }
+        else if (X2DiskBoyHopWork.BeginRetirement(placement.X, y, clock.CameraX, clock.CameraY) is { } exit)
+        {
+            // $8C79 tests the old origin before movement or a random draw.
+            departure = exit;
+            Body = null;
+            return exit.BodyMasterCycles;
         }
         else if (Recovering)
         {
@@ -92,6 +101,11 @@ internal sealed class X2EntryDiskBoy(X2PendingEnemy placement, byte fractionX, b
 
     internal int VisitShield(X2NormalGameplayClock clock, ReadOnlySpan<X2ArmFlightActor> weapons)
     {
+        if (departure is { } exit)
+        {
+            Shield = null;
+            return exit.ShieldMasterCycles;
+        }
         if (Hopping)
         {
             // $8EBA skips submission but retains receiver bit +0E:0.

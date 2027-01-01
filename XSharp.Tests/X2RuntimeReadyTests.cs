@@ -50,7 +50,7 @@ public sealed class X2RuntimeReadyTests
     }
 
     [BizHawkCaptureTheory("XSHARP_TEST_MOVIES")]
-    [InlineData("Moth Stage (begin with neons)", null, 2295702470L, 288, 605)]
+    [InlineData("Moth Stage (begin with neons)", null, 2295702470L, 288, 623)]
     [InlineData("Moth Stage (begin with burner)", "item_tracer", 2295723112L, 287, 340)]
     [InlineData("Moth Stage (slope jumps)", null, null, 0, 0)]
     public void OnlyAnUnassistedBlockedStartResumesTheTransfer(
@@ -171,8 +171,9 @@ public sealed class X2RuntimeReadyTests
                 if (display >= 482)
                 {
                     Assert.Equal(0xFA39, stage.Triggers[2].PlacementAddress);
-                    Assert.Equal(0xFA34, BinaryPrimitives.ReadUInt16LittleEndian(stage.Items[12..]));
-                    Assert.Equal(4, stage.Items[10]);
+                    Assert.Equal(display < 623 ? 0xFA34 : 0xFA4D,
+                        BinaryPrimitives.ReadUInt16LittleEndian(stage.Items[12..]));
+                    Assert.Equal(display < 623 ? 4 : 0x0B, stage.Items[10]);
                 }
                 Assert.Equal(0xFA2A, stage.Triggers[0].PlacementAddress);
                 Assert.Equal(0xFA2F, stage.Triggers[1].PlacementAddress);
@@ -229,11 +230,19 @@ public sealed class X2RuntimeReadyTests
                 Assert.Equal(1, body.Support!.Value.Slot);
                 Assert.Equal(8, body.Support.Value.Timer);
             }
-            if (display >= 396)
+            if (display is >= 396 and < 607)
             {
                 var guard = Assert.IsType<X2EntryDiskBoy>(stage.Actors.Disk);
                 Assert.Equal(new X2PendingEnemy(0, 0x49, 0, 720, 896, 0xFA1B), guard.Placement);
                 Assert.Equal(display == 396 ? -1 : 3, guard.ShieldSlot);
+                Assert.Equal(display == 606, guard.Retiring);
+                if (display == 606)
+                {
+                    Assert.Equal(9, stage.Actors.Occupied);
+                    Assert.Equal(0xFA1B, Assert.Single(stage.Actors.Links.ToArray()));
+                    Assert.Equal((867 << 8) | 0x8F, guard.YRaw);
+                    Assert.Null(guard.Body);
+                }
                 if (display == 397)
                 {
                     Assert.Null(guard.Shield);
@@ -264,6 +273,17 @@ public sealed class X2RuntimeReadyTests
                     Assert.Equal(visibleY, guard.Body?.Y);
                     Assert.Equal(visibleY, guard.Shield?.Y);
                 }
+            }
+            if (display >= 607)
+            {
+                Assert.Null(stage.Actors.Disk);
+                Assert.Empty(stage.Actors.Links.ToArray());
+                Assert.Equal(0, stage.Actors.Occupied);
+            }
+            if (display is 612 or 613 or 614)
+            {
+                Assert.Equal(display == 612 ? 2 : 3, stage.Lives);
+                Assert.Equal(display switch { 612 => 2, 613 => 4, _ => 0 }, stage.Items[1]);
             }
             if (display is >= 506 and <= 515)
             {
@@ -408,6 +428,8 @@ public sealed class X2RuntimeReadyTests
             Assert.Equal(effect[22], particle.Group);
             Assert.Equal(effect[23] & 127, particle.Image);
         }
+        Assert.Equal(ram[0x1FB3], stage.Lives);
+        Assert.Equal(ram[0x1518], stage.Items[0]);
         if (stage.Items[0] != 0)
         {
             var item = ram.Slice(0x1518, 48);
@@ -502,6 +524,7 @@ public sealed class X2RuntimeReadyTests
         Assert.Equal((Word(owner, 5) << 8) | owner[4], guard.XRaw);
         Assert.Equal((Word(owner, 8) << 8) | owner[7], guard.YRaw);
         if (owner[1] == 0) return;
+        Assert.Equal(owner[1] == 4, guard.Retiring);
         Assert.Equal(owner[53], guard.Timer);
         Assert.Equal(owner[2] == 6, guard.Hopping);
         if (guard.Hopping)
