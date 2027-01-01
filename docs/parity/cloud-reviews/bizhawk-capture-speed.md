@@ -171,6 +171,31 @@ registro inicial e as retenções. Essa divisão vale para processos do
 XSharp com entradas independentes. A captura de referência no BizHawk
 segue os controles específicos do núcleo e do caminho de vídeo.
 
+## Regressões em dois processos
+
+Para medir o VSTest, compilamos uma vez e usamos a mesma seleção local
+de testes nas duas execuções, com os mesmos arquivos de referência e
+`XSHARP_MUTE_AUDIO=1` e `XSHARP_TEST_AUDIO_DEVICE=0`. Em 01/01 o lote
+em série levou cerca de 374 s. O lote em dois processos levou 286 s.
+O tempo varia com a carga dos quatro núcleos compartilhados.
+
+* Aplique `(<filtro>)&FullyQualifiedName~XSharp.Tests.X2` ao primeiro
+  processo e `(<filtro>)&FullyQualifiedName!~XSharp.Tests.X2` ao segundo.
+  A divisão usa o nome completo do teste. Classes compartilhadas podem
+  exercitar os três jogos no mesmo processo.
+* Dê diretórios exclusivos de resultados, temporários e dados locais
+  a cada processo. Use `--Logger:console;verbosity=normal` entre aspas
+  para preservar os nomes, os parâmetros e o resultado de cada teste.
+* Confira o código de saída dos dois processos. Desconte apenas o tempo
+  de cada linha ao comparar os registros com a execução em série.
+  Verifique tanto as repetições quanto as ausências e os casos pulados.
+
+Na medição, a primeira fila executou 2.147 testes e a segunda listou
+3.045. A união preservou todos os 5.192 nomes e resultados, sem
+duplicatas. Houve 5.189 aprovações e três casos do X1 sem referências
+locais. A medição cobre essa seleção. Repita a conferência quando
+mudar o filtro ou o ambiente.
+
 ## Releitura de replays locais
 
 Com Python 3.14, o [comparador de cena](../../../tools/parity/compare_movie_scene.py)
