@@ -12,7 +12,7 @@ ensaio. Nenhum desses resultados certifica um filme inteiro.
 | Paredes de Kuwanger, controle com três inimigos derrotados | 1.150 | 46.068 / 0 | 3.546 / 3.546 | 18.645 / 0 |
 | Início de Penguin e caverna | 3.830 | 144.245 / 0 | 19.889 / 20.016 | 141.190 / 0 |
 | Cápsula de Penguin, início independente | 1.610 | 58.769 / 0 | 9.916 / 9.916 | 65.336 / 0 |
-| Saída da cápsula, Ride Armor, portas e luta | 5.413 | 204.387 / 0 | 32.616 / 36.217 | 264.588 / 2.692 |
+| Saída da cápsula, Ride Armor, portas e luta | 5.413 | 204.387 / 0 | 33.620 / 36.217 | 282.777 / 0 |
 
 Uma ocupação é um endereço ocupado durante uma amostra. O leitor exige um
 único proprietário ativo no endereço e o mesmo seletor de rotina. As
@@ -23,9 +23,9 @@ pode coincidir sem que exista uma leitura da sua próxima animação.
 
 ## Prioridades gráficas
 
-Das 43.157 comparações com dados disponíveis, 11.992 são de X e 31.165
+Das 44.157 comparações com dados disponíveis, 11.992 são de X e 32.165
 dos outros sprites. Todas coincidiram. O campo `layers` separa essas
-medições dos demais resultados e registra as 17.120 visitas sem comparação
+medições dos demais resultados e registra as 17.124 visitas sem comparação
 possível. Entre elas há 128 amostras de preparação e 302 com X oculto.
 A visita de um objeto corresponde a uma observação em um quadro.
 
@@ -35,7 +35,7 @@ A visita de um objeto corresponde a uma observação em um quadro.
 | Paredes | 1.326 | 0 | 1.160 |
 | Início | 15.119 | 0 | 4.057 |
 | Cápsula | 6.884 | 0 | 1.323 |
-| Ride Armor | 19.150 | 0 | 9.732 |
+| Ride Armor | 20.150 | 0 | 9.736 |
 
 Antes das correções, 116 visitas de Tombot no percurso da Ride Armor
 usavam OBJ2 em vez de OBJ3, a partir do quadro 830. As pequenas explosões
@@ -60,12 +60,12 @@ ordem interna indeterminada.
 | Paredes | 176 | 0 | 88 | — |
 | Início | 25.625 | 0 | 7.618 | — |
 | Cápsula | 6.097 | 0 | 15.284 | — |
-| Ride Armor | 29.199 | 0 | 17.276 | — |
+| Ride Armor | 32.358 | 0 | 19.571 | — |
 
 A primeira medição apontava 14.617 divergências na ordem de envio. Com as
-filas e a ordem de processamento de X1, os 61.395 pares comparáveis
-coincidiram. Outros 40.486 pares continuam sem ordem comprovada. Os totais
-incluem os rastros de Batton Bone, a alavanca de Penguin e os fragmentos de neve.
+filas e a ordem de processamento de X1, os 64.554 pares comparáveis
+coincidiram. Outros 42.781 pares continuam sem ordem comprovada. Os totais
+incluem os rastros de Batton Bone, a alavanca de Penguin e os efeitos de gelo e neve.
 Essas medidas descrevem a ordem de desenho. A sobreposição de pixels
 depende também da imagem, do recorte e da posição de cada peça.
 
@@ -103,10 +103,25 @@ A visita da poeira de dash se completa em 2.516, com o mesmo contador de
 lógica de 2.512. O teste confere as posições, velocidades e animações de
 2.510 a 2.518. Foram eliminadas as 56 divergências desse intervalo.
 
-Na última rota, o total de ocupações identificadas subiu de 31.116 para
-32.616. As 2.692 diferenças de campos restantes estão nas posições
-dos efeitos a partir da amostra 3.501. Ainda faltam vínculos para 2.369 ocupações de objetos
-filhos e 1.232 de efeitos.
+### Gelo de Penguin e efeito de dano
+
+Em 3.457, o primeiro fragmento de gelo usa o registro $1928. Quando sai
+da câmera em 3.486 deixa as frações $DB e $0D. Sem esse passo, o primeiro
+efeito que reutiliza a posição diverge em 3.501. O teste confere as 828
+ocupações de fragmentos e as 120 do bloco que prende X. A alocação
+precede os dois sorteios por fragmento e termina ao faltar um registro.
+Em 4.150 uma vaga anterior ao bloco espera até a próxima passagem. Em
+4.346 a derrota do dono já retira o último fragmento.
+
+O bloco usa OBJ2 e a fila 2. A rotina de dano $0B/00 reaproveita a mesma
+fila no endereço $1948 em 4.155. Os testes detectaram e corrigiram 120
+divergências de camada e 124 inversões entre objetos do mesmo plano. A
+[rotina $08](../native-code/x1/x1-pool-f3cf-08.md) separa os campos do
+temporizador do bloco e os de velocidade dos fragmentos.
+
+Com as frações preservadas, as 2.692 diferenças de posição desapareceram.
+Das 36.217 ocupações da última rota, 2.369 registros de projéteis ainda
+não têm vínculo e 228 efeitos ainda não têm seletor identificado.
 
 ## Reprodução
 

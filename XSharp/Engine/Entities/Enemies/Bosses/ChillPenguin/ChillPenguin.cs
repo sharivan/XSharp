@@ -1056,7 +1056,17 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>, IX1MusicTransfe
     private void OnStartDying(EntityState state, EntityState lastState)
     {
         BreakSculptures();
-        BreakFrozenBlock();
+        if (UseX1DefeatSequence)
+        {
+            // $81:BE11 tests the owner's HP before both $08 handlers.
+            // The defeat freeze skips the regular small-object pass here.
+            FrozenBlock.Kill();
+            foreach (var actor in Engine.Entities)
+                if (actor is PenguinIceExplosionEffect { NativeSlot: >= 0 } shard && shard.Owner == this)
+                    shard.Kill();
+        }
+        else
+            BreakFrozenBlock();
         if (!UseX1DefeatSequence || !Lever.Slotted)
             Lever.Hide();
         Mist.Stop();
@@ -1250,7 +1260,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>, IX1MusicTransfe
         if (Alive && !Exploding && !Broke && !FrozenBlock.Alive && !FrozenBlock.Spawning
             && !Engine.Player.IsDamageImmune && !Engine.Player.TakingDamage && !Engine.Player.Blinking)
         {
-            FrozenBlock.Spawn();
+            FrozenBlock.SpawnAttached();
         }
     }
 }

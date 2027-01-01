@@ -42,6 +42,8 @@ public static class X1ObjectSlotResources
             (0x08, 3, 0x58) => (0x1300, 0x40),
             (0x09, 1 or 2, 0x58) => (0x0500, 0x70),
             (0x09, 8, 0x58) => (0x1300, 0x60),
+            (0x08, 6, 0x61) or (0x0A, 2, 0x61) => (0x1000, 0x40),
+            (0x08, 6, 0x62) or (0x0A, 2, 0x62) => (0x0400, 0x50),
             (0x08, 5, 0x85) => (0x1300, 0x50),
             (0x05, 1 or 2, 0x87) => (0x1700, 0x70),
             (0x06, 4, 0x87) => (0x1D00, 0x70),
@@ -171,6 +173,29 @@ public static class X1ObjectSlotResources
         pool.WriteRetainedByte(owner, 0x16, 0x4B);
         pool.WriteRetainedByte(owner, 0x18, tile);
         return attributes;
+    }
+
+    // $81:BE28 always reads the $62 attributes. Only the shards
+    // substitute $61's tile and select the upper page with bit zero.
+    internal static void InitializePenguinIce<T>(T effect, bool shard) where T : Sprite, IX1SmallPoolEffect
+    {
+        var engine = Entity.Engine;
+        if (effect.NativeSlot < 0 || !Enabled(engine)) return;
+        var pool = effect.OwnedX1ObjectPool(0x1928, 32, 31);
+        if (pool == null || !pool.TryGetOwnedSlot(effect.Index, out var slot) ||
+            slot.Address != 0x1928 + effect.NativeSlot * 32 || pool.ReadRetainedByte(effect.Index, 1) != 0)
+            return;
+        int group = engine.CurrentResourceState.ObjectTile;
+        if (!TryResolve(engine.CurrentStage, group, 0x62, out var tile, out var flags)) return;
+        if (shard && !TryResolve(engine.CurrentStage, group, 0x61, out tile, out _)) return;
+        int owner = effect.Index;
+        pool.WriteRetainedByte(owner, 0x11, (byte)(flags | (shard ? 1 : 0)));
+        pool.WriteRetainedByte(owner, 0x12, (byte)(shard ? 0 : 2));
+        // Neither $81:BE93 nor $81:BEFB advances the script after setup.
+        pool.WriteRetainedByte(owner, 0x13, (byte)(shard ? 4 : 16));
+        pool.WriteRetainedWord(owner, 0x14, (ushort)(shard ? 0xD09C : 0xD10E));
+        pool.WriteRetainedWord(owner, 0x16, (ushort)(shard ? 0x9667 : 0x8468));
+        pool.WriteRetainedByte(owner, 0x18, tile);
     }
 
     internal static void InitializeSnowballEffect<T>(T effect) where T : Sprite, IX1SmallPoolEffect

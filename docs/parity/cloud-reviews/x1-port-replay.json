@@ -3112,9 +3112,9 @@
         "firstDifference": {}
       },
       "layers": {
-        "equal": 19150,
+        "equal": 20150,
         "different": 0,
-        "unavailable": 9732,
+        "unavailable": 9736,
         "byField": {
           "child": [
             24,
@@ -3122,9 +3122,9 @@
             1
           ],
           "effect": [
-            7092,
+            8092,
             0,
-            1949
+            1953
           ],
           "enemy": [
             3834,
@@ -3150,9 +3150,9 @@
         "firstDifference": {}
       },
       "order": {
-        "equal": 29199,
+        "equal": 32358,
         "different": 0,
-        "unavailable": 17276,
+        "unavailable": 19571,
         "firstUnavailable": {
           "frame": 29,
           "address": 6440,
@@ -3661,30 +3661,27 @@
         },
         "effect": {
           "occupied": 10273,
-          "matched": 9041,
-          "unlinked": 970,
+          "matched": 10045,
+          "unlinked": 0,
           "ambiguous": 0,
-          "selectorMismatch": 34,
+          "selectorMismatch": 0,
           "unmappedSelector": 228,
-          "emptyLinked": 22,
+          "emptyLinked": 0,
           "firstMismatch": {
-            "unlinked": 3457,
-            "selectorMismatch": 3662,
-            "unmappedSelector": 688,
-            "emptyLinked": 4206
+            "unmappedSelector": 688
           },
           "fields": {
-            "equal": 73841,
-            "different": 2692,
+            "equal": 92030,
+            "different": 0,
             "unavailable": 0,
             "byField": {
               "animationCursor": [
-                6445,
+                7441,
                 0,
                 0
               ],
               "animationFlags": [
-                6445,
+                7441,
                 0,
                 0
               ],
@@ -3693,44 +3690,69 @@
                 0,
                 0
               ],
+              "attributes": [
+                947,
+                0,
+                0
+              ],
+              "bossLink": [
+                948,
+                0,
+                0
+              ],
               "explosionAge": [
                 1982,
                 0,
                 0
               ],
+              "freezeTicks": [
+                120,
+                0,
+                0
+              ],
               "gravity": [
-                1491,
+                2318,
                 0,
                 0
               ],
               "image": [
-                6445,
+                7441,
                 0,
                 0
               ],
               "imageTimer": [
-                6445,
+                7441,
                 0,
                 0
               ],
               "impactAge": [
-                91,
+                98,
                 0,
                 0
               ],
               "lifecycle": [
-                9041,
+                10045,
                 0,
                 0
               ],
               "parameter": [
-                9041,
+                10045,
+                0,
+                0
+              ],
+              "phase": [
+                948,
                 0,
                 0
               ],
               "position": [
-                6349,
-                2692,
+                10045,
+                0,
+                0
+              ],
+              "queue": [
+                947,
+                0,
                 0
               ],
               "renderedImage": [
@@ -3739,12 +3761,12 @@
                 0
               ],
               "sheet": [
-                1491,
+                2438,
                 0,
                 0
               ],
               "sourceShot": [
-                91,
+                98,
                 0,
                 0
               ],
@@ -3753,25 +3775,28 @@
                 0,
                 0
               ],
+              "tile": [
+                947,
+                0,
+                0
+              ],
               "velocity": [
-                2547,
+                3375,
                 0,
                 0
               ],
               "verticalVelocity": [
-                3415,
+                3440,
                 0,
                 0
               ],
               "visible": [
-                9041,
+                10044,
                 0,
                 0
               ]
             },
-            "firstDifference": {
-              "position": 3501
-            }
+            "firstDifference": {}
           }
         },
         "event": {

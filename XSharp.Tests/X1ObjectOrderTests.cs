@@ -106,6 +106,7 @@ public partial class CommonEnemyIntegrationTests
     [InlineData(4)]
     [InlineData(6)]
     [InlineData(255)]
+    [InlineData(2)]
     public void X1ObjectOrderDashSparkAndSnowballRetainTheirOwnSlotSelector(byte selector)
     {
         PrepareEventSpawning();
@@ -113,17 +114,20 @@ public partial class CommonEnemyIntegrationTests
         var effects = SnesObjectPoolController.GetOrCreate(engine, 0x1928, 32, 31);
         var enemies = SnesObjectPoolController.GetOrCreate(engine, 0xE68, 64, 15);
         var ram = new byte[8192];
-        ram[0x1928 + 18] = selector;
+        ram[0x1928 + 18] = ram[0x1948 + 18] = selector;
         ram[0xE68 + 18] = selector;
         effects.Pool.RestoreVacantRecords(ram);
         enemies.Pool.RestoreVacantRecords(ram);
         var spark = new X1MovementFlash { Index = 20 };
         var snow = new Snowball { Index = 21 };
+        var pulse = new X1HurtPulse { Index = 22 };
         effects.ReserveAtUntilDeath(spark, 0);
+        effects.ReserveAtUntilDeath(pulse, 1);
+        Assert.Equal(selector, pulse.ReleasedQueue);
         Assert.True(enemies.TryReserveUntilDeath(snow, out var slot));
         snow.CameraEventSlotAddress = slot.Address;
         var player = Target();
-        foreach (Sprite actor in new Sprite[] { spark, snow })
+        foreach (Sprite actor in new Sprite[] { spark, snow, pulse })
         {
             var ordered = selector is 4 or 6 ? new Sprite[] { actor, player } : [player, actor];
             Assert.Equal(ordered, ObjectsBackToFront(player, actor));

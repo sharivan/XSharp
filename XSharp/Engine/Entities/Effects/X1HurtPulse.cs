@@ -27,6 +27,8 @@ public sealed class X1HurtPulse : Sprite, IX1SmallPoolEffect, IPlayerPoseEffect
 {
     private int age;
     private X1HurtPulseFrame Frame => new(age);
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    internal byte RetainedQueue { get; set; }
     public int NativeSlot { get; private set; }
     public int Image => Frame.Image;
     public int Remaining => Frame.Remaining;

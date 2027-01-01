@@ -59,19 +59,56 @@ public class PenguinIce : Enemy
         if (!PlayNativeSound(0x78, "Penguin ice projectile break"))
             Engine.PlaySound(4, "Ice"); // $81:BB90.
 
-        SpawnFragments(Origin);
+        SpawnFragments(Origin, Shooter);
         Kill();
     }
 
-    internal static void SpawnFragments(Vector origin)
+    internal static bool UsesIceSlots => Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X1;
+
+    internal static int? FreeIceSlot()
     {
+        if (Engine.FindFreeX1SmallEffectSlot(31) is not int slot ||
+            !SnesObjectPoolController.TryGetEffectPool(Engine, 0x1928, 32, 31, out _))
+            return null;
+        return slot;
+    }
+
+    internal static void ReserveIceSlot(Entity actor, int slot, ChillPenguin shooter, int subtype)
+    {
+        Engine.RetainX1SmallEffectPosition(actor, slot);
+        // $81:BF8F writes these even if the scan has already passed the
+        // new fragment. Its sheet and attributes wait for the first visit.
+        var pool = actor.OwnedX1ObjectPool(0x1928, 32, 31);
+        pool.WriteRetainedWord(actor.Index, 0x0A, (ushort)(8 | subtype << 8));
+        pool.WriteRetainedWord(actor.Index, 0x0C, shooter.CameraEventSlotAddress);
+    }
+
+    internal static void SpawnFragments(Vector origin, ChillPenguin shooter, int parentSlot = -1)
+    {
+        bool native = UsesIceSlots;
         for (int i = 0; i < 4; i++)
         {
-            PenguinIceExplosionEffect fragment = Engine.Entities.Create<PenguinIceExplosionEffect>(new
+            // $81:BF94 terminates the whole burst on a failed allocation,
+            // before either of the two random draws for that subtype.
+            int slot = -1;
+            if (native)
             {
-                Origin = origin + ((i & 1) == 0 ? 8 : -8, i < 2 ? 4 : -4),
-                InitialVelocity = FragmentVelocity(Engine.RNG, i)
-            });
+                if (FreeIceSlot() is not int free) break;
+                slot = free;
+            }
+            PenguinIceExplosionEffect fragment = Engine.Entities.Create<PenguinIceExplosionEffect>();
+            if (fragment == null) break;
+            fragment.InitialVelocity = FragmentVelocity(Engine.RNG, i);
+            fragment.Origin = origin + ((i & 1) == 0 ? 8 : -8, i < 2 ? 4 : -4);
+            if (native)
+            {
+                fragment.NativeSlot = slot;
+                fragment.Owner = shooter;
+                fragment.Subtype = 4 - i;
+                fragment.LaterInSweep = slot > parentSlot;
+                ReserveIceSlot(fragment, slot, shooter, fragment.Subtype);
+                fragment.Velocity = fragment.InitialVelocity;
+            }
             fragment.Spawn();
         }
     }

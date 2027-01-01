@@ -14,6 +14,51 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
+    [Theory]
+    [InlineData(31, 0)]
+    [InlineData(29, 2)]
+    [InlineData(26, 4)]
+    public void PenguinIceBurstConsumesRandomStepsOnlyForReservedShards(int occupied, int count)
+    {
+        var boss = PreparePenguinEntry();
+        boss.CameraEventSlotAddress = 0x0EA8;
+        engine.UseOriginalObjectSlots = true;
+        var type = typeof(PenguinIceExplosionEffect);
+        T Field<T>(string name) => (T)typeof(BaseEngine).GetField(name,
+            BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
+        Field<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] =
+            new(type) { Called = true };
+        var sheets = Field<List<SpriteSheet>>("spriteSheets");
+        Field<Dictionary<string, int>>("spriteSheetsByName")["ChillPenguin"] = sheets.Count;
+        var sheet = new Sheet();
+        sheet.AddFrameSquence("IceFragment").AddFrame(new Box(0, 0, 8, 8),
+            ChillPenguin.PENGUIN_ICE_FRAGMENT_HITBOX, 1, true);
+        sheets.Add(sheet);
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1928, 32, 31).Pool;
+        for (int i = 0; i < occupied; i++)
+            Assert.True(pool.TryAllocate(7000 + i, out _));
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.RNG))!.SetValue(engine, new RNG(0x84C9));
+        PenguinIce.SpawnFragments((120, 64), boss, 27);
+
+        var expected = new RNG(0x84C9);
+        var shards = engine.Entities.OfType<PenguinIceExplosionEffect>().OrderBy(s => s.NativeSlot).ToArray();
+        Assert.Equal(count, shards.Length);
+        Assert.Equal(31 - occupied - count, pool.FreeCount);
+        for (int i = 0; i < count; i++)
+        {
+            var shard = shards[i];
+            Assert.Equal(occupied + i, shard.NativeSlot);
+            Assert.Equal(shard.NativeSlot > 27, shard.InitializeInCurrentUpdate);
+            Assert.True(shard.Spawning);
+            Assert.Same(boss, shard.Owner);
+            Assert.Equal(4 - i, shard.Subtype);
+            Assert.Equal(0x0EA8, pool.ReadRetainedWord(shard.Index, 12));
+            Assert.Equal(8 | (4 - i) << 8, pool.ReadRetainedWord(shard.Index, 10));
+            Assert.Equal(PenguinIce.FragmentVelocity(expected, i), shard.Velocity);
+        }
+        Assert.Equal(expected.Value, engine.RNG.Value);
+    }
+
     // Isolate camera admission, pending ownership and the first available
     // physics visit. The room HUD, mist and animation assets are unnecessary.
     private sealed class PenguinReservationProbe : ChillPenguin

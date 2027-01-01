@@ -82,7 +82,10 @@ public abstract partial class Sprite
         BusterLemon or BusterSemiCharged or X1FullCharge or BombBeenBomb => 0,
         SmallAmmoRecover or BigAmmoRecover or SmallHealthRecover or BigHealthRecover or HeartTank => 0,
         X1DashDust or X1SmallExplosionEffect or X1CapsuleCrystalEffect or SnowballDustEffect or SnowballDebrisEffect => 0,
+        PenguinIceExplosionEffect { NativeSlot: >= 0 } => 0,
+        PenguinFrozenBlock { NativeSlot: >= 0 } => 2,
         X1MovementFlash spark => spark.WallKick ? (byte)2 : spark.RetainedQueue,
+        X1HurtPulse pulse => pulse.RetainedQueue,
         ArmorCapsule or X1ArmorCapsuleOverlayEffect or X1ArmorCapsuleParticleEffect => 2,
         BombBeen or Flammingle => 2,
         AxeMax or AxeMaxTrunkBase or ChillPenguin or HoverPlatform or Jamminger or RayBit or

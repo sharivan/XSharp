@@ -36,7 +36,7 @@ public partial class CommonEnemyIntegrationTests
             int group = 0;
             foreach (var address in stage.GetProperty("selectors").EnumerateArray())
             {
-                foreach (int key in new[] { 0x1C, 0x25, 0x36, 0x3C, 0x49, 0x4A, 0x58, 0x7A, 0x7B, 0x85, 0x87, 0x92, 0x93, 0x9E })
+                foreach (int key in new[] { 0x1C, 0x25, 0x36, 0x3C, 0x49, 0x4A, 0x58, 0x61, 0x62, 0x7A, 0x7B, 0x85, 0x87, 0x92, 0x93, 0x9E })
                 {
                     var entry = sets[address.GetString()!].EnumerateArray()
                         .SingleOrDefault(row => row.GetProperty("resource").GetString() == $"{key:X2}");

@@ -27,6 +27,8 @@ EDIT = CORE + 'Logical.X1ForegroundEdit'
 MARKER = CORE + 'Logical.X1StageSlotMarker'
 DOOR = CORE + 'Objects.X1VerticalDoor'
 PENGUIN_LEVER = ENEMY + 'Bosses.ChillPenguin.PenguinLever'
+PENGUIN_SHARD = ENEMY + 'Bosses.ChillPenguin.PenguinIceExplosionEffect'
+PENGUIN_BLOCK = ENEMY + 'Bosses.ChillPenguin.PenguinFrozenBlock'
 FLASH = EFFECT + 'X1MovementFlash'
 ARMOR_TRAIL = X1 + 'IntroArmorTrail'
 ARMOR_DUST = OBJECT + 'RideArmorDust'
@@ -92,6 +94,7 @@ SELECTORS = {
         ENEMY + 'TurnCannon.TurnCannonSmoke': 9, EFFECT + 'X1HurtPulse': 0x0B,
         X1 + 'RoadAttackerDebris': 0x0F, X1 + 'CrusherBurst': 0x10, TORTOISE_LAUNCH: 0x10,
         SNOWBALL_DUST: 0x10, SNOWBALL_DEBRIS: 0x2B, BATTON_TRAIL: 0x10,
+        PENGUIN_SHARD: 8, PENGUIN_BLOCK: 8,
         X1 + 'CrusherChain': 0x11, X1 + 'CrusherDebris': 0x12, LIGHT: 0x19,
         BOSS + 'BeeBladerRotor': 0x1F, X1 + 'HighwayCar': 0x21,
         X1 + 'IntroArmorFragment': 0x2B, ARMOR_FLASH: 0x2C, ARMOR_DUST: 9,
@@ -738,6 +741,29 @@ def measurements(pool, actor, slot):
         return {}
     if pool == 'enemy' and code == 0x1A:
         return carrier_fields(actor, slot, details)
+    if pool == 'effect' and code == 8 and name in (PENGUIN_BLOCK, PENGUIN_SHARD):
+        # $81:BF8F can allocate behind the small-effect scan. The owner,
+        # integer positions and launch speeds are valid before dispatch.
+        fields = {'position': position(actor, slot), 'lifecycle': lifecycle(actor, slot),
+                  'phase': (slot[1], details.get('phase')),
+                  'parameter': (slot[11], details.get('parameter')),
+                  'bossLink': (word(slot, 12), details.get('bossLink'))}
+        if slot[11] != details.get('parameter') or bool(slot[11]) != (name == PENGUIN_SHARD):
+            return fields
+        if name == PENGUIN_SHARD:
+            fields['velocity'] = velocity(actor, slot)
+        if slot[1] and not actor['state']['spawning']:
+            fields['visible'] = bool(slot[14] & 128), actor.get('visible')
+            fields['attributes'] = slot[17], details.get('attributes')
+            fields['queue'] = slot[18], details.get('queue')
+            fields['sheet'] = slot[22], details.get('sheet')
+            fields['tile'] = slot[24], details.get('tile')
+            if name == PENGUIN_SHARD:
+                fields['gravity'] = slot[30], details.get('gravity')
+            else:
+                fields['freezeTicks'] = word(slot, 26), details.get('freezeTicks')
+            clock(fields, slot, details)
+        return fields
     if pool == 'effect' and code == 0x2A:
         # $83:F51A..F74A. The small record drives an HDMA task. +1/+2
         # are a dispatch pair, +6 selects the short window. Positions and

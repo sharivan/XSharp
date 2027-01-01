@@ -4,6 +4,7 @@ using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Enemies.AxeMax;
 using XSharp.Engine.Entities.Enemies.BombBeen;
+using XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin;
 using XSharp.Engine.Entities.Enemies.Flammingle;
 using XSharp.Engine.Entities.Enemies.GunVolt;
 using XSharp.Engine.Entities.Enemies.RayBit;
@@ -78,6 +79,24 @@ internal static partial class MovieSceneActors
             };
         }
         return null;
+    }
+
+    private static object X1PenguinIce(Sprite actor, int slotIndex, int? freezeTicks, byte? gravity)
+    {
+        var pool = actor.OwnedX1ObjectPool(0x1928, 32, 31);
+        int id = actor.Index;
+        if (pool == null || !pool.TryGetOwnedSlot(id, out var slot) || slot.Address != 0x1928 + 32 * slotIndex)
+            return null;
+        return new
+        {
+            phase = actor.Spawning ? 0 : freezeTicks.HasValue ? 2 : 4,
+            parameter = pool.ReadRetainedByte(id, 11), bossLink = pool.ReadRetainedWord(id, 12),
+            attributes = pool.ReadRetainedByte(id, 17), queue = pool.ReadRetainedByte(id, 18),
+            remaining = pool.ReadRetainedByte(id, 19), cursor = pool.ReadRetainedWord(id, 20),
+            sheet = pool.ReadRetainedByte(id, 22), image = pool.ReadRetainedByte(id, 23) & 127,
+            tile = pool.ReadRetainedByte(id, 24), flags = pool.ReadRetainedByte(id, 23) & 128,
+            freezeTicks, gravity
+        };
     }
 
     private static object X1(Entity actor, ContentObjectSlotPool[] pools) => actor switch
@@ -186,6 +205,10 @@ internal static partial class MovieSceneActors
         {
             shooter.Phase, shooter.Counter, script = X1Script(shooter.Animation)
         },
+        PenguinFrozenBlock { NativeSlot: >= 0 } ice =>
+            X1PenguinIce(ice, ice.NativeSlot, ice.Remaining, null),
+        PenguinIceExplosionEffect { NativeSlot: >= 0 } shard =>
+            X1PenguinIce(shard, shard.NativeSlot, null, shard.StoredGravity),
         SnowballDebrisEffect { OriginalControl: var fragment } piece => new
         {
             fragment.Parity, fragment.Tick, fragment.Image, fragment.Remaining,

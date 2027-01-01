@@ -180,6 +180,44 @@ class MovieSceneActorsX1Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             marker()
 
+    def test_penguin_shard_and_attached_ice_use_separate_clocks(self):
+        slot = record(8, phase=0, parameter=4, size=32)
+        slot[12:14] = bytes.fromhex('68 0e')
+        slot[26:28] = bytes.fromhex('40 01')
+        shard = entity('Enemies.Bosses.ChillPenguin.PenguinIceExplosionEffect', pending=True,
+                       details=dict(phase=0, parameter=4, bossLink=0xE68))
+        shard['velocity'] = [0x14000, 0]
+        fields = measurements('effect', shard, slot)
+        self.assertEqual(set(fields), {'position', 'velocity', 'lifecycle', 'phase', 'bossLink', 'parameter'})
+        self.assertEqual(fields['velocity'][0], fields['velocity'][1])
+        self.assertEqual(8, dispatch('effect', shard))
+        slot[1], slot[14], slot[15], slot[17], slot[19] = 4, 129, 128, 43, 4
+        slot[20:24] = bytes.fromhex('9c d0 67 96')
+        slot[30] = 64
+        shard.update(state=dict(spawning=False, alive=True), visible=True)
+        shard['nativeActor'].update(phase=4, sheet=0x67, image=22, cursor=0xD09C, remaining=4,
+                                    flags=128, gravity=64, queue=0, attributes=43, tile=0)
+        metrics = observe(0x1928, slot, shard)['pools']['effect']['metrics']
+        for key in ('position', 'velocity', 'lifecycle', 'phase', 'parameter', 'bossLink', 'gravity',
+                    'sheet', 'image', 'animationCursor', 'imageTimer', 'animationFlags', 'queue', 'tile',
+                    'attributes', 'visible'):
+            self.assertEqual(1, metrics[key]['equal'], key)
+        slot[15] = 0
+        self.assertEqual((0, 128), measurements('effect', shard, slot)['animationFlags'])
+
+        slot[1], slot[11], slot[26], slot[27] = 2, 0, 0x2B, 1
+        block = entity('Enemies.Bosses.ChillPenguin.PenguinFrozenBlock',
+                       details=dict(phase=2, parameter=0, bossLink=0xE68, freezeTicks=299))
+        self.assertEqual(8, dispatch('effect', block))
+        fields = measurements('effect', block, slot)
+        self.assertEqual((299, 299), fields['freezeTicks'])
+        self.assertNotIn('velocity', fields)
+        self.assertNotIn('gravity', fields)
+        fields = measurements('effect', shard, slot)
+        self.assertEqual((0, 4), fields['parameter'])
+        self.assertNotIn('velocity', fields)
+        self.assertNotIn('image', fields)
+
     def test_snowball_fragments_keep_their_own_slot_clock_while_hidden(self):
         slot = record(0x2B, phase=1, parameter=0x20, size=32)
         slot[15], slot[16], slot[19], slot[22], slot[23], slot[30] = 0x80, 2, 6, 0x8B, 0x8A, 0x40

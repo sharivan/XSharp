@@ -259,6 +259,49 @@ public sealed class X1PenguinEndingRouteTests
         Assert.Equal((t, occupied), (t, live.Length));
     }
 
+    private static void PenguinIceEffects(int t, ReadOnlySpan<byte> row, BaseEngine engine)
+    {
+        // $81:BE11 shares the same $08 record for the attached ice and
+        // all four shards. A lower slot can still be pending for one visit.
+        var live = engine.Entities.OfType<Sprite>().Where(sprite =>
+            sprite is PenguinIceExplosionEffect or PenguinFrozenBlock &&
+            (sprite.Alive || sprite.Spawning) && !sprite.MarkedToRemove).ToArray();
+        int occupied = 0;
+        for (int k = 0x1928; k < 0x1D08; k += 32)
+        {
+            if (row[k] == 0 || row[k + 10] != 8) continue;
+            occupied++;
+            var actor = live.SingleOrDefault(s => s is IX1SmallPoolEffect effect && 0x1928 + effect.NativeSlot * 32 == k);
+            Assert.True(actor != null, $"Unowned ice effect at {t}, ${k:X4}, subtype {row[k + 11]}");
+            var pool = Assert.Single(engine.Entities.OfType<SnesObjectPoolController>(), p => p.StartAddress == 0x1928).Pool;
+            Assert.True(pool.TryGetOwnedSlot(actor!.Index, out var slot));
+            Assert.Equal(k, slot.Address);
+            Assert.Equal(Word(row, k + 10), pool.ReadRetainedWord(actor.Index, 10));
+            Assert.Equal(Word(row, k + 12), pool.ReadRetainedWord(actor.Index, 12));
+            Assert.Equal((t, k, Coordinate(row, k + 4), Coordinate(row, k + 7)),
+                (t, k, actor.Origin.X.RawValue >> 8, actor.Origin.Y.RawValue >> 8));
+            Assert.Equal((t, k, row[k + 1] == 0), (t, k, actor.Spawning));
+            if (row[k + 11] == 0)
+            {
+                var block = Assert.IsType<PenguinFrozenBlock>(actor);
+                Assert.Equal((t, k, Word(row, k + 26)), (t, k, block.Remaining));
+            }
+            else
+            {
+                var shard = Assert.IsType<PenguinIceExplosionEffect>(actor);
+                Assert.Equal((t, k, (short)Word(row, k + 26), (short)Word(row, k + 28)),
+                    (t, k, shard.Velocity.X.RawValue >> 8, -(shard.Velocity.Y.RawValue >> 8)));
+            }
+            if (!actor.Spawning)
+            {
+                Assert.Equal((t, k, (row[k + 14] & 128) != 0), (t, k, actor.Visible));
+                for (int field = 17; field <= 24; field++)
+                    Assert.Equal((t, k, field, row[k + field]), (t, k, field, pool.ReadRetainedByte(actor.Index, field)));
+            }
+        }
+        Assert.Equal((t, occupied), (t, live.Length));
+    }
+
     private static void SnowballFragments(int t, ReadOnlySpan<byte> row, BaseEngine engine)
     {
         // $87:E213 copies only integer pixels. Even hidden $2B fragments
@@ -358,6 +401,7 @@ public sealed class X1PenguinEndingRouteTests
             Assert.NotEqual(0, row[0x1F26]);
             ReusedCapsuleSlot(count, row, engine);
             SnowballFragments(count, row, engine);
+            PenguinIceEffects(count, row, engine);
             // Door release, four blocked displays, return and first new visits.
             if (count is >= 2510 and <= 2518)
                 DashDust(count, row, engine);

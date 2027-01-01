@@ -60,7 +60,7 @@ public class PenguinSculpture : Enemy
         if (!PlayNativeSound(0x4C, "Penguin ice sculpture break"))
             Engine.PlaySound(4, "Ice Freeze"); // $81:BDAC/BDE9.
 
-        PenguinIce.SpawnFragments(Origin);
+        PenguinIce.SpawnFragments(Origin, Shooter);
         Kill();
     }
 

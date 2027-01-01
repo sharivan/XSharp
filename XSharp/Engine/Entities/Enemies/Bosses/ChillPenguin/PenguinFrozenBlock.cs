@@ -6,7 +6,7 @@ using static XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguin;
 
 namespace XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin;
 
-public class PenguinFrozenBlock : Sprite
+public class PenguinFrozenBlock : Sprite, IX1SmallPoolEffect
 {
     #region Precache
     [Precache]
@@ -66,7 +66,7 @@ public class PenguinFrozenBlock : Sprite
         if (!Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X1, 0x4C, "Penguin frozen block break", GetType().FullName))
             Engine.PlaySound(4, "Ice Freeze"); // $81:BEBA/BEEC.
 
-        PenguinIce.SpawnFragments(Origin);
+        PenguinIce.SpawnFragments(Origin, Attacker, NativeSlot);
         Kill();
     }
 
@@ -75,6 +75,39 @@ public class PenguinFrozenBlock : Sprite
     public override bool InitializeInCurrentUpdate => Engine.UpdatePlayerPhysicsBeforeActors;
     public override bool UpdateAfterCamera => Engine.UpdatePlayerPhysicsBeforeActors;
     internal int Remaining => remaining;
+    [field: XSharp.Serialization.NamedSnapshotOnly] public int NativeSlot { get; private set; } = -1;
+    public override byte? OriginalObjectPalette => NativeSlot >= 0 ? (byte)5 : base.OriginalObjectPalette;
+
+    internal void SpawnAttached()
+    {
+        NativeSlot = -1;
+        if (PenguinIce.UsesIceSlots)
+        {
+            if (PenguinIce.FreeIceSlot() is not int slot) return;
+            NativeSlot = slot;
+            // $81:BE28 keeps priority 2 from $62, in the same plane
+            // as X. Queue 2 places the ice immediately in front of him.
+            Layer = 0;
+            Origin = Engine.Player.Origin;
+            PenguinIce.ReserveIceSlot(this, slot, Attacker, 0);
+        }
+        Spawn();
+    }
+
+    // $81:BE93 copies two integer words. The slot keeps its own fractions.
+    private void FollowPlayer(Player player)
+    {
+        if (NativeSlot >= 0 && OwnedX1ObjectPool(0x1928, 32, 31) is { } pool &&
+            pool.TryGetOwnedSlot(Index, out var slot))
+        {
+            Origin = slot.ApplyFractions(player.Origin);
+            Direction = player.Direction;
+            int flags = pool.ReadRetainedByte(Index, 0x11) & ~0x40;
+            pool.WriteRetainedByte(Index, 0x11, (byte)(flags | (Direction == Direction.RIGHT ? 0x40 : 0)));
+        }
+        else
+            Origin = player.Origin;
+    }
 
     protected override void OnSpawn()
     {
@@ -82,6 +115,7 @@ public class PenguinFrozenBlock : Sprite
 
         // X has already charged and moved. The first $1E wait visit
         // belongs to the following update.
+        X1ObjectSlotResources.InitializePenguinIce(this, shard: false);
         AttachToPlayer(Engine.Player);
         Health = 8;
         Invincible = true;
@@ -101,7 +135,7 @@ public class PenguinFrozenBlock : Sprite
         player.Velocity = player.Velocity.XVector;
         player.InputLocked = true;
         player.TakeDamageEvent += OnPlayerTakedamage;
-        Origin = player.Origin;
+        FollowPlayer(player);
         Parent = player;
         Direction = player.Direction;
     }
@@ -147,6 +181,7 @@ public class PenguinFrozenBlock : Sprite
     {
         base.OnThink();
         var player = Engine.Player;
+        if (NativeSlot >= 0) FollowPlayer(player);
         // A nonlethal hit changes X's next action, but +$6E stays
         // latched for this small-object pass. $81:BEDB still decrements.
         if (hitFrame >= 0 && (Engine.FrameCounter != hitFrame || player.Health <= 0))

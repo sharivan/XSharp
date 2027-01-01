@@ -10,7 +10,7 @@ namespace XSharp.Engine.Entities;
 
 public sealed partial class SnesObjectPoolController
 {
-    // The dash spark and Snowball do not initialize +$12. Retain it
+    // Both $0B effects and Snowball leave +$12 intact. Retain it
     // separately from the palette at +$11 and the animation cursor.
     private void ReadX1Record(Entity actor)
     {
@@ -28,6 +28,8 @@ public sealed partial class SnesObjectPoolController
             snow.RetainedQueue = Pool.ReadRetainedByte(actor.Index, 0x12);
         if (StartAddress == 0x1928 && actor is X1MovementFlash spark)
             spark.RetainedQueue = Pool.ReadRetainedByte(actor.Index, 0x12);
+        if (StartAddress == 0x1928 && actor is X1HurtPulse pulse)
+            pulse.RetainedQueue = Pool.ReadRetainedByte(actor.Index, 0x12);
     }
 
     // $82:8398 and $82:83A3 clear only +00..03 and +0E..0F.
@@ -439,6 +441,11 @@ public sealed partial class SnesObjectPoolController
                 if (!actor.Alive) return;
                 var image = fragment.Animation;
                 RetainX1Image(actor, image.Remaining, image.ScriptAddress, 0x64, image.Frame | 0x80);
+                break;
+            case Enemies.Bosses.ChillPenguin.PenguinFrozenBlock { Alive: true } ice:
+                // The block consumes only the first word. Its second
+                // speed word and acceleration still belong to a prior user.
+                Pool.WriteRetainedWord(owner, 0x1A, (ushort)ice.Remaining);
                 break;
             case Enemies.Snowball.SnowballDebrisEffect piece:
                 // $83:F945 reads the variant once. $83:F9AC then replaces
