@@ -114,7 +114,7 @@ public partial class Player
         {
             if (updateWeaponInput)
                 UpdateWeaponInput();
-            if (dashPose == 46 && UsesX3HorizontalAirClock)
+            if (dashPose == 46 && UsesHorizontalAirClock)
                 AdvanceDashStopClock(wasShooting, ArmorAirDashState.RecoveryRemaining == 7, RecoveringAirDash);
         }
         finally

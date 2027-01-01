@@ -64,8 +64,13 @@ public partial class Player
             AdvanceOriginalGunClock();
     }
 
+    private bool UsesX2HorizontalAirClock =>
+        Physics is MegaManX2PhysicsProfile && ArmorAirDashState is { Game: OriginalGame.X2, Upward: false };
+
     private bool UsesX3HorizontalAirClock =>
         UsesX3GroundPresentation && ArmorAirDashState is { Game: OriginalGame.X3, Upward: false };
+
+    private bool UsesHorizontalAirClock => UsesX2HorizontalAirClock || UsesX3HorizontalAirClock;
 
     private byte? HorizontalDashTicks(byte pose)
     {
@@ -73,9 +78,10 @@ public partial class Player
             return null;
         if (armorAirDashMotionPrepared || armorAirDashControl?.Active == true)
         {
-            if (!UsesX3HorizontalAirClock)
+            if (!UsesHorizontalAirClock)
                 return null;
-            // $04:8B18 and $8B20 skip $A5D9 on release or underflow.
+            // X2 $54 and X3 $04:8B18/$8B20 preserve the outgoing
+            // horizontal dash cell on release or underflow.
             // The last movement sets +$52 to $FF but holds cell 16.
             if (pose != 46)
             {

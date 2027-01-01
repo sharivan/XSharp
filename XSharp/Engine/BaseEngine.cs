@@ -3773,7 +3773,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         // X2 also dispatches the armor followers on the two teleport setup
         // visits, before the ordinary world and camera loop resumes.
         if (nextFrame || Demo.ImportingX2Ready && Demo.ReadyRemaining is -1 or -2)
-            Player?.AdvanceX2ArmorFollowers();
+            Player?.AdvanceX2ArmorFollowers(reloadArrival: Demo.ImportingX2Ready && Demo.ReadyRemaining == -2);
         if (nextFrame || Demo.ImportingX3Ready && Demo.ReadyRemaining is -1 or -2)
             Player?.AdvanceX3ArmorFollowers(reloadArrival: Demo.ImportingX3Ready && Demo.ReadyRemaining == -2);
         CompleteDemoFrame();

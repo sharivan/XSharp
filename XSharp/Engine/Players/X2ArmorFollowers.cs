@@ -95,6 +95,7 @@ internal sealed class X2ArmorFollowers
     private byte attributes = 0x22, field19;
     private byte? previousImage = 0, previousTicks;
     private bool? pending = false;
+    private ushort previousArmScript;
 
     internal IEnumerable<X2ArmorFollower> Active
     {
@@ -115,6 +116,7 @@ internal sealed class X2ArmorFollowers
         {
             attributes = (byte)(player[17] & ~64), field19 = player[25],
             previousTicks = player[19], previousImage = player[0xA4],
+            previousArmScript = BinaryPrimitives.ReadUInt16LittleEndian(player[0x14..]),
             pending = (player[23] & 128) != 0
         };
         result.Arms.Import(memory, equipment.Arms);
@@ -165,8 +167,14 @@ internal sealed class X2ArmorFollowers
         Legs.Visit(pose);
     }
 
-    internal void Advance(Vector origin, bool visible, bool right, byte? image, byte? ticks, bool rebind)
+    internal void Advance(Vector origin, bool visible, bool right, byte? image, byte? ticks, bool rebind,
+        ushort armScript = 0)
     {
+        // $2F:A3A6/A3A9 and A3D1/A3D4 use consecutive one-tick cells
+        // with the same image. The script address distinguishes them.
+        rebind |= armScript != 0 && armScript != previousArmScript;
+        previousArmScript = armScript;
+
         // $08:949C..94B1 consumes bit 7 on a changed image. Selecting another
         // entry with the same image sets it and the cache leaves it pending.
         // A held pose does neither. An unsupported pose has no known flag.

@@ -2197,7 +2197,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             x3RepeatedKickAge = 0;
             horizontalDashRequestPose = null;
             x2HeldDashTicks = null;
-            if (!PostDashing && !(RecoveringAirDash && UsesX3HorizontalAirClock))
+            if (!PostDashing && !(RecoveringAirDash && UsesHorizontalAirClock))
                 x2PostDashAge = null;
         }
         protectedDuringActorPass = startedRecoilProtection = false;

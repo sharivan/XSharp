@@ -52,7 +52,7 @@ public partial class Player
 
     // Run after the player and capsule dispatchers. Multiple inspections by
     // trace writers or renderers must not advance or rebind a follower.
-    internal void AdvanceX2ArmorFollowers()
+    internal void AdvanceX2ArmorFollowers(bool reloadArrival = false)
     {
         if (x2ArmorFollowers == null || !Alive || MarkedToRemove || Engine.Paused ||
             Engine.Freezing || !UsesX2ArmorFollowers)
@@ -69,10 +69,16 @@ public partial class Player
         // $2F:A617 and A61A both draw 55. On dash tick three the script
         // advances to the other one-tick entry. $08:C43E and B76F can also
         // reselect a firing image while the chain sustains the shot timer.
-        bool rebind = scene?.Rebind == true || DashingOnly && dashFrameCounter == 3 ||
+        // The second arrival visit selects the beam again. The dash stop
+        // selects a fresh row even if the outgoing startup image survives.
+        bool rebind = reloadArrival || scene?.Rebind == true ||
+            image is 55 or 58 && (DashingOnly && dashFrameCounter == 3 ||
+                UsesX2HorizontalAirClock && ArmorAirDashState.Timer == 13) ||
+            horizontalDashRequestPose == 46 && x2PostDashAge == 0 ||
             Shooting && shotFrameCounter <= 1 && UsesX2ChainFiringTimer ||
             Falling && x1FallGunAge == 1;
-        x2ArmorFollowers.Advance(Origin, Visible, Direction == Direction.RIGHT, image, ticks, rebind);
+        x2ArmorFollowers.Advance(Origin, Visible, Direction == Direction.RIGHT, image, ticks, rebind,
+            NativeArmFiringState.Script);
     }
 
     private (byte? Image, byte? Ticks) X2FollowerCell()
