@@ -40,6 +40,18 @@ public sealed class X2ObjectGraphicsLoader : XSharp.Engine.IX2ObjectGraphicsTask
     (byte Resource, int Offset)? XSharp.Engine.IX2ObjectGraphicsTask.ResidentTile(int stage, int tile) =>
         Stage == stage ? Queue.ResidentTile(tile) : null;
 
+    void XSharp.Engine.IX2ObjectGraphicsTask.RequestMagneticPage(int stage, int page)
+    {
+        if ((uint)page > 1) throw new ArgumentOutOfRangeException(nameof(page));
+        if ((uint)stage > byte.MaxValue) throw new ArgumentOutOfRangeException(nameof(stage));
+        if (Phase != X2ObjectGraphicsPhase.Inactive && Stage != stage) return;
+        if (Stage != stage) Queue.ForgetObjectSources();
+        Stage = stage;
+        // $06:BB43 selects the two $05:85E9 descriptors. Both replace
+        // 16 tiles at the same VRAM word address.
+        Queue.Append([new(0x80, 0x2800, 0x2BF300 + 512 * page, 512)]);
+    }
+
     void XSharp.Engine.IX2ObjectGraphicsTask.RequestStagePalette(int stage, int selector)
     {
         // The streaming trigger and the timing pass can share this loader.

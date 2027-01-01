@@ -5,6 +5,7 @@ using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Parity;
 
@@ -79,6 +80,19 @@ public sealed partial class X2ActorDispatcher : IMovieActorSource
                 break;
             case X2BeetronCompanion partner:
                 controller = new { partner.Tracking, partner.Cell, remaining = partner.ClockRemaining };
+                break;
+            case MagneticField { HasX2Slot: true } field:
+                pool = "effect";
+                dispatch = 0x1B;
+                controller = new { field.EmissionDelay };
+                break;
+            case X2MagneticTransfer scenery when ownedSlots != null:
+                pool = "enemy";
+                dispatch = 2;
+                controller = new
+                {
+                    phase = scenery.Phase.ToString(), scenery.Page, scenery.Remaining, pending = scenery.RequestPending
+                };
                 break;
             case X2VolcanoTransfer transfer when ownedSlots != null:
                 pool = "enemy";

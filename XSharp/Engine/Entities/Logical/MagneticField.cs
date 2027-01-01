@@ -6,6 +6,12 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Logical;
 
+/// <summary>Optional X2 content owns the shared enemy pool.</summary>
+public interface IX2MagneticTransferSource
+{
+    Entity StartMagneticTransfer(Vector position);
+}
+
 /// <summary>Area gravity, palette cycling and scrap emission driven by a camera placement.</summary>
 [Entity("env_magnetic_field")]
 public sealed class MagneticField : LogicalEntity
@@ -23,6 +29,7 @@ public sealed class MagneticField : LogicalEntity
 
     private MagneticFieldControl control = new();
     private EntityReference<PaletteAnimation> palette;
+    [XSharp.Serialization.NamedSnapshotOnly] private EntityReference<Entity> graphics;
     private bool initialized, ownsField;
     private MagneticPolarity applied;
     public MagneticPolarity Polarity => ownsField && Enabled && Alive && !MarkedToRemove ? control.Polarity : MagneticPolarity.Off;
@@ -30,7 +37,7 @@ public sealed class MagneticField : LogicalEntity
     public int ColorFrame => palette?.Target?.AnimationFrame ?? 0;
     public int ColorTime => palette?.Target?.Remaining ?? 0;
     public override bool UpdateAfterCamera => true;
-    private bool HasX2Slot => CameraEventSlotAddress is >= 0x1818 and < 0x1D18 &&
+    public bool HasX2Slot => CameraEventSlotAddress is >= 0x1818 and < 0x1D18 &&
         Engine.CurrentGame == Content.OriginalGame.X2;
     public override int ControllerPriority => HasX2Slot ? 200 + (CameraEventSlotAddress - 0x1818) / 32 : 200;
 
@@ -56,6 +63,7 @@ public sealed class MagneticField : LogicalEntity
         initialized = ownsField = false;
         applied = MagneticPolarity.Off;
         palette = null;
+        graphics = null;
         control.Reset(StartDownward, InitialDelay);
     }
 
@@ -138,6 +146,9 @@ public sealed class MagneticField : LogicalEntity
             old.Kill();
             palette = null;
         }
+        // $29:D2F1 clears the short slot, then the large one.
+        graphics?.Target?.Kill();
+        graphics = null;
         applied = direction;
         if (direction == MagneticPolarity.Off) return;
         string path = direction == MagneticPolarity.Up ? UpwardPalette : DownwardPalette;
@@ -157,6 +168,11 @@ public sealed class MagneticField : LogicalEntity
         }
         palette = reference;
         actor.Spawn();
+        // $29:D22F runs only after the palette reservation succeeds.
+        // Failure of the enemy allocator leaves the palette in place.
+        if (HasX2Slot && actor.CameraEventSlotAddress != 0 &&
+            Engine.Entities.OfType<IX2MagneticTransferSource>().FirstOrDefault()?.StartMagneticTransfer(Origin) is { } task)
+            graphics = Engine.Entities.GetReferenceTo<Entity>(task);
     }
 
     private void Release()

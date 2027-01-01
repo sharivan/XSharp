@@ -56,6 +56,8 @@ LIGHTNING = X2 + 'X2RightodLightning'
 RIGHTOD = X2 + 'Rightod'
 LIGHTNING_TAIL = X2 + 'X2RightodTrail'
 VOLCANO_TRANSFER = X2 + 'X2VolcanoTransfer'
+MAGNETIC_TRANSFER = X2 + 'X2MagneticTransfer'
+MAGNETIC_FIELD = ENTITIES + 'Logical.MagneticField'
 BEETRON = X2 + 'Beetron'
 BEETRON_LINK = X2 + 'X2BeetronCompanion'
 TUBAMAIL = X2 + 'Tubamail'
@@ -167,6 +169,9 @@ def dispatch(pool, actor):
         if details.get('dispatch') == 0x10 and (details.get('controller') or {}).get('subtype') == subtype:
             return 0x10
         return None
+    if (pool == 'effect' and kind == MAGNETIC_FIELD and details.get('pool') == pool
+            and details.get('dispatch') == 0x1B):
+        return 0x1B
     if pool == 'effect' and kind == WATER_BAND and details.get('dispatch') == 0x20:
         return 0x20
     if pool == 'effect' and kind == BREATH and details.get('dispatch') == 0x0C and details.get('selector') == 3:
@@ -469,10 +474,18 @@ def measurements(pool, actor, slot):
                           activeRemaining=(slot[19], control.get('remaining')),
                           drawRequested=(bool(slot[14] & 128), actor['visible']))
         return fields
-    if kind == VOLCANO_TRANSFER:
+    if kind == MAGNETIC_FIELD:
+        state = actor['state']
+        fields = dict(position=position(actor, slot), initialized=(slot[1] != 0, state['alive'] and not state['spawning']))
+        if slot[1] == 2:
+            fields['emissionDelay'] = (slot[17], control.get('emissionDelay'))
+        return fields
+    if kind in (VOLCANO_TRANSFER, MAGNETIC_TRANSFER):
         # $01:ACB9. Pending duplicates retain the previous owner's timer.
         phase = {0: 'Pending', 2: 'Cycling', 4: 'Releasing'}.get(slot[1], slot[1])
         fields = dict(position=position(actor, slot), transferPhase=(phase, control.get('phase')))
+        if kind == MAGNETIC_TRANSFER:
+            fields['transferVariant'] = (slot[11], 7)
         if slot[1] in (2, 4):
             fields.update(transferPage=(slot[23] & 127, control.get('page')),
                           transferRemaining=(slot[19], control.get('remaining')),

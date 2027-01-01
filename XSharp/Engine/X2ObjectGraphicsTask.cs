@@ -11,6 +11,9 @@ public interface IX2ObjectGraphicsTask
     // $00:B236 posts the independent palette flag. A host that only
     // implements slot-one activity has no palette queue to update.
     void RequestStagePalette(int stage, int selector) { }
+    // Scenery $02/07 submits a direct transfer through the shared
+    // graphics queue without waking slot one or using the decoder.
+    void RequestMagneticPage(int stage, int page) { }
     bool IsActive(int stage);
 
     // $1F38 counts upload units independently of the slot-one owner.
