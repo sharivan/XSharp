@@ -27,6 +27,7 @@ internal ref partial struct X3TaskReturnClock
 
         public X3TaskLoad Current { get; private set; }
         public long? NextPlayerAt { get; private set; }
+        public bool MessageRunning => message.HasValue;
 
         public CameraSequence(X3Cx4Program program, long edge, int remaining, ReadOnlySpan<byte> initial,
             X3PadSample first, bool? portReady = null)

@@ -133,10 +133,15 @@ internal sealed class X3MessageClock
         Work(32, 46, 32, 46, 32, 46, 22, 24, 38, 16, 38, 22);
         Work(14, 16, 14, 22, 22, 48, 24, 22, 22, 24, 42);
 
+        QueueFont(state);
+    }
+
+    internal static void QueueFont(Span<byte> state)
+    {
         int cursor = state[0xA4];
         if (cursor > 247 || (cursor & 7) != 0)
             throw new NotSupportedException("No room for the font in the general queue.");
-        BinaryPrimitives.WriteUInt16LittleEndian(state.AsSpan(0x503 + cursor), 0x900);
+        BinaryPrimitives.WriteUInt16LittleEndian(state[(0x503 + cursor)..], 0x900);
         state[0xA4] += 8;
     }
 
