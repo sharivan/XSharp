@@ -253,6 +253,7 @@ internal sealed partial class X3StageTaskClock
         public CommandDashControl.State Command;
         public SnesBusterChargeControl.State Charge;
         public byte FirstReserve;
+        public bool WalkingResume;
         public PlayerState Movement;
 
         public bool Read(BaseEngine game, bool opening, Scene previous = null)
@@ -264,6 +265,7 @@ internal sealed partial class X3StageTaskClock
             Frozen = game.Freezing;
             Left = camera.Left.Floor();
             Top = camera.Top.Floor();
+            WalkingResume = player.WalkingResumeUpdatesRemaining != 0;
             // $01:D809 starts with the first imported tank. Do not
             // substitute the free space from any later slot.
             FirstReserve = 0;
@@ -329,16 +331,17 @@ internal sealed partial class X3StageTaskClock
     private bool Eligible()
     {
         static bool Ground(PlayerState state) => state is PlayerState.WALK or PlayerState.PRE_DASH or PlayerState.DASH;
+        bool idle = before.Movement == PlayerState.STAND && after.Movement == PlayerState.STAND;
         bool airborne = before.Movement == PlayerState.JUMP && after.Movement is PlayerState.JUMP or PlayerState.FALL;
         bool dashExit = (before.Movement, after.Movement) is
             (PlayerState.DASH, PlayerState.POST_DASH) or (PlayerState.POST_DASH, PlayerState.WALK);
         bool walkEntry = before.Movement == PlayerState.PRE_WALK &&
             after.Movement is PlayerState.PRE_WALK or PlayerState.WALK;
-        if (before.Frozen || !airborne && !dashExit && !walkEntry && (!Ground(before.Movement) || !Ground(after.Movement)) ||
+        if (before.Frozen || !idle && !airborne && !dashExit && !walkEntry && (!Ground(before.Movement) || !Ground(after.Movement)) ||
             before.Selection != after.Selection || game.Player.X3Followers == null ||
             !before.Actors.TryGetValue(PlayerPage, out var old) || !after.Actors.TryGetValue(PlayerPage, out var now) ||
             !old.Visible || !now.Visible || now.Image >= 128 || old.Image >= 128 || old.Health != now.Health ||
-            now.Motion.Vx == 0 || !airborne && (old.Motion.Vy != 0 || now.Motion.Vy != 0 || old.Y != now.Y))
+            !idle && now.Motion.Vx == 0 || !airborne && (old.Motion.Vy != 0 || now.Motion.Vy != 0 || old.Y != now.Y))
             return false;
         foreach (var (slot, actor) in after.Actors)
         {

@@ -19,6 +19,10 @@ internal sealed partial class X3StageTaskClock
             var charge = before.Charge;
             bool rise = after.Movement == PlayerState.JUMP;
             bool carried = before.Actors.Values.Any(a => a.Carried);
+            bool idle = before.Movement == PlayerState.STAND;
+            if (idle && (old.Right != now.Right || old.Motion != now.Motion || old.Motion.Vx != 0 || carried ||
+                old.Image is < 0 or > 2 || now.Image is < 0 or > 2 || (input.Held & 0x0F80) != 0))
+                return false;
             bool cancel = before.Movement == PlayerState.JUMP && after.Movement == PlayerState.FALL;
             bool airborne = rise || cancel;
             if (cancel && (!carried || old.Right != now.Right || old.Motion.Vy <= 0 || now.Motion.Vy != -64 ||
@@ -47,18 +51,18 @@ internal sealed partial class X3StageTaskClock
                 old.Image is not (56 or 59) || now.Image != old.Image - (recover ? 2 : 0) ||
                 (input.Held & 0x80) != 0))
                 return false;
-            bool dash = release || !airborne && !recover && x.Dashing;
+            bool dash = release || !idle && !airborne && !recover && x.Dashing;
             bool start = dash && before.Movement == PlayerState.WALK;
-            byte action = (byte)(cancel ? 8 : rise ? 6 : release ? 0x20 : dash ? 0x14 : preWalk && !walking ? 2 : 4);
+            byte action = (byte)(idle ? 0 : cancel ? 8 : rise ? 6 : release ? 0x20 : dash ? 0x14 : preWalk && !walking ? 2 : 4);
             byte facing = (byte)(now.Right ? 0x62 : 0x22);
             ushort box = (ushort)(dash ? 0xB418 : 0xB404);
             if (x.PlayingX3Zero || x.MountedVehicle != null || x.Underwater || x.InputLocked ||
                 (!airborne || firstRise) && Material(old.X, old.Y + 17) != 0x3B ||
-                (input.Held & 0x300) != (now.Right ? 0x100 : 0x200) || (input.Pressed & 0xC030) != 0)
+                !idle && (input.Held & 0x300) != (now.Right ? 0x100 : 0x200) || (input.Pressed & 0xC030) != 0)
                 return false;
             target = Box(now, facing, box);
             var startMotion = old.Motion with { Vx = now.Motion.Vx, Vy = cancel ? (short)0 : old.Motion.Vy };
-            var step = release || recover || walking ? old.Motion : Move(PlayerPage, startMotion,
+            var step = idle || release || recover || walking ? old.Motion : Move(PlayerPage, startMotion,
                 airborne ? X3MotionKind.SubtractBoth : X3MotionKind.HorizontalOnly, ay: (byte)(airborne ? 64 : 0));
             if (step.X != now.Motion.X || airborne && step.Y != now.Motion.Y ||
                 Terrain(PlayerPage, old, now, box, (byte)(airborne ? 8 : 0)) != (airborne ? 0 : 4)) return false;
@@ -120,6 +124,16 @@ internal sealed partial class X3StageTaskClock
                     movement += X3PlayerActionClock.PrepareCarried(start);
                 else if (!carried && phase == after.Charge.Phase && counter == after.Charge.Counter)
                     movement += setup;
+            }
+            if (idle)
+            {
+                movement += X3PlayerIdleClock.Continuing(before.WalkingResume, firing: false);
+                Tick(PlayerPage, old, now);
+                // Of the three returns from the blink to image zero
+                // only the last wraps to the first cell at $3F:CEBD.
+                if (old.Image == 1 && now.Image == 0 && x.CurrentAnimation?.CurrentFrame == 0)
+                    display += X3AnimationTick.LoopCycles(PlayerPage);
+                return DisplayPlayer(old, now);
             }
             if (firstRise)
             {
@@ -248,9 +262,12 @@ internal sealed partial class X3StageTaskClock
             if (pose.Requested)
             {
                 int packets = PoseUploads(now.Image).Length;
-                if (packets == 0) return false;
+                // $05:CE45 image two has an empty transfer list. It
+                // still reaches $04:BC95 and tests the first length.
+                if (packets == 0 && now.Image != 2) return false;
+                display += 232 + 712;
                 // $04:BC95 producer only. DMA belongs to the next post.
-                display += 232 + 712 + 1100 * packets - 18;
+                if (packets != 0) display += 1100 * packets - 18;
             }
             Submit(0, now.Image, now.Y, now.Right, false);
             return true;
@@ -279,7 +296,7 @@ internal sealed partial class X3StageTaskClock
         8 => [15, 10],
         9 => [15, 12],
         10 => [16, 16],
-        11 or 32 => [16, 16, 1],
+        0 or 1 or 11 or 32 => [16, 16, 1],
         33 => [16, 16, 5],
         34 => [16, 16, 2],
         54 or 55 or 56 or 57 or 58 => [16, 16, 7],

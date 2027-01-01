@@ -27,13 +27,12 @@ internal readonly record struct X3PlayerIdleClock(byte Phase, byte Resume, byte 
         // $82F8..8376. No pose, direction or jump request. A nonzero
         // resume counter decrements even on the last firing update.
         byte resume = Resume == 0 ? (byte)0 : (byte)(Resume - 1);
-        clocks = 326 + (Resume == 0 ? 52 : 90) + 216 + 136 + 84;
         if (Fire == 0)
         {
             if (tick.HasValue)
                 throw new NotSupportedException("Firing expiry installs a new script.");
             // $A61F..A626, including the $B8F4 wrapper. The timer wraps.
-            clocks += 106 + 138 + 130;
+            clocks = BeforeFire(Resume != 0) + 106 + 138 + 130;
             return this with
             {
                 Resume = resume, Fire = 255, Offset = 0x50, Selector = 0x50,
@@ -44,9 +43,14 @@ internal readonly record struct X3PlayerIdleClock(byte Phase, byte Resume, byte 
             throw new NotSupportedException("Expected one player animation tick.");
         // $A617 branches on the sign before DEC. Include the call at
         // $B8FB and the RTS at $B8FF around the separate tick.
-        clocks += (Fire >= 128 ? 52 : 112) + 24 + 62 + 42;
+        clocks = Continuing(Resume != 0, Fire < 128);
         return this with { Resume = resume, Fire = Fire >= 128 ? Fire : (byte)(Fire - 1), Frame = next };
     }
+
+    private static int BeforeFire(bool resuming) => 326 + (resuming ? 90 : 52) + 216 + 136 + 84;
+
+    internal static int Continuing(bool resuming, bool firing) =>
+        BeforeFire(resuming) + (firing ? 112 : 52) + 24 + 62 + 42;
 
     private static X3AnimationTick StartIdle(ReadOnlySpan<byte> bank3F, ref int clocks) =>
         X3AnimationStart.Install(0x09D8, 0, 0x50, bank3F, ref clocks);

@@ -65,6 +65,14 @@ public sealed class X3StageTaskAdmissionTests
         for (byte pose = 0; pose < 128; pose++)
         {
             var packets = X3StageTaskClock.PoseUploads(pose);
+            if (pose is 0 or 1 or 2)
+            {
+                var transfer = new X3PoseTransfer(0x09D8, false, (byte)(pose | 0x80), 0xCE45, 0, 0);
+                var next = transfer.Advance(bank, out int clocks);
+                Assert.Equal(pose == 2 ? 0 : 3, packets.Length);
+                Assert.Equal(8 * packets.Length, next.Cursor);
+                Assert.Equal(pose == 2 ? 944 : 4226, clocks);
+            }
             if (!packets.IsEmpty)
             {
                 const int table = 0xCE45 - 0x8000;
