@@ -126,11 +126,10 @@ por comandos de movimento nos dois modos de alocação. Um terceiro
 caso injeta o estado de armadura destruída antes do limite e confere
 o grupo. Isso não valida a luta ou o retorno espontâneo da sala.
 
-B331 continua em teste. A conversa anterior à primeira porta depende
+Na B331, a conversa anterior à primeira porta agora depende
 do evento 37, tipo 1, ID `$41` em (2251,1301) e da criação dinâmica
 de `$66/00`. O marcador 45, `$66/06`, dá início aos sons da batalha
-fora de cena depois da porta (B332). Preservar esse caminho ao
-ligar a conversa e a perseguição.
+fora de cena depois da porta (B332). Os dois caminhos têm testes separados.
 
 Para reproduzir a ordem, executar `test_x1_fortress_pursuit.py`.
 As três provas usam a CPU com sinais de janela controlados. Só
@@ -143,6 +142,154 @@ baixa em 175. As corridas começam em 237 e 257, com liberação de X
 em 293. A duração da janela depende do jogador. Esses tempos
 delimitam o teste e não devem virar uma espera fixa no motor.
 
+No motor, o marcador aguarda também o fim do teletransporte de
+chegada. No checkpoint 1 o chão é detectado antes do fim da animação.
+Substituir a pose ali deixava X em (2176,1439) mesmo com a entrada
+liberada. Os testes `X1FortressAmbushIntegrationTests` conferem a
+pose e o som $0E em 103, a mensagem e o retrato, a fuga e os 56
+passos entre o primeiro deslocamento de Vile e a liberação. Os dois
+modos atravessam as portas. A espera extra de 120 visitas foi testada
+no controlador. Repetir a aproximação desde a base da escada em
+partida, inclusive com o grupo de inimigos cheio e com carga de tiro.
+
+## B66 e B233 · chuva de blocos na sala dos monitores
+
+A [entrada](b66-scanner-admission.md) e a [sequência de referência](b66-scanner-blocks.md)
+separam o evento 59 da mira. O tipo 0/$15 ocupa um dos 16 espaços de
+itens, começa em (3960,400) e acompanha os alertas. O tipo 3/$41 é
+criado durante o jogo e ocupa um dos espaços de inimigo. O contador
+de filhos e o bloqueio de coluna não terminam juntos.
+
+O controle de colunas reproduz a primeira sequência. A cada visita são
+sorteados seis valores distintos, inclusive com seis quedas ativas.
+O primeiro candidato fora dos limites, já ocupado ou cheio impede
+o uso dos seguintes naquela visita. Testadas as 65.536 sementes.
+Para as 65.406 que terminam, bastam até 16 sorteios. As outras 130
+entram em ciclo. A proteção nesses casos evita prender o jogo em um
+estado salvo artificial.
+
+| Visita da referência | X das admissões | Efeito |
+| ---: | --- | --- |
+| 402 | Nenhuma | Primeiro valor fora da área |
+| 403 | 4240 | Y inicial 1472, duas etapas de seis pixels |
+| 407 | 4272 e 4304 | Duas colunas aceitas |
+| 408, 410 e 411 | 4208, 4336 e 4368 | Seis quedas em andamento |
+| 448 | 4272 e 4304 | Primeira cópia de mapa, quatro quedas e seis colunas bloqueadas |
+| 449 | 4272 e 4304 | Completa a fileira de baixo e libera as colunas |
+
+Os nove testes iniciais conferem os sorteios e a cópia no mapa
+empacotado com ambos os modos de alocação. A primeira escrita copia
+o mapa 275 de (4264,2231) para (4264,1719), mantendo a origem.
+As poses usam o grupo $77. O recurso $79 envia 64 blocos seguidos
+e dois pares espaçados por uma linha. A CPU encontrou 1.000, 932,
+794, 972 e 1.020 pixels opacos nessas cinco poses. Os quatro testes
+de referência incluíram 1.655 visitas, 108
+criações e 87 incrementos de altura. Esses totais são da CPU.
+
+O evento 59 agora entra com o checkpoint 1 de Centipede, permanece
+ativo durante a descida e sai em X 5336. A variante final não recebe
+o evento. Na fase empacotada, a entrada direta na sala evita os quatro
+alarmes anteriores. Por isso as seis colunas diferem da rota de CPU.
+O teste de integração compara as cinco poses renderizadas e as células
+de cada queda com a origem correspondente nos dois modos de alocação.
+A verificação independente com as sementes da CPU mantém os X da
+tabela e confere os mapas 275, 270 e 271 em três fileiras sucessivas.
+
+B233 passa a entrega com limites. B66 continua parcial. Conferir a
+sequência completa no motor, sobretudo a ordem de captura
+pela mira, a concorrência de projéteis e os limites da câmera.
+
+## B237 · teletransporte de Magna Centipede
+
+O comando $0B não reduz o sprite inteiro. Ele distribui os pixels
+ao redor de (20,28) em uma área de 40 × 56. A posição calculada
+seleciona um bloco e uma linha. Cada escrita desloca o conteúdo
+dessa linha e insere a nova cor pela direita, inclusive o índice
+transparente. O grupo $42 mostra apenas os blocos previstos na
+montagem de 11 peças com cauda ou 8 sem cauda. No último passo
+da saída há 25 pixels coloridos no resultado com cauda e 20 chegam
+à montagem. Sem a cauda são 18 e 14.
+
+O XSharp prepara os 61 passos de cada pose a partir dos dois
+recortes existentes na textura temporária. Preserva os índices
+0–100 das outras animações. As poses novas usam a origem (7,35).
+`test_x2_centipede_teleport.py` executa a página da referência e lê as
+montagens em $0D:97BE. `X2MagnaCentipedeTeleportTests` compara a saída
+indexada da fase nos 122 quadros (273.280 pixels). A chegada começa
+no passo 60. A saída envia 0–59 e o retorno percorre 58–0 de dois
+em dois. Sem transferência, manter o último passo até a próxima pose.
+Faltam verificar no dispositivo a prioridade, a paleta durante dano
+e a latência das sete cópias quando a fila de vídeo está ocupada.
+
+## B290 e B289 · água e recifes em Launch Octopus
+
+B290. Os marcadores 1 e 28 ($27, família 1) nos pontos (128,352)
+e (4128,352) agora ativam a ondulação uma única vez. O segundo ponto
+também funciona quando o jogador começa pelo checkpoint. O controlador
+$80:F50E e a tabela $86:DFA1 deixam intactas as primeiras 760 linhas
+de BG2. Depois disso, cada faixa de 16 linhas desloca a leitura entre
+zero e três pixels a cada quatro visitas. O ciclo dura 64 visitas.
+O primeiro plano não participa. Os caminhos DX9 e SDL aproveitam o
+deslocamento por linha já existente.
+
+A bateria de 36 testes incluiu o resumo das 43.008 linhas de 192
+visitas, com a câmera de BG2 em 591, depois movendo quatro pixels
+por visita até 847 e finalmente parada. Oito testes de referência
+passaram. Falta conferir a imagem composta nas duas saídas, incluindo
+o limite inferior e a primeira transferência.
+
+B289 continua em teste. Quatro testes cobriram 42 posições de câmera
+entre X 1488 e 4400, em Y 511, 543 e 544. Nos dois planos, as filas
+de transferência e os blocos descomprimidos concordaram com a leitura
+da fase, inclusive nos índices de paleta, prioridade e espelhamento.
+Esses pontos ainda não reproduziram as emendas. Verificar a troca de
+paleta e a composição durante o percurso contínuo antes de fechar.
+
+## B285 · retorno de Sigma Virus ao centro
+
+A transparência entre as linhas é compatível com os dois planos
+produzidos pelo CX4. O índice zero não desenha cor sobre o cenário.
+A referência `test_x2_room_effects.py` parte da derrota da primeira
+forma, aplica o golpe e lê os dois comandos em $1E28. O bit de BG3
+fica desligado em 435–494. Na visita 495 o rosto reaparece em
+(3712,3456) com um segmento da cabeça e os 31 da mandíbula. O rosto
+chega aos 114 segmentos em 608. A última escala visível é 1 em 995.
+O plano volta a ficar oculto em 996.
+
+Os 501 pares de comandos incluem 384 combinações distintas. Os
+programas do CX4 executam as duas listas sem apagar a primeira.
+`X2SigmaVirusControlTests` confere o resumo dos ângulos, escalas
+e comprimentos e, separadamente, o dos 1.154.304 bytes em ordem de
+blocos. Os dois coincidem. Em `X2FinalRouteTests`, quatro poses
+das rotas com captura de quadros conferem cada faixa emitida,
+a origem na tela (80,79) e as cores $0417, $6888 e $0411. Essas
+verificações passaram no código existente. Falta comparar o quadro
+composto no dispositivo com a mesma fase, inclusive a latência de
+transferência e os cruzamentos com os sprites.
+
+## B307 · esteira de Flame Mammoth
+
+Em teste. O [roteiro da fábrica](b307-factory-chute.md) contém as
+coordenadas, os testes de pressão e as alturas de apoio. Agora os
+nove testes de referência também fixam a trajetória das duas variantes
+em cada uma das três saídas. São 2.775 visitas ativas. Excluir a visita
+que libera cada espaço. Para comparar o motor, usar os seis resumos
+de `test_x1_factory_chute.py` na ordem 55/0, 55/1, 57/0, 57/1, 60/0, 60/1.
+
+Cada visita usa 17 bytes. Gravar a fase, X e Y em três bytes cada
+(fração antes do inteiro), as duas velocidades em palavras, o atributo,
+o grupo, a pose sem o bit alto, o material e o ponteiro de colisão em
+dois bytes. Todas as palavras têm o byte menos significativo primeiro.
+O registro distingue a conversão de colisão da troca de pose posterior.
+
+O próximo passo é ligar os três marcadores de tipo 2, $1C, parâmetro 0,
+ao banco de eventos. Não alterar os seis marcadores de parâmetro 3
+sem conferir a outra região. A parte móvel de ID $2A usa os grupos
+$42 e $45. Ambos quicam por oito visitas. A variante 0 passa 53
+visitas abrindo antes do disparo. A outra já pode servir de apoio
+durante a queda. Verificar a integração com as prensas de B308, o
+dano na queda, a reativação e a disputa pelos espaços de inimigo.
+
 ## B309 · inimigo da escada de Flame Mammoth
 
 A [investigação de cores](b309-factory-colors.md) localizou as duas
@@ -152,8 +299,27 @@ banco 5. Na pose 2 passam a aparecer 302 pixels opacos, antes eram 12.
 O teste de textura confere o resumo SHA-256 do conjunto. Na fase 04,
 `X1RollingGabyoallStageTests` verifica a contagem de pixels nas oito
 poses em ambos os sentidos, nos sete pontos, com câmera reposicionada.
-Conferir o deslocamento normal entre as salas e as gotas dos emissores
-$4C, que usam outro recurso.
+Os seis emissores $4C e as gotas $1F usam o grupo $0D e o recurso
+$06 com a mesma paleta. A gota é criada na visita 58, aparece na 59
+e começa a acelerar na 60. O teste da fase compara a área opaca de
+14 poses e acompanha a primeira dupla com e sem limite de espaços.
+O impacto verifica o material oito pixels abaixo antes de avançar,
+corta o dano nesse instante, pede o som $56 uma vez na visita 14
+do impacto e libera o espaço na 35.
+
+| Posição X | Visita do impacto | Y com fração |
+| ---: | ---: | ---: |
+| 5760 | 89 | 699,75 |
+| 5952 | 84 | 666 |
+| 6144 | 84 | 714 |
+| 6592 | 78 | 665,75 |
+| 6752 | 84 | 698 |
+| 6880 | 84 | 698 |
+
+Com os oito espaços de projétil ocupados, o sorteio continua e o
+emissor tenta novamente após 97 ou 135 visitas. Nove testes da
+referência e 23 do motor passaram. Conferir a travessia contínua,
+o contato em veículo e o áudio no dispositivo.
 
 ## B310 · borda das plataformas pequenas do Eagle
 

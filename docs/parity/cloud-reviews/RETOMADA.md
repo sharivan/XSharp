@@ -26,9 +26,27 @@ confere nos 5.200 arquivos. A segunda regressão terminou às 21h01 UTC
 com 27.657 testes aprovados após repetir um caso com um destino novo e
 seis sem dados. Ver os detalhes no [balanço](balanco-2027-01-01.md).
 
+Publicação das 22h UTC conferida em `9070e5fa4` no XSharp e
+`e5a3171` no HunterBaseStudio. Os 5.200 arquivos de pesquisa conferem.
+A sequência anterior à primeira porta (B331) já funciona nos dois
+modos de alocação. Na B237 foram conferidos os 122 quadros
+da dispersão do teletransporte de Magna Centipede. Na B285, a comparação com a CPU e o CX4 confere
+os 501 quadros visíveis no centro. Na B290 a ondulação de BG2 passou na comparação de 43.008 linhas.
+B289 continua em teste após 42 posições sem reproduzir a emenda.
+Ver [evidências](prioridades-2027-01-01.md).
+
 Lote das 22h UTC. A rodada geral aprovou 27.689 casos e deixou
 seis sem dados. As três falhas foram corrigidas e passaram entre os
-235 testes focados. Repetir a suíte geral depois de ligar a B331.
+235 testes focados.
+
+No lote das 23h UTC a regressão geral e as repetições cobriram
+27.725 casos aprovados e seis sem dados. Após corrigir o cadastro de
+B290 e ligar a sala de B233, passaram o grupo X2 (4.671) e mais 337
+casos relacionados. Os scripts de retomada e o espelho com 5.200
+arquivos foram conferidos. Próxima frente de jogabilidade, a esteira
+de Mammoth em [B307](prioridades-2027-01-01.md), com verificação do
+contato de B308 e das seis trajetórias. Em seguida, seguir as lacunas
+de partida em B66, B289 e os demais IDs. As demos continuam por último.
 O [balanço](balanco-2027-01-01.md) descreve os ajustes nos testes
 de áudio de X2 e na paleta da fábrica de X1.
 
@@ -38,14 +56,18 @@ ao apoio no cano de Wire Sponge (B206), ajustam a contagem de neblina
 (B235–B236) e corrigem as poses da escada da fábrica (B309).
 Conferidas 2.944 quedas e 881 visitas de clima, incluindo a composição
 de sol e neblina. Para B207 ainda falta verificar as emendas da tela
-no dispositivo. Para B309, falta o segundo emissor. Revalidada a cor
+no dispositivo. B309 cobre agora os seis emissores e as gotas. Revalidada a cor
 de derrota de B286. A coluna da abertura de X2 (B288) agora pisca e
 explode em etapas. Conferir a disputa por espaços na fase completa.
 B291 corrige a liberação dos mísseis de Anglerge e a espera em cada
 curva, com 9.082 visitas nos dois encontros. Testar a interceptação.
 B333 agora libera a câmera depois da segunda porta do corredor
-de Vile. A B331 segue aberta antes da primeira porta. Conferir o
-evento 37 e a entrada dinâmica detalhados nas prioridades.
+de Vile. Para B331 ainda falta repetir o percurso desde a base
+da escada com disputa por espaços.
+Na [B233](prioridades-2027-01-01.md), a sala de Centipede recebe
+o evento 59, as quedas e as cópias de mapa. Passaram as cinco poses
+e seis pousos na entrada direta nos dois modos. Na B66, comparar as
+três miras, os disparos e as pausas durante a descida normal.
 Na [B307](b307-factory-chute.md), implementar o emissor das duas
 plataformas e conferir a interação com B308.
 
