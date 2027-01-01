@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 import native_x3_catfish_cpu as cpu
 
@@ -24,6 +25,40 @@ def suspended(mar):
 
 
 class CatfishTests(unittest.TestCase):
+    def test_placement_flags_come_from_the_matching_saved_directory(self):
+        # Simulate two placements. The synthesized slots miss a collected
+        # item and include an obsolete reference to a reused slot.
+        live = bytearray(0x10000)
+        live[0xF800:0xF802] = (0xFA02).to_bytes(2, "little")
+        live[0xFA00:0xFA02] = (0xFA0C).to_bytes(2, "little")
+        live[0xFA07] = 1
+        probe = SimpleNamespace(
+            word=lambda at: int.from_bytes(live[at & 65535:(at & 65535)+2], "little"),
+            byte=lambda at: live[at & 65535],
+            put=lambda at, value: live.__setitem__(at & 65535, value))
+        saved = live.copy()
+        saved[0xFA02], saved[0xFA07] = 1, 0
+
+        def pages(data, wanted):
+            result = {i: bytearray(cpu.rx.PAGE) for i in wanted}
+            for at in range(0xF800, 0xFA0C):
+                page, index = divmod(cpu.WRAM+at, cpu.rx.PAGE)
+                result[page][index] = data[at]
+            return result
+
+        with patch.object(cpu.rx, 'pages', pages):
+            for address in (0xF900, 0xFA00, 0xFA03, 0xFA0B):
+                wrong = saved.copy()
+                wrong[address] ^= 1
+                with self.assertRaises(ValueError):
+                    cpu.restore_event_links(probe, wrong)
+                self.assertEqual(live[0xFA02:0xFA0C:5], bytes([0, 1]))
+            cpu.restore_event_links(probe, saved)
+            self.assertEqual(live, saved)
+            live[0xFA00] += 1
+            with self.assertRaises(ValueError):
+                cpu.restore_event_links(probe, live)
+
     def test_remaining_slow_bus_time_at_each_fetch(self):
         for mar, debt, first in ((0x8103, 4, 122), (0x8104, 2, 116), (0x8105, 2, 108)):
             page = suspended(mar)
@@ -79,6 +114,20 @@ class CatfishTests(unittest.TestCase):
             changed["workers"][pos][key] = value
             with self.assertRaises(ValueError):
                 cpu.verify(changed)
+
+
+@unittest.skipUnless(os.getenv("XSHARP_TEST_X3_CAPTURES") and os.getenv("XSHARP_TEST_ROM_X3"),
+                     "Needs the saved states and verified US X3")
+class SavedPlacements(unittest.TestCase):
+    def test_heart_tank_remains_linked_after_collection_without_a_low_slot(self):
+        root = Path(os.environ["XSHARP_TEST_X3_CAPTURES"])
+        image = cpu.fp.asm.load_game("X3")
+        for key in ("HC", "NC", "AC", "TF"):
+            name = cpu.capture.KEYS[key]
+            data = cpu.rx.read_verified_state(root / name / "source.bk2", cpu.scenes.SCENES[name][2])
+            p, _, _, _ = cpu.restore(image, data)
+            self.assertEqual(p.byte(0x7EFB2E), int(key in ("AC", "TF")), key)
+            self.assertFalse(any(p.byte(i) and p.word(i+12) == 0xFB2E for i in range(0x1518, 0x1818, 48)))
 
 
 @unittest.skipUnless(all(os.getenv(k) for k in ("XSHARP_TEST_X3_CATFISH_END", "XSHARP_TEST_X3_CAPTURES",

@@ -109,7 +109,7 @@ public sealed partial class X3StagingTransferTests
     public void FourRequestsCarryAllLoaderAndWorkerContinuationsFromTheFirstScan()
     {
         var image = ReadImage();
-        var grants = ReadVisits(Grants, "EA6750683BE2C51A680E3E55749BFBA91E51040F8E21C4F1CAA9141FA1D4F7D8");
+        var grants = ReadVisits(Grants, "4AF476BFAEAD0A9DAF0DC3A3499272DD82B7121949E996040EA7900EBFF7CF34");
         int requests = 0, count = 0, suspensions = 0, retired = 0, transferred = 0;
         foreach (var group in grants.Concat(TransferVisits()).GroupBy(row => row.Key))
         {

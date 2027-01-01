@@ -33,6 +33,26 @@ def access(pc, mar, debt, stack):
     return left+94
 
 
+def restore_event_links(p, data):
+    """Retired pickups can remain linked without a live low-WRAM slot."""
+    first, start = 0xF800, 0xFA02
+    end = p.word(0x7EFA00)
+    require(p.word(0x7EF800) == start and start < end <= start + 1024 and (end-start) % 5 == 0,
+            "Invalid placement directory")
+    pages = rx.pages(data, set(range((WRAM+first)//rx.PAGE, (WRAM+end-1)//rx.PAGE+1)))
+
+    def read(address):
+        page, index = divmod(WRAM+address, rx.PAGE)
+        return pages[page][index]
+
+    # The ROM still supplies all columns and placements. A different
+    # directory cannot lend its owner flags to this scene.
+    require(all(read(at) == p.byte(0x7E0000+at) for at in range(first, end)
+                if at < start or (at-start) % 5), "Changed saved placement directory")
+    for at in range(start, end, 5):
+        p.put(0x7E0000+at, read(at))
+
+
 def restore(image, data):
     require(sha1(image).hexdigest() == fp.asm.REVISIONS["X3"], "Unexpected USA revision")
     pages = {p//rx.PAGE for p in (rx.COUNTER, rx.CPU, rx.SMP, WRAM+0xFFFE)}
@@ -57,6 +77,7 @@ def restore(image, data):
     require(max(status) == 1 and not read(cpu+33), "Expected native status bits")
     initial = bytes(read(WRAM+i) for i in range(scenes.SIZE))
     p = TaskProbe(image, initial, y=read(cpu+16, 2))
+    restore_event_links(p, data)
     require(boot.state(p) == (read(cpu+12, 2), read(cpu+14, 2), read(cpu+16, 2),
                               sum(b << i for i, b in enumerate(status)), read(cpu+22, 2),
                               read(cpu+24), read(cpu+20, 2)), "Unexpected initial registers")

@@ -83,7 +83,7 @@ public sealed class X3CameraStagingClockTests
         Assert.Equal("65B03268AFAC296330E8FF8D60DD0825879E13ED658B37713C034A3BD074F1D7",
             Convert.ToHexString(SHA256.HashData(image)));
         using var stream = File.OpenRead(Capture);
-        Assert.Equal("EA6750683BE2C51A680E3E55749BFBA91E51040F8E21C4F1CAA9141FA1D4F7D8",
+        Assert.Equal("4AF476BFAEAD0A9DAF0DC3A3499272DD82B7121949E996040EA7900EBFF7CF34",
             Convert.ToHexString(SHA256.HashData(stream)));
         stream.Position = 0;
         using var reader = new StreamReader(stream);

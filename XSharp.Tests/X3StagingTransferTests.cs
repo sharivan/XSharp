@@ -169,7 +169,7 @@ public sealed partial class X3StagingTransferTests
     }
 
     private static List<Visit> TransferVisits() =>
-        ReadVisits(Capture, "CEE4F04B4E18B14766D9F73922D374CFB6B62CE63FEC25F5BA4E447372E29418");
+        ReadVisits(Capture, "B850C13B005DB0E08A23B290472C2A06DC7EB2521E35E25E58A731AFCA2CBA46");
 
     internal static (byte[] Scene, DemoMovie Movie) ReadRecording(string key)
     {

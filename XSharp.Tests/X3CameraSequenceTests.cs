@@ -103,7 +103,7 @@ public sealed partial class X3CameraSequenceTests
 
     [PrivateScene(dialogue: true)]
     public void ClimbKeepsEightHoldsThroughDialogueAndTheFinalReturn() =>
-        Check("AC", "25A03FA2FF4445B780418A3E58A82549A5377F0E7F7D221579BA0D0F0D0DF9EB",
+        Check("AC", "2BEE914C51348C651B022640055D80DA918CFB4C13AE432B67842923EA494C58",
             1355, 9099, 4487, 1273770, [155, 161, 192, 237, 239, 242, 245, 249]);
 
     private sealed record Bus(int Sample, byte[] Widths, int TotalHdma);
