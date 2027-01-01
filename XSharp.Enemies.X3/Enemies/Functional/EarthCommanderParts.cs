@@ -172,7 +172,8 @@ public sealed class EarthCommanderFragment : X3ShatterPiece
 /// <summary>Projectile 03, $04:EB26. Its owner copies the body position each flight tick.</summary>
 public sealed class EarthCommanderRotor : EarthCommanderReceiver, INativeProjectileContact, IX3TaskActor
 {
-    X3TaskActor IX3TaskActor.Visit => new(NativeProjectileId);
+    X3TaskActor IX3TaskActor.Visit => new(NativeProjectileId,
+        (byte)(Retiring ? 4 : 2), Parent: Owner?.Target?.BodyPage ?? 0);
 
     // $04:EB4A
     public override bool IgnoresTriadThunderField => true;
@@ -265,7 +266,7 @@ public sealed class EarthCommanderRotor : EarthCommanderReceiver, INativeProject
 public sealed class EarthCommanderArc : EarthCommanderSprite, INativeProjectileContact, IX3TaskActor
 {
     X3TaskActor IX3TaskActor.Visit => new(NativeProjectileId,
-        (byte)(Rotating ? 6 : retiring ? 4 : remaining == 0 ? 0 : 2), remaining, Owner?.Target?.BodyPage ?? 0);
+        (byte)(retiring ? 4 : Rotating ? 6 : remaining == 0 ? 0 : 2), remaining, Owner?.Target?.BodyPage ?? 0);
 
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 4;

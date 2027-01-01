@@ -21,7 +21,10 @@ public sealed class EarthCommander : EarthCommanderReceiver, IX3TaskActor, INati
 
     internal ushort BodyPage => CameraEventSlotAddress;
     X3TaskActor IX3TaskActor.Visit => new(6, phase switch { Phase.Hover => 0, Phase.Fall => 4, Phase.Run => 6, _ => 2 },
-        volley, Stage: phase switch { Phase.Brake => 1, Phase.Wait => 2, Phase.Rise => 3, _ => 0 });
+        volley, Stage: phase switch { Phase.Brake => 1, Phase.Wait => 2, Phase.Rise => 3, _ => 0 })
+    {
+        Flight = new((ushort)homeY, (byte)(clockwise ? 0 : 1), (byte)angle, (byte)turnDelay, (byte)wait)
+    };
 
     // $07:9983, $07:9B18 and $07:9B46..9B51
     public override bool IgnoresTriadThunderField => phase != Phase.Run || (UsesNativeTerrain ? unsupported : !Landed);

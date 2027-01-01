@@ -61,7 +61,14 @@ public sealed class X3StageClockEvidenceTests
             373, 795, 854,                   // Terminal dust, alone or with shell fragments.
             382, 845, 2688, 2902,            // Ground spark during a sustained dash.
             782, 813, 855, 1641, 2681,       // One and two ice fragments, and mixed removals.
-            3958, 4345                       // Explosion tick and release.
+            3958, 4345,                      // Explosion tick and release.
+            265, 713, 774, 3973,             // Delayed rotor initialization.
+            273, 378, 746, 777, 1649,        // Volley with several projectile layouts.
+            4327, 4352,
+            809, 838, 2891, 2914, 3988, 4356, // Counterclockwise turn.
+            839,                            // Rotor loss starts the rotating pair.
+            842, 849, 856, 884, 898,         // Hover reversal and clockwise turns.
+            1626, 4360                       // Braking reaches the wait state.
         ];
         foreach (int task in exact) Assert.Contains(task, measured.Keys);
         Assert.Contains(2910, measured.Keys);

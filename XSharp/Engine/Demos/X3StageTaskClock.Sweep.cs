@@ -417,7 +417,15 @@ internal sealed partial class X3StageTaskClock
                 case 0x18:
                     return Gunner(page, old, now);
                 case 3:
-                    if (now.Age < 3) return true;
+                    if (now.Age < 3)
+                    {
+                        // $04:EB26 initializes on the projectile pass
+                        // after the body claimed a late rotor slot.
+                        if (now.Age == 2 && !now.Visible &&
+                            before.Actors.TryGetValue(old.Enemy.Parent, out var owner) && owner.Enemy.Family == 6)
+                            bodies += new X3RotorClock(page, 0, 0).Advance(2).CpuMasterCycles;
+                        return true;
+                    }
                     Tick(page, old, now);
                     if (!Check(page, old, X3WindowKind.Lifetime) || !Scan(page, old, Box(old, (byte)(old.Right ? 0x6B : 0x2B), 0xD14D))) return false;
                     bool draw = Draw(page, old, now);
@@ -426,19 +434,7 @@ internal sealed partial class X3StageTaskClock
                 case 4:
                     return Arc(page, old, now, side);
                 case 6:
-                    if (now.Age < 2 || old.Enemy.Phase > 2) return false;
-                    var commander = Box(now, side, 0xBCD3);
-                    if (!Scan(page, old, commander) || old.Visible && Pair(page, commander).Hit) return false;
-                    if (old.Enemy.Stage is 1 or 3)
-                        Move(page, old.Motion, X3MotionKind.SubtractXAddY, ay: 16);
-                    else if (old.Motion.X != now.Motion.X || old.Motion.Y != now.Motion.Y)
-                        Move(page, old.Motion, X3MotionKind.VelocityOnly);
-                    Tick(page, old, now);
-                    Draw(page, now, now);
-                    int work = old.Enemy.Phase == 0 ? 2550 :
-                        old.Enemy.Stage switch { 1 => 2598, 2 => 2350, 3 => 2648, _ => 2600 };
-                    bodies += work - (old.Visible ? 0 : 246);
-                    return true;
+                    return Commander(page, old, now, side);
                 default:
                     return false;
             }

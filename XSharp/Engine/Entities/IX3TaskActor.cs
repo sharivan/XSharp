@@ -8,4 +8,11 @@ public interface IX3TaskActor
 }
 
 public readonly record struct X3TaskActor(byte Family, byte Phase = 0, int Volley = 0,
-    ushort Parent = 0, byte Stage = 0);
+    ushort Parent = 0, byte Stage = 0)
+{
+    public X3CommanderFlight Flight { get; init; }
+}
+
+/// <summary>Controller fields needed before the Earth Commander flies.
+/// Coordinates and velocities come from the ordinary actor snapshot.</summary>
+public readonly record struct X3CommanderFlight(ushort Home, byte Side, byte Angle, byte TurnDelay, byte Wait);
