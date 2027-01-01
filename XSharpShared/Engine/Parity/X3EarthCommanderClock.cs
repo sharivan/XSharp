@@ -20,6 +20,31 @@ internal readonly record struct X3CommanderStep(X3CommanderState State, X3Motion
 /// </summary>
 internal readonly record struct X3EarthCommanderClock(ushort Page)
 {
+    // $07:99DE calls the receiver scan. A lethal shield hit
+    // dispatches $04:CEDC instead of comparing the player and
+    // testing the display window. Exclude the repeated pair at $D784.
+    public X3CommanderStep ShieldDefeat(X3CommanderState s, X3CommanderServices call,
+        X3PairResult impact, short shieldVx, bool right)
+    {
+        if (Page is < 0x0D18 or >= 0x10D8 || (Page - 0x0D18) % 64 != 0)
+            throw new ArgumentOutOfRangeException(nameof(Page));
+        if (s is not { Active: 1, Routine: 2, Phase: 4 or 6, Side: <= 1, Volley: > 0 and <= 23 } ||
+            call is not { Submitted: true, Draw: null, Rotor: null, Pair: null, Weapon: ushort slot } ||
+            slot is < 0x10D8 or >= 0x1318 || (slot - 0x10D8) % 64 != 0 ||
+            impact is not { Hit: true, OverlapX: >= -10 and < 0, OverlapY: short dy } ||
+            System.Math.Abs((int)dy) <= 17) throw Unsupported();
+
+        int work = Ground(ref s, call, unchecked((short)(call.Player - call.X)),
+            (short)(call.Home - call.Y), out var move);
+        if (move == null) throw Unsupported();
+        const int normal = 208 + 372 + 82 + 156;
+        // $04:CFA8 reads the shield's retained horizontal velocity.
+        int recoil = shieldVx switch { < 0 => 256 + 200, > 0 => 192 + 200, _ => 176 + 306 };
+        int feedback = 668 + 244 + 154 + recoil + 512 + 612 + 114 + 220 + 374 - (right ? 0 : 24);
+        work += 124 + feedback + 38 + 118 - normal;
+        return new(s with { Routine = 4, Phase = 0, Side = 0, Volley = (byte)(s.Volley - 1) }, move, 0, work);
+    }
+
     public X3CommanderStep Advance(X3CommanderState s, X3CommanderServices call)
     {
         if (Page is < 0x0D18 or >= 0x10D8 || (Page - 0x0D18) % 64 != 0)

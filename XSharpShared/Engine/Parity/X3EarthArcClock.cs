@@ -22,6 +22,16 @@ internal readonly record struct X3EarthArcClock(ushort Page, byte Routine, byte 
             throw new ArgumentOutOfRangeException(nameof(Page));
     }
 
+    // $04:CC0E returns as soon as a projectile gives a clearing
+    // response. The caller bills the pair for each occupied slot.
+    public int ShieldClear(int previousPairs)
+    {
+        CheckPage();
+        int prior = (Page - 0x1318) / 64;
+        if (previousPairs < 0 || previousPairs > prior) throw new ArgumentOutOfRangeException(nameof(previousPairs));
+        return 676 + 202 * prior + 110 * previousPairs;
+    }
+
     // $04:ECDA seeds the opposite facing and binds segment two.
     // Variant $81 sets the vertical flip in a second branch.
     public X3ArcStep StartRotation(bool flipped)

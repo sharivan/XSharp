@@ -107,7 +107,8 @@ public sealed class X3StageClockEvidenceTests
             1490, 1491, 1660, 1661, 1662, 1663, 2499, 2500, 2501, 2502, 2864, // Reserve delay and release.
             1489, 1659, 2498,              // Visible pickup before the reserve delay.
             4430, 4435, 4436, 4440, 4446, 4452, 4458, // Rotating arcs and ground acceleration.
-            2976, 2977, 2978, 4382, 4385, 4393, 4428, 4429 // Body and rotor shatter pieces.
+            2976, 2977, 2978, 4382, 4385, 4393, 4428, 4429, // Body and rotor shatter pieces.
+            2973                           // Shield damage followed by the upper arc clear.
         ];
         foreach (int task in exact) Assert.Contains(task, measured.Keys);
         Assert.Contains(2910, measured.Keys);
@@ -149,8 +150,8 @@ public sealed class X3StageClockEvidenceTests
         Assert.Empty(measured);
         Assert.True(commandVisits >= 5481, $"Only {commandVisits} player command visits compared.");
         // Future projections can still have conservative estimates.
-        Assert.True(exactCpu >= 936, $"Only {exactCpu} supported sweeps matched the CPU budget.");
-        Assert.True(exactDevice >= 938, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
+        Assert.True(exactCpu >= 937, $"Only {exactCpu} supported sweeps matched the CPU budget.");
+        Assert.True(exactDevice >= 939, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
     }
 
     private static ushort Word(byte[] ram, int at) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(at));

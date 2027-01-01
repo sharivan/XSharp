@@ -43,7 +43,12 @@ internal sealed partial class X3StageTaskClock
                     return true;
                 default:
                     if (old.Enemy.Family != 4) return false;
-                    if (old.Enemy.Phase == 4)
+                    if (page == clearedArc)
+                    {
+                        var start = new X3EarthArcClock(page, 0, 0, false);
+                        bodies += start.StartRotation(old.Enemy.Stage == 0x81).CpuMasterCycles;
+                    }
+                    else if (old.Enemy.Phase == 4)
                     {
                         var arc = new X3EarthArcClock(page, 4, (byte)old.Enemy.Volley, old.Visible);
                         bodies += arc.Advance(null, null, null, null).CpuMasterCycles;

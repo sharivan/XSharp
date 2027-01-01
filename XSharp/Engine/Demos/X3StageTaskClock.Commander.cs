@@ -58,23 +58,37 @@ internal sealed partial class X3StageTaskClock
             }
             else if (rotor is not (2 or 4) || (rotor == 4) != (now.Enemy.Phase == 4)) return false;
             var box = Box(now, side, 0xBCD3);
-            if (!Scan(page, old, box) || old.Visible && Pair(page, box).Hit) return false;
+            ushort winner = Winner(page, old, box);
+            if (winner == 0 && old.Visible && Pair(page, box).Hit) return false;
             // Losing the rotor installs $3F:85F7 before the tick.
             // The new six-tick image counts down without advancing.
             Tick(page, old, now, rotor == 4);
-            bool draw = Draw(page, now, now);
+            bool? draw = winner == 0 ? Draw(page, now, now) : null;
 
             var actor = old.Enemy;
             var flight = actor.Flight;
             var start = new X3CommanderState(1, 2, actor.Phase, flight.Side, actor.Stage, flight.Angle,
                 flight.TurnDelay, flight.Wait, (byte)actor.Volley, old.Motion.Vx, old.Motion.Vy);
             var service = new X3CommanderServices(now.X, now.Y, after.Actors[PlayerPage].X,
-                flight.Home, occupied, ground ? null : rotor, old.Visible, old.Visible ? false : null, 0, draw, first, last);
-            var step = new X3EarthCommanderClock(page).Advance(start, service);
+                flight.Home, occupied, ground ? null : rotor, old.Visible, winner == 0 && old.Visible ? false : null,
+                winner, draw, first, last);
+            var clock = new X3EarthCommanderClock(page);
+            X3CommanderStep step;
+            if (winner == 0) step = clock.Advance(start, service);
+            else
+            {
+                if (!ground || old.Health != 5 || now.Health != 0 ||
+                    !before.Actors.TryGetValue(winner, out var arm) || !arm.Carried ||
+                    shots[(winner - 0x10D8) / 64] is not { Family: 0x16 } shield) return false;
+                var pair = new X3ActorPairClock(page, box, shield.Collider);
+                var impact = pair.Advance(Boxes, out int repeated);
+                collisions += repeated;
+                step = clock.ShieldDefeat(start, service, impact, arm.Motion.Vx, now.Right);
+            }
             if ((step.Allocated & reused) != reused) return false;
             if (ground)
             {
-                if (step.Move != X3MotionKind.SubtractBoth || step.State.Phase != now.Enemy.Phase ||
+                if (step.Move != X3MotionKind.SubtractBoth || winner == 0 && step.State.Phase != now.Enemy.Phase ||
                     step.State.Vx != now.Motion.Vx || step.State.Vy != now.Motion.Vy ||
                     step.State.Volley != now.Enemy.Volley) return false;
             }

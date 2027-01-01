@@ -73,12 +73,14 @@ internal sealed partial class X3StageTaskClock
             return hit;
         }
 
-        private bool Scan(ushort page, Actor old, X3ActorCollider first)
+        private bool Scan(ushort page, Actor old, X3ActorCollider first) => Winner(page, old, first) == 0;
+
+        private ushort Winner(ushort page, Actor old, X3ActorCollider first)
         {
             var receiver = new X3ReceiverScanClock(page, old.Health, 0, (byte)(old.Visible ? 1 : 0), 1, first);
             var hit = receiver.Advance(Boxes, shots, out int cost);
             collisions += cost;
-            return hit.Slot == 0;
+            return hit.Slot;
         }
 
         private byte Material(int x, int y)

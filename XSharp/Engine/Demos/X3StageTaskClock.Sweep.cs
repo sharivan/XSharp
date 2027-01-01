@@ -275,6 +275,27 @@ internal sealed partial class X3StageTaskClock
             return true;
         }
 
+        private ushort clearedArc;
+
+        // On its first visit a rotating arc uses the original spawn
+        // point, even when its owner has moved or died later in the
+        // sweep. The two variants face opposite directions.
+        private bool ClearedArc(ushort page, X3ActorCollider shield, ushort address, Actor arc)
+        {
+            if (clearedArc != 0 || arc.Age != 0 ||
+                arc.Enemy is not { Family: 4, Phase: 6, Stage: 0x80 or 0x81, Volley: 0 } ||
+                !before.Actors.TryGetValue(arc.Enemy.Parent, out var owner) || owner.Enemy.Family != 6 ||
+                arc.X != owner.X || arc.Y != owner.Y) return false;
+            bool upper = arc.Enemy.Stage == 0x81;
+            byte facing = (byte)((owner.Right == upper ? 0x6B : 0x2B) | (upper ? 128 : 0));
+            var target = Box(arc, facing, (ushort)(upper ? 0xD173 : 0xD15F));
+            var pair = new X3ActorPairClock(page, shield, target);
+            if (!pair.Advance(Boxes, out int work).Hit) return false;
+            collisions += work;
+            clearedArc = address;
+            return true;
+        }
+
         // $1F35 delays a carried shield until after the projectile and
         // receiver passes. Receivers see the previous shield. $04:CC0E
         // then checks that old shape against each updated projectile.
@@ -293,25 +314,38 @@ internal sealed partial class X3StageTaskClock
             if (now.WaitingForIce || !old.Carried || now.Support != old.Support - 1 ||
                 shots[(page - 0x10D8) / 64] is not { } shot) return false;
             int visited = 0;
+            int winner = ((X3FrostShieldWeapon)now.Owner).InterceptedSlot;
+            int? clear = null;
             for (ushort address = 0x1318; address < 0x1518; address += 64)
             {
-                if (!after.Actors.TryGetValue(address, out var projectile)) continue;
+                if (!after.Actors.TryGetValue(address, out var projectile))
+                {
+                    if (winner != visited || !before.Actors.TryGetValue(address, out var candidate) ||
+                        candidate.Enemy is not { Family: 4, Phase: 6 }) continue;
+                    if (!ClearedArc(page, shot.Collider, address, candidate)) return false;
+                    clear = new X3EarthArcClock(address, 0, 0, false).ShieldClear(visited);
+                    break;
+                }
                 ushort shape = projectile.Enemy.Family switch
                 {
                     3 => 0xD14D,
                     4 when projectile.Enemy.Stage == 0 => 0xD17D,
+                    4 when projectile.Enemy.Stage == 0x80 => 0xD15F,
+                    4 when projectile.Enemy.Stage == 0x81 => 0xD173,
                     9 => 0xD1F9,
                     _ => 0
                 };
                 if (shape == 0 || !before.Actors.TryGetValue(address, out var previous) ||
                     previous.Owner != projectile.Owner) return false;
                 byte flags = projectile.Enemy.Family == 9 ? Facing(projectile) : (byte)(projectile.Right ? 0x6B : 0x2B);
+                if (shape == 0xD173) flags |= 128;
                 var pair = new X3ActorPairClock(page, shot.Collider, Box(projectile, flags, shape));
                 if (pair.Advance(Boxes, out int cost).Hit) return false;
                 collisions += cost;
                 visited++;
             }
-            bodies += 624 + 162 + 1830 + 110 * visited;
+            if (winner >= 0 && !clear.HasValue) return false;
+            bodies += 624 + 162 + (clear ?? 1830 + 110 * visited);
             // $01:8C24 sign-extends each gun offset before mirroring
             // the horizontal coordinate. Use the unmirrored pair.
             byte image = (byte)after.Actors[PlayerPage].Image;
