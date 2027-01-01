@@ -167,6 +167,7 @@ internal static partial class MovieSceneActors
             pool = "weapon", dispatch = burner.NativeWeaponIndex,
             facingRight = burner.Direction == Direction.RIGHT, controller = burner.AuraState
         },
+        X2CrystalHunterWeapon crystal when crystal.Alive => CrystalHunter(crystal),
         X2StrikeChainWeapon hook when hook.Control.Alive => StrikeChain(hook),
         X2StrikeChainSegment link when link.Alive => StrikeChain(link),
         X2LemonImpact spark when spark.Alive => new

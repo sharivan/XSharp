@@ -23,10 +23,18 @@ public sealed class X2CrystalHunterWeapon : X2SpecialWeapon,INativeWeaponAttack,
     public Direction InitialDirection {get;set;}
     public OriginalGame WeaponGame=>OriginalGame.X2;
     public byte NativeWeaponIndex=>7;
+    // $08:B87E clears +$12 when reserving the weapon. $01:8D1C
+    // keeps that list through flight, attachment and the settled block.
+    protected override int? ObjectSubmissionIndex => SnesObjectPoolController.X2WeaponSubmissionIndex(this);
+    protected override byte? OriginalObjectQueue => ObjectSubmissionIndex.HasValue
+        ? (byte)0 : base.OriginalObjectQueue;
     public override WeaponAttackIdentity AttackIdentity=>new("crystal_hunter");
     public X2CrystalHunterControl.State OriginalState=>control.Snapshot;
     internal Enemy CapturedEnemy=>captured?.Target;
     internal bool CaptureStarted => control.CaptureStarted;
+    internal bool ImpactPending => pendingImpact.HasValue;
+    internal bool ReceiverExcluded => !control.CanDamage;
+    internal byte OriginalAnimationFlags => control.AnimationFlags;
     public bool CountsAsOutgoing=>captured is null||control.Phase==CrystalHunterPhase.Capture;
     public override bool InitializeInCurrentUpdate=>true;
     protected override FixedSingle GetBaseDamage()=>1;

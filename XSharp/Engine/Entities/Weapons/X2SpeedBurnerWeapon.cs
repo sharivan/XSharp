@@ -32,6 +32,11 @@ public sealed class X2SpeedBurnerWeapon : X2SpecialWeapon,INativeWeaponAttack,IX
         ? playerTileWater : PlayerOwner.CheckCollisionWithWorld && PlayerOwner.WorldCollider.Underwater;
 
     public bool Charged {get;set;}
+    // $02:B06B selects list zero for the charged aura.
+    protected override int? ObjectSubmissionIndex => Charged
+        ? SnesObjectPoolController.X2WeaponSubmissionIndex(this) : base.ObjectSubmissionIndex;
+    protected override byte? OriginalObjectQueue => Charged && ObjectSubmissionIndex.HasValue
+        ? (byte)0 : base.OriginalObjectQueue;
     public bool GroundFlame {get;set;}
     public Direction InitialDirection {get;set;}
     public OriginalGame WeaponGame=>OriginalGame.X2;

@@ -1,6 +1,7 @@
 """X2 USA. Reviewed projections from X2SceneMemory and the three XSharp.MovieParity audits."""
 from movie_scene_actor_fields import palette, position, velocity
 import movie_scene_capsule_x2 as capsule
+import movie_scene_crystal_hunter_x2 as crystal
 from movie_scene_strike_chain_x2 import (HOOK, LINK, WEAPONS, hook_selector, linked_slot, strike_chain,
                                          related_measurements as strike_chain_measurements)
 from movie_scene_event_links_x2 import life_marker, lock_marker
@@ -185,6 +186,9 @@ def dispatch(pool, actor):
         return hook_selector(details) if pool == 'weapon' and kind == HOOK else None
     if details.get('pool') == pool and pool in ('enemy', 'projectile'):
         return details.get('dispatch')
+    if (pool == 'weapon' and kind == crystal.TYPE and details.get('pool') == pool
+            and details.get('dispatch') == 7):
+        return 7
     if (pool == 'weapon' and kind == BURNER and details.get('pool') == pool
             and details.get('dispatch') == 0x17):
         return 0x17
@@ -238,6 +242,8 @@ def solar_link(actor, links, charge):
 
 
 def related_measurements(pool, actor, address, memory, links):
+    if pool == 'weapon' and actor['type'] == crystal.TYPE and memory[address+1] == 8:
+        return crystal.receiver(actor, address, memory, links)
     if pool == 'enemy' and actor['type'] == SOLAR and memory[address+1]:
         control = (actor.get('nativeActor') or {}).get('controller') or {}
         if 'stemIndex' not in control:
@@ -484,6 +490,8 @@ def measurements(pool, actor, slot):
                           activeRemaining=(slot[19], control.get('remaining')),
                           drawRequested=(bool(slot[14] & 128), actor['visible']))
         return fields
+    if kind == crystal.TYPE:
+        return crystal.measurements(actor, slot)
     if kind == BURNER:
         # $02:B10C copies integer XY. +$30 holds the entire contact
         # gate, including the waterline byte or the pending exit.

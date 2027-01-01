@@ -28,6 +28,7 @@ public sealed class X2CrystalHunterControl
     public byte? SoundRequested { get; private set; }
     public bool ExplosionRequested { get; private set; }
     public byte Image => animation.Frame;
+    public byte AnimationFlags => animation.Flags;
     // Routine 6 is still occupied until the next weapon visit. Only
     // the last accepted receiver determines the outgoing response.
     private bool FlightBox => Phase == CrystalHunterPhase.Flight || Alive && Phase == CrystalHunterPhase.Retired;
