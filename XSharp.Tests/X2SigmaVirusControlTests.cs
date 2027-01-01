@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using XSharp.Bosses.X2;
 using Xunit;
 using Virus = XSharp.Bosses.X2.X2SigmaVirusControl;
@@ -191,6 +192,46 @@ public sealed class X2SigmaVirusControlTests
             body.Advance(input with { ButtonPressed = true });
             Assert.Equal(t < 30 ? 14 : 2, body.Action);
         }
+    }
+
+    // $2A:D939. Compare the submitted head and jaw poses separately
+    // from their combined 144 two-plane tiles, in CX4 memory order.
+    [Fact]
+    public void RedVirusReturnsAtTheCenterAndRebuildsOneSegmentPerVisit()
+    {
+        if (!X2SigmaVirus.HasGeometry && !File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")))
+            return;
+        Assert.True(X2SigmaVirus.HasGeometry);
+        using var commands = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        using var tiles = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var body = Active();
+        Assert.True(body.ReceiveAppliedDamage(127));
+        var indices = new byte[96 * 96];
+        var planes = new byte[2304];
+        for (int t = 1; t <= 996; t++)
+        {
+            body.Advance(Ready);
+            if (t < 435) continue;
+            Assert.Equal(t is >= 495 and <= 995, body.Visible);
+            if (!body.Visible) continue;
+            Assert.Equal((3712, 3456, 6), (body.X, body.Y, body.Colors));
+            Assert.Equal(System.Math.Min(t - 494, 114), body.Segments);
+            commands.AppendData(new byte[] { (byte)body.Pitch, (byte)body.ViewYaw, (byte)body.Roll,
+                (byte)body.Scale, (byte)body.Segments, (byte)(body.Pitch + body.Jaw), 31 });
+            X2SigmaVirus.DrawWireframe(body, indices);
+            Array.Clear(planes);
+            for (int y = 0; y < 96; y++)
+            for (int x = 0; x < 96; x++)
+            {
+                int pixel = indices[96 * y + x];
+                int offset = (y / 8) * 192 + (x / 8) * 16 + (y % 8) * 2;
+                if ((pixel & 1) != 0) planes[offset] |= (byte)(128 >> (x % 8));
+                if ((pixel & 2) != 0) planes[offset + 1] |= (byte)(128 >> (x % 8));
+            }
+            tiles.AppendData(planes);
+        }
+        Assert.Equal("5F1E6A28EE199AB62D12B0534DB6FCD02BA1326303F5782FE478F2E332AF87B3", Convert.ToHexString(commands.GetHashAndReset()));
+        Assert.Equal("4793FA79154201D3446298D15929081B40F246BEED3A641D73820BC00EF1B57C", Convert.ToHexString(tiles.GetHashAndReset()));
     }
 
     // test_x2_room_effects.py observes $1F72 = FF throughout. The task

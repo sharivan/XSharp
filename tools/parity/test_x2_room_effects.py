@@ -146,7 +146,7 @@ class X2RoomEffects(unittest.TestCase):
                                  (8 if hit or timer == 1 else 0x0404, timer if hit else timer - 1))
                 self.assertLess(p.trace.index(0x7E2683), p.trace.index(0x2ADC1E))
 
-    def test_sigma_virus_defeat_retains_ff_to_the_status_four_handoff(self):
+    def defeated_virus(self):
         p = replacement(self.image)
         d = VIRUS
         self.assertEqual((p.byte(d), p.word(d + 5), p.word(d + 8)), (1, 0x0E80, 0x0D80))
@@ -169,6 +169,55 @@ class X2RoomEffects(unittest.TestCase):
             self.assertEqual(p.byte(0x1F72), 1 if tick < 16 else 255)
             self.assertEqual(0x2ADCB4 in p.trace, tick == 16)
         self.assertEqual((p.byte(d + 39), p.word(d + 1), p.byte(0x1F1D)), (128, 4, 1))
+        return p
+
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_CX4"), "Requires the CX4 data ROM")
+    def test_sigma_virus_centered_head_and_jaw_through_the_last_visible_frame(self):
+        # Match X2SigmaVirusControlTests. This checks the actual commands and
+        # the output of the device program, independently of display timing.
+        from hashlib import sha256
+        import native_cx4_segments as seg
+
+        p = self.defeated_virus()
+        firmware = seg.data_rom(os.environ["XSHARP_TEST_CX4"])
+        source, = [s for s in seg.code.inputs.SOURCES["X2"] if s.producer == 0x2AD939]
+        commands = seg.host("X2", self.image, source)
+        self.assertEqual(list(source.headers), [4, 8])
+        poses, planes = sha256(), sha256()
+        cache = {}
+        for visit in range(1, 997):
+            virus_visit(p, visit)
+            if visit < 435:
+                continue
+            visible = 495 <= visit < 996
+            self.assertEqual(p.byte(0xC1), 0x17 if visible else 0x13)
+            if not visible:
+                continue
+            self.assertEqual((p.word(VIRUS + 5), p.word(VIRUS + 8)), (3712, 3456))
+            self.assertEqual([p.word(i) for i in (0x302, 0x304, 0x306)], [0x0417, 0x6888, 0x0411])
+            packet = bytes(p.byte(0x1E28 + i) for i in range(16))
+            self.assertEqual((packet[0], packet[7], packet[8], packet[15]), (4, min(114, visit - 494), 8, 31))
+            self.assertEqual(packet[2:7], packet[10:15])
+            self.assertEqual(packet[5:7], bytes([0, 16]))
+            poses.update(bytes(packet[i] for i in (1, 2, 3, 4, 7, 9, 15)))
+            if packet not in cache:
+                device = seg.SegmentProbe(self.image, firmware)
+                for offset, writes in zip((0, 8), commands):
+                    row = packet[offset:offset + 8]
+                    regs = list(writes)
+                    self.assertEqual(regs[4][0], 0x6295)
+                    regs[4] = (0x6295, row[7])
+                    angles = int.from_bytes(row[1:4], "little")
+                    seg.exercise(device, regs, transform=(angles, row[4] << 8))
+                cache[packet] = bytes(device.data[0x300:])
+            planes.update(cache[packet])
+        self.assertEqual(len(cache), 384)
+        self.assertEqual(poses.hexdigest(), "5f1e6a28ee199ab62d12b0534db6fcd02ba1326303f5782fe478f2e332af87b3")
+        self.assertEqual(planes.hexdigest(), "4793fa79154201d3446298d15929081b40f246beed3a641d73820bc00ef1b57c")
+
+    def test_sigma_virus_defeat_retains_ff_to_the_status_four_handoff(self):
+        p = self.defeated_virus()
+        d = VIRUS
         first = {}
         for visit in range(1, 1239):
             virus_visit(p, visit)

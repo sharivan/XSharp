@@ -588,6 +588,38 @@ public sealed class X2FinalRouteTests
         Assert.Equal(new byte[] { 0x73, 0x74 }, cues);
     }
 
+    private static void CheckRedVirus(BaseEngine game, X2SigmaVirus virus)
+    {
+        Assert.Equal(new Vector(3712, 3456), virus.PixelOrigin);
+        Assert.Equal(new Vector(3584, 3328), game.Camera.LeftTop);
+        Assert.True(virus.Visible);
+        var pixels = new byte[96 * 96];
+        X2SigmaVirus.DrawWireframe(virus.Control, pixels);
+        // $2A:DD14 writes the last three colors at $0302..0307.
+        ushort[] row = [0, 0x0417, 0x6888, 0x0411];
+        var log = Mock.Get(game).Invocations;
+        int start = log.Count;
+        virus.Render(null!);
+        var strokes = log.Skip(start).Where(call => call.Method.Name == nameof(BaseEngine.FillRectangle)).ToArray();
+        Assert.NotEmpty(strokes);
+        int next = 0;
+        for (int y = 0; y < 96; y++)
+        for (int x = 0; x < 96;)
+        {
+            int left = x;
+            byte color = pixels[96 * y + x++];
+            if (color == 0) continue;
+            while (x < 96 && pixels[96 * y + x] == color) x++;
+            var draw = strokes[next++];
+            // BG3 scroll is (48 - relative X, 48 - relative Y), first visible scanline 1.
+            Assert.Equal(game.WorldBoxToScreen(new Box(3664 + left, 3407 + y, x - left, 1)),
+                Assert.IsType<XSharp.Math.Geometry.RectangleF>(draw.Arguments[0]));
+            Assert.Equal(XSharp.Graphics.Color.FromBgra(XSharp.Graphics.Snes.SnesTileRenderer.Color(row[color])),
+                Assert.IsType<XSharp.Graphics.Color>(draw.Arguments[1]));
+        }
+        Assert.Equal(strokes.Length, next);
+    }
+
     private static void RunVirus(PackagedStage stage, X2SigmaVirus virus, bool recovered, List<byte> commands, bool escape, int firstClock)
     {
         var game = stage.Game;
@@ -710,6 +742,7 @@ public sealed class X2FinalRouteTests
         Assert.True(player.Shoryukening && player.Origin != held.Origin);
 
         bool lastMessage = false;
+        var poses = new HashSet<int>();
         int sampled = 0;
         for (int t = 0; t < 2400 && !player.StageExitActive; t++)
         {
@@ -727,9 +760,15 @@ public sealed class X2FinalRouteTests
                 sampled++;
             }
             else stage.Tick();
+            if (recovered && control.Action is 12 or 14 or 16 or 24 && poses.Add(control.Action))
+                CheckRedVirus(game, virus);
             if (control.PaletteTick != null) Assert.True(lastMessage);
         }
-        if (recovered) Assert.Equal(2, sampled);
+        if (recovered)
+        {
+            Assert.Equal(2, sampled);
+            Assert.Equal(4, poses.Count);
+        }
         Assert.True(lastMessage && player.StageExitActive);
         Assert.Equal(246, control.PaletteTick);
         Assert.Equal(new byte[] { 0x7B, 0x7B, 0x7B, 0x7B, 0x7C }, deathSounds);
