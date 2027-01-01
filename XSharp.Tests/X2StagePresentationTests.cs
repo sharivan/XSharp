@@ -16,6 +16,28 @@ public sealed class X2StagePresentationTests
         public bool Advance(Keys pad) => throw new InvalidOperationException();
     }
 
+    [Theory]
+    [InlineData(true, 1, true)]
+    [InlineData(true, 2, false)]
+    [InlineData(false, 1, false)]
+    public void X2StagePresentationAcceptsOnlyTheSameReadyHandoff(bool same, int step, bool inherited)
+    {
+        using var stage = new PackagedStage(true);
+        var game = stage.Game;
+        using var pass = new SnesPassCapture(game, 256, 224, logicalTarget: true);
+        var ready = new Mock<IX2ReadyAdmission>();
+        ready.SetupGet(r => r.TaskCounter).Returns((byte)12);
+        var previous = game.PrepareX2StagePresentation(null, ready.Object);
+        if (!same)
+            ready = new Mock<IX2ReadyAdmission>();
+        var player = new Admission { TaskCounter = (byte)(12 + step) };
+        ready.SetupGet(r => r.PlayerRequested).Returns(true);
+        ready.SetupGet(r => r.TaskCounter).Returns(player.TaskCounter);
+        Assert.Same(previous, game.PrepareX2StagePresentation(player, ready.Object));
+        Assert.Equal(inherited, !ReferenceEquals(pass.StageTarget, previous.RenderTarget));
+        game.ReleaseX2StagePresentation();
+    }
+
     [Fact]
     public void X2StagePresentationChangesOnlyOnAConsecutiveTask()
     {

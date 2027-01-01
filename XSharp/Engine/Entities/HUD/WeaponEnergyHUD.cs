@@ -1,6 +1,6 @@
 using XSharp.Engine.Players;
 using XSharp.Engine.Graphics;
-using XSharp.Math.Fixed;
+using MeterPiece = XSharp.Engine.BaseEngine.X2MeterPiece;
 
 namespace XSharp.Engine.Entities.HUD;
 
@@ -17,17 +17,39 @@ public sealed class WeaponEnergyHUD : HealthHUD
     }
     internal static int FilledSegments(SpecialWeaponDefinition weapon,int energy)
         =>weapon==null?0:(int)(28L*System.Math.Clamp(energy,0,weapon.EnergyCapacity)/weapon.EnergyCapacity);
-    protected override void RenderAnimation(IRenderTarget target,Animation animation)
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
     {
-        if(animation==ImageAnimation && Engine.WeaponHudIcon(Engine.SelectedSpecialWeapon) is {} icon)
-            animation.Render(target,icon);
-        else base.RenderAnimation(target,animation);
+        var weapon = Engine.SelectedSpecialWeapon;
+        if (animation == ImageAnimation && Engine.WeaponHudIcon(weapon) is { } icon)
+        {
+            animation.Render(target, icon);
+            return;
+        }
+        MeterPiece? part = animation == TopAnimation ? MeterPiece.Top :
+            animation == MiddleAnimation ? MeterPiece.Filled :
+            animation == MiddleEmptyAnimation ? MeterPiece.Empty :
+            animation == BottomAnimation ? MeterPiece.Bottom : null;
+        if (part is { } piece && Engine.RenderX2WeaponMeter(animation, target, weapon, piece))
+            return;
+        base.RenderAnimation(target, animation);
     }
+
+    private void ReadWeaponEnergy()
+    {
+        var weapon = Engine.SelectedSpecialWeapon;
+        Visible = weapon != null && Engine.HP?.Visible == true;
+        Value = FilledSegments(weapon, weapon == null ? 0 : Engine.GetWeaponEnergy(weapon.Id));
+    }
+
+    internal void RefreshWeaponEnergy()
+    {
+        ReadWeaponEnergy();
+        RefreshMeterWithoutTick();
+    }
+
     protected override void OnPostThink()
     {
-        var weapon=Engine.SelectedSpecialWeapon;
-        Visible=weapon!=null&&Engine.HP?.Visible==true;
-        Value=FilledSegments(weapon,weapon==null?0:Engine.GetWeaponEnergy(weapon.Id));
+        ReadWeaponEnergy();
         base.OnPostThink();
     }
 }

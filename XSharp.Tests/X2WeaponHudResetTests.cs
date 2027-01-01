@@ -24,6 +24,7 @@ public sealed class X2WeaponHudResetTests
         var before = game.WeaponHudIcon(weapon);
         Assert.NotNull(before);
         Assert.NotNull(before.Texture);
+        var oldMeter = game.GetSpriteSheetByName("X2 Weapon Meter").GetFrame((int)BaseEngine.X2MeterPiece.Filled);
 
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
         object? Invoke(string name) => typeof(BaseEngine).GetMethod(name, flags)!.Invoke(game, null);
@@ -48,6 +49,11 @@ public sealed class X2WeaponHudResetTests
             hud.Render(game);
             Assert.Contains(calls, c => c.Method.Name == nameof(BaseEngine.RenderSprite) && ReferenceEquals(c.Arguments[0], after.Texture));
             Assert.DoesNotContain(calls, c => c.Method.Name == nameof(BaseEngine.RenderSprite) && ReferenceEquals(c.Arguments[0], before.Texture));
+            var meter = game.GetSpriteSheetByName("X2 Weapon Meter").GetFrame((int)BaseEngine.X2MeterPiece.Filled);
+            Assert.NotSame(oldMeter.Texture, meter.Texture);
+            Assert.Contains(calls, c => c.Method.Name == nameof(BaseEngine.RenderSprite) && ReferenceEquals(c.Arguments[0], meter.Texture));
+            Assert.DoesNotContain(calls, c => c.Method.Name == nameof(BaseEngine.RenderSprite) && ReferenceEquals(c.Arguments[0], oldMeter.Texture));
+            oldMeter = meter;
             before = after;
         }
     }

@@ -3813,8 +3813,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         PrepareRender();
 
         var backBuffer = GetRenderTarget(0);
-        var visibleStage = PrepareX2StagePresentation(!Editing && !Paused && !loadingLevel &&
-            CurrentGame == XSharp.Engine.Content.OriginalGame.X2 ? Demo.X2StageAdmission : null);
+        bool x2Stage = !Editing && !Paused && !loadingLevel && CurrentGame == XSharp.Engine.Content.OriginalGame.X2;
+        var visibleStage = PrepareX2StagePresentation(x2Stage ? Demo.X2StageAdmission : null,
+            x2Stage ? Demo.X2ReadyAdmission : null);
         var stageRenderTarget = stageTexture.RenderTarget;
 
         SetRenderTarget(0, stageRenderTarget);
@@ -3891,11 +3892,15 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         var opening = Demo.PresentedOpening;
         var second = Demo.PresentedX2Opening;
+        // When the previous image is already in its own texture, build
+        // the current banner in the pending texture. Brightness remains
+        // a property of the displayed post.
+        var x2Banner = ReferenceEquals(visibleStage, stageTexture) ? second : Demo.X2Opening;
         var third = Demo.PresentedX3Opening;
         if (GameplayLayerVisible("hud"))
         {
             if (opening is { Enabled: true } banner) ReadyHUD.RenderOpening(this, banner.Image);
-            else if (second is { Enabled: true } x2) ReadyHUD.RenderOpening(this, x2.Image);
+            else if (x2Banner is { Enabled: true } x2) ReadyHUD.RenderOpening(this, x2.Image);
             else if (third is { Enabled: true } ready) ReadyHUD.RenderOpening(this, ready.Image);
         }
         // The original life meter and ready banner are objects under BG3.

@@ -22,7 +22,7 @@ public sealed class X2ImportedScanoutTests
 
     [EntranceVideo]
     [InlineData("neons", 1, 260)]
-    [InlineData("burner", 1, 189)]
+    [InlineData("burner", 1, 259)]
     [InlineData("neons", 483, 484)]
     [InlineData("burner", 380, 394)]
     public void X2ImportedScanoutComparesThePresentedStageAtTheSameDisplay(string route, int first, int last)

@@ -4,6 +4,10 @@ namespace XSharp.Engine;
 
 public abstract partial class BaseEngine
 {
+    // Imported X2 dispatches weapon selection before ordinary HUD ticks start.
+    internal void RefreshImportedX2WeaponMeter() =>
+        Entities.OfType<WeaponEnergyHUD>().FirstOrDefault(h => h.Alive && !h.MarkedToRemove)?.RefreshWeaponEnergy();
+
     private void SpawnWeaponEnergyHUD()
     {
         if(HP==null)return;

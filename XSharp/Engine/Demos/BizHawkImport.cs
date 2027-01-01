@@ -683,6 +683,7 @@ namespace XSharp.Engine.Entities
                 ReadWeaponSwitchInput();
             }
             else UpdateWeaponInput();
+            Engine.RefreshImportedX2WeaponMeter();
         }
 
         internal void BeginImportedTeleport()
