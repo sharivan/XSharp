@@ -104,7 +104,7 @@ lógica com as chamadas da CPU, sem deslocar o filme. Preserve a
    fragmentos. Aprofunde os custos de CPU e as submissões sem referência.
    O [mapa de rotinas](p02-x3-live-actors.md#final-sweeps-before-the-first-hold)
    e o [limite em 734](p02-x3-phase-margin.md) registram os ensaios anteriores.
-3. Em P01, comece pela [explosão em Neons 444](p01-x2-moth-last-hit.md#next-check).
+3. Em P01, comece pelo [Heart Tank em Neons 627](p01-x2-moth-effects.md#next-check).
    Preserve os prefixos de Neons e Burner em X2ImportedScanoutTests.
    Use a [comparação de vídeo de Slope Jumps](../x2-moth-interrupt-boundary.md#slope-jumps-display-and-stage-palette-split)
    para repetir o caso com a referência local ou reconstituí-la.
@@ -252,8 +252,10 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   até 437 em Neons e 402 em Burner. Os totais sobem para 788 e 634 com
   os bancos do jogador e 722 e 515 sem eles. A [cor do último impacto
   no Reploid](p01-x2-moth-last-hit.md) leva Neons a 791/917 e 725/917.
-  Com bancos, conferem 1–443 e 483–540. Verifique a origem e as máscaras
-  de X2EnemyExplosion em 444, a diferença em 541 e a paleta em Burner 403.
+  Após corrigir [a explosão, as poses na parede e os impactos](p01-x2-moth-effects.md),
+  conferem 846/917 em Neons e 646/797 em Burner com os bancos do jogador.
+  Os primeiros desvios estão em 627 e 420. Sem bancos, conferem 777 e 521.
+  A mesma nota registra a repetição dos 44 casos de contato da trilogia.
   O [controle de Slope](p01-x2-moth-progress-schemas.md) separa as 318
   rotinas históricas das 179 medições adicionais de SHIELD.
 * **X2, CF-0.** A [medição das duas entradas](x2-mechaniloid.md#the-transfer-boundary)

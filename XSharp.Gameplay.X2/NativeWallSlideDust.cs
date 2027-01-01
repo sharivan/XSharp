@@ -25,6 +25,7 @@ public class NativeWallSlideDust : SpriteEffect
     protected virtual bool AdvanceAnimationOnSpawn => false;
     protected virtual bool EndsBeforeAnimationAdvance => true;
     public virtual byte NativeDispatchId => 0x10;
+    protected virtual string VisualSheet => "X Effects";
     protected virtual string VisualAnimation => "WallSlideEffect";
     protected virtual int VisualFrame => System.Math.Min(animation.Frame == 31 ? 5 : animation.Frame - 3, 5);
     public NativeWallSlideDust() : this(0) { }
@@ -60,7 +61,7 @@ public class NativeWallSlideDust : SpriteEffect
     protected override void OnCreate()
     {
         base.OnCreate();
-        SpriteSheetName = "X Effects";
+        SpriteSheetName = VisualSheet;
         SetAnimationNames(VisualAnimation);
     }
     protected override void OnSpawn()

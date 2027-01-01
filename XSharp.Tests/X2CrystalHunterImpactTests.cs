@@ -129,3 +129,38 @@ public partial class CommonEnemyIntegrationTests
         }
     }
 }
+
+[Collection("Engine singleton")]
+public sealed class X2ImpactArtTests
+{
+    [Fact]
+    public void ImpactSelectsTheThreeWeaponCellsForFourTwoAndOneTicks()
+    {
+        using var stage = new PackagedStage(true, keepFrames: true);
+        stage.LoadX2(3, 1);
+        var host = stage.Game;
+        var spark = host.Entities.Create<NativeImpactSpark>().Target;
+        spark.Origin = host.Camera.Origin;
+        spark.Spawn();
+        spark.NotifySpawn();
+        spark.PostSpawn();
+        Assert.Equal("X Weapons", spark.SpriteSheetName);
+        Assert.False(spark.MirrorAnimationFromDirection);
+        Assert.Equal("X2/LemonShotExplode", spark.CurrentAnimationName);
+        var sequence = spark.SpriteSheet.GetFrameSequence(spark.CurrentAnimationName);
+        Assert.Equal(7, sequence.Count);
+        for (int age = 0; age < sequence.Count; ++age)
+        {
+            int image = age < 4 ? 0 : age < 6 ? 1 : 2;
+            Assert.Equal(image, spark.OriginalState.AnimationFrame);
+            var frame = sequence[spark.CurrentAnimation.CurrentFrame];
+            int edge = -6 - image;
+            Assert.Equal((edge, edge), (frame.BoundingBox.Mins.X.Floor(), frame.BoundingBox.Mins.Y.Floor()));
+            Assert.False(spark.Animating);
+            spark.PreThink();
+            spark.DoFrame();
+            spark.PostThink();
+        }
+        Assert.True(spark.MarkedToRemove);
+    }
+}

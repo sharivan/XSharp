@@ -202,7 +202,8 @@ internal static class BusterSprites
                     var pivot = box.Origin - box.LeftTop + ((rect.W - box.Width) / 2, (rect.H - box.Height) / 2);
                     // These crops omit transparent margins. Reconstruct the
                     // assembly pivot before Animation applies its mirror transform.
-                    if (game == "X1")
+                    // X2 $0D:F07E..F0A0 uses the same impact pivots as X1.
+                    if (game == "X1" || game == "X2" && name == "LemonShotExplode")
                         pivot = (rect.X, rect.Y) switch
                         {
                             (148, 319) => (7, 10),

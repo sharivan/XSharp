@@ -12,6 +12,22 @@ public sealed class NativeImpactSpark : NativeWallSlideDust
     protected override byte AnimationId => 1;
     protected override bool AdvanceAnimationOnSpawn => true;
     protected override bool EndsBeforeAnimationAdvance => false;
-    protected override string VisualAnimation => "WallKickEffect";
-    protected override int VisualFrame => 0; // Native sprite-17 artwork remains separately audited.
+
+    private const string Weapons = "X Weapons";
+    private const string Impact = "X2/LemonShotExplode";
+    protected override string VisualSheet =>
+        Engine.GetSpriteSheetByName(Weapons)?.GetFrameSequence(Impact) is { Count: 7 } ? Weapons : base.VisualSheet;
+    protected override string VisualAnimation => SpriteSheetName == Weapons ? Impact : "WallKickEffect";
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        // $17:00..02 use the unflipped weapon cells even for a rightward shot.
+        if (SpriteSheetName == Weapons)
+            MirrorAnimationFromDirection = false;
+    }
+
+    // $2F:C6B2 advances the three images after four, two and one visible visits.
+    protected override int VisualFrame => SpriteSheetName == Weapons
+        ? OriginalState.AnimationFrame switch { 1 => 4, 2 => 6, _ => 0 } : 0;
 }
