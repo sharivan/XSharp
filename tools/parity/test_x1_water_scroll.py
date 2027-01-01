@@ -43,6 +43,23 @@ class ChannelFive(unittest.TestCase):
                              bytes.fromhex("01 42 10 E6 0A 00 7F"))
         self.assertEqual((p.word(0x1954), p.word(0x195C)), (52, 2))
 
+    def test_all_displayed_offsets_when_still_and_across_the_split(self):
+        from hashlib import sha256
+        p = wave.seed(self.rom, initial())
+        result = sha256()
+        for visit in range(1, 193):
+            top = 591 if visit <= 64 else 591 + 4 * (visit - 64) if visit <= 128 else 847
+            p.put(0x1E90, top, 2)
+            wave.update(p)
+            rows = []
+            for count, address in wave.controls(p):
+                for i in range(count & 127):
+                    offset = 2 * i if count & 128 else 0
+                    rows.append(p.word(0x7F0000 + address + offset) - top)
+            self.assertEqual(len(rows), 225)
+            result.update(bytes(rows[:224]))
+        self.assertEqual(result.hexdigest(), "9f08f35241ac5bd9a6aff3ad3f00f56de1b59cb53c94d803887e2b1bb38c70e1")
+
     def test_split_before_and_after_each_count_limit(self):
         cases = {
             535: [112, 112]+[144]*14+[1],

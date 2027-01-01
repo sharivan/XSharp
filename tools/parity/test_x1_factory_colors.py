@@ -60,6 +60,50 @@ class FactoryColors(unittest.TestCase):
                                                    (89, 4, 4), (119, 4, -1), (124, -1, -1)])
         self.assertEqual(self.result["counts"], {0x4F: 1870, 0x4C: 980, 0x1F: 572})
 
+    def test_first_impact_at_each_placement(self):
+        _, jobs, raw, _ = colors.stage(self.scene)
+        expected = [(89, 699, 192), (84, 666, 0), (84, 714, 0), (78, 665, 192),
+                    (84, 698, 0), (84, 698, 0)]
+        coverage = {}
+        for i, (impact, y, fraction) in zip(colors.EMITTERS, expected, strict=True):
+            p, owners = colors.admit(self.scene, raw, (i,), self.scene.rows[i].x - 128)
+            for t in range(impact + 36):
+                packed = colors.cycle(p, t)
+                if t >= 59:
+                    self.assertEqual(p.byte(0x1429), 2 if t < impact else 4 if t < impact + 35 else 0)
+                if impact <= t < impact + 35:
+                    self.assertEqual((p.word(0x1430), p.byte(0x142F)), (y, fraction))
+                    self.assertEqual(p.byte(0x1460), int(t >= impact + 14))
+                for owner in (owners[i], 0x1428):
+                    parts = packed.parts(owner)
+                    if parts:
+                        image = p.byte(owner + 23) & 127
+                        coverage[image] = len(colors.pixels(jobs[6], parts, (0, 0)))
+        self.assertEqual(coverage, {0: 76, 2: 54, 3: 54, 4: 54, 5: 66, 6: 104, 7: 38,
+                                    9: 64, 10: 104, 11: 176, 12: 172, 13: 104, 14: 96, 15: 40})
+
+    def test_exhausted_bank_restarts_script_after_failed_allocation(self):
+        _, _, raw, _ = colors.stage(self.scene)
+        for seed, delay, retry in ((0, 80, 193), (1, 60, 155), (2, 40, 155), (3, 80, 193)):
+            p, owners = colors.admit(self.scene, raw, (69,), colors.CAMERA[0])
+            for t in range(58):
+                colors.cycle(p, t)
+            p.put(0xBA6, seed, 2)
+            slots = range(0x1428, 0x1628, 64)
+            for slot in slots:
+                for offset, value, size in ((0, 1, 2), (5, 5832, 2), (8, 591, 2), (10, 31, 1),
+                                            (17, 43, 1), (22, 13, 1)):
+                    p.put(slot + offset, value, size)
+            colors.cycle(p, 58, rejected=1)
+            self.assertEqual(p.trace.new, [])
+            self.assertEqual(p.trace.count(0x849086), 1)
+            self.assertEqual(p.byte(owners[69] + 0x33), delay)
+            for slot in slots:
+                p.put(slot, 0, 2)
+            for t in range(59, retry + 1):
+                colors.cycle(p, t)
+                self.assertEqual(p.trace.new, [] if t < retry else [(owners[69], 0x1428)])
+
     def test_generated_report(self):
         self.assertEqual(colors.render(self.scene, self.result), colors.DEST.read_text(encoding="utf-8"))
 

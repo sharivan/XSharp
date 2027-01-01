@@ -1,5 +1,6 @@
 """B307. Admit stage 04 chute/press pairs and follow both child variants on the original map."""
 import argparse
+import hashlib
 from copy import copy
 from io import BytesIO
 import json
@@ -126,6 +127,7 @@ def course(scene, index, variant, keep=()):
     p = scene.prepare(index, variant)
     start = scene.rows[index]
     phases, presses, shots, saved = [], [], [], {}
+    trajectory = hashlib.sha256()
     conversion = impact = None
     for t in range(1, 501):
         if t in keep:
@@ -140,6 +142,11 @@ def course(scene, index, variant, keep=()):
                   ((8, 0xCE16), (12, 0xCE2A))[variant], "Child identity")
         check(p.word(EVENT + 2) == max(1, 240 - t) and p.byte(EVENT) == 1, f"Timer {t}")
         check(0x83FF08 not in p.trace and p.trace.count(0x879B70) == 1, "Unexpected additional child")
+        if p.byte(CHILD):
+            # Match the runtime trace in native byte order. Keep fractions,
+            # velocity, the assembled pose and the active collision descriptor.
+            trajectory.update(bytes(p.byte(CHILD + i) & (127 if i == 23 else 255)
+                                    for i in (1, 4, 5, 6, 7, 8, 9, 26, 27, 28, 29, 17, 22, 23, 46, 32, 33)))
         if previous[0] != p.byte(CHILD + 1):
             phases.append((t, p.byte(CHILD + 1), *position(p, CHILD), p.byte(CHILD + 46)))
         if previous[1] != p.byte(PRESS + 1):
@@ -166,7 +173,7 @@ def course(scene, index, variant, keep=()):
     check(bool(shots) != bool(variant) and all(row[0] < conversion for row in shots), "Late shot")
     rearm(scene, p, index)
     return dict(index=index, variant=variant, phases=phases, press=presses, conversion=conversion,
-                impact=impact, shots=shots), saved
+                impact=impact, shots=shots, trajectory=trajectory.hexdigest()), saved
 
 
 def contact(src, dx, dy, *, floor=0):

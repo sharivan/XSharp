@@ -64,7 +64,7 @@ internal static class LevelEntityLoader
         ["enemy_death_rogumer_cannon"] = X1Placement(0x50, (engine, subtype, origin) => engine.AddDeathRogumerCannon(subtype, origin)),
         ["enemy_dig_labour"] = (engine, subid, origin) => Resolve(engine.AddDigLabour(subid, origin)),
         ["enemy_dodge_blaster"] = X1Placement(0x13, (engine, subtype, origin) => engine.AddDodgeBlaster(subtype, origin)),
-        ["enemy_dripping_lava"] = (engine, subid, origin) => Resolve(engine.AddDrippingLava(subid, origin)),
+        ["enemy_dripping_lava"] = X1Placement(0x4C, (engine, subtype, origin) => engine.AddDrippingLava(subtype, origin)),
         ["enemy_flame_pillar"] = X1Placement(0x47, (engine, subtype, origin) => engine.AddFlamePillar(subtype, origin)),
         ["enemy_flammingle"] = (engine, subid, origin) => Resolve(engine.AddFlammingle(subid, origin)),
         ["enemy_gulpfer"] = X1Placement(0x1D, (engine, subtype, origin) => engine.AddGulpfer(subtype, origin)),
@@ -293,11 +293,13 @@ internal static class LevelEntityLoader
                     result.Add(engine => engine.AddDopplerPad(pad, origin));
                     continue;
                 }
-                if (package.Game == Content.OriginalGame.X1 && package.Stage == 9 && type == 2 &&
-                    record.GetProperty("id").GetInt32() == 0x0C && record.GetProperty("subtype").GetByte() == 0)
+                if (package.Game == Content.OriginalGame.X1 && package.Stage == 9 &&
+                    (type, record.GetProperty("id").GetInt32()) is (1, 0x41) or (2, 0x0C) &&
+                    record.GetProperty("subtype").GetByte() == 0)
                 {
                     var marker = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
-                    result.Add(engine => engine.Content.TryCreateEntity("logic_fortress_corridor", engine, marker, out _));
+                    string factory = type == 1 ? "npc_fortress_pursuit" : "logic_fortress_corridor";
+                    result.Add(engine => engine.Content.TryCreateEntity(factory, engine, marker, out _));
                     continue;
                 }
                 if (package.Game == Content.OriginalGame.X1 && package.Stage == 2 && type is 0 or 2 &&
@@ -319,12 +321,28 @@ internal static class LevelEntityLoader
                     continue;
                 }
                 if (package.Game == Content.OriginalGame.X1 && package.Stage == 1 && type is 0 or 1 &&
-                    (type, record.GetProperty("id").GetInt32()) is (0, 0x0C) or (1, 0x16) &&
+                    (type, record.GetProperty("id").GetInt32()) is (0, 0x0C) or (1, 0x16) or (1, 0x27) &&
                     record.GetProperty("subtype").GetByte() == 0)
                 {
                     var marker = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    if (type == 1 && record.GetProperty("id").GetInt32() == 0x27)
+                    {
+                        result.Add(engine => Entities.Logical.X1WaterRipple.PlaceMarker(engine, marker));
+                        continue;
+                    }
                     string factory = type == 0 ? "logic_sinking_ship" : "logic_whirlpool";
                     result.Add(engine => engine.Content.TryCreateEntity(factory, engine, marker, out _));
+                    continue;
+                }
+                if (package.Game == Content.OriginalGame.X2 && package.Stage == 5 && type == 0 &&
+                    record.GetProperty("id").GetInt32() == 0x15 && record.GetProperty("subtype").GetByte() == 0)
+                {
+                    var marker = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    result.Add(engine =>
+                    {
+                        if (!engine.X2FinalStage)
+                            engine.Content.TryCreateEntity("logic_x2_centipede_columns", engine, marker, out _);
+                    });
                     continue;
                 }
                 if (package.Game == Content.OriginalGame.X2 && package.Stage == 2 &&

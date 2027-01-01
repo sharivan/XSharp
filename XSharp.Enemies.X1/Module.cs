@@ -10,6 +10,13 @@ public sealed class X1EnemiesModule : IGameContentModule
     {
         X1EnemyRoster.Register(registry);
         registry.RegisterAirportPassenger<Flamer>(Flamer.TryMount);
+        registry.RegisterEntityFactory("npc_fortress_pursuit", (engine, origin) =>
+        {
+            var scene = engine.Entities.Create<FortressPursuit>(new { Origin = origin, SpawnOnCameraColumn = true }).Target;
+            scene.Place(respawnable: false);
+            return scene;
+        });
+        registry.Register(OriginalGame.X1, 0x4C, FactoryLava.Create, typeof(FactoryLava));
         registry.Register(OriginalGame.X1, 0x66, FortressAmbush.Create, typeof(FortressAmbush));
         registry.Register(OriginalGame.X1, 0x33, FortressZero.Create, typeof(FortressZero));
         registry.RegisterX1ActorImporter<RoadAttackerCarrier>(RoadAttackerCarrier.TryImportCarrier,

@@ -10,7 +10,7 @@ namespace XSharp.Enemies.X1;
 
 internal enum IntroSpeaker : byte
 {
-    Player, Captor, Ally, FortressAlly, ArmorAlly, LeapingAlly, WoundedAlly, ArmorCaptor
+    Player, Captor, Ally, FortressAlly, ArmorAlly, LeapingAlly, WoundedAlly, ArmorCaptor, PursuitAlly
 }
 
 // $87:ABF9. The enemy dispatcher samples the preceding text update.
@@ -34,7 +34,7 @@ internal sealed partial class IntroPortraitControl
     private Script Current => Speaker switch
     {
         IntroSpeaker.Captor => Warning,
-        IntroSpeaker.Ally or IntroSpeaker.FortressAlly or IntroSpeaker.ArmorAlly or IntroSpeaker.LeapingAlly => Reply,
+        IntroSpeaker.Ally or IntroSpeaker.FortressAlly or IntroSpeaker.ArmorAlly or IntroSpeaker.LeapingAlly or IntroSpeaker.PursuitAlly => Reply,
         IntroSpeaker.WoundedAlly => quiet ? WoundedQuiet : WoundedTalking,
         IntroSpeaker.ArmorCaptor => Threat,
         _ => Phase == 4 ? Reaction : Talking
@@ -145,7 +145,7 @@ internal sealed class IntroDialoguePortrait : HUD, IMovieActorState
         PaletteName = IntroPortraitArt.PaletteFor(Control.Image);
         // $86:D176. The native slot keeps both fractions, even while hidden.
         bool left = speaker is IntroSpeaker.Player or IntroSpeaker.ArmorAlly
-            or IntroSpeaker.LeapingAlly or IntroSpeaker.ArmorCaptor;
+            or IntroSpeaker.LeapingAlly or IntroSpeaker.ArmorCaptor or IntroSpeaker.PursuitAlly;
         Offset = slot.ApplyFractions(new Vector(Engine.Camera.Width / 2 + (left ? -64 : 64),
             (Engine.Camera.Height - 224) / 2 + (speaker == IntroSpeaker.Captor ? 88 : 104)));
         Origin = ScreenOrigin + Offset;

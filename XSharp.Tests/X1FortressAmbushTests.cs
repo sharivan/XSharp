@@ -11,6 +11,36 @@ public sealed class X1FortressAmbushTests
     private static Vector Entry(int x, int y) =>
         new(FixedSingle.FromPixelsAndSubPixels(x, 125), FixedSingle.FromPixelsAndSubPixels(y, 231));
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(120)]
+    public void PursuitWaitsForClosingAndTheLastLineBeforeTheRun(int extra)
+    {
+        // Same window schedule as test_x1_fortress_pursuit, plus a slow reader.
+        static byte Floor(X1TerrainSample p) => p.Y >= 1456 ? (byte)CollisionData.SOLID : (byte)0;
+        var actor = new FortressAmbushControl();
+        actor.Initialize(new Vector(2178, 1268), 0, 0);
+        Assert.Equal(new Vector(2176, 1280), actor.Origin);
+        for (int t = 103; t <= 294 + extra; t++)
+        {
+            byte cue = (byte)(t < 155 ? 0 : t < 165 ? 1 : 2);
+            var request = actor.Pursue(new(cue, Printing: t >= 131 && t < 175 + extra), Floor);
+            Assert.Equal(t == 131 ? (byte?)0x15 : null, request.Message);
+            Assert.Equal(t == 131 ? (byte?)8 : null, request.Portrait);
+            Assert.Equal(t == 293 + extra, request.Release);
+            if (t is 122 or 123 or 160)
+            {
+                Assert.Equal(new Vector(2176, 1431), actor.Origin);
+                Assert.Equal((byte)(t == 122 ? 17 : t == 123 ? 16 : 6), actor.Image);
+            }
+            if (t >= 165 && t < 175 + extra) Assert.Equal((byte)2, actor.Action);
+            if (t == 256 + extra) Assert.Equal((byte)0, actor.Image);
+            if (t >= 122 && t <= 293 + extra)
+                Assert.Equal(new Vector(2176 + 4 * System.Math.Max(0, t - 256 - extra), 1431), actor.Origin);
+        }
+        Assert.Equal((byte)0, actor.Phase);
+    }
+
     [Fact]
     public void AmbushHasIndependentGatesForThePlayerAndTheLastCommand()
     {

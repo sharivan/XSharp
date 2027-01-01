@@ -1,0 +1,20 @@
+<Project>
+  <Import Project="X1ActorResources.targets" Condition="'$(X1ActorResourcesImported)' != 'true'" />
+  <PropertyGroup>
+    <X1FactoryLavaSource>$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx</X1FactoryLavaSource>
+  </PropertyGroup>
+  <!-- Emitter $4C and projectile $1F share group $0D and the factory OBJ 5 row. -->
+  <Target Name="ExtractX1FactoryLava"
+          Inputs="$(X1FactoryLavaSource);$(MSBuildThisFileFullPath);$(MSBuildThisFileDirectory)X1ActorResources.targets"
+          Outputs="$(IntermediateOutputPath)X1FactoryLava.0D.bin">
+    <ReadX1ActorSprites Source="$(X1FactoryLavaSource)" Group="13" Graphics="6" Palette="38" Count="16"
+                        Digest="96E0F1E87E1CF87D3269A8FE06F6CEB9FDE3E65D2E22E84E10DBB28C72C9B8CE"
+                        Destination="$(IntermediateOutputPath)X1FactoryLava.0D.bin" />
+  </Target>
+  <Target Name="IncludeX1FactoryLava" BeforeTargets="PrepareForBuild" DependsOnTargets="ExtractX1FactoryLava">
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)X1FactoryLava.0D.bin" LogicalName="X1FactoryLava.0D.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)X1FactoryLava.0D.bin" />
+    </ItemGroup>
+  </Target>
+</Project>

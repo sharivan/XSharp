@@ -26,6 +26,9 @@ internal sealed partial class FortressAmbushControl
     private int key;
     private Pose Current => selector switch
     {
+        0 => Run,
+        1 => Stand,
+        2 => Talk,
         6 => PrepareJump,
         7 => Descend,
         8 => Speak,
@@ -33,6 +36,8 @@ internal sealed partial class FortressAmbushControl
         10 => Rest,
         11 => AddressPlayer,
         12 => Finish,
+        13 => Land,
+        14 => Fall,
         15 => Listen,
         _ => Wait
     };
@@ -67,11 +72,11 @@ internal sealed partial class FortressAmbushControl
         Origin += (FixedSingle.FromSubpixels(Horizontal), FixedSingle.FromSubpixels(-Upward));
     }
 
-    private void Mouth(Window panel, byte still, byte speaking, byte closing)
+    private void Mouth(Window panel, byte still, byte speaking, byte closing, byte closingStep = 10)
     {
         if (panel.Cue == 2)
         {
-            Step = 10;
+            Step = closingStep;
             Select(closing);
             return;
         }

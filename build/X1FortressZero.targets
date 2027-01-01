@@ -29,6 +29,7 @@
         {
             { 0x11, "43BB107AD55DC15A5BB449ED7CF7295B08FE379D2BE35EA4F153895DB80F6C2C" },
             { 0x14, "6D2CC028274B3F4E814302219BD049E1433D5C389D48D563FFC1492EEBB07DCA" },
+            { 0x15, "47AFEF9096577A8E99E3B06CC1F571AEF2428848E2A800FB901FC6AB46F8D55E" },
             { 0x17, "FE65DDCD6886E6249E9960056163FEE0C22F5294E37981AF5E7980CC5EF1897F" },
             { 0x18, "D89A8737F3292A16872AC8B946DCCC8B6DC036382A7E3E6DBB0384C764EAE3E7" },
             { 0x1C, "F944AD7269ABAF6284534B6C0451CBB4D4F1386AF4A0A76608B73003D7DBBBF7" },
@@ -105,13 +106,25 @@
   </UsingTask>
   <Target Name="IncludeX1FortressZero" BeforeTargets="PrepareForBuild" DependsOnTargets="ExtractX1FortressZero">
     <ItemGroup>
-      <_FortressAsset Include="$(IntermediateOutputPath)X1FortressZero.53.bin;$(IntermediateOutputPath)X1FortressDialogue.11.bin;$(IntermediateOutputPath)X1FortressDialogue.14.bin;$(IntermediateOutputPath)X1FortressDialogue.17.bin;$(IntermediateOutputPath)X1FortressDialogue.18.bin;$(IntermediateOutputPath)X1FortressDialogue.1C.bin;$(IntermediateOutputPath)X1FortressDialogue.1D.bin" />
+      <_FortressAsset Include="$(IntermediateOutputPath)X1FortressZero.53.bin;$(IntermediateOutputPath)X1FortressDialogue.11.bin;$(IntermediateOutputPath)X1FortressDialogue.14.bin;$(IntermediateOutputPath)X1FortressDialogue.15.bin;$(IntermediateOutputPath)X1FortressDialogue.17.bin;$(IntermediateOutputPath)X1FortressDialogue.18.bin;$(IntermediateOutputPath)X1FortressDialogue.1C.bin;$(IntermediateOutputPath)X1FortressDialogue.1D.bin" />
       <EmbeddedResource Include="@(_FortressAsset)" LogicalName="%(Filename)%(Extension)" />
       <FileWrites Include="@(_FortressAsset)" />
     </ItemGroup>
   </Target>
   <Target Name="ExtractX1FortressZero" Inputs="$(X1IntroDialogueSource);$(MSBuildThisFileFullPath)"
-          Outputs="$(IntermediateOutputPath)X1FortressZero.53.bin;$(IntermediateOutputPath)X1FortressDialogue.11.bin;$(IntermediateOutputPath)X1FortressDialogue.14.bin;$(IntermediateOutputPath)X1FortressDialogue.17.bin;$(IntermediateOutputPath)X1FortressDialogue.18.bin;$(IntermediateOutputPath)X1FortressDialogue.1C.bin;$(IntermediateOutputPath)X1FortressDialogue.1D.bin">
+          Outputs="$(IntermediateOutputPath)X1FortressZero.53.bin;$(IntermediateOutputPath)X1FortressDialogue.11.bin;$(IntermediateOutputPath)X1FortressDialogue.14.bin;$(IntermediateOutputPath)X1FortressDialogue.15.bin;$(IntermediateOutputPath)X1FortressDialogue.17.bin;$(IntermediateOutputPath)X1FortressDialogue.18.bin;$(IntermediateOutputPath)X1FortressDialogue.1C.bin;$(IntermediateOutputPath)X1FortressDialogue.1D.bin">
     <ReadX1FortressZero Source="$(X1IntroDialogueSource)" Destination="$(IntermediateOutputPath)" />
+  </Target>
+  <Target Name="ExtractX1Pursuit" Inputs="$(X1IntroDialogueSource);$(MSBuildThisFileFullPath);$(MSBuildThisFileDirectory)X1ActorResources.targets"
+          Outputs="$(IntermediateOutputPath)X1Pursuit.A8.bin">
+    <ReadX1ActorSprites Source="$(X1IntroDialogueSource)" Group="168" Graphics="155" Palette="244" Count="9"
+                        Digest="44E4AF96EA2A73E0B69355B049B9CD9085616FD380A268ABE200E92F6A49D235"
+                        Destination="$(IntermediateOutputPath)X1Pursuit.A8.bin" />
+  </Target>
+  <Target Name="IncludeX1Pursuit" BeforeTargets="PrepareForBuild" DependsOnTargets="ExtractX1Pursuit">
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)X1Pursuit.A8.bin" LogicalName="X1Pursuit.A8.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)X1Pursuit.A8.bin" />
+    </ItemGroup>
   </Target>
 </Project>

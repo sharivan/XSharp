@@ -68,5 +68,17 @@ class FactoryChute(unittest.TestCase):
             self.assertEqual(rows[-1]["pos"], ((4440, 386), (4495, 386))[i])
             self.assertEqual(rows[-1]["rate"], ((-376, 376)[i], 1171))
 
+    def test_every_live_visit_before_release(self):
+        # The last pass clears the slot and has no visible sample.
+        self.assertEqual(sum(r["phases"][-1][0] - 1 for r in self.runs), 2775)
+        self.assertEqual([r["trajectory"] for r in self.runs], [
+            "40b8d96a644968aeaaf0652f4eec0ca7d59a3de872a13a170653c987da1617d6",
+            "9d60baaea9fe5d079da62baed2d335e5bfff88e9ab7f2dfd2491ea18c00f78b9",
+            "30ef378de336af5fab05e45bf08372b71b619482862d826e6a02cbae4b61a441",
+            "261b32971267670cd031f744dd4445332cc9af11624d8f39393b9c284d17ee56",
+            "6b4fbf4d98b023045d1ac14420c5c35f3ea4d58dc37bbca88b5e56392897e2c6",
+            "4984301346bfd918913bf49d98078f6e0e4058f6dc4ab0ae4ed5177e2a3c5a83",
+        ])
+
     def test_report_is_current(self):
         self.assertEqual(chute.DEST.read_text(encoding="utf-8"), chute.render(self.scene, self.result))

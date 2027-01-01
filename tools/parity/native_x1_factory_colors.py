@@ -151,14 +151,14 @@ class Watch(list):
             self.new.append((p.d, p.x))
 
 
-def cycle(p, t):
+def cycle(p, t, *, rejected=0):
     _queue_reset(p, t)
     p.trace.new.clear()
     select(p, 0)
     p.run(0x80D24D, stop=(0x80D2AD, *STOPS), limit=30000)
     check((p.pc, p.db, p.m, p.ix, p.s) == (0x80D2AD, 0x86, 8, 8, 0x1FF), f"Pass {t} at {p.pc:06X}")
     check(p.trace.index(0x80D4A3) < p.trace.index(0x80D500), "Projectile order")
-    check(len(p.trace.new) == p.trace.count(0x828358) == p.trace.count(0x87CA41), "Unattributed projectile")
+    check(len(p.trace.new) + rejected == p.trace.count(0x828358) == p.trace.count(0x87CA41), "Unattributed projectile")
     return oam.pack(fork(p))
 
 

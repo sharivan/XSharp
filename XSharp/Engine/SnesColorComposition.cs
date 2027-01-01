@@ -119,6 +119,21 @@ public abstract partial class BaseEngine
             if (high) World.RenderBackground(1, scroll);
         }
 
+        if (!Editing && scanlinePass != null && CurrentGame == XSharp.Engine.Content.OriginalGame.X1 && CurrentStage == 1 &&
+            scroll is { BackgroundVisible: true } && TryWaterRipple(scroll.BackgroundCameraPosition.Y.Floor()))
+        {
+            var destination = GetRenderTarget(0);
+            try
+            {
+                SetRenderTarget(0, scanlinePass.RenderTarget);
+                Clear(Color.Transparent);
+                Draw();
+            }
+            finally { SetRenderTarget(0, destination); }
+            DrawTextureWithVerticalScroll(scanlinePass, crystalScrollRows, (float)Camera.Height);
+            return;
+        }
+
         if (Editing || blendPass == null ||
             Boss is not { Alive: true, MarkedToRemove: false, BackgroundMosaicSize: > 1 } owner)
         {
@@ -146,6 +161,15 @@ public abstract partial class BaseEngine
                 row.CopyTo(blendPixels.AsSpan((y + j) * width, width));
         }
         DrawSnesPixels(blendUpload, blendPixels);
+    }
+
+    private bool TryWaterRipple(int top)
+    {
+        int first = top + (Camera.Height.Floor() - crystalScrollRows.Length) / 2;
+        foreach (var entity in Entities)
+            if (entity is X1WaterRipple { Alive: true, Enabled: true, MarkedToRemove: false, Visit: > 0 } ripple)
+                return X1WaterRipple.CopyOffsets(first, ripple.Visit, crystalScrollRows);
+        return false;
     }
 
     private void BeginSnesPass()

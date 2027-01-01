@@ -18,4 +18,5 @@
   <Import Project="../build/X1FortressArmor.targets" />
   <Import Project="../build/X1SlideCannon.targets" />
   <Import Project="../build/X1Crawler.targets" />
+  <Import Project="../build/X1FactoryLava.targets" />
 </Project>
