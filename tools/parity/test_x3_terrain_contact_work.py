@@ -14,11 +14,12 @@ class X3TerrainContactWork(unittest.TestCase):
         cls.image = asm.load_game("X3")
 
     def measure(self, dx=0, dy=0, *, speed=0, control=0, foot=0, flip=False, cells=(),
-                box=(0, 0, 16, 16, 0), page=0xD18):
+                box=(0, 0, 16, 16, 0), page=0xD18, fraction=0):
         p = Probe(self.image, d=page, db=6)
         for offset, value in ((5, 72), (8, 72), (0x1C, speed), (0x20, 0x1500 if box else 0),
                               (0x22, 72 - dx), (0x24, 72 - dy)):
             p.put(page + offset, value & 65535, 2)
+        p.put(page + 7, fraction)
         p.put(page + 0x11, 0x40 if flip else 0)
         p.put(page + 0x2B, 0x55)
         p.put(page + 0x2F, foot)
@@ -32,6 +33,8 @@ class X3TerrainContactWork(unittest.TestCase):
             p.put(0x7E2800 + 2 * (16 * y + x), 1, 2)
         p.trace = PlayerTrace(p)
         p.run(0x04C0F7, limit=5000)
+        self.assertEqual(fraction, p.byte(page + 7))
+        self.assertEqual(speed & 65535, p.word(page + 0x1C))
         self.assertEqual(page, p.d)
         self.assertEqual(0x04C116, p.trace[-1])
         clocks = sum(cost(*op, after) for op, after in zip(p.trace.operations, p.trace[1:] + [p.pc]))
@@ -54,6 +57,15 @@ class X3TerrainContactWork(unittest.TestCase):
                 expected = clocks, 80 if column == 3 else 63, 72, 2 if column == 3 else 1, (4, 3, 5).index(row) + 4
                 self.assertEqual(expected, self.measure(dx=column-4, control=control, flip=True, cells=[(column, row)]))
         self.assertEqual((17176, 63, 63, 5, 4), self.measure(2, 1, cells=[(5, 4), (4, 5)]))
+
+    def test_vertical_player_response_preserves_fraction_and_velocity(self):
+        for flip in (False, True):
+            for fraction in (0, 137, 208, 255):
+                for dy, speed, row, work, y, flags in ((-5, 1171, 3, 4642, 80, 8), (6, -1344, 5, 5848, 63, 4)):
+                    with self.subTest(flip=flip, fraction=fraction, speed=speed):
+                        result = self.measure(dy=dy, speed=speed, control=128, foot=8, flip=flip,
+                                              cells=[(4, row)], box=(0, 0, 6, 16, 2), page=0x9D8, fraction=fraction)
+                        self.assertEqual((work + 24 * flip, 72, y, flags, 1), result)
 
     def test_signs_lookahead_page_penalty_and_empty_descriptor(self):
         self.assertEqual((12700, 72, 72, 0, 3), self.measure())

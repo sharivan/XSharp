@@ -142,8 +142,14 @@ internal sealed partial class X3StageTaskClock
             var startMotion = old.Motion with { Vx = now.Motion.Vx, Vy = fromWalk ? (short)jumpSpeed : cancel || firstRecovery ? (short)0 : old.Motion.Vy };
             var step = fromIdle || fromDash || idle || release || recover || walking || exitRecovery ? old.Motion : Move(PlayerPage, startMotion,
                 airborne && !airDash ? X3MotionKind.SubtractBoth : X3MotionKind.HorizontalOnly, ay: (byte)(airborne ? 64 : 0));
-            if (step.X != now.Motion.X || airborne && step.Y != now.Motion.Y ||
-                Terrain(PlayerPage, old, now, box, (byte)(airborne ? 8 : 0)) != (airborne ? 0 : 4)) return false;
+            if (step.X != now.Motion.X || airborne && ((step.Y ^ now.Motion.Y) & 255) != 0) return false;
+            // $04:C0F7 resolves the whole Y after motion. A floor or
+            // ceiling response preserves the integrated fraction and
+            // leaves the next action for the next player visit.
+            bool vertical = airborne && step.Y != now.Motion.Y;
+            if (vertical && step.Y != old.Motion.Y - now.Motion.Vy) return false;
+            byte contact = Terrain(PlayerPage, old, now, box, (byte)(airborne ? 8 : 0), moving: vertical);
+            if (contact != (vertical ? now.Motion.Vy > 0 ? 8 : 4 : airborne ? 0 : 4)) return false;
             Direct(0, 8);
             Direct(0, 8);
             Direct(0, -8);
