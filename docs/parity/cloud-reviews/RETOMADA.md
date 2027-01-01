@@ -202,6 +202,11 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   campos antes indisponíveis conferem. Os [1.907 pedidos de recursos](p01-x2-moth-resource-request.md)
   incluem 1.738 seleções com carregadores ociosos e 169 em atividade.
   O conjunto salvo corrige os 428 primeiros estados de Slope Jumps.
+  A [página de transição](p01-x2-transition-page.md) recupera 17
+  amostras de Gap e 145 de Basic. Os [registros de teleporte](p01-x2-moth-teleport-registers.md),
+  a [carga](p01-x2-moth-entry-charge.md) e a [direção na parede](p01-x2-moth-wall-facing.md)
+  conferem em 74.928 campos de Neons e Burner após corrigir 2.794
+  divergências. As retenções fazem parte da amostra.
 * **X2, CF-0.** A [medição das duas entradas](x2-mechaniloid.md#the-transfer-boundary)
   mostra a admissão em +46 na entrada e +47 no retorno. `75eacd768`
   calcula a [espera da porta](x2-mechaniloid-ports.md) a partir de
@@ -216,9 +221,11 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   `$00:812B`](x2-mechaniloid-ports.md#the-previous-scheduler-post) chega
   a `$00:CE75` no ciclo exato. O [jogador parado](x2-mechaniloid-ports.md#stationary-player-before-the-item-sweep)
   conserva a velocidade pendente e atualiza a paleta e a partícula.
-  Com `--hatch`, as duas rotas usam a mesma cópia de memória desde o
-  aviso anterior até a abertura, com o tempo e a memória fora da
-  pilha conferidos em `$00:CED7`, `$01:DDCF` e `$07:934F`.
+  Com `--hatch`, as duas rotas usam a mesma cópia de memória desde
+  a primeira das [três esperas](x2-mechaniloid-ports.md#three-uninterrupted-hatch-waits)
+  até a abertura. O relógio e a memória fora da pilha coincidem nos
+  seis retornos a `$00:812B`, nas seis passagens seguintes em
+  `$00:CED7` e nos dois pares de `$01:DDCF` e `$07:934F`.
   Nos [seis passos de espera](x2-mechaniloid-ports.md#waiting-visits-before-the-camera)
   até a câmera, coincidem as cinco marcações e a memória fora da pilha.
   Faltam o restante do percurso anterior, as respostas do
@@ -251,9 +258,12 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   a [contagem da reserva](p02-x3-reserve-countdown.md), o [primeiro
   contato com a reserva](p02-x3-reserve-contact.md) e os [arcos em
   rotação](p02-x3-rotating-arcs.md) ampliam a amostra para 859.
-  A CPU coincide em 857, CX4 e registros em 859. Faltam 4.622
-  estimativas. A direção e o
-  temporizador coincidem nas 5.481 visitas disponíveis.
+  Com os [fragmentos do Earth Commander](p02-x3-commander-pieces.md),
+  o [golpe letal do escudo](p02-x3-shield-defeat.md), a [espera no
+  chão](p02-x3-neutral-idle.md) e a [subida e queda com escudo](p02-x3-shield-air.md),
+  a CPU coincide em 1.609, CX4 e registros em 1.611. Faltam 3.870
+  estimativas. A direção e o temporizador coincidem nas 5.481 visitas
+  disponíveis.
   Com o [recorte dos fragmentos](p02-x3-fragment-clipping.md),
   o custo de CX4 coincide nas 398 tarefas. Os 11.032 pedidos do braço coincidem.
   Após corrigir as [trilhas](p02-x3-frost-trail-order.md), a [ordem de desenho](p02-x3-frost-live-order.md)
@@ -307,8 +317,10 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   com carregadores ociosos coincidem. A [retomada do carregador](p04-x3-staging-grant.md)
   após a [varredura de câmera](p04-x3-camera-staging.md) confere em
   42 visitas, com 245 registros, 153.618 ciclos de CX4 e 1.686.384
-  ciclos decorridos. Ainda falta verificar as transferências e a
-  apresentação completa.
+  ciclos decorridos. As [dez conclusões](p04-x3-staging-retirement.md)
+  conferem em 871.298 ciclos. Nas [19 visitas de transferência](p04-x3-staging-transfer.md),
+  conferem os 15 envios de 12.192 bytes ao todo e as 79 operações de
+  DMA. Falta encadear as visitas e validar a apresentação completa.
 * **B275.** Duas execuções do poço de Sigma em X2 coincidiram nas 1.016
   imagens, com 985 atualizações e 31 esperas. O grupo de testes do poço
   passou nos dez casos com as capturas locais.
@@ -329,7 +341,10 @@ a primeira imagem divergente foi a de número 3 em Slope Jumps e 1 na
 subida de Catfish, mesmo com os cinco domínios de memória iguais.
 Na análise local, o reuso de operandos imutáveis reduziu o tempo de CPU
 de 13,270 s para 10,850 s em duas passagens de 285 atualizações, mantendo
-as sequências, desvios, registradores e escritas observados.
+as sequências, desvios, registradores e escritas observados. O
+[comparador de cena](bizhawk-capture-speed.md#releitura-de-replays-locais)
+também aceita arquivos Zstandard com Python 3.14. Nos quatro replays
+testados, ler e conferir os bytes consumiu 45,6% menos CPU.
 
 Leia o [guia de ambiente](../../development/cloud-resume.md) para localizar
 os dados e o [guia de testes](../../development/regression-testing.md).
