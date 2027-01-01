@@ -143,6 +143,7 @@ public sealed class X3StageClockEvidenceTests
             1414, 1569, 2253, 2837, 2903, 3018, 3139, 4321, // Volley and patrol defeats.
             213, 308, 1057, 1441, 3215, 3606, 4862, 5006, // Walk requests, turns and idle rebind.
             132, 574, 844, 906, 1427, 1961, 2841, 3240, // Recoil and shield component lists.
+            81, 82, 859, 860, 945, 3179, 3623, 5191, 5198, 5199, 5200, // Unarmed rise, release and loop.
             2863, // The newly allocated body also starts at zero health.
             3191, 3192, 3193, // Flying commander hits detached ice, then shatters and releases.
             3194, 3195, 3196, 3197, 3198, 3199, 3200, 3201, 3202, 3203, 3204, 3205, 3206, 3207, 3208, 3209, 3210,
@@ -190,8 +191,8 @@ public sealed class X3StageClockEvidenceTests
         Assert.Empty(measured);
         Assert.True(commandVisits >= 5481, $"Only {commandVisits} player command visits compared.");
         // Future projections can still have conservative estimates.
-        Assert.True(exactCpu >= 4402, $"Only {exactCpu} supported sweeps matched the CPU budget.");
-        Assert.True(exactDevice >= 4402, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
+        Assert.True(exactCpu >= 4500, $"Only {exactCpu} supported sweeps matched the CPU budget.");
+        Assert.True(exactDevice >= 4500, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
     }
 
     private static ushort Word(byte[] ram, int at) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(at));

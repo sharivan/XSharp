@@ -351,7 +351,12 @@ internal sealed partial class X3StageTaskClock
 
         private void Tick(ushort page, Actor old, Actor now, bool rebound = false)
         {
-            bool expired = !rebound && old.Image != now.Image;
+            // The terminal airborne cells jump to themselves. Their
+            // timer reload distinguishes the loop from a continuing tick.
+            bool airLoop = page == PlayerPage && old.Image == now.Image && before.Ticks == 1 && after.Ticks == 4 &&
+                (after.Movement, now.Image) is (PlayerState.JUMP or PlayerState.GOING_UP, 25 or 34)
+                    or (PlayerState.FALL, 27 or 36);
+            bool expired = !rebound && (old.Image != now.Image || airLoop);
             display += X3AnimationTick.MinimumCycles(page, expired);
             if (!expired) return;
 
@@ -370,7 +375,7 @@ internal sealed partial class X3StageTaskClock
                 (33, 11) => old.Enemy.Family == 9, // Crablaster spark
                 _ => false
             };
-            if (loop) display += X3AnimationTick.LoopCycles(page);
+            if (loop || airLoop) display += X3AnimationTick.LoopCycles(page);
         }
 
         private bool Check(ushort page, Actor actor, X3WindowKind kind)

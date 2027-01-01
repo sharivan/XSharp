@@ -27,7 +27,8 @@ internal sealed partial class X3StageTaskClock
             bool exitRecovery = airRecovery && (expired || steering);
             bool fall = !airDash && !airRecovery && before.Movement == PlayerState.FALL;
             bool carried = before.Actors.Values.Any(a => a.Carried);
-            bool freeArm = old.Image is >= 23 and <= 25 && before.Actors.Values.Any(a => a.Carried && a.WaitingForIce);
+            bool neutralRise = rise && now.Image is >= 23 and <= 25 &&
+                (!carried && !before.Shooting && !after.Shooting || before.Actors.Values.Any(a => a.Carried && a.WaitingForIce));
             bool idle = before.Movement == PlayerState.STAND;
             bool walkRequest = idle && after.Movement == PlayerState.PRE_WALK;
             bool armedIdle = idle && old.Image is 49 or 50;
@@ -63,7 +64,7 @@ internal sealed partial class X3StageTaskClock
                 !before.Actors.Values.Any(a => a.Owner is X3FrostShieldWeapon) ||
                 charge.Phase != 0 || after.Charge.Phase != 0 || dashExpiry != (x.ArmorAirDashState.Timer == 255)))
                 return false;
-            bool coast = (fall || airRecovery) && now.Motion.Vx == 0 && !steering;
+            bool coast = (fall || airRecovery || neutralRise) && now.Motion.Vx == 0 && !steering;
             bool neutralFall = fall && old.Image is >= 25 and <= 27 && now.Image is >= 25 and <= 27;
             bool resumeFall = fall && old.Image == 57 && now.Image == 27 && old.Motion.Vx == 0;
             if (fall)
@@ -84,12 +85,13 @@ internal sealed partial class X3StageTaskClock
                 old.Motion.Vx != now.Motion.Vx || old.Image is not (32 or 33) || now.Image != 34 ||
                 (input.Held & 0x8800) != 0 || (input.Previous & 0x8000) == 0))
                 return false;
-            bool firstRise = rise && old.Motion.Vx == 0;
-            if (rise && (!carried || old.Right != now.Right || old.Motion.Vy <= 0 ||
+            bool firstRise = rise && old.Motion.Vx == 0 && old.Image is >= 54 and <= 59;
+            if (rise && (!neutralRise && !carried || old.Right != now.Right || old.Motion.Vy <= 0 ||
                 now.Motion.Vy != old.Motion.Vy - 64 || (input.Held & 0x8800) != 0x8000 ||
-                (firstRise ? old.Image is not (58 or 59) || now.Image != 32 || (input.Held & 0x80) == 0 :
-                    old.Motion.Vx != now.Motion.Vx || (freeArm
-                        ? old.Image is < 23 or > 25 || now.Image is < 23 or > 25
+                (firstRise ? (input.Held & 0x80) == 0 || !steering ||
+                    (neutralRise ? old.Image > 56 || now.Image != 23 : old.Image is not (58 or 59) || now.Image != 32) :
+                    !coast && old.Motion.Vx != now.Motion.Vx || (neutralRise
+                        ? old.Image is < 23 or > 25
                         : old.Image is < 32 or > 34 || now.Image is < 32 or > 34))))
                 return false;
             bool preWalk = before.Movement == PlayerState.PRE_WALK;
@@ -275,7 +277,7 @@ internal sealed partial class X3StageTaskClock
                 // installation. Both calls test left before right.
                 int turn = now.Right ? 522 : 500;
                 movement += 168 + turn + 78 + 466 + 46 + 586 + 106 + 92 + 42;
-                movement += 318 + turn + 204 + 62 + 42 + 46 + 354 + 40 + 168 + 62 + 42;
+                movement += 318 + turn + 204 + 62 + 42 + 46 + 354 + 40 + (neutralRise ? 108 : 168) + 62 + 42;
                 display += X3AnimationStart.BaseCycles;
             }
             else if (airDash)
@@ -302,7 +304,7 @@ internal sealed partial class X3StageTaskClock
                 // $04:A5DE decrements the held arm timer before the tick.
                 // The firing timer at +$50 may still be running after
                 // the arm has returned to the unarmed fall script.
-                movement += work + (rise && freeArm || neutralFall && !before.Shooting ? 0 : 60);
+                movement += work + (neutralRise || neutralFall && !before.Shooting ? 0 : 60);
                 if (cancel) movement += air.JumpRelease(now.Right);
                 if (resumeFall)
                 {
@@ -405,12 +407,7 @@ internal sealed partial class X3StageTaskClock
             // D041/D044 and D071/D074 are neighboring one-tick cells
             // with identical images. Only the last two-tick cell loops.
             bool sameDash = (dash || airDash) && old.Image == now.Image && before.DashTicks == 1;
-            // The last cells of the armed rise and fall both loop
-            // to themselves. A same-image tick alone is insufficient.
-            if ((rise && now.Image == 34 || fall && now.Image is 27 or 36) && old.Image == now.Image &&
-                before.Ticks == 1 && after.Ticks == 4)
-                display += X3AnimationTick.MinimumCycles(PlayerPage, true) + X3AnimationTick.LoopCycles(PlayerPage);
-            else if (restoreWalk && before.Ticks > 1)
+            if (restoreWalk && before.Ticks > 1)
                 display += X3AnimationTick.MinimumCycles(PlayerPage, false);
             else if (sameDash && now.Image is 55 or 58 && after.DashTicks == 1)
                 display += X3AnimationTick.MinimumCycles(PlayerPage, true);

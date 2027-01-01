@@ -486,3 +486,28 @@ class PlayerActionChecks(unittest.TestCase):
                         self.assertEqual(timer == 0, 0x04B967 in trace)
                         self.assertEqual(timer != 0, 0x04B94A in trace)
                         self.assertEqual(80 if timer == 0 else 1, trace.cpu.byte(0x09EB))
+
+    def test_unarmed_rise_releases_steering_even_when_the_same_image_loops(self):
+        for left in (False, True):
+            for first, coast, loop, total in (
+                    (True, False, False, 6432 if left else 6468), (False, False, False, 3246 if left else 3260),
+                    (False, True, False, 3068), (False, False, True, 3928 if left else 3942), (False, True, True, 3750)):
+                with self.subTest(left=left, first=first, coast=coast, loop=loop):
+                    speed = -885 if left else 885
+                    vx, vy = (0 if first else speed), (1363 if first else 651 if loop else 1299)
+                    trace, clocks, _ = self.visit({
+                        2: 6, 3: 0 if first else 2, 5: 20, 8: 40, 0x0F: 130 if loop else 0, 0x11: 34 if left else 98,
+                        0x13: 1 if loop else 3, 0x14: 0x3E if first else 9 if loop else 3, 0x15: 0xD0 if first else 0xCF,
+                        0x17: 54 if first else 25 if loop else 23, 0x1A: vx & 255, 0x1B: vx >> 8 & 255,
+                        0x1C: vy & 255, 0x1D: vy >> 8, 0x1E: 64, 0x20: 4, 0x21: 0xB4, 0x2E: 0, 0x2F: 8,
+                        0x37: 128 if coast else 130 if left else 129, 0x57: 0, 0x58: 0, 0x5C: 117, 0x5D: 3,
+                        0x5F: 128, 0x60: 250, 0x69: 0 if left else 64, 0x6F: 0x50, 0x75: 1})
+                    begin, end = (trace.index(pc) for pc in (0x048241, 0x048244))
+                    self.assertEqual(total, sum(clocks[begin+1:end]))
+                    self.assertEqual(1 + first, trace.count(0x04AFA6))
+                    self.assertEqual(first, 0x04B967 in trace)
+                    self.assertEqual(loop, 0x04B95F in trace)
+                    self.assertEqual((0 if coast else speed & 65535, vy - 64),
+                                     (trace.cpu.word(0x09F2), trace.cpu.word(0x09F4)))
+                    self.assertEqual((25 if loop else 23, 4 if loop else 3 if first else 2),
+                                     (trace.cpu.byte(0x09EF) & 127, trace.cpu.byte(0x09EB)))
