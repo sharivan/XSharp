@@ -21,20 +21,33 @@ prensas (B308). A primeira rodada geral passou em 27.653 casos antes
 desses dois ajustes. Depois passaram 245 testes do motor, a comparação
 de 2.136 visitas de Armadillo e 16 testes da fábrica.
 
-Próximos passos rápidos, antes das comparações com demos
+Publicação das 21h UTC conferida em `bae468594` e `8a07f94`. O espelho
+confere nos 5.200 arquivos. A segunda regressão terminou às 21h01 UTC
+com 27.657 testes aprovados após repetir um caso com um destino novo e
+seis sem dados. Ver os detalhes no [balanço](balanco-2027-01-01.md).
 
-1. Na [B206](b206-sponge-pipe.md), antecipar a atuação do vento de
-   Wire Sponge à decisão de apoio. Uma nova execução do controle
-   `native_x2_sponge_pipe` no build com B306 e B308 confirmou 512
-   diferenças de altura nas 1.024 tentativas com vento em cada modo
-   de física. As 896 tentativas sem vento conferiram.
-2. Na [B309](b309-factory-colors.md), a extração de teste de Rolling
-   Gabyoall confirmou os oito quadros do grupo $15. Usar apenas os
-   primeiros 576 bytes da descompressão, em duas transferências de
-   320 e 256 bytes para os blocos 0 e 16, com paleta $0026. Na pose 2
-   esperar 302 pixels opacos. Falta integrar ao motor e medir na fase.
-3. Na [B307](b307-factory-chute.md), implementar o emissor das duas
-   plataformas e conferir a interação com B308.
+Lote das 22h UTC. A rodada geral aprovou 27.689 casos e deixou
+seis sem dados. As três falhas foram corrigidas e passaram entre os
+235 testes focados. Repetir a suíte geral depois de ligar a B331.
+O [balanço](balanco-2027-01-01.md) descreve os ajustes nos testes
+de áudio de X2 e na paleta da fábrica de X1.
+
+As [correções seguintes](prioridades-2027-01-01.md) antecipam o vento
+ao apoio no cano de Wire Sponge (B206), ajustam a contagem de neblina
+(B207), aplicam o recorte de entrada e o contato de Raider Killer
+(B235–B236) e corrigem as poses da escada da fábrica (B309).
+Conferidas 2.944 quedas e 881 visitas de clima, incluindo a composição
+de sol e neblina. Para B207 ainda falta verificar as emendas da tela
+no dispositivo. Para B309, falta o segundo emissor. Revalidada a cor
+de derrota de B286. A coluna da abertura de X2 (B288) agora pisca e
+explode em etapas. Conferir a disputa por espaços na fase completa.
+B291 corrige a liberação dos mísseis de Anglerge e a espera em cada
+curva, com 9.082 visitas nos dois encontros. Testar a interceptação.
+B333 agora libera a câmera depois da segunda porta do corredor
+de Vile. A B331 segue aberta antes da primeira porta. Conferir o
+evento 37 e a entrada dinâmica detalhados nas prioridades.
+Na [B307](b307-factory-chute.md), implementar o emissor das duas
+plataformas e conferir a interação com B308.
 
 O [lote das 20h UTC](prioridades-2027-01-01.md) cobre as plataformas
 e as janelas do aeroporto (B310–B312), a bolha e a derrota de Thunder

@@ -5,6 +5,156 @@ As verificações de CPU usam os recursos locais. A reprodução automatizada
 do motor permanece muda. O [índice](indice-2027-01-01.md) mantém as demais
 pendências, inclusive a associação entre B68 e B240.
 
+## B206 e B207 · cano e clima de Wire Sponge
+
+O vento de [B206](b206-sponge-pipe.md) tira meio pixel da posição de X
+antes da decisão de apoio. A cada 1.024 quedas com vento, 512 terminavam
+na altura errada em cada ordem de física. Agora as 1.024 de cada ordem e
+as 896 sem vento conferem em posição e apoio. Há também quatro casos de
+borda em `X2SpongePipeTests`. A comparação usa a geometria da fase e
+posições preparadas. Conferir uma travessia contínua com mudança do clima.
+
+Em [B207](b207-sponge-sun-fog.md), o divisor da neblina recarrega com
+três e o do sol com cinco. A última atualização da visita 726 ainda usa
+a ação anterior. As sete colunas do controle conferem por 881 visitas.
+Para repetir os dois controles, indique o build de testes atualizado em
+`XSHARP_TEST_CURRENT_BUILD` e execute `test_x2_sponge_pipe.py` e
+`test_x2_sponge_sun_fog.py` com os dados locais. A comparação histórica
+continua disponível.
+
+A composição agora desloca as linhas sob o sol e busca os pixels na
+coluna seguinte. A neblina clareia cada canal da imagem. O teste
+`X2SpongeSunFogAndReturnMatchEveryNativeLightAndScrollVisit` confere
+a passagem de brilho 15 → 9 → 15, 191 visitas de sol e 500 de neblina
+em 881 atualizações. São 28.672.000 pixels de teste para a neblina.
+Os operandos vêm de `test_display_operands_for_the_managed_stage`.
+Ainda falta validar a passagem entre telas com todos os objetos e
+medir o desempenho do quadro final na GPU.
+
+## B235 e B236 · entrada e tiros contra Raider Killer
+
+A rotina de [Raider Killer](../native-code/x2/x2-actor-33.md) abre uma
+janela entre as colunas 184 e 184. Ela chega às colunas 144 e 224 em
+40 avanços, um por visita ímpar. A outra janela mantém as colunas 0 a
+136 visíveis. A máscara afeta os dois grupos de paletas de objetos.
+O ciclo de sete cores soma luz às paletas 4 a 7 e perde intensidade por
+32 avanços. A liberação do jogador desliga a máscara. O controle da CPU
+verifica as 144 visitas iniciais e a liberação. O compositor testa as
+256 colunas em cada visita. Conferir a cena completa com um, dois e
+três registros do scanner, inclusive as trocas de paleta.
+
+Em B236, os contatos de X e do tiro usam o primeiro registro de cada
+pose. O quinto byte zero encerra a lista. A leitura indevida do registro
+seguinte excluía até sete pixels da lateral da descida. Na tabela, os
+limites incluem o raio de quatro pixels do tiro comum. Para a direita,
+inverta os sinais e a ordem dos extremos horizontais.
+
+| Pose para a esquerda | Registro | Centro X relativo | Centro Y relativo |
+| --- | --- | --- | --- |
+| Em pé | $CE26 | −38 a 28 | −37 a 31 |
+| Subida | $CE30 | −29 a 19 | −35 a 45 |
+| Suspensão | $CE44 | −30 a 28 | −27 a 25 |
+| Descida | $CE3A | −37 a 33 | −29 a 23 |
+
+A primeira interseção após o movimento consome a visita. O impacto
+comum ainda ocorre nas 29 visitas seguintes sem tirar HP. O seletor
+4 ainda tira 8 HP e o 29 tira 1. A contagem expira após a consulta. O
+teste `test_x2_raider_contact.py` mede 96 posições e 31 respostas de
+resistência além da janela. O controle troca a coluna da tabela no
+mesmo projétil. Faltam percursos das demais armas em combate real.
+Filtre XSharp.Tests por `RaiderKiller`, `QuartzContact` e `AlarmRoom`.
+
+## B286 · explosões azuis em X2 e X3
+
+Ao retestar o relato, a correção já estava em `502f74809` e o ajuste
+de Kaiser em `2b5401184`. No lote de 51 testes passaram as verificações
+da textura de explosão e das cores 2 e 6 de OBJ 2 enviadas à renderização
+na derrota de Sigma Virus e nas duas formas de Sigma em X3. O teste
+`BossDefeatSmokeAndFlamesShareBlueObj2IndependentOfTheSceneFlash`
+cobre a transição comum dos dois jogos. A rotina de X2 está em
+`test_x2_bank2a_services.py`. Mantida a paleta comum fora da derrota.
+Ainda falta conferir as imagens finais de cada chefe no dispositivo.
+
+## B288 · destruição da coluna da abertura de X2
+
+Antes a base explodia como um inimigo comum e removia a extensão.
+Agora as duas partes de Bar Waying piscam por 60 visitas sem contato.
+Quando a coluna está aberta, a extensão executa os sete efeitos e a
+base só sorteia o item na saída. Na posição inicial, a própria base
+gera os efeitos. Os pedidos ocorrem de oito em oito visitas e os sons
+em 16, 32 e 48. Sem espaços disponíveis, o sorteio ainda avança.
+Sair da área sem destruir a coluna não deve disparar a sequência.
+
+Passaram os 72 testes focados. `test_x2_bar_waying_death.py` verifica
+as rotinas de CPU da base e da ponta com a coluna invertida, com e
+sem espaço, e a base já aberta. `X2BarWayingDeploymentTests` inclui
+o tiro, o vínculo, os contadores e a lotação. Falta a passagem
+contínua com os demais inimigos disputando os espaços.
+
+## B291 · mísseis de Anglerge
+
+Na visita 129, a CPU já buscava a primeira direção e o motor ainda
+esperava o tubo terminar. As quatro rotas falharam antes da correção.
+O teste de `$0F == $80` em `$82:93AD` e `$82:938A` passa na entrada
+da última pose. A espera extra era de 20 visitas no lançamento e
+duas por curva. Agora a pose final permanece até o comando seguinte.
+
+`test_x1_anglerge_volley.py` percorre os eventos 19 e 33 da fase e
+os quatro mísseis de cada uma das quatro rotas. A regressão de motor
+`X1AnglergeVolleyMatchesAllNativeTurnsAndContactBoxes` lê as duas
+colocações do pacote. Nas 9.082 visitas ativas coincidiram ação,
+imagem, posição com frações e centro e dimensões do receptor.
+Foram 75 testes de motor e 24 controles de CPU. X fica sem colisão
+na comparação para não interromper as trajetórias. Restam testar
+a destruição em voo e comparar a composição final na água.
+
+## B331 e B333 · corredor de Vile
+
+O percurso pelo checkpoint 1 distingue o degrau na posição 2424 da
+falha de câmera. Com saltos na parede, X transpõe o degrau e cruza a
+segunda porta. Antes da correção ele chegava a 2733 com a câmera
+ainda presa entre 2560 e 2816. Faltava carregar o evento 47 do
+pacote, tipo 2, ID `$0C`, em (2688,1392).
+
+Em B333 o evento mantém o limite anterior até X atingir 2688. Aí
+escreve 3840 como máximo do canto esquerdo, ou 4096 na borda
+direita da tela de 256, e sai. Antes do limiar, o estado dois pode
+pedir o grupo dez uma vez. `test_x1_fortress_corridor.py` confere
+`$88:EBBA` com quatro estados em 2687, 2688 e 2689.
+`X1FortressCorridorCameraFollowsXAfterTheSecondDoor` chega a 2864
+por comandos de movimento nos dois modos de alocação. Um terceiro
+caso injeta o estado de armadura destruída antes do limite e confere
+o grupo. Isso não valida a luta ou o retorno espontâneo da sala.
+
+B331 continua em teste. A conversa anterior à primeira porta depende
+do evento 37, tipo 1, ID `$41` em (2251,1301) e da criação dinâmica
+de `$66/00`. O marcador 45, `$66/06`, dá início aos sons da batalha
+fora de cena depois da porta (B332). Preservar esse caminho ao
+ligar a conversa e a perseguição.
+
+Para reproduzir a ordem, executar `test_x1_fortress_pursuit.py`.
+As três provas usam a CPU com sinais de janela controlados. Só
+iniciar em Y = 1439 com contato de chão e progresso zero. A partir
+daí, o evento pousa em 35 e pede o parceiro em 101. A primeira
+atualização do parceiro ocorre na visita seguinte. O contato com o
+chão em 122 muda sua pose em 123. Na visita 131 o pedido de mensagem
+é `$15` e o retrato é a variante 8. Neste controle, o sinal de janela
+baixa em 175. As corridas começam em 237 e 257, com liberação de X
+em 293. A duração da janela depende do jogador. Esses tempos
+delimitam o teste e não devem virar uma espera fixa no motor.
+
+## B309 · inimigo da escada de Flame Mammoth
+
+A [investigação de cores](b309-factory-colors.md) localizou as duas
+transferências do recurso $15. A preparação de Rolling Gabyoall usa
+os primeiros 576 bytes em blocos de 320 e 256, com a paleta $0026 no
+banco 5. Na pose 2 passam a aparecer 302 pixels opacos, antes eram 12.
+O teste de textura confere o resumo SHA-256 do conjunto. Na fase 04,
+`X1RollingGabyoallStageTests` verifica a contagem de pixels nas oito
+poses em ambos os sentidos, nos sete pontos, com câmera reposicionada.
+Conferir o deslocamento normal entre as salas e as gotas dos emissores
+$4C, que usam outro recurso.
+
 ## B310 · borda das plataformas pequenas do Eagle
 
 A [referência da CPU](b310-airport-returns.md) separa o apoio de
