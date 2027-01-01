@@ -83,6 +83,14 @@ public sealed class X3ArmOrbWeapon : X3BusterWeapon
     public override bool InitializeInCurrentUpdate => Variant != 0;
     public override WeaponAttackIdentity AttackIdentity=>new("buster","super_charged");
     public X3ArmOrbState OriginalState => control.OriginalState;
+    // $01:C119 gives the logical carrier selector $0C. $01:C3D2
+    // alternates each moving part above and below the player.
+    protected override byte? OriginalObjectQueue => Engine?.CurrentGame == OriginalGame.X3
+        ? OriginalState.RenderClass : base.OriginalObjectQueue;
+    protected override int? ObjectSubmissionIndex => Engine?.CurrentGame == OriginalGame.X3 &&
+        ShotSlots is { } slots && slots.Pool.TryGetOwnedSlot(Index, out var slot)
+            ? X3SubmissionOrder(slot.Address) : base.ObjectSubmissionIndex;
+
     protected override FixedSingle GetBaseDamage()
     {
         return X3BusterDamageData.Common(NativeWeaponIndex);
@@ -151,8 +159,11 @@ public sealed class X3ArmOrbWeapon : X3BusterWeapon
                 historyFrame = SimulationFrame;
                 historyWrite = control.PendingHistoryWrite;
             }
+            byte? previous = OriginalObjectQueue;
             control.Step(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(), Core?.control,
                 full?.OriginalState, full?.Origin ?? default, full == null ? default : full.Hitbox - full.Origin);
+            if (previous != OriginalObjectQueue)
+                RefreshObjectOrder();
             if (control.ConsumedFullShot)
                 full?.ConsumeForArmFusion();
             if (control.EmittedCrossParts)

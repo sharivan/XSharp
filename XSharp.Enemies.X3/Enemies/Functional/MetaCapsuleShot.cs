@@ -16,6 +16,11 @@ public sealed class MetaCapsuleShot : ContentEnemy, INativeProjectileContact
 {
     public override EnemyDefinition Definition => MetaCapsule.Data;
     public override bool UsesGenericController => false;
+    // $04:F268 sets the selector during initialization.
+    protected override byte? OriginalObjectQueue => Engine?.CurrentGame == OriginalGame.X3
+        ? (byte)4 : base.OriginalObjectQueue;
+    protected override int? ObjectSubmissionIndex => Engine?.CurrentGame == OriginalGame.X3
+        ? X3SubmissionOrder(CameraEventSlotAddress) : base.ObjectSubmissionIndex;
     public override int ControllerAge => age;
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 0x0A;

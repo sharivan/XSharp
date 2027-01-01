@@ -94,6 +94,8 @@ public abstract class HeadGunnerBase : ContentEnemy, IX3WeaponTarget, IMovieActo
     internal string GunnerPalette => PaletteFor(Reinforced);
     // $07:C455. Both variants join the same OBJ2 list as the stage 01 boxes.
     protected override byte? OriginalObjectQueue => 6;
+    protected override int? ObjectSubmissionIndex => Engine?.CurrentGame == OriginalGame.X3
+        ? X3SubmissionOrder(CameraEventSlotAddress) : base.ObjectSubmissionIndex;
     public override byte? OriginalObjectPriority => 2;
     public override bool UsesGenericController => false;
     public override int ControllerAge => age;

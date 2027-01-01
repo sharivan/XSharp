@@ -23,6 +23,11 @@ public sealed partial class Caterkiller : ContentEnemy, IX3WeaponTarget
     };
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
+    // $07:A2BD sets the selector during initialization.
+    protected override byte? OriginalObjectQueue => Engine?.CurrentGame == OriginalGame.X3
+        ? (byte)6 : base.OriginalObjectQueue;
+    protected override int? ObjectSubmissionIndex => Engine?.CurrentGame == OriginalGame.X3
+        ? X3SubmissionOrder(CameraEventSlotAddress) : base.ObjectSubmissionIndex;
     public bool WallOnLeft { get; set; }
     public int RemainingTicks { get; private set; }
     public override int ControllerAge => age;

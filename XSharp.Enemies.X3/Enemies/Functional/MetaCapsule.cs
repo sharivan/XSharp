@@ -30,6 +30,8 @@ public sealed class MetaCapsule : ContentEnemy
     public override int ControllerAge => age;
     // $07:C084. The mount precedes the body in OAM even though BG1 can cover it.
     protected override byte? OriginalObjectQueue => 6;
+    protected override int? ObjectSubmissionIndex => Engine?.CurrentGame == OriginalGame.X3
+        ? X3SubmissionOrder(CameraEventSlotAddress) : base.ObjectSubmissionIndex;
     public override byte? OriginalObjectPriority => 2;
     [XSharp.Serialization.NamedSnapshotOnly] private EntityReference<MetaCapsuleMount> mount;
     public bool CeilingMounted { get; set; }
