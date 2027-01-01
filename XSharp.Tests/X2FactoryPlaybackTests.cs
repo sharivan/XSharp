@@ -25,7 +25,7 @@ public sealed partial class NativeEffectLevelTests
 
         // The unrestricted roster starts its third batch earlier. Here the
         // lemon hits an airborne Scrambler and its explosion also runs.
-        int firstTriple = originalSlots ? 7 : 4;
+        int firstTriple = originalSlots ? 7 : 5;
         int explosions = originalSlots ? 0 : 2;
         var impacts = requests.Where(r => r.Command == 0x23).ToArray();
         Assert.Equal(explosions, impacts.Length);
@@ -34,6 +34,11 @@ public sealed partial class NativeEffectLevelTests
         Assert.Equal(("Common", (int?)1), (shot.Context, shot.ChannelIndex));
         Assert.Equal(("Player", "Common", (int?)2, 0.5f), (charge.Source, charge.Context, charge.ChannelIndex, charge.CueGain));
         Assert.Equal(shot.Frame + 20, charge.Frame);
+        if (!originalSlots)
+        {
+            Assert.Equal(shot.Frame + 9, impacts[0].Frame);
+            Assert.Equal(shot.Frame + 10, impacts[1].Frame);
+        }
 
         int retriggers = 0;
         foreach (var frame in requests.GroupBy(r => r.Frame))
@@ -89,7 +94,11 @@ public sealed partial class NativeEffectLevelTests
 
         var requests = new List<NativeSoundRequest>();
         int previousX = 0, blocked = 0, holdJump = 0;
-        for (int tick = 0; tick < 2106; tick++)
+        // With free slots the Scrambler carries X across the factory sooner.
+        // Wait at entry so it crosses the lemon instead of hitting X before
+        // the stationary mix can be sampled. Keep a full 19 belt pulses.
+        int start = originalSlots ? 1954 : 1962;
+        for (int tick = 0; tick < start + 152; tick++)
         {
             // Leave the checkpoint, clear the three Bar Wayings, drop onto
             // the conveyor and wall jump onto the four-cell platform.
@@ -107,18 +116,19 @@ public sealed partial class NativeEffectLevelTests
                 keys |= Keys.JUMP;
                 holdJump--;
             }
-            if ((worldX < 5340 && tick % 14 < 5) || tick >= 1974)
+            if ((worldX < 5340 && tick % 14 < 5) || tick >= start + 20)
                 keys |= Keys.SHOT;
 
-            if (tick == 1954)
+            if (!originalSlots && tick < 28) keys = Keys.NONE;
+            if (tick == start)
                 game.NativeSoundRequested += requests.Add;
             stage.Tick(keys);
-            if (tick < 1954)
+            if (tick < start)
                 continue;
             Assert.True(x.Alive && x.Landed && !x.InputLocked);
             Assert.Equal((6136, 879), (x.PixelOrigin.X.Floor(), x.PixelOrigin.Y.Floor()));
             Assert.Equal((6008, 768), (game.Camera.LeftTop.X.Floor(), game.Camera.LeftTop.Y.Floor()));
-            if (tick == 2100)
+            if (tick == start + 146)
                 Assert.Contains(game.Entities.OfType<Scrambler>(), robot => robot.Alive && robot.OnConveyor &&
                     robot.PixelOrigin.X.Floor() == 6145 && robot.PixelOrigin.Y.Floor() == 945);
         }

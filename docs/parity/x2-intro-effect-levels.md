@@ -36,7 +36,11 @@ The test neither sets their positions nor grants invulnerability. X stands
 at (6136,879) with the camera at (6008,768). One Scrambler on a conveyor
 passes through pixel (6145,945) under the platform.
 
-The observation starts at the first belt request in the selected window.
+In the unrestricted roster the test now waits 28 updates at entry.
+The earlier input reached the platform before the incoming Scrambler
+and X was knocked back on update 1930. Both rosters now retain the
+stationary window. Its first belt request falls on update 1954 with
+original slots and 1962 with the unrestricted roster.
 The offsets below are logical updates in this XSharp input route. They
 do not date the user's screenshot or measure the SPC sample phase.
 
@@ -44,7 +48,7 @@ do not date the user's screenshot or measure the SPC sample phase.
 | ---: | --- |
 | 0 | Two conveyors request X2 Song-19 $72. |
 | 20 | Holding fire starts the lemon on host channel 1. |
-| 23, 24 | Only in the unrestricted roster, the lemon hits a Scrambler and two $23 requests follow. |
+| 29, 30 | Only in the unrestricted roster, the lemon hits a Scrambler and two $23 requests follow. |
 | 40 | X2 Common $02 starts on host channel 2. In the same update there are two belt requests with the original slots and three without the limit. |
 | 146 | The carried robot is beneath the player. |
 | 152 | In the original slot mode X enters the damage state. The stationary sample ends just before this update. |
@@ -52,7 +56,7 @@ do not date the user's screenshot or measure the SPC sample phase.
 Across 152 updates, the belts request the same program 44 times on
 19 updates spaced eight apart. Six of the updates have three requests.
 With original slot limits the triples begin at offset 56. With the
-unrestricted roster they begin at 32. Both expose the same bank and
+unrestricted roster they begin at 40. Both expose the same bank and
 gain. The movement program from Song-29 and the Mecha Arm grip do not
 appear during this observation.
 
