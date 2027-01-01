@@ -36,6 +36,20 @@ public partial class Player
             x3ArmorFollowers.Reward(part);
     }
 
+    // $04:89BA applies the slide cell's flip to the saved wall before
+    // $04:B900 requests fall. Both the earlier charge pass ($01:856E)
+    // and the late armor pass ($01:838C) still read this outgoing pose.
+    internal Direction X3AttachmentFacing
+    {
+        get
+        {
+            if (!UsesX3WallSlideTiming) return Direction;
+            var pose = WallSliding ? WallSlidePresentation : Falling ? MovementRequestPresentation : null;
+            return pose is { Index: > 0 } cell && WallAtlasDirection(cell) is { } wall
+                ? wall.Oposite() : Direction;
+        }
+    }
+
     internal void AdvanceX3ArmorFollowers(bool reloadArrival = false)
     {
         if (x3ArmorFollowers == null || !Alive || MarkedToRemove || Engine.Paused ||
@@ -74,10 +88,7 @@ public partial class Player
         // airborne recovery. A retained arm timer just advances it.
         rebind |= !x3RecoilFallRow && x1FallGunAge == 1 && image is 0x19 or 0x22 &&
             (Falling || WallSliding && wallSlideFrameCounter == 0);
-        // $04:89A6..89BA applies the slide cell flip to the wall side.
-        // On departure the controller has already changed facing.
-        bool right = Direction == Direction.RIGHT;
-        if (WallSliding && WallSlidePresentation is { Index: > 0 }) right = !right;
+        bool right = X3AttachmentFacing == Direction.RIGHT;
         // $04:81EC samples +6B before $04:81F4 decrements it. The
         // recoil exit writes a fresh 60 after this gate has run.
         // OnPostRender ends Blinking one visit before the protected

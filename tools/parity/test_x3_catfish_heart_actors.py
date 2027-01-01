@@ -100,6 +100,29 @@ class HeartStageObject(unittest.TestCase):
                     self.assertEqual(4 if eligible else 5, p.byte(0x182B))
                     self.assertEqual(0 if eligible else 1, p.byte(0x1878))
 
+    def test_wall_side_and_cell_flip_both_reach_the_charge_and_armor_passes(self):
+        # The wall is still on the right at the fall request. Change
+        # the wall, the previous duration or the current flip separately.
+        for n, seed, expected in (
+                (69, None, True), (69, (78, 0), False), (70, None, False),
+                (70, (78, 0), True), (70, (19, 2), True), (75, None, False),
+                (75, (78, 0), True), (75, (15, 0), True), (76, None, True)):
+            with self.subTest(display=n, seed=seed):
+                p = TaskProbe(self.image, self.scene.sample(n - 1))
+                pc = p.admit(self.scene.pad(n), word(self.scene.sample(n), 0x02FD))
+                if seed:
+                    offset, value = seed
+                    p.put(0x9D8 + offset, value)
+                p.step(pc, None)
+                self.assertEqual(n != 76, 0x0489BA in p.trace)
+                if n == 75:
+                    self.assertLess(p.trace.index(0x0489BA), p.trace.index(0x04B900))
+                    self.assertLess(p.trace.index(0x04B900), p.trace.index(0x01856E))
+                    self.assertEqual((8, 0), (p.byte(0x9DA), p.byte(0x9DB)))
+                self.assertLess(p.trace.index(0x01856E), p.trace.index(0x01838C))
+                for d in (0x9D8, 0xB48, 0xAE8, 0xB28):
+                    self.assertEqual(expected, bool(p.byte(d + 17) & 64), d)
+
     @unittest.skipUnless(MOVIES and HEART_TRACE, "Requires the unassisted Heart Tank recording")
     def test_heart_occupancy_pose_and_all_active_pairs(self):
         report, initial, live = stage_lists(HEART, HEART_TRACE)
@@ -113,9 +136,15 @@ class HeartStageObject(unittest.TestCase):
             self.assertEqual(pool["occupied"], pool["matched"])
             self.assertEqual(0, pool["emptyLinked"])
         for pool, field in (("effect", "paletteRemaining"), ("effect", "paletteInstruction"),
-                            ("pool0AE8", "position"), ("pool0AE8", "pending")):
+                            ("pool0AE8", "position"), ("pool0AE8", "pending"),
+                            ("pool0AE8", "attributes")):
             metric = pools[pool]["metrics"][field]
             self.assertEqual((964, 0, 0), (metric["equal"], metric["different"], metric["unavailable"]), field)
+        facing = pools["pool0B48"]["metrics"]["facingRight"]
+        self.assertEqual((383, 0, 0), (facing["equal"], facing["different"], facing["unavailable"]))
+        for name, pool in pools.items():
+            for key, metric in pool["metrics"].items():
+                self.assertEqual(0, metric["different"], (name, key))
         stage = pools["stage"]
         self.assertEqual(159, stage["occupied"])
         for field, count in dict(position=159, objPriority=68, velocity=158, drawRequested=158,

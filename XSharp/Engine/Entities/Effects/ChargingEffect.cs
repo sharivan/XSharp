@@ -159,6 +159,8 @@ public partial class ChargingEffect : SpriteEffect
         (NativeGame == OriginalGame.X1 && Charger.Physics is StrictMegaManXPhysicsProfile
             ? Charger.ArmAttachmentOrigin : Charger.Origin).RoundToFloor();
 
+    private Direction ParticleFacing(Player owner) => HasX3ParticleSlot ? owner.X3AttachmentFacing : owner.Direction;
+
     public Player Charger
     {
         get => charger;
@@ -169,7 +171,7 @@ public partial class ChargingEffect : SpriteEffect
             {
                 Origin = HasX2ParticleSlot || HasX3ParticleSlot ? NativeOrigin :
                     value.UsesNativeCharge || value.UsesX1Charge ? value.Origin.RoundToFloor() : value.Hitbox.Center;
-                Direction = value.Direction;
+                Direction = ParticleFacing(value);
             }
         }
     }
@@ -205,7 +207,7 @@ public partial class ChargingEffect : SpriteEffect
         // The original dispatchers sample the player directly. Parenting would
         // also apply subsequent fractional displacement to the shared slot.
         if (!HasX2ParticleSlot && !HasX3ParticleSlot) Parent = Charger;
-        Direction = Charger.Direction;
+        Direction = ParticleFacing(Charger);
 
         SoundGame = Charger.NativeChargeSoundGame;
         chargeSoundCaptured = true;
@@ -258,7 +260,7 @@ public partial class ChargingEffect : SpriteEffect
         if (NativeGame.HasValue && Charger != null)
         {
             Origin = NativeOrigin;
-            Direction = Charger.Direction;
+            Direction = ParticleFacing(Charger);
             if (HasX3ParticleSlot) SubmitX3Particle();
         }
     }
