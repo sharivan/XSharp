@@ -32,6 +32,22 @@ internal static partial class MovieSceneActors
         },
         VerticalLift lift => new { lift.Travel, lift.InTransit, lift.Returning, lift.Delay, queue = lift.ReleasedQueue },
         VerticalLiftMotor motor => new { animationFrame = motor.Image, animationRemaining = motor.Remaining, queue = motor.ReleasedQueue },
+        ArmorCapsule { ControlState: { } world } capsule => new
+        {
+            capsulePhase = world.Phase.ToString(), queue = capsule.ReleasedQueue, world.AnimationRemaining,
+            animationFrame = world.Animation >= 0
+                ? Players.X3CapsuleWorldData.Animations[world.Animation][world.Entry].Image : (byte?)null,
+            animationFlags = world.Animation >= 0
+                ? Players.X3CapsuleWorldData.Animations[world.Animation][world.Entry].Flags : (byte?)null
+        },
+        X3ArmorCapsuleHologramEffect { ControlState: { } light } hologram => new
+        {
+            capsulePhase = light.Phase.ToString(), queue = hologram.ReleasedQueue, light.AnimationRemaining,
+            animationFrame = light.Animation >= 0
+                ? Players.X3CapsuleHologramData.Animations[light.Animation][light.Entry].Image : (byte?)null,
+            animationFlags = light.Animation >= 0
+                ? Players.X3CapsuleHologramData.Animations[light.Animation][light.Entry].Flags : (byte?)null
+        },
         Entities.HUD.X3CapsuleDialogueHUD { WindowState: { } window, CameraEventSlotAddress: >= 0x1818 and < 0x1D18 }
             => new { dispatch = 0x2A, windowPhase = window.Phase.ToString(), window.HalfWidth, window.HalfHeight },
         X3BusterTrailEffect trail => new { trail.Ordinal },

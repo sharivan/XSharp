@@ -207,7 +207,7 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
             !Engine.IsInterfaceEntity(e) && (include == null || include(e)));
         foreach (var entity in CameraEventScanner.InScanOrder(bands, candidates, static e =>
         {
-            var marker = e is ArmorCapsule body ? body.X2CameraMarker : e.ProximitySpawnOrigin;
+            var marker = e is ArmorCapsule body ? body.CameraActivationMarker : e.ProximitySpawnOrigin;
             return ((ushort) marker.X.Floor(), (ushort) marker.Y.Floor());
         }))
         {
@@ -324,7 +324,7 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
                     VileLift or VileFloor or HUD.VileCountdown) &&
                 !TryReserveX3Enemy(entity))
                 continue;
-            else if (entity is ArmorCapsule capsule && !capsule.TryReserveX2CameraSlot())
+            else if (entity is ArmorCapsule capsule && (!capsule.TryReserveX2CameraSlot() || !capsule.TryReserveX3CameraSlot()))
                 continue;
             else if (Engine.UseOriginalObjectSlots && entity is (Enemies.Enemy or ICameraEnemyMarker { RequiresEnemySlot: true }) &&
                 !Engine.Content.AdmitCameraEnemy(Engine, entity))

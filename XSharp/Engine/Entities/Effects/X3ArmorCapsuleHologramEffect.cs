@@ -70,7 +70,13 @@ public sealed class X3ArmorCapsuleHologramEffect : SpriteEffect, IStageMusicEffe
         }
     }
     public X3ArmorCapsuleHologramControl.State? ControlState => control?.Snapshot;
-    public override bool InitializeInCurrentUpdate => true;
+    // $05:C869 selects queue four. Only a record ahead of the
+    // spawning body can receive its first visit in the same sweep.
+    protected override byte? OriginalObjectQueue => CameraEventSlotAddress != 0 ? (byte)4 : base.OriginalObjectQueue;
+    protected override int? ObjectSubmissionIndex => CameraEventSlotAddress != 0
+        ? X3SubmissionOrder(CameraEventSlotAddress) : base.ObjectSubmissionIndex;
+    public override bool InitializeInCurrentUpdate => CameraEventSlotAddress == 0 ||
+        CapsuleOwner == null || CameraEventSlotAddress > CapsuleOwner.CameraEventSlotAddress;
     public event Action<X3ArmorCapsuleHologramEffect, X3ArmorCapsuleHologramControl.Update> NativeRequest;
 
     protected override void OnCreate()

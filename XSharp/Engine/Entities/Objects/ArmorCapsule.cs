@@ -147,6 +147,7 @@ public sealed partial class ArmorCapsule : Sprite, IPlayerInputEffect, IPlayerPa
         if (Game == OriginalGame.X1) { SpawnX1(); return; }
         if (Game == OriginalGame.X2) { SpawnX2(); return; }
         if (Game != OriginalGame.X3) { Engine.LogWarning("This capsule behavior profile is not implemented yet.", GetType().Name); Kill(); return; }
+        ApplyX3BodyPosition();
         rewardTriggered = false; Visible = Animating = false; Invincible = true;
         CheckTouchingEntities = true;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
@@ -303,9 +304,20 @@ public sealed partial class ArmorCapsule : Sprite, IPlayerInputEffect, IPlayerPa
     }
     private void CreateHologram(Player player)
     {
-        if (!Engine.Entities.TryCreate<X3ArmorCapsuleHologramEffect>(out var result, new
+        // $13:C597 claims a second enemy record. $05:C84E selects
+        // priority two independently of the body at priority three.
+        var slots = OwnsX3Slot ? CameraEventSpawner.X3EnemySlots : null;
+        if (slots is { Pool.HasFree: false } || !Engine.Entities.TryCreate<X3ArmorCapsuleHologramEffect>(out var result, new
         { Stage = (int)Sequence, Admission = control.Snapshot.Admission, PlayerOwner = player, CapsuleOwner = this,
-            Origin = Origin.RoundToFloor() + new Vector(0, 10), Direction, Layer })) return;
+            Origin = Origin.RoundToFloor() + new Vector(0, 10), Direction, Layer = slots == null ? Layer : 0 })) return;
+        if (slots != null)
+        {
+            var speaker = result.Target;
+            if (!slots.TryReserveUntilDeath(speaker, out var slot))
+                throw new InvalidOperationException("Hologram slot changed during allocation.");
+            speaker.CameraEventSlotAddress = slot.Address;
+            speaker.Origin = slot.ApplyFractions(speaker.Origin);
+        }
         LockPlayer(player); hologram = result;
         result.Target.NativeRequest += OnHologramRequest; result.Target.Spawn();
     }

@@ -196,6 +196,7 @@ internal static class LevelEntityLoader
         var x2Doors = new Dictionary<(Vector Position, bool Second), bool>();
         var openX3Doors = new HashSet<(Vector Position, bool Second)>();
         var x2CapsuleMarkers = new List<Vector>();
+        var x3CapsuleMarkers = new List<Vector>();
         var volcanoTransfers = new HashSet<Vector>();
         var spongeLightning = new HashSet<Vector>();
         Vector? ostrichSand = null;
@@ -336,6 +337,11 @@ internal static class LevelEntityLoader
                     record.GetProperty("id").GetInt32() == 2 && record.GetProperty("subtype").GetByte() == 4)
                 {
                     volcanoTransfers.Add(new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32()));
+                    continue;
+                }
+                if (type == 3 && package.Game == Content.OriginalGame.X3 && record.GetProperty("id").GetInt32() == 0x4D)
+                {
+                    x3CapsuleMarkers.Add(new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32()));
                     continue;
                 }
                 if (type == 3 && package.Game == Content.OriginalGame.X2 && package.Stage is 1 or 6 or 7 or 8 &&
@@ -882,8 +888,11 @@ internal static class LevelEntityLoader
                     Entity instance = engine.Entities.Create(schema.Type, null);
                     if (mapClass != name) instance.MapClassName = mapClass;
                     instance.ApplyLevelProperties(values);
-                    if (instance is Entities.Objects.ArmorCapsule capsule && x2CapsuleMarkers.Count == 1)
-                        capsule.BindX2CameraMarker(package.Stage, x2CapsuleMarkers[0]);
+                    if (instance is Entities.Objects.ArmorCapsule capsule)
+                    {
+                        if (x2CapsuleMarkers.Count == 1) capsule.BindX2CameraMarker(package.Stage, x2CapsuleMarkers[0]);
+                        if (x3CapsuleMarkers.Count == 1) capsule.BindX3CameraMarker(package.Stage, x3CapsuleMarkers[0]);
+                    }
                     if (editorTarget != null)
                         instance.TargetName = editorTarget;
                     if (outputIdentity.HasValue)

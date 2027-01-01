@@ -28,7 +28,7 @@ public sealed class X3CatfishCapsuleWaitTests
             Assert.Equal(0, game.Demo.CapturedHolds);
             byte[] ram = new byte[8192];
             ushort Word(int address) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(address));
-            int windowStates = 0;
+            int windowStates = 0, bodies = 0, speakers = 0;
             for (int n = 1; n < 1364; n++)
             {
                 game.AdvanceMovieLogic();
@@ -39,10 +39,19 @@ public sealed class X3CatfishCapsuleWaitTests
                 Assert.Equal((Word(0x1E5D), Word(0x1E60)), (game.Camera.Left.Floor(), game.Camera.Top.Floor()));
                 Assert.Equal(((short)Word(0x9F2), -(short)Word(0x9F4)),
                     (player.Velocity.X.RawValue >> 8, player.Velocity.Y.RawValue >> 8));
-                if (n < 920) continue;
-                var capsule = game.Entities.OfType<ArmorCapsule>().Single(e => e.Alive);
+                if (n < 820) continue;
+                var capsule = game.Entities.OfType<ArmorCapsule>().SingleOrDefault(e => e.Alive || e.Spawning);
+                Assert.Equal(ram[0xD58] != 0 && ram[0xD62] == 0x4D, capsule != null);
+                if (capsule == null) continue;
+                bodies++;
+                CheckBody(0xD58, capsule);
                 var hologram = game.Entities.OfType<X3ArmorCapsuleHologramEffect>().SingleOrDefault(e => e.Alive);
                 Assert.Equal(ram[0xD98] != 0, hologram != null);
+                if (hologram != null)
+                {
+                    speakers++;
+                    CheckBody(0xD98, hologram);
+                }
                 if (n is 921 or 1314)
                     Assert.Equal(0, player.CurrentAnimation.CurrentFrame);
                 if (n is >= 921 and <= 1313)
@@ -71,6 +80,23 @@ public sealed class X3CatfishCapsuleWaitTests
                 }
             }
             Assert.Equal(310, windowStates);
+            Assert.Equal(538, bodies);
+            Assert.Equal(386, speakers);
+
+            void CheckBody(int slot, XSharp.Engine.Entities.Sprite actor)
+            {
+                Assert.Equal(slot, actor.CameraEventSlotAddress);
+                Assert.Equal((Word(slot + 5) * 256 + ram[slot + 4], Word(slot + 8) * 256 + ram[slot + 7]),
+                    (actor.Origin.X.RawValue >> 8, actor.Origin.Y.RawValue >> 8));
+                if (ram[slot + 1] == 0) return;
+                Assert.Equal((byte?)ram[slot + 18], actor.ReleasedQueue);
+                Assert.Equal((ram[slot + 14] & 128) != 0, actor.Visible);
+                if (actor.Visible)
+                {
+                    Assert.Equal((ram[slot + 17] >> 4 & 3) - 2, actor.Layer);
+                    Assert.Equal(ram[slot + 23] & 127, actor.CurrentAnimation.CurrentFrame);
+                }
+            }
         }
         finally { game.Demo.StopPlayback(); }
     }

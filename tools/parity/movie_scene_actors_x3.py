@@ -36,6 +36,15 @@ GRAVITY_PLATFORM = ENTITIES + 'Objects.X3GravityWellPlatform'
 MOTOR = EFFECT + 'VerticalLiftMotor'
 TREAD = ENEMY + 'Caterkiller+TreadRecord'
 CAPSULE_WINDOW = ENTITIES + 'HUD.X3CapsuleDialogueHUD'
+CAPSULE = ENTITIES + 'Objects.ArmorCapsule'
+HOLOGRAM = EFFECT + 'X3ArmorCapsuleHologramEffect'
+CAPSULE_STATES = {
+    CAPSULE: {(2, 2, 0): 'Idle', (2, 2, 1): 'Idle', (2, 4, 0): 'WaitForCamera', (2, 4, 2): 'OpeningStart',
+              (2, 4, 4): 'Opening', (2, 6, 0): 'Open', (2, 6, 1): 'Open'},
+    HOLOGRAM: {(2, 0, 0): 'MaterializeStart', (2, 0, 1): 'Materialize', (2, 2, 0): 'WaitForDialogue',
+               (2, 2, 2): 'SpeakingFirst', (2, 2, 4): 'ExtensionDecision', (2, 4, 0): 'DematerializeStart',
+               (2, 4, 1): 'Dematerialize', (4, 4, 1): 'Retire'}
+}
 LOCK = ENTITIES + 'Triggers.CameraLockTrigger'
 CROSSING = ENTITIES + 'Triggers.ChangeDynamicPropertyTrigger'
 SCROLL = ENTITIES + 'Triggers.BackgroundScrollTrigger'
@@ -74,7 +83,8 @@ SHARDS = (ENEMY + 'CrablasterShellPiece', ENEMY + 'EarthCommanderFragment',
 # Body IDs follow the reviewed x3-actor-* reports. The independently
 # dispatched shots use their INativeProjectileContact.NativeProjectileId.
 STATIC = {
-    'enemy': {ENEMY + 'DrillWaying': 0x2B, ENEMY + 'HellCrusher': 0x30, ENEMY + 'HellCrusherPart': 0x30,
+    'enemy': {CAPSULE: 0x4D, HOLOGRAM: 0x5C,
+              ENEMY + 'DrillWaying': 0x2B, ENEMY + 'HellCrusher': 0x30, ENEMY + 'HellCrusherPart': 0x30,
               ENEMY + 'EarthCommander': 6, ENEMY + 'Caterkiller': 0x0B, CRAB: 0x11,
               ENEMY + 'MetaCapsule': 0x16, **dict.fromkeys(GUNS, 0x18), LIFT: 0x26,
               ENEMY + 'WallShock': 0x32, GRAVITY_PLATFORM: 0x37, SENSOR: 0x3D},
@@ -305,6 +315,18 @@ def effect(actor, slot, details):
 
 def body(actor, slot, details):
     kind = actor['type']
+    if kind in CAPSULE_STATES:
+        command = tuple(slot[1:4])
+        fields = dict(queue=(slot[18], details.get('queue')),
+                      capsulePhase=(CAPSULE_STATES[kind].get(command), details.get('capsulePhase')),
+                      drawRequested=(bool(slot[14] & 128), actor['visible']))
+        # Each actor's first visit selects the OBJ attributes. The script
+        # starts one visit later. Hologram blink suppresses only the draw.
+        if command != ((2, 2, 0) if kind == CAPSULE else (2, 0, 0)):
+            fields.update(animationFrame=(slot[23] & 127, details.get('animationFrame')),
+                          animationRemaining=(slot[19], details.get('animationRemaining')),
+                          animationFlags=(slot[15], details.get('animationFlags')))
+        return fields
     if kind == GRAVITY_PLATFORM:
         # $01:CC5E advances the light even when the deck is offscreen.
         # The sheet at +16 is independent of the animation flags.

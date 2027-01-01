@@ -15,7 +15,7 @@ public sealed partial class ArmorCapsule
     // $29:9300 replaces +05 and +08. Reapplying the map origin in
     // PostSpawn would clear the previous occupant's +04 and +07 bytes.
     protected override bool RestorePropertyOnSpawn(string name) =>
-        !(OwnsX2Slot && name == nameof(Origin)) && base.RestorePropertyOnSpawn(name);
+        !((OwnsX2Slot || OwnsX3Slot) && name == nameof(Origin)) && base.RestorePropertyOnSpawn(name);
 
     [XSharp.Serialization.NamedSnapshotOnly] private Vector? x2CameraMarker;
     internal Vector X2CameraMarker => Engine.UseOriginalObjectSlots && Engine.CurrentGame == OriginalGame.X2 &&
