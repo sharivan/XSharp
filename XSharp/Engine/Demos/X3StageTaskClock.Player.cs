@@ -17,23 +17,29 @@ internal sealed partial class X3StageTaskClock
             var old = before.Actors[PlayerPage];
             var now = after.Actors[PlayerPage];
             var charge = before.Charge;
-            bool rise = after.Movement == PlayerState.JUMP;
+            bool rise = after.Movement is PlayerState.JUMP or PlayerState.GOING_UP;
+            bool fall = before.Movement == PlayerState.FALL;
             bool carried = before.Actors.Values.Any(a => a.Carried);
             bool idle = before.Movement == PlayerState.STAND;
             if (idle && (old.Right != now.Right || old.Motion != now.Motion || old.Motion.Vx != 0 || carried ||
                 old.Image is < 0 or > 2 || now.Image is < 0 or > 2 || (input.Held & 0x0F80) != 0))
                 return false;
             bool cancel = before.Movement == PlayerState.JUMP && after.Movement == PlayerState.FALL;
-            bool airborne = rise || cancel;
+            bool airborne = rise || cancel || fall;
+            bool coast = fall && now.Motion.Vx == 0 && (input.Held & 0x300) == 0;
+            if (fall && (!carried || old.Right != now.Right || old.Motion.Vy >= 0 || old.Motion.Vy < -1408 ||
+                now.Motion.Vy != old.Motion.Vy - 64 || (input.Held & 0x800) != 0 ||
+                !coast && old.Motion.Vx != now.Motion.Vx || old.Image is < 34 or > 36 || now.Image is < 34 or > 36))
+                return false;
             if (cancel && (!carried || old.Right != now.Right || old.Motion.Vy <= 0 || now.Motion.Vy != -64 ||
                 old.Motion.Vx != now.Motion.Vx || old.Image is not (32 or 33) || now.Image != 34 ||
                 (input.Held & 0x8800) != 0 || (input.Previous & 0x8000) == 0))
                 return false;
             bool firstRise = rise && old.Motion.Vx == 0;
-            if (rise && (!carried || old.Right != now.Right || old.Motion.Vy <= 64 ||
+            if (rise && (!carried || old.Right != now.Right || old.Motion.Vy <= 0 ||
                 now.Motion.Vy != old.Motion.Vy - 64 || (input.Held & 0x8800) != 0x8000 ||
                 (firstRise ? old.Image is not (58 or 59) || now.Image != 32 || (input.Held & 0x80) == 0 :
-                    old.Motion.Vx != now.Motion.Vx || old.Image is not (32 or 33) || now.Image is not (32 or 33))))
+                    old.Motion.Vx != now.Motion.Vx || old.Image is < 32 or > 34 || now.Image is < 32 or > 34)))
                 return false;
             bool preWalk = before.Movement == PlayerState.PRE_WALK;
             bool walking = preWalk && after.Movement == PlayerState.WALK;
@@ -53,12 +59,12 @@ internal sealed partial class X3StageTaskClock
                 return false;
             bool dash = release || !idle && !airborne && !recover && x.Dashing;
             bool start = dash && before.Movement == PlayerState.WALK;
-            byte action = (byte)(idle ? 0 : cancel ? 8 : rise ? 6 : release ? 0x20 : dash ? 0x14 : preWalk && !walking ? 2 : 4);
+            byte action = (byte)(idle ? 0 : fall || cancel ? 8 : rise ? 6 : release ? 0x20 : dash ? 0x14 : preWalk && !walking ? 2 : 4);
             byte facing = (byte)(now.Right ? 0x62 : 0x22);
             ushort box = (ushort)(dash ? 0xB418 : 0xB404);
             if (x.PlayingX3Zero || x.MountedVehicle != null || x.Underwater || x.InputLocked ||
                 (!airborne || firstRise) && Material(old.X, old.Y + 17) != 0x3B ||
-                !idle && (input.Held & 0x300) != (now.Right ? 0x100 : 0x200) || (input.Pressed & 0xC030) != 0)
+                !idle && !coast && (input.Held & 0x300) != (now.Right ? 0x100 : 0x200) || (input.Pressed & 0xC030) != 0)
                 return false;
             target = Box(now, facing, box);
             var startMotion = old.Motion with { Vx = now.Motion.Vx, Vy = cancel ? (short)0 : old.Motion.Vy };
@@ -232,7 +238,12 @@ internal sealed partial class X3StageTaskClock
             // D041/D044 and D071/D074 are neighboring one-tick cells
             // with identical images. Only the last two-tick cell loops.
             bool sameDash = dash && old.Image == now.Image && before.DashTicks == 1;
-            if (sameDash && now.Image is 55 or 58 && after.DashTicks == 1)
+            // The last cells of the armed rise and fall both loop
+            // to themselves. A same-image tick alone is insufficient.
+            if ((rise && now.Image == 34 || fall && now.Image == 36) && old.Image == now.Image &&
+                before.Ticks == 1 && after.Ticks == 4)
+                display += X3AnimationTick.MinimumCycles(PlayerPage, true) + X3AnimationTick.LoopCycles(PlayerPage);
+            else if (sameDash && now.Image is 55 or 58 && after.DashTicks == 1)
                 display += X3AnimationTick.MinimumCycles(PlayerPage, true);
             else if (sameDash && now.Image is 56 or 59 && after.DashTicks == 2)
                 display += X3AnimationTick.MinimumCycles(PlayerPage, true) + X3AnimationTick.LoopCycles(PlayerPage);
@@ -288,7 +299,7 @@ internal sealed partial class X3StageTaskClock
     {
         3 => [13, 11],
         25 => [16, 16, 2],
-        26 => [16, 16, 3],
+        26 or 35 => [16, 16, 3],
         43 => [16, 16, 4],
         4 => [15, 13],
         5 or 6 or 12 or 81 => [16, 15],
@@ -297,7 +308,7 @@ internal sealed partial class X3StageTaskClock
         9 => [15, 12],
         10 => [16, 16],
         0 or 1 or 11 or 32 => [16, 16, 1],
-        33 => [16, 16, 5],
+        33 or 36 => [16, 16, 5],
         34 => [16, 16, 2],
         54 or 55 or 56 or 57 or 58 => [16, 16, 7],
         59 => [16, 16, 9],

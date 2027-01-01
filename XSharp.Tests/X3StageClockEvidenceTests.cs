@@ -110,7 +110,9 @@ public sealed class X3StageClockEvidenceTests
             2976, 2977, 2978, 4382, 4385, 4393, 4428, 4429, // Body and rotor shatter pieces.
             2973,                          // Shield damage followed by the upper arc clear.
             288, 289, 1581, 1582, 1583, 1584, 1585, // Neutral visits during walk recovery and projectile sweeps.
-            2120, 2124, 2128, 2132, 2306, 2314, 2318, 2322 // Blinks, including an empty upload and the loop.
+            2120, 2124, 2128, 2132, 2306, 2314, 2318, 2322, // Blinks, including an empty upload and the loop.
+            2865, 2866, 2867, 2871, 2924, 2927, 2928, 2938, // Continued rise, fall and the last upward acceleration.
+            2944, 2945, 2946, 2950, 4143, 4145, 4146, 4148, 4149, 4150 // Zero steering and the fall loop.
         ];
         foreach (int task in exact) Assert.Contains(task, measured.Keys);
         Assert.Contains(2910, measured.Keys);
@@ -152,8 +154,8 @@ public sealed class X3StageClockEvidenceTests
         Assert.Empty(measured);
         Assert.True(commandVisits >= 5481, $"Only {commandVisits} player command visits compared.");
         // Future projections can still have conservative estimates.
-        Assert.True(exactCpu >= 1458, $"Only {exactCpu} supported sweeps matched the CPU budget.");
-        Assert.True(exactDevice >= 1460, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
+        Assert.True(exactCpu >= 1609, $"Only {exactCpu} supported sweeps matched the CPU budget.");
+        Assert.True(exactDevice >= 1611, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
     }
 
     private static ushort Word(byte[] ram, int at) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(at));
