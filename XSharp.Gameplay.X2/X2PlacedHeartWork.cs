@@ -34,13 +34,27 @@ public readonly partial record struct X2PlacedHeartWork(int HandlerMasterCycles,
         return (loader.TilePage(0x36), (byte)(loader.Attributes(0x36) | bank06[0x2F78 + loader.Stage]));
     }
 
+    // Only the Moth entrance has a reviewed $06:AF78 stage modifier.
+    internal static (byte TilePage, byte Attributes) EntryGraphics(X2ObjectGraphicsLoader loader) =>
+        loader.Stage == 1 ? (loader.TilePage(0x36), (byte)(loader.Attributes(0x36) | 0x20))
+        : throw new NotSupportedException("Unknown X2 heart palette modifier.");
+
     /// <summary>Supply the old camera, early player pose and a complete 48-byte item slot.</summary>
     public static X2PlacedHeartWork Visit(Span<byte> slot, ReadOnlySpan<byte> bank2F,
         ushort cameraX, ushort cameraY, X2PlayerDispatchState player, X2HeartInventory inventory,
         Func<ushort, ushort, byte> readTile, (byte TilePage, byte Attributes) graphics)
     {
-        if (slot.Length != 48 || bank2F.Length != 0x8000)
-            throw new ArgumentException("Supply a full X2 item slot and animation bank.");
+        if (bank2F.Length != 0x8000)
+            throw new ArgumentException("Supply a full X2 animation bank.", nameof(bank2F));
+        return VisitEntry(slot, cameraX, cameraY, player, inventory, readTile, graphics, bank2F);
+    }
+
+    internal static X2PlacedHeartWork VisitEntry(Span<byte> slot, ushort cameraX, ushort cameraY,
+        X2PlayerDispatchState player, X2HeartInventory inventory, Func<ushort, ushort, byte> readTile,
+        (byte TilePage, byte Attributes) graphics, ReadOnlySpan<byte> bank2F = default)
+    {
+        if (slot.Length != 48)
+            throw new ArgumentException("Supply a full X2 item slot.", nameof(slot));
         if (slot[0] is not (1 or 129) || slot[10] != 0x0B || Word(slot, 12) == 0)
             throw new NotSupportedException("Expected a linked X2 heart.");
         ArgumentNullException.ThrowIfNull(readTile);

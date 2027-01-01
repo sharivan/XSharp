@@ -94,11 +94,13 @@ public readonly struct X2Cx4SpriteWork
                 foreach (int dy in body)
                     if (origin + dy is >= -15 and < 224) ++accepted;
             }
-            else if (record.Group == 0x11 && frame <= 2)
+            else if (record.Group == 0x11 && frame <= 2 || record.Group == 0x38 && frame <= 3)
             {
                 // Two components in each row. The upper row can still
                 // be clipped as the camera admits the lower row.
                 count = 4;
+                if (record.Group == 0x38)
+                    origin += frame switch { 0 => -1, 2 => 1, _ => 0 };
                 if (origin is >= -15 and < 224) accepted += 2;
                 if (origin - 8 is >= -15 and < 224) accepted += 2;
             }

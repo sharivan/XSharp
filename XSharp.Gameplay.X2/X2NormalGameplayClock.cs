@@ -355,15 +355,21 @@ public sealed partial class X2NormalGameplayClock
         SnesBusterChargeControl.State charge, byte health, bool arms, ReadOnlySpan<int> pool0D18,
         ReadOnlySpan<int> pool10D8, ReadOnlySpan<int> pool1518, ReadOnlySpan<int> pool1318 = default)
     {
+        VisitChargeParticle(particle, charge, health, arms);
+        return ResolvePlayer(floorState2F, skip64, readTile, pool10D8: pool10D8,
+            pool0B48: particle.HandlerMasterCycles == 0 ? [] : [particle.HandlerMasterCycles],
+            pool0D18: pool0D18, pool1518: pool1518, pool1318: pool1318);
+    }
+
+    internal void VisitChargeParticle(X2ChargeParticleTask particle, SnesBusterChargeControl.State charge,
+        byte health, bool arms)
+    {
         ArgumentNullException.ThrowIfNull(particle);
         if (Phase != X2NormalGameplayPhase.Terrain)
             throw new InvalidOperationException("Expected the X2 effect pass before terrain.");
         var trigger = particle.Visit(Player.Arm.TriggerA5, charge, health, arms,
             (ushort)(Player.Motion.XRaw >> 8), (ushort)(Player.Motion.YRaw >> 8), Player.Flags11, CameraX, CameraY);
         Player = Player with { Arm = Player.Arm with { TriggerA5 = trigger } };
-        return ResolvePlayer(floorState2F, skip64, readTile, pool10D8: pool10D8,
-            pool0B48: particle.HandlerMasterCycles == 0 ? [] : [particle.HandlerMasterCycles],
-            pool0D18: pool0D18, pool1518: pool1518, pool1318: pool1318);
     }
 
     // $29:D298 updates the player's gravity for the next movement visit.

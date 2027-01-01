@@ -14,6 +14,8 @@ internal sealed class X2EntryMovement
     private bool released;
     private byte floorState;
     internal byte Lives { get; private set; }
+    internal X2HeartInventory Inventory { get; private set; }
+    internal byte Acquisition { get; private set; }
     internal byte[] Items { get; }
     internal X2Cx4SpriteRecord? Pickup { get; private set; }
 
@@ -34,6 +36,8 @@ internal sealed class X2EntryMovement
             fractions[i] = ram[0x1818 + 32 * i + 7];
         }
         Lives = ram[0x1FB3];
+        Inventory = new(ram[0x1FD1], ram[0x1FD1], ram[0x1FD3], ram[0x1F1D] != 0);
+        Acquisition = ram[0x1F4F];
         Items = ram.Slice(0x1518, 0x300).ToArray();
         for (int i = 0; i < Items.Length; i += 48)
             if (Items[i] != 0)
@@ -44,7 +48,7 @@ internal sealed class X2EntryMovement
     }
 
     internal X2NmiAudioState Dispatch(X2NormalGameplayClock clock, X2TeleportPlayer teleport,
-        Func<ushort, ushort, byte> tile, byte health, bool arms)
+        Func<ushort, ushort, byte> tile, bool arms)
     {
         if (charge == null)
         {
@@ -55,7 +59,7 @@ internal sealed class X2EntryMovement
         }
         if ((clock.Pressed & 0x30) != 0)
             throw new NotSupportedException("The X2 entrance charge changed weapon.");
-        if (released) return VisitArm(clock, tile, health);
+        if (released) return VisitArm(clock, tile);
         if (!charge.Charging || (clock.Pressed & 0x4000) != 0)
             throw new NotSupportedException("The X2 entrance needs a running charge.");
         released = (clock.Held & 0x4000) == 0;
@@ -77,11 +81,11 @@ internal sealed class X2EntryMovement
         floorState = clock.Player.Mode is 6 or 8 or 0x4E or 0x54 or 0x5E or 0x56 ? (byte)8 : (byte)0;
         Span<int> enemies = stackalloc int[15];
         int count = Actors.Visit(clock, tile, ref Occupied, enemies, commands, floorState);
-        clock.ResolveChargingPlayer(floorState, 0, tile, Particle, charge.Snapshot, health, arms, enemies[..count]);
+        clock.ResolveChargingPlayer(floorState, 0, tile, Particle, charge.Snapshot, Inventory.Health, arms, enemies[..count]);
         return PendingCommand();
     }
 
-    private X2NmiAudioState VisitArm(X2NormalGameplayClock clock, Func<ushort, ushort, byte> tile, byte health)
+    private X2NmiAudioState VisitArm(X2NormalGameplayClock clock, Func<ushort, ushort, byte> tile)
     {
         var prior = clock.Player;
         Flight = clock.DispatchAirborneBuster(Arm, Occupied, tile, out var dispatch);
@@ -99,7 +103,7 @@ internal sealed class X2EntryMovement
             prior.Mode == 0 && dispatch.Player.Mode == 0x20) commands.Enqueue(10);
 
         Span<int> pickups = stackalloc int[1];
-        int collected = VisitPickup(clock, tile, health, pickups);
+        int collected = VisitPickup(clock, tile, pickups, out var grant);
         if (dispatch.ChargeParticleRequested)
         {
             // $08:BC54 reuses the actual $0B48 pool after the last trail.
@@ -107,6 +111,8 @@ internal sealed class X2EntryMovement
             commands.Enqueue(2);
         }
         Span<int> enemies = stackalloc int[15];
+        if (grant.HasValue && Actors.Occupied != 0)
+            throw new NotSupportedException("The X2 heart pause requires an empty enemy pool.");
         int count = Actors.Visit(clock, tile, ref Occupied, enemies, commands, floorState, Arm,
             Arm.WeaponMask == 0 ? [] : Flight.Weapons, Flight.Launch?.Posted1F1E ?? 0);
         // $BA5B and $BA31 reset +2F for sliding and landing. Kicking
@@ -115,15 +121,22 @@ internal sealed class X2EntryMovement
             floorState = 0;
         else if (dispatch.Player.Mode == 8 && prior.Mode != 8)
             floorState = 8;
+        scoped ReadOnlySpan<int> armEffects = Flight.EffectHandlers;
         if (Particle.Active)
         {
-            if (!Flight.EffectHandlers.IsEmpty)
+            if (!armEffects.IsEmpty)
                 throw new NotSupportedException("The X2 arm trails still own the charge pool.");
-            clock.ResolveChargingPlayer(floorState, 0, tile, Particle, Flight.Player.ArmCharge, health,
-                true, enemies[..count], Flight.WeaponHandlers, pickups[..collected]);
+            clock.VisitChargeParticle(Particle, Flight.Player.ArmCharge, Inventory.Health, true);
+            armEffects = Particle.HandlerMasterCycles == 0 ? [] : [Particle.HandlerMasterCycles];
+        }
+        if (grant is { } heart)
+        {
+            clock.ResolveHeartGrant(heart, Inventory, Flight.WeaponHandlers, armEffects, floorState, tile);
+            if (heart.Award is { } award)
+                Inventory = award with { Health = (byte)(award.Health & 127) };
         }
         else
-            clock.ResolvePlayer(floorState, 0, tile, Flight.WeaponHandlers, Flight.EffectHandlers,
+            clock.ResolvePlayer(floorState, 0, tile, Flight.WeaponHandlers, armEffects,
                 pool1518: pickups[..collected], pool0D18: enemies[..count]);
         return PendingCommand();
     }
@@ -132,21 +145,41 @@ internal sealed class X2EntryMovement
     private X2NmiAudioState PendingCommand() =>
         commands.TryDequeue(out byte command) ? new(true, true, command) : default;
 
-    private int VisitPickup(X2NormalGameplayClock clock, Func<ushort, ushort, byte> tile, byte health,
-        Span<int> handlers)
+    private int VisitPickup(X2NormalGameplayClock clock, Func<ushort, ushort, byte> tile,
+        Span<int> handlers, out X2PlacedHeartWork? grant)
     {
         Pickup = null;
+        grant = null;
         int count = 0;
         for (int i = 0; i < Items.Length; i += 48)
         {
             if (Items[i] == 0) continue;
             if (count != 0) throw new NotSupportedException("Multiple X2 item visits.");
-            var item = X2PlacedLifeWork.VisitEntry(Items.AsSpan(i, 48), clock.CameraX, clock.CameraY,
-                clock.Player, health, tile, Lives);
-            handlers[count++] = item.HandlerMasterCycles;
-            if (item.Sprite is { } sprite) Pickup = sprite with { OwnerAddress = (ushort)(0x1518 + i) };
-            if (item.UpdatedLives.HasValue) Lives = item.UpdatedLives.Value;
-            if (item.SoundRequest.HasValue) commands.Enqueue(item.SoundRequest.Value);
+            var slot = Items.AsSpan(i, 48);
+            X2Cx4SpriteRecord? draw;
+            byte? sound;
+            if (slot[10] == 0x0B)
+            {
+                var item = X2PlacedHeartWork.VisitEntry(slot, clock.CameraX, clock.CameraY, clock.Player,
+                    Inventory, tile, X2PlacedHeartWork.EntryGraphics(clock.Loader));
+                handlers[count++] = item.HandlerMasterCycles;
+                Inventory = Inventory with { Owned = item.Owned };
+                Acquisition = item.Acquisition ?? Acquisition;
+                if (item.PausesActors || item.HeldOnEntry) grant = item;
+                draw = item.Sprite;
+                sound = item.SoundRequest;
+            }
+            else
+            {
+                var item = X2PlacedLifeWork.VisitEntry(slot, clock.CameraX, clock.CameraY,
+                    clock.Player, Inventory.Health, tile, Lives);
+                handlers[count++] = item.HandlerMasterCycles;
+                if (item.UpdatedLives.HasValue) Lives = item.UpdatedLives.Value;
+                draw = item.Sprite;
+                sound = item.SoundRequest;
+            }
+            if (draw is { } sprite) Pickup = sprite with { OwnerAddress = (ushort)(0x1518 + i) };
+            if (sound.HasValue) commands.Enqueue(sound.Value);
         }
         return count;
     }

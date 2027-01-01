@@ -50,7 +50,7 @@ public sealed class X2RuntimeReadyTests
     }
 
     [BizHawkCaptureTheory("XSHARP_TEST_MOVIES")]
-    [InlineData("Moth Stage (begin with neons)", null, 2295702470L, 288, 623)]
+    [InlineData("Moth Stage (begin with neons)", null, 2295702470L, 288, 917)]
     [InlineData("Moth Stage (begin with burner)", "item_tracer", 2295723112L, 287, 340)]
     [InlineData("Moth Stage (slope jumps)", null, null, 0, 0)]
     public void OnlyAnUnassistedBlockedStartResumesTheTransfer(
@@ -157,7 +157,7 @@ public sealed class X2RuntimeReadyTests
             Assert.Equal(clock.Player.Motion.YRaw << 8, game.Player.Origin.Y.RawValue);
             Assert.Equal(clock.CameraX, game.Camera.Left.Floor());
             Assert.Equal(clock.CameraY, game.Camera.Top.Floor());
-            Assert.Equal(display > 210, clock.CameraY != start.CameraY);
+            Assert.Equal(display is > 210 and < 669 or >= 840, clock.CameraY != start.CameraY);
             if (display >= 467)
             {
                 Assert.Equal(new X2TracerPlacement(1, 816, 768, 0xFA25), stage.Marker);
@@ -178,7 +178,20 @@ public sealed class X2RuntimeReadyTests
                 Assert.Equal(0xFA2A, stage.Triggers[0].PlacementAddress);
                 Assert.Equal(0xFA2F, stage.Triggers[1].PlacementAddress);
                 Assert.Equal(new X2EntryCameraLock(800, 800, 832, 960, 512, 760), stage.Gate(1));
-                if (display >= 468) Assert.Equal(0xEF4D, stage.Display.Triggers[1].CameraScratch!.Value.Pointer);
+                bool paused = display is >= 686 and < 775;
+                Assert.All(stage.Display.Triggers, visit => Assert.Equal(paused, visit.Held));
+                if (paused)
+                    Assert.All(stage.Display.Triggers, visit => Assert.Null(visit.CameraScratch));
+                else if (display >= 468)
+                    Assert.Equal(0xEF4D, stage.Display.Triggers[1].CameraScratch!.Value.Pointer);
+                if (display >= 623)
+                {
+                    Assert.Equal(display is >= 686 and <= 775 ? 6 : 0, stage.Acquisition);
+                    Assert.Equal(display < 686 ? 0xB6 : 0xB7, stage.Inventory.Owned);
+                    Assert.Equal(display < 770 ? 26 : display < 774 ? 27 : 28, stage.Inventory.Capacity);
+                    Assert.Equal(stage.Inventory.Capacity, stage.Inventory.Health);
+                    Assert.Equal(paused, (stage.Items[0] & 0x80) != 0);
+                }
             }
             else if (display < 221 || clock.CameraX > 224)
                 Assert.Empty(stage.Triggers.ToArray());
@@ -383,8 +396,13 @@ public sealed class X2RuntimeReadyTests
             // The second interruption follows the HUD and precedes $812B.
             arrivals.Add((display == 490 ? 491 : completion, 0x812B, stage.Display.SlotAcknowledgement));
         }
-        game.AdvanceMovieLogic();
-        Assert.Null(game.Demo.X2StageAdmission);
+        if (through == game.Demo.FrameCount)
+            Assert.Equal(DemoMode.Completed, game.Demo.Mode);
+        else
+        {
+            game.AdvanceMovieLogic();
+            Assert.Null(game.Demo.X2StageAdmission);
+        }
         Assert.False(game.Demo.TaskHeld);
         Assert.NotEqual(start.CameraY, game.Camera.Top.Floor());
         Assert.Equal(through >= 491 ? 2 : 0, held);
@@ -415,6 +433,8 @@ public sealed class X2RuntimeReadyTests
         scene.Position = display * ram.Length;
         scene.ReadExactly(ram);
         Assert.Equal(ram[0x9CC], stage.Clock.LogicCounter);
+        Assert.Equal(Word(ram, 0x1E5D), stage.Clock.CameraX);
+        Assert.Equal(Word(ram, 0x1E60), stage.Clock.CameraY);
         var effect = ram.Slice(0x0B48, 32);
         Assert.Equal(effect[0] != 0 && effect[10] == 1, stage.Particle.Active);
         if (stage.Particle.Active)
@@ -429,12 +449,16 @@ public sealed class X2RuntimeReadyTests
             Assert.Equal(effect[23] & 127, particle.Image);
         }
         Assert.Equal(ram[0x1FB3], stage.Lives);
+        Assert.Equal(ram[0x1F4F], stage.Acquisition);
+        Assert.Equal(ram[0x9FF], stage.Inventory.Health);
+        Assert.Equal(ram[0x1FD1], stage.Inventory.Capacity);
+        Assert.Equal(ram[0x1FD3], stage.Inventory.Owned);
+        Assert.Equal(ram[0x1F1D] != 0, stage.Inventory.PickupBlocked);
         Assert.Equal(ram[0x1518], stage.Items[0]);
         if (stage.Items[0] != 0)
         {
             var item = ram.Slice(0x1518, 48);
-            Assert.Equal(item[..24].ToArray(), stage.Items[..24].ToArray());
-            Assert.Equal(item[26..34].ToArray(), stage.Items[26..34].ToArray());
+            Assert.Equal(item.ToArray(), stage.Items[..48].ToArray());
         }
         for (int i = 0; i < 15; ++i)
         {

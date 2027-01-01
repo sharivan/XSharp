@@ -12,7 +12,7 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
     private readonly X2TeleportPlayer player;
     private readonly X2CameraBoundsControl bounds = new();
     private readonly Func<ushort, ushort, byte> tile;
-    private readonly byte stage, capacity, equipment;
+    private readonly byte stage, equipment;
     private readonly X2CameraPlacementStream? columns;
     private readonly BaseEngine engine;
     private readonly X2EntryMovement movement;
@@ -20,6 +20,8 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
     internal X2ChargeParticleTask Particle => movement.Particle;
     internal ReadOnlySpan<byte> Items => movement.Items;
     internal byte Lives => movement.Lives;
+    internal X2HeartInventory Inventory => movement.Inventory;
+    internal byte Acquisition => movement.Acquisition;
     internal X2ArmFlightWork? Flight => movement.Flight;
     internal ReadOnlySpan<byte> SmallFractions => movement.SmallFractions;
     internal X2PendingEnemy? PendingEnemy { get; private set; }
@@ -43,7 +45,6 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
         this.engine = engine;
         var ram = start.LowRam.Span;
         stage = (byte)start.Stage;
-        capacity = (byte)start.HealthCapacity;
         equipment = ram[0x1FD0];
         columns = X2CameraPlacementStream.Read(engine.CurrentLevelPackage);
         // $DACB tests the whole header. A nonzero high byte excludes
@@ -97,11 +98,11 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
             PendingEnemy = null;
             if (player.Action != 0x22)
             {
-                audio = movement.Dispatch(Clock, player, tile, capacity, (equipment & 2) != 0);
+                audio = movement.Dispatch(Clock, player, tile, (equipment & 2) != 0);
                 return Finish();
             }
             byte step = player.Step, phase = player.Charge.Phase;
-            Clock.DispatchTeleport(player, [], tile, Particle, capacity, equipment);
+            Clock.DispatchTeleport(player, [], tile, Particle, Inventory.Health, equipment);
             // Only pending port work affects the following interrupt.
             audio = step == 0 ? new(true, true, 0x10)
                 : phase == 2 && player.Charge.Phase == 4 ? new(true, true, 2)
@@ -117,7 +118,15 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
 
     private bool Finish()
     {
-        Clock.TrackCamera(bounds);
+        bool paused = Clock.Phase == X2NormalGameplayPhase.HeldActors;
+        if (!paused) Clock.TrackCamera(bounds);
+        else
+        {
+            // The negative palette actor still runs. The invisible marker
+            // remains linked but only its draw gate is inspected.
+            ulong resident = (Palette?.Occupied ?? 0) | (Marker is { } owner ? 1UL << owner.Slot : 0);
+            if (movement.Occupied != resident) return false;
+        }
         Span<int> small = stackalloc int[40];
         Span<X2Cx4SpriteRecord> sprites = stackalloc X2Cx4SpriteRecord[64];
         Span<X2Cx4SpriteRecord> behind = stackalloc X2Cx4SpriteRecord[48];
@@ -126,8 +135,8 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
         int handlers = 0, count = 0, sparks = 0, rear = 0;
         if (Palette is { } palette)
             small[handlers++] = palette.Visit(Clock.Loader.Queue, (ushort)(Clock.Player.Motion.XRaw >> 8),
-                (ushort)(Clock.Player.Motion.YRaw >> 8), capacity);
-        if (Marker is { } marker)
+                (ushort)(Clock.Player.Motion.YRaw >> 8), Inventory.Health);
+        if (!paused && Marker is { } marker)
         {
             small[handlers++] = X2SmallObjectWorkPlanner.ItemTracerMarker(marker.X, marker.Y, Clock.CameraX,
                 Clock.CameraY, true, out bool retired);
@@ -194,9 +203,10 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
             CollectMagneticFields = true,
             EntryLocks = gates
         };
-        Display = Clock.CompleteDisplay([], stage, small[..handlers], triggers, capacity, capacity, true,
+        Display = Clock.CompleteDisplay([], stage, small[..handlers], triggers, Inventory.Health, Inventory.Capacity, true,
             sprites[..count], behind[..rear], previousResident: true, commandResident: true, placements: placements,
-            enemyLinks: Actors.Links, priorityCounts: counts, itemSlots: Items, audio: audio);
+            enemyLinks: Actors.Links, priorityCounts: counts, itemSlots: Items, audio: audio,
+            heldHiddenSmall: paused && Marker.HasValue ? 1 : 0, acquisition: Acquisition);
         if (!placements.ItemSlots.IsEmpty)
         {
             if (Flight == null) return false;

@@ -131,6 +131,7 @@ public sealed class X2ReadyAdmissionTests
     [InlineData(0x0D, 17)]
     [InlineData(0x0D, 0x12)]
     [InlineData(0x11, 0)]
+    [InlineData(0x38, 0)]
     [InlineData(0x7D, 0)]
     [InlineData(0x7D, 2)]
     [InlineData(0x7D, 3)]
@@ -152,13 +153,34 @@ public sealed class X2ReadyAdmissionTests
     }
 
     [WithSource]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void OnlyTheReviewedStageSuppliesTheHeartPaletteModifier(int stage)
+    {
+        var loader = new X2ObjectGraphicsLoader();
+        loader.Request(stage, 0);
+        if (stage != 1)
+        {
+            Assert.Throws<NotSupportedException>(() => X2PlacedHeartWork.EntryGraphics(loader));
+            return;
+        }
+        var bank = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!).AsSpan(6 * 32768, 32768);
+        Assert.Equal(X2PlacedHeartWork.Graphics(loader, bank), X2PlacedHeartWork.EntryGraphics(loader));
+    }
+
+    [WithSource]
     [InlineData(0x11, 0)]
     [InlineData(0x11, 1)]
     [InlineData(0x11, 2)]
+    [InlineData(0x38, 0)]
+    [InlineData(0x38, 1)]
+    [InlineData(0x38, 2)]
+    [InlineData(0x38, 3)]
     [InlineData(0x7D, 4)]
     [InlineData(0x7D, 14)]
     [InlineData(0x7D, 21)]
-    public void ExtraLifeAndDiskBoyAccountForRowsCrossingEitherEdge(byte group, byte frame)
+    public void PickupsAndDiskBoyAccountForRowsCrossingEitherEdge(byte group, byte frame)
     {
         var image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
         for (int y = -48; y <= 256; ++y)
