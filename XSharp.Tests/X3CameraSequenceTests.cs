@@ -101,9 +101,9 @@ public sealed class X3CameraSequenceTests
             701, 3922, 2365, 690912, []);
 
     [PrivateScene(dialogue: true)]
-    public void ClimbKeepsEightHoldsThroughTheWindowUpToTheMessageTask() =>
+    public void ClimbKeepsEightHoldsThroughDialogueAndTheFinalReturn() =>
         Check("AC", "25A03FA2FF4445B780418A3E58A82549A5377F0E7F7D221579BA0D0F0D0DF9EB",
-            1047, 7674, 3816, 1040256, [155, 161, 192, 237, 239, 242, 245, 249]);
+            1355, 9099, 4487, 1273770, [155, 161, 192, 237, 239, 242, 245, 249]);
 
     private sealed record Bus(int Sample, byte[] Widths, int TotalHdma);
 
@@ -142,6 +142,7 @@ public sealed class X3CameraSequenceTests
         using var reader = new StreamReader(data);
 
         var buses = key == "AC" ? ReadBuses() : [];
+        int messages = 0, messageCpu = 0;
         int windows = 0, requests = 0, actorHdma = 0, hdma = 0;
         int sample = 1, count = 0, records = 0, dma = 0, payload = 0;
         var holds = new List<int>();
@@ -169,18 +170,17 @@ public sealed class X3CameraSequenceTests
             var current = run.Current;
             var admitted = current.NormalHandler;
             CheckPost(admitted.First, admitted.Second, current.TaskCounter, admitted.VideoCounter);
-            X3CameraVisit Advance() => run.Advance(row.Front, row.Memory, live, row.Group,
+            // Keep the initial $60 request. Remove all continuation descriptors,
+            // message stacks, scroll, row, visibility and batch state.
+            if (row.Memory[0x60] == 2)
+                row.Memory.AsSpan(0x60, 16).Clear();
+            row.Memory.AsSpan(0x1C0, 64).Clear();
+            row.Memory.AsSpan(0x1F4A, 5).Clear();
+            row.Memory.AsSpan(0x1F50, 2).Clear();
+            var visit = run.Advance(row.Front, row.Memory, live, row.Group,
                 Joy(sample), Joy(sample + 1), portReady: true, actorBus: bus?.Widths ?? []);
-            if (row.Memory[0x60] != 0)
-            {
-                Assert.Equal(("AC", 1056, 1), (key, sample, row.Memory[0x60]));
-                Assert.Throws<NotSupportedException>(() => Advance());
-                Assert.Equal(row.Player, run.NextPlayerAt);
-                Assert.Equal(current, run.Current);
-                break;
-            }
-
-            var visit = Advance();
+            if (visit.MessageCycles != 0) messages++;
+            messageCpu += visit.MessageCycles;
             Assert.Equal((row.Stalls, bus?.TotalHdma ?? 0), (visit.ActorHdma, visit.TotalHdma));
             if (bus != null) windows++;
             requests += visit.Requests;
@@ -204,11 +204,13 @@ public sealed class X3CameraSequenceTests
         Assert.Equal(expectedHolds, holds);
         Assert.Equal((visits, sprites, transfers, bytes), (count, records, dma, payload));
         if (key == "AC")
-            Assert.Equal((88, 19656, 148228, 649466), (windows, requests, actorHdma, hdma));
-        else
         {
-            Assert.Null(run.NextPlayerAt);
-            Assert.Equal(movie.FrameCount + 1, sample);
+            Assert.Equal((307, 68787, 520844, 2271812), (windows, requests, actorHdma, hdma));
+            Assert.Equal((166, 606220), (messages, messageCpu));
         }
+        else
+            Assert.Equal((0, 0), (messages, messageCpu));
+        Assert.Null(run.NextPlayerAt);
+        Assert.Equal(movie.FrameCount + 1, sample);
     }
 }

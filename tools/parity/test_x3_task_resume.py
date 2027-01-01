@@ -8,7 +8,28 @@ import os
 import unittest
 
 import annotated_routines as asm
-from native_probe import I, Z, Probe
+from native_probe import I, M, X, Z, Probe
+
+
+class IndexedReads(list):
+    """Collect absolute indexed page crossings with the live pre-instruction registers."""
+
+    def __init__(self, cpu):
+        super().__init__()
+        self.cpu = cpu
+        self.crossings = set()
+
+    def clear(self):
+        super().clear()
+        self.crossings.clear()
+
+    def append(self, pc):
+        p = self.cpu
+        item = p.executed[pc, p.p & (M | X)]
+        _, mode = asm.OPCODES[item.raw[0]]
+        if mode in ("wx", "wy") and item.raw[1] + (p.x if mode == "wx" else p.y) > 255:
+            self.crossings.add(len(self))
+        super().append(pc)
 
 
 class Task(Probe):
@@ -17,6 +38,7 @@ class Task(Probe):
     def __init__(self, image, **registers):
         super().__init__(image, db=6, **registers)
         self.calls = []
+        self.trace = IndexedReads(self)
         for source, destination, length in ((0x088000, 0x7E2000, 0x622), (0x00D7B5, 0x7E26E5, 16)):
             for index, value in enumerate(asm.read(image, source, length)):
                 self.put(destination + index, value)
@@ -49,8 +71,8 @@ class Task(Probe):
         assert pc == self._pull(24)
 
 
-def cost(item, taken):
-    """Bus counts for this slow-bank path, aligned D and no indexed page carry."""
+def cost(item, taken, crossed=False):
+    """Bus counts for this slow-bank path, aligned D and explicit indexed page carry."""
     op, mode = asm.OPCODES[item.raw[0]]
     m, x = item.m // 8, item.x // 8
     width = x if op in ('LDX', 'LDY', 'CPX', 'CPY', 'STX', 'STY') else m
@@ -73,7 +95,7 @@ def cost(item, taken):
     if mode not in ('d', 'w', 'dx', 'dy', 'wx', 'wy', 'l', 'lx', 's', 'di', 'iy', 'ily'):
         raise ValueError((mode, op))
     modify = op in ('ASL', 'LSR', 'DEC', 'INC', 'TRB', 'TSB', 'ROR', 'ROL')
-    indexed = mode in ('dx', 'dy', 's') or mode in ('wx', 'wy', 'iy') and (x == 2 or op.startswith('ST') or modify)
+    indexed = mode in ('dx', 'dy', 's') or mode in ('wx', 'wy', 'iy') and (x == 2 or op.startswith('ST') or modify or crossed)
     operand = int.from_bytes(item.raw[1:], 'little')
     data = 6 if 0x2000 <= operand < 0x6000 else 8
     pointer = 16 if mode in ('di', 'iy') else 24 if mode == 'ily' else 0
@@ -89,11 +111,12 @@ def work(p):
             raise AssertionError(f"Widths changed at {pc:06X}")
         instructions[pc] = item
     clocks, dma = 0, []
-    for pc, following in zip(p.trace, p.trace[1:] + [p.pc]):
+    crossings = getattr(p.trace, "crossings", ())
+    for index, (pc, following) in enumerate(zip(p.trace, p.trace[1:] + [p.pc])):
         item = instructions[pc]
         # BEQ with displacement zero at $25D9 still has a taken-branch cycle.
         taken = p.branch_results.get(pc) == 2 or pc + len(item.raw) != following
-        clocks += cost(item, taken)
+        clocks += cost(item, taken, index in crossings)
         if item.mnemonic == "STA" and int.from_bytes(item.raw[1:], "little") == 0x420B:
             dma.append(clocks + 8)  # Next opcode fetch precedes the halt.
     return clocks, dma
@@ -186,8 +209,8 @@ class TaskReturnTests(unittest.TestCase):
             ({0xA3: 63}, 8902, [1436, 5526, 5722, 5918, 6138, 6358, 6578],
              [544, 4096, 4096, 4096, 1024, 768, 768]),
             ({0xA4: 16, 0x503: 8, 0x50B: 10, 0xA5: 18, 0x603: 4, 0x60B: 6,
-              0xA6: 136, 0x7EF003: 64, 0x7EF047: 64}, 11764,
-             [1436, 5822, 6370, 7174, 7782, 8784, 9596], [544, 8, 10, 4, 6, 64, 64]),
+              0xA6: 136, 0x7EF003: 64, 0x7EF047: 64}, 11776,
+             [1436, 5822, 6370, 7174, 7788, 8796, 9608], [544, 8, 10, 4, 6, 64, 64]),
         ):
             with self.subTest(edits=edits):
                 p = Task(self.image, s=0x138)
@@ -197,6 +220,19 @@ class TaskReturnTests(unittest.TestCase):
                 self.assertEqual((cycles, edges), work(p))
                 self.assertEqual(counts, requests(p))
                 self.assertEqual((0,) * 6, tuple(p.byte(a) for a in (0xA1, 0xA2, 0xA3, 0xA4, 0xA5, 0xA6)))
+
+    def test_every_inline_payload_advances_x_past_the_page_end(self):
+        for count, length, total in ((1, 2, 8140), (1, 64, 8140), (2, 2, 8754), (8, 2, 12438)):
+            with self.subTest(rows=count, length=length):
+                p = Task(self.image, s=0x138)
+                p.put(0xA5, count * (4 + length))
+                for i in range(count):
+                    p.put(0x603 + i * (4 + length), length)
+                p.interrupt(0x8131)
+                sites = [p.trace[i] for i in sorted(p.trace.crossings)]
+                self.assertEqual([0x7E22C0] * count, sites)
+                self.assertEqual((total, [1436] + [5926 + 614 * i for i in range(count)]), work(p))
+                self.assertEqual([544] + [length] * count, requests(p))
 
     def test_status_and_pad_branches_without_device_playback(self):
         for edits, delta in (({0x9D3: 2, 0x2142: 1}, 86), ({0x9D3: 2, 0x2142: 0}, 386),

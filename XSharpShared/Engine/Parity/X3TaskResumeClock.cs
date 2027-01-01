@@ -253,6 +253,7 @@ internal ref partial struct X3TaskReturnClock
                     throw new NotSupportedException("An inline upload crosses the end of its queue.");
                 work.Cpu(i == 0 ? 656 : 608);
                 work.Upload(bytes, 6); // TXA at $22BF
+                work.Cpu(6); // $22C0 reads $05FF,X after four INX. Every row crosses the page.
                 i += 4 + bytes;
             }
             work.Cpu(132);

@@ -6,7 +6,8 @@ namespace XSharp.Engine.Parity;
 
 internal sealed record X3CameraVisit(long PlayerAt, long CameraAt, long ClearedAt, X3Cx4Command Command,
     IReadOnlyList<X3SpriteCall> Records, X3BlockedNmi? Discarded, X3TaskInterrupt? Interrupt,
-    X3StagingTransfer? Transfer, int ActorHdma = 0, int TotalHdma = 0, int Requests = 0);
+    X3StagingTransfer? Transfer, int ActorHdma = 0, int TotalHdma = 0, int Requests = 0,
+    int MessageCycles = 0);
 
 internal ref partial struct X3TaskReturnClock
 {
@@ -22,6 +23,7 @@ internal ref partial struct X3TaskReturnClock
         private readonly byte stage;
         private StagingSequence? staging;
         private X3DialogueWindow? dialogue;
+        private X3MessageClock.Progress? message;
 
         public X3TaskLoad Current { get; private set; }
         public long? NextPlayerAt { get; private set; }
@@ -90,7 +92,47 @@ internal ref partial struct X3TaskReturnClock
             var work = path.SubmitFromCameraEvents(state, directory, default, program);
             if (work.Sprites.Command is not { } command || path.stack != 0x13D)
                 throw new NotSupportedException("Expected the ordinary player return.");
+            var pendingMessage = message;
+            if (state[0x60] == 1)
+            {
+                if (message.HasValue)
+                    throw new NotSupportedException("Two concurrent capsule message installations.");
+                pendingMessage = X3MessageClock.Install(state, program.Image.Span);
+            }
+            else if (state[0x60] != 0)
+                throw new NotSupportedException("An external task cannot resume the message.");
+            if (pendingMessage is { } active)
+            {
+                if (scan == null || prepared == null)
+                    throw new NotSupportedException("A capsule message requires an active dialogue window.");
+                state[0x60] = active.Phase == X3MessageClock.Phase.Start ? (byte)1 : (byte)2;
+                state[0x61] = (byte)active.Wait;
+            }
+
+            int messageCycles = 0;
             var acknowledgement = path.Yield();
+            if (pendingMessage is { } text)
+            {
+                state.AsSpan(0x60, 16).Clear();
+                if (text.Wait > 1)
+                {
+                    text.Wait--;
+                    pendingMessage = text;
+                }
+                else
+                {
+                    int expected = text.Phase == X3MessageClock.Phase.Start ? 0x813C : 0x814B;
+                    if (acknowledgement.NextPc != expected || acknowledgement.DescriptorOffset != 0x30 ||
+                        acknowledgement.Interrupt.HasValue)
+                        throw new NotSupportedException("The message is not the next runnable task.");
+                    var reader = new X3MessageClock(scan!, state, program.Image, Current.NormalHandler.First.Current, text);
+                    var result = reader.Advance();
+                    pendingMessage = result.Phase == X3MessageClock.Phase.Finished ? null : result;
+                    messageCycles = reader.Cpu;
+                    path.cpu += messageCycles;
+                    acknowledgement = path.Scan(0x40);
+                }
+            }
             if (!acknowledgement.PostCleared)
                 throw new NotSupportedException("Another task ran before the post was cleared.");
             long cleared = clock.MasterCycles;
@@ -100,7 +142,7 @@ internal ref partial struct X3TaskReturnClock
                     throw new NotSupportedException("The final task needs another physical display.");
                 NextPlayerAt = null;
                 return new(playerAt, cameraAt, cleared, command, work.Sprites.Records, null, null, null,
-                    actorHdma, scan?.Total ?? 0, scan?.Requests ?? 0);
+                    actorHdma, scan?.Total ?? 0, scan?.Requests ?? 0, messageCycles);
             }
 
             var admitted = acknowledgement.Interrupt?.BlockedHandler == null ? pending :
@@ -108,11 +150,12 @@ internal ref partial struct X3TaskReturnClock
             var strips = X3CameraStripClock.FromOrdinaryScan(state);
             var transfers = path.PlanNormal(strips.Payloads, admitted, portReady, prepared);
             var task = path.AfterAcknowledgement(acknowledgement, transfers, admitted, path.stack + 5);
+            message = pendingMessage;
             dialogue = prepared;
             Current = new(task.NormalHandler, task.StackPointer, task.TaskCounter);
             NextPlayerAt = clock.MasterCycles;
             return new(playerAt, cameraAt, cleared, command, work.Sprites.Records, task.DiscardedPost,
-                task.NormalInterrupt, null, actorHdma, scan?.Total ?? 0, scan?.Requests ?? 0);
+                task.NormalInterrupt, null, actorHdma, scan?.Total ?? 0, scan?.Requests ?? 0, messageCycles);
         }
 
         private static void WritePad(Span<byte> state, X3Pad value)

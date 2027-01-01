@@ -52,7 +52,7 @@ internal sealed class X3DialogueWindow
         throw new NotSupportedException("Unterminated dialogue window table.");
     }
 
-    public enum Addressing { Ordinary, DirectIndexed, ModifyAbsolute }
+    public enum Addressing { Ordinary, DirectIndexed, ModifyAbsolute, IndirectIndexed }
 
     public sealed class Scan
     {
@@ -137,8 +137,10 @@ internal sealed class X3DialogueWindow
                 42 => [8, 6, 6, 8, 8, 6],
                 44 when stack == 3 => [8, 6, 6, 8, 8, 8],
                 44 => [8, 8, 6, 8, 6, 8],
+                46 when mode == Addressing.IndirectIndexed => [8, 8, 6, 8, 8, 8],
                 46 when mode == Addressing.ModifyAbsolute => [8, 8, 8, 8, 6, 8],
                 46 => [8, 8, 8, 6, 8, 8],
+                54 => [8, 8, 8, 8, 6, 8, 8],
                 62 => [8, 8, 8, 8, 6, 8, 8, 8],
                 16 or 24 or 32 or 40 or 48 or 56 => [],
                 _ => throw new NotSupportedException("Unknown dialogue instruction.")

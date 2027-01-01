@@ -174,6 +174,22 @@ public sealed class X3TaskResumeClockTests
         Assert.Equal((94 + intrinsic + 52, transfers, bytes), (service.CpuMasterCycles, service.DmaTransfers, service.PayloadBytes));
     }
 
+    [Theory]
+    [InlineData(1, 2, 8140)]
+    [InlineData(1, 64, 8140)]
+    [InlineData(2, 2, 8754)]
+    [InlineData(8, 2, 12438)]
+    public void EachInlineRecordCrossesTheLengthBytePageAfterItsOwnDma(int count, byte length, int cpu)
+    {
+        var memory = Task();
+        memory[0xA5] = (byte)(count * (4 + length));
+        for (int i = 0; i < count; i++)
+            memory[0x603 + i * (4 + length)] = length;
+        var handler = X3TaskReturnClock.ResumeFromYield(Start(1102), memory, 0x13D, [], default).NormalHandler;
+        Assert.Equal((94 + cpu + 52, count + 1, 544 + count * length),
+            (handler.CpuMasterCycles, handler.DmaTransfers, handler.PayloadBytes));
+    }
+
     [Fact]
     public void DescriptorInlineAndTileLengthsAreIndependentOfTheClockAndTheCursor()
     {
@@ -189,7 +205,7 @@ public sealed class X3TaskResumeClockTests
         var b = X3TaskReturnClock.ResumeFromYield(Start(1102), memory, 0x13D, [132], default);
         Assert.Equal(a.NormalInterrupt, b.NormalInterrupt);
         var service = a.NormalHandler;
-        Assert.Equal((94 + 11764 + 52, 5786, 7, 700),
+        Assert.Equal((94 + 11776 + 52, 5786, 7, 700),
             (service.CpuMasterCycles, service.DmaMasterCycles, service.DmaTransfers, service.PayloadBytes));
         Assert.Equal((service.CpuMasterCycles - 812, 6, 704),
             (b.NormalHandler.CpuMasterCycles, b.NormalHandler.DmaTransfers, b.NormalHandler.PayloadBytes));
