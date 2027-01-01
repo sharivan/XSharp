@@ -39,6 +39,13 @@ public sealed class X2StoredBuster : BusterWeapon
     public override BusterProfile Profile => BusterProfile.X2;
     public override byte NativeWeaponIndex => WeaponId;
     public X2BusterState OriginalState => control.OriginalState;
+
+    // $08:B073 clears +$12 for either first stock. $08:B87E does the
+    // same for a direct charge. Both are submitted on the early pass.
+    protected override int? ObjectSubmissionIndex => SnesObjectPoolController.X2WeaponSubmissionIndex(this);
+    protected override byte? OriginalObjectQueue => ObjectSubmissionIndex.HasValue
+        ? (byte)0 : base.OriginalObjectQueue;
+
     protected override PlayerWeaponKind Kind => WeaponId == 1 ? PlayerWeaponKind.SemiCharged : PlayerWeaponKind.Charged;
     protected override FixedSingle GetBaseDamage()
     {

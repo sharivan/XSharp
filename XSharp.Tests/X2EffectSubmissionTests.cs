@@ -21,7 +21,7 @@ public sealed partial class LadderGapPhysicsTests
         return sprite;
     }
 
-    private static void CheckX2EffectOrder(IReadOnlyList<Sprite> submitted)
+    internal static void CheckX2EffectOrder(IReadOnlyList<Sprite> submitted)
     {
         // The engine paints each layer back to front. Exercise both a fresh
         // allocation and reuse of earlier slots while the others are alive.

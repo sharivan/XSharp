@@ -10,6 +10,13 @@ public partial class HeartTank
     [NamedSnapshotOnly] private bool x2OpeningHeart;
     [NamedSnapshotOnly] private bool x2HeartLookAhead;
 
+    // $01:E35F clears +$12. The camera reserves this stage slot before
+    // insertion and clears its address when the pickup releases it.
+    protected override int? ObjectSubmissionIndex => CameraEventSlotAddress != 0 && X2PlacedHeart
+        ? X2PreEnemySubmissionOrder(CameraEventSlotAddress) : base.ObjectSubmissionIndex;
+    protected override byte? OriginalObjectQueue => CameraEventSlotAddress != 0 && X2PlacedHeart
+        ? (byte)0 : base.OriginalObjectQueue;
+
     internal bool CanRestoreX2Opening => X2PlacedHeart && Alive && !MarkedToRemove && !Collected && !HasCollectionCarrier;
 
     internal void RestoreX2Opening(Vector origin, Vector velocity, byte flags)

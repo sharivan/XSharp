@@ -17,6 +17,13 @@ public sealed class X2EnemyExplosion : SpriteEffect
     private bool previouslyVisible;
     private bool soundAlreadyRequested, nativeSoundPlayed;
     public ushort NativeSlotAddress => slot.Address;
+
+    // $01:E69E clears +$12 before the first $D859 submission. $CF39
+    // visits the reserved small slots in ascending order after enemies.
+    private bool HasDrawSlot => slot.Address != 0 && !MarkedToRemove;
+    protected override byte? OriginalObjectQueue => HasDrawSlot ? (byte)0 : base.OriginalObjectQueue;
+    protected override int? ObjectSubmissionIndex => HasDrawSlot ? slot.Address : base.ObjectSubmissionIndex;
+
     public override bool InitializeInCurrentUpdate => true;
     public override bool UpdateAfterCamera => true;
     public override int ControllerPriority => 200 + (slot.Address == 0 ? 0 : (slot.Address - 0x1818) / 32);
