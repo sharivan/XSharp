@@ -4,7 +4,11 @@ using XSharp.Engine.Parity;
 namespace XSharp.Gameplay.X2;
 
 public readonly record struct X2MainControllerWork(ushort Held, ushort Pressed, ushort Seed, int IntrinsicMasterCycles);
-public readonly record struct X2MainAdmission(X2MainControllerWork Controller, long? NmiEntry, bool InterruptedLoad);
+public readonly record struct X2MainAdmission(X2MainControllerWork Controller, long? NmiEntry, bool InterruptedLoad)
+{
+    // $8105 immediately after consuming a nonzero display post.
+    internal long Admission { get; init; }
+}
 
 /// <summary>
 /// Optional normal X2 USA slot-zero resume. Requires delay 1, saved byte
@@ -14,6 +18,12 @@ public readonly record struct X2MainAdmission(X2MainControllerWork Controller, l
 /// </summary>
 public static class X2NormalPlayerAdmission
 {
+    // $8100 LDA $09CE and the untaken BEQ. READY has already paid
+    // these instructions when the stage requests the first player visit.
+    private const int PostedPoll = 32 + 16;
+    private const int Dispatch = 110 - PostedPoll + 430 + 248 + 356 + 376;
+    internal const int FullyBoundDispatch = Dispatch + SnesControllerClock.FullyBoundMasterCycles;
+
     /// <summary>Pack the physical controller bits before the per-game mapper.</summary>
     internal static ushort Pad(Keys keys)
     {
@@ -35,7 +45,7 @@ public static class X2NormalPlayerAdmission
         var mapped = SnesControllerClock.Decode(pad, previous, bindings);
         // $8100..810A, resume through $8156, $9641/$96AE/$9785,
         // $98D6..98FF and $CE73/$CE74, then the two called routines.
-        int clocks = 110 + 430 + 248 + 356 + mapped.CpuMasterCycles + 376;
+        int clocks = PostedPoll + Dispatch + mapped.CpuMasterCycles;
         return new(mapped.Held, mapped.Pressed, NextSeed(seed), clocks);
     }
 
@@ -113,9 +123,12 @@ public static class X2NormalPlayerAdmission
     private static X2MainAdmission Finish(X2GraphicsInterruptTiming timing, X2MainControllerWork controller,
         bool interruptedLoad)
     {
-        if (timing.Clock.AdvanceCpuWork(controller.IntrinsicMasterCycles).VBlankEdges != 0)
+        if (timing.Clock.AdvanceCpuWork(PostedPoll).VBlankEdges != 0)
+            throw new NotSupportedException("The posted X2 load crossed another display interrupt.");
+        long admission = timing.Clock.MasterCycles;
+        if (timing.Clock.AdvanceCpuWork(controller.IntrinsicMasterCycles - PostedPoll).VBlankEdges != 0)
             throw new NotSupportedException("The ordinary X2 resume crossed another display interrupt.");
-        return new(controller, timing.Count == 0 ? null : timing.LastEntry, interruptedLoad);
+        return new(controller, timing.Count == 0 ? null : timing.LastEntry, interruptedLoad) { Admission = admission };
     }
 
     private static void Service(X2GraphicsInterruptTiming timing, SnesNtscCpuClock clock,

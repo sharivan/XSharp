@@ -518,6 +518,33 @@ public sealed class X2RuntimeReadyTests
                 }
             }
             if (scene != null) CheckActors(stage, scene, display);
+            arrivals.Add((display, 0x7E2000, stage.Vector));
+            if (game.Demo.TaskHeld)
+            {
+                Assert.Null(stage.Admission);
+                Assert.Null(stage.ControllerEntry);
+            }
+            else
+            {
+                arrivals.Add((display, 0x8105, stage.Admission!.Value));
+                arrivals.Add((display, 0xCE75, stage.ControllerEntry!.Value));
+            }
+            // On a blocked post the same pass spans two displays. Only
+            // those sites after the actual vector belong to its continuation.
+            void Site(int address, long tick)
+            {
+                bool resumed = stage.Display.BlockedNmi is { } nmi && tick > nmi.Entry;
+                if (resumed == game.Demo.TaskHeld)
+                    arrivals.Add((display, address, tick));
+            }
+            Site(0xCF49, stage.Display.ArmorEntry);
+            Site(0xCF4E, stage.Display.PostMain);
+            Site(0xDC50, stage.Display.EventScanEntry);
+            Site(0xD25A, stage.Display.HudEntry);
+            Site(0xD36D, stage.Display.ListsEntry);
+            Site(0x7E2680, stage.Display.CommandEntry);
+            Site(0xD2AA, stage.Display.CommandReturn);
+            Site(0x812B, stage.Display.SlotAcknowledgement);
             if (game.Demo.TaskHeld) continue;
             if (!burner && display == 483)
             {
@@ -531,25 +558,22 @@ public sealed class X2RuntimeReadyTests
                 Assert.Equal(0x36, clock.Loader.Resource);
             }
             else Assert.Null(stage.Display.BlockedNmi);
-            arrivals.Add((display, 0xCF49, stage.Display.ArmorEntry));
-            // The first interruption precedes the HUD and slot-one scan.
-            int completion = !burner && display == 483 ? display + 1 : display;
-            arrivals.Add((completion, 0xD25A, stage.Display.HudEntry));
-            // The second interruption follows the HUD and precedes $812B.
-            arrivals.Add((!burner && display == 490 ? 491 : completion, 0x812B, stage.Display.SlotAcknowledgement));
         }
         Assert.Equal(game.Demo.FrameCount, through);
         Assert.Equal(DemoMode.Completed, game.Demo.Mode);
         Assert.False(game.Demo.TaskHeld);
         Assert.NotEqual(start.CameraY, game.Camera.Top.Floor());
         Assert.Equal(burner ? 0 : 2, held);
-        Assert.Equal(3 * (through - 188 - held), arrivals.Count);
+        int visits = through - 188 - held;
+        Assert.Equal(3 * visits, arrivals.Count(row => row.Address is 0xCF49 or 0xD25A or 0x812B));
+        Assert.Equal(11 * visits + held, arrivals.Count);
         if (Environment.GetEnvironmentVariable("XSHARP_TEST_X2_TASKS") is not { Length: > 0 } root) return;
         var observed = File.ReadLines(Path.Combine(root, name, "tasks.csv")).Skip(1)
             .Select(line => line.Split(','))
             .Select(f => (Display: int.Parse(f[0]), Address: int.Parse(f[1]), Ticks: long.Parse(f[2])))
             .TakeWhile(row => row.Display <= through)
-            .Where(row => row.Display >= 189 && row.Address is 0xCF49 or 0xD25A or 0x812B);
+            .Where(row => row.Display >= 189 && row.Address is 0x7E2000 or 0x8105 or 0xCE75 or 0xCF49 or 0xCF4E
+                or 0xDC50 or 0xD25A or 0xD36D or 0x7E2680 or 0xD2AA or 0x812B);
         Assert.Equal(arrivals, observed);
     }
 

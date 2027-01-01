@@ -103,6 +103,8 @@ public sealed class X2PortAdmissionTests
         Assert.True(ready.PlayerRequested);
         Assert.Same(incoming.Clock, ready.Clock);
         Assert.Equal(501306L, ready.RetryCycles);
+        Assert.Equal(2295681110L, ready.Admission);
+        Assert.Equal(2295684706L, ready.ControllerEntry);
         Assert.Equal(2295685302L, ready.Clock.MasterCycles);
         Assert.Throws<InvalidOperationException>(() => ready.Advance([]));
     }

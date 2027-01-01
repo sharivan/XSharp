@@ -30,6 +30,7 @@ internal sealed class X2ReadyAdmission : IX2ReadyAdmission
     internal long Vector { get; private set; }
     internal ushort ReturnAddress { get; private set; }
     internal long Admission { get; private set; }
+    internal long ControllerEntry { get; private set; }
     internal long PlayerCall { get; private set; }
     internal long PlayerReturn { get; private set; }
     internal long Lists { get; private set; }
@@ -116,8 +117,11 @@ internal sealed class X2ReadyAdmission : IX2ReadyAdmission
         const int restoreStage = 450 + 42 + 46 + 86;
         if (allocated && !Ready.HasReady)
         {
-            // $98D6 spawn, $E52E, $08:CB42, $CE73 and $CF4F.
-            timing.CompleteCheckpoint(restoreStage + 116 + 102 + 2082 + 16 + 438 + 98 + 596);
+            // Resume accepts six enabled masks. Use the same $8105..CE75
+            // dispatch and empty $0CC8 scan as subsequent player visits.
+            timing.CompleteCheckpoint(X2NormalPlayerAdmission.FullyBoundDispatch);
+            ControllerEntry = Clock.MasterCycles;
+            timing.CompleteCheckpoint(X2MainActorWorkPlanner.NormalEntryMasterCycles);
             PlayerCall = Clock.MasterCycles;
             PlayerRequested = true;
             return;

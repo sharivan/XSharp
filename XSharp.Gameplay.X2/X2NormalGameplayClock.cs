@@ -24,6 +24,11 @@ public readonly record struct X2NormalDisplayResult(X2SpriteCommandResult Sprite
     public long ArmorEntry { get; init; }
     public long EventScanEntry { get; init; }
     public long HudEntry { get; init; }
+    // $CF4E, $D36D, $7E:2680 and $D2AA on the same physical clock.
+    internal long PostMain { get; init; }
+    internal long ListsEntry { get; init; }
+    internal long CommandEntry { get; init; }
+    internal long CommandReturn { get; init; }
     /// <summary>Arrival at $812B before testing the decoder slot.</summary>
     public long SlotAcknowledgement { get; init; }
 }
@@ -615,7 +620,9 @@ public sealed partial class X2NormalGameplayClock
         var work = image.IsEmpty && stageEntry && count != 0
             ? X2Cx4SpriteWork.StageEntry(CameraY, records[..count])
             : X2Cx4SpriteWork.Measure(image, CameraY, 16, records[..count]);
+        long commandEntry = Clock.MasterCycles;
         var sprites = X2SpriteCommandClock.RunPrepared(spriteTiming, work, previousResident, commandResident);
+        long commandReturn = Clock.MasterCycles;
         preparation.ReturnToSlotOne(knownCleanup: true, continueScan: true);
         var slotOne = Loader.Phase;
         var transfer = image.IsEmpty && placements?.Columns != null && slotOne != X2ObjectGraphicsPhase.Inactive
@@ -645,6 +652,10 @@ public sealed partial class X2NormalGameplayClock
             BlockedNmi = preparation.Interruption,
             SlotAcknowledgement = acknowledgement,
             ArmorEntry = armorEntry,
+            PostMain = arrivals.PostMain,
+            ListsEntry = arrivals.Lists,
+            CommandEntry = commandEntry,
+            CommandReturn = commandReturn,
             EventScanEntry = arrivals.EventScan,
             HudEntry = arrivals.Hud
         };

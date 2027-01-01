@@ -42,11 +42,17 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
     internal X2NormalGameplayClock Clock { get; }
     internal X2NormalDisplayResult Display { get; private set; }
     public bool Held { get; private set; }
+    internal long Vector { get; private set; }
+    internal long? Admission { get; private set; }
+    internal long? ControllerEntry { get; private set; }
 
     private X2TeleportAdmission(BaseEngine engine, BizHawkStart start, X2ReadyAdmission ready,
         X2MainControllerWork input, ushort inventory, X2SpawnDispatch spawn)
     {
         this.engine = engine;
+        Vector = ready.Vector;
+        Admission = ready.Admission;
+        ControllerEntry = ready.ControllerEntry;
         var ram = start.LowRam.Span;
         stage = (byte)start.Stage;
         equipment = ram[0x1FD0];
@@ -98,7 +104,14 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
     {
         try
         {
-            Held = Clock.BeginDisplay(X2NormalPlayerAdmission.Pad(pad), audio) == null;
+            var next = Clock.BeginDisplay(X2NormalPlayerAdmission.Pad(pad), audio);
+            Held = !next.HasValue;
+            // A retained post already ran its vector inside the decoder.
+            // A discarded display may instead finish a preempted sprite pass.
+            Vector = next?.NmiEntry ?? (Held ? Display.BlockedNmi?.Entry : null) ?? Display.NmiEntry
+                ?? throw new NotSupportedException("Missing X2 stage display interrupt.");
+            Admission = next?.Admission;
+            ControllerEntry = Held ? null : Clock.Clock.MasterCycles;
             if (Held) return true;
             PendingEnemy = null;
             if (player.Action != 0x22)

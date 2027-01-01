@@ -40,6 +40,24 @@ public sealed class X2NormalPlayerAdmissionTests
     }
 
     [Fact]
+    public void ThePostPrecedesBindingDependentWork()
+    {
+        for (int disabled = 0; disabled <= Buttons.Length; disabled++)
+        {
+            var loader = new X2ObjectGraphicsLoader();
+            loader.PostDisplaySignal();
+            var clock = new SnesNtscCpuClock();
+            byte[] bindings = Buttons.ToArray();
+            Array.Clear(bindings, 0, disabled);
+            var admitted = X2NormalPlayerAdmission.Run(clock, loader, 0xFFFF, 0, 0, bindings);
+            Assert.Null(admitted.NmiEntry);
+            Assert.Equal(82 + 32 + 16, admitted.Admission);
+            // Three refresh periods intervene before $CE75 in all seven cases.
+            Assert.Equal(82 + 3524 - 34 * disabled + 3 * 40, clock.MasterCycles);
+        }
+    }
+
+    [Fact]
     public void APostPreservedByTheDecoderSkipsTheWaitAndLeavesTheNewQueueAlone()
     {
         var loader = new X2ObjectGraphicsLoader();
