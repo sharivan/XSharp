@@ -124,6 +124,9 @@ def climb(*limits):
 
     def admitted():
         for frame, cpu in replay_tasks(asm.load_game("X3"), scene, 1, last, pauses, prepare=DebrisProbe):
+            # Only the six lists are needed beyond this yield. Keep
+            # the live processor state and discard earlier opcode visits.
+            cpu.trace.clear()
             if not cpu.lists:
                 held.append(frame)
                 continue
@@ -131,14 +134,17 @@ def climb(*limits):
 
     def record(row):
         n, address = row["frame"], row["address"]
-        if not n:
-            return
-        outcomes[row["outcome"]] += 1
+        if n:
+            outcomes[row["outcome"]] += 1
+        else:
+            fields["initial"] += row["outcome"] == "matched"
         for key, measure in row.get("fields", {}).items():
             if measure["status"] == "different" and len(issues) < 5:
                 issues.append((n, address, key, measure))
             if measure["status"] != "equal":
                 continue
+            if key == "pending":
+                fields["pending"] += 1
             if row.get("type") == TREAD:
                 fields[key] += 1
             if key == "velocity" and (address == 0x1318 and 116 <= n <= 145 or
@@ -149,21 +155,32 @@ def climb(*limits):
     tasks = admitted()
     live = ActiveLists(tasks)
     audit = ActorComparison("x3", observer=record)
+    previous = None
 
     def observe(n, row):
+        nonlocal previous
         if n > last:
             return
-        audit.order = SubmissionOrder("x3") if n in pauses else live
+        memory = scene.sample(n)
+        # A vector inside $00:B7xx can resume the worker and still
+        # complete a new pack. Use both counters to distinguish a held
+        # display. ActiveLists checks the independent CPU yield number.
+        counters = bytes(memory[0x9CB:0x9CD])
+        audit.order = SubmissionOrder("x3") if counters == previous else live
+        previous = counters
         actors = include_followers(row["entities"], row["player"])
         player = row["player"] if row["other"]["timing"].get("dispatched") is not False else None
-        audit.observe(n, actors, scene.sample(n), player)
+        audit.observe(n, actors, memory, player)
         if n in limits:
             order = OrderSample(live.duplicates.copy(), live.entries, live.counts.copy())
             snapshots[n] = outcomes.copy(), fields.copy(), issues.copy(), order, held.copy()
 
-    result = compare(movie, Path(TRACE), None, [Path(ROOT)], observer=observe)
-    if (result["comparedStates"], result["sceneSha256"]) != (states, digest) or next(tasks, None) is not None:
-        raise ValueError("Incomplete Catfish observations")
+    try:
+        result = compare(movie, Path(TRACE), None, [Path(ROOT)], observer=observe)
+        if (result["comparedStates"], result["sceneSha256"]) != (states, digest) or next(tasks, None) is not None:
+            raise ValueError("Incomplete Catfish observations")
+    finally:
+        tasks.close()
     return tuple(snapshots[n] for n in limits)
 
 
@@ -172,7 +189,7 @@ def climb(*limits):
 class ClimbLiveActors(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.before_split, cls.after_split = climb(236, 320)
+        cls.before_split, cls.after_split, cls.complete = climb(236, 320, SCENES[CLIMB][0] - 1)
 
     def test_separate_tread_records_match_the_owner_and_script(self):
         outcomes, fields, _, _, _ = self.before_split
@@ -204,3 +221,14 @@ class ClimbLiveActors(unittest.TestCase):
         self.assertEqual([], live.duplicates)
         self.assertEqual({"equal": 7471, "different": 0, "unavailable": 0}, live.counts)
         self.assertEqual(2509, live.entries)
+
+    def test_each_active_pack_and_every_slot_agree_through_the_capsule(self):
+        outcomes, fields, issues, live, held = self.complete
+        self.assertEqual(11, fields["initial"])
+        self.assertEqual({"matched": 15440}, outcomes)
+        self.assertEqual([], issues)
+        self.assertEqual(2728, fields["pending"])
+        self.assertEqual([155, 161, 192, 237, 239, 242, 245, 249], held)
+        self.assertEqual([], live.duplicates)
+        self.assertEqual(5034, live.entries)
+        self.assertEqual({"equal": 10787, "different": 0, "unavailable": 0}, live.counts)
