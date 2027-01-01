@@ -21,9 +21,11 @@ public sealed class X2ImportedScanoutTests
     }
 
     [EntranceVideo]
-    [InlineData("neons")]
-    [InlineData("burner")]
-    public void X2ImportedLifeMeterUsesTheLoadedInventoryBeforeTheFirstPlayerPass(string route)
+    [InlineData("neons", 1, 251)]
+    [InlineData("burner", 1, 189)]
+    [InlineData("neons", 483, 484)]
+    [InlineData("burner", 380, 394)]
+    public void X2ImportedScanoutComparesThePresentedStageAtTheSameDisplay(string route, int first, int last)
     {
         var reference = route == "neons" ? Presentation.Neons : Presentation.Burner;
         byte[] index = File.ReadAllBytes(Path.Combine(Environment.GetEnvironmentVariable(reference.DirectoryVariable)!,
@@ -47,11 +49,20 @@ public sealed class X2ImportedScanoutTests
         {
             Assert.Equal(start.HealthCapacity, (int)game.HP.Capacity);
             Assert.Equal(game.Player.Health, game.HP.Value);
-            for (int display = 1; display <= 189; display++)
+            // Submit the preceding image through Render, even for a short focus.
+            // The hash at each requested display always uses that display's index.
+            int submit = System.Math.Max(1, first - 1);
+            for (int display = 1; display < submit; display++)
+                game.AdvanceMovieLogic();
+            for (int display = submit; display <= last; display++)
             {
                 raster.Start();
                 stage.TickAndRender(Keys.NONE);
                 Assert.Equal(display, game.Demo.Position);
+                if (display < first)
+                    continue;
+                if (route == "neons" && display is 483 or 484)
+                    Assert.Equal(display == 484, game.Demo.TaskHeld);
                 Assert.True(SHA256.HashData(raster.Scanout()).AsSpan().SequenceEqual(index.AsSpan(32 * display, 32)),
                     $"{route} RGB24 mismatch at display {display}.");
             }

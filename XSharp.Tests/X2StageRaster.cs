@@ -63,7 +63,20 @@ internal sealed class X2StageRaster(BaseEngine game)
         backend.Setup("DrawWaterRegion", ItExpr.IsAny<ITexture>(), ItExpr.IsAny<Rectangle>(),
             ItExpr.IsAny<SnesWaterColor?>()).Callback<ITexture, Rectangle, SnesWaterColor?>(Water);
         backend.Setup<bool>("TryDrawTextureWithSnesBrightness", ItExpr.IsAny<ITexture>(), ItExpr.IsAny<int>())
-            .Returns((ITexture _, int level) => { brightness = level; return true; });
+            .Returns((ITexture texture, int level) =>
+            {
+                // The admitted X2 stage can be drawing into another target.
+                // Read the texture given to the final brightness pass.
+                stage = Target(texture.RenderTarget);
+                brightness = level;
+                return true;
+            });
+        mock.Setup(g => g.DrawTexture(It.IsAny<Box>(), It.IsAny<ITexture>(), It.IsAny<Palette>(), It.IsAny<bool>()))
+            .Callback<Box, ITexture, Palette, bool>((_, texture, _, _) =>
+            {
+                if (texture.RenderTarget is { } surface && targets.TryGetValue(surface, out var output))
+                    stage = output;
+            });
         mock.Setup(g => g.FillRectangle(It.IsAny<XSharp.Math.Geometry.RectangleF>(), It.IsAny<Color>(),
                 It.IsAny<FadingControl>()))
             .Callback<XSharp.Math.Geometry.RectangleF, Color, FadingControl>((rect, color, fade) =>

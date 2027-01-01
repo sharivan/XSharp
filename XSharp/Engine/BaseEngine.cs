@@ -2927,6 +2927,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     {
         if (!paused)
         {
+            ReleaseX2StagePresentation();
             // Native pause discards effect voices (including sustained charge),
             // rather than suspending them. Only the stage music keeps its cursor.
             StopNativeEffectVoices();
@@ -3346,6 +3347,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     private void UnloadLevel()
     {
+        ReleaseX2StagePresentation();
         DisposeSceneryResources();
         scenerySources.Clear();
         hasSnowfall = false;
@@ -3621,6 +3623,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         DisposeResource(whitePixelTexture);
         DisposeResource(blackPixelTexture);
+        ReleaseX2StagePresentation();
         DisposeResource(stageTexture);
         DisposeHighwayLighting();
         DisposeSnesColorComposition();
@@ -3809,6 +3812,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         PrepareRender();
 
         var backBuffer = GetRenderTarget(0);
+        var visibleStage = PrepareX2StagePresentation(!Editing && !Paused && !loadingLevel &&
+            CurrentGame == XSharp.Engine.Content.OriginalGame.X2 ? Demo.X2StageAdmission : null);
         var stageRenderTarget = stageTexture.RenderTarget;
 
         SetRenderTarget(0, stageRenderTarget);
@@ -3906,10 +3911,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         bool expand = !Editing && CurrentGame == XSharp.Engine.Content.OriginalGame.X2 &&
             FadingControl?.RenderLevel == Vector4.Zero;
         nativePauseStageBrightnessApplied = (brightness < 15 || expand) &&
-            TryDrawTextureWithSnesBrightness(stageTexture, brightness);
+            TryDrawTextureWithSnesBrightness(visibleStage, brightness);
         if (!nativePauseStageBrightnessApplied)
         {
-            DrawTexture(stageTexture, null, LinearStageFilter);
+            DrawTexture(visibleStage, null, LinearStageFilter);
             if (NativePauseStageBrightness == null && brightness < 15)
                 FillRectangle(RenderRectangle, new Color(0, 0, 0, 255 - brightness * 17));
         }
@@ -4212,6 +4217,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         InvalidateCrystalHunterCaptures();
         if (Demo.Active && !Demo.RestoringState)
             throw new InvalidOperationException("Stop the active demo before loading a state.");
+        ReleaseX2StagePresentation();
         using var gameplayScope = BeginGameplayLoad();
         levelOutputSystem?.Unbind();
         using var assetScope = BeginAssetPrecache();

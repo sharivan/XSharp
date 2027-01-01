@@ -251,6 +251,8 @@ public sealed partial class DemoController
         ImportedStart = null;
         captureClock = null;
         stageClock = null;
+        if (host is BaseEngine game)
+            game.ReleaseX2StagePresentation();
         X2StageAdmission = null;
         X1TaskCounter = null;
         snapshotPlayback = false;
