@@ -1,7 +1,9 @@
 using System.Reflection;
 using XSharp.Bosses.X1;
 using XSharp.Engine;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Players;
+using XSharp.Math.Fixed.Geometry;
 using XSharp.Graphics;
 using Xunit;
 using Phase = XSharp.Bosses.X1.SparkMandrillState;
@@ -32,6 +34,11 @@ public sealed class X1MandrillStageTests
     {
         using var stage = new PackagedStage(false, keepFrames: true);
         var boss = Enter(stage);
+        CheckEntrance(stage, boss);
+    }
+
+    private static void CheckEntrance(PackagedStage stage, Mandrill boss)
+    {
         var game = stage.Game;
         for (int t = 1; t <= 212; t++)
         {
@@ -66,6 +73,78 @@ public sealed class X1MandrillStageTests
         typeof(Mandrill).GetField("pendingDamage", BindingFlags.Instance | BindingFlags.NonPublic)!
             .SetValue(boss, (byte)boss.Control.Health);
         stage.Tick();
+        CheckDefeat(stage, boss, strict);
+    }
+
+    [Theory]
+    [InlineData(false, Phase.ClimbRise)]
+    [InlineData(true, Phase.Impact)]
+    public void FortressRematchAcceptsTheLastBusterShotAndRunsTheDefeatHold(bool strict, Phase lethalFrom)
+    {
+        using var stage = new PackagedStage(strict, nativeCameraBounds: true)
+            { ProfileOverride = strict ? PlayerProfile.X1Strict : PlayerProfile.X1 };
+        stage.LoadX1(11, 0, levelTest: true);
+        var game = stage.Game;
+        var boss = Assert.Single(game.Entities.OfType<Mandrill>());
+        Assert.True(boss.Fortress);
+        for (int t = 0; t < 330; t++) stage.Tick();
+
+        // Approach the second door through the camera columns. Jumping
+        // straight to the door misses the event in the original slot pool.
+        var player = game.Player;
+        game.CameraConstraintsBox = new Box(1024, 512, 256, 224);
+        player.Origin = (1216, 675);
+        player.StopMoving();
+        player.UpdatePartition(true);
+        var scan = Assert.Single(game.Entities.OfType<CameraEventSpawner>());
+        for (int x = 128; x <= 1152; x += 16)
+        {
+            game.Camera.SetOrigin((x, 640), false);
+            scan.OnCameraUpdated();
+        }
+
+        bool crossed = false;
+        for (int t = 0; t < 600 && (!boss.Alive || boss.Control.State == Phase.Admission); t++)
+        {
+            player.Invincible = true;
+            stage.Tick(!game.BossBattle && player.Origin.X < 1408 ? Keys.RIGHT : Keys.NONE);
+            crossed |= player.CrossingBossDoor;
+        }
+        Assert.True(crossed);
+        Assert.Same(boss, game.Boss);
+        Assert.Equal(new Vector(1280, 512), game.Camera.LeftTop);
+        Assert.Equal(Phase.FadeIn, boss.Control.State);
+        CheckEntrance(stage, boss);
+        for (int t = 0; t < 600 && boss.Control.State <= Phase.Ready; t++) stage.Tick();
+        Assert.Equal(32, boss.Control.Health);
+
+        // Only pad input and player invincibility during combat. Keep
+        // firing while changing direction outside the close-range band.
+        var prior = boss.Control.State;
+        var arcs = new HashSet<SparkMandrillSparkState>();
+        for (int t = 0; t < 5000 && boss.Control.State != Phase.Defeat; t++)
+        {
+            prior = boss.Control.State;
+            player.Invincible = true;
+            Keys keys = player.Origin.X < boss.Origin.X - 24 ? Keys.RIGHT :
+                player.Origin.X > boss.Origin.X + 24 ? Keys.LEFT : Keys.NONE;
+            stage.Tick(t % 9 == 0 ? keys | Keys.SHOT : keys);
+            foreach (var shot in game.Entities.OfType<MandrillShot>())
+            {
+                if (shot.Ice || !shot.Visible || !shot.Alive || shot.MarkedToRemove) continue;
+                arcs.Add(shot.Spark.State);
+                Assert.Same(game.GetPaletteByName("X1.SparkMandrill.Spark"), shot.Palette);
+            }
+        }
+        Assert.Contains(SparkMandrillSparkState.Horizontal, arcs);
+        Assert.Contains(SparkMandrillSparkState.Vertical, arcs);
+        Assert.Equal(lethalFrom, prior);
+        Assert.Equal(0, boss.Control.Health);
+        CheckDefeat(stage, boss, strict);
+    }
+
+    private static void CheckDefeat(PackagedStage stage, Mandrill boss, bool strict)
+    {
         Assert.Equal(Phase.Defeat, boss.Control.State);
         Assert.Equal(strict, boss.UseX1DefeatSequence);
         for (int u = 0; u <= 375; u++)
