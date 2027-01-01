@@ -249,6 +249,7 @@ public abstract partial class BaseEngine
         var walk = source.GetFrameSequence("Walking");
         var slide = source.GetFrameSequence("WallSliding");
         var kick = source.GetFrameSequence("WallJumping");
+        var shootJump = source.GetFrameSequence("ShootJumping");
         var firstStep = walk is { Count: 26 } ? walk[0] : null;
         var secondStep = walk is { Count: 26 } ? walk[1] : null;
         var blueStride = walk is { Count: 26 } ? walk[16] : null; // X2 image $0A
@@ -265,6 +266,9 @@ public abstract partial class BaseEngine
             var layers = new Dictionary<(ArmorParts, OriginalGame), SpriteSheet.Frame>();
             var cell = ArmorSpriteAtlas.PoseCell(frame.SourceBox, poses);
             int image = firstStep != null && frame.SourceBox == firstStep.SourceBox ? 0x03
+                : walk is { Count: 26 } && frame == walk[12] ? 0x08
+                : frame == blueStride ? 0x0A
+                : shootJump is { Count: 4 } && frame == shootJump[3] ? 0x21
                 : slide is { Count: 12 } && frame == slide[5] ? 0x28
                 : kick is { Count: 4 } && frame == kick[0] ? 0x2A
                 : kick is { Count: 4 } && frame == kick[3] ? 0x2B : -1;

@@ -34,7 +34,7 @@ public abstract partial class BaseEngine
     // Each layer must also work alone, including pixels hidden by another part.
     private static void RestoreX2ArmorContours(SpriteSheet.Frame layer, int image, ArmorParts part)
     {
-        if (part == ArmorParts.Body || image is 0x28 or 0x2B && part != ArmorParts.Helmet ||
+        if (part == ArmorParts.Body || image is 0x08 or 0x0A or 0x21 or 0x28 or 0x2B && part != ArmorParts.Helmet ||
             image == 0x03 && part == ArmorParts.Arms)
             return;
 
@@ -63,6 +63,21 @@ public abstract partial class BaseEngine
                     Set(6, 3, 0);
                     Set(6, 4, 0);
                     Set(5, 6, 0);
+                    break;
+                case (0x08, ArmorParts.Helmet): // $0D:F3DE
+                    Set(0, -7, 0);
+                    break;
+                case (0x0A, ArmorParts.Helmet): // $0D:F41C
+                    Set(5, -8, 8);
+                    Set(5, -7, 9);
+                    // The unarmored boot is also part of the helmet base.
+                    for (int y = 6; y <= 14; ++y)
+                        for (int x = -8; x < 0; ++x)
+                            if (Get(x, y) == 6) Set(x, y, 8);
+                    break;
+                case (0x21, ArmorParts.Helmet): // $0D:F717
+                    Set(5, -20, 0);
+                    Set(9, -18, 0);
                     break;
                 case (0x28, ArmorParts.Helmet): // $0D:F822, tile $21
                     Set(3, -13, 15);
