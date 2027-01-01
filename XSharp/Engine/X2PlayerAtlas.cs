@@ -30,34 +30,80 @@ public abstract partial class BaseEngine
         return colors;
     }
 
-    // The shared RGB atlas omits part of the outline of tile $02 in
-    // $0D:F355 and extends the boot beyond the mask in $10:AFD9.
-    // Keep the layers independent even when only one piece is equipped.
-    private static void RestoreX2WalkContours(SpriteSheet.Frame layer, ArmorParts part)
+    // Corrections to the shared RGB panels in right-facing player coordinates.
+    // Each layer must also work alone, including pixels hidden by another part.
+    private static void RestoreX2ArmorContours(SpriteSheet.Frame layer, int image, ArmorParts part)
     {
+        if (part == ArmorParts.Body || image is 0x28 or 0x2B && part != ArmorParts.Helmet ||
+            image == 0x03 && part == ArmorParts.Arms)
+            return;
+
         var texture = layer.Texture;
         var pixels = texture.LockRectangle();
         try
         {
             int left = layer.SourceBox.Mins.X.Floor(), top = layer.SourceBox.Mins.Y.Floor();
-            void Set(int x, int y, byte index)
+            int Offset(int x, int y)
             {
                 if ((uint)(x - left) >= texture.Width || (uint)(y - top) >= texture.Height)
-                    throw new System.IO.InvalidDataException("Unexpected X2 walking layer bounds.");
-                Marshal.WriteByte(pixels.DataPointer, (y - top) * pixels.Pitch + x - left, index);
+                    throw new System.IO.InvalidDataException("Unexpected X2 armor layer bounds.");
+                return (y - top) * pixels.Pitch + x - left;
             }
+            void Set(int x, int y, byte index) => Marshal.WriteByte(pixels.DataPointer, Offset(x, y), index);
+            byte Get(int x, int y) => Marshal.ReadByte(pixels.DataPointer, Offset(x, y));
 
-            if (part == ArmorParts.Helmet)
+            switch (image, part)
             {
-                Set(6, -18, 15);
-                Set(7, -18, 15);
-                Set(3, -17, 15);
-            }
-            else
-            {
-                Set(6, 3, 0);
-                Set(6, 4, 0);
-                Set(5, 6, 0);
+                case (0x03, ArmorParts.Helmet): // $0D:F355, tile $02
+                    Set(6, -18, 15);
+                    Set(7, -18, 15);
+                    Set(3, -17, 15);
+                    break;
+                case (0x03, ArmorParts.Legs): // $10:AFD9
+                    Set(6, 3, 0);
+                    Set(6, 4, 0);
+                    Set(5, 6, 0);
+                    break;
+                case (0x28, ArmorParts.Helmet): // $0D:F822, tile $21
+                    Set(3, -13, 15);
+                    Set(2, -12, 14);
+                    Set(3, -12, 15);
+                    break;
+                case (0x2A, ArmorParts.Helmet): // $0D:F870, right edge of tile $21
+                    Set(-6, -16, 15);
+                    for (int y = -15; y <= -12; ++y)
+                    {
+                        Set(-7, y, 15);
+                        Set(-6, y, y < -13 ? (byte)13 : (byte)14);
+                    }
+                    break;
+                case (0x2A, ArmorParts.Arms): // $10:A87E, below tile $1D
+                    Set(-13, -3, 0);
+                    break;
+                case (0x2A, ArmorParts.Legs):
+                    // $10:B282. Tile $0E starts at (0,7) behind $0D.
+                    // Move the lower boot first so its source stays intact.
+                    for (int y = 22; y >= 16; --y)
+                    {
+                        for (int x = 11; x >= 0; --x)
+                            Set(x, y, Get(x - 1, y - 1));
+                        Set(-1, y, 0);
+                    }
+                    Set(9, 16, 0);
+                    Set(10, 16, 0);
+                    for (int y = 15; y >= 7; --y)
+                        for (int x = 0; x < (y == 15 ? 8 : 6); ++x)
+                            Set(x, y, Get(x, y - 1));
+                    Set(-1, 15, 0);
+                    for (int x = 0; x < 5; ++x)
+                        Set(x, 6, 0);
+                    Set(6, 13, 15);
+                    Set(7, 13, 14);
+                    break;
+                case (0x2B, ArmorParts.Helmet): // $0D:F89D
+                    Set(8, -8, 0);
+                    Set(7, -7, 0);
+                    break;
             }
         }
         finally { texture.UnlockRectangle(); }

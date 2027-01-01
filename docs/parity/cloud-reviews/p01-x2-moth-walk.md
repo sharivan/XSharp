@@ -18,10 +18,10 @@ pass the D-th OAM, VRAM and CGRAM blocks to
 `extract_player_armor_pose_map.native_pixels` for each sheet separately.
 Use the right-facing attributes $62, zero tile offset, CPU D−1, PPU D
 and player origin (128,119) for Burner 315–318. Image 05 uses 318.
-Hash the palette indices in row-major order from (−24,−24) inclusive
-to (24,24) exclusive, with zero for transparency. The Neons checks
+Hash the palette indices in row-major order from (−32,−32) inclusive
+to (32,32) exclusive, with zero for transparency. The Neons checks
 for 03 and 04 give the same hashes at (128,119) and (128,151).
-`X2WalkArmorTests` covers all nine planes without private files.
+`X2MotionArmorTests` covers all nine planes without private files.
 
 The first helmet outline was missing three pixels. Three boot pixels
 obscured the base, two of them indistinguishable in the composite.
@@ -39,3 +39,21 @@ remain exact. Burner 559–561 still differ outside the corrected pixels.
 437 and 402. The next differences are the impact colors at Neons 438
 and Burner 403. These are partial video checks, separate from the CPU
 clock and from full movie verification.
+
+## Wall poses
+
+The same test now checks the three layers of each of these poses as well.
+Use the Neons capture with the same hash procedure and the attributes
+below. Counts are opaque indices before composition, ordered by sheet
+$18, $5D, $5F. Capture display D uses CPU D−1 and PPU D.
+
+| D | Image | Animation and cell | Pivot | Attributes | Assembly pointers | Counts |
+|---|---|---|---|---|---|---|
+| 541 | $2A | WallJumping 0 | 128,120 | $62 | $0D:F870, $10:A87E, $10:B282 | 593,113,212 |
+| 546 | $2B | WallJumping 3 | 128,115 | $62 | $0D:F89D, $10:A88B, $10:B28B | 522,109,171 |
+| 590 | $28 | WallSliding 5 | 128,96 | $22 | $0D:F822, $10:A864, $10:B26C | 564,115,186 |
+
+The first kick needs the lower boot one pixel farther right and down.
+Tile $0E starts at (0,7) behind $0D, including the last row.
+The slide needs three pixels on the helmet edge. These fixes apply
+to X2 during precaching and leave the player's movement unchanged.

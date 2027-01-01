@@ -247,6 +247,8 @@ public abstract partial class BaseEngine
     {
         var x2Colors = armor.CurrentTexture?.Format == XSharp.Graphics.Format.A8R8G8B8 ? PrepareX2AtlasColors() : null;
         var walk = source.GetFrameSequence("Walking");
+        var slide = source.GetFrameSequence("WallSliding");
+        var kick = source.GetFrameSequence("WallJumping");
         var firstStep = walk is { Count: 26 } ? walk[0] : null;
         var secondStep = walk is { Count: 26 } ? walk[1] : null;
         var blueStride = walk is { Count: 26 } ? walk[16] : null; // X2 image $0A
@@ -262,6 +264,10 @@ public abstract partial class BaseEngine
                 continue;
             var layers = new Dictionary<(ArmorParts, OriginalGame), SpriteSheet.Frame>();
             var cell = ArmorSpriteAtlas.PoseCell(frame.SourceBox, poses);
+            int image = firstStep != null && frame.SourceBox == firstStep.SourceBox ? 0x03
+                : slide is { Count: 12 } && frame == slide[5] ? 0x28
+                : kick is { Count: 4 } && frame == kick[0] ? 0x2A
+                : kick is { Count: 4 } && frame == kick[3] ? 0x2B : -1;
             foreach (var part in new[] { ArmorParts.Helmet, ArmorParts.Arms, ArmorParts.Legs, ArmorParts.Body })
                 foreach (var game in new[] { OriginalGame.X1, OriginalGame.X2, OriginalGame.X3 })
                     if (ArmorSpriteAtlas.TrySource(frame.SourceBox, part, game, out var box, cell))
@@ -269,10 +275,12 @@ public abstract partial class BaseEngine
                         // $10:A660 places both arm components one pixel farther right.
                         if (game == OriginalGame.X2 && part == ArmorParts.Arms && frame == secondStep)
                             box = new Box(box.Origin.X - 1, box.Origin.Y, box.Left, box.Top, box.Width, box.Height);
+                        // The wall-kick boot reaches y=22 after placing tile $0E.
+                        if (game == OriginalGame.X2 && image == 0x2A && part == ArmorParts.Legs && x2Colors != null)
+                            box = new Box(box.Origin, box.Mins, box.Maxs + new Vector(0, 1));
                         var layer = AddArmorAtlasLayer(armor, game, box, frame.Hitbox, x2Colors);
-                        if (game == OriginalGame.X2 && x2Colors != null && firstStep != null &&
-                            frame.SourceBox == firstStep.SourceBox && part is ArmorParts.Helmet or ArmorParts.Legs)
-                            RestoreX2WalkContours(layer, part);
+                        if (game == OriginalGame.X2 && x2Colors != null && image >= 0)
+                            RestoreX2ArmorContours(layer, image, part);
                         layers.Add((part, game), layer);
                     }
             if (layers.Count == 0)
