@@ -1,0 +1,100 @@
+"""X2 air actions and the item pass that holds and restores them."""
+import unittest
+
+from compare_movie_scene import x2_controller_fields
+
+
+def player(name='FALL', *, dash='Inactive', burner=False, hold=False, game='X2', upward=False):
+    return dict(controllerName=name, x2Dispatch=dict(heartHold=hold, airBurner=burner, dashPhase=dash,
+                                                     dashGame=game, upward=upward))
+
+
+def pickup(burner, release):
+    data = bytearray(8192)
+    data[0xA42], data[0xA7E] = (0x5E, 1) if burner else (8, 2)
+    data[0x1F4F] = 6
+    data[0x1FD3] = 0xB7
+    data[0x1522:0x1524] = bytes((11, 1))
+    if release:
+        data[0x1518:0x151C] = bytes((1, 4, 6, 6))
+        data[0xA7B] = data[0xA42] | 128
+        data[0xA7D] = 128
+    else:
+        data[0x1518:0x151C] = bytes((129, 2, 6, 2))
+        data[0xA46] = 1
+        data[0x1F25:0x1F2C] = bytes([1]) * 7
+    return data
+
+
+class X2PlayerDispatcherTests(unittest.TestCase):
+    def test_two_air_shots_include_request_and_running_steps(self):
+        for state, name in ((0x4E, 'AIR_ARM_FIRST'), (0x50, 'AIR_ARM_SECOND')):
+            observed = dict(controllerName='FALL', arm=dict(active=True, air=True, second=state == 0x50))
+            for step in (0, 2):
+                fields = x2_controller_fields(state, step, observed)
+                self.assertEqual(((name,), name), fields['controllerFamily'])
+                self.assertNotIn('rawStateFamily', fields)
+            self.assertEqual({}, x2_controller_fields(state, 1, observed))
+            observed['arm']['air'] = False
+            self.assertNotEqual(name, x2_controller_fields(state, 2, observed)['controllerFamily'][1])
+
+    def test_air_dash_recovery_and_burner_use_separate_owners(self):
+        for state, name, observed in ((0x54, 'AIR_DASH', player(dash='Dash')),
+                                      (0x56, 'AIR_DASH_RECOVERY', player(dash='Recovery')),
+                                      (0x5E, 'AIR_SPEED_BURNER', player('DASH', burner=True))):
+            fields = x2_controller_fields(state, 1, observed)
+            self.assertEqual(((name,), name), fields['controllerFamily'])
+            self.assertNotIn('rawStateFamily', fields)
+            self.assertEqual({}, x2_controller_fields(state, 2, observed))
+            self.assertNotIn('controllerFamily', x2_controller_fields(
+                state, 1, dict(controllerName=name, dashImage=55, dashTicks=2)))
+        for owner in (player(game='X3', dash='Dash'), player(upward=True, dash='Dash')):
+            self.assertIsNone(x2_controller_fields(0x54, 1, owner)['controllerFamily'][1])
+
+    def test_effective_owner_cannot_mask_a_normal_action_mismatch(self):
+        state = player('FALL', burner=True)
+        fields = x2_controller_fields(8, 2, state)
+        self.assertEqual((('FALL',), 'AIR_SPEED_BURNER'), fields['controllerFamily'])
+        self.assertEqual((('FALL',), 'FALL'), fields['rawStateFamily'])
+        old = dict(controllerName='FALL', wallJumpAge=1)
+        self.assertEqual((('WALL_JUMP',), 'WALL_JUMP'), x2_controller_fields(16, 0, old)['controllerFamily'])
+
+    def test_item_dispatch_preserves_the_action_through_the_release(self):
+        for burner in (False, True):
+            for release in (False, True):
+                observed = player('DASH' if burner else 'FALL', burner=burner, hold=True)
+                data = pickup(burner, release)
+                fields = x2_controller_fields(0x18, 0, observed, data)
+                self.assertEqual((('HEART_HOLD',), 'HEART_HOLD'), fields['controllerFamily'])
+                saved = 'AIR_SPEED_BURNER' if burner else 'FALL'
+                self.assertEqual(((saved,), saved), fields['x2SavedControllerFamily'])
+                self.assertNotIn('rawStateFamily', fields)
+                observed['x2Dispatch']['heartHold'] = False
+                self.assertEqual((('HEART_HOLD',), saved),
+                                 x2_controller_fields(0x18, 0, observed, data)['controllerFamily'])
+                legacy = dict(controllerName='DASH' if burner else 'FALL', freezed=True)
+                self.assertNotIn('controllerFamily', x2_controller_fields(0x18, 0, legacy, data))
+
+    def test_a_door_a_stale_pointer_and_multiple_items_cannot_claim_a_hold(self):
+        observed = player(hold=True)
+        self.assertEqual({}, x2_controller_fields(0x18, 0, observed))
+        for offset in (0x1F4F, 0x1518, 0x1519, 0x151A, 0x1522, 0x1523, 0x1FD3, 0x1F26, 0xA46):
+            data = pickup(False, False)
+            data[offset] = 0
+            self.assertEqual({}, x2_controller_fields(0x18, 0, observed, data))
+        data = pickup(False, False)
+        data[0x1548:0x1578] = data[0x1518:0x1548]
+        self.assertEqual({}, x2_controller_fields(0x18, 0, observed, data))
+        for offset in (0xA7B, 0xA7D):
+            data = pickup(True, True)
+            data[offset] = 0
+            self.assertEqual({}, x2_controller_fields(0x18, 0, observed, data))
+
+    def test_malformed_dispatch_is_not_an_inactive_signal(self):
+        for field, value in [('heartHold', 1), ('airBurner', None), ('dashPhase', 'Intro'), ('upward', 0)]:
+            observed = player()
+            observed['x2Dispatch'][field] = value
+            with self.assertRaisesRegex(ValueError, 'Invalid X2 dispatcher'):
+                x2_controller_fields(8, 2, observed)
+        with self.assertRaisesRegex(ValueError, 'Invalid X2 arm dispatcher'):
+            x2_controller_fields(0x4E, 2, dict(arm=dict(active=True, air=1, second=False)))

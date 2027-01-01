@@ -12,6 +12,12 @@ public abstract partial class BaseEngine
          OnFreezeComplete == SecondX2HeartTankTick ||
          OnFreezeComplete == ReleaseX2HeartTank);
 
+    // Contact follows movement. The two award callbacks reset the
+    // counter while the hold is active. Release follows a held visit.
+    internal bool DispatchingX2HeartTank => AcquiringX2HeartTank
+        ? OnFreezeComplete != FirstX2HeartTankTick || FreezingFrameCounter > 1
+        : OnFreezeComplete == ReleaseX2HeartTank && IsPlayerUpdateHeld(Player);
+
     private void AdvanceX2HeartEffects(bool restricted)
     {
         if (restricted)

@@ -38,7 +38,10 @@ public sealed partial class LadderGapPhysicsTests
         Probe player;
         X2SpeedBurnerWeapon? shot = null;
         if (burner)
+        {
             (player, shot) = LaunchBurnerInAir(left);
+            Assert.False(shot.DispatchingAirBurner);
+        }
         else
         {
             PrepareX2Boots();
@@ -61,6 +64,7 @@ public sealed partial class LadderGapPhysicsTests
         {
             Move(burner ? Keys.NONE : Keys.DASH);
             Assert.True(burner ? shot!.Burning : player.AirDashing);
+            if (burner) Assert.True(shot!.DispatchingAirBurner);
             Assert.Empty(engine.Entities.OfType<NativeDashDust>());
             if (age < 4) Assert.Empty(engine.Entities.OfType<NativeDashSpark>());
         }

@@ -16,6 +16,7 @@ from movie_identity import inspect_movie
 from movie_scene_actors import claims
 from movie_scene_actor_fields import obj_priority, validate_draw
 import movie_scene_controller_x1
+import movie_scene_controller_x2
 import movie_scene_controller_x3
 import movie_scene_globals
 from movie_scene_x1_password import PasswordComparison
@@ -481,11 +482,14 @@ def x1_controller_fields(state, substate, controller, dispatch=None, saved=None,
     return observed
 
 
-def x2_controller_fields(state, substate, controller):
+def x2_controller_fields(state, substate, controller, data=None):
     family = X2.get(state)
     if state == 0x22 and substate in (0, 2, 4):
         family = ('SPAWN_END',) if substate == 4 else ('SPAWN',)
-    return controller_fields(family, controller)
+    observed = controller_fields(family, controller)
+    observed.update(movie_scene_controller_x2.action_fields(
+        state, substate, data, controller, observed.get('controllerFamily')))
+    return observed
 
 
 def x3_controller_fields(state, substate, controller, data=None):
@@ -582,7 +586,7 @@ def measurements(game, data, row):
             observed.update(controller)
             observed.update(x1_timer_fields(data[slot:slot+0x80], x))
         elif game == 'x2':
-            observed.update(x2_controller_fields(data[slot+2], data[slot+3], x))
+            observed.update(x2_controller_fields(data[slot+2], data[slot+3], x, data))
         else:
             observed.update(x3_controller_fields(data[slot+2], data[slot+3], x, data))
         image, timer = managed_pose(player, game)
@@ -607,7 +611,8 @@ def score(metrics, frame, observed):
             record['unavailable'] += 1
             record.setdefault('firstUnavailable', frame)
         elif (actual in expected if key in ('controllerFamily', 'rawStateFamily',
-                                           'x1SavedControllerFamily', 'x3SavedControllerFamily')
+                                           'x1SavedControllerFamily', 'x2SavedControllerFamily',
+                                           'x3SavedControllerFamily')
               else type(actual) is type(expected) and actual == expected):
             record['equal'] += 1
         else:
@@ -772,6 +777,7 @@ def compare_records(trace, identity, inputs, read_native, pin, entry=None, root=
         for field in ('x3SavedControllerFamily', 'x3ResourceRequest', 'x3IdleResourceKey'):
             metrics[field] = dict(equal=0, different=0, unavailable=0)
     if identity['game'] == 'x2':
+        metrics['x2SavedControllerFamily'] = dict(equal=0, different=0, unavailable=0)
         for field in movie_scene_globals.X2_BACKGROUND_FIELDS:
             metrics[field] = dict(equal=0, different=0, unavailable=0)
     if identity['game'] == 'x1':

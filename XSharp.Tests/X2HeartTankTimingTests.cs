@@ -21,6 +21,7 @@ public sealed partial class PlayerWeaponSchedulingTests
         engine.RNG.Advanced += (_, _) => draws++;
         engine.StartHeartTankAcquiring();
         Assert.Equal(ticks > 0, engine.Freezing);
+        Assert.False(engine.DispatchingX2HeartTank);
         if (ticks == 0) return;
 
         int release = 80 + 4 * ticks + 1;
@@ -32,6 +33,7 @@ public sealed partial class PlayerWeaponSchedulingTests
             Assert.Equal(11 + granted, (int)player.Health);
             Assert.Equal(capacity + granted, engine.HealthCapacity);
             Assert.Equal(update < release, engine.Freezing);
+            Assert.True(engine.DispatchingX2HeartTank);
         }
         Assert.Equal(0, draws);
         Assert.True(engine.IsPlayerUpdateHeld(player));
@@ -40,5 +42,6 @@ public sealed partial class PlayerWeaponSchedulingTests
         engine.BeginEntityUpdateFrame();
         Assert.False(engine.IsPlayerUpdateHeld(player));
         Assert.False(engine.IsPlayerUpdateHeld(shot));
+        Assert.False(engine.DispatchingX2HeartTank);
     }
 }

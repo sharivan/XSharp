@@ -46,6 +46,8 @@ public sealed class X2SpeedBurnerWeapon : X2SpecialWeapon,INativeWeaponAttack,IX
     internal X2SpeedBurnerAuraControl.State? AuraState => Charged && Alive ? aura.Snapshot : null;
     public bool Burning=>Charged&&dash.Active;
     public bool GroundedStart => dash.GroundedStart;
+    // The weapon may exist before it gets the next player dispatch.
+    internal bool DispatchingAirBurner => Burning && !GroundedStart && motionStarted;
     // $02:B06D/B078 sets player +$30. $02:B0FB clears it on immersion.
     // Alternating aura hit checks and the subsequent dry graphics are separate.
     internal bool ProtectsFromEnemyContact => Burning && !extinguished;

@@ -299,6 +299,13 @@ public sealed class MovieSceneTrace
             x2ArmorFollowers = x.X2Followers == null ? null : MovieSceneActors.X2Armor(x, Identity(x)),
             x3ArmorFollowers = x.X3Followers == null ? null : MovieSceneActors.X3Armor(x, Identity(x)),
             x2Scene = engine.CurrentGame == OriginalGame.X2 ? x.X2ScenePresentation : null,
+            x2Dispatch = engine.CurrentGame == OriginalGame.X2 ? new
+            {
+                heartHold = engine.DispatchingX2HeartTank,
+                airBurner = engine.GetPlayerControlSource(x) is Entities.Weapons.X2SpeedBurnerWeapon
+                    { DispatchingAirBurner: true },
+                dashPhase = airDash.Phase.ToString(), dashGame = airDash.Game.ToString(), airDash.Upward
+            } : null,
             armorImage = x.TryGetNativeArmorPose(out var armor, out var x3ArmorTicks) ? (int?)armor.Image : null,
             x3ArmorTicks,
             x1 = x.Physics is StrictMegaManXPhysicsProfile ? new

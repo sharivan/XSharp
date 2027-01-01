@@ -1,0 +1,94 @@
+"""X2 USA action owners independent of Player.State and the displayed image."""
+from verified_movies import require
+
+
+AIR_ARM = {0x4E: 'AIR_ARM_FIRST', 0x50: 'AIR_ARM_SECOND'}
+AIR_DASH = {0x54: 'AIR_DASH', 0x56: 'AIR_DASH_RECOVERY'}
+
+
+def heart_hold(data):
+    """$08:DC64..DC9C saves the action before the item suspends the pools."""
+    if data is None or len(data) < 8192 or data[0x1F4F] != 6:
+        return False
+    # Require the receiving Heart Tank and its ownership bit. $18 also
+    # covers unrelated pauses, and the saved action can remain stale.
+    items = [a for a in range(0x1518, 0x1818, 48)
+             if data[a] and data[a+10] == 11 and data[a+2] == 6]
+    if len(items) != 1:
+        return False
+    item = items[0]
+    mask = data[item+11]
+    if not mask or data[0x1FD3] & mask != mask:
+        return False
+    gates = data[0x1F25:0x1F2C]
+    if data[item] == 0x81 and data[item+1] == 2 and data[item+3] in (2, 4, 6):
+        return gates == bytes([1]) * 7 and data[0xA46] == 1 and data[0xA7B] == 0
+    # The final item pass posts restoration after the held player visit.
+    # X2 retains the acquisition code until the next item visit.
+    return (data[item:item+4] == bytes((1, 4, 6, 6)) and gates == bytes(7) and data[0xA46] == 0 and
+            data[0xA42] < 128 and data[0xA7B] == (data[0xA42] | 128) and bool(data[0xA7D] & 128))
+
+
+def native_family(state, step, data):
+    if state in AIR_ARM and step in (0, 2):
+        return AIR_ARM[state]
+    if state in AIR_DASH and step in (0, 1):
+        return AIR_DASH[state]
+    if (state, step) == (0x5E, 1):
+        return 'AIR_SPEED_BURNER'
+    if (state, step) == (0x18, 0) and heart_hold(data):
+        return 'HEART_HOLD'
+    return None
+
+
+def player_action(controller, dispatch, arm):
+    # $08:AD01 starts on the player pass after the aura was created.
+    if dispatch and dispatch['airBurner']:
+        return 'AIR_SPEED_BURNER'
+    if arm and arm['active']:
+        if arm['air']:
+            return 'AIR_ARM_SECOND' if arm['second'] else 'AIR_ARM_FIRST'
+        return 'GROUND_ARM_SECOND' if arm['second'] else 'GROUND_ARM_FIRST'
+    if dispatch and dispatch['dashPhase'] != 'Inactive':
+        if dispatch['dashGame'] != 'X2' or dispatch['upward']:
+            return None
+        return 'AIR_DASH' if dispatch['dashPhase'] == 'Dash' else 'AIR_DASH_RECOVERY'
+    return controller.get('controllerName')
+
+
+def action_fields(state, step, data, controller, movement):
+    expected = native_family(state, step, data)
+    if not expected and not movement:
+        return {}
+    signal = controller.get('x2Dispatch')
+    if signal is not None:
+        require(isinstance(signal, dict) and type(signal.get('heartHold')) is bool
+                and type(signal.get('airBurner')) is bool and type(signal.get('upward')) is bool
+                and isinstance(signal.get('dashGame'), str)
+                and signal.get('dashPhase') in ('Inactive', 'Dash', 'Recovery'), 'Invalid X2 dispatcher')
+    arm = controller.get('arm')
+    if arm is not None:
+        require(isinstance(arm, dict) and type(arm.get('active')) is bool
+                and (not arm['active'] or all(type(arm.get(k)) is bool for k in ('air', 'second'))),
+                'Invalid X2 arm dispatcher')
+
+    # Older traces include the arm, but cannot identify the specific
+    # freeze callback or an airborne dash from a generic pose.
+    available = arm is not None if expected in AIR_ARM.values() else signal is not None
+    if expected and not available:
+        return {}
+    retained = player_action(controller, signal, arm)
+    held = signal and signal['heartHold']
+    active = 'HEART_HOLD' if held else retained
+    if expected is None and not held and active == controller.get('controllerName'):
+        return {}
+    if expected and not held and active == expected == controller.get('controllerName'):
+        active = None
+    fields = {'controllerFamily': ((expected,) if expected else movement[0], active)}
+    if expected == 'HEART_HOLD':
+        # Only classify the saved return paths reviewed for X2. A marker,
+        # a frozen screen or the retained sprite cannot identify a hold.
+        saved = {(8, 2): 'FALL', (0x5E, 1): 'AIR_SPEED_BURNER'}.get((data[0xA42], data[0xA7E]))
+        if saved:
+            fields['x2SavedControllerFamily'] = ((saved,), retained if held else None)
+    return fields
