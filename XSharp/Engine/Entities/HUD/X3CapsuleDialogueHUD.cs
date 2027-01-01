@@ -25,6 +25,8 @@ public sealed class X3CapsuleDialogueHUD : HUD, IX3CapsuleDialogueSignals
     private X3CapsuleDialogueWindowControl window;
     private X3CapsuleDialogueTextControl text;
     private X3CapsuleDialogueWindowControl.Geometry? mask;
+    [NamedSnapshotOnly] private X3CapsuleDialogueWindowControl.Geometry? pendingMask;
+    [NamedSnapshotOnly] private X3CapsuleDialogueTextControl.Command[] pendingText;
     [NamedSnapshotOnly] private byte[] sceneProgram;
     [NamedSnapshotOnly] private bool upperWindow;
     private byte message, mouth, visible;
@@ -48,7 +50,8 @@ public sealed class X3CapsuleDialogueHUD : HUD, IX3CapsuleDialogueSignals
     public override bool InitializeInCurrentUpdate => true;
     // $05:C837 reads the previous $1F50 and $1F3F. $02:F9E3 runs
     // later in the small-effect pass even with a recycled entity index.
-    public override int ControllerPriority => CameraEventSlotAddress is >= 0x1818 and < 0x1D18
+    private bool HasCapsuleSlot => CameraEventSlotAddress is >= 0x1818 and < 0x1D18;
+    public override int ControllerPriority => HasCapsuleSlot
         ? 200 + (CameraEventSlotAddress - 0x1818) / 32 : base.ControllerPriority;
 
     /// <summary>Use a validated message from an optional X3 scene for
@@ -94,6 +97,8 @@ public sealed class X3CapsuleDialogueHUD : HUD, IX3CapsuleDialogueSignals
         }
         var data = X3CapsuleDialoguePresentation.Get(Engine);
         canvas = new(data.Font, data.Palette);
+        mask = pendingMask = null;
+        pendingText = null;
         DefaultDirection = Direction.RIGHT; Direction = Direction.RIGHT;
         Animating = false; Invincible = true;
         CheckCollisionWithSolidSprites = false; CheckTouchingEntities = false;
@@ -113,6 +118,19 @@ public sealed class X3CapsuleDialogueHUD : HUD, IX3CapsuleDialogueSignals
     }
     private void Advance()
     {
+        // The reserved $2A slot runs after the NMI has published the
+        // preceding WH0/WH1 tables, BG3 scroll and inline tile writes.
+        // Latch on a logic visit so extra draws cannot consume commands.
+        if (pendingMask.HasValue)
+        {
+            mask = pendingMask;
+            pendingMask = null;
+        }
+        if (pendingText != null)
+        {
+            canvas.Apply(pendingText);
+            pendingText = null;
+        }
         Keys keys = InputOverride ?? Engine.Player?.PhysicalKeys ?? Keys.NONE;
         var input = new X3CapsuleDialogueTextControl.Input(
             AdvanceRequested: (keys & (Keys.ACTION_KEYS | Keys.LWS | Keys.RWS | Keys.START | Keys.SELECT)) != 0,
@@ -123,7 +141,11 @@ public sealed class X3CapsuleDialogueHUD : HUD, IX3CapsuleDialogueSignals
         {
             var step = window.Advance(new(ResourceBusy: ResourceBusy, ReuseOpenWindow: reuse,
                 ContinuationPending: ContinuationPending, TextRunning: text?.Active == true), upperWindow);
-            if (step.Mask is { } geometry) mask = geometry;
+            if (step.Mask is { } geometry)
+            {
+                if (HasCapsuleSlot) pendingMask = geometry;
+                else mask = geometry;
+            }
             if (step.BeginText)
             {
                 text = new(sceneProgram ?? X3CapsuleDialoguePresentation.Get(Engine).Programs[message],
@@ -143,7 +165,11 @@ public sealed class X3CapsuleDialogueHUD : HUD, IX3CapsuleDialogueSignals
     private void AdvanceText(X3CapsuleDialogueTextControl.Input input)
     {
         if (text is not { Active: true }) return;
-        var step = text.Advance(input); canvas.Apply(step.Commands);
+        var step = text.Advance(input);
+        if (!HasCapsuleSlot)
+            canvas.Apply(step.Commands);
+        else if (step.Commands.Count != 0)
+            pendingText = step.Commands.ToArray();
         mouth = text.Snapshot.Mouth; visible = text.Snapshot.Visible;
         if (step.SoundCommand is { } sound)
             Engine.PlayNativeSound(OriginalGame.X3, sound, "X3 dialogue", GetType().FullName);

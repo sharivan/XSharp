@@ -14,6 +14,7 @@ public sealed class X3CapsuleDialogueTextControl
 {
     public enum Phase { Start, StartupWait, Run, CharacterWait, PageWait, DelayFirstWait, DelayWait, Scroll, ScrollAfterRow, ScrollTailWait, Finished }
     public enum CommandKind { WriteTile, ClearRow, Scroll }
+    [Serializable]
     public readonly record struct Command(CommandKind Kind, ushort Address, ushort Value);
     public readonly record struct Input(bool AdvanceRequested = false, bool StartHeld = false,
         bool SuppressSoundAndTailWait = false, bool SlowScroll = false, byte Frame = 0,
