@@ -100,7 +100,7 @@ internal sealed partial class X3StageTaskClock
             Held = false;
             if (completed)
             {
-                if (!after.Read(game, opening))
+                if (!after.Read(game, opening, before))
                 {
                     retired = true;
                     return;
@@ -134,8 +134,8 @@ internal sealed partial class X3StageTaskClock
         Set(state, 0x9FA, previousX);
         Set(state, 0x9FC, previousY);
         (previousX, previousY) = (body.X, body.Y);
-        bool orbit = before.Orbs != 0;
-        if (opening && !EligibleAir(orbit)) return false;
+        bool armed = before.ArmWeapons != 0 || before.ChargingAfterDash;
+        if (opening && !EligibleAir(armed)) return false;
         int camera;
         try
         {
@@ -155,11 +155,14 @@ internal sealed partial class X3StageTaskClock
         }
         // Only the last completed task could have requested these DMA
         // transfers. The current producer contributes to the next post.
-        if (!opening && !(orbit ? EligibleAir(true) : Eligible())) return false;
+        if (!opening && !(armed ? EligibleAir(true) : Eligible())) return false;
         var uploads = PoseUploads(before.Upload);
-        state[0xA4] = (byte)(8 * uploads.Length);
+        var shots = BusterUploads(before.BusterUpload);
+        state[0xA4] = (byte)(8 * (uploads.Length + shots.Length));
         for (int index = 0; index < uploads.Length; index++)
             Set(state, 0x503 + 8 * index, 32 * uploads[index]);
+        for (int index = 0; index < shots.Length; index++)
+            Set(state, 0x503 + 8 * (uploads.Length + index), 32 * shots[index]);
         state[0x9CB] = player.X3TaskCounter;
         state[0x9CC] = player.X3LogicCounter;
         state[0x1FD2] = (byte)game.HealthCapacity.Floor();
@@ -176,6 +179,7 @@ internal sealed partial class X3StageTaskClock
             if (!work.Measure()) return false;
             int bytes = 0;
             foreach (int units in uploads) bytes += 32 * units;
+            foreach (int units in shots) bytes += 32 * units;
             var measured = new Work(work.Front, work.Device, work.Records, bytes);
             bool discarded = X3TaskReturnClock.MustDiscard(edge, state, measured.Front, measured.Device);
             LastWork = measured;
@@ -201,6 +205,7 @@ internal sealed partial class X3StageTaskClock
         public ushort Y => (ushort)(Motion.Y >> 8);
         public X3LiftWaitClock? Deck { get; init; }
         public X3ArmOrbState Orb { get; init; }
+        public X3BusterState Buster { get; init; }
         public bool Fragment => Owner is X3FrostFragment || Enemy.Family == 0x2B;
 
         public static Actor Read(Entity entity, ushort limit = 0)
@@ -230,20 +235,23 @@ internal sealed partial class X3StageTaskClock
     private sealed class Scene
     {
         public readonly Dictionary<ushort, Actor> Actors = [];
-        public bool Frozen;
-        public int Left, Top, Upload;
+        public bool Frozen, HorizontalAirDash, InterruptedDash;
+        public int Left, Top, Upload, BusterUpload;
         public X2CameraLimits Effective, Requested;
-        public byte Selection, DashDust, Orbs;
+        public byte Selection, DashDust, Orbs, FullShots, ArmTrails;
+        public byte ArmWeapons => (byte)(Orbs + FullShots);
+        public bool ChargingAfterDash => InterruptedDash && Movement == PlayerState.GOING_UP &&
+            Selection == 0 && ArmWeapons == 0 && Charge.Phase == 2 && Charge.Counter < 19;
         public byte? DashTicks, Ticks;
         public CommandDashControl.State Command;
         public SnesBusterChargeControl.State Charge;
         public PlayerState Movement;
 
-        public bool Read(BaseEngine game, bool opening)
+        public bool Read(BaseEngine game, bool opening, Scene previous = null)
         {
             Actors.Clear();
-            Orbs = 0;
-            Upload = -1;
+            Orbs = FullShots = ArmTrails = 0;
+            Upload = BusterUpload = -1;
             if (game.Player is not { } player || game.Camera is not { } camera) return false;
             Frozen = game.Freezing;
             Left = camera.Left.Floor();
@@ -259,6 +267,14 @@ internal sealed partial class X3StageTaskClock
             DashTicks = player.HorizontalDashPresentation?.Ticks;
             Charge = player.NativeBusterChargeState;
             Movement = player.State;
+            // $04:B666 selects the compact contact shape on a horizontal
+            // dash. If an airborne arm shot interrupts it, the slide and
+            // kick inherit that shape without calling $04:B653.
+            HorizontalAirDash = player.ArmorAirDashAction == 0x54;
+            InterruptedDash = previous != null && (previous.HorizontalAirDash &&
+                player.NativeArmFiringState is { Active: true, Air: true, UpwardDash: false } ||
+                previous.InterruptedDash && Movement is PlayerState.FALL or PlayerState.WALL_SLIDE
+                    or PlayerState.WALL_JUMP or PlayerState.GOING_UP);
             Ticks = player.X3Followers?.TransferTicks;
             Command = player.CommandDashSnapshot.Parser;
             Actors.Add(PlayerPage, Actor.Read(player));
@@ -272,10 +288,20 @@ internal sealed partial class X3StageTaskClock
                     ushort limit = controller.StartAddress == 0x1818 ? controller.Pool.ReadRetainedWord(owner, 12) : (ushort)0;
                     var entity = game.Entities[owner];
                     var actor = Actor.Read(entity, limit);
+                    if (entity is X3BusterTrailEffect or X3ArmOrbTrail)
+                        ArmTrails++;
                     if (entity is X3ArmOrbWeapon orb)
                     {
                         Orbs++;
                         actor = actor with { Orb = orb.OriginalState };
+                    }
+                    if (entity is NativeX3Buster { UsesZeroBuster: false, OriginalState: { Id: 3 } shot })
+                    {
+                        FullShots++;
+                        actor = actor with { Buster = shot };
+                        // $01:8FF4 uploads the newly entered two-tick cell.
+                        if (shot is { Routine: 2, State: 2, Substate: 1, AnimationRemaining: 2 })
+                            BusterUpload = shot.AnimationFrame;
                     }
                     if (entity is VerticalLift lift)
                         actor = actor with { Deck = lift.WaitingClock(slot) };

@@ -15,8 +15,21 @@ namespace XSharp.Enemies.X3;
 public sealed class MetaCapsuleShot : ContentEnemy, INativeProjectileContact, IX3TaskActor
 {
     X3TaskActor IX3TaskActor.Visit => new(0x0A,
-        (byte)(retiring || initializeNextPass ? 255 : motion == Motion.Free ? 0 : motion == Motion.Suspended ? 6 : 2),
-        Remaining, Owner?.Target?.TaskSlot ?? 0);
+        (byte)(retiring || initializeNextPass ? 255 : motion switch
+        {
+            Motion.Free => 0,
+            Motion.Suspended => 6,
+            Motion.AlongFloor or Motion.AlongCeiling => 2,
+            _ => 4
+        }),
+        Remaining, Owner?.Target?.TaskSlot ?? 0, (byte)(motion switch
+        {
+            Motion.AlongFloor => 4,
+            Motion.AlongCeiling => 8,
+            Motion.AlongLeftWall => 2,
+            Motion.AlongRightWall => 1,
+            _ => 0
+        }));
 
     public override EnemyDefinition Definition => MetaCapsule.Data;
     public override bool UsesGenericController => false;
@@ -125,8 +138,10 @@ public sealed class MetaCapsuleShot : ContentEnemy, INativeProjectileContact, IX
         }
         else if (motion != Motion.Free && !submitted && KillOnOffscreen)
         {
+            // $04:F31B marks both states for retirement but returns to
+            // $F2B9. The last script tick and blink debit still run.
             Retire();
-            return;
+            if (CameraEventSlotAddress == 0) return;
         }
         else
             Travel();
@@ -146,9 +161,9 @@ public sealed class MetaCapsuleShot : ContentEnemy, INativeProjectileContact, IX
                 if (motion != Motion.Free)
                 {
                     var speed = FixedSingle.FromSubpixels(Remaining >= 32 ? 256 : Remaining >= 16 ? 170 : 128);
-                    Velocity = motion is Motion.AlongFloor or Motion.AlongCeiling
-                        ? new Vector(Velocity.X < 0 ? -speed : speed, 0)
-                        : new Vector(0, Velocity.Y < 0 ? -speed : speed);
+                    // $04:F606 writes both words. Zero takes the positive
+                    // native speed, which points up on the vertical axis.
+                    Velocity = new Vector(Velocity.X < 0 ? -speed : speed, Velocity.Y > 0 ? speed : -speed);
                 }
             }
         }
@@ -197,7 +212,15 @@ public sealed class MetaCapsuleShot : ContentEnemy, INativeProjectileContact, IX
         var incoming = Velocity;
         var layout = Engine.World.ForegroundLayout;
         var box = GetCollisionBox();
-        var terrain = X3ProjectileTerrain.ProbeBothAxes(layout, Origin, incoming, box, 4);
+        // $04:F308 and $F393 integrate a single axis. The other speed
+        // word can still select the terrain branch or survive a turn.
+        var delta = motion switch
+        {
+            Motion.AlongFloor or Motion.AlongCeiling => new Vector(incoming.X, 0),
+            Motion.AlongLeftWall or Motion.AlongRightWall => new Vector(0, incoming.Y),
+            _ => incoming
+        };
+        var terrain = X3ProjectileTerrain.ProbeBothAxes(layout, Origin, delta, box, 4, incoming.Y < 0);
         int flags = terrain.Flags;
         bool wall = (flags & 3) != 0;
         Origin = terrain.Position;
@@ -249,9 +272,12 @@ public sealed class MetaCapsuleShot : ContentEnemy, INativeProjectileContact, IX
 
     private void Follow(Motion surface, int speed)
     {
+        // $04:F53C resets the other axis on first contact. Once on
+        // a surface, $F32D and $F3F4 replace only the new tangent.
+        var retained = motion != Motion.Free && CameraEventSlotAddress != 0 ? Velocity : Vector.NULL_VECTOR;
         motion = surface;
         Velocity = surface is Motion.AlongFloor or Motion.AlongCeiling
-            ? new Vector(speed, 0) : new Vector(0, speed);
+            ? new Vector(speed, retained.Y) : new Vector(retained.X, speed);
     }
 
     private void Split()

@@ -35,6 +35,7 @@ internal sealed partial class X3StageTaskClock
             Box(address + 5, 0, 0, radius, radius, 1);
         }
         X3BusterAnimationData.ArmOrbHitboxes.AsSpan().CopyTo(result.AsSpan(0xBB1A - 0x8000));
+        Box(0xB867, 5, 0, 20, 16);
         Box(0xBD1B, 0, 0, 12, 18);
         Box(0xC079, 0, 2, 12, 9);
         Box(0xD211, 1, 1, 8, 8);
@@ -89,6 +90,15 @@ internal sealed partial class X3StageTaskClock
 
         private byte Terrain(ushort page, Actor old, Actor now, ushort descriptor, byte reach = 0, bool moving = false)
         {
+            var resolved = TerrainContact(page, old, now, descriptor, reach, moving);
+            if (resolved.X != now.X || resolved.Y != now.Y)
+                throw new NotSupportedException("Different terrain response.");
+            return resolved.Flags;
+        }
+
+        private X3TerrainContact TerrainContact(ushort page, Actor old, Actor now, ushort descriptor,
+            byte reach = 0, bool moving = false)
+        {
             Span<byte> contact = stackalloc byte[48];
             contact.Clear();
             Set(contact, 5, now.X);
@@ -101,10 +111,8 @@ internal sealed partial class X3StageTaskClock
             contact[47] = reach;
             var resolved = X3TerrainContactClock.Advance(page, contact, (byte)(page == PlayerPage ? 128 : 0),
                 Boxes, Material);
-            if (resolved.X != now.X || resolved.Y != now.Y)
-                throw new NotSupportedException("Different terrain response.");
             terrain += resolved.CpuMasterCycles;
-            return resolved.Flags;
+            return resolved;
         }
 
         private X3ActorMotion Move(ushort page, X3ActorMotion start, X3MotionKind kind, byte ax = 0, byte ay = 0)

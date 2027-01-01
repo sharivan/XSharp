@@ -45,7 +45,7 @@ internal sealed partial class X3StageTaskClock
 
         public bool Measure()
         {
-            if (!(opening || before.Orbs != 0 ? Air() : Player())) return false;
+            if (!(opening || before.ArmWeapons != 0 || before.ChargingAfterDash ? Air() : Player())) return false;
             services = X3SweepServiceClock.EmptyVehicle(0) + X3SweepServiceClock.ApplyScrollAnchor(state);
             foreach (var (page, actor) in before.Actors)
             {
@@ -70,7 +70,9 @@ internal sealed partial class X3StageTaskClock
                     bool has = after.Actors.TryGetValue(page, out var now);
                     // Player allocations precede weapons and charge.
                     // Early actors can allocate effects before their pass.
-                    if (!had && (!has || pool is not (0 or 1 or 5))) continue;
+                    // A reflected capsule spark ahead of the projectile
+                    // cursor is also visited immediately.
+                    if (!had && (!has || pool is not (0 or 1 or 5) && page != reflectedSpark)) continue;
                     visits[pool] |= 1UL << i;
                     if (!Visit(page, old, now, had, has)) return false;
                     wrappers += new X3ActorWrapperClock(pool, 0).ActiveCpuMasterCycles;
@@ -129,6 +131,10 @@ internal sealed partial class X3StageTaskClock
                             bodies += 196 + 4 * 6;
                     }
                     return true;
+                case NativeX3Buster:
+                    return had && FullShot(page, old, now);
+                case X3BusterTrailEffect:
+                    return BusterTrail(page, old, now, had);
                 case X3ArmOrbWeapon:
                     return had && ArmOrb(page, old, now);
                 case X3ArmOrbTrail reader:
@@ -187,7 +193,7 @@ internal sealed partial class X3StageTaskClock
                 case IX3TaskActor when now.Enemy.Family == 0x16:
                     return had && Capsule(page, old, now);
                 case IX3TaskActor when now.Enemy.Family == 0x0A:
-                    return had && CapsuleShot(page, old, now);
+                    return had ? CapsuleShot(page, old, now) : ReflectedSpark(page, now);
                 case IX3TaskActor when now.Enemy.Family == 0x0B && page < 0x10D8:
                     return had && Caterpillar(page, old, now);
                 case IX3TaskActor when now.Enemy.Family == 0x27:
@@ -236,9 +242,13 @@ internal sealed partial class X3StageTaskClock
             }
             Move(page, old.Motion, X3MotionKind.SubtractBoth, ay: 48);
             Tick(page, old, now);
-            if (now.Enemy is { Family: 0x2B, Stage: 0x1F } && (now.Age & 15) == 0)
+            if (now.Enemy is { Family: 0x2B, Stage: 0x1F or 0x2B } && (now.Age & 15) == 0)
+            {
                 display += X3AnimationTick.MinimumCycles(page, true) - X3AnimationTick.MinimumCycles(page, false)
                     + X3AnimationTick.LoopCycles(page);
+                // $04:B9A2 and $B9A7 both cross the page for the last cell.
+                if (now.Enemy.Stage == 0x2B && now.Image == 27) display += 12;
+            }
             var gate = new X3EffectDisplayGate(page, (byte)((page - 0x1818) & 32), (byte)now.Age);
             display += gate.CpuMasterCycles;
             if (gate.Submitted) Draw(page, now, now);

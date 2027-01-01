@@ -49,20 +49,21 @@ internal sealed partial class X3StageTaskClock
         Set(state, 0x1EA0, before.Top + Word(state, 0x1EA4));
     }
 
-    private bool EligibleAir(bool orbit)
+    private bool EligibleAir(bool armed)
     {
         if (before.Frozen || opening && (before.Effective == null || before.Requested == null) ||
-            orbit && (after.Orbs != before.Orbs || after.Selection != 0) ||
-            before.Movement != after.Movement && !(orbit && before.Movement == PlayerState.GOING_UP && after.Movement == PlayerState.FALL) ||
+            armed && (after.Orbs != before.Orbs || after.Selection != 0 || before.FullShots != after.FullShots ||
+                before.FullShots != 0 && (before.Orbs != 0 || before.FullShots != 1 || before.Movement != PlayerState.WALL_JUMP)) ||
+            before.Movement != after.Movement && !(armed && before.Movement == PlayerState.GOING_UP && after.Movement == PlayerState.FALL) ||
             after.Movement is not (PlayerState.FALL or PlayerState.GOING_UP or PlayerState.WALL_JUMP) ||
             before.Selection != after.Selection || game.Player.X3Followers == null ||
             !before.Actors.TryGetValue(PlayerPage, out var old) || !after.Actors.TryGetValue(PlayerPage, out var now) ||
             !old.Visible || !now.Visible || now.Image >= 128 || old.Image >= 128 || old.Health != now.Health ||
-            before.Charge.Phase != 0 || after.Charge.Phase != 0)
+            !before.ChargingAfterDash && (before.Charge.Phase != 0 || after.Charge.Phase != 0))
             return false;
         foreach (var (slot, actor) in after.Actors)
         {
-            if (slot is >= 0x10D8 and < 0x1318 && actor.Owner is not X3ArmOrbWeapon ||
+            if (slot is >= 0x10D8 and < 0x1318 && actor.Owner is not X3ArmOrbWeapon && actor.Buster.Id != 3 ||
                 before.Actors.TryGetValue(slot, out var prior) && actor.Owner != prior.Owner)
                 return false;
         }
@@ -89,12 +90,14 @@ internal sealed partial class X3StageTaskClock
                     old.Image != 43 || now.Image != 43) return false;
                 timer = (byte)(x.Physics.WallJumpDuration + 2 - x.WallJumpAge);
             }
+            bool earlyCharge = before.ChargingAfterDash;
+            bool allowShot = before.FullShots != 0 || earlyCharge;
             if (x.PlayingX3Zero || x.MountedVehicle != null || x.Underwater || x.InputLocked ||
-                (input.Held & 0x4800) != 0 || (input.Pressed & 0xC0B0) != 0 || jump && (input.Held & 0x8000) == 0 ||
-                old.Motion.Vx != now.Motion.Vx || old.Motion.Vy == 0 || old.Right != now.Right)
+                (input.Held & (allowShot ? 0x800 : 0x4800)) != 0 || (input.Pressed & 0xC0B0) != 0 ||
+                jump && (input.Held & 0x8000) == 0 || !earlyCharge && old.Motion.Vx != now.Motion.Vx || old.Motion.Vy == 0 || old.Right != now.Right)
                 return false;
             byte facing = (byte)(now.Right ? 0x62 : 0x22);
-            const ushort descriptor = 0xB404;
+            ushort descriptor = (ushort)(after.InterruptedDash ? 0xB418 : 0xB404);
             target = Box(now, facing, descriptor);
             if (release && (old.Motion.Vy <= 0 || now.Motion.Vy != -64 || (input.Held & 0x8000) != 0 ||
                 (input.Previous & 0x8000) == 0 || old.Image != 25 || now.Image != 25)) return false;
@@ -121,17 +124,28 @@ internal sealed partial class X3StageTaskClock
             Direct(0, -8);
             prepass = X3PlayerPrepassClock.Ordinary(new(old.Motion.Vx, facing, 0, 0, 0, 0, 0, 0, 0, old.Y, 64,
                 0, 0, 0, input.Held, input.Pressed, 0, 0), out var pre);
-            var guard = new X3PlayerShoulderClock(release ? (byte)6 : action, after.Selection, before.Orbs, (byte)(input.Held >> 8),
-                (byte)input.Pressed, 0, before.Charge.PaletteLevel, 0, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            // The $AA lock counts the trail records that survive a shot.
+            var guard = new X3PlayerShoulderClock(release ? (byte)6 : action, after.Selection, before.ArmWeapons, (byte)(input.Held >> 8),
+                (byte)input.Pressed, before.Charge.Phase, before.Charge.PaletteLevel, 0, 64, before.ArmTrails, 0, 0, 0, 0, 0, 0, 0, 0, 0);
             shoulders = guard.Selection(out _) + guard.Cursor() + guard.Fang();
             var finish = new X3PlayerTailClock(action, 0, pre.Index65, facing, 64, 0x20, 64, (byte)now.Image, 0x45);
             tail = finish.BeforePose() + finish.Return(out _);
             X3SweepServiceClock.FinishPlayer(0, now.Y, Word(state, 0x1E6A), out post);
             // $04:AB6A tests the occupied weapon slots after $AF13.
-            // With an active arm core it branches directly to the RTS.
-            int prepare = before.Orbs == 0 ? X3PlayerActionClock.Prepare(0, 0, out _, out _, false)
+            // An active shot branches directly to the RTS.
+            int prepare = before.ArmWeapons == 0 ? X3PlayerActionClock.Prepare(0, 0, out _, out _, false)
                 : 670 + 342 + 234 + 158 + 206 + 248 + 3 * 46 + 266 + 142 + 30 + 22 + 42;
-            if (before.Orbs != 0)
+            if (earlyCharge)
+            {
+                // $04:ABD6. The first held charge checks the 20-update
+                // threshold while the jump steers away from the wall.
+                if (before.Command.Remaining != 0 || (input.Pressed & 0xB00) != 0 ||
+                    (input.Held & 0x4000) == 0 || old.Image != 25 || now.Image != 25) return false;
+                var tap = new X3PlayerTapClock(0, 0, 0, before.Charge.Counter, before.Charge.Phase, 0);
+                var charge = tap.Advance(true, 0, false, null, out _, out prepare);
+                if (charge.Level != after.Charge.Phase || charge.Timer != after.Charge.Counter) return false;
+            }
+            else if (before.ArmWeapons != 0)
             {
                 if ((input.Pressed & 0xB00) != 0) return false;
                 // $04:A8ED checks the previous direction then counts

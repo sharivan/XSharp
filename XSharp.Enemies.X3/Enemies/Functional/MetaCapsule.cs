@@ -351,8 +351,10 @@ public sealed class MetaCapsuleMount : SpriteEffect
     protected override void DoPhysics() { }
 }
 
-public sealed class MetaCapsuleFragment : X3ShatterPiece
+public sealed class MetaCapsuleFragment : X3ShatterPiece, IX3TaskActor
 {
+    X3TaskActor IX3TaskActor.Visit => new(0x2B, Stage: 0x2B);
+
     // $02:D9E5 installs the requested queue before the pieces start moving.
     protected override byte? OriginalObjectQueue => 6;
     protected override int? ObjectSubmissionIndex => X3SubmissionOrder(ShatterSlot);

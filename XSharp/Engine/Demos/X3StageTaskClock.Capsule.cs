@@ -52,26 +52,47 @@ internal sealed partial class X3StageTaskClock
 
         private bool CapsuleShot(ushort page, Actor old, Actor now)
         {
-            // $04:F2B4 free travel before the blink and surface paths.
+            // $04:F2B4 runs the active motion branch. A blinking spark
+            // still runs the player check, but can skip the submission.
             const ushort shape = 0xD211;
-            if (old.Enemy.Phase != now.Enemy.Phase || old.Enemy.Volley != now.Enemy.Volley + 1) return false;
+            if (old.Enemy.Volley != now.Enemy.Volley + 1) return false;
             bool waiting = old.Enemy.Phase == 6;
+            int flight = 62 + 62 + 52 + 42;
             if (waiting)
             {
+                if (now.Enemy.Phase != 6) return false;
+                flight = 272 + 42;
                 // $04:F40F checks the launching owner during suspension.
                 if (old.Motion != now.Motion || !before.Actors.TryGetValue(old.Enemy.Parent, out var parent) ||
                     parent.Enemy.Family != 0x16 || !old.Visible) return false;
             }
-            else if (old.Enemy.Phase != 0 || now.Enemy.Volley < 48 ||
+            else if (now.Enemy is { Phase: 2, Stage: 4 })
+            {
+                if (!SparkOnFloor(page, old, now, shape, out flight)) return false;
+            }
+            else if (old.Enemy.Phase != 0 || now.Enemy.Phase != 0 || now.Enemy.Volley < 16 ||
                 Move(page, old.Motion, X3MotionKind.VelocityOnly) != now.Motion ||
                 Terrain(page, old, now, shape) != 0) return false;
+            int submit = 62;
+            int request = waiting ? 90 : 196;
+            if (!waiting && now.Enemy.Volley < 48)
+            {
+                bool slow = now.Enemy.Volley < 32;
+                bool draw = (now.Enemy.Volley & (slow ? 3 : 1)) == 0;
+                // $04:F5AE selects the blink mask before $F606.
+                // The two signed speed lookups in the surface path
+                // each take a BRA for a nonnegative component.
+                int speed = now.Enemy.Phase == 0 ? 52 + 42 :
+                    408 + (now.Motion.Vx < 0 ? 0 : 16) + (now.Motion.Vy < 0 ? 0 : 16);
+                request = (slow ? 260 : 228) + 38 + 46 + speed + (draw ? (slow ? 60 : 82) : 66);
+                submit = draw ? 62 : 0;
+            }
             if (Pair(page, Box(now, Facing(now), shape)).Hit ||
-                Check(page, now, X3WindowKind.Ordinary) != now.Visible) return false;
+                (submit != 0 && Check(page, now, X3WindowKind.Ordinary)) != now.Visible) return false;
             Tick(page, old, now);
             if (old.Image == 22 && now.Image == 20) display += X3AnimationTick.LoopCycles(page);
-            int flight = waiting ? 272 + 42 : 62 + 62 + 52 + 42;
             bodies += 30 + 62 + 30 + 62 + flight + 62 + 62 + 454
-                + 46 + (waiting ? 90 : 196) + 62 + 42 + 46 + 46 + 182 + 42 + 42 + 44;
+                + 46 + request + submit + 42 + 46 + 46 + 182 + 42 + 42 + 44;
             if (now.Visible) Submit(0x2B, now.Image, now.Y, now.Right, now.Owner is Sprite { UpsideDown: true });
             return true;
         }

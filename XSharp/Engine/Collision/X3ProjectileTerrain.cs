@@ -22,6 +22,12 @@ public readonly record struct X3ProjectileTerrain(Vector Position, byte Flags, b
         Box box, int inset, int floorLookahead = 4) =>
         ProbeCore(layout, previous, previous + delta, box, inset, delta.Y < 0, floorLookahead, bothAxes: true, out _);
 
+    /// <summary>$04:C126 tests the stored speed when integer Y is unchanged.
+    /// A surface follower can advance only X while retaining a vertical speed.</summary>
+    public static X3ProjectileTerrain ProbeBothAxes(Layout layout, Vector previous, Vector delta,
+        Box box, int inset, bool risingOnEqualY) =>
+        ProbeCore(layout, previous, previous + delta, box, inset, risingOnEqualY, 4, bothAxes: true, out _);
+
     /// <summary>$04:C0E6 sets $14 before both probes. A hit leaves the
     /// penetrated position intact and the second axis sees the original X.</summary>
     public static byte CheckContacts(Layout layout, Vector previous, Vector delta, Box box, int inset) =>

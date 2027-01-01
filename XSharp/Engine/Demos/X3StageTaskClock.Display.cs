@@ -42,8 +42,10 @@ internal sealed partial class X3StageTaskClock
         0x1F => pose switch { 5 => 6, 6 => 11, 22 => 2, 23 or 24 or 26 => 1, _ => 0 },
         0x2B => pose switch
         {
-            12 => 14, 13 => 11, 14 or 15 or 16 => 7, 17 => 8, 20 => 4, 21 or 22 => 1, _ => 0
+            12 => 14, 13 => 11, 14 or 15 or 16 => 7, 17 => 8,
+            20 or 24 => 4, 21 or 22 or 25 or 27 => 1, 26 => 2, _ => 0
         },
+        0x9E => pose switch { 2 => 7, 3 => 10, 4 => 8, >= 12 and <= 15 => 1, _ => 0 },
         0x3A when pose is 7 or 8 => 1,
         0x20 => pose switch { 0 => 22, >= 17 and <= 20 => 2, 33 => 1, _ => 0 },
         0x41 when pose == 1 => 4,
@@ -88,6 +90,13 @@ internal sealed partial class X3StageTaskClock
             (0x2B, 17) => Row(-14) + Row(-10) + Row(-6, 2, 16) + Row(8, 4),
             (0x2B, 20) => Row(-7, 2) + Row(1, 2),
             (0x2B, 21 or 22) => Row(-7, 1, 16),
+            (0x2B, 24) => Row(8, 4),
+            (0x2B, 25 or 27) => Row(-4),
+            (0x2B, 26) => Row(-8) + Row(0),
+            (0x9E, 2) => Row(-16, 2, 16) + Row(-8) + Row(-4) + Row(-1) + Row(-1, 2, 16),
+            (0x9E, 3 or 4) => Row(-16, 2, 16) + Row(-8, 2) + Row(-1, 2) + Row(-1, 2, 16)
+                + (pose == 3 ? Row(-16) + Row(7) : 0),
+            (0x9E, >= 12 and <= 15) => Row(-3),
             (0x3A, 7) => Row(-8, 1, 16),
             (0x3A, 8) => Row(-4),
             (0x39, 0) => Row(20, 2) + Row(28, 2),
@@ -162,6 +171,13 @@ internal sealed partial class X3StageTaskClock
                     break;
                 case X3GroundDashSpark spark:
                     sheet = spark.Sheet;
+                    break;
+                case IX3TaskActor when actor.Enemy is { Family: 0x2B, Stage: 0x2B }:
+                    sheet = 0x2B;
+                    break;
+                case X3BusterTrailEffect:
+                    sheet = 0x9E;
+                    frame += 12;
                     break;
                 case IX3TaskActor when actor.Enemy is { Family: 0x2B, Stage: 0x1F }:
                     sheet = 0x1F;
