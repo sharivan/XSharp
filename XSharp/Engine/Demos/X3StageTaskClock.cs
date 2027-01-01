@@ -126,6 +126,12 @@ internal sealed partial class X3StageTaskClock
         }
         input = new X3MainInputClock(Joy(pad), 0).Advance(input, bindings.Span, out int decode);
         if (game.Freezing) return false;
+        // A later claimant can inherit the projectile descriptor even
+        // when another part of this task cannot be priced.
+        if (!opening)
+            for (ushort slot = 0x1318; slot < 0x1518; slot += 64)
+                if (before.Actors.TryGetValue(slot, out var projectile))
+                    Set(state, slot + 0x20, ProjectileBox(projectile));
         var body = after.Actors[PlayerPage];
         if (before.Actors.TryGetValue(PlayerPage, out var old) && body.Image != old.Image)
             after.Upload = body.Image;

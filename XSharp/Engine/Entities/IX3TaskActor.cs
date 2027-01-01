@@ -12,6 +12,8 @@ public readonly record struct X3TaskActor(byte Family, byte Phase = 0, int Volle
 {
     public X3CommanderFlight Flight { get; init; }
     public byte? ArcSegment { get; init; }
+    // A late allocation already has its launch side before OnSpawn.
+    public bool ArcMirrored { get; init; }
     // A rotating arc can outlive the commander's slot by one pass.
     public (short Vx, short Vy)? ReleasedArcVelocity { get; init; }
     // Intact Crablaster patrol. Zero denotes a stride, 1..9 the

@@ -277,6 +277,7 @@ public sealed class EarthCommanderArc : EarthCommanderSprite, INativeProjectileC
                 remaining, owner?.BodyPage ?? 0, variant)
             {
                 ArcSegment = Rotating ? (byte)segment : null,
+                ArcMirrored = Mirrored,
                 ReleasedArcVelocity = Rotating && owner is { Dead: true, KilledOnOffscreen: true, SpawnOnNear: true }
                     ? ((short)(owner.Velocity.X.RawValue >> 8), (short)-(owner.Velocity.Y.RawValue >> 8)) : null
             };

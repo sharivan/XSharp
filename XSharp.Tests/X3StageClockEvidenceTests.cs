@@ -116,7 +116,8 @@ public sealed class X3StageClockEvidenceTests
             13, 14, 47, 51, 55, 59, 75, 76, // Two property lines and a background marker on the first blinks.
             125, 126, 128, 145, 146, 191, 682, 684, // Steady sides of the palette line.
             5489, 5493, 5501, 5505, 5513, 5514, // The three markers on return.
-            4100, 4101, 4103, 4104, 4105, 4110, 4113, 4114, 4115 // Air dash, loop, last move and spark release.
+            4100, 4101, 4103, 4104, 4105, 4110, 4113, 4114, 4115, // Air dash, loop, last move and spark release.
+            2872, 2933, 2957, 3077, 4102, 4111, 4112 // Launches after the projectile pass.
         ];
         foreach (int task in exact) Assert.Contains(task, measured.Keys);
         Assert.Contains(2910, measured.Keys);
@@ -158,8 +159,8 @@ public sealed class X3StageClockEvidenceTests
         Assert.Empty(measured);
         Assert.True(commandVisits >= 5481, $"Only {commandVisits} player command visits compared.");
         // Future projections can still have conservative estimates.
-        Assert.True(exactCpu >= 2792, $"Only {exactCpu} supported sweeps matched the CPU budget.");
-        Assert.True(exactDevice >= 2797, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
+        Assert.True(exactCpu >= 2813, $"Only {exactCpu} supported sweeps matched the CPU budget.");
+        Assert.True(exactDevice >= 2818, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
     }
 
     private static ushort Word(byte[] ram, int at) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(at));

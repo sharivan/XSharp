@@ -15,6 +15,16 @@ namespace XSharp.Engine.Demos;
 
 internal sealed partial class X3StageTaskClock
 {
+    private static ushort ProjectileBox(Actor actor) => actor.Enemy.Family switch
+    {
+        3 => 0xD14D,
+        4 when actor.Enemy.Stage == 0 => 0xD17D,
+        4 when actor.Enemy.Stage == 0x80 => 0xD15F,
+        4 when actor.Enemy.Stage == 0x81 => 0xD173,
+        9 => 0xD1F9,
+        _ => 0
+    };
+
     private sealed partial class Sweep
     {
         private readonly BaseEngine game;
@@ -328,17 +338,20 @@ internal sealed partial class X3StageTaskClock
                     clear = new X3EarthArcClock(address, 0, 0, false).ShieldClear(visited);
                     break;
                 }
-                ushort shape = projectile.Enemy.Family switch
+                ushort shape = ProjectileBox(projectile);
+                if (shape == 0) return false;
+                if (!before.Actors.TryGetValue(address, out var previous) || previous.Owner != projectile.Owner)
                 {
-                    3 => 0xD14D,
-                    4 when projectile.Enemy.Stage == 0 => 0xD17D,
-                    4 when projectile.Enemy.Stage == 0x80 => 0xD15F,
-                    4 when projectile.Enemy.Stage == 0x81 => 0xD173,
-                    9 => 0xD1F9,
-                    _ => 0
-                };
-                if (shape == 0 || !before.Actors.TryGetValue(address, out var previous) ||
-                    previous.Owner != projectile.Owner) return false;
+                    // $07:9971 and $07:9BC9 write the new position and
+                    // facing after the projectile pass. $04:CC0E still
+                    // tests the old +$20 until the first dispatch.
+                    shape = Word(state, address + 0x20);
+                    if (shape is not (0xD17D or 0xD14D) || projectile.Enemy is not { Family: 3 or 4, Stage: 0 } ||
+                        !after.Actors.TryGetValue(projectile.Enemy.Parent, out var body) || body.Enemy.Family != 6)
+                        return false;
+                    if (projectile.Enemy.Family == 4)
+                        projectile = projectile with { Right = body.Right != projectile.Enemy.ArcMirrored };
+                }
                 byte flags = projectile.Enemy.Family == 9 ? Facing(projectile) : (byte)(projectile.Right ? 0x6B : 0x2B);
                 if (shape == 0xD173) flags |= 128;
                 var pair = new X3ActorPairClock(page, shot.Collider, Box(projectile, flags, shape));

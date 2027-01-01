@@ -36,6 +36,8 @@ internal sealed partial class X3StageTaskClock
 
         private bool Commander(ushort page, Actor old, Actor now, byte side)
         {
+            if (old.Age == 0 && now.Age == 1)
+                return CommanderSetup(page, old, now);
             if (now.Age < 2 || old.Enemy.Phase is not (0 or 2 or 4 or 6)) return false;
             byte occupied = ProjectileSlots(page, out byte rotor, out byte reused);
             bool ground = old.Enemy.Phase is 4 or 6;
@@ -95,6 +97,24 @@ internal sealed partial class X3StageTaskClock
             else if (step.Move is { } flightMove)
                 Move(page, old.Motion, flightMove, ay: (byte)(flightMove == X3MotionKind.SubtractXAddY ? 16 : 0));
             bodies += step.CpuMasterCycles;
+            return true;
+        }
+
+        private bool CommanderSetup(ushort page, Actor old, Actor now)
+        {
+            if (now.Visible || now.Health != 5 || old.X != now.X || old.Y != now.Y ||
+                now.Enemy is not { Phase: 0, Volley: 8 } || now.Motion.Vx != 0 || now.Motion.Vy != 208)
+                return false;
+            ushort player = after.Actors[PlayerPage].X;
+            byte occupied = ProjectileSlots(page, out _, out _);
+            var service = new X3CommanderServices(now.X, now.Y, player, now.Y, occupied, null, false, null, null, null);
+            var start = new X3CommanderState(1, 0, 0, 0, 0, now.Enemy.Flight.Angle, 0, 0, 0, 0, 0);
+            var setup = new X3EarthCommanderClock(page).Advance(start, service);
+            if (setup.InstalledRotor is not ushort slot || !after.Actors.TryGetValue(slot, out var rotor) ||
+                rotor.Enemy.Family != 3 || rotor.Enemy.Parent != page || rotor.Visible ||
+                rotor.X != now.X || rotor.Y != now.Y || rotor.Right != now.Right ||
+                now.Right != ((short)(player - now.X) >= 0)) return false;
+            bodies += setup.CpuMasterCycles;
             return true;
         }
 
