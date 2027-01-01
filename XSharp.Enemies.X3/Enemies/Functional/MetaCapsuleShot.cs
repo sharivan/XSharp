@@ -75,6 +75,12 @@ public sealed class MetaCapsuleShot : ContentEnemy, INativeProjectileContact, IX
         // $04:F2B4 checks player contact but skips the regular weapon pass.
         HitResponse = HitResponse.IGNORE;
         motion = initialMotion;
+        // $04:F268 holds the launch point without clearing +1A/+1C.
+        // $04:F40F replaces both words when the suspension runs out.
+        if (motion == Motion.Suspended && CameraEventSlotAddress != 0 &&
+            SnesObjectPoolController.X3EnemyProjectiles(Engine) is { Pool.UsesNativeSlots: true } slots)
+            Velocity = new Vector(FixedSingle.FromSubpixels((short)slots.Pool.ReadRetainedWord(Index, 26)),
+                FixedSingle.FromSubpixels(-(short)slots.Pool.ReadRetainedWord(Index, 28)));
         splitAttempted = motion != Motion.Suspended;
         age = 0;
         Remaining = motion == Motion.Suspended ? 30 : inheritedTime;
@@ -156,6 +162,18 @@ public sealed class MetaCapsuleShot : ContentEnemy, INativeProjectileContact, IX
         if (Visible != visible) Visible = visible;
         if (Remaining == 0 || KillOnOffscreen && Origin.Y.Floor() - Engine.WorldCameraLeftTop.Y.Floor() < 8)
             Retire();
+    }
+
+    protected override void OnDeath()
+    {
+        if (Alive && CameraEventSlotAddress != 0 && !initializeNextPass &&
+            SnesObjectPoolController.X3EnemyProjectiles(Engine) is { Pool.UsesNativeSlots: true } slots &&
+            slots.Pool.TryGetOwnedSlot(Index, out _))
+        {
+            slots.Pool.WriteRetainedWord(Index, 26, unchecked((ushort)(Velocity.X.RawValue >> 8)));
+            slots.Pool.WriteRetainedWord(Index, 28, unchecked((ushort)(-Velocity.Y.RawValue >> 8)));
+        }
+        base.OnDeath();
     }
 
     private void Retire()

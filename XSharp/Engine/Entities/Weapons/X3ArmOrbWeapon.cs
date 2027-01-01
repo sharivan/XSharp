@@ -228,6 +228,7 @@ public sealed class X3ArmOrbWeapon : X3BusterWeapon
     }
     protected override void OnDeath()
     {
+        RetainShotVelocity();
         if (Variant == 0)
             PlayerOwner.NotifyShotEnded(false);
         Engine.RefreshChargedBusterOwnership(PlayerOwner, this);

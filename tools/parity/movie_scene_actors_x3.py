@@ -34,6 +34,7 @@ PALETTE = ENTITIES + 'Logical.PaletteAnimation'
 LIFT = ENTITIES + 'Objects.VerticalLift'
 GRAVITY_PLATFORM = ENTITIES + 'Objects.X3GravityWellPlatform'
 MOTOR = EFFECT + 'VerticalLiftMotor'
+TREAD = ENEMY + 'Caterkiller+TreadRecord'
 LOCK = ENTITIES + 'Triggers.CameraLockTrigger'
 CROSSING = ENTITIES + 'Triggers.ChangeDynamicPropertyTrigger'
 SCROLL = ENTITIES + 'Triggers.BackgroundScrollTrigger'
@@ -97,6 +98,7 @@ CHARGE = EFFECT + 'ChargingEffect'
 
 DYNAMIC = {
     ('pool0B48', CHARGE): (1,),
+    ('effect', TREAD): (0x27,),
     ('event', CROSSING): range(0x15, 0x1B),
     ('weapon', BUSTER): (0, 1, 3, 6),
     ('weapon', CROSS): (0x1F, 0x20),
@@ -252,6 +254,14 @@ def effect(actor, slot, details):
     kind = actor['type']
     if kind in MOVEMENT_EFFECTS:
         return movement_effect(kind, actor, slot, details)
+    if kind == TREAD:
+        # $07:A585 links the belt to the body. $02:F957 copies only its
+        # integer position. The belt has a separate hold and retirement.
+        return dict(routine=(slot[1], details.get('mode')), command=(slot[2], details.get('command')),
+                    ownerSlot=(word(slot, 26), details.get('ownerSlot')), queue=(slot[18], details.get('group')),
+                    drawRequested=(bool(slot[14] & 128), details.get('submitted')),
+                    animationFrame=(slot[23] & 127, details.get('image')),
+                    animationRemaining=(slot[19], details.get('ticks')))
     if kind == IMPACT:
         # $01:F4DE. Atlas indices 0..6 expand three images. The last
         # image retires with one script tick left, so the atlas timer

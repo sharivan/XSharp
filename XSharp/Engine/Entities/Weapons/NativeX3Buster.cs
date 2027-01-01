@@ -280,13 +280,7 @@ public sealed class NativeX3Buster : X3BusterWeapon
     }
     protected override void OnDeath()
     {
-        // $02:D933 clears the lifecycle bytes, leaving both speed words.
-        // A canceled reservation never ran the weapon initializer.
-        if (Alive && ShotSlots is { Pool.UsesNativeSlots: true } slots && slots.Pool.TryGetOwnedSlot(Index, out _))
-        {
-            slots.Pool.WriteRetainedWord(Index, 0x1A, unchecked((ushort)(Velocity.X.RawValue >> 8)));
-            slots.Pool.WriteRetainedWord(Index, 0x1C, unchecked((ushort)(-Velocity.Y.RawValue >> 8)));
-        }
+        RetainShotVelocity();
         PlayerOwner.NotifyShotEnded(false);
         if (WeaponId is 1 or 3)
             Engine.RefreshChargedBusterOwnership(PlayerOwner, this);

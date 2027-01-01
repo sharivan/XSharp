@@ -1,0 +1,158 @@
+"""P04. Suspended projectile speeds, the belt controller and the capsule debris pass."""
+from collections import Counter
+from functools import lru_cache
+from hashlib import sha256
+import os
+from pathlib import Path
+import unittest
+
+import annotated_routines as asm
+from compare_movie_scene import compare
+from movie_scene_actors import ActorComparison, SubmissionOrder
+from movie_scene_armor_x3 import include_followers
+from native_x3_catfish_replay import vectors
+from native_x3_catfish_scenes import CLIMB, SCENES, load_scene, word
+from native_x3_catfish_scheduler import TaskProbe, replay_tasks
+from test_x3_drill_live_order import ActiveLists
+from test_x3_drill_submission import DebrisProbe
+
+ROOT = os.environ.get("XSHARP_TEST_X3_CAPTURES")
+MOVIES = os.environ.get("XSHARP_TEST_MOVIES")
+TRACE = os.environ.get("XSHARP_TEST_X3_CATFISH_CLIMB_TRACE")
+TREAD = "XSharp.Enemies.X3.Caterkiller+TreadRecord"
+
+
+@unittest.skipUnless(ROOT and os.environ.get("XSHARP_TEST_ROM_X3"), "Requires US X3 and Catfish captures")
+class ClimbActorSlots(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.scene = load_scene(ROOT, CLIMB)
+        cls.image = asm.load_game("X3")
+
+    def dispatch(self, n, seed):
+        p = TaskProbe(self.image, self.scene.sample(n - 1))
+        pc = p.admit(self.scene.pad(n), word(self.scene.sample(n), 0x02FD))
+        seed(p)
+        p.run(pc, stop=(0x9C54,), limit=60000)
+        return p
+
+    def test_suspension_leaves_both_words_intact_until_the_launch(self):
+        for n, slot, expected, anchor in (
+                (115, 0x1318, None, 1072), (116, 0x1318, None, 1072),
+                (145, 0x1318, None, 1072), (146, 0x1318, (-409, -307), 1072),
+                (160, 0x1358, None, 928), (162, 0x1358, None, 928),
+                (191, 0x1358, None, 928), (193, 0x1358, (-457, -228), 928)):
+            with self.subTest(display=n):
+                def seed(p):
+                    p.put(slot + 26, 336, 2)
+                    p.put(slot + 28, -752 & 65535, 2)
+
+                p = self.dispatch(n, seed)
+                self.assertEqual((anchor, 1606), (p.word(slot + 5), p.word(slot + 8)))
+                self.assertEqual(tuple(v & 65535 for v in expected or (336, -752)),
+                                 (p.word(slot + 26), p.word(slot + 28)))
+
+    def test_arm_core_clear_and_buster_anchor_do_not_replace_the_speed(self):
+        for n, site in ((196, 0x02D933), (214, 0x018FB2), (217, 0x01901F), (218, 0x019054)):
+            with self.subTest(display=n):
+                def seed(p):
+                    p.put(0x10F2, 336, 2)
+                    p.put(0x10F4, -752 & 65535, 2)
+
+                p = self.dispatch(n, seed)
+                self.assertIn(site, p.trace)
+                self.assertEqual(2048 if n == 218 else 336, p.word(0x10F2))
+                self.assertEqual(-752 & 65535, p.word(0x10F4))
+
+    def test_the_tread_and_all_seven_capsule_debris_requests_replace_the_queue(self):
+        for n, sites, slots in (
+                (151, (0x07A585, 0x02F947), (0x1918,)),
+                (223, (0x02D9E5,), (0x1898, 0x18B8, 0x18D8, 0x18F8, 0x1918, 0x19B8, 0x19D8))):
+            def seed(p):
+                for address in slots:
+                    p.put(address + 18, 10)
+
+            p = self.dispatch(n, seed)
+            for site in sites:
+                self.assertIn(site, p.trace)
+            self.assertEqual([6] * len(slots), [p.byte(d + 18) for d in slots])
+            if n == 151:
+                self.assertEqual((0x27, 0x0E18), (p.byte(0x1922), p.word(0x1932)))
+            else:
+                self.assertEqual([0x2B] * 7, [p.byte(d + 10) for d in slots])
+
+
+@lru_cache(maxsize=1)
+def climb():
+    scene = load_scene(ROOT, CLIMB)
+    movie = Path(MOVIES) / (CLIMB + ".bk2")
+    states, digest, archive = SCENES[CLIMB]
+    if sha256(movie.read_bytes()).hexdigest() != archive:
+        raise ValueError("Expected the pinned Catfish climb")
+    held, issues = [], []
+    outcomes, fields = Counter(), Counter()
+    pauses = vectors(CLIMB)
+
+    def admitted():
+        for frame, cpu in replay_tasks(asm.load_game("X3"), scene, 1, 236, pauses, prepare=DebrisProbe):
+            if not cpu.lists:
+                held.append(frame)
+                continue
+            yield frame, cpu
+
+    def record(row):
+        n, address = row["frame"], row["address"]
+        if not n:
+            return
+        outcomes[row["outcome"]] += 1
+        for key, measure in row.get("fields", {}).items():
+            if measure["status"] == "different" and len(issues) < 5:
+                issues.append((n, address, key, measure))
+            if measure["status"] != "equal":
+                continue
+            if row.get("type") == TREAD:
+                fields[key] += 1
+            if key == "velocity" and (address == 0x1318 and 116 <= n <= 145 or
+                                       address == 0x1358 and 162 <= n <= 192 or
+                                       address == 0x10D8 and 214 <= n <= 217):
+                fields["retained"] += 1
+
+    tasks = admitted()
+    live = ActiveLists(tasks)
+    audit = ActorComparison("x3", observer=record)
+
+    def observe(n, row):
+        if n > 236:
+            return
+        audit.order = SubmissionOrder("x3") if n in pauses else live
+        actors = include_followers(row["entities"], row["player"])
+        player = row["player"] if row["other"]["timing"].get("dispatched") is not False else None
+        audit.observe(n, actors, scene.sample(n), player)
+
+    result = compare(movie, Path(TRACE), None, [Path(ROOT)], observer=observe)
+    if (result["comparedStates"], result["sceneSha256"]) != (states, digest) or next(tasks, None) is not None:
+        raise ValueError("Incomplete Catfish observations")
+    return outcomes, fields, issues, live, held
+
+
+@unittest.skipUnless(ROOT and TRACE and MOVIES and os.environ.get("XSHARP_TEST_ROM_X3"),
+                     "Requires the unassisted climb trace, recording, captures and US X3")
+class ClimbLiveActors(unittest.TestCase):
+    def test_separate_tread_records_match_the_owner_and_script(self):
+        outcomes, fields, _, _, _ = climb()
+        self.assertEqual({"matched": 3872}, outcomes)
+        for field in ("position", "routine", "command", "ownerSlot", "queue", "drawRequested",
+                      "animationFrame", "animationRemaining"):
+            self.assertEqual(22, fields[field], field)
+
+    def test_both_suspended_shots_and_the_anchored_buster_keep_their_speed(self):
+        _, fields, issues, _, _ = climb()
+        self.assertEqual(65, fields["retained"])
+        self.assertEqual([], issues)
+
+    def test_the_seven_pieces_follow_the_physical_slot_order_after_the_third_hold(self):
+        _, _, _, live, held = climb()
+        self.assertEqual([155, 161, 192], held)
+        self.assertEqual([], live.duplicates)
+        self.assertEqual(1969, live.entries)
+        self.assertEqual({"equal": 5692, "different": 0, "unavailable": 0}, live.counts)

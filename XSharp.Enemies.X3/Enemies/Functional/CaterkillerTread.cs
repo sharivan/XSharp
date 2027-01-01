@@ -77,7 +77,8 @@ public sealed partial class Caterkiller
 
         object IMovieActorState.DescribeMovieActor() => new
         {
-            dispatch = 0x27, owner = Body?.Index, Mode, Command, Image, Ticks, Submitted, group = 6
+            dispatch = 0x27, owner = Body?.Index, ownerSlot = Body?.CameraEventSlotAddress,
+            Mode, Command, Image, Ticks, Submitted, group = 6
         };
     }
 }

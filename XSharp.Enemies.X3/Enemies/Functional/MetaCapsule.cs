@@ -353,6 +353,10 @@ public sealed class MetaCapsuleMount : SpriteEffect
 
 public sealed class MetaCapsuleFragment : X3ShatterPiece
 {
+    // $02:D9E5 installs the requested queue before the pieces start moving.
+    protected override byte? OriginalObjectQueue => 6;
+    protected override int? ObjectSubmissionIndex => X3SubmissionOrder(ShatterSlot);
+
     [Precache]
     internal static void Precache() { }
 
