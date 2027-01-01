@@ -271,6 +271,18 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         Assert.Equal(initialDamage, (int) enemy.ContactDamage);
         Assert.Equal(definition.Key, enemy.SpriteSheetName);
         Assert.NotNull(enemy.CurrentAnimation);
+        if (enemy is XSharp.Enemies.X2.SeaCanthller)
+        {
+            // $07:D776 only initializes the body. The age of its linked
+            // encounter starts with the following $D7BF allocation pass.
+            var origin = enemy.Origin;
+            enemy.PreThink();
+            enemy.DoFrame();
+            enemy.PostThink();
+            Assert.Equal(0, enemy.ControllerAge);
+            Assert.Equal(origin, enemy.Origin);
+            Assert.Empty(engine.Entities.OfType<XSharp.Enemies.X2.SeaCanthllerPart>());
+        }
         for (int i = 0; i < 8; i++)
         {
             enemy.PreThink();
