@@ -578,6 +578,36 @@ public sealed class X2RuntimeReadyTests
         Assert.Equal((Word(player, 8) << 8) | player[7], stage.Clock.Player.Motion.YRaw);
         Assert.Equal(player[2], stage.Clock.Player.Mode);
         Assert.Equal(player[3], stage.Clock.Player.Substate);
+        var clock = stage.Clock;
+        var state = clock.Player;
+        Assert.Equal(Word(player, 0x36), clock.Held);
+        Assert.Equal(Word(player, 0x3A), clock.Pressed);
+        Assert.Equal(Word(ram, 0x1E9D), clock.BackgroundX);
+        Assert.Equal(Word(ram, 0x1EA0), clock.BackgroundY);
+        Assert.Equal(ram[0x1FB4], clock.Checkpoint);
+        Pose(player, state.Animation);
+        Assert.Equal(player[0xA4], state.CachedFrame);
+        Assert.Equal(Word(player, 0x20), state.Descriptor20);
+        Assert.Equal(player[0x11], state.Flags11);
+        Assert.Equal(unchecked((short)Word(player, 0x1A)), state.Motion.VelocityX);
+        Assert.Equal(unchecked((short)Word(player, 0x1C)), state.Motion.VelocityY);
+        Assert.Equal(player[0x1E], state.Motion.GravityY);
+        Assert.Equal(unchecked((short)Word(player, 0x5C)), state.Motion.AirSpeed);
+        Assert.Equal(unchecked((short)Word(player, 0x5F)), state.Motion.TerminalY);
+        Assert.Equal(unchecked((short)Word(player, 0x79)), state.Motion.SurfaceDrift);
+        Assert.Equal(new X2PlayerDispatchTimers(player[0x7F], player[0x80], player[0x54], player[0x51],
+            player[0x52], player[0x75], player[0x4E], player[0x4F], player[0x53]), state.Timers);
+        Assert.Equal(player[0x64], state.Ladder.Skip64);
+        Assert.Equal(player[0x86], state.Ladder.Offset86);
+        Assert.Equal(player[0x2B], state.Contacts2B);
+        Assert.Equal(player[0x2C], state.Contact2C);
+        Assert.Equal(player[0x2D], state.SideTile2D);
+        Assert.Equal(player[0x2E], state.Slope2E);
+        Assert.Equal(player[0x55], state.DashBoost55);
+        Assert.Equal(player[0x87], state.FallFlags87);
+        Assert.Equal(player[0x8A], state.DamageGate8A);
+        Assert.Equal(new X2PlayerWallState(player[0x77], player[0x81], unchecked((short)Word(player, 0x61)),
+            player[0x56], Word(ram, 0x1F40), (player[0x70] & 1) != 0), state.Wall);
         byte selected = player[0x33];
         Assert.Equal(selected == 0 ? (byte?)null : ram[0x1FB9 + selected], stage.Clock.SelectedEnergy);
         var weapon = ram.Slice(0x10D8, 64);

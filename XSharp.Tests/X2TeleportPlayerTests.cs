@@ -517,6 +517,10 @@ public sealed partial class X2TeleportPlayerTests
         byte Tile(ushort x, ushort y) => y >= floor ? (byte)0x33 : (byte)0;
         for (int n = 1; n <= requests; n++)
         {
+            var before = player.Pose(0);
+            Assert.Equal(n == 1 ? 0 : -0x800, before.Motion.VelocityY);
+            Assert.Equal(player.Skip, before.Ladder.Skip64);
+            Assert.Equal(player.Skip == 0 ? 0x40 : 0, before.Motion.GravityY);
             var result = player.Visit(default, [], Tile);
             Assert.Equal(n == requests ? 4 : 2, player.Step);
             Assert.Equal(n >= requests - 1 ? 4 : 0, player.Contacts);

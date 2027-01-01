@@ -56,9 +56,14 @@ internal sealed class X2TeleportPlayer
 
     internal X2PlayerDispatchState Pose(byte material)
     {
-        return new(new(x << 8, YRaw, 0, -0x800, 0, -0x580, 0x40),
+        // $08:A5E7 installs the speed on the first action dispatch.
+        // $08:C314 bypasses the terrain pass while +$64 is nonzero.
+        // The first dry-air pass at $D22A supplies the gravity byte.
+        short velocityY = Action == 0x22 && Step == 0 ? (short)0 : (short)-0x800;
+        byte gravity = Skip == 0 ? (byte)0x40 : (byte)0;
+        return new(new(x << 8, YRaw, 0, velocityY, 0, -0x580, gravity),
             timers, Animation, (byte)(Animation.FrameFlags & 127),
-            Action, Step, 0xA153, 0x62, Contacts, material);
+            Action, Step, 0xA153, 0x62, Contacts, material, Ladder: new(0, Skip));
     }
 
     internal X2TeleportVisit Visit(X2MainControllerWork input, ReadOnlySpan<byte> bank06,
