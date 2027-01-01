@@ -65,6 +65,10 @@ internal readonly record struct X3LiftWaitClock(ushort Page, bool Restricted, bo
 /// Excludes motion, the direct terrain lookup, pair, tick and window.</summary>
 internal readonly record struct X3CrablasterShotClock(ushort Page, bool Submitted, byte Timer)
 {
+    // $04:F040 reads selector +$38 before initializing the spark.
+    // Installation is a separate display charge. No movement yet.
+    internal static int Setup(byte selector) => 1284 + (selector == 0 ? 6 : 0);
+
     // $04:F10A takes the terrain branch before the final DEC. Include
     // the two calls around movement and the direct center lookup.
     internal const int TerrainStop = 268 + 152 + 38 + 118 + 86;

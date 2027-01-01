@@ -204,6 +204,17 @@ internal sealed partial class X3StageTaskClock
 
         private bool Spark(ushort page, Actor old, Actor now)
         {
+            if (old.Age == 0 && old.Enemy is { Stage: < 4, Volley: 0 })
+            {
+                byte selector = old.Enemy.Stage;
+                if (now.Age != 1 || old.Visible || now.Visible || now.Image != 11 ||
+                    old.X != now.X || old.Y != now.Y || now.Enemy.Volley != 96 ||
+                    now.Motion.Vx != ((selector & 1) == 0 ? -361 : 361) ||
+                    now.Motion.Vy != ((selector & 2) == 0 ? 361 : -361)) return false;
+                bodies += X3CrablasterShotClock.Setup(selector);
+                display += X3AnimationStart.BaseCycles;
+                return true;
+            }
             var entry = new X3CrablasterShotClock(page, old.Visible, (byte)old.Enemy.Volley);
             if (entry.Timer == 0 || Move(page, old.Motion, X3MotionKind.SubtractBoth) != now.Motion)
                 return false;
@@ -229,6 +240,26 @@ internal sealed partial class X3StageTaskClock
         // The setup visit left the previous submission clear.
         private static bool CrabReady(Actor old) => old.Visible || old.Age == 1 && old.Enemy.Volley == 48;
 
+        private bool FireSparks(ushort page, Actor old)
+        {
+            bool ceiling = old.Owner is Sprite { UpsideDown: true };
+            byte occupied = ProjectileSlots(page, out _, out _);
+            int work = X3CrablasterClock.FirstVolley;
+            for (byte side = 0; side < 2; side++)
+            {
+                int index = X3CrablasterClock.ReserveSpark(ceiling, ref occupied, ref work);
+                if (index < 0) continue;
+                var slot = (ushort)(0x1318 + 64 * index);
+                if (!after.Actors.TryGetValue(slot, out var spark) || spark.Age != 0 ||
+                    spark.Enemy.Family != 9 || spark.Enemy.Parent != page ||
+                    spark.Enemy.Stage != side + (ceiling ? 2 : 0) || spark.Right != old.Right ||
+                    spark.X != old.X + (side == 0 ? -16 : 16) || spark.Y != old.Y + (ceiling ? 10 : -10))
+                    return false;
+            }
+            bodies += work;
+            return true;
+        }
+
         private bool IntactCrab(ushort page, Actor old, Actor now)
         {
             if (old.Enemy.Phase != 2 || now.Health != 12 || now.Health != old.Health ||
@@ -243,7 +274,12 @@ internal sealed partial class X3StageTaskClock
                 case (null, null) when old.Enemy.Volley > 1 && now.Enemy.Volley == old.Enemy.Volley - 1:
                     countdown = 330;
                     break;
-                case (null, 0) when old.Enemy.Volley == 1:
+                case (null, null) when old.Enemy is { Volley: 1, Stage: 0 } &&
+                    now.Enemy is { Volley: 48, Stage: 1 }:
+                    if (!FireSparks(page, old)) return false;
+                    countdown = 330;
+                    break;
+                case (null, 0) when old.Enemy is { Volley: 1, Stage: 1 }:
                     countdown = 330 + 106;
                     break;
                 case (1, 0) when now.Image == 2 && now.Right == old.Right:

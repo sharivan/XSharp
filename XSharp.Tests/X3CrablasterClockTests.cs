@@ -81,6 +81,20 @@ public sealed class X3CrablasterClockTests
     }
 
     [Fact]
+    public void ReservationsAndSparkStartsHaveSeparateBudgets()
+    {
+        byte occupied = 3;
+        int work = X3CrablasterClock.FirstVolley;
+        Assert.Equal(2, X3CrablasterClock.ReserveSpark(false, ref occupied, ref work));
+        Assert.Equal(3, X3CrablasterClock.ReserveSpark(false, ref occupied, ref work));
+        Assert.Equal(15, occupied);
+        Assert.Equal(6150 - 1290, work);
+        for (byte selector = 0; selector < 4; selector++)
+            Assert.Equal(selector == 0 ? 2468 : 2462,
+                X3CrablasterShotClock.Setup(selector) + X3AnimationStart.BaseCycles);
+    }
+
+    [Fact]
     public void CeilingAddsTwoSelectorsAndTheSecondExpiryResumesWalking()
     {
         body[16] |= 128;

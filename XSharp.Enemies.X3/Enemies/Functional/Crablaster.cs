@@ -16,7 +16,7 @@ namespace XSharp.Enemies.X3;
 public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget, IMovieActorState, IX3DrillReceiver, IX3TaskActor
 {
     X3TaskActor IX3TaskActor.Visit => new(0x11, (byte)(pendingDeath ? 4 : 2),
-        phase == Phase.Volley ? timer : 0, Stage: dropRow)
+        phase == Phase.Volley ? timer : 0, Stage: pendingDeath ? dropRow : (byte)stage)
     {
         PatrolShifted = shifted,
         PatrolPause = pendingDeath || retiring || ShellBroken || DrillTicks != 0 ? null :
@@ -63,6 +63,7 @@ public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget, IMovieA
     public int AttackTicks => timer;
     // $07:B74F / $07:B753 replace the active action on entry to routine 04.
     public int ActionCode => pendingDeath ? 0 : retiring ? 2 : (int)phase * 2;
+    internal ushort BodyPage => CameraEventSlotAddress;
     internal bool ExtendedDischarge => stage == 3;
     private bool shifted, pendingDeath, retiring;
     internal bool Retiring => retiring;
@@ -361,7 +362,8 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
     // The active spark counts down +$3C before the separate 48-tick
     // blink phase. A terrain stop leaves routine four for one more pass.
     X3TaskActor IX3TaskActor.Visit => new(9, (byte)(Side != 0 && retiring ? 4 : 0),
-        Side != 0 && drillTicks == 0 && !retiring && lifetime > 48 ? lifetime - 48 : 0);
+        Side != 0 && drillTicks == 0 && !retiring && lifetime > 48 ? lifetime - 48 : 0,
+        Owner?.Target?.BodyPage ?? 0, (byte)(Side == 0 ? 4 : (Side > 0 ? 1 : 0) + (UpsideDown ? 2 : 0)));
     object IMovieActorState.DescribeMovieActor() => new
     {
         variant = Side == 0 ? 1 : 0,

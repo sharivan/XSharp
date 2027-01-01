@@ -76,7 +76,7 @@ internal readonly record struct X3CrablasterClock(ushort Page, ushort PlayerX, b
                 {
                     // Both allocation attempts precede the hit check. Each
                     // failed scan still visits all eight words in the pool.
-                    clocks += 3666;
+                    clocks += FirstVolley;
                     body[55] = 48;
                     first = Fire(body, 0, bank06, ref occupied, ref queue, ref clocks);
                     second = Fire(body, 1, bank06, ref occupied, ref queue, ref clocks);
@@ -117,16 +117,27 @@ internal readonly record struct X3CrablasterClock(ushort Page, ushort PlayerX, b
         return new(clocks, occupied, queue, first, second, impact);
     }
 
-    private static X3CrablasterSpark? Fire(ReadOnlySpan<byte> body, int side, ReadOnlySpan<byte> bank06,
-        ref byte occupied, ref byte queue, ref int clocks)
+    // $07:B951 and $07:B9AA each start at the first slot. The
+    // common body includes the full scan for either failed allocation.
+    internal const int FirstVolley = 3666;
+
+    internal static int ReserveSpark(bool ceiling, ref byte occupied, ref int clocks)
     {
         int i = 0;
         while (i < 8 && (occupied & (1 << i)) != 0) i++;
-        if (i == 8) return null;
+        if (i == 8) return -1;
         occupied |= (byte)(1 << i);
-        queue = (byte)((queue + 2) & 30);
-        bool ceiling = (body[16] & 128) != 0;
         clocks += 162 + 174 * i + (ceiling ? 46 : 0);
+        return i;
+    }
+
+    private static X3CrablasterSpark? Fire(ReadOnlySpan<byte> body, int side, ReadOnlySpan<byte> bank06,
+        ref byte occupied, ref byte queue, ref int clocks)
+    {
+        bool ceiling = (body[16] & 128) != 0;
+        int i = ReserveSpark(ceiling, ref occupied, ref clocks);
+        if (i < 0) return null;
+        queue = (byte)((queue + 2) & 30);
         int selector = side + (ceiling ? 2 : 0);
         int offset = 0x3DCD + 4 * selector;
         ushort x = unchecked((ushort)(Word(body, 5) + Word(bank06, offset)));

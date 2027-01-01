@@ -188,3 +188,30 @@ class CrablasterWork(unittest.TestCase):
                             self.assertEqual(expected, sum(clocks)-nested)
                             self.assertEqual((live, 4*live, 4*live, timer),
                                              tuple(p.byte(page+n) for n in (0, 1, 2, 60)))
+
+    def test_live_body_reserves_after_two_slots_and_sparks_wait_until_the_next_visit(self):
+        work, _, shot = self.visit(1542)
+        self.assertEqual((6150, 3, 15, 14, 18),
+                         (work, shot["Shots"], shot["NextShots"], shot["Queue"], shot["NextQueue"]))
+        self.assertEqual([(0x1398, 0), (0x13D8, 1)], [(s["Page"], s["Selector"]) for s in shot["Spawns"]])
+        prior = self.scene.sample(1542)
+        for page in (0x1318, 0x1398):
+            for selector in range(4):
+                with self.subTest(page=page, selector=selector):
+                    p = Probe(self.image, d=page, db=6, s=0x130)
+                    for i in range(64):
+                        p.put(page+i, prior[0x1398+i])
+                    p.put(page+0x38, selector)
+                    xy = p.word(page+5), p.word(page+8)
+                    p.trace = trace = CameraTrace(p)
+                    p.run(0x04F02E, limit=1200)
+                    clocks = [cost(*op, pc) for op, pc in zip(trace.operations, trace[1:] + [p.pc])]
+                    self.assertEqual(2468 if selector == 0 else 2462, sum(clocks))
+                    self.assertEqual(xy, (p.word(page+5), p.word(page+8)))
+                    self.assertEqual((0, 0, 0), (len(trace.motion.calls), len(trace.visibility.calls),
+                                                 len(trace.collisions.calls)))
+                    self.assertEqual((2, 0, 11, 96), (p.byte(page+1), p.byte(page+14),
+                                     p.byte(page+23) & 127, p.byte(page+60)))
+                    self.assertEqual(((361 if selector & 1 else -361) & 65535,
+                                      (-361 if selector & 2 else 361) & 65535),
+                                     (p.word(page+26), p.word(page+28)))

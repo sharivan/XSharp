@@ -139,6 +139,7 @@ public sealed class X3StageClockEvidenceTests
             2804, 3863, 4617, 5338, // Inherited receiver lock on the first dry scan.
             4117, 5385, // Late shield breakup after steering or timed recovery.
             4116, 5377, 5378, 5379, 5380, 5381, 5382, 5383, 5384, // Horizontal recovery.
+            290, 291, 1042, 1043, 1395, 1396, 1542, 1543, // Crablaster reservations and starts.
             2863, // The newly allocated body also starts at zero health.
             3191, 3192, 3193, // Flying commander hits detached ice, then shatters and releases.
             3194, 3195, 3196, 3197, 3198, 3199, 3200, 3201, 3202, 3203, 3204, 3205, 3206, 3207, 3208, 3209, 3210,
@@ -186,8 +187,8 @@ public sealed class X3StageClockEvidenceTests
         Assert.Empty(measured);
         Assert.True(commandVisits >= 5481, $"Only {commandVisits} player command visits compared.");
         // Future projections can still have conservative estimates.
-        Assert.True(exactCpu >= 4332, $"Only {exactCpu} supported sweeps matched the CPU budget.");
-        Assert.True(exactDevice >= 4332, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
+        Assert.True(exactCpu >= 4347, $"Only {exactCpu} supported sweeps matched the CPU budget.");
+        Assert.True(exactDevice >= 4347, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
     }
 
     private static ushort Word(byte[] ram, int at) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(at));

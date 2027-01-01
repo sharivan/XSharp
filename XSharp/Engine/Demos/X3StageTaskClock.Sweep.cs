@@ -640,16 +640,21 @@ internal sealed partial class X3StageTaskClock
             return true;
         }
 
-        // $07:B714, before the volley timer expires. The receiver scan
+        // $07:B714, after updating the volley timer. The receiver scan
         // hands off the winning slot to $04:CEDC. That code calls the pair
         // service again at $D784. The ordinary shield has already
         // moved. A carried shield still uses the earlier position.
         private bool ShieldStrike(ushort page, Actor old, Actor now)
         {
-            if (old.Enemy.Phase != 2 || old.Enemy.Volley is <= 1 or > 48 ||
+            if (old.Enemy.Phase != 2 || old.Enemy.Volley is <= 0 or > 48 ||
                 old.Motion != now.Motion || old.Health != 12 || now.Health != 0 ||
                 old.Right || !CrabReady(old) || !Draw(page, old, now)) return false;
             Tick(page, old, now);
+            if (old.Enemy.Volley == 1)
+            {
+                if (old.Enemy.Stage == 1) bodies += 106;
+                else if (!FireSparks(page, old)) return false;
+            }
             var receiver = Box(old, 0x2D, 0xBDC3);
             var scan = new X3ReceiverScanClock(page, old.Health, 0, 0x81, 0, receiver);
             var winner = scan.Advance(Boxes, shots, out int cost);
