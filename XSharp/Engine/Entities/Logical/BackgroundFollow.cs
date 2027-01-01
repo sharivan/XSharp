@@ -52,9 +52,9 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
         follow.Spawn();
     }
 
-    internal void RestoreX2Checkpoint(Vector position, Vector offset)
+    internal void RestoreX2Tracking(Vector position, Vector offset)
     {
-        if (!X2CheckpointTracking || !Enabled || Mode != BackgroundFollowMode.Half || Rising || interruptedRise) return;
+        if (!Enabled || Mode != BackgroundFollowMode.Half || Rising || interruptedRise) return;
         BackgroundCameraPosition = position;
         Offset = offset;
     }

@@ -68,7 +68,7 @@ public sealed class BackgroundTransition : LogicalEntity
         phase = Phase.Start;
     }
 
-    private BackgroundFollow FindBackground()
+    internal BackgroundFollow FindBackground()
     {
         if (string.IsNullOrEmpty(Target)) return null;
         return Engine.Entities.GetEntitiesByTargetName(Target)?.OfType<BackgroundFollow>()

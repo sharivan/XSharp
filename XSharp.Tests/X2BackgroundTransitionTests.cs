@@ -49,7 +49,7 @@ public partial class CommonEnemyIntegrationTests
     }
 
     private (BackgroundFollow Follow, BackgroundTransition Marker, Action<int> Scan)
-        LoadBackgroundEntrance(int stage, int x, int y, string game = "X2")
+        LoadBackgroundEntrance(int stage, int x, int y, string game = "X2", bool nativeSource = false)
     {
         PrepareEventSpawning();
         engine.UseOriginalObjectSlots = true;
@@ -62,6 +62,14 @@ public partial class CommonEnemyIntegrationTests
         var fixture = LevelPackageTests.Fixture();
         fixture["level.json"]["game"] = game;
         fixture["level.json"]["stageId"] = stage;
+        if (nativeSource)
+        {
+            using var metadata = zip.GetEntry("level.json")!.Open();
+            using var level = JsonDocument.Parse(metadata);
+            foreach (string field in new[] { "id", "sourceSha1" })
+                fixture["level.json"][field] = level.RootElement.GetProperty(field).GetString();
+            fixture["level.json"]["nativeControllers"] = true;
+        }
         int[] selectors = (game, stage) switch
         {
             ("X1", 5) => [3],
@@ -211,6 +219,84 @@ public partial class CommonEnemyIntegrationTests
             Assert.Equal(tick == 20, follow.BackgroundVisible);
         }
         Assert.False(marker.MarkedToRemove);
+    }
+
+    private static byte[] X2TrackingPage(byte stage)
+    {
+        var ram = new byte[8192];
+        ram[0xD0] = ram[0x9D9] = 2;
+        ram[0xD1] = ram[0xD2] = 4;
+        ram[0x1FAD] = stage;
+        ram[0x1E99] = 2;
+        ram[0x1E9D] = 244;
+        ram[0x1E9E] = 1;
+        ram[0x1EA0] = 143;
+        ram[0x1EA2] = 240;
+        ram[0x1EA3] = 255;
+        ram[0x1EA4] = 7;
+        return ram;
+    }
+
+    [Theory]
+    [InlineData(2, 1920, 640)]
+    [InlineData(7, 1536, 4784)]
+    public void X2BackgroundTransitionRestoresTheSelectedTrackingPageOnce(byte stage, int x, int y)
+    {
+        var (follow, _, _) = LoadBackgroundEntrance(stage, x, y, nativeSource: true);
+        var ram = X2TrackingPage(stage);
+        engine.RestoreX2Scenery(ram);
+        Array.Clear(ram);
+        Assert.False(follow.X2CheckpointTracking);
+        Assert.Equal(new Vector(500, 143), follow.BackgroundCameraPosition);
+        Assert.Equal(new Vector(-16, 7), follow.Offset);
+        engine.Camera.SetOrigin(new Vector(1256, 384), false);
+        StepScenery(follow);
+        Assert.Equal(new Vector(516, 135), follow.BackgroundCameraPosition);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X2BackgroundTransitionRecognizesAnAllocatedReadyTask(bool allocated)
+    {
+        var (follow, _, _) = LoadBackgroundEntrance(2, 1920, 640, nativeSource: true);
+        var original = follow.BackgroundCameraPosition;
+        var ram = X2TrackingPage(2);
+        ram[0x9D9] = 0;
+        ram[0xD2] = 2;
+        ram[0xD3] = 1;
+        ram[0x1CF8] = allocated ? (byte)1 : (byte)0;
+        ram[0x1D02] = 10;
+        engine.RestoreX2Scenery(ram);
+        Assert.Equal(allocated ? new Vector(500, 143) : original, follow.BackgroundCameraPosition);
+    }
+
+    [Theory]
+    [InlineData(0xD3)]
+    [InlineData(0x9D9)]
+    [InlineData(0x1EAA)]
+    [InlineData(0x1F3A)]
+    [InlineData(0x1E99)]
+    public void X2BackgroundTransitionSkipsAnInactiveOrInterruptedPage(int address)
+    {
+        var (follow, _, _) = LoadBackgroundEntrance(2, 1920, 896, nativeSource: true);
+        var original = follow.BackgroundCameraPosition;
+        var ram = X2TrackingPage(2);
+        ram[address] ^= 1;
+        engine.RestoreX2Scenery(ram);
+        Assert.Equal(original, follow.BackgroundCameraPosition);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X2BackgroundTransitionSkipsAnUnverifiedOrOverriddenOwner(bool scripted)
+    {
+        var (follow, _, _) = LoadBackgroundEntrance(2, 1920, 640, nativeSource: scripted);
+        var original = follow.BackgroundCameraPosition;
+        if (scripted) SpawnTestController<BackgroundScroll>();
+        engine.RestoreX2Scenery(X2TrackingPage(2));
+        Assert.Equal(original, follow.BackgroundCameraPosition);
     }
 
     [Fact]

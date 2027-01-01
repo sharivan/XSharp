@@ -2,9 +2,11 @@ using System;
 using System.Buffers.Binary;
 using System.Linq;
 using XSharp.Engine.Content;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies.Bosses;
 using XSharp.Engine.Entities.Logical;
+using XSharp.Engine.World;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine;
@@ -110,19 +112,38 @@ public abstract partial class BaseEngine
         return Vector.NULL_VECTOR;
     }
 
+    // A native transition can own the ordinary tracking registers
+    // long after its entrance has left the camera. Resolve the same
+    // receiver as the marker and require the renderer to select it.
+    private BackgroundFollow X2TransitionOwner(ReadOnlySpan<byte> ram)
+    {
+        bool playing = ram[0x9D9] == 2 && ram[0xD0..].StartsWith<byte>([2, 4, 4, 0]);
+        bool ready = ram[0xD3] == 1 && X2StageOpening.ReadRemaining(ram) > 0;
+        if (customLevel?.NativePaletteWrites != true || !(playing || ready) || ram[0x1F3A] != 0 ||
+            BackgroundLayout.FindScroll() is not BackgroundFollow { BackgroundVisible: true, TransitionHeld: false } follow)
+            return null;
+        return Entities.OfType<BackgroundTransition>().Any(marker =>
+            marker.SpawnOnCameraColumn && marker.FollowMode == BackgroundFollowMode.Half &&
+            !IsInterfaceEntity(marker) && ReferenceEquals(marker.FindBackground(), follow)) ? follow : null;
+    }
+
     internal Vector RestoreX2Scenery(ReadOnlySpan<byte> ram)
     {
         if (CurrentGame != OriginalGame.X2 || ram.Length < 8192) return Vector.NULL_VECTOR;
         // $00:DEDC snapshots the current BG2 coordinates before the next
         // mode-two update. Restore them once, including an unfinished catch-up.
         if (ram[0x1FAD] == CurrentStage && ram[0x1E99] == 2 && ram[0x1EAA] == 0)
+        {
+            var transitionOwner = X2TransitionOwner(ram);
             foreach (var follow in Entities.OfType<BackgroundFollow>())
-                if (follow.Alive && !follow.MarkedToRemove && follow.X2CheckpointTracking && !IsInterfaceEntity(follow))
-                    follow.RestoreX2Checkpoint(
+                if (follow.Alive && !follow.MarkedToRemove && !IsInterfaceEntity(follow) &&
+                    (follow.X2CheckpointTracking || ReferenceEquals(follow, transitionOwner)))
+                    follow.RestoreX2Tracking(
                         new Vector(BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E9D..]),
                             BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1EA0..])),
                         new Vector(BinaryPrimitives.ReadInt16LittleEndian(ram[0x1EA2..]),
                             BinaryPrimitives.ReadInt16LittleEndian(ram[0x1EA4..])));
+        }
         RestoreX2OpeningHeart(ram);
         RestoreX2Bg3ScrollSlot(ram);
         var pulse = RestoreX2GatorScenery(ram);
