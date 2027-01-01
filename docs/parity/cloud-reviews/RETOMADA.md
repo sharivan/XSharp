@@ -206,7 +206,12 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   amostras de Gap e 145 de Basic. Os [registros de teleporte](p01-x2-moth-teleport-registers.md),
   a [carga](p01-x2-moth-entry-charge.md) e a [direção na parede](p01-x2-moth-wall-facing.md)
   conferem em 74.928 campos de Neons e Burner após corrigir 2.794
-  divergências. As retenções fazem parte da amostra.
+  divergências. As retenções fazem parte da amostra. A [fila de envio do
+  corpo](p01-x2-moth-body-uploads.md) confere em 1.904 chamadas,
+  com 770 descritores e 321.568 bytes. O [seletor do corpo](p01-x2-moth-body-script.md)
+  recupera endereço, flags e imagem nas 1.907 observações ativas.
+  O [controle de Slope](p01-x2-moth-progress-schemas.md) separa as 318
+  rotinas históricas das 179 medições adicionais de SHIELD.
 * **X2, CF-0.** A [medição das duas entradas](x2-mechaniloid.md#the-transfer-boundary)
   mostra a admissão em +46 na entrada e +47 no retorno. `75eacd768`
   calcula a [espera da porta](x2-mechaniloid-ports.md) a partir de
@@ -228,8 +233,12 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   `$00:CED7` e nos dois pares de `$01:DDCF` e `$07:934F`.
   Nos [seis passos de espera](x2-mechaniloid-ports.md#waiting-visits-before-the-camera)
   até a câmera, coincidem as cinco marcações e a memória fora da pilha.
-  Faltam o restante do percurso anterior, as respostas do
-  receptor derivadas do tempo, a integração comum e a confirmação visual.
+  Com [`--approach`](x2-mechaniloid-ports.md#the-entire-stationary-wait), os
+  580 estados de tela conferem com a memória independente. Desde a
+  postagem que fecha a escotilha, os dois percursos passam por 81
+  esperas cada. Conferem 162 postagens e 164 passagens em `$00:CED7`.
+  Falta derivar o estado anterior, obter as respostas do receptor a
+  partir do tempo e validar a integração comum e as imagens.
 * **P02, X3.** A partir do primeiro estado de Frost Shield, as 21 esperas
   mantêm a posição, a velocidade, a câmera, a vida, o RNG e os contadores
   alinhados até a última entrada. Com a [classificação do braço](p02-x3-ground-arm-dispatch.md),
@@ -261,9 +270,12 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   Com os [fragmentos do Earth Commander](p02-x3-commander-pieces.md),
   o [golpe letal do escudo](p02-x3-shield-defeat.md), a [espera no
   chão](p02-x3-neutral-idle.md) e a [subida e queda com escudo](p02-x3-shield-air.md),
-  a CPU coincide em 1.609, CX4 e registros em 1.611. Faltam 3.870
-  estimativas. A direção e o temporizador coincidem nas 5.481 visitas
-  disponíveis.
+  a CPU coincide em 1.609 visitas. Os [marcadores de
+  câmera](p02-x3-steady-markers.md), o [dash aéreo](p02-x3-shield-air-dash.md)
+  e a [colisão antes do primeiro despacho](p02-x3-launch-boxes.md)
+  ampliam a cobertura para 2.813 coincidências na CPU e 2.818 em CX4
+  e registros. Há cinco limites inferiores e 2.663 visitas sem estimativa.
+  A direção e o temporizador coincidem nas 5.481 visitas disponíveis.
   Com o [recorte dos fragmentos](p02-x3-fragment-clipping.md),
   o custo de CX4 coincide nas 398 tarefas. Os 11.032 pedidos do braço coincidem.
   Após corrigir as [trilhas](p02-x3-frost-trail-order.md), a [ordem de desenho](p02-x3-frost-live-order.md)
@@ -320,7 +332,12 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   ciclos decorridos. As [dez conclusões](p04-x3-staging-retirement.md)
   conferem em 871.298 ciclos. Nas [19 visitas de transferência](p04-x3-staging-transfer.md),
   conferem os 15 envios de 12.192 bytes ao todo e as 79 operações de
-  DMA. Falta encadear as visitas e validar a apresentação completa.
+  DMA. A [sequência do carregador](p04-x3-staging-sequence.md) agora
+  encadeia as 61 visitas. O [primeiro retorno](p04-x3-saved-player-return.md)
+  parte do estado salvo. Na [sequência da câmera](p04-x3-camera-sequence.md),
+  os 481 e 701 retornos até o coração coincidem. Na subida, 958 visitas
+  e oito descartes chegam à posição 966. Falta derivar o custo anterior
+  à câmera, seguir o HDMA na 967 e validar a apresentação completa.
 * **B275.** Duas execuções do poço de Sigma em X2 coincidiram nas 1.016
   imagens, com 985 atualizações e 31 esperas. O grupo de testes do poço
   passou nos dez casos com as capturas locais.
