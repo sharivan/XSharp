@@ -528,7 +528,7 @@ namespace XSharp.Engine
             foreach (var hud in Entities.OfType<Entities.HUD.HUD>())
             {
                 if (!hud.Alive || hud.MarkedToRemove || IsInterfaceEntity(hud)) continue;
-                if (CurrentGame == OriginalGame.X1 && hud is Entities.HUD.PlayerHealthHUD meter)
+                if (CurrentGame is OriginalGame.X1 or OriginalGame.X2 && hud is Entities.HUD.PlayerHealthHUD meter)
                     meter.RefreshPlayerHealth();
                 else
                     hud.RefreshScreenOrigin();

@@ -104,6 +104,8 @@ public sealed class X2RuntimeReadyTests
         game.Demo.StartPartialPlayback(movie);
         try
         {
+            Assert.Equal((int)game.HealthCapacity, (int)game.HP.Capacity);
+            Assert.Equal(game.Player.Health, game.HP.Value);
             if (!playerReturn.HasValue)
             {
                 Assert.True(start.PlayerInitialized);
