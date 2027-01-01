@@ -4,8 +4,10 @@ Run with --replay. The ordinary input branch makes no writes to the
 player or terrain. Two separate one-visit controls change only integer
 Y immediately before contact. Positive Y in the comparison moves down.
 """
+from hashlib import sha256
 import os
 from pathlib import Path
+from struct import pack
 import sys
 import unittest
 from unittest.mock import patch
@@ -165,6 +167,16 @@ class SlidameOrder(unittest.TestCase):
         self.assertEqual(positions_at_cpu(p), positions(CASE, CASE.first + min(age, last)), key)
         self.assertEqual(0x08BA47 in trace, age == 46 if late else age - 1 in RELEASES, key)
         self.assertEqual(0x01ADEF in trace, age == last, key)
+
+    def test_packaged_stage_trajectory_digests_before_lethal_contact(self):
+        # MovingBanksPushBeforeTheCeilingOnRepeatedWallKicks checks the
+        # lethal position separately, after the engine has cleared velocity.
+        for late, count, expected in (
+            (False, 77, "b64722459d3206c49529dba5664028a576da035f1c10eec08c825a73bb8b0524"),
+            (True, 80, "ae6dbda8e9b689afeb3401611c6c4a0bb27f33b49883ec7cd3a3470d94899edc"),
+        ):
+            samples = b"".join(pack("<4i", *motion(i, late)[:4]) for i in range(count))
+            self.assertEqual(sha256(samples).hexdigest(), expected)
 
     def test_repeated_and_delayed_kicks_during_closure(self):
         image = load_game("X2")

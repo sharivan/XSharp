@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Moq;
 using XSharp.Enemies.X2;
 using XSharp.Engine;
@@ -74,6 +75,47 @@ public sealed class X2SlidameStageTests
                 Assert.Equal(new Vector(mx, start.Y), x.Origin);
             }
         }
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void MovingBanksPushBeforeTheCeilingOnRepeatedWallKicks(bool limited, bool late)
+    {
+        using var stage = new PackagedStage(limited, nativeCameraBounds: true);
+        Enter(stage, false, (896, 2928), (856, 2959.5));
+        var player = stage.Game.Player;
+        // Event 40, test_x2_slidame_order.motion. Start at first contact,
+        // then keep Left held and release Jump between successive kicks.
+        int crush = late ? 80 : 77;
+        using var trace = new MemoryStream();
+        using var writer = new BinaryWriter(trace);
+        for (int n = -280; n <= crush; n++)
+        {
+            bool release = late ? n == 45 : n is 25 or 46 or 58 or 70;
+            stage.Tick(n <= 0 ? Keys.NONE : release ? Keys.LEFT : Keys.LEFT | Keys.JUMP);
+            if (n == crush) break;
+            Assert.Equal((FixedSingle)16, player.Health);
+            if (n < 0) continue;
+            if (!late && n == 43) Assert.Equal(FixedSingle.FromSubpixels(224160), player.Origin.X);
+            if (!late && n == 53) Assert.Equal(FixedSingle.FromSubpixels(227232), player.Origin.X);
+            writer.Write((int)(player.Origin.X.RawValue / 256));
+            writer.Write((int)(player.Origin.Y.RawValue / 256));
+            writer.Write((int)(player.Velocity.X.RawValue / 256));
+            writer.Write((int)(player.Velocity.Y.RawValue / 256));
+        }
+
+        // On the lethal visit the engine enters Dying and clears velocity.
+        Assert.Equal(FixedSingle.ZERO, player.Health);
+        Assert.Equal(FixedSingle.FromSubpixels(late ? 229376 : 229824), player.Origin.X);
+        Assert.Equal(FixedSingle.FromSubpixels(late ? 736828 : 733908), player.Origin.Y);
+        Assert.Equal(late ? "AE6DBDA8E9B689AFEB3401611C6C4A0BB27F33B49883EC7CD3A3470D94899EDC"
+                          : "B64722459D3206C49529DBA5664028A576DA035F1C10EEC08C825A73BB8B0524",
+            Convert.ToHexString(SHA256.HashData(trace.ToArray())));
+        stage.Tick();
+        Assert.True(player.Dying);
     }
 
     [Fact]

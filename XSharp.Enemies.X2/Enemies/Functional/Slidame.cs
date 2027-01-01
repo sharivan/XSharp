@@ -181,19 +181,25 @@ public sealed class Slidame : ContentEnemy, IX2LegacyPlacement, IX2PlayerTerrain
         }
     }
 
-    bool IX2PlayerTerrainField.ActiveBeforeTerrain => KeepsFinishedSides;
+    bool IX2PlayerTerrainField.ActiveBeforeTerrain => EncounterActive || KeepsFinishedSides;
 
     bool IX2PlayerTerrainField.BlocksRise =>
         left?.Target is { Alive: true, MarkedToRemove: false, BlocksRise: true } ||
         right?.Target is { Alive: true, MarkedToRemove: false, BlocksRise: true };
 
-    // $00:D9CC integrates first. The stopped fields at $01:D822 are
-    // still live on that pass, before the final terrain check at $08:D0E6.
+    // $00:D9CC integrates first. Both moving and stopped fields push at
+    // $01:D822 before $08:D0E6 corrects the player against the ceiling.
     void IX2PlayerTerrainField.AdvanceBeforeTerrain(Player player)
     {
-        if (!Alive || MarkedToRemove || !KeepsFinishedSides || player != ContactPlayer())
+        if (!Alive || MarkedToRemove || player != ContactPlayer() || advancedFieldsFrame == Engine.FrameCounter)
             return;
-        AdvanceStoppedFields(player);
+        if (KeepsFinishedSides)
+            AdvanceStoppedFields(player);
+        else if (EncounterActive && left?.Target is { Alive: true, MarkedToRemove: false } a &&
+            right?.Target is { Alive: true, MarkedToRemove: false } b)
+            AdvanceMovingFields(player, a, b);
+        else
+            return;
         advancedFieldsFrame = Engine.FrameCounter;
     }
 
@@ -372,8 +378,22 @@ public sealed class Slidame : ContentEnemy, IX2LegacyPlacement, IX2PlayerTerrain
             right?.Target is not { Alive: true, MarkedToRemove: false } b)
             return;
 
+        if (advancedFieldsFrame != Engine.FrameCounter)
+            AdvanceMovingFields(ContactPlayer(), a, b);
+        advancedFieldsFrame = null;
+
+        SidesReady |= a.Waiting && b.Waiting;
+        if (a.Finished && b.Finished)
+        {
+            SelectDrift();
+            departureProgress = Engine.FrameCounter;
+            phase = Phase.Departing;
+        }
+    }
+
+    private void AdvanceMovingFields(Player? player, SlidameSideDevice a, SlidameSideDevice b)
+    {
         // Large effect 03 updates before the body and its side devices.
-        var player = ContactPlayer();
         Direction contacts = Direction.NONE;
         bool leftSignaled = a.AdvanceFields(player, ref contacts);
         bool rightSignaled = b.AdvanceFields(player, ref contacts);
@@ -389,14 +409,6 @@ public sealed class Slidame : ContentEnemy, IX2LegacyPlacement, IX2PlayerTerrain
         }
 
         ApplyCrush(player, contacts, a.FieldStopped, b.FieldStopped);
-
-        SidesReady |= a.Waiting && b.Waiting;
-        if (a.Finished && b.Finished)
-        {
-            SelectDrift();
-            departureProgress = Engine.FrameCounter;
-            phase = Phase.Departing;
-        }
     }
 
     private static Player? ContactPlayer()
@@ -436,6 +448,7 @@ public sealed class Slidame : ContentEnemy, IX2LegacyPlacement, IX2PlayerTerrain
         {
             if (firstUpdate)
             {
+                if (advancedFieldsFrame == Engine.FrameCounter) return !a.Ruined || !b.Ruined;
                 a.AdvanceFields(player, ref contacts);
                 b.AdvanceFields(player, ref contacts);
             }
