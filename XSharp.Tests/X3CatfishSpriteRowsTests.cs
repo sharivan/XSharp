@@ -58,7 +58,7 @@ public sealed class X3CatfishSpriteRowsTests
         (byte sheet, byte[] poses)[] groups =
         [
             (0x10, [11, 13, 14, 15, 16, 17, 18, 19, 38, 39, 40]),
-            (0x20, [17, 18, 19, 20, 33]),
+            (0x20, [11, 12, 17, 18, 19, 20, 33]),
             (0x2A, [1, 19, 20]),
             (0x39, [0, 1, 2, 3, 4, 5]),
             (0x3A, [7, 8]),
