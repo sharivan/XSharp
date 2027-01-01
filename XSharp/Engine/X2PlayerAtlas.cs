@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 using XSharp.Math.Fixed.Geometry;
@@ -27,6 +28,39 @@ public abstract partial class BaseEngine
             colors.TryAdd(row[i].ToBgra(), (byte)i);
         colors[PlayerEntity.PALETTE[1].ToBgra()] = 13;
         return colors;
+    }
+
+    // The shared RGB atlas omits part of the outline of tile $02 in
+    // $0D:F355 and extends the boot beyond the mask in $10:AFD9.
+    // Keep the layers independent even when only one piece is equipped.
+    private static void RestoreX2WalkContours(SpriteSheet.Frame layer, ArmorParts part)
+    {
+        var texture = layer.Texture;
+        var pixels = texture.LockRectangle();
+        try
+        {
+            int left = layer.SourceBox.Mins.X.Floor(), top = layer.SourceBox.Mins.Y.Floor();
+            void Set(int x, int y, byte index)
+            {
+                if ((uint)(x - left) >= texture.Width || (uint)(y - top) >= texture.Height)
+                    throw new System.IO.InvalidDataException("Unexpected X2 walking layer bounds.");
+                Marshal.WriteByte(pixels.DataPointer, (y - top) * pixels.Pitch + x - left, index);
+            }
+
+            if (part == ArmorParts.Helmet)
+            {
+                Set(6, -18, 15);
+                Set(7, -18, 15);
+                Set(3, -17, 15);
+            }
+            else
+            {
+                Set(6, 3, 0);
+                Set(6, 4, 0);
+                Set(5, 6, 0);
+            }
+        }
+        finally { texture.UnlockRectangle(); }
     }
 
     internal void PrecacheX2LifeImages(SpriteSheet weapons)

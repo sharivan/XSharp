@@ -25,8 +25,8 @@ public sealed class X2ImportedScanoutTests
     [InlineData("burner", 1, 259, false)]
     [InlineData("neons", 483, 509, false)]
     [InlineData("burner", 380, 394, false)]
-    [InlineData("neons", 1, 315, true)]
-    [InlineData("burner", 1, 314, true)]
+    [InlineData("neons", 1, 437, true)]
+    [InlineData("burner", 1, 402, true)]
     [InlineData("neons", 483, 530, true)]
     public void X2ImportedScanoutComparesThePresentedStageAtTheSameDisplay(string route, int first, int last,
         bool playerBanks)

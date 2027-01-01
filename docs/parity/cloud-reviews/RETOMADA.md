@@ -244,7 +244,10 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   imagens em Neons, 628/797 em Burner e 58/568 em Slope com os bancos
   do jogador. Sem eles, conferem 704/917, 509/797 e 58/568.
   Neons confere de 483 a 530 com os bancos e de 483 a 509 sem eles.
-  A primeira diferença anterior com bancos é em 316 na caminhada.
+  A [caminhada de X2](p01-x2-moth-walk.md) estende os prefixos com bancos
+  até 437 em Neons e 402 em Burner. Os totais sobem para 788 e 634 com
+  os bancos do jogador e 722 e 515 sem eles. Confira a cor do impacto
+  no Reploid suspenso em Neons 438 e no inimigo em Burner 403.
   O [controle de Slope](p01-x2-moth-progress-schemas.md) separa as 318
   rotinas históricas das 179 medições adicionais de SHIELD.
 * **X2, CF-0.** A [medição das duas entradas](x2-mechaniloid.md#the-transfer-boundary)
