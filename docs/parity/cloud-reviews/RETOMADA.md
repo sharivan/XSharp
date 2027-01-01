@@ -210,6 +210,9 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   corpo](p01-x2-moth-body-uploads.md) confere em 1.904 chamadas,
   com 770 descritores e 321.568 bytes. O [seletor do corpo](p01-x2-moth-body-script.md)
   recupera endereço, flags e imagem nas 1.907 observações ativas.
+  Na [entrada com equipamento](p01-x2-moth-equipment.md), corrigimos
+  1.340 diferenças nos controles de dash e escada. Os 4.014 valores
+  conferem nas duas entradas. A ação de escalar segue sem cobertura aqui.
   O [controle de Slope](p01-x2-moth-progress-schemas.md) separa as 318
   rotinas históricas das 179 medições adicionais de SHIELD.
 * **X2, CF-0.** A [medição das duas entradas](x2-mechaniloid.md#the-transfer-boundary)
@@ -234,11 +237,13 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   Nos [seis passos de espera](x2-mechaniloid-ports.md#waiting-visits-before-the-camera)
   até a câmera, coincidem as cinco marcações e a memória fora da pilha.
   Com [`--approach`](x2-mechaniloid-ports.md#the-entire-stationary-wait), os
-  580 estados de tela conferem com a memória independente. Desde a
-  postagem que fecha a escotilha, os dois percursos passam por 81
-  esperas cada. Conferem 162 postagens e 164 passagens em `$00:CED7`.
-  Falta derivar o estado anterior, obter as respostas do receptor a
-  partir do tempo e validar a integração comum e as imagens.
+  580 estados de tela conferem com a memória independente. As
+  [203 visitas em movimento](x2-mechaniloid-ports.md#moving-hatch-before-the-stationary-wait)
+  conferem até a câmera. A partir da última passagem em movimento
+  de cada percurso, encadeamos o fechamento e 81 esperas por entrada.
+  Conferem 162 postagens de espera e 164 passagens em `$00:CED7`.
+  Falta encadear as 201 visitas anteriores, obter as respostas do
+  receptor a partir do tempo e validar a integração comum e as imagens.
 * **P02, X3.** A partir do primeiro estado de Frost Shield, as 21 esperas
   mantêm a posição, a velocidade, a câmera, a vida, o RNG e os contadores
   alinhados até a última entrada. Com a [classificação do braço](p02-x3-ground-arm-dispatch.md),
@@ -272,9 +277,11 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   chão](p02-x3-neutral-idle.md) e a [subida e queda com escudo](p02-x3-shield-air.md),
   a CPU coincide em 1.609 visitas. Os [marcadores de
   câmera](p02-x3-steady-markers.md), o [dash aéreo](p02-x3-shield-air-dash.md)
-  e a [colisão antes do primeiro despacho](p02-x3-launch-boxes.md)
-  ampliam a cobertura para 2.813 coincidências na CPU e 2.818 em CX4
-  e registros. Há cinco limites inferiores e 2.663 visitas sem estimativa.
+  a [colisão antes do primeiro despacho](p02-x3-launch-boxes.md),
+  a [ordem dos fragmentos](p02-x3-ice-pass.md) e o
+  [tiro em movimento](p02-x3-firing-walk.md) ampliam a cobertura para
+  2.909 coincidências na CPU e 2.913 em CX4 e registros. Há quatro
+  limites inferiores e 2.568 visitas sem estimativa.
   A direção e o temporizador coincidem nas 5.481 visitas disponíveis.
   Com o [recorte dos fragmentos](p02-x3-fragment-clipping.md),
   o custo de CX4 coincide nas 398 tarefas. Os 11.032 pedidos do braço coincidem.
@@ -335,9 +342,12 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   DMA. A [sequência do carregador](p04-x3-staging-sequence.md) agora
   encadeia as 61 visitas. O [primeiro retorno](p04-x3-saved-player-return.md)
   parte do estado salvo. Na [sequência da câmera](p04-x3-camera-sequence.md),
-  os 481 e 701 retornos até o coração coincidem. Na subida, 958 visitas
-  e oito descartes chegam à posição 966. Falta derivar o custo anterior
-  à câmera, seguir o HDMA na 967 e validar a apresentação completa.
+  os 481 e 701 retornos até o coração coincidem. Na subida, 1.355 visitas
+  e oito descartes chegam à posição 1.363. Conferem 9.099 registros de
+  sprites e 4.487 transferências de 1.273.770 bytes no total. A
+  [janela da cápsula](p04-x3-dialogue-window-clock.md) abrange 307
+  telas e a [rotina de mensagem](p04-x3-message-clock.md), 166 chamadas.
+  Falta derivar o custo anterior à câmera e validar a apresentação completa.
 * **B275.** Duas execuções do poço de Sigma em X2 coincidiram nas 1.016
   imagens, com 985 atualizações e 31 esperas. O grupo de testes do poço
   passou nos dez casos com as capturas locais.
@@ -362,6 +372,11 @@ as sequências, desvios, registradores e escritas observados. O
 [comparador de cena](bizhawk-capture-speed.md#releitura-de-replays-locais)
 também aceita arquivos Zstandard com Python 3.14. Nos quatro replays
 testados, ler e conferir os bytes consumiu 45,6% menos CPU.
+Em nove replays independentes com a mesma compilação do .NET 9 neste
+sandbox, usar `DOTNET_TieredPGO=0` apenas nos processos de coleta
+reduziu o tempo de CPU de 99,392 s para 81,154 s. Os nove arquivos
+comprimidos, com 13.740 registros ao todo, ficaram idênticos byte a byte.
+Repita o controle ao mudar o ambiente ou o modo de captura.
 
 Leia o [guia de ambiente](../../development/cloud-resume.md) para localizar
 os dados e o [guia de testes](../../development/regression-testing.md).
