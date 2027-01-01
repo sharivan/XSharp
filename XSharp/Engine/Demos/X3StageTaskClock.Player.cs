@@ -141,7 +141,9 @@ internal sealed partial class X3StageTaskClock
     internal static ReadOnlySpan<byte> PoseUploads(int pose) => pose switch
     {
         3 => [13, 11],
+        25 => [16, 16, 2],
         26 => [16, 16, 3],
+        43 => [16, 16, 4],
         4 => [15, 13],
         5 or 6 or 12 => [16, 15],
         7 => [15, 14],

@@ -8,13 +8,20 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X3;
 
 /// <summary>Small effect $10, stationary $00 or rising $10. Group $17 selector zero at $3F:A98E.</summary>
-public sealed class X3MovementTrail : SpriteEffect
+public sealed class X3MovementTrail : SpriteEffect, IX3TaskActor
 {
     private int age;
     private bool stationary;
     private int riseSpeed;
     [XSharp.Serialization.NamedSnapshotOnly]
     private bool advanceOnSpawn;
+    [XSharp.Serialization.NamedSnapshotOnly]
+    private ushort submissionSlot;
+    // $04:F795. A rising Head Gunner puff joins selector two during
+    // allocation, before its first visit in the late effect walk.
+    protected override byte? OriginalObjectQueue => advanceOnSpawn ? (byte)2 : base.OriginalObjectQueue;
+    protected override int? ObjectSubmissionIndex => X3SubmissionOrder(submissionSlot);
+    X3TaskActor IX3TaskActor.Visit => new(0x10, (byte)(advanceOnSpawn ? 16 : 0), age);
     public override bool UpdateAfterCamera => true;
     public override bool InitializeInCurrentUpdate => true;
 
@@ -27,17 +34,18 @@ public sealed class X3MovementTrail : SpriteEffect
         var pool = Engine.UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40) : null;
         if (pool is { Pool.HasFree: false } || !Engine.Entities.TryCreate<X3MovementTrail>(out var reference)) return false;
         var trail = reference.Target;
+        trail.advanceOnSpawn = pool != null && !stationary && source is HeadGunnerShot &&
+            Engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X3;
         var origin = source.Origin.RoundToFloor() + (offsetX, offsetY);
         if (pool != null)
         {
             if (!pool.TryReserveUntilDeath(trail, out var slot))
                 throw new InvalidOperationException("Movement trail slot allocation changed.");
+            if (trail.advanceOnSpawn) trail.submissionSlot = slot.Address;
             origin = slot.ApplyFractions(origin);
         }
         trail.stationary = stationary;
         trail.riseSpeed = riseSpeed;
-        trail.advanceOnSpawn = pool != null && !stationary && source is HeadGunnerShot &&
-            Engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X3;
         trail.Layer = source.Layer;
         trail.Origin = origin;
         trail.Spawn();

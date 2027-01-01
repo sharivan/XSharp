@@ -139,6 +139,8 @@ internal sealed partial class X3StageTaskClock
                     Tick(page, old, now, !had);
                     Draw(page, now, now);
                     return true;
+                case BigHealthRecover { X3PlacedHealth: true }:
+                    return had && PlacedHealth(page, old, now);
                 case BigHealthRecover or SmallHealthRecover:
                     return had && HealthItem(page, old, now);
                 case X3SmallExplosionEffect:
@@ -169,6 +171,8 @@ internal sealed partial class X3StageTaskClock
                     if (had) return false;
                     bodies += new X3FragmentStartClock(page, now.Owner is X3FrostFragment, null).DirectMinimum;
                     return true;
+                case IX3TaskActor when now.Enemy is { Family: 0x10, Phase: 16 }:
+                    return Exhaust(page, old, now, had);
                 case IX3TaskActor:
                     return had && Enemy(page, old, now);
                 default:
@@ -361,6 +365,8 @@ internal sealed partial class X3StageTaskClock
             {
                 case 9:
                     return Spark(page, old, now);
+                case 0x0B:
+                    return Missile(page, old, now, side);
                 case 0x11:
                     return now.Enemy.Phase == 4 ? ShieldStrike(page, old, now) : Volley(page, old, now);
                 case 0x18:

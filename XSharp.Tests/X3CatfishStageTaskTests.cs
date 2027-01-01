@@ -29,19 +29,33 @@ public sealed class X3CatfishStageTaskTests
             ushort Word(int address) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(address));
             int Position(int address) => BinaryPrimitives.ReadInt32LittleEndian(ram.AsSpan(address)) & 0xFFFFFF;
             var held = new List<int>();
-            for (int n = 1; n <= 877; n++)
+            for (int n = 1; n < observations.Length / ram.Length; n++)
             {
                 long previous = game.FrameCounter;
                 game.AdvanceMovieLogic();
                 Assert.Equal(n, game.Demo.Position);
                 if (n < 247) continue;
                 if (game.FrameCounter == previous) held.Add(n);
-                if (n == 538)
+                // The CPU fronts come from the preceding completed
+                // sweep. These eight paths have a complete CPU projection.
+                var (front, records) = n switch
+                {
+                    538 => (277240, 12),
+                    833 => (261124, 13),
+                    878 => (278772, 11),
+                    881 => (275596, 11),
+                    884 => (280356, 12),
+                    887 => (279026, 12),
+                    891 => (287692, 13),
+                    895 => (278396, 13),
+                    _ => default
+                };
+                if (front != 0)
                 {
                     var work = game.Demo.X3TaskWork;
                     Assert.NotNull(work);
-                    Assert.True(work.Value.Front is > 0 and <= 277240);
-                    Assert.Equal((12, 0), (work.Value.Records, work.Value.PoseBytes));
+                    Assert.True(front == work.Value.Front, $"Display {n}. Expected {front} CPU clocks, measured {work.Value.Front}.");
+                    Assert.Equal((records, 0), (work.Value.Records, work.Value.PoseBytes));
                 }
                 observations.Position = n * ram.Length;
                 observations.ReadExactly(ram);
@@ -52,9 +66,11 @@ public sealed class X3CatfishStageTaskTests
                 Assert.Equal(((short)Word(0x9F2), -(short)Word(0x9F4)),
                     (player.Velocity.X.RawValue >> 8, player.Velocity.Y.RawValue >> 8));
                 Assert.Equal(Word(0x9D6), game.RNG.Value);
+                foreach (var part in player.X3Followers.Active)
+                    Assert.Equal((ram[part.Address + 23] & 128) != 0, part.Pose.Pending);
                 Assert.Equal((Word(0x1E5D), Word(0x1E60)), (game.Camera.Left.Floor(), game.Camera.Top.Floor()));
             }
-            Assert.Equal(new[] { 538 }, held);
+            Assert.Equal(new[] { 538, 878, 881, 884, 887, 891, 895 }, held);
         }
         finally { game.Demo.StopPlayback(); }
     }

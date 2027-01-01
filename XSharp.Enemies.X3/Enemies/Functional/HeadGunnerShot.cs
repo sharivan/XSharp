@@ -12,7 +12,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X3;
 
 /// <summary>X3 USA projectile 0B, $04:F62B..F767. Both launch paths live for at most 48 updates.</summary>
-public sealed class HeadGunnerShot : ContentEnemy, INativeProjectileContact
+public sealed class HeadGunnerShot : ContentEnemy, INativeProjectileContact, IX3TaskActor
 {
     // $04:F655
     public override bool IgnoresTriadThunderField => true;
@@ -28,7 +28,13 @@ public sealed class HeadGunnerShot : ContentEnemy, INativeProjectileContact
     public bool IsBallistic { get; private set; }
     public int AnimationFrame { get; private set; }
     internal ushort SlotAddress { get; set; }
+    // $04:F641. Both variants submit in the projectile walk.
+    protected override byte? OriginalObjectQueue => Engine?.CurrentGame == OriginalGame.X3
+        ? (byte)4 : base.OriginalObjectQueue;
+    protected override int? ObjectSubmissionIndex => X3SubmissionOrder(SlotAddress);
     public override int ControllerPriority => SnesObjectPoolController.X3ProjectilePriority(SlotAddress);
+    X3TaskActor IX3TaskActor.Visit => new(0x0B, (byte)(Reinforced && !IsBallistic && !retiring ? 2 : 0),
+        FlightTicks, Stage: (byte)(steered ? 1 : 0));
     private Direction launchDirection;
     private bool steered, retiring, silentRemoval;
     public override bool OwnsWeaponCollisionPass => Engine.DispatchPlayerBeforeActors;
@@ -81,7 +87,13 @@ public sealed class HeadGunnerShot : ContentEnemy, INativeProjectileContact
         if (retiring)
         {
             // $04:F75B requests the explosion and releases on the same dispatch.
-            if (!silentRemoval) OnExplode();
+            if (!silentRemoval)
+            {
+                if (Engine.CurrentGame == OriginalGame.X3)
+                    Engine.EmitX3SmallExplosion(PixelOrigin, GetType().FullName);
+                else
+                    OnExplode();
+            }
             Kill();
             return;
         }

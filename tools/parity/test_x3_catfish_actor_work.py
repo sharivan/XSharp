@@ -105,3 +105,48 @@ class CatfishActorWork(unittest.TestCase):
         falling = self.visit(537, clamp)[2]
         self.assertEqual(2150, falling["CameraLocks"]["Other"] - falling["Air"]["Other"])
         self.assertNotIn("Air", self.visit(832, clamp)[2])
+
+    def test_missiles_placed_health_and_rising_exhaust_account_for_the_shaft(self):
+        for n, shots, puffs, hidden in (
+                (832, [6680], 5, 0), (877, [1450, 4734], 2, 0), (880, [1450, 1450], 2, 0),
+                (883, [7002, 1450], 3, 0), (886, [3656, 3636], 4, 0),
+                (890, [7462, 3506], 5, 0), (894, [3656, 3986], 6, 3042)):
+            with self.subTest(sample=n):
+                p, trace, data, clocks = self.visit(n)
+                nested = (trace.visibility.calls + trace.motion.calls + trace.display.calls +
+                          trace.collisions.calls + trace.contacts)
+
+                def bodies(entry, end):
+                    for start, pc in enumerate(trace):
+                        if pc != entry:
+                            continue
+                        stop = trace.index(end, start) + 1
+                        service = sum(sum(clocks[a:b]) for a, b, *_ in nested if start <= a < b <= stop)
+                        yield sum(clocks[start:stop]) - service
+
+                self.assertEqual(shots, list(bodies(0x04F62B, 0x04F630)))
+                self.assertEqual([1756, 1756], list(bodies(0x01D6BD, 0x01D6C5)))
+                self.assertEqual([336] * puffs, list(bodies(0x02F263, 0x02D6B8)))
+                self.assertEqual(0 if hidden else 129, p.byte(0x0D98+14))
+                if hidden:
+                    self.assertEqual(hidden, list(bodies(0x07C43F, 0x07C444))[-1])
+                self.assertEqual(data["Air"]["Other"], sum(shots) + 2 * 1756 + puffs * 336 + hidden)
+
+    def test_aim_cost_changes_at_sign_axis_and_ratio_boundaries(self):
+        # Vary the target only at the angle service. The receiver and
+        # terrain checks belong to separate calls. A nonzero prior speed
+        # here selects the branch after the first steering update.
+        for dx, dy, vy, expected in (
+                (0, 10, 0, 1644), (0, -10, 0, 1806), (-1, 10, 0, 1774), (-2, 10, 0, 2234),
+                (2, -10, 0, 2444), (2, 10, 0, 2314), (10, 10, 0, 2942), (10, 0, 1, 2408),
+                (10, 0, -1, 2276), (10, 2, -1, 2516), (10, -2, 1, 2646)):
+            def change(p, pc):
+                if pc == 0x04D308:
+                    p.put(0x09DD, p.word(p.d+5)+dx, 2)
+                    p.put(0x09E0, p.word(p.d+8)-dy, 2)
+                    p.put(p.d+28, vy & 65535, 2)
+                    p.put(p.d+55, int(vy != 0))
+
+            _, trace, _, clocks = self.visit(883, change)
+            self.assertEqual(expected, sum(clocks[trace.index(0x04F6E5):trace.index(0x04F72C)]),
+                             (dx, dy, vy))

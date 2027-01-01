@@ -15,9 +15,11 @@ internal readonly record struct X3AnimationTick(ushort Page, byte Timer, ushort 
         return expired ? 740 + 11 * penalty : 226 + penalty;
     }
 
+    // $04:B95F. A loop reads the relative word after the current cell.
+    internal static int LoopCycles(ushort page) => 96 + ((page & 255) == 0 ? 0 : 12);
+
     public X3AnimationTick Advance(ReadOnlySpan<byte> bank3F, out int clocks)
     {
-        int penalty = (Page & 255) == 0 ? 0 : 6;
         clocks = MinimumCycles(Page, false);
         byte timer = unchecked((byte)(Timer - 1));
         if (timer != 0) return this with { Timer = timer };
@@ -32,7 +34,7 @@ internal readonly record struct X3AnimationTick(ushort Page, byte Timer, ushort 
         {
             if (next == 0xFFFF) throw new NotSupportedException("The relative word crosses a bank.");
             next += BinaryPrimitives.ReadInt16LittleEndian(bank3F[(next - 0x8000)..]);
-            clocks += 96 + 2 * penalty;
+            clocks += LoopCycles(Page);
         }
         if (next is < 0x8000 or > 0xFFFD)
             throw new NotSupportedException("The next X3 frame leaves the script bank.");

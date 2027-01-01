@@ -188,6 +188,10 @@ internal sealed class X3ArmorFollowers
     {
         bool changed = alternateSheet != alternate;
         if (changed) Select(alternateSheet);
+        // $04:82C7 installs Stand after the arrival marker. Both
+        // entries show image zero. $04:B9AD sets the request again
+        // as the unbounded $FF marker gives way to a timed entry.
+        rebind |= image == 0 && previousTicks == 255 && ticks is > 0 and < 255;
         // $04:8090..80AA checks both the transfer family and cached cell.
         // A new entry that reuses the same image leaves the request pending.
         pending = image == null ? null : changed ? false : previousImage == null ? null :

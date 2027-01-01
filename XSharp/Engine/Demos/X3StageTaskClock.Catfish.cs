@@ -1,6 +1,7 @@
 using System;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Triggers;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Parity;
 using XSharp.Gameplay;
 
@@ -51,7 +52,7 @@ internal sealed partial class X3StageTaskClock
     private bool EligibleAir()
     {
         if (before.Frozen || before.Effective == null || before.Requested == null ||
-            before.Movement != after.Movement || after.Movement is not (PlayerState.FALL or PlayerState.GOING_UP) ||
+            before.Movement != after.Movement || after.Movement is not (PlayerState.FALL or PlayerState.GOING_UP or PlayerState.WALL_JUMP) ||
             before.Selection != after.Selection || game.Player.X3Followers == null ||
             !before.Actors.TryGetValue(PlayerPage, out var old) || !after.Actors.TryGetValue(PlayerPage, out var now) ||
             !old.Visible || !now.Visible || now.Image >= 128 || old.Image >= 128 || old.Health != now.Health ||
@@ -74,7 +75,17 @@ internal sealed partial class X3StageTaskClock
             var old = before.Actors[PlayerPage];
             var now = after.Actors[PlayerPage];
             bool jump = after.Movement == PlayerState.GOING_UP;
-            byte action = (byte)(jump ? 6 : 8);
+            bool kick = after.Movement == PlayerState.WALL_JUMP;
+            byte action = (byte)(kick ? 0x10 : jump ? 6 : 8);
+            // $04:8837 sees the impulse countdown before DEC. Exclude
+            // preparation, launch and the transition to ordinary jump.
+            byte timer = 0;
+            if (kick)
+            {
+                if (x.WallJumpAge < 7 || x.WallJumpAge > x.Physics.WallJumpDuration ||
+                    old.Image != 43 || now.Image != 43) return false;
+                timer = (byte)(x.Physics.WallJumpDuration + 2 - x.WallJumpAge);
+            }
             if (x.PlayingX3Zero || x.MountedVehicle != null || x.Underwater || x.InputLocked ||
                 (input.Held & 0x4800) != 0 || (input.Pressed & 0xC0B0) != 0 || jump && (input.Held & 0x8000) == 0 ||
                 old.Motion.Vx != now.Motion.Vx || old.Motion.Vy == 0 || old.Right != now.Right)
@@ -82,11 +93,13 @@ internal sealed partial class X3StageTaskClock
             byte facing = (byte)(now.Right ? 0x62 : 0x22);
             const ushort descriptor = 0xB404;
             target = Box(now, facing, descriptor);
-            var entry = new X3AirActionClock(action, (byte)(input.Held >> 8 & 3), 0, (ushort)System.Math.Abs((int)old.Motion.Vx),
+            var entry = new X3AirActionClock(action, (byte)(input.Held >> 8 & 3), timer, (ushort)System.Math.Abs((int)old.Motion.Vx),
                 old.Motion.Vx, old.Motion.Vy, -1408, 0);
             var (vx, vy, _) = entry.Advance(out int body);
             var step = Move(PlayerPage, old.Motion with { Vx = vx, Vy = vy }, X3MotionKind.SubtractBoth, ay: 64);
-            if (step != now.Motion || Terrain(PlayerPage, old, now, descriptor) != 0) return false;
+            // $04:C529 adds reach only when the airborne flag is clear.
+            byte airborne = x.AirborneForEnemyReaction ? action : (byte)0;
+            if (step != now.Motion || Terrain(PlayerPage, old, now, descriptor, airborne) != 0) return false;
             Direct(0, 8);
             Direct(0, 8);
             Direct(0, -8);
@@ -160,19 +173,89 @@ internal sealed partial class X3StageTaskClock
             return true;
         }
 
+        private bool PlacedHealth(ushort page, Actor old, Actor now)
+        {
+            // $01:D6BD. A placed item on support keeps its countdown.
+            // Only the deployed large type uses this dispatch cost.
+            const ushort shape = 0xD4D5;
+            if (old.Support < 2 || now.Support < 2 || old.Motion != now.Motion ||
+                !Check(page, old, X3WindowKind.Lifetime)) return false;
+            Draw(page, now, now);
+            if (Terrain(page, old, now, shape) != 4 || Pair(page, Box(now, 0x24, shape)).Hit) return false;
+            if (old.Image is < 0 or > 7 || now.Image != ((old.Image + 1) & 7)) return false;
+            bodies += 154 + 402 + 330 + 282 + 188 + 400;
+            // Each pair of atlas frames is a single two-visit cell.
+            // Frame six finishes the marker and jumps back to image three.
+            display += X3AnimationTick.MinimumCycles(page, (old.Image & 1) == 0);
+            if (old.Image == 6) display += X3AnimationTick.LoopCycles(page);
+            return true;
+        }
+
+        private bool Missile(ushort page, Actor old, Actor now, byte side)
+        {
+            int age = now.Enemy.Volley;
+            if (old.Enemy.Phase != 2 || now.Enemy.Phase != 2 || age != old.Enemy.Volley + 1 ||
+                old.Health != 1 || now.Health != 1 || !now.Visible || old.Right != now.Right ||
+                !Check(page, now, X3WindowKind.Ordinary)) return false;
+
+            // $04:F6D5 moves before steering. The newly selected vertical
+            // speed is first used on the following visit.
+            const ushort shape = 0xD231;
+            var moved = Move(page, old.Motion, X3MotionKind.SubtractBoth);
+            if (moved != now.Motion with { Vy = moved.Vy } ||
+                Terrain(page, old, now with { Motion = moved }, shape, reach: 1) != 0) return false;
+            int? puff = null;
+            if (age % 5 == 0)
+            {
+                int index = System.Numerics.BitOperations.TrailingZeroCount(~small);
+                if (index >= 40 || !after.Actors.TryGetValue((ushort)(0x1818 + 32 * index), out var trail) ||
+                    trail.Enemy is not { Family: 0x10, Phase: 16, Volley: 1 } ||
+                    trail.X != now.X + (now.Right ? -11 : 10)) return false;
+                small |= 1UL << index;
+                puff = index;
+            }
+            var shot = new X3GunnerFlightClock(age, now.Right, moved.Vx, moved.Vy, old.Enemy.Stage != 0);
+            bodies += shot.Measure(now.X, now.Y, target.X, target.Y, puff);
+            var box = Box(now, side, shape);
+            if (!Scan(page, now, box) || Pair(page, box).Hit) return false;
+            Tick(page, old, now);
+            if (old.Image == 20 && now.Image == 19) display += X3AnimationTick.LoopCycles(page);
+            Submit(0x2A, now.Image, now.Y, now.Right, false);
+            return true;
+        }
+
+        private bool Exhaust(ushort page, Actor old, Actor now, bool had)
+        {
+            // $02:F263. The new record inherits both fractions. The
+            // late dispatcher moves it up on its first update too.
+            if (now.Enemy.Volley != (had ? old.Enemy.Volley : 0) + 1 ||
+                now.Motion.Vx != 0 || now.Motion.Vy != 0x50) return false;
+            var start = had ? old.Motion : now.Motion with { Y = (now.Motion.Y + 0x50) & 0xFFFFFF };
+            if (Move(page, start, X3MotionKind.VelocityOnly) != now.Motion) return false;
+            bodies += 242 + 62 + 32;
+            Tick(page, old, now, !had);
+            Draw(page, now, now);
+            return true;
+        }
+
         private bool Gunner(ushort page, Actor old, Actor now)
         {
+            // The outer retirement margin keeps the sprite alive
+            // after the inner submission window closes.
+            if (now.Owner is not IX3WeaponTarget actor) return false;
+            now = now with { Visible = actor.Submitted };
             var entry = new X3HeadGunnerIdleClock(page, old.X, target.X, old.Right, true,
                 old.Enemy.Phase, (byte)old.Enemy.Volley);
             if (entry.Advance(out int cost) != now.Enemy.Volley || old.Motion != now.Motion ||
-                !old.Visible || !now.Visible || !Check(page, now, X3WindowKind.Ordinary) ||
+                Check(page, now, X3WindowKind.Ordinary) != now.Visible ||
                 !Check(page, now, X3WindowKind.Lifetime)) return false;
             var box = Box(now, (byte)(now.Right ? 0x6B : 0x2B), 0xC0A9);
-            if (!Scan(page, old, box with { Descriptor = 0xC095 }) || !Scan(page, old, box) ||
-                Pair(page, box).Hit) return false;
-            bodies += cost;
+            if (!Scan(page, now, box with { Descriptor = 0xC095 }) || !Scan(page, now, box) ||
+                now.Visible && Pair(page, box).Hit) return false;
+            // $04:CB3C skips the player pair after leaving the window.
+            bodies += cost - (now.Visible ? 0 : 246);
             Tick(page, old, now);
-            Submit(0x2A, now.Image, now.Y, now.Right, false);
+            if (now.Visible) Submit(0x2A, now.Image, now.Y, now.Right, false);
             return true;
         }
     }

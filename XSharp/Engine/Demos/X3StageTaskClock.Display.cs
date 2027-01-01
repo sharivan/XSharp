@@ -16,12 +16,12 @@ internal sealed partial class X3StageTaskClock
         0 => pose switch
         {
             3 or 4 or 8 => 5, 5 => 6, 6 or 9 or 11 => 9, 7 => 7,
-            10 or 12 => 10, 32 => 7, 26 or 54 or 56 or 59 => 8, 57 => 9, 58 => 10, 55 => 12, _ => 0
+            10 or 12 or 25 => 10, 32 => 7, 26 or 43 or 54 or 56 or 59 => 8, 57 => 9, 58 => 10, 55 => 12, _ => 0
         },
-        0x5D => pose switch { 4 or 11 or 32 or 54 or 55 or 57 or 58 => 3, >= 3 and <= 12 or 26 or 56 or 59 => 2, _ => 0 },
+        0x5D => pose switch { 4 or 11 or 25 or 32 or 43 or 54 or 55 or 57 or 58 => 3, >= 3 and <= 12 or 26 or 56 or 59 => 2, _ => 0 },
         0x5F => pose switch
         {
-            3 or 8 or 9 => 1, 4 or 26 or 54 or 55 or 57 or 58 => 2, 32 => 4, 59 => 3, 5 or 6 or 7 or 10 or 11 or 12 or 56 => 6, _ => 0
+            3 or 8 or 9 => 1, 4 or 26 or 43 or 54 or 55 or 57 or 58 => 2, 25 => 5, 32 => 4, 59 => 3, 5 or 6 or 7 or 10 or 11 or 12 or 56 => 6, _ => 0
         },
         0x10 => pose switch
         {
@@ -40,6 +40,7 @@ internal sealed partial class X3StageTaskClock
         0x20 => pose switch { 0 => 22, >= 17 and <= 20 => 2, 33 => 1, _ => 0 },
         0x41 when pose == 1 => 4,
         0x2A when pose == 1 => 20,
+        0x2A when pose is 19 or 20 => 3,
         8 => pose switch { 5 or 6 or 8 or 9 or 10 => 4, 7 => 5, 11 => 6, 13 => 2, _ => 0 },
         0x12 => pose switch { >= 2 and <= 5 => 4, >= 6 and <= 9 => 2, _ => 0 },
         0x17 => pose switch { >= 3 and <= 7 => 1, 31 => 2, _ => 0 },
@@ -91,6 +92,7 @@ internal sealed partial class X3StageTaskClock
                     sheet = 0x10;
                     break;
                 case X3DashDust:
+                case IX3TaskActor when actor.Enemy is { Family: 0x10, Phase: 16 }:
                     sheet = 0x17;
                     frame = frame switch { 0 => 3, 4 => 4, 9 => 5, 14 => 6, 17 => 7, 20 => 31, _ => -1 };
                     break;
@@ -112,7 +114,7 @@ internal sealed partial class X3StageTaskClock
                     sheet = actor.Enemy.Family switch { 3 or 4 or 6 => 9, 0x2B or 0x11 => 0x20, _ => -1 };
                     break;
             }
-            Submit(sheet, frame, actor.Y, actor.Right && actor.Owner is not (Item or X3SmallExplosionEffect),
+            Submit(sheet, frame, actor.Y, actor.Right && actor.Owner is not (Item or X3SmallExplosionEffect) && actor.Enemy.Family != 0x10,
                 actor.Owner is Sprite { UpsideDown: true });
         }
 
