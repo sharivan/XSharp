@@ -112,3 +112,31 @@ $7E:2042. Ignore grouped callbacks with `emu.framecount() < 38`.
 These groups record CPU timing and counts only. The checks compare the
 timing and control fields in all four logs against each other and
 the vectors against the earlier route.
+
+### Repeating the three measurements on Linux
+
+The [paired recorder](../../../tools/parity/linux_x3_begin_clock.py)
+runs BizHawk 2.11 and BSNESv115+ on private displays with audio muted.
+Use a new directory outside Git. The six portable copies and their
+observations need about 850 MiB. Omit all four source options to check
+a saved directory again. The independent scene file is required in both
+cases.
+
+```sh
+export XSHARP_TEST_X3_BEGIN_CLOCKS="$PRIVATE/catfish-begin-clock"
+export XSHARP_TEST_X3_BEGIN_VECTORS="$XSHARP_TEST_X3_BEGIN_CLOCKS/vectors/normal/beam.csv"
+python3 -B tools/parity/linux_x3_begin_clock.py "$XSHARP_TEST_X3_BEGIN_CLOCKS" \
+  --scene "$XSHARP_TEST_X3_CAPTURES/Catfish Stage (begin)/scene-memory.bin" \
+  --emulator "$EMUHAWK" --movie "$XSHARP_TEST_MOVIES/Catfish Stage (begin).bk2" \
+  --rom "$XSHARP_TEST_ROM_X3" --cx4 "$XSHARP_TEST_CX4"
+PYTHONPATH=tools/parity python3 -B -m unittest test_linux_x3_begin_clock \
+  test_x3_catfish_opening test_x3_catfish_interlude test_x3_begin_clock
+```
+
+On January 1, 2027 each normal run agreed with its stepped partner on
+the selected images, five memory domains, controller state and callback
+sequence. The first pair supplied 75 consecutive vectors. Both later
+pairs had 1,723 observations over 36 displays and agreed on interrupt
+timing with the first pair. The two loop counts matched in all 52,147
+groups. Each process reported one Waterbox memory hash warning and two
+X11 BadMatch warnings. These results cover the opening interval only.
