@@ -207,6 +207,46 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void WreckImpactsAndBothDecksFollowTheOceanMapPrograms()
+    {
+        var controller = SpawnShipMarker(false);
+        TickRecoveryActor(controller);
+        engine.CompleteGameplaySpawns();
+        var ship = controller.Ship;
+        // Replay the isolated defeat used by test_x1_ship_launch.
+        ship.Origin = (5472, FixedSingle.FromSubpixels(98867));
+        ship.Break();
+        int tick = -1;
+        foreach (var (at, y, selector) in new[] {
+            (60, 113507, 20), (134, 171875, 21), (162, 175891, 22),
+            (191, 180139, 23), (219, 184155, 24), (390, 294835, 24),
+            (437, 294387, 24), (466, 295155, 24), (467, 295155, 24) })
+        {
+            while (tick < at)
+            {
+                TickRecoveryActor(ship);
+                tick++;
+            }
+            Assert.Equal(FixedSingle.FromSubpixels(y), ship.Origin.Y);
+            Assert.Equal(selector, ship.TerrainIndex);
+            Assert.Equal(at == 467 ? 6 : 4, ship.Phase);
+            if (at == 60) CheckStern(true, (2816, 48));
+        }
+        CheckStern(false, (5360, 1168));
+
+        void CheckStern(bool background, Vector origin)
+        {
+            int[] maps = [531, 531, 531, 532, 533, 534];
+            for (int i = 0; i < maps.Length; i++)
+            {
+                var point = origin + ((9 + i) * 16, 0) + Consts.WORLD_OFFSET;
+                Assert.Same(engine.ResolveLevelMap(background ? "BackgroundTilemap" : "ForegroundTilemap", maps[i], background),
+                    background ? engine.World.BackgroundLayout.GetMapFrom(point) : engine.World.ForegroundLayout.GetMapFrom(point));
+            }
+        }
+    }
+
+    [Fact]
     public void X1SinkingShipDefeatOpensFourRowsAndTransfersTheWreck()
     {
         var controller = SpawnShipMarker(false);

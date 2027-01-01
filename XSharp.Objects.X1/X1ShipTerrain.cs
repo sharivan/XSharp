@@ -53,7 +53,9 @@ internal static class X1ShipTerrain
     private static int WreckMap(int row, int col) => row switch
     {
         0 => col switch { 6 => 569, 7 => 570, 8 => 516, 9 => 571, _ => 572 },
-        1 => col switch { 3 => 573, 4 => 574, 6 => 575, _ => 522 + col },
+        // Both deck programs repeat 531 three times. Continuing the
+        // sequence at the stern would put a spike in the exit below the wall.
+        1 => col switch { 3 => 573, 4 => 574, 6 => 575, 10 or 11 => 531, >= 12 => 520 + col, _ => 522 + col },
         2 => col switch { 2 => 576, 3 => 577, 10 => 578, 11 => 579, _ => 535 + col },
         _ => col == 14 ? 512 : 578 + col
     };

@@ -198,7 +198,9 @@ public sealed class X1SinkingShip : Enemy, IPlayerSolidContactSource, IMovieActo
 
     private bool ProbeFloor(Vector previous)
     {
-        X1TerrainCollider terrain = terrainIndex < 0x18 ? new(0, 56, 104, 24, 4) : new(-32, 48, 48, 16, 4);
+        // $82:D623 leaves the keel ($CD9A) selected for the four breakable rows.
+        // $82:D6B2 then switches to $CDA4 for the seabed and both rebounds.
+        X1TerrainCollider terrain = new(-32, terrainIndex < 0x18 ? (sbyte)16 : (sbyte)48, 48, 16, 4);
         var contact = X1EnemyTerrain.Resolve(Origin, (ushort) previous.X.Floor(), (ushort) previous.Y.Floor(),
             upward, descent == 2 ? (byte) 8 : (byte) 32, airborne, false, terrain, ReadTerrain);
         airborne = contact.Airborne;
