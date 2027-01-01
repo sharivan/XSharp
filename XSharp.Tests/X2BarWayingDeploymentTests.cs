@@ -5,6 +5,7 @@ using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Players;
+using XSharp.Engine.Sound;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
@@ -12,7 +13,7 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
-    private (BarWaying Body, BarWayingExtension Tip) OpenBarWaying(string stage, int x, int y, bool exhaustSlots = false)
+    private BarWaying PlaceBarWaying(string stage, int x, int y)
     {
         PrepareX2CameraPool(true);
         Prepare(typeof(BarWaying));
@@ -30,6 +31,12 @@ public partial class CommonEnemyIntegrationTests
         Assert.Single(engine.Entities.OfType<CameraEventSpawner>()).RestartScan();
         engine.CompleteGameplaySpawns();
         Assert.True(body.Alive && body.CeilingMounted);
+        return body;
+    }
+
+    private (BarWaying Body, BarWayingExtension Tip) OpenBarWaying(string stage, int x, int y, bool exhaustSlots = false)
+    {
+        var body = PlaceBarWaying(stage, x, y);
         if (exhaustSlots)
         {
             var dispatcher = Assert.Single(engine.Entities.OfType<X2ActorDispatcher>());
@@ -94,6 +101,71 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(27, body.Health.Floor());
         Assert.Equal(12, body.CurrentAnimation.CurrentFrame);
         Assert.Equal(new Vector(x, y), body.PixelOrigin);
+    }
+
+    [Fact]
+    public void BarWayingBeforeExtensionEmitsAroundTheBody()
+    {
+        var body = PlaceBarWaying("00", 4568, 574);
+        PrepareBeetronEffects();
+        var clock = Assert.Single(engine.Entities.OfType<X2ActorDispatcher>());
+        body.Health = 0;
+        Assert.False(body.MarkedToRemove);
+        engine.RNG.UpdateSeed(0x0D37);
+        clock.AlignLogicClock(0);
+        StepCrystalRoom(body, 8);
+        Assert.Equal(new Vector(4576, 590), Assert.Single(engine.Entities.OfType<X2EnemyExplosion>()).PixelOrigin);
+        Assert.Empty(engine.Entities.OfType<BarWayingExtension>());
+        StepCrystalRoom(body, 52);
+        Assert.True(body.MarkedToRemove);
+        Assert.Equal(7, engine.Entities.OfType<X2EnemyExplosion>().Count());
+    }
+
+    [Theory]
+    [InlineData(4568, 574, false)]
+    [InlineData(4888, 590, false)]
+    [InlineData(5208, 590, false)]
+    [InlineData(4568, 574, true)]
+    public void BarWayingDeploymentBlinksForSixtyVisitsWithOnlyOneEmitter(int x, int y, bool full)
+    {
+        var (body, tip) = OpenBarWaying("00", x, y);
+        StepCrystalRoom(tip, 25);
+        StepCrystalRoom(body);
+        Assert.True(tip.Motion.Linked);
+        PrepareBeetronEffects();
+        if (full)
+        {
+            var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+            for (int i = 0; i < 40; i++) Assert.True(pool.TryAllocate(400 + i, out _));
+        }
+        var clock = Assert.Single(engine.Entities.OfType<X2ActorDispatcher>());
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        body.Health = 1;
+        var shot = X2ContactBullet(body, 0, 0);
+        shot.Hit(body);
+        Assert.Equal(0, body.Health.Floor());
+        Assert.False(body.MarkedToRemove || tip.MarkedToRemove);
+        var anchor = tip.PixelOrigin;
+        StepCrystalRoom(tip);
+        Assert.Equal(0, tip.ContactDamage.Floor());
+        Assert.Empty(engine.Entities.OfType<X2EnemyExplosion>());
+        engine.RNG.UpdateSeed(0x0D37);
+        for (int t = 1; t <= 60; t++)
+        {
+            clock.AlignLogicClock((byte)(t - 1));
+            StepCrystalRoom(body);
+            TickSandActor(tip);
+            engine.CompleteGameplaySpawns();
+            Assert.Equal(t == 60, body.MarkedToRemove);
+            Assert.Equal(t == 60, tip.MarkedToRemove);
+            if (t == 60) break;
+            Assert.Equal((t & 1) == 0, body.Visible);
+            Assert.Equal(body.Visible, tip.Visible);
+            Assert.Equal(anchor, tip.PixelOrigin);
+            Assert.Equal(full ? 0 : t / 8, engine.Entities.OfType<X2EnemyExplosion>().Count());
+        }
+        Assert.Equal(3, cues.Count(c => c.Command is 0x23 or 0x26));
     }
 
     [Theory]

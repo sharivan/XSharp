@@ -100,6 +100,13 @@ public sealed partial class NativeEffectLevelTests
         int start = originalSlots ? 1954 : 1962;
         for (int tick = 0; tick < start + 152; tick++)
         {
+            // The seven Bar Waying bursts now consume their native random draws.
+            // Keep the audio fixture deterministic without changing any requests:
+            // free slots need the early approach that gives the airborne hit,
+            // original slots use the pre-change seed on entry to the conveyor.
+            if (tick == (originalSlots ? 1281 : 100))
+                game.RNG.UpdateSeed((ushort)(originalSlots ? 19947 : 19706));
+
             // Leave the checkpoint, clear the three Bar Wayings, drop onto
             // the conveyor and wall jump onto the four-cell platform.
             int worldX = x.PixelOrigin.X.Floor();

@@ -4,6 +4,7 @@ using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Parity;
 using XSharp.Math.Fixed;
@@ -41,6 +42,8 @@ public sealed class BarWaying : ContentEnemy
     public override bool OwnsWeaponCollisionPass => UsesNativePlacement && !UnsupportedPlacement;
     public override bool ReflectCrystalHunter => true;
 
+    [XSharp.Serialization.NamedSnapshotOnly] private byte remaining;
+    [field: XSharp.Serialization.NamedSnapshotOnly] internal bool Dying { get; private set; }
     private BarWayingMotion motion;
     private EntityReference<BarWayingExtension>? tip;
 
@@ -49,6 +52,8 @@ public sealed class BarWaying : ContentEnemy
     {
         EnemyDefinition.Precache(Data);
         Engine.PrecacheEntityAssets<BarWayingExtension>();
+        Engine.PrecacheEntityAssets<X2EnemyExplosion>();
+        Engine.PrecacheEntityAssets<SmallHealthRecover>();
     }
 
     protected override void OnCreate()
@@ -61,6 +66,8 @@ public sealed class BarWaying : ContentEnemy
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        Dying = false;
+        remaining = 0;
         tip = null;
         motion = null!;
         if (UnsupportedPlacement)
@@ -79,6 +86,15 @@ public sealed class BarWaying : ContentEnemy
 
     protected override void UpdateController()
     {
+        if (Dying)
+        {
+            // $04:96FE. Only an undeployed body supplies the bursts.
+            if (--remaining == 0)
+                Break();
+            else
+                Flash(this, tip is null, 0, 8, 16);
+            return;
+        }
         motion.Advance(Engine.Player?.Origin.X.Floor() ?? Origin.X.Floor() + 256,
             Engine.RNG.NextValue, SolidAt, Extend);
         if (tip?.Target?.Motion is { Linked: true } && motion.Link())
@@ -91,6 +107,52 @@ public sealed class BarWaying : ContentEnemy
         // $04:9549 scans the body after the deployment action selected
         // the current descriptor. The separate tip only tests the player.
         if (OwnsWeaponCollisionPass) X2RoomEnemy.FirstX2Weapon(this)?.Hit(this);
+    }
+
+    protected override bool OnBreak()
+    {
+        if (!OwnsWeaponCollisionPass || Health != 0) return base.OnBreak();
+        if (Dying) return remaining == 0;
+        // $04:9561 can still retire the source on the lethal visit.
+        if (Engine.Player is { } player && System.Math.Abs(player.Origin.X.Floor() - Origin.X.Floor()) >= 384)
+        {
+            Kill();
+            return false;
+        }
+        Dying = true;
+        remaining = 60;
+        ContactDamage = 0;
+        HitResponse = HitResponse.IGNORE;
+        Velocity = Vector.NULL_VECTOR;
+        KillOnOffscreen = false;
+        return false;
+    }
+
+    internal static void Flash(Sprite source, bool emit, int offset, int horizontal, int vertical)
+    {
+        var dispatcher = X2EnemyFactories.EnsureDispatcher(Engine);
+        byte clock = dispatcher.CurrentLogicCounter;
+        source.Visible = (clock & 1) == 0;
+        if (!emit || (clock & 7) != 0) return;
+        // $08:E10B consumes the sound draw first, even with no free slots.
+        if ((clock & 15) == 0)
+            Engine.PlayNativeSound(OriginalGame.X2, (byte)((Engine.RNG.NextValue() & 1) == 0 ? 0x23 : 0x26),
+                "Bar Waying destruction", source.GetType().FullName);
+        int x = Engine.RNG.NextValue() & horizontal;
+        int y = offset + (Engine.RNG.NextValue() & vertical);
+        dispatcher.SpawnSilentExplosion(source.PixelOrigin + (x, y));
+    }
+
+    protected override void OnExplode()
+    {
+        if (!Dying) base.OnExplode();
+    }
+
+    protected override void DropItems()
+    {
+        if (!Dying) base.DropItems();
+        else if ((Engine.RNG.NextValue() & 255) == 255) // $06:B0DE, row nine
+            Item.DropX2Health(Engine, PixelOrigin, large: false);
     }
 
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
@@ -144,7 +206,7 @@ public sealed class BarWaying : ContentEnemy
 
     protected override void OnDeath()
     {
-        if (tip?.Target is { MarkedToRemove: false } child)
+        if (tip?.Target is { MarkedToRemove: false, Destroying: false } child)
             child.Kill();
         tip = null;
         base.OnDeath();
@@ -159,6 +221,8 @@ internal sealed class BarWayingExtension : ContentEnemy
 {
     public override EnemyDefinition Definition => BarWaying.Data;
     public override bool UsesGenericController => false;
+    [XSharp.Serialization.NamedSnapshotOnly] private byte remaining;
+    internal bool Destroying => remaining != 0;
     private EntityReference<BarWaying> body;
     internal BarWayingTipMotion Motion { get; private set; }
 
@@ -215,9 +279,26 @@ internal sealed class BarWayingExtension : ContentEnemy
 
     protected override void UpdateController()
     {
+        if (Destroying)
+        {
+            // $04:9832. The locked tip owns its own timer and keeps its
+            // last anchor even if the earlier body slot retires first.
+            int half = Motion.Extension / 2;
+            if (--remaining == 0) Kill();
+            else BarWaying.Flash(this, true, UpsideDown ? 48 - half : half - 48, 9, half + 16);
+            return;
+        }
         if (body.Target is not { Alive: true, MarkedToRemove: false })
         {
             Kill();
+            return;
+        }
+        if (Motion.Linked && body.Target.Dying)
+        {
+            remaining = 60;
+            CollisionData = CollisionData.NONE;
+            ContactDamage = 0;
+            Velocity = Vector.NULL_VECTOR;
             return;
         }
         Motion.Advance(BarWaying.SolidAt);

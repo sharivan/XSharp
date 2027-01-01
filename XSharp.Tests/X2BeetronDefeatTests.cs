@@ -13,13 +13,18 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
-    private void PrepareBeetronEffects()
+    private void PrepareX2HurtSound()
     {
         var channel = new Mock<SoundChannel>((object)0f);
         channel.Protected().Setup<ISoundStream>("CreateSoundStream").Returns(Mock.Of<ISoundStream>());
         Set("soundChannels", Enumerable.Repeat(channel.Object, 8).ToList());
         Set("precachedSounds", new List<PrecachedSound> { new("X Hurt", "fixture") });
         Set("precachedSoundsByName", new Dictionary<string, int> { ["X Hurt"] = 0 });
+    }
+
+    private void PrepareBeetronEffects()
+    {
+        PrepareX2HurtSound();
         var actions = Get<Dictionary<string, PrecacheAction>>("precacheActions");
         foreach (var t in new[] { typeof(X2EnemyDebris), typeof(X2EnemyExplosion), typeof(BeetronProbe) })
             actions[t.AssemblyQualifiedName!] = new PrecacheAction(t) { Called = true };
