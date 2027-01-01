@@ -8,6 +8,7 @@ using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Entities.Objects;
+using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Parity;
 using XSharp.Engine.Players;
@@ -209,6 +210,7 @@ internal sealed partial class X3StageTaskClock
         public X3BusterState Buster { get; init; }
         public bool Fragment => Owner is X3FrostFragment || Enemy.Family == 0x2B;
         public bool WaitingForIce { get; init; }
+        public SplitterTriggerDirection? MarkerSide { get; init; }
 
         public static Actor Read(Entity entity, ushort limit = 0)
         {
@@ -321,6 +323,8 @@ internal sealed partial class X3StageTaskClock
                     }
                     if (entity is VerticalLift lift)
                         actor = actor with { Deck = lift.WaitingClock(slot) };
+                    if (entity is SplitterTrigger line)
+                        actor = actor with { MarkerSide = line.LastObservedSide(player) };
                     Actors[slot] = actor;
                 }
             }

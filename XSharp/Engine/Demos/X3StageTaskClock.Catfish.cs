@@ -170,6 +170,21 @@ internal sealed partial class X3StageTaskClock
             return true;
         }
 
+        // $39:BF8D and $03:C473 test the saved side before the
+        // lifetime window. Setup and crossings may invoke transfers.
+        private bool Marker(ushort page, Actor old, Actor now)
+        {
+            if (state[0x1FAE] != 5 || old.Motion != now.Motion || old.MarkerSide is not { } side ||
+                now.MarkerSide != side || now.Owner is not SplitterTrigger { Orientation: SplitterTriggerOrientation.VERTICAL } ||
+                now.Owner is ChangeDynamicPropertyTrigger { Property: not (DynamicProperty.OBJECT_TILE or DynamicProperty.PALETTE) })
+                return false;
+            bool negative = (short)(after.Actors[PlayerPage].X - now.X) < 0;
+            if (negative != (side == SplitterTriggerDirection.BACKWARD) ||
+                !Check(page, now, X3WindowKind.Lifetime)) return false;
+            bodies += X3MarkerClock.Steady(now.Owner is BackgroundScrollTrigger);
+            return true;
+        }
+
         private bool Deck(ushort page, Actor old, Actor now)
         {
             if (now.Motion != old.Motion || old.Deck is not { } entry || now.Deck is not { } end ||

@@ -112,7 +112,10 @@ public sealed class X3StageClockEvidenceTests
             288, 289, 1581, 1582, 1583, 1584, 1585, // Neutral visits during walk recovery and projectile sweeps.
             2120, 2124, 2128, 2132, 2306, 2314, 2318, 2322, // Blinks, including an empty upload and the loop.
             2865, 2866, 2867, 2871, 2924, 2927, 2928, 2938, // Continued rise, fall and the last upward acceleration.
-            2944, 2945, 2946, 2950, 4143, 4145, 4146, 4148, 4149, 4150 // Zero steering and the fall loop.
+            2944, 2945, 2946, 2950, 4143, 4145, 4146, 4148, 4149, 4150, // Zero steering and the fall loop.
+            13, 14, 47, 51, 55, 59, 75, 76, // Two property lines and a background marker on the first blinks.
+            125, 126, 128, 145, 146, 191, 682, 684, // Steady sides of the palette line.
+            5489, 5493, 5501, 5505, 5513, 5514 // The three markers on return.
         ];
         foreach (int task in exact) Assert.Contains(task, measured.Keys);
         Assert.Contains(2910, measured.Keys);
@@ -154,8 +157,8 @@ public sealed class X3StageClockEvidenceTests
         Assert.Empty(measured);
         Assert.True(commandVisits >= 5481, $"Only {commandVisits} player command visits compared.");
         // Future projections can still have conservative estimates.
-        Assert.True(exactCpu >= 1609, $"Only {exactCpu} supported sweeps matched the CPU budget.");
-        Assert.True(exactDevice >= 1611, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
+        Assert.True(exactCpu >= 2779, $"Only {exactCpu} supported sweeps matched the CPU budget.");
+        Assert.True(exactDevice >= 2784, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
     }
 
     private static ushort Word(byte[] ram, int at) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(at));

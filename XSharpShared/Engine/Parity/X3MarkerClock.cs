@@ -9,6 +9,10 @@ internal readonly record struct X3MarkerVisit(int CpuMasterCycles, byte Palette,
 /// The caller prices the nested camera window and the pool wrapper.</summary>
 internal readonly record struct X3MarkerClock(ushort Page, ushort PlayerX, ushort PlayerY, byte Stage)
 {
+    // The repeated axis test and return, excluding the nested lifetime
+    // window. A crossing, initialization or retirement owns extra work.
+    internal static int Steady(bool background) => background ? 710 : 770;
+
     public X3MarkerVisit Advance(Span<byte> slot, bool inside, byte link, byte palette,
         ushort uploadFlags, ReadOnlySpan<byte> bank06)
     {
@@ -28,7 +32,7 @@ internal readonly record struct X3MarkerClock(ushort Page, ushort PlayerX, ushor
         int origin = BinaryPrimitives.ReadUInt16LittleEndian(slot[axis..]);
         bool negative = ((player - origin) & 0x8000) != 0;
         byte side = (byte)(negative ? 2 : 0);
-        int clocks = id == 4 ? 710 : 770;
+        int clocks = Steady(id == 4);
         if (slot[1] == 0)
             clocks += (id == 4 ? 324 : 384) + (negative ? 40 : 0);
         else if (side != slot[2])

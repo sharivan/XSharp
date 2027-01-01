@@ -113,6 +113,8 @@ internal sealed partial class X3StageTaskClock
                     return had && Deck(page, old, now);
                 case CameraLockTrigger region:
                     return had && Region(page, region);
+                case ChangeDynamicPropertyTrigger or BackgroundScrollTrigger:
+                    return had && Marker(page, old, now);
                 case X3GravityWellPlatform:
                     if (!had || now.Motion != old.Motion) return false;
                     Tick(page, old, now);
