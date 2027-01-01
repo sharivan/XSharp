@@ -2,6 +2,7 @@
 import os
 import unittest
 
+from native_probe import Probe
 from native_x3_catfish_scenes import FROST, load_scene, word
 from native_x3_catfish_scheduler import TaskProbe
 from x3_task_work import CameraTrace, asm, cost
@@ -70,6 +71,31 @@ class CrablasterWork(unittest.TestCase):
                     self.assertEqual((0x1118, 2, 6), (weapon["Page"], weapon["Routine"], weapon["Next"]))
                 else:
                     self.assertNotIn("Weapon", first)
+
+    def test_intact_patrol_countdown_keeps_the_window_and_both_comparisons(self):
+        for action, pause, volley, following, left, work in (
+                (4, 0, 1, 0, 0, 1396), (0, 0, 0, 2, 9, 2714),
+                (2, 9, 0, 2, 8, 1268), (2, 2, 0, 2, 1, 1268), (2, 1, 0, 4, 0, 1730)):
+            with self.subTest(action=action, pause=pause):
+                body = 0x0DD8
+                p = Probe(self.image, d=body, db=6)
+                for offset, value in ((0, 1), (1, 2), (2, action), (5, 128), (8, 96), (10, 17),
+                                      (14, 129), (15, 128), (16, 45), (17, 45), (18, 6), (19, 251),
+                                      (20, 243), (21, 144), (22, 32), (23, 128), (24, 128), (39, 12),
+                                      (54, pause), (55, volley), (56, volley), (57, 7 if pause == 1 else 1)):
+                    p.put(body+offset, value)
+                for address, value in ((body+32, 0xBDC3), (0x09DD, 16), (0x09E0, 64), (0x09F8, 0xB404)):
+                    p.put(address, value, 2)
+                p.trace = trace = CameraTrace(p)
+                p.run(0x07B68F, limit=4500)
+                clocks = [cost(*op, pc) for op, pc in zip(trace.operations, trace[1:] + [p.pc])]
+                services = (trace.display.calls, trace.visibility.calls, trace.collisions.calls)
+                self.assertEqual((1, 1, 2), tuple(map(len, services)))
+                nested = sum(sum(clocks[a:b]) for calls in services for a, b, *_ in calls)
+                self.assertEqual(work, sum(clocks)-nested)
+                self.assertEqual((following, left), (p.byte(body+2), p.byte(body+54)))
+                self.assertEqual(action == 0, 0x04B967 in trace)
+                self.assertNotIn(0x04BE4F, trace)
 
     def test_each_success_reserves_a_word_and_emits_one_command(self):
         for bits, final, expected in ((0, 3, 8318), (1, 7, 8666), (2, 7, 8492), (3, 15, 9014),

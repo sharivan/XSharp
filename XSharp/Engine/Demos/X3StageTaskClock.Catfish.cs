@@ -210,15 +210,35 @@ internal sealed partial class X3StageTaskClock
         // The setup visit left the previous submission clear.
         private static bool CrabReady(Actor old) => old.Visible || old.Age == 1 && old.Enemy.Volley == 48;
 
-        private bool Volley(ushort page, Actor old, Actor now)
+        private bool IntactCrab(ushort page, Actor old, Actor now)
         {
-            if (old.Enemy.Phase != 2 || old.Enemy.Volley <= 1 || now.Enemy.Volley != old.Enemy.Volley - 1 ||
-                now.Motion != old.Motion || now.Health != 12 || now.Health != old.Health ||
+            if (old.Enemy.Phase != 2 || now.Motion != old.Motion || now.Health != 12 || now.Health != old.Health ||
                 !CrabReady(old) || !now.Visible || !Check(page, old, X3WindowKind.Ordinary)) return false;
+            // $07:B817 exits the second volley before the walk
+            // marker at $B766. $B786 checks terrain only on expiry.
+            int countdown;
+            switch (old.Enemy.PatrolPause, now.Enemy.PatrolPause)
+            {
+                case (null, null) when old.Enemy.Volley > 1 && now.Enemy.Volley == old.Enemy.Volley - 1:
+                    countdown = 330;
+                    break;
+                case (null, 0) when old.Enemy.Volley == 1:
+                    countdown = 330 + 106;
+                    break;
+                case (0, 9) when now.Image == 0:
+                    countdown = 576;
+                    display += X3AnimationStart.BaseCycles;
+                    break;
+                case (>= 2 and <= 9, > 0) when now.Enemy.PatrolPause == old.Enemy.PatrolPause - 1 && now.Image == 0:
+                    countdown = 308;
+                    break;
+                default:
+                    return false;
+            }
             var box = Box(now, Facing(now), 0xBDC3);
             if (!Scan(page, now, box) || Pair(page, box).Hit) return false;
             Tick(page, old, now);
-            bodies += 228 + 108 + 330 + 434 + 190;
+            bodies += 228 + 108 + countdown + 434 + 190;
             Submit(0x20, now.Image, now.Y, now.Right, now.Owner is Sprite { UpsideDown: true });
             return true;
         }

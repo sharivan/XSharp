@@ -16,7 +16,11 @@ namespace XSharp.Enemies.X3;
 public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget, IMovieActorState, IX3DrillReceiver, IX3TaskActor
 {
     X3TaskActor IX3TaskActor.Visit => new(0x11, (byte)(pendingDeath ? 4 : 2),
-        phase == Phase.Volley ? timer : 0, Stage: dropRow);
+        phase == Phase.Volley ? timer : 0, Stage: dropRow)
+    {
+        PatrolPause = pendingDeath || retiring || ShellBroken || DrillTicks != 0 ? null :
+            phase == Phase.Rest ? (byte)rest : phase == Phase.Walk ? (byte)0 : null
+    };
 
     object IMovieActorState.DescribeMovieActor() => new
     {

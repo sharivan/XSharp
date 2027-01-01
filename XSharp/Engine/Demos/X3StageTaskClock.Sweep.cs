@@ -516,7 +516,7 @@ internal sealed partial class X3StageTaskClock
                         display += X3AnimationStart.BaseCycles;
                         return true;
                     }
-                    return now.Enemy.Phase == 4 ? ShieldStrike(page, old, now) : Volley(page, old, now);
+                    return now.Enemy.Phase == 4 ? ShieldStrike(page, old, now) : IntactCrab(page, old, now);
                 case 0x18:
                     return Gunner(page, old, now);
                 case 3:
