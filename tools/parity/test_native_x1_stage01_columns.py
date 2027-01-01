@@ -18,6 +18,18 @@ class ColumnTests(unittest.TestCase):
         cls.trace = cls.report["replay"]
         cls.frames = {s["age"]: s for s in cls.trace["samples"]}
 
+    def test_centered_sound_on_active_visits_including_last_one(self):
+        for remaining, clock, audible in ((255, 15, False), (255, 16, True),
+                                           (2, 0, True), (1, 0, False)):
+            with self.subTest(remaining=remaining, clock=clock):
+                cpu = self.call(phase_time=remaining)
+                cpu.put(0x0B9C, clock)
+                cpu.run(columns.ENTRY, limit=20000)
+                self.assertEqual(cpu.trace.count(0x8088CD), int(audible))
+                self.assertEqual(cpu.byte(0x0BA3), 2 if audible else 0)
+                if audible:
+                    self.assertEqual(cpu.word(0x0B72), 0x0075)
+
     def call(self, **values):
         return columns.active_dispatch(self.image, **values)
 

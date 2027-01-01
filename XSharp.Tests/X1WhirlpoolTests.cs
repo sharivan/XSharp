@@ -2,6 +2,8 @@ using Moq;
 using Moq.Protected;
 using System.Security.Cryptography;
 using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Sound;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.IO;
@@ -59,6 +61,47 @@ public partial class CommonEnemyIntegrationTests
     private void ColumnMap(int x, int y, int id) =>
         Assert.Same(engine.ResolveLevelMap("ForegroundTilemap", id),
             engine.World.ForegroundLayout.GetMapFrom((x, y)));
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(5)]
+    public void X1WhirlpoolPulsesOnceAcrossAllColumnsOnTheActiveClock(int offset)
+    {
+        var controller = EnterColumnArea();
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        var clock = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!;
+        clock.SetValue(engine, 0L);
+        int start = (offset - engine.Player.X1LogicCounter) & 255;
+        for (int i = 0; i <= 575; i++)
+        {
+            clock.SetValue(engine, (long)start + i);
+            TickRecoveryActor(controller);
+        }
+
+        var expected = Enumerable.Range(301, 255).Where(i => ((i + offset) & 15) == 0);
+        Assert.Equal(expected, cues.Select(c => (int)(c.Frame - start)));
+        Assert.All(cues, c => Assert.True(c is { Game: OriginalGame.X1, Command: 0x75, Context: "Common", Loop: false }));
+    }
+
+    [Fact]
+    public void X1WhirlpoolSkipsIneligibleVisitsEvenOnPulseFrames()
+    {
+        var controller = EnterColumnArea();
+        AdvanceColumns(controller, 301);
+        Assert.Equal(4, controller.Phase);
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        var clock = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!;
+        clock.SetValue(engine, engine.FrameCounter + (16 - (engine.Player.X1LogicCounter & 15)));
+        engine.Player.Origin = (6144, 512);
+        TickRecoveryActor(controller);
+        Assert.Empty(cues);
+        Assert.Equal(255, controller.Remaining);
+        engine.Player.Origin = (6143, 512);
+        TickRecoveryActor(controller);
+        Assert.Single(cues);
+    }
 
     [Fact]
     public void X1WhirlpoolHasBothWarningRowsAndAllThreeActiveRows()

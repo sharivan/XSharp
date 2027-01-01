@@ -38,6 +38,7 @@ public sealed class X1WhirlpoolController : Entity, IX1SmallPoolEffect, IX1Camer
     [Precache]
     internal static void Precache()
     {
+        Engine.PrecacheNativeSoundContext(OriginalGame.X1);
         Engine.PrecacheEntityAssets<SnesObjectPoolController>();
         Engine.PrecacheEntityAssets<X1WhirlpoolBubble>();
         using var stream = Engine.OpenAssetForPrecache("Objects/X1/LaunchWhirlpool.bin");
@@ -112,7 +113,14 @@ public sealed class X1WhirlpoolController : Entity, IX1SmallPoolEffect, IX1Camer
 
         AdvanceMotion();
         TickPalette();
-        if (Phase == 4) TickPalette();
+        if (Phase == 4)
+        {
+            // $81:F543 uses the global clock before testing the last active
+            // visit. One centered command covers all four columns.
+            if ((player.X1LogicCounter & 15) == 0)
+                Engine.PlayNativeSound(OriginalGame.X1, 0x75, "Whirlpool", GetType().FullName);
+            TickPalette();
+        }
         if (--Remaining != 0)
         {
             if (Phase == 4) Scan(player);
