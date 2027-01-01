@@ -169,6 +169,7 @@ public sealed partial class X3CameraSequenceTests
             Assert.Equal(new X3Pad(Word(0xAE), Word(0xB0), Word(0xB2)), second);
         }
 
+        const bool portReady = true;
         while (reader.ReadLine() is string line)
         {
             var row = JsonSerializer.Deserialize<Producer>(line)!;
@@ -183,11 +184,13 @@ public sealed partial class X3CameraSequenceTests
             game.Scrolling.Produce(row.Memory, sample);
             game.Meters.Produce(row.Memory, sample);
             game.Draw.Produce(row.Memory, sample);
+            game.Port.Produce(sample, row.Memory);
             capsule.Produce(row.Memory, run.MessageRunning, game.Window);
             var live = game.Events.BeforeScan(row.Links, sample);
             var visit = run.Advance(row.Front, row.Memory, live, request,
-                Joy(sample), Joy(sample + 1), portReady: true, actorBus: bus?.Widths ?? []);
+                Joy(sample), Joy(sample + 1), portReady: portReady, actorBus: bus?.Widths ?? []);
             game.Events.AfterScan(visit.Events);
+            game.Port.Finish(sample, scene.AsSpan(8192 * sample, 8192), portReady);
             game.Meters.AfterDraw(visit, scene.AsSpan(8192 * sample, 8192));
             if (visit.MessageCycles != 0) messages++;
             messageCpu += visit.MessageCycles;
@@ -214,6 +217,13 @@ public sealed partial class X3CameraSequenceTests
         }
         Assert.Equal(key switch { "HC" => 4675320, "NC" => 7152788, "AC" => 13170600,
             _ => throw new InvalidDataException("Unexpected meter control.") }, game.Meters.Cycles);
+        Assert.Equal(key switch
+        {
+            "HC" => (20, 20, 0),
+            "NC" => (62, 62, 0),
+            "AC" => (130, 130, 23),
+            _ => throw new InvalidDataException("Unexpected command route.")
+        }, game.Port.Totals);
         var drawTotals = key switch
         {
             "HC" => (855, 0, 0, 0, 1947),

@@ -13,6 +13,7 @@ public sealed partial class X3CameraSequenceTests
         private readonly PackagedStage stage = new(true);
         private BaseEngine Game => stage.Game;
         private int lastObject;
+        public Commands Port { get; }
         public DrawLists Draw { get; }
         public MeterInputs Meters { get; }
         public Planes Scrolling { get; }
@@ -36,6 +37,7 @@ public sealed partial class X3CameraSequenceTests
                 Scrolling = new(Game, movie.BizHawk.LowRam.Span);
                 Meters = new(Game, movie.BizHawk.LowRam.Span);
                 Draw = new(Game);
+                Port = new(Game, movie.BizHawk.LowRam.Span);
             }
             catch
             {
@@ -64,6 +66,7 @@ public sealed partial class X3CameraSequenceTests
 
         public void Dispose()
         {
+            Port.Dispose();
             try { Game.Demo.StopPlayback(); }
             finally { stage.Dispose(); }
         }
