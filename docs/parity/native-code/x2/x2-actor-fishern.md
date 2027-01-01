@@ -566,7 +566,7 @@ Start a turn and brake on the same visit.
 04:939F  16   8   SBC #$0040
 04:93A2  16   8   STA $1A           ; Store the adjusted velocity.
 04:93A4  16   8   SEP #$20
-04:93A6   8   8   BNE $04:93B2      ; Keep braking until zero.
+04:93A6   8   8   BNE $04:93B2      ; Left uses Z from BIT at $939A. With a zero flags word it pivots at -480. Right uses Z from SBC and brakes to zero.
 04:93A8   8   8   LDA #$02
 04:93AA   8   8   JSL $08C690       ; Start the pivot.
 04:93AE   8   8   LDA #$04
@@ -1512,6 +1512,8 @@ Item pool.
 - `XSharp.Enemies.X2/Enemies/Functional/Fishern.cs`
 - `XSharp.Enemies.X2/Enemies/Functional/FishernMotion.cs`
 - `XSharp.Tests/X2FishernReviewTests.cs`
+- `tools/parity/test_x2_fishern_reef.py`
+- `docs/parity/native-code/x2/fishern-reef.csv`
 - `docs/bosses/X2.md`
 - `docs/parity/native-code/x2/x2-proximity.md`
 - `docs/parity/native-code/x2/x2-wheel-gator.md`
@@ -1520,6 +1522,6 @@ Item pool.
 
 ## Open questions
 
-- No execution trace or emulator was used. The $5E attack path can attempt the conversion. The exact scheduling, successful allocations, collision responses, state of recycled slots and duration of $1F72 in a fight are unmeasured. No retained parent pointer was identified in the conversion writes.
+- The B453 CPU trace covers placed fish in stage $03. The $5E attack path can attempt the conversion. The exact scheduling, successful allocations, collision responses, state of recycled slots and duration of $1F72 in a fight are unmeasured. No retained parent pointer was identified in the conversion writes.
 - FishernMotion.Choose saves the unchanged target Y. Its tests cover the positive 7 and 8 boundary. Compare offsets -7, -8 and -9 with a zero roll, no terrain and in-range home Y. For -8 the next visit after first tracking should spend cruise budget 20 to 19 natively versus 20 in the managed code. Also check target Y $02FF above fish Y $0307. The word increment leaves target $0200. The measured absolute delta for table selection is still eight.
 - The two reviewed Fishern C# files contain no equivalent of the +$31 countdown or the $1F72 gate. The broader host, dynamic producer coverage, detailed death effects and shot damage resolution were not executed. The default placement list does not establish which actors are admitted on a particular camera path.

@@ -1,5 +1,6 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -42,7 +43,7 @@ public sealed class Fishern : ContentEnemy
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        CheckCollisionWithWorld = true;
+        CheckCollisionWithWorld = false;
         CheckCollisionWithSolidSprites = false;
         motion = new(Origin, Engine.Player?.Origin ?? Origin, ShiftOnApproach);
         ApplyMotion();
@@ -74,17 +75,21 @@ public sealed class Fishern : ContentEnemy
         return (byte) (Engine.World.ForegroundLayout.GetMapFrom(point + Consts.WORLD_OFFSET)?.CollisionData ?? 0);
     }
 
+    // $06:C500, the terrain half of the $C4FB descriptor. A fish can
+    // start partly inside a ledge. Resolve the leading edge and keep
+    // the fraction even when the requested integer step hits the wall.
+    private static readonly X2TerrainSweep Terrain = new(0, 0, 13, 9, 5);
+
+    private CollisionData Material(int x, int y) => (CollisionData)CollisionAt((x, y));
+
     private (Vector Origin, bool Corner) Sweep(Vector velocity)
     {
-        Velocity = velocity;
-        base.DoPhysics();
-        return (Origin, (BlockedLeft || BlockedRight) && (Landed || BlockedUp));
+        var next = Terrain.Resolve(Origin, Origin + velocity, velocity.Y.RawValue >> 8, Material, out byte contacts);
+        return (next, (contacts & 3) != 0 && (contacts & 12) != 0);
     }
 
     // Swim consumes the previous velocity, while the turn ramps before movement.
     protected override void DoPhysics() { }
-    protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp) => Velocity;
-    protected override bool ClearHorizontalVelocityOnBlockedMotion => false;
     public override FixedSingle GetGravity() => 0;
     protected override Box GetHitbox() => new(-13, -9, 26, 18); // $06:C4FB
     protected override Box GetCollisionBox() => GetHitbox();

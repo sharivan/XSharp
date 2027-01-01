@@ -38,12 +38,12 @@ internal sealed class FishernMotion
     internal Direction Facing { get; private set; }
     internal bool Turning => turn != Turn.None;
 
-    // $2F:B6A4, selectors 0..2. The pivot's final pose carries the end flag.
+    // $2F:B6A4, selectors 0..2. The final pivot pose precedes its end flag.
     internal int Frame => pose switch
     {
         Pose.Swim => poseAge % 3,
         Pose.Glide => 3 + poseAge / 5 % 3,
-        _ => poseAge switch { < 7 => 6, < 14 => 7, < 20 => 8, _ => 9 }
+        _ => poseAge switch { < 7 => 6, < 14 => 7, < 21 => 8, _ => 9 }
     };
 
     internal FishernMotion(Vector origin, Vector player, bool shiftOnApproach)
@@ -185,7 +185,10 @@ internal sealed class FishernMotion
                 goto case Turn.Brake;
             case Turn.Brake:
                 horizontal -= Sign * 32;
-                if (horizontal == 0)
+                // $04:939A sets Z with BIT before the right-facing
+                // subtraction. For a left-facing placement the flags
+                // word is zero, so the first step pivots at -480.
+                if (Facing == Direction.LEFT || horizontal == 0)
                 {
                     SetPose(Pose.Pivot);
                     turn = Turn.Pivot;
@@ -193,7 +196,9 @@ internal sealed class FishernMotion
                 Move(sweep);
                 break;
             case Turn.Pivot:
-                if (Frame == 9)
+                // $04:93BF tests the script end, not the image number.
+                // Durations 7, 7, 7 and 6 include the entry update.
+                if (poseAge >= 27)
                 {
                     Facing = Facing == Direction.LEFT ? Direction.RIGHT : Direction.LEFT;
                     SetPose(Pose.Glide);

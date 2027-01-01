@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+using System.Security.Cryptography;
 using XSharp.Enemies.Common;
 using XSharp.Enemies.X2;
 using XSharp.Engine;
@@ -9,6 +11,70 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    public static IEnumerable<object[]> FishernReefTraces() => ReadFishernTraces();
+
+    private static IEnumerable<object[]> ReadFishernTraces([CallerFilePath] string source = "")
+    {
+        string path = Path.Combine(Path.GetDirectoryName(source)!, "..", "docs", "parity",
+            "native-code", "x2", "fishern-reef.csv");
+        foreach (string line in File.ReadLines(path).Skip(1))
+        {
+            var row = line.Split(',');
+            yield return [int.Parse(row[0]), int.Parse(row[1]), int.Parse(row[2]), row[3]];
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(FishernReefTraces))]
+    public void X2FishernClearsTheCrabReefBeforeChoosingAStroke(int placement, int playerX, int visits, string expected)
+    {
+        Prepare(typeof(Fishern));
+        var package = X2EncounterTerrain("03", new Box(272, 576, 400, 224));
+        var record = package.Entries["events/native.json"][placement];
+        Assert.Equal(0x19, record.GetProperty("id").GetInt32());
+        int x = record.GetProperty("x").GetInt32(), y = record.GetProperty("y").GetInt32();
+        engine.Camera.SetOrigin(416, 718, false);
+        Target().Origin = (playerX, 708);
+        engine.RNG.UpdateSeed(0x0D37);
+        var fish = engine.Entities.Create<Fishern>(new { Origin = new Vector(x, y) }).Target;
+        fish.Spawn();
+        fish.CreateResources();
+        fish.NotifySpawn();
+        fish.PostSpawn();
+        using var bytes = new MemoryStream();
+        using var writer = new BinaryWriter(bytes);
+        for (int i = 1; i <= visits; i++)
+        {
+            fish.PreThink();
+            fish.DoFrame();
+            fish.PostThink();
+            if (placement == 5 && playerX == 348)
+            {
+                if (i is 2 or 28 or 29)
+                {
+                    Assert.Equal(new Vector(381.125, 645), fish.Origin);
+                    Assert.Equal(new Vector(-1.875, 0), fish.Velocity);
+                    Assert.Equal(i == 29 ? Direction.RIGHT : Direction.LEFT, fish.Direction);
+                    Assert.Equal(i switch { 2 => 6, 28 => 9, _ => 3 }, fish.CurrentAnimation.CurrentFrame);
+                }
+                if (i is 60 or 61 or 79)
+                {
+                    Assert.Equal(new Vector(398 + 2 * (i - 60), 645), fish.Origin);
+                    Assert.Equal(new Vector(2, 0), fish.Velocity);
+                }
+            }
+            if (i == 291) Assert.Equal(new Vector(381.125, 657), fish.Origin);
+            if (i == 350) Assert.Equal(new Vector(406, 657), fish.Origin);
+            writer.Write(fish.Origin.X.RawValue >> 8);
+            writer.Write(fish.Origin.Y.RawValue >> 8);
+            writer.Write((short)(fish.Velocity.X.RawValue >> 8));
+            writer.Write((short)(fish.Velocity.Y.RawValue >> 8));
+            writer.Write(fish.Direction == Direction.RIGHT);
+            writer.Write((byte)fish.CurrentAnimation.CurrentFrame);
+        }
+        Assert.Equal(expected, Convert.ToHexStringLower(SHA256.HashData(bytes.ToArray())));
+    }
+
     [Fact]
     public void X2FishernReviewStartsSwimmingOnTheSecondUpdateWithoutAnExtraPhysicsStep()
     {
@@ -173,9 +239,11 @@ public sealed class X2FishernReviewTests
         Run(fish, 1);
         Assert.Equal(Vector.NULL_VECTOR, fish.Velocity);
         Assert.Equal(6, fish.Frame);
-        Run(fish, 18);
+        Run(fish, 19);
         Assert.Equal(8, fish.Frame);
         Run(fish, 1);
+        Assert.Equal(9, fish.Frame);
+        Run(fish, 6);
         Assert.Equal(9, fish.Frame);
         Assert.Equal(Direction.RIGHT, fish.Facing);
         Run(fish, 1);
