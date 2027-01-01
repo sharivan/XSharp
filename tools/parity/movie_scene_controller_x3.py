@@ -2,13 +2,16 @@
 from verified_movies import require
 
 
-# X3 USA $04:824B. These air handlers use +03 = 0 on request,
-# then 1 for the two dash pairs or 2 for the two stored shots.
+# X3 USA $04:824B. These handlers use +03 = 0 on request,
+# then 1 for the dash pairs or 2 for the arm actions.
 DASHES = {
     0x54: 'AIR_DASH', 0x56: 'AIR_DASH_RECOVERY',          # $04:8AB6, $04:8B7A
     0x68: 'UPWARD_DASH', 0x6A: 'UPWARD_DASH_RECOVERY',   # $04:8C05, $04:8BCA
 }
-SHOTS = {0x4E: 'AIR_ARM_FIRST', 0x50: 'AIR_ARM_SECOND'}  # $04:989B, $04:99F4
+SHOTS = {
+    0x4A: 'GROUND_ARM_FIRST', 0x4C: 'GROUND_ARM_SECOND',  # $04:93FC, $04:9481
+    0x4E: 'AIR_ARM_FIRST', 0x50: 'AIR_ARM_SECOND',        # $04:989B, $04:99F4
+}
 DASH_PHASES = {
     ('Dash', False): 'AIR_DASH', ('Recovery', False): 'AIR_DASH_RECOVERY',
     ('Dash', True): 'UPWARD_DASH', ('Recovery', True): 'UPWARD_DASH_RECOVERY',
@@ -102,9 +105,12 @@ def dispatch(state, step, data, controller, movement):
     elif observed and observed.get('healthHold'):
         active = 'HEALTH_HOLD'
     elif arm and arm['active']:
-        # Ground shots also take precedence over a retained dash. Their
-        # controller families are outside this airborne observation.
-        active = ('AIR_ARM_SECOND' if arm['second'] else 'AIR_ARM_FIRST') if arm['air'] else None
+        # The final marker survives the return to idle. Only an active
+        # controller owns the action, regardless of the submitted pose.
+        if arm['air']:
+            active = 'AIR_ARM_SECOND' if arm['second'] else 'AIR_ARM_FIRST'
+        else:
+            active = 'GROUND_ARM_SECOND' if arm['second'] else 'GROUND_ARM_FIRST'
     elif observed and observed['dashPhase'] != 'Inactive':
         active = DASH_PHASES[observed['dashPhase'], observed['upward']] if observed['dashGame'] == 'X3' else None
     elif movement is not None:

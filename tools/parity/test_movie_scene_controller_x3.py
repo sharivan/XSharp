@@ -213,8 +213,42 @@ class X3DispatchTests(unittest.TestCase):
                 self.assertNotIn(actual, expected)
             for step in (1, 3, 4):
                 self.assertIsNone(compare(action, step, actor))
-        for state in (0x4A, 0x4C, 0x4F, 0x52):
+        for state in (0x49, 0x4D, 0x4F, 0x52):
             self.assertIsNone(compare(state, 0, actor))
+
+    def test_ground_arm_ownership_needs_the_active_shot_and_matching_phase(self):
+        for state, second, name in ((0x4A, False, 'GROUND_ARM_FIRST'), (0x4C, True, 'GROUND_ARM_SECOND')):
+            actor = dict(controllerName='STAND', arm=dict(active=True, air=False, second=second))
+            for step in (0, 2):
+                self.assertEqual(compare(state, step, actor), ((name,), name))
+                self.assertNotIn('rawStateFamily', scene.x3_controller_fields(state, step, actor))
+                self.assertEqual(compare(state, step, dict(controllerName=name)), ((name,), None))
+                for change in (dict(active=False), dict(air=True), dict(second=not second)):
+                    wrong = dict(actor, arm={**actor['arm'], **change})
+                    self.assertNotEqual(compare(state, step, wrong)[1], name)
+            for step in (1, 3, 4):
+                self.assertIsNone(compare(state, step, actor))
+            self.assertEqual(compare(0, 0, actor), (('STAND',), name))
+
+    @unittest.skipUnless(os.environ.get('XSHARP_TEST_ROM_X3'), 'Requires X3 USA')
+    def test_both_ground_arm_dispatches_keep_the_marker_on_the_idle_request(self):
+        import annotated_routines as asm
+        from test_x3_arm_exit import D, launch, tick
+        image = asm.load_game('X3')
+        for state, address, visits, marker in ((0x4A, 0x0493FC, 17, 85), (0x4C, 0x049481, 28, 90)):
+            cpu = launch(image)
+            cpu.put(D + 2, state)
+            actor = dict(controllerName='STAND', arm=dict(active=True, air=False, second=state == 0x4C))
+            for n in range(visits):
+                action, step = cpu.byte(D + 2), cpu.byte(D + 3)
+                self.assertEqual((action, step), (state, 2 if n else 0))
+                expected, actual = compare(action, step, actor)
+                self.assertIn(actual, expected)
+                player_trace, _ = tick(cpu, n)
+                self.assertIn(address, player_trace)
+            self.assertEqual((cpu.byte(D + 2), cpu.byte(D + 3), cpu.byte(D + 23) & 127), (0, 0, marker))
+            actor['arm']['active'] = False
+            self.assertEqual(compare(0, 0, actor), (('STAND',), 'STAND'))
 
     def test_hold_needs_the_owning_tank_and_a_matching_native_phase(self):
         actor = player(hold=True)
@@ -259,7 +293,7 @@ class X3DispatchTests(unittest.TestCase):
         self.assertEqual(actual['rawStateFamily'], (('FALL',), 'FALL'))
         self.assertEqual(actual['controllerFamily'], (('FALL',), 'UPWARD_DASH'))
         actor['arm'].update(active=True, air=False, second=True)
-        self.assertEqual(compare(0x68, 1, actor), (('UPWARD_DASH',), None))
+        self.assertEqual(compare(0x68, 1, actor), (('UPWARD_DASH',), 'GROUND_ARM_SECOND'))
         actor['arm']['air'] = True
         self.assertEqual(compare(0x68, 1, actor), (('UPWARD_DASH',), 'AIR_ARM_SECOND'))
         actor['x3Dispatch']['heartHold'] = True
