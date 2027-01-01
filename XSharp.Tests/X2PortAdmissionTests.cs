@@ -91,6 +91,22 @@ public sealed class X2PortAdmissionTests
         Check(admission);
     }
 
+    [Fact]
+    public void ReadyContinuesOnTheSavedClockWithoutAnImage()
+    {
+        var incoming = X2PortAdmission.Resume(Master, Registers, 7313, Memory());
+        Assert.NotNull(incoming);
+        while (!incoming.Admitted) incoming.Advance();
+        var ready = new X2ReadyAdmission(incoming, 512, 0xA0, 26);
+        for (int i = 0; i < 166; ++i)
+            ready.Advance([]);
+        Assert.True(ready.PlayerRequested);
+        Assert.Same(incoming.Clock, ready.Clock);
+        Assert.Equal(501306L, ready.RetryCycles);
+        Assert.Equal(2295685302L, ready.Clock.MasterCycles);
+        Assert.Throws<InvalidOperationException>(() => ready.Advance([]));
+    }
+
     private sealed class WithMoviesAttribute : TheoryAttribute
     {
         public WithMoviesAttribute()

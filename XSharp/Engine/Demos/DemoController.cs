@@ -18,6 +18,7 @@ public sealed partial class DemoController
     public int CapturedHolds => captureClock?.HoldCount ?? 0;
     public int CapturedScriptedInputs => captureClock?.ScriptedInputs ?? 0;
     private int readyFrames;
+    internal IX2ReadyAdmission? X2ReadyAdmission { get; private set; }
     private int openingScroll;
     internal BizHawkStart ImportedStart
     {
@@ -51,6 +52,7 @@ public sealed partial class DemoController
             engine.EndHighwayOpening();
         SetOpeningScroll(0);
         readyFrames = 0;
+        X2ReadyAdmission = null;
     }
 
     // $80:99C0 fills the map above the checkpoint during forced blank.
@@ -126,6 +128,10 @@ public sealed partial class DemoController
         var playback = inputCount.HasValue ? movie.TakeBizHawkInputs(inputCount.Value) : movie;
         var clock = capture == null ? null : PairedMovieClock.Read(movie, capture, inputCount);
         var position = engine.ValidateBizHawkStart(movie.BizHawk);
+        // Resolve the input-independent transfer before mutating the host.
+        // Paired playback retains its own clock.
+        var admission = clock == null && movie.BizHawk.Game == Content.OriginalGame.X2 && movie.BizHawk.LoadingCheckpoint
+            ? engine.Content.X2ReadyAdmission?.Invoke(movie.BizHawk) : null;
         byte[] rollback = host.CaptureDemoState();
         RestoringState = true;
         try
@@ -143,7 +149,9 @@ public sealed partial class DemoController
             throw;
         }
         finally { RestoringState = false; }
-        readyFrames = movie.BizHawk.ReadyFrames;
+        X2ReadyAdmission = admission;
+        readyFrames = admission == null ? movie.BizHawk.ReadyFrames
+            : admission.FirstPost + X2StageOpening.BeginReady().Remaining;
         session.BeginPlayback(playback, inputsOnly: true);
         captureClock = clock;
         stageClock = clock == null ? X3StageTaskClock.Start(engine, movie.BizHawk) : null;
@@ -241,6 +249,15 @@ public sealed partial class DemoController
         if (!session.TryResolveInput(liveInput, out input))
             return false;
         stageClock?.BeginDisplay(input);
+        if (X2ReadyAdmission is { PlayerRequested: false } admission && Position >= admission.FirstPost)
+        {
+            // $9851 runs on the admission display itself. The last READY
+            // release precedes the first $CEA4 call by one scheduler post.
+            admission.Advance();
+            if (admission.PlayerRequested)
+                admission.DispatchPlayer(ImportedStart, input);
+            readyFrames = Position + (admission.PlayerRequested ? -1 : admission.Ready.Remaining);
+        }
         if (Opening is { } opening)
             SetOpeningScroll(opening.ScrollOffset);
         else if (X3Opening is { } third)

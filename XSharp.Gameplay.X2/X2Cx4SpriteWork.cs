@@ -46,6 +46,26 @@ public readonly struct X2Cx4SpriteWork
         Unused = unused;
     }
 
+    // $0D:8AB6 selects the component streams for group $19. This one
+    // stationary HUD record never mirrors or exhausts the remaining OAM.
+    internal static X2Cx4SpriteWork Ready(ushort cameraY, X2Cx4SpriteRecord record)
+    {
+        const int reserved = 16;
+        ReadOnlySpan<byte> counts = [1, 1, 3, 3, 5, 5, 7, 7, 9, 10, 11, 11, 11, 1];
+        int frame = record.Frame & 127;
+        if (record is not { Group: 0x19, Flags: 0x32, OwnerAddress: 0x1CF8 } || frame >= counts.Length ||
+            record.Y != unchecked((ushort)(cameraY + 112)))
+            throw new NotSupportedException("Expected the centered X2 READY record.");
+        // The component offsets span -8..1. Signed word extension places
+        // all components in view, or all above it across the $7FFF edge.
+        int count = counts[frame];
+        int origin = unchecked((short)record.Y - (short)cameraY);
+        int accepted = origin == 112 ? count : 0;
+        // The exact count of both paths makes this bound tight.
+        int cycles = Cx4SpriteWork.MinimumCycles(reserved, 1, count, accepted, 0);
+        return new(cycles, count, accepted, 128 - reserved - accepted);
+    }
+
     /// <summary>
     /// Supply a headerless LoROM, camera word $1E60, reserved OAM count $E4
     /// and the ordered $6220 records, including the player when visible.

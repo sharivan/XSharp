@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Parity;
 
@@ -9,7 +10,7 @@ namespace XSharp.Gameplay.X2;
 /// The locked camera, empty object pools, no HDMA and resident command
 /// pages are preconditions of this interval.
 /// </summary>
-internal sealed class X2ReadyAdmission
+internal sealed class X2ReadyAdmission : IX2ReadyAdmission
 {
     private readonly X2GraphicsInterruptTiming timing;
     private readonly ushort cameraY;
@@ -21,12 +22,15 @@ internal sealed class X2ReadyAdmission
 
     internal X2ObjectGraphicsLoader Loader { get; } = new();
     internal SnesNtscCpuClock Clock => timing.Clock;
-    internal X2StageOpening Ready { get; private set; }
-    internal bool PlayerRequested { get; private set; }
-    internal bool PlayerDispatched { get; private set; }
+    public int FirstPost { get; }
+    public X2StageOpening Ready { get; private set; }
+    public bool PlayerRequested { get; private set; }
+    internal X2SpawnDispatch? Spawn { get; private set; }
+    internal bool PlayerDispatched => Spawn.HasValue;
     internal long Vector { get; private set; }
     internal ushort ReturnAddress { get; private set; }
     internal long Admission { get; private set; }
+    internal long PlayerCall { get; private set; }
     internal long Lists { get; private set; }
     internal long Command { get; private set; }
     internal long Restored { get; private set; }
@@ -40,12 +44,52 @@ internal sealed class X2ReadyAdmission
             X = unchecked((ushort)(cameraX + 128))
         } : null;
 
+    // The transfer does not inspect the game pad. Determine the first
+    // usable post before replay begins, then keep this same clock for READY.
+    internal static IX2ReadyAdmission? Resume(BizHawkStart start)
+    {
+        if (start is not { Stage: 1, ReadyFrames: > 0, HealthCapacity: > 0 and <= 127 } ||
+            start.InitialX2ControlBindings.Length != 6 || start.InitialX2ControlBindings.Span.Contains((byte)0) ||
+            X2PortAdmission.Resume(start) is not { } incoming)
+            return null;
+        var ram = start.LowRam.Span;
+        if (ram[0xD3] != 0 || ram[0x9FF] < 128 || !EmptyPools(ram))
+            return null;
+        try
+        {
+            while (!incoming.Admitted) incoming.Advance();
+        }
+        catch (NotSupportedException)
+        {
+            // An unreviewed timer edge can interrupt the receiver's idle
+            // path. Keep the ordinary import and discard this partial clock.
+            return null;
+        }
+        return new X2ReadyAdmission(incoming, (ushort)start.CameraY, ram[0x9FF], (byte)start.HealthCapacity);
+    }
+
+    private static bool EmptyPools(ReadOnlySpan<byte> ram)
+    {
+        for (int address = 0x0AE8; address < 0x0CC8; address += 32)
+            if (ram[address] != 0) return false;
+        for (int address = 0x0D18; address < 0x1518; address += 64)
+            if (ram[address] != 0) return false;
+        for (int address = 0x1518; address < 0x1818; address += 48)
+            if (ram[address] != 0) return false;
+        for (int address = 0x1818; address < 0x1D18; address += 32)
+            if (ram[address] != 0) return false;
+        return true;
+    }
+
+    void IX2ReadyAdmission.Advance() => Advance([]);
+
     internal X2ReadyAdmission(X2PortAdmission incoming, ushort cameraY, byte life, byte capacity)
     {
         if (!incoming.Admitted)
             throw new InvalidOperationException("Enter READY at the first ordinary stage post.");
         if (life < 128 || capacity is 0 or > 127)
             throw new ArgumentOutOfRangeException(nameof(life));
+        FirstPost = incoming.Interrupts;
         timing = new(incoming.Clock);
         Vector = incoming.LastVector;
         ReturnAddress = incoming.ReturnAddress;
@@ -73,6 +117,7 @@ internal sealed class X2ReadyAdmission
         {
             // $98D6 spawn, $E52E, $08:CB42, $CE73 and $CF4F.
             timing.CompleteCheckpoint(restoreStage + 116 + 102 + 2082 + 16 + 438 + 98 + 596);
+            PlayerCall = Clock.MasterCycles;
             PlayerRequested = true;
             return;
         }
@@ -110,7 +155,9 @@ internal sealed class X2ReadyAdmission
             records = records[..0];
         timing.CompleteCheckpoint(X2SpriteCommandWorkPlanner.ListsToCommandMasterCycles(false, records.Length));
         Command = Clock.MasterCycles;
-        var work = X2Cx4SpriteWork.Measure(image, cameraY, 16, records);
+        var work = image.IsEmpty && !records.IsEmpty
+            ? X2Cx4SpriteWork.Ready(cameraY, records[0])
+            : X2Cx4SpriteWork.Measure(image, cameraY, 16, records);
         var result = X2SpriteCommandClock.Run(Clock, work, previousResident: true, commandResident: true);
         if (result.NmiCount != 0)
             throw new NotSupportedException("Display work crossed a second interrupt.");
@@ -128,6 +175,22 @@ internal sealed class X2ReadyAdmission
         nextPost = X2PortAdmission.WaitForPost(timing);
     }
 
+    // During the blocked transfer and READY, NMI samples the physical
+    // pad but the mapped word at X+$36 does not change. $E52E sees the
+    // pad at this admission and the previous mapped word from the save.
+    void IX2ReadyAdmission.DispatchPlayer(BizHawkStart start, Engine.Keys pad)
+    {
+        var ram = start.LowRam.Span;
+        var input = X2NormalPlayerAdmission.Decode(X2NormalPlayerAdmission.Pad(pad),
+            BinaryPrimitives.ReadUInt16LittleEndian(ram[0xA0E..]),
+            BinaryPrimitives.ReadUInt16LittleEndian(ram[0x9D6..]), start.InitialX2ControlBindings.Span);
+        ushort inventory = 0;
+        for (int slot = 1; slot <= 10; slot++)
+            if ((ram[0x1FB9 + 2 * slot] & 0x40) != 0)
+                inventory |= (ushort)(1 << slot);
+        DispatchPlayer(input, inventory, [], ram[0x1FD0]);
+    }
+
     /// <summary>Run the first player request on the same hardware clock.
     /// The stage owner supplies the persistent inventory and port mapper.</summary>
     internal X2SpawnDispatch DispatchPlayer(X2MainControllerWork input, ushort inventory, ReadOnlySpan<byte> bank06, byte equipment)
@@ -136,7 +199,7 @@ internal sealed class X2ReadyAdmission
             throw new InvalidOperationException("Expected one pending entrance dispatch.");
         var work = X2SpawnDispatch.Measure(input, inventory, bank06, equipment, queue: Loader.Queue);
         timing.CompleteCheckpoint(work.IntrinsicMasterCycles);
-        PlayerDispatched = true;
+        Spawn = work;
         return work;
     }
 

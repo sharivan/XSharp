@@ -35,6 +35,27 @@ public sealed class X2ReadyAdmissionTests
     }
 
     [WithSource]
+    [InlineData(0)]
+    [InlineData(0x7F8F)]
+    [InlineData(0x7F90)]
+    [InlineData(0x8000)]
+    [InlineData(0xFFFF)]
+    public void CenteredReadyUsesExactComponentCountsAcrossSignedCameraWrap(ushort cameraY)
+    {
+        var image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
+        for (byte frame = 0; frame < 14; frame++)
+        {
+            var record = new X2Cx4SpriteRecord(0x19, (byte)(0x80 | frame), 0x32, unchecked((ushort)(cameraY + 112)))
+            {
+                OwnerAddress = 0x1CF8
+            };
+            var expected = X2Cx4SpriteWork.Measure(image, cameraY, 16, [record]);
+            Assert.Equal(expected, X2Cx4SpriteWork.Ready(cameraY, record));
+            Assert.Throws<NotSupportedException>(() => X2Cx4SpriteWork.Ready(cameraY, record with { Flags = 0x72 }));
+        }
+    }
+
+    [WithSource]
     [InlineData("Moth Stage (begin with neons)", 0, 2295702470L)]
     [InlineData("Moth Stage (begin with burner)", 20, 2295723112L)]
     public void SavedTransferDeterminesEveryReadyDisplayAndFirstPlayerCall(string name, int weapon, long playerReturn)
@@ -100,12 +121,18 @@ public sealed class X2ReadyAdmissionTests
         Assert.Throws<InvalidOperationException>(() => ready.DispatchPlayer(controller, available, [], 0));
         predictions.Add((189, 0xCEA8, ready.Clock.MasterCycles, 0));
 
+        CheckCallbacks(name, predictions, includeReturn: true);
+    }
+
+    internal static void CheckCallbacks(string name, List<(int Display, int Address, long Ticks, int Return)> predictions,
+        bool includeReturn)
+    {
         if (Environment.GetEnvironmentVariable("XSHARP_TEST_X2_TASKS") is not { Length: > 0 } root) return;
         var observed = File.ReadLines(Path.Combine(root, name, "tasks.csv")).Skip(1)
             .Select(line => line.Split(','))
             .Select(f => (Display: int.Parse(f[0]), Address: int.Parse(f[1]), Ticks: long.Parse(f[2]), Return: int.Parse(f[13])))
             .Where(r => r.Display is >= 24 and <= 189 && r.Address is 0x7E2000 or 0x8105 or 0xD36D or 0x7E2680 or 0xD2AA or 0x812B or 0xCEA4 or 0xCEA8)
-            .TakeWhile(r => r.Display < 189 || r.Address is 0x7E2000 or 0x8105 or 0xCEA4 or 0xCEA8)
+            .TakeWhile(r => r.Display < 189 || r.Address is 0x7E2000 or 0x8105 or 0xCEA4 || includeReturn && r.Address == 0xCEA8)
             .Select(r => (r.Display, r.Address, r.Ticks, r.Address == 0x7E2000 ? r.Return : 0)).ToList();
         Assert.Equal(predictions, observed);
     }

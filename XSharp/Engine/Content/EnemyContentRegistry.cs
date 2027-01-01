@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using XSharp.Assets;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Weapons;
@@ -137,6 +138,16 @@ public sealed class EnemyContentRegistry
     internal Action<Stages.MenuLayout> X2RematchMenu { get; private set; }
     internal Type X2RematchMenuType { get; private set; }
 
+    internal Func<BizHawkStart, IX2ReadyAdmission?>? X2ReadyAdmission { get; private set; }
+
+    public void RegisterX2ReadyAdmission(Func<BizHawkStart, IX2ReadyAdmission?> resume)
+    {
+        ArgumentNullException.ThrowIfNull(resume);
+        if (X2ReadyAdmission != null)
+            throw new InvalidOperationException("An X2 entrance clock is already registered.");
+        X2ReadyAdmission = resume;
+    }
+
     public void RegisterX2RematchMenu<T>() where T : X2RematchMenuHUD, new()
     {
         if (X2RematchMenu != null)
@@ -261,6 +272,7 @@ public sealed class EnemyContentRegistry
             playerEffects = new(playerEffects),
             gameControllers = new(gameControllers),
             namedEntities = new(namedEntities, namedEntities.Comparer),
+            X2ReadyAdmission = X2ReadyAdmission,
             X2RematchMenu = X2RematchMenu,
             X2RematchMenuType = X2RematchMenuType,
             SilentX2Explosion = SilentX2Explosion,
@@ -281,6 +293,7 @@ public sealed class EnemyContentRegistry
         playerEffects = staged.playerEffects;
         gameControllers = staged.gameControllers;
         namedEntities = staged.namedEntities;
+        X2ReadyAdmission = staged.X2ReadyAdmission;
         X2RematchMenu = staged.X2RematchMenu;
         X2RematchMenuType = staged.X2RematchMenuType;
         SilentX2Explosion = staged.SilentX2Explosion;

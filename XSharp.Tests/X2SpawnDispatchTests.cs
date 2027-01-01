@@ -74,6 +74,10 @@ public sealed class X2SpawnDispatchTests
         {
             var input = X2NormalPlayerAdmission.Decode(pad, 0, 0x6EAE, [64, 128, 32, 8, 4, 1]);
             var step = X2SpawnDispatch.Measure(input, (ushort)(1 << (offset / 2)), Bank(), Equipment);
+            var runtime = X2SpawnDispatch.Measure(input, (ushort)(1 << (offset / 2)), [], Equipment);
+            Assert.Equal(step.IntrinsicMasterCycles, runtime.IntrinsicMasterCycles);
+            Assert.Equal(step.Weapon, runtime.Weapon);
+            Assert.Equal(step.Queue.UsedUnits, runtime.Queue.UsedUnits);
             Assert.Equal(offset, step.Weapon);
             Assert.Equal(pad == 0x4110 ? next : prior, step.SwitchCycles);
             Assert.Equal(4744 + step.SwitchCycles + tail, step.IntrinsicMasterCycles);
@@ -106,6 +110,10 @@ public sealed class X2SpawnDispatchTests
                 var mask = (ushort)(1 << i);
                 var actual = X2SpawnDispatch.Measure(input, mask, rom.Slice(0x30000, 0x8000), Equipment);
                 var control = X2SpawnDispatch.Measure(input, mask, Bank(), Equipment);
+                var runtime = X2SpawnDispatch.Measure(input, mask, [], Equipment);
+                Assert.Equal(actual.IntrinsicMasterCycles, runtime.IntrinsicMasterCycles);
+                Assert.Equal(actual.Queue.Transfers.ToArray(), runtime.Queue.Transfers.ToArray());
+                Assert.Equal(actual.Queue.PlayerPaletteRequests, runtime.Queue.PlayerPaletteRequests);
                 Assert.Equal(control.SwitchCycles, actual.SwitchCycles);
                 Assert.Equal(2 * i, actual.Weapon);
                 Assert.Equal(control.Queue.UsedUnits, actual.Queue.UsedUnits);
