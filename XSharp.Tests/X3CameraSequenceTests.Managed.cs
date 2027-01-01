@@ -1,7 +1,10 @@
 using System.Buffers.Binary;
 using XSharp.Engine;
 using XSharp.Engine.Demos;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.HUD;
+using XSharp.Engine.Entities.Objects;
+using XSharp.Engine.Players;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -64,6 +67,21 @@ public sealed partial class X3CameraSequenceTests
             Requests++;
             lastObject = current.ObjectTile;
             return checked((byte)lastObject);
+        }
+
+        public void PublishLocks(ActorInputs inputs, int sample)
+        {
+            // $05:CA07 releases the menu gate one visit after returning
+            // the player. $02:FB92 hands it back before removing the HUD.
+            bool capsule = Game.Entities.OfType<ArmorCapsule>().Any(a => a.Alive && a.PlayerControlled) ||
+                Game.Entities.OfType<X3ArmorCapsuleHologramEffect>().Any(a => a.Alive);
+            bool talking = Window?.WindowState is { Phase: not X3CapsuleDialogueWindowControl.Phase.Cleanup };
+            inputs.Memory[0x1F4F] = (byte)(Game.AcquiringX3HeartTank ? 6 : talking ? 2 : capsule ? 1 : 0);
+            inputs.Memory[0xA56] = (byte)(Game.Player.NativeArmFiringState.Active ? 1 : 0);
+            Assert.True(inputs.Expected[0x1F4F] == inputs.Memory[0x1F4F], $"Scene lock on input {sample}.");
+            Assert.True((inputs.Expected[0xA56] & 1) == inputs.Memory[0xA56], $"Arm lock on input {sample}.");
+            if (inputs.Memory[0x1F4F] == 0 && inputs.Memory[0xA56] == 0)
+                Assert.Equal(0, inputs.Expected[0xA13] & 16);
         }
 
         public void Dispose()

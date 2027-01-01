@@ -12,7 +12,7 @@ public sealed partial class X3CameraSequenceTests
 
         private readonly record struct Image(int X, int Y, byte Event, byte Attributes, byte Sheet, byte Frame, bool Pending);
 
-        private void PublishImage(byte[] scene, int sample, ushort slot, Image image)
+        private void PublishImage(ActorInputs scene, int sample, ushort slot, Image image)
         {
             if (slot < 0x0B48)
             {
@@ -32,7 +32,7 @@ public sealed partial class X3CameraSequenceTests
             CheckAndPublish(state, scene, sample, slot + 22, 2);
         }
 
-        private void ProjectPlayer(byte[] scene, int sample)
+        private void ProjectPlayer(ActorInputs scene, int sample)
         {
             var player = game.Player;
             var armor = player.X3Followers;

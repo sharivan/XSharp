@@ -83,7 +83,7 @@ public sealed partial class X3CameraSequenceTests
                 uploads.AppendPose(UploadBank, 0xDC75, current.AnimationFrame);
         }
 
-        internal void PublishUploads(byte[] scene, int sample, bool font)
+        internal void PublishUploads(ActorInputs scene, int sample, bool font)
         {
             if (font)
             {

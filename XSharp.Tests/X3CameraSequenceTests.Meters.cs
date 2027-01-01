@@ -25,7 +25,7 @@ public sealed partial class X3CameraSequenceTests
                 BinaryPrimitives.WriteUInt16LittleEndian(word, (ushort)(current | 0xC000));
         }
 
-        public void Produce(byte[] scene, int sample)
+        public void Produce(ActorInputs scene, int sample)
         {
             int hp = game.Player.Health.Floor();
             if ((state[0x9FF] & 127) != hp) state[0x9FF] = (byte)(128 | hp);

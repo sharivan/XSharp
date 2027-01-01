@@ -100,11 +100,12 @@ public sealed partial class X3CameraSequenceTests
         private static (byte, byte, byte, byte, byte) Inputs(byte[] scene) =>
             (scene[0x1F1A], scene[0xA1], scene[0xA2], scene[0xA3], scene[0xA5]);
 
-        public void Produce(byte[] scene, int sample, Capsule capsule, bool reading, X3CapsuleDialogueHUD? hud)
+        public void Produce(ActorInputs inputs, int sample, Capsule capsule, bool reading, X3CapsuleDialogueHUD? hud)
         {
-            var expected = Inputs(scene);
+            var expected = Inputs(inputs.Expected);
+            var scene = inputs.Memory;
             Project(scene);
-            capsule.Produce(scene, reading, hud);
+            capsule.Produce(inputs, reading, hud);
             var current = Inputs(scene);
             Assert.True(expected == current, $"Input {sample}, expected palette {expected}, got {current}.");
             full += scene[0xA1];

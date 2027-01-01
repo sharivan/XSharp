@@ -22,7 +22,7 @@ public sealed partial class X3CameraSequenceTests
             public int Position => Sprite.X3SubmissionOrder(Slot)!.Value;
         }
 
-        private IEnumerable<Draw> Collect(byte[] scene)
+        private IEnumerable<Draw> Collect(ActorInputs scene)
         {
             // XSharp composites several planes. Only actors on the
             // same plane compete for order in that render queue.
@@ -34,7 +34,7 @@ public sealed partial class X3CameraSequenceTests
                 int group = player ? Sprite.PlayerDrawGroup : draw.Group;
                 int position = player ? 0 : draw.Position;
                 int plane = queues[sprite].Layer + 2;
-                Assert.Equal((scene[slot + 17] >> 4) & 3, plane);
+                Assert.Equal((scene.Expected[slot + 17] >> 4) & 3, plane);
                 prior.TryGetValue(plane, out var previous);
                 if (previous.Count != 0)
                 {
@@ -72,7 +72,7 @@ public sealed partial class X3CameraSequenceTests
             }
         }
 
-        public void Produce(byte[] scene, int sample)
+        public void Produce(ActorInputs scene, int sample)
         {
             state.AsSpan(0x700, 6 * 64).Clear();
             state.AsSpan(0xE8, 6).Clear();
@@ -98,6 +98,9 @@ public sealed partial class X3CameraSequenceTests
                 CheckAndPublish(state, scene, sample, part.Address + 14, 1);
             }
             ProjectPlayer(scene, sample);
+            // The small-actor list appends the font to this existing
+            // queue. Player poses can still change during dialogue.
+            uploads.WriteLengths(scene.Memory);
             state[0x1F38] = uploads.PoseUnits;
             CheckAndPublish(state, scene, sample, 0x1F38, 1);
             CheckAndPublish(state, scene, sample, 0x9E6, 1);
@@ -105,7 +108,7 @@ public sealed partial class X3CameraSequenceTests
             for (int i = 0; i < 6; i++)
                 CheckAndPublish(state, scene, sample, 0x700 + 64 * i, state[0xE8 + i] * 2);
             // Inactive suffixes are stale. Do not feed them to the clock.
-            state.AsSpan(0x700, 6 * 64).CopyTo(scene.AsSpan(0x700));
+            state.AsSpan(0x700, 6 * 64).CopyTo(scene.Memory.AsSpan(0x700));
         }
     }
 }

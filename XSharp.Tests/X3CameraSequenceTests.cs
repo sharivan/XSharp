@@ -12,12 +12,12 @@ namespace XSharp.Tests;
 [Collection("Engine singleton")]
 public sealed partial class X3CameraSequenceTests
 {
-    private static void CheckAndPublish(byte[] state, byte[] scene, int sample, int address, int count)
+    private static void CheckAndPublish(byte[] state, ActorInputs scene, int sample, int address, int count)
     {
         for (int i = address; i < address + count; i++)
-            if (scene[i] != state[i])
-                Assert.Fail($"Input {sample} at ${i:X4}, expected {scene[i]}, got {state[i]}.");
-        state.AsSpan(address, count).CopyTo(scene.AsSpan(address));
+            if (scene.Expected[i] != state[i])
+                Assert.Fail($"Input {sample} at ${i:X4}, expected {scene.Expected[i]}, got {state[i]}.");
+        state.AsSpan(address, count).CopyTo(scene.Memory.AsSpan(address));
     }
 
     private static (X3TaskReturnClock.CameraSequence Run, byte[] Scene) Setup()
@@ -181,14 +181,16 @@ public sealed partial class X3CameraSequenceTests
             CheckPost(admitted.First, admitted.Second, current.TaskCounter, admitted.VideoCounter);
             var request = game.Visit(sample, scene.AsSpan(8192 * sample, 8192));
             Assert.Equal(row.Group, request);
-            game.Scrolling.Produce(row.Memory, sample);
-            game.Meters.Produce(row.Memory, sample);
-            game.Draw.Produce(row.Memory, sample);
-            game.Port.Produce(sample, row.Memory);
-            game.Colors.Produce(row.Memory, sample, capsule, run.MessageRunning, game.Window);
-            game.Draw.PublishUploads(row.Memory, sample, capsule.RequestedFont);
-            var live = game.Events.BeforeScan(row.Links, sample);
-            var visit = run.Advance(row.Front, row.Memory, live, request,
+            var inputs = new ActorInputs(row.Memory, start.LowRam.Span, sample);
+            game.Scrolling.Produce(inputs, sample);
+            game.Meters.Produce(inputs, sample);
+            game.Draw.Produce(inputs, sample);
+            game.Port.Produce(sample, inputs);
+            game.Colors.Produce(inputs, sample, capsule, run.MessageRunning, game.Window);
+            game.Draw.PublishUploads(inputs, sample, capsule.RequestedFont);
+            game.PublishLocks(inputs, sample);
+            var live = game.Events.BeforeScan(row.Links, sample, inputs);
+            var visit = run.Advance(row.Front, inputs.Memory, live, request,
                 Joy(sample), Joy(sample + 1), portReady: portReady, actorBus: bus?.Widths ?? []);
             game.Events.AfterScan(visit.Events);
             game.Port.Finish(sample, scene.AsSpan(8192 * sample, 8192), portReady);

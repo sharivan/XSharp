@@ -85,7 +85,7 @@ public sealed partial class X3CameraSequenceTests
             }
         }
 
-        public void Produce(int sample, byte[] scene)
+        public void Produce(int sample, ActorInputs scene)
         {
             var now = Capture();
             PlayerRequests(now);
@@ -107,8 +107,8 @@ public sealed partial class X3CameraSequenceTests
                     ring.Submit(cue.Command);
             }
             cues.Clear();
-            ring.Compare(sample, scene);
-            ring.Publish(scene);
+            ring.Compare(sample, scene.Expected);
+            ring.Publish(scene.Memory);
         }
 
         public void Finish(int sample, ReadOnlySpan<byte> display, bool? portReady)

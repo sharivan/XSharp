@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Items;
@@ -49,7 +50,7 @@ public sealed partial class X3CameraSequenceTests
             InitialOwners = owners.Count;
         }
 
-        public X3EventMarker[] BeforeScan(ReadOnlySpan<byte> expected, int sample)
+        public X3EventMarker[] BeforeScan(ReadOnlySpan<byte> expected, int sample, ActorInputs inputs)
         {
             // A trigger can retire in the actor loop and claim the same
             // slot in the next camera scan of this very visit.
@@ -70,7 +71,39 @@ public sealed partial class X3CameraSequenceTests
             for (int i = 0; i < directory.Length; i++)
                 if (expected[i] != (directory[i].Linked ? 1 : 0))
                     Assert.Fail($"Input {sample}, link {i}, expected {expected[i]}, observed {directory[i].Linked}.");
+            Slots(inputs, sample);
             return directory;
+        }
+
+        private void Slots(ActorInputs inputs, int sample)
+        {
+            foreach (var pool in game.Entities.OfType<SnesObjectPoolController>())
+            {
+                if (pool.StartAddress is not (0x1518 or 0x1818 or 0x1D18 or 0x0D18) ||
+                    !pool.BelongsToGame(OriginalGame.X3)) continue;
+                for (int i = 0; i < pool.Capacity; i++)
+                {
+                    ushort slot = (ushort)(pool.StartAddress + i * pool.SlotSize);
+                    if (!pool.Pool.TryGetOwner(slot, out int index)) continue;
+                    var actor = game.Entities[index];
+                    // Only pre-existing links belong to the input side of
+                    // the scan. The packaged stage has already run the scan.
+                    if (actor.SpawnOnCameraColumn && !owners.Values.Any(e => e.Slot == slot && e.Actor == actor))
+                        continue;
+                    inputs.Memory[slot] = 1;
+                }
+            }
+            foreach (var (start, stride, count) in new[] { (0x1518, 48, 16), (0x1818, 32, 40),
+                (0x1D18, 16, 16), (0x0D18, 64, 15) })
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    int slot = start + stride * i;
+                    bool used = inputs.Occupied(slot);
+                    if (used != (inputs.Memory[slot] != 0))
+                        Assert.Fail($"Input {sample}, expected occupied={used} at ${slot:X4}.");
+                }
+            }
         }
 
         public void AfterScan(X3EventWork work)

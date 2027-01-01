@@ -45,7 +45,7 @@ public sealed partial class X3CameraSequenceTests
             Word(0x1E7E, target.MaxY);
         }
 
-        public void Produce(byte[] scene, int sample)
+        public void Produce(ActorInputs scene, int sample)
         {
             var player = game.Player;
             // The player keeps the previous words through release.

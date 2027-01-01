@@ -1,7 +1,6 @@
 using XSharp.Engine.Demos;
 using XSharp.Engine.Entities.HUD;
 using Xunit;
-using Phase = XSharp.Engine.Players.X3CapsuleDialogueWindowControl.Phase;
 
 namespace XSharp.Tests;
 
@@ -18,8 +17,10 @@ public sealed partial class X3CameraSequenceTests
 
         public Capsule(ReadOnlySpan<byte> boot) => initial = boot.Slice(0x952, 80).ToArray();
 
-        public void Produce(byte[] scene, bool reading, X3CapsuleDialogueHUD? hud)
+        public void Produce(ActorInputs inputs, bool reading, X3CapsuleDialogueHUD? hud)
         {
+            var expected = inputs.Expected;
+            var scene = inputs.Memory;
             RequestedFont = false;
             // The packaged actor owns the slot and selects its message.
             // No recorded request or geometry reaches the producer.
@@ -34,25 +35,11 @@ public sealed partial class X3CameraSequenceTests
             {
                 Assert.Null(hud);
                 Assert.False(reading);
-                Assert.Equal((0, 0, 0), (scene[0xC4], scene[0x8D1], scene[0x60]));
+                Assert.Equal((0, 0, 0, 0), (expected[0xC4], expected[0x8D1], expected[0x8D8], expected[0x60]));
                 return;
             }
 
-            var expected = scene.ToArray();
-            scene[0xC4] = 0;
-            scene.AsSpan(slot, 32).Clear();
-            scene.AsSpan(0x60, 16).Clear();
-            scene.AsSpan(0x1C0, 64).Clear();
-            scene.AsSpan(0x8D1, 14).Clear();
-            scene.AsSpan(0x902, 160).Clear();
-            scene.AsSpan(0x1F46, 9).Clear();
-            scene.AsSpan(0x1F50, 2).Clear();
-            if (controller.State.Phase == Phase.WaitForFont)
-            {
-                scene[0xA4] = 0;
-                scene.AsSpan(0x500, 8).Clear();
-            }
-
+            int packet = 0x503 + scene[0xA4];
             var result = controller.Advance(scene, reading);
             Assert.Equal(controller.Active, hud != null);
             if (hud != null)
@@ -61,6 +48,7 @@ public sealed partial class X3CameraSequenceTests
                 Assert.Equal(controller.State, hud.WindowState);
             }
             visits++;
+            Assert.InRange(expected[0x60], 0, 2);
             Assert.Equal(expected[0x60] == 2, reading);
             Assert.Equal((expected[0xC4], expected[0x8D1], expected[0x8D8]),
                 (scene[0xC4], scene[0x8D1], scene[0x8D8]));
@@ -73,7 +61,7 @@ public sealed partial class X3CameraSequenceTests
             }
             RequestedFont = result.RequestFont;
             if (result.RequestFont)
-                Assert.Equal(expected[0x503..0x505], scene[0x503..0x505]);
+                Assert.Equal(expected[packet..(packet + 2)], scene[packet..(packet + 2)]);
             if (scene[0x8D1] != 0)
             {
                 prepared++;
