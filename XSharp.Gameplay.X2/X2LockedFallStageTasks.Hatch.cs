@@ -26,24 +26,13 @@ public sealed partial class X2LockedFallStageTasks
             door[10] != 6 || door[11] != 0x80 || (door[15] & 128) != 0)
             throw new NotSupportedException("Expected a held Intro hatch waiting for its final script marker.");
 
-        // Frozen dispatch skips ordinary positive records after a separate
-        // sign test. A negative record has to execute its own handler.
-        int sweep = 624;
-        for (int i = 0; i < itemSlot; i++)
-        {
-            int status = ram[0x1518 + i * 48];
-            if (status >= 128)
-                throw new NotSupportedException("An earlier item needs a live visit.");
-            sweep += status == 0 ? 242 : 310;
-        }
-
         void Spend(int cycles)
         {
             if (clock.AdvanceCpuWork(cycles).VBlankEdges != 0)
                 throw new NotSupportedException("Interrupted X2 hatch update.");
         }
 
-        Spend(sweep);
+        Spend(HeldHatchSweep(ram, itemSlot));
         long script = clock.MasterCycles;
         // $08:C673. The script owns the draw flag, independently of
         // the final saved Y coordinate used for the terrain update.
@@ -76,6 +65,21 @@ public sealed partial class X2LockedFallStageTasks
         ram[0xA46] = 0;
         Spend(352);
         return new(script, maps, action);
+    }
+
+    private static int HeldHatchSweep(ReadOnlySpan<byte> ram, int itemSlot)
+    {
+        // Frozen dispatch skips ordinary positive records after a separate
+        // sign test. A negative record has to execute its own handler.
+        int sweep = 624;
+        for (int i = 0; i < itemSlot; i++)
+        {
+            int status = ram[0x1518 + i * 48];
+            if (status >= 128)
+                throw new NotSupportedException("An earlier item needs a live visit.");
+            sweep += status == 0 ? 242 : 310;
+        }
+        return sweep;
     }
 
     private static ReadOnlySpan<byte> HatchRom(ReadOnlySpan<byte> image, int bank, int address, int length)

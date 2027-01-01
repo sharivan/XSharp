@@ -227,6 +227,71 @@ public sealed class X2GateHatchTests
         Assert.Equal(0, ram[0x1F2E]);
     }
 
+    [Theory]
+    [InlineData(0x02FE, 0x30, 0xF0, 0x329, false)]
+    [InlineData(0x02FF, 0x70, 0x30, 0x32A, true)]
+    [InlineData(0x0300, 0x41, 0x01, 0x32A, false)]
+    public void TheMovingHatchWaitsForCameraEqualityAndCarriesTheFraction(
+        ushort camera, byte fraction, byte newFraction, ushort height, bool closed)
+    {
+        var (ram, image) = Waiting(0, 1);
+        Put(ram, Slot, 0x06FF);
+        ram[Slot + 15] = 128;
+        ram[Slot + 22] = 0x1B;
+        ram[0x9DF] = fraction;
+        ram[0x9D3] = ram[0x9D4] = 30;
+        Put(ram, 0x1E60, camera);
+        Put(ram, 0x1E78, 0x2FF);
+        Put(ram, Slot + 8, 0x2F7);
+        const int bank = 0x2F * 0x8000, directory = bank + 0x2000 + 3 * 0x1B;
+        Put(image, directory, 0x9100);
+        image[directory + 2] = 0x2F;
+        Put(image, bank + 0x1106, 0x36);
+        image[bank + 0x1136] = 5;
+        image[bank + 0x1137] = 1;
+        image[bank + 0x1138] = 7;
+
+        var clock = new SnesNtscCpuClock();
+        var pass = X2LockedFallStageTasks.DescendWithHatch(clock, ram, image, 0);
+        Assert.Equal(newFraction, ram[0x9DF]);
+        Assert.Equal(height, WordAt(0x9E0));
+        Assert.Equal(0x329, WordAt(0x9FC));
+        Assert.Equal(0, ram[0xEB]);
+        Assert.Equal(closed ? 8 : 6, ram[Slot + 1]);
+        Assert.Equal(closed ? 0x307 : 0x2F7, WordAt(Slot + 8));
+        Assert.Equal(closed ? 0x9136 : 0xC94B, WordAt(Slot + 20));
+        Assert.Equal(closed ? 0x87 : 0x1B, ram[Slot + 23]);
+        Assert.Equal(closed ? 5 : 2, ram[Slot + 19]);
+        Assert.Equal(closed ? 0 : 30, ram[0x9D3]);
+        Assert.Equal(30, ram[0x9D4]);
+        Assert.Equal(closed ? 0x37 : 0, WordAt(0x9C0));
+        Assert.True(pass.Enemies < pass.AfterEnemies && pass.AfterEnemies < pass.Contact);
+        Assert.True(pass.Contact < pass.AfterContact && pass.AfterContact < clock.MasterCycles);
+
+        ushort WordAt(int address) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(address));
+    }
+
+    [Theory]
+    [InlineData(Slot + 1, 8)]
+    [InlineData(Slot + 15, 0)]
+    [InlineData(0x9F5, 0)]
+    [InlineData(0x9D3, 1)]
+    [InlineData(0x9D3, 32)]
+    public void TheMovingHatchRejectsIncompatibleOwnersBeforeAdvancing(int offset, byte value)
+    {
+        var (ram, image) = Waiting(0, 1);
+        Put(ram, Slot, 0x06FF);
+        ram[Slot + 15] = 128;
+        Put(ram, 0x1E78, 0x2FF);
+        ram[offset] = value;
+        var snapshot = (byte[]) ram.Clone();
+        var clock = new SnesNtscCpuClock();
+        var before = clock.MasterCycles;
+        Assert.Throws<NotSupportedException>(() => X2LockedFallStageTasks.DescendWithHatch(clock, ram, image, 0));
+        Assert.Equal(snapshot, ram);
+        Assert.Equal(before, clock.MasterCycles);
+    }
+
     private static (byte[] Ram, byte[] Image) Waiting(int item, int enemy)
     {
         var (ram, image) = Before(item);

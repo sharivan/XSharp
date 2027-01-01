@@ -114,6 +114,28 @@ observations are assertions only. The measured cases require
 stationary bounds, resident command pages, no intervening transfer
 slot or blocked NMI, and the hatch as the final submission.
 
+## Moving hatch before the stationary wait
+
+The same `--approach` run covers 102 moving visits at 5208–5309 and
+101 at 6655–6755. At $01:DD7D the hatch calls $00:DA02, subtracting
+the signed speed at player +1C from a 16.8 position. A speed of
+−192 advances the player down three quarters of a pixel. The test
+against the lower bound uses $1E60 and $1E78 **before** the camera
+moves. At 5308 there is still a pixel to go. The script changes on
+the following visit.
+
+From $00:CED7 to the return at $01:DDB3, slot zero takes 1,368 CPU
+clocks in motion and 3,412 on reaching the bound. The latter path
+selects action three via $08:C690, installs the first script cell
+and queues one effect via $8549. In both cases the player is the
+last submission. The hatch starts submitting on the next visit.
+
+For each of the 203 samples, start at the item sweep and check
+$CEE4, $CEF1, $CF1A, $CF1E and $CF26. Time agrees at every boundary
+and the memory at $CF26 agrees outside the CPU stack page. On both
+closing visits the test continues with the same memory and clock
+through the post, the stationary wait and the start of the fall.
+
 ## The entire stationary wait
 
 The optional `--approach` window begins before each hatch appears.
@@ -140,8 +162,9 @@ both wraps, invalid cursors and missing or unsolicited readiness.
 The same clock and memory now cross the 81 stationary displays on each
 route. This covers 162 full posts and 164 item sweeps outside the stack
 page. The 164 sweeps include the two releases. The observer supplies
-no replacement state in that interval. Time the earlier moving hatch
-separately before starting here from its derived post.
+no replacement state in that interval. The continuous check derives the closing
+post from its moving item sweep. The earlier 201 moving visits are
+still measured independently up to the camera.
 
 ## Closing the hatch
 

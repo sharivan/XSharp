@@ -13,13 +13,16 @@ public partial class CommonEnemyIntegrationTests
 {
     private sealed class MechaniloidCaptureTheoryAttribute : TheoryAttribute
     {
-        public MechaniloidCaptureTheoryAttribute(bool withPort = false)
+        public MechaniloidCaptureTheoryAttribute(bool withPort = false, bool withApproach = false)
         {
             if (!File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")) ||
                 !Directory.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_X2_CF0_INTERRUPTS")))
                 Skip = "Requires local X2 USA and the private output of linux_x2_mechaniloid_clock.py.";
-            else if (withPort && !Directory.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_X2_CF0_PORTS")))
+            else if ((withPort || withApproach) && !Directory.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_X2_CF0_PORTS")))
                 Skip = "Requires a second private output of linux_x2_mechaniloid_clock.py --ports.";
+            else if (withApproach && !File.Exists(Path.Combine(
+                Environment.GetEnvironmentVariable("XSHARP_TEST_X2_CF0_PORTS")!, "5128-WRAM.bin")))
+                Skip = "Requires the extended hatch capture from linux_x2_mechaniloid_clock.py --approach.";
         }
     }
 
@@ -80,28 +83,83 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(ram.AsSpan(0x1518, 48).SequenceEqual(post.AsSpan(0x1518, 48)));
     }
 
-    // Begin at the post which closed the hatch, or at the initial item
-    // sweep in the shorter capture. Later snapshots are comparisons only.
+    // Isolate the moving item and terrain work upstream of the camera.
+    // The continuous check below starts at the last of these visits.
+    [MechaniloidCaptureTheory(withApproach: true)]
+    [InlineData(5208, 5309)]
+    [InlineData(6655, 6755)]
+    public void X2MechaniloidTracksEveryMovingHatchThroughTerrain(int first, int closing)
+    {
+        string root = Environment.GetEnvironmentVariable("XSHARP_TEST_X2_CF0_PORTS")!;
+        byte[] image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
+        var visits = File.ReadLines(Path.Combine(root, "interrupts.csv")).Skip(1).Select(l => l.Split(','))
+            .Select(r => (Field: int.Parse(r[0]), Pc: int.Parse(r[1]), Cycle: long.Parse(r[2])))
+            .Where(r => r.Field >= first && r.Field <= closing)
+            .ToLookup(r => (r.Field, r.Pc), r => r.Cycle);
+        for (int field = first; field <= closing; field++)
+        {
+            long At(int pc) => Assert.Single(visits[(field, pc)]);
+            var ram = File.ReadAllBytes(Path.Combine(root, $"hatch_{field}_{0xCED7}-WRAM.bin"));
+            var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(At(0xCED7));
+            var ride = X2LockedFallStageTasks.DescendWithHatch(clock, ram, image, 0);
+            Assert.Equal(At(0xCEE4), ride.Enemies);
+            Assert.Equal(At(0xCEF1), ride.AfterEnemies);
+            Assert.Equal(At(0xCF1A), ride.Contact);
+            Assert.Equal(At(0xCF1E), ride.AfterContact);
+            Assert.Equal(At(0xCF26), clock.MasterCycles);
+            Assert.Equal(field == closing ? 8 : 6, ram[0x1519]);
+            var target = File.ReadAllBytes(Path.Combine(root, $"{field}-{0xCF26}-WRAM.bin"));
+            Assert.True(ram.AsSpan(0, 256).SequenceEqual(target.AsSpan(0, 256)), $"Page zero on {field}");
+            Assert.True(ram.AsSpan(512).SequenceEqual(target.AsSpan(512)), $"WRAM on {field}");
+        }
+    }
+
+    // Keep the last moving pass through the entire wait and release.
+    // A shorter recording begins at the first available stationary sweep.
     private static (byte[] Ram, SnesNtscCpuClock Clock) RunWaitingHatchPasses(
         byte[] image, string root, int release)
     {
         bool approach = File.Exists(Path.Combine(root, "5128-WRAM.bin"));
         int first = release - (approach ? 81 : 3);
+        int start = approach ? first - 1 : first;
         var pads = File.ReadLines(Path.Combine(root, "pad.tsv")).Skip(first - 1).Take(release - first + 1)
             .Select(ParseGatePad).ToArray();
         var log = File.ReadLines(Path.Combine(root, "interrupts.csv")).Skip(1).Select(l => l.Split(','))
             .Select(r => (Field: int.Parse(r[0]), Pc: int.Parse(r[1]), Cycle: long.Parse(r[2])))
-            .Where(r => r.Field >= first - 1 && r.Field <= release)
+            .Where(r => r.Field >= start && r.Field <= release)
             .ToLookup(r => (r.Field, r.Pc), r => r.Cycle);
         long At(int field, int pc) => Assert.Single(log[(field, pc)]);
-        string start = approach ? $"{first - 1}-{0x812B}" : $"hatch_{first}_{0xCED7}";
-        var ram = File.ReadAllBytes(Path.Combine(root, start + "-WRAM.bin"));
-        var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(approach ? At(first - 1, 0x812B) : At(first, 0xCED7));
+        var ram = File.ReadAllBytes(Path.Combine(root, $"hatch_{start}_{0xCED7}-WRAM.bin"));
+        var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(At(start, 0xCED7));
         void Check(string name)
         {
             var target = File.ReadAllBytes(Path.Combine(root, name + "-WRAM.bin"));
             Assert.True(ram.AsSpan(0, 256).SequenceEqual(target.AsSpan(0, 256)), name);
             Assert.True(ram.AsSpan(512).SequenceEqual(target.AsSpan(512)), name);
+        }
+        void CheckDisplay(int field, X2LockedFallStageTasks.HatchDisplay display)
+        {
+            Assert.Equal(At(field, 0xCF2F), display.AfterCamera);
+            Assert.Equal(At(field, 0xCF49), display.AfterTriggers);
+            var task = display.Task;
+            Assert.Equal(At(field, 0xCF4E), task.Preparation.PostMainEntry);
+            Assert.Equal(At(field, 0xDC50), task.Preparation.EventScanEntry);
+            Assert.Equal(At(field, 0xD25A), task.Preparation.HudEntry);
+            Assert.Equal(At(field, 0xD36D), task.Preparation.ListsEntry);
+            Assert.Equal(log[(field, 0x810A)].First(c => c > task.Preparation.ListsEntry), task.SlotOneEntry);
+            Assert.Equal(At(field, 0x812B), clock.MasterCycles);
+            Check($"{field}-{0x812B}");
+        }
+        if (approach)
+        {
+            var ride = X2LockedFallStageTasks.DescendWithHatch(clock, ram, image, 0);
+            Assert.Equal(At(start, 0xCEE4), ride.Enemies);
+            Assert.Equal(At(start, 0xCEF1), ride.AfterEnemies);
+            Assert.Equal(At(start, 0xCF1A), ride.Contact);
+            Assert.Equal(At(start, 0xCF1E), ride.AfterContact);
+            Assert.Equal(At(start, 0xCF26), clock.MasterCycles);
+            Check($"{start}-{0xCF26}");
+            CheckDisplay(start, X2LockedFallStageTasks.FinishGateArrival(clock, ram, image));
         }
         for (int field = first; field <= release; field++)
         {
@@ -123,16 +181,7 @@ public partial class CommonEnemyIntegrationTests
             X2LockedFallStageTasks.WaitForHatch(clock, ram, image, 0);
             Assert.Equal(At(field, 0xCF26), clock.MasterCycles);
             var display = X2LockedFallStageTasks.FinishGateWait(clock, ram, image);
-            Assert.Equal(At(field, 0xCF2F), display.AfterCamera);
-            Assert.Equal(At(field, 0xCF49), display.AfterTriggers);
-            var task = display.Task;
-            Assert.Equal(At(field, 0xCF4E), task.Preparation.PostMainEntry);
-            Assert.Equal(At(field, 0xDC50), task.Preparation.EventScanEntry);
-            Assert.Equal(At(field, 0xD25A), task.Preparation.HudEntry);
-            Assert.Equal(At(field, 0xD36D), task.Preparation.ListsEntry);
-            Assert.Equal(log[(field, 0x810A)].First(c => c > task.Preparation.ListsEntry), task.SlotOneEntry);
-            Assert.Equal(At(field, 0x812B), clock.MasterCycles);
-            Check($"{field}-{0x812B}");
+            CheckDisplay(field, display);
         }
         throw new InvalidDataException("No hatch release in the capture interval.");
     }

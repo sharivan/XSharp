@@ -11,7 +11,15 @@ public sealed partial class X2LockedFallStageTasks
     /// wait. Both CX4 program pages are resident from the previous pass.
     /// No actor, palette, trigger or clock is read from a later sample.
     /// </summary>
-    internal static HatchDisplay FinishGateWait(SnesNtscCpuClock clock, byte[] ram, byte[] image)
+    internal static HatchDisplay FinishGateWait(SnesNtscCpuClock clock, byte[] ram, byte[] image) =>
+        FinishGateDisplay(clock, ram, image, closing: false);
+
+    // The closing script has installed its first pose, but the moving
+    // item handler returns before publishing the new graphics.
+    internal static HatchDisplay FinishGateArrival(SnesNtscCpuClock clock, byte[] ram, byte[] image) =>
+        FinishGateDisplay(clock, ram, image, closing: true);
+
+    private static HatchDisplay FinishGateDisplay(SnesNtscCpuClock clock, byte[] ram, byte[] image, bool closing)
     {
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentNullException.ThrowIfNull(ram);
@@ -24,7 +32,7 @@ public sealed partial class X2LockedFallStageTasks
         if (ram[0x1F29] == 0 || ram[0x1F2A] == 0 || ram[0x1F42] != 0 ||
             Word(ram, 0x1E58) != 0x0201 || Word(ram, 0x1E98) != 0x0201 ||
             ram[0x1F23] != 4 || health == 0 || health > maximum || maximum > 32 ||
-            ram[0x1F71] != 0 || ram[0xEB] != 1 || ram[0xEC] != 0 || ram[0xED] != 0 ||
+            ram[0x1F71] != 0 || ram[0xEB] != (closing ? 0 : 1) || ram[0xEC] != 0 || ram[0xED] != 0 ||
             ram[0x90] != 0 || Word(ram, 0xA6) != 0)
             throw new NotSupportedException("Expected the held camera, life bar and final hatch submission.");
         for (int address = 0x40; address <= 0x80; address += 16)
@@ -37,8 +45,14 @@ public sealed partial class X2LockedFallStageTasks
             if (ram[address] >= 128)
                 throw new NotSupportedException("A running trigger needs its own visit during the hold.");
 
-        int owner = Word(ram, 0x7C0);
-        if (owner is < 0x1518 or >= 0x1818 || (owner - 0x1518) % 48 != 0 ||
+        int owner = closing ? player : Word(ram, 0x7C0);
+        if (closing)
+        {
+            if (ram[0x9D3] == ram[0x9D4] || Word(ram, 0x1E60) != Word(ram, 0x1E78) ||
+                ram[player + 22] != 0 || (ram[player + 23] & 128) == 0)
+                throw new NotSupportedException("Expected the closing post and X as the last visible object.");
+        }
+        else if (owner is < 0x1518 or >= 0x1818 || (owner - 0x1518) % 48 != 0 ||
             Word(ram, owner) != 0x08FF || Word(ram, owner + 10) != 0x8006)
             throw new NotSupportedException("The last priority slot must still name the hatch.");
 
@@ -54,7 +68,7 @@ public sealed partial class X2LockedFallStageTasks
             (short) Word(ram, 0x1EA2), (short) Word(ram, 0x1EA4));
         if (bounds.Effective != bounds.Requested || fg.X != cx || fg.Y != cy || fg.PlayerX != x ||
             bg.X != bx || bg.Y != by ||
-            Word(ram, 0x1E7A) != cx || Word(ram, 0x1E7C) != cy || tiles.QueueBytes != 0)
+            Word(ram, 0x1E7A) != cx || (!closing && Word(ram, 0x1E7C) != cy) || tiles.QueueBytes != 0)
             throw new NotSupportedException("The hatch camera must be stationary.");
 
         void Spend(int work)
@@ -64,6 +78,14 @@ public sealed partial class X2LockedFallStageTasks
         }
         Spend(fg.IntrinsicMasterCycles + X2TrackingCameraWorkPlanner.NoBackgroundAdjustmentMasterCycles +
             bg.IntrinsicMasterCycles);
+        if (closing)
+        {
+            // On the last moving visit both positions have reached their
+            // bounds, while the saved vertical positions can still lag.
+            PutHatchWord(ram, 0x1E7C, cy);
+            PutHatchWord(ram, 0x1EBC, by);
+            PutHatchWord(ram, 0x1FE6, by);
+        }
         long afterCamera = clock.MasterCycles;
         Spend(VisitHeldPalettes(ram, image, x, y, health));
         long afterTriggers = clock.MasterCycles;
