@@ -210,8 +210,10 @@ internal sealed partial class X3StageTaskClock
                 return DisplayPlayer(old, now);
             }
 
+            bool armedWalk = !rise && !dash && before.Movement == PlayerState.WALK && old.Image is >= 13 and <= 22;
+            bool restoreWalk = armedWalk && now.Image is >= 3 and <= 12;
             bool enterWalk = !rise && !dash && before.Movement == PlayerState.WALK &&
-                now.Image == 3 && old.Image is < 3 or > 12;
+                now.Image is 3 or 13 && old.Image is < 3 or > 22;
             if (enterWalk)
             {
                 // $04:83EC installs the strip and seeds speed in the old
@@ -220,10 +222,16 @@ internal sealed partial class X3StageTaskClock
                 movement += 168 + 148 + 46 + 500 + 46 + 586 + 198 + 42;
                 display += X3AnimationStart.BaseCycles;
                 movement += 348 + 46 + 22 + 46 + 150 + 320;
+                if (now.Image == 13) movement += 60;
                 movement += 900 + (old.Right ? 0 : 32 + 10) + (now.Right ? 188 : 134 + 32);
             }
-            else if (!dash && before.Movement == PlayerState.WALK && old.Image is >= 3 and <= 12)
+            else if (!dash && before.Movement == PlayerState.WALK && (old.Image is >= 3 and <= 12 || armedWalk))
+            {
                 movement += X3PlayerActionClock.Walking(!now.Right, 0x3B, old.Motion.Vx, out _);
+                // $04:A5DE decrements +$50 before the script tick. Its
+                // underflow restores the matching cell of the walk.
+                if (armedWalk) movement += 60 + (restoreWalk ? 1614 : 0);
+            }
             if (dash && (release || (input.Held & 0x80) != 0))
             {
                 int? dust = NewEffect<X3DashDust>();
@@ -267,6 +275,8 @@ internal sealed partial class X3StageTaskClock
             if ((rise && now.Image == 34 || fall && now.Image == 36) && old.Image == now.Image &&
                 before.Ticks == 1 && after.Ticks == 4)
                 display += X3AnimationTick.MinimumCycles(PlayerPage, true) + X3AnimationTick.LoopCycles(PlayerPage);
+            else if (restoreWalk && before.Ticks > 1)
+                display += X3AnimationTick.MinimumCycles(PlayerPage, false);
             else if (sameDash && now.Image is 55 or 58 && after.DashTicks == 1)
                 display += X3AnimationTick.MinimumCycles(PlayerPage, true);
             else if (sameDash && now.Image is 56 or 59 && after.DashTicks == 2)
@@ -322,18 +332,17 @@ internal sealed partial class X3StageTaskClock
     internal static ReadOnlySpan<byte> PoseUploads(int pose) => pose switch
     {
         3 => [13, 11],
-        25 => [16, 16, 2],
-        26 or 35 => [16, 16, 3],
+        17 or 21 or 25 or 34 => [16, 16, 2],
+        20 or 26 or 35 => [16, 16, 3],
         43 => [16, 16, 4],
         4 => [15, 13],
-        5 or 6 or 12 or 81 => [16, 15],
-        7 => [15, 14],
+        5 or 6 or 12 or 18 or 19 or 81 => [16, 15],
+        7 or 13 => [15, 14],
         8 => [15, 10],
         9 => [15, 12],
-        10 => [16, 16],
-        0 or 1 or 11 or 23 or 32 => [16, 16, 1],
+        10 or 14 => [16, 16],
+        0 or 1 or 11 or 15 or 16 or 22 or 23 or 32 => [16, 16, 1],
         24 or 33 or 36 => [16, 16, 5],
-        34 => [16, 16, 2],
         54 or 55 or 56 or 57 or 58 => [16, 16, 7],
         59 => [16, 16, 9],
         _ => []

@@ -17,17 +17,23 @@ internal sealed partial class X3StageTaskClock
     {
         0 => pose switch
         {
+            13 => 5, 14 or 18 or 20 => 7, 15 or 17 or 22 => 8, 16 or 21 => 6, 19 => 10,
             3 or 4 or 8 => 5, 5 => 6, 1 or 2 or 6 or 9 or 11 or 33 or 35 or 81 => 9, 7 => 7,
             10 or 12 or 25 => 10, 23 or 32 => 7, 34 => 11, 0 or 24 or 26 or 43 or 54 or 56 or 59 => 8, 57 => 9, 58 => 10, 36 or 55 => 12, _ => 0
         },
-        0x5D => pose switch { 23 => 4, 24 => 2, 4 or 11 or 25 or 32 or 34 or 43 or 54 or 55 or 57 or 58 => 3, >= 0 and <= 12 or 26 or 33 or 35 or 36 or 56 or 59 or 81 => 2, _ => 0 },
+        0x5D => pose switch
+        {
+            16 => 5, 23 => 4, 4 or 11 or 14 or 15 or 18 or 25 or 32 or 34 or 43 or 54 or 55 or 57 or 58 => 3,
+            >= 0 and <= 13 or 17 or (>= 19 and <= 22) or 24 or 26 or 33 or 35 or 36 or 56 or 59 or 81 => 2, _ => 0
+        },
         0x5F => pose switch
         {
+            13 or 18 or 19 => 1, 14 => 4, 15 or 16 or 17 or 20 or 21 or 22 => 6,
             3 or 8 or 9 => 1, 23 => 4, 4 or 24 or 26 or 33 or 35 or 43 or 54 or 55 or 57 or 58 => 2, 25 or 34 or 81 => 5, 32 or 36 => 4, 59 => 3, 0 or 1 or 2 or 5 or 6 or 7 or 10 or 11 or 12 or 56 => 6, _ => 0
         },
         0x10 => pose switch
         {
-            11 or 14 => 10, 13 or 15 or 16 => 8, 17 => 13, 18 => 11,
+            0 => 2, 1 => 4, 11 or 14 => 10, 13 or 15 or 16 => 8, 17 => 13, 18 => 11,
             12 or 19 or 24 => 1, 20 or 40 => 7, 21 => 9, 22 => 8, 23 => 5, 25 or 26 => 3,
             35 or 36 or 37 => 10, 38 or 39 => 11, 53 => 4, _ => 0
         },
@@ -84,6 +90,30 @@ internal sealed partial class X3StageTaskClock
                 + Row(0, 1, 16) + Row(8, 2) + (pose == 0 ? 0 : Row(-10)),
             (0x5D, 0 or 1 or 2) => Row(-5, 2),
             (0x5F, 0 or 1 or 2) => Row(0, 2) + Row(8, 4),
+            (0, 13) => Row(-24) + Row(-16, 1, 16) + Row(-9) + Row(-8) + Row(0, 1, 16),
+            (0, 14) => Row(-24, 2) + Row(-16, 1, 16) + Row(-10) + Row(-8) + Row(0) + Row(0, 1, 16),
+            (0, 15) => Row(-24) + Row(-16, 1, 16) + Row(-8) + Row(0, 2) + Row(0, 1, 16) + Row(1) + Row(8),
+            (0, 16) => Row(-24) + Row(-16, 1, 16) + Row(-8) + Row(-8, 1, 16) + Row(0, 1, 16) + Row(8),
+            (0, 17) => Row(-24) + Row(-16, 1, 16) + Row(-8, 2) + Row(0) + Row(0, 1, 16) + Row(8, 2),
+            (0, 18) => Row(-24) + Row(-16, 1, 16) + Row(-9) + Row(-8) + Row(0) + Row(0, 1, 16) + Row(5),
+            (0, 19) => Row(-24, 2) + Row(-16) + Row(-16, 1, 16) + Row(-10) + Row(-8) + Row(0, 2) + Row(7) + Row(8),
+            (0, 20) => Row(-17, 1, 16) + Row(-15) + Row(-7, 3) + Row(-1, 1, 16) + Row(1, 1, 16),
+            (0, 21) => Row(-24) + Row(-18) + Row(-16, 1, 16) + Row(-10, 1, 16) + Row(-7) + Row(0, 1, 16),
+            (0, 22) => Row(-24) + Row(-16, 1, 16) + Row(-14) + Row(-8) + Row(-6, 1, 16) + Row(0) + Row(8, 2),
+            (0x5D, 13) => Row(-12, 1, 16) + Row(-4),
+            (0x5D, 14 or 18) => Row(pose == 14 ? -16 : -15, 1, 16) + Row(-4, 2),
+            (0x5D, 15) => Row(-15, 1, 16) + Row(-8, 2),
+            (0x5D, 16) => Row(-15) + Row(-8, 3) + Row(0),
+            (0x5D, 17 or 19) => Row(pose == 17 ? -14 : -16, 1, 16) + Row(-6),
+            (0x5D, 20 or 21 or 22) => Row(-14, 1, 16) + Row(pose == 21 ? -12 : -9),
+            (0x5F, 13 or 18 or 19) => Row(pose == 19 ? 1 : 0, 1, 16),
+            (0x5F, 14) => Row(0, 2) + Row(8, 2),
+            (0x5F, 15) => Row(0) + Row(3, 2) + Row(4) + Row(8) + Row(11),
+            (0x5F, 16) => Row(-6, 2) + Row(0) + Row(2) + Row(8, 2),
+            (0x5F, 17) => Row(-7) + Row(1, 2) + Row(2) + Row(10, 2),
+            (0x5F, 20) => Row(1) + Row(4, 2) + Row(5) + Row(9) + Row(12),
+            (0x5F, 21) => Row(-5, 2) + Row(0) + Row(3) + Row(8, 2),
+            (0x5F, 22) => Row(-6) + Row(2, 2) + Row(3) + Row(11, 2),
             (0, 23) => Row(-19, 1, 16) + Row(-19) + Row(-11) + Row(-3, 2) + Row(5, 1, 16) + Row(10),
             (0x5D, 23) => Row(-15) + Row(-14) + Row(-7) + Row(-6),
             (0x5F, 23) => Row(3, 2) + Row(11, 2),
@@ -142,6 +172,8 @@ internal sealed partial class X3StageTaskClock
             // Ice chips, paired shell pieces and the Crablaster spark.
             // A pair can straddle a clip edge when its two heights differ.
             // The ordinary windup shares one large tile across these poses.
+            (0x10, 0) => Row(-8, 1, 16) + Row(-4),
+            (0x10, 1) => Row(-8, 1, 16) + Row(-6, 2) + Row(-3),
             (0x10, 11 or 16) => Row(-8, 1, 16) + Row(-8, 3) + Row(-1, 3)
                 + (pose == 11 ? Row(-6, 2) + Row(-3) : Row(-4)),
             (0x10, 13 or 14 or 15) => Row(-8, 1, 16) + Row(-8, 2) + Row(-1, 2)
@@ -269,7 +301,7 @@ internal sealed partial class X3StageTaskClock
             // the stationary platform has seven ordinary 4 -> 3 steps.
             bool loop = (old.Image, now.Image) switch
             {
-                (12, 3) => page == PlayerPage,
+                (12, 3) or (22, 13) => page == PlayerPage,
                 (22, 20) => old.Owner is X3FrostShieldWeapon { Charged: false },
                 (NativeChargeParticles.Images - 1, 0) => old.Owner is ChargingEffect,
                 (4, 0) => old.Owner is X3GravityWellPlatform,

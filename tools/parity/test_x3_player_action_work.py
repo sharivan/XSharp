@@ -293,3 +293,33 @@ class PlayerActionChecks(unittest.TestCase):
         trace, clocks, _ = self.visit({})
         for begin, end in ((1, len(trace)-1), (0, len(trace)-2)):
             self.assertNotIn("Action", trace.services(clocks, [(begin, end)], []))
+
+    def test_firing_walk_decrements_before_returning_to_the_ordinary_cell(self):
+        for right in (True, False):
+            for timer in (255, 128, 127, 20, 1, 0):
+                with self.subTest(right=right, timer=timer):
+                    fields = {0x50: timer, 0x11: 0x62 if right else 0x22,
+                              0x37: 0x41 if right else 0x42, 0x69: 64 if right else 0,
+                              0x1A: 120 if right else 136, 0x1B: 1 if right else 254,
+                              0x17: 13, 0x12: 1}
+                    trace, clocks, sweep = self.visit(fields)
+                    arm = trace.index(0x04A5DE)
+                    end = trace.index(0x04A5FD, arm)
+                    self.assertLess(end, trace.index(0x04B94A))
+                    extra = 0 if timer >= 128 else 60 if timer else 1674
+                    self.assertEqual(22 + extra, sum(clocks[arm:end]))
+                    self.assertEqual((5510 if right else 5498) + extra, sweep["Motion"]["Other"])
+                    after = trace.cpu
+                    self.assertEqual(timer if timer >= 128 else (timer-1) & 255, after.byte(0x09D8 + 0x50))
+                    self.assertEqual(13 if timer else 0x83, after.byte(0x09D8 + 0x17))
+
+    def test_terminal_walk_cell_loops_only_while_the_arm_remains_active(self):
+        for arm, ticks, image, remaining, work in (
+                (1, 2, 22, 1, 232), (1, 1, 0x8D, 3, 914),
+                (0, 2, 0x83, 1, 232), (0, 1, 0x84, 2, 806)):
+            with self.subTest(arm=arm, ticks=ticks):
+                fields = {0x50: arm, 0x0F: 128, 0x11: 0x62, 0x17: 22, 0x13: ticks, 0x14: 0xA3, 0x15: 0xCF}
+                trace, clocks, _ = self.visit(fields)
+                tick = trace.index(0x04B94A)
+                self.assertEqual(work, sum(clocks[tick:trace.index(0x04B8FF, tick)]))
+                self.assertEqual((image, remaining), (trace.cpu.byte(0x09EF), trace.cpu.byte(0x09EB)))
