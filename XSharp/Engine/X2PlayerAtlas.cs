@@ -29,8 +29,27 @@ public abstract partial class BaseEngine
         return colors;
     }
 
+    internal void PrecacheX2LifeImages(SpriteSheet weapons)
+    {
+        if (weapons.CurrentTexture?.Format != Format.A8R8G8B8)
+            return;
+        var colors = PrepareX2AtlasColors();
+        colors[new Color(128, 128, 128, 255).ToBgra()] = 14;
+        var source = weapons.GetFrameSequence("LifeUp");
+        var indexed = weapons.AddFrameSquence("X2/LifeUp");
+        SpriteSheet.Frame frame = null;
+        for (int i = 0; i < source.Count; ++i)
+        {
+            if (i == 0 || source[i] != source[i - 1])
+                frame = AddX2AtlasFrame(weapons, weapons.CurrentTexture, source[i].SourceBox,
+                    source[i].Hitbox, colors, lifeUp: true);
+            indexed.Add(frame);
+        }
+    }
+
     private SpriteSheet.Frame AddX2AtlasFrame(SpriteSheet sheet, ITexture source, Box crop, Box hitbox,
-        Dictionary<int, byte> colors, int? shiftLeftFromY = null, bool blueStride = false, bool raisedHelmet = false)
+        Dictionary<int, byte> colors, int? shiftLeftFromY = null, bool blueStride = false, bool raisedHelmet = false,
+        bool lifeUp = false)
     {
         int left = crop.Left.Floor(), top = crop.Top.Floor();
         int width = crop.Width.Floor(), height = crop.Height.Floor();
@@ -63,6 +82,9 @@ public abstract partial class BaseEngine
                             // the unarmed stride uses 8. Its firing twin
                             // ($14) and the upper armor keep index 6.
                             if (blueStride && y >= height - 10 && color == 6) color = 8;
+                            // $0D:E427/E438 use slot 1 at the sides and chin.
+                            // These four pixels share the atlas white with slot 13.
+                            if (lifeUp && color == 13 && (x is 1 or 14 || y == 13)) color = 1;
                             Marshal.WriteByte(output.DataPointer, y * output.Pitch + x, color);
                         }
                         if (shift != 0)

@@ -1,3 +1,5 @@
+using XSharp.Engine.Graphics;
+using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Serialization;
@@ -39,6 +41,17 @@ public partial class LifeUp
     protected override bool CheckTouching(Entity entity) =>
         (!X2PlacedLife || entity is not Player player || HasCollectionCarrier && CanCollect(player)) &&
         base.CheckTouching(entity);
+
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        // The stage object uses OBJ palette 1, including the player's
+        // current weapon and charge. Keep the item clock and hitbox.
+        if (X2PlacedLife && SpriteSheet.GetFrameSequence("X2/LifeUp") is { } images &&
+            (uint)animation.CurrentFrame < images.Count && Engine.Player is { Palette: not null } player)
+            animation.Render(target, images[animation.CurrentFrame], presentationPalette: Engine.WorldSpritePalette(player));
+        else
+            base.RenderAnimation(target, animation);
+    }
 
     private void StartX2Life()
     {
