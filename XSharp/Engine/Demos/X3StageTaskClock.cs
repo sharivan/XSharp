@@ -252,6 +252,7 @@ internal sealed partial class X3StageTaskClock
         public byte? DashTicks, Ticks;
         public CommandDashControl.State Command;
         public SnesBusterChargeControl.State Charge;
+        public byte FirstReserve;
         public PlayerState Movement;
 
         public bool Read(BaseEngine game, bool opening, Scene previous = null)
@@ -263,6 +264,12 @@ internal sealed partial class X3StageTaskClock
             Frozen = game.Freezing;
             Left = camera.Left.Floor();
             Top = camera.Top.Floor();
+            // $01:D809 starts with the first imported tank. Do not
+            // substitute the free space from any later slot.
+            FirstReserve = 0;
+            if (game.GameManager?.Context is { SubTankOrder.Count: > 0 } inventory &&
+                inventory.SubTanks.Contains(inventory.SubTankOrder[0]))
+                FirstReserve = (byte)(0x80 | inventory.GetSubTankEnergy(inventory.SubTankOrder[0]));
             if (opening)
             {
                 var bounds = game.Entities.OfType<X3CameraBoundsController>().FirstOrDefault();

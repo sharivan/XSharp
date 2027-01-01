@@ -401,7 +401,7 @@ internal sealed partial class X3StageTaskClock
         {
             bool small = now.Owner is SmallHealthRecover;
             if (now.Age > 1 && !Check(page, old, X3WindowKind.Lifetime)) return false;
-            var meter = new X3HealthItemMeters(state[0x9FF], state[0x1FD2], 0, 0);
+            var meter = new X3HealthItemMeters(state[0x9FF], state[0x1FD2], before.FirstReserve, 0);
             var item = new X3HealthItemClock(page, (byte)(small ? 2 : 0), old.Motion.Vy,
                 (byte)(old.Support > 0 || old.Age == 2 ? 4 : 0));
             bool launched = now.Owner is Item { X3LaunchedHealth: true };
@@ -431,7 +431,9 @@ internal sealed partial class X3StageTaskClock
             }
             ushort box = (ushort)(small ? 0xD4CB : 0xD4D5);
             byte flags = Terrain(page, old, now, box, (byte)(old.Support == 0 ? 0x24 : 0), old.Support < 2);
-            if (Pair(page, Box(now, 0x24, box)).Hit) return false;
+            bool collect = Pair(page, Box(now, 0x24, box)).Hit;
+            if (collect && (!launched || small || meter.Health != meter.Capacity || now.Support != -4))
+                return false;
             var phase = (byte)(old.Support >= 2 ? 4 : old.Motion.Vy > 0 ? 0 : 2);
             // The support counter saturates at three. $01:D7F2
             // tests the separate lifetime and flips blink parity before
@@ -439,7 +441,11 @@ internal sealed partial class X3StageTaskClock
             byte remaining = (byte)(phase < 4 ? 255 : launched ? old.Recovery.Remaining : 242 - old.Support);
             var start = new X3HealthItemState(1, 2, phase, (byte)(old.Support == 2 ? 0 : 1),
                 remaining, (byte)(old.Recovery.Hidden ? 1 : 0));
-            var step = item.Advance(start, meter, flags, false);
+            var step = item.Advance(start, meter, flags, collect);
+            // The contact visit still submits the idle pose. The first
+            // decrement belongs to the following visit.
+            if (collect && (step.State is not { Phase: 6, Mode: 6, Timer: 4 } ||
+                step.ReserveGain != 2 || after.FirstReserve != meter.Reserve + step.ReserveGain)) return false;
             if (step.Draw ? !Draw(page, provisional, now) : now.Visible) return false;
             bodies += step.CpuMasterCycles;
             if (step.Tick)
