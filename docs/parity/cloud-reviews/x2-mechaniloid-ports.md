@@ -85,7 +85,22 @@ dotnet test XSharp.Tests --filter 'FullyQualifiedName~X2MechaniloidCarriesThePor
 The second observer ran for 6,870 fields. Five domain histories and
 66 low-WRAM samples matched the independent normal replay. There were two
 X11 BadMatch warnings and no Waterbox hash mismatch.
-No images were compared in this run.
+These port observations do not compare images.
+
+For the January 1 check, two fresh runs from reset reproduced the
+[paired result](cf-0/paired.json) through 10,350 fields each. The
+normal and individually stepped runs matched the recorded RGBA,
+controller, low-WRAM and domain digests. The independent interrupt
+observer also matched the fresh normal run through 6,920 fields and
+165 low-WRAM samples. These comparisons check the reference runs.
+The ordinary XSharp host still needs to derive the transfer itself.
+
+```sh
+export CF0_NORMAL="$XSHARP_TEST_X2_CF0/normal"
+python3 tools/parity/test_x2_mechaniloid_recording.py ControllerReference.test_private_replay_when_available
+python3 tools/parity/linux_x2_mechaniloid_clock.py "$XSHARP_TEST_X2_CF0_INTERRUPTS" --compare "$CF0_NORMAL"
+python3 tools/parity/linux_x2_mechaniloid_clock.py "$XSHARP_TEST_X2_CF0_PORTS" --ports --compare "$CF0_NORMAL"
+```
 
 The test initializes the work area once at $01:DDCF. It checks the clock
 at $00:CEE4 and the clock and memory outside the CPU stack at $07:934F.
