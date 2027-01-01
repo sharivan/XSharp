@@ -85,7 +85,7 @@ internal ref partial struct X3TaskReturnClock
             // Up to, but excluding, the first cycle of the successful LDA.
             MaskedWork(PageWrite + Trigger + Retry * (waits.BeforeTrigger + waits.AfterTrigger));
         }
-        int strobe = command.HasValue || minimumDeviceCycles.HasValue ? StatusStrobe : 0;
+        int strobe = command.HasValue || minimumDeviceCycles.HasValue ? StatusRead : 0;
         int prefix = cpu - strobe;
         CommandTail(strobe);
         return new(prefix, calls.AsReadOnly(), interrupted, command);
@@ -226,7 +226,7 @@ internal ref partial struct X3TaskReturnClock
         Step(0x038F72, 16);
         Step(0x038F73, 20, 6);
         Step(0x038F76, 32);
-        Step(0x038F79, 46);
+        Step(0x038F79, 46, mode: X3DialogueWindow.Addressing.ModifyAbsolute);
         Step(0x038F7B, 22, 6);
         Step(0x038F7E, 24);
         for (int pc = 0x038F7F; pc <= 0x038F83; pc++)
@@ -241,9 +241,9 @@ internal ref partial struct X3TaskReturnClock
         Step(0x038F95, 30);
         Step(0x038F98, 38);
         Step(0x038F9A, 22, 6);
-        Step(0x038F9C, 38);
+        Step(0x038F9C, 38, mode: X3DialogueWindow.Addressing.DirectIndexed);
         Step(0x038F9F, 46);
-        Step(0x038FA1, 38);
+        Step(0x038FA1, 38, mode: X3DialogueWindow.Addressing.DirectIndexed);
         Step(0x038FA4, 46);
         Step(0x038FA5, 30, stackDelta: -2); // PHX
         SpriteIndex(0x038FA5);
@@ -273,7 +273,7 @@ internal ref partial struct X3TaskReturnClock
 
     private void SpriteIndex(int pc)
     {
-        Step(pc + 2, 38);
+        Step(pc + 2, 38, mode: X3DialogueWindow.Addressing.DirectIndexed);
         Step(pc + 5, 24);
         Step(pc + 7, 32);
         Step(pc + 8, 14, 6, implied: true);
@@ -322,15 +322,33 @@ internal ref partial struct X3TaskReturnClock
         clock.AdvanceCpuWork(cycles);
     }
 
+    // With a live window the halt point is a bus boundary. Advance the
+    // entire final read and sample its strobe four clocks before the end.
+    private int StatusRead => window == null ? StatusStrobe : 40;
+
+    private void MaskedInstructions(int cycles, ReadOnlySpan<int> instructions)
+    {
+        if (window == null)
+        {
+            MaskedWork(cycles);
+            return;
+        }
+        foreach (int instruction in instructions)
+        {
+            window.Instruction(instruction);
+            cpu += instruction;
+        }
+    }
+
     private int ReadUntilReady(long ready, int remaining)
     {
-        MaskedWork(StatusStrobe);
+        MaskedInstructions(StatusRead, [40]);
         int reads = 1;
-        while (clock.MasterCycles < ready)
+        while (clock.MasterCycles - (StatusRead - StatusStrobe) < ready)
         {
             if (reads > remaining)
                 throw new NotSupportedException("The masked CX4 waits exceed the single-post timing window.");
-            MaskedWork(Retry);
+            MaskedInstructions(Retry, [16, 22, 40]);
             reads++;
         }
         return reads;
@@ -339,15 +357,16 @@ internal ref partial struct X3TaskReturnClock
     private X3Cx4Command MeasureCommand(Cx4SpriteWork work, X3Cx4Program program)
     {
         long mask = clock.MasterCycles;
-        MaskedWork(PageWrite);
+        MaskedInstructions(PageWrite, [28, 40, 16, 40, 14, 40]);
         long page = clock.MasterCycles;
         int pageReads = ReadUntilReady(Cx4DeviceTiming.Completion(clock,
             program.PreviousResident ? 0 : Cx4DeviceTiming.CacheFill, false), MaxBusyReads);
-        MaskedWork(Trigger - StatusStrobe);
+        MaskedInstructions(Trigger - StatusStrobe, [16, 16, 14, 40]);
         long command = clock.MasterCycles;
         int commandReads = ReadUntilReady(Cx4DeviceTiming.Completion(clock,
             work.DeviceCycles + (program.CommandResident ? 0 : Cx4DeviceTiming.CacheFill), true),
             MaxBusyReads - (pageReads - 1));
-        return new(work, mask, page, pageReads, command, commandReads, clock.MasterCycles);
+        return new(work, mask, page, pageReads, command, commandReads,
+            clock.MasterCycles - (StatusRead - StatusStrobe));
     }
 }

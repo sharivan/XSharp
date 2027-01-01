@@ -30,11 +30,13 @@ internal ref partial struct X3TaskReturnClock
     private readonly SnesNtscCpuClock clock;
     private readonly ReadOnlySpan<byte> memory;
     private readonly ushort joy1, joy2;
+    private readonly X3DialogueWindow.Scan? window;
     private int cpu, stack;
     private X3TaskInterrupt? interrupt;
     private bool waitForNextField;
 
-    private X3TaskReturnClock(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory, ushort joy1, ushort joy2, Entry entry, int stackPointer)
+    private X3TaskReturnClock(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory, ushort joy1, ushort joy2,
+        Entry entry, int stackPointer, X3DialogueWindow.Scan? window = null)
     {
         ArgumentNullException.ThrowIfNull(clock);
         long origin = clock.MasterCycles - clock.HorizontalMasterCycles - clock.Scanline * 1364;
@@ -48,8 +50,8 @@ internal ref partial struct X3TaskReturnClock
             throw new ArgumentException("Expected X3 low WRAM.", nameof(memory));
         if (memory[0x30] != 3 || memory[0xA0] != 0 || BinaryPrimitives.ReadUInt16LittleEndian(memory[0x36..]) != 0x13F ||
             memory[0x9CE] != 0xFF || memory[0x9D0] != 0 || memory[0x9D1] is not (0 or 2) || memory[0x9D5] != 0 ||
-            memory[0xC3] != 0xB1 || memory[0xC4] != 0)
-            throw new NotSupportedException("Expected running task zero with a pending ordinary display post and no HDMA.");
+            memory[0xC3] != 0xB1 || memory[0xC4] != (window == null ? 0 : 0xC0))
+            throw new NotSupportedException("Expected running task zero with a pending ordinary display post and known HDMA state.");
         if (entry != Entry.Yield && (memory[0x9FF] == 0 || memory[0x1F36] != 0 ||
             memory[0x1F69] != 0 || memory[0x1F6A] != 0 || memory[0x1F6C] != 0 ||
             !memory[0x13C..0x13E].SequenceEqual<byte>([0x8B, 0x99]) ||
@@ -62,6 +64,7 @@ internal ref partial struct X3TaskReturnClock
             (memory[0x135] & 0x34) != 0x24))
             throw new NotSupportedException("Expected the active command-zero call and saved widths.");
         this.clock = clock;
+        this.window = window;
         this.memory = memory;
         this.joy1 = joy1;
         this.joy2 = joy2;
@@ -98,7 +101,15 @@ internal ref partial struct X3TaskReturnClock
         // A pending VBlank is visible only after the final enable write.
         int poll = 40 + 16 + 16 + 40 + 30 - readClocks;
         cpu += poll;
-        clock.AdvanceCpuWork(poll);
+        if (window == null)
+            clock.AdvanceCpuWork(poll);
+        else
+        {
+            window.Instruction(16);
+            window.Instruction(16);
+            window.Instruction(40);
+            window.Instruction(30, last: 6);
+        }
         Step(0x038DF0, 44, stackDelta: 3); // RTL
         Step(0x04DA7E, 62, stackDelta: -3); // JSL
         Step(0x04DA81, 32); // $1F69
@@ -138,9 +149,9 @@ internal ref partial struct X3TaskReturnClock
         Step(0x816C, 24); // LDA #$0102
         Step(0x8178, 22, 6);
         Step(0x817A, 24); // LDX $A0
-        Step(0x817C, 38); // STA $30,X
+        Step(0x817C, 38, mode: X3DialogueWindow.Addressing.DirectIndexed); // STA $30,X
         Step(0x817D, 14, 6, implied: true); // TSC
-        Step(0x817F, 38); // STA $34,X
+        Step(0x817F, 38, mode: X3DialogueWindow.Addressing.DirectIndexed); // STA $34,X
         Step(0x8181, 22, 6);
         Step(0x811B, 22, 6);
 
@@ -198,10 +209,17 @@ internal ref partial struct X3TaskReturnClock
         new(cpu, pc, offset, interrupt, !interrupt.HasValue && clock.Scanline >= 225);
 
     private void Step(int resumePc, int cycles, int last = 8, int stackDelta = 0,
-        bool implied = false, bool clearsPost = false)
+        bool implied = false, bool clearsPost = false,
+        X3DialogueWindow.Addressing mode = X3DialogueWindow.Addressing.Ordinary)
     {
         cpu += cycles;
         stack += stackDelta;
+        if (window is { Finished: false })
+        {
+            // On this route the last window halt occurs before V225.
+            window.Instruction(cycles, last, stackDelta, mode);
+            return;
+        }
         // BSNES exposes the edge at H6, sampled before the final bus
         // cycle or idle. A consumed edge must remain disarmed until wrap.
         clock.AdvanceCpuWork(cycles - last);

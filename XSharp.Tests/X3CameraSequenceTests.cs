@@ -72,15 +72,18 @@ public sealed class X3CameraSequenceTests
     private static string Capture(string key) => Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CLOCK") ?? "",
         key + ".camera.jsonl.gz");
 
+    private static string Window => Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CLOCK") ?? "",
+        "AC.window.jsonl.gz");
+
     private sealed class PrivateScene : FactAttribute
     {
-        public PrivateScene()
+        public PrivateScene(bool dialogue = false)
         {
             if (!File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")) ||
                 !Directory.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CAPTURES")) ||
                 !Directory.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CLOCK")) ||
-                !new[] { "HC", "NC", "AC" }.All(key => File.Exists(Capture(key))))
-                Skip = "Run x3_camera_work.py for HC, NC and AC with the private X3 US image and captures.";
+                !new[] { "HC", "NC", "AC" }.All(key => File.Exists(Capture(key))) || dialogue && !File.Exists(Window))
+                Skip = "Run x3_camera_work.py for HC, NC and AC, also AC --dialogue for the window.";
         }
     }
 
@@ -97,10 +100,32 @@ public sealed class X3CameraSequenceTests
         Check("NC", "CFE3A18AD04E97FF3419CED8B1665BF7238FD3D6AC7BD228DDFF1BAA55D03454",
             701, 3922, 2365, 690912, []);
 
-    [PrivateScene]
-    public void ClimbKeepsEightHoldsAndStopsAtTheFirstWindowRequest() =>
+    [PrivateScene(dialogue: true)]
+    public void ClimbKeepsEightHoldsThroughTheWindowUpToTheMessageTask() =>
         Check("AC", "25A03FA2FF4445B780418A3E58A82549A5377F0E7F7D221579BA0D0F0D0DF9EB",
-            958, 7251, 3694, 972800, [155, 161, 192, 237, 239, 242, 245, 249]);
+            1047, 7674, 3816, 1040256, [155, 161, 192, 237, 239, 242, 245, 249]);
+
+    private sealed record Bus(int Sample, byte[] Widths, int TotalHdma);
+
+    private static Dictionary<int, Bus> ReadBuses()
+    {
+        using var file = File.OpenRead(Window);
+        using var stream = new GZipStream(file, CompressionMode.Decompress);
+        using var data = new MemoryStream();
+        stream.CopyTo(data);
+        Assert.Equal("501368F46E7EE07BBE3F9F1B77EDB590C66996EF240F48A2E7223CF2F777F4B9",
+            Convert.ToHexString(SHA256.HashData(data.GetBuffer().AsSpan(0, (int)data.Length))));
+        data.Position = 0;
+        using var reader = new StreamReader(data);
+        var result = new Dictionary<int, Bus>();
+        while (reader.ReadLine() is string line)
+        {
+            var row = JsonSerializer.Deserialize<Bus>(line)!;
+            result.Add(row.Sample, row);
+        }
+        Assert.Equal(307, result.Count);
+        return result;
+    }
 
     private static void Check(string key, string digest, int visits, int sprites, int transfers,
         int bytes, int[] expectedHolds)
@@ -116,6 +141,8 @@ public sealed class X3CameraSequenceTests
         data.Position = 0;
         using var reader = new StreamReader(data);
 
+        var buses = key == "AC" ? ReadBuses() : [];
+        int windows = 0, requests = 0, actorHdma = 0, hdma = 0;
         int sample = 1, count = 0, records = 0, dma = 0, payload = 0;
         var holds = new List<int>();
         X3PadSample? Joy(int index) => index < movie.FrameCount ? new((ushort)X2OpeningCapture.Joy(movie[index])) : null;
@@ -135,7 +162,7 @@ public sealed class X3CameraSequenceTests
             var row = JsonSerializer.Deserialize<Producer>(line)!;
             Assert.Equal(sample, row.Sample);
             Assert.Equal(row.Player, run.NextPlayerAt);
-            Assert.Equal(0, row.Stalls);
+            var bus = buses.GetValueOrDefault(sample);
             var markers = X3EventClockTests.Catfish;
             Assert.Equal(markers.Length, row.Links.Length);
             var live = markers.Select((entry, n) => entry with { Linked = row.Links[n] != 0 }).ToArray();
@@ -143,10 +170,10 @@ public sealed class X3CameraSequenceTests
             var admitted = current.NormalHandler;
             CheckPost(admitted.First, admitted.Second, current.TaskCounter, admitted.VideoCounter);
             X3CameraVisit Advance() => run.Advance(row.Front, row.Memory, live, row.Group,
-                Joy(sample), Joy(sample + 1), portReady: true);
-            if (row.Memory[0x8D1] != 0)
+                Joy(sample), Joy(sample + 1), portReady: true, actorBus: bus?.Widths ?? []);
+            if (row.Memory[0x60] != 0)
             {
-                Assert.Equal(("AC", 967, 1), (key, sample, row.Memory[0x8D8]));
+                Assert.Equal(("AC", 1056, 1), (key, sample, row.Memory[0x60]));
                 Assert.Throws<NotSupportedException>(() => Advance());
                 Assert.Equal(row.Player, run.NextPlayerAt);
                 Assert.Equal(current, run.Current);
@@ -154,6 +181,11 @@ public sealed class X3CameraSequenceTests
             }
 
             var visit = Advance();
+            Assert.Equal((row.Stalls, bus?.TotalHdma ?? 0), (visit.ActorHdma, visit.TotalHdma));
+            if (bus != null) windows++;
+            requests += visit.Requests;
+            actorHdma += visit.ActorHdma;
+            hdma += visit.TotalHdma;
             Assert.Equal((row.Player, row.Camera, row.Clear), (visit.PlayerAt, visit.CameraAt, visit.ClearedAt));
             Assert.Equal((row.Device, row.Pages, row.Reads),
                 (visit.Command.Work.DeviceCycles, visit.Command.PageReads, visit.Command.CommandReads));
@@ -171,7 +203,9 @@ public sealed class X3CameraSequenceTests
         }
         Assert.Equal(expectedHolds, holds);
         Assert.Equal((visits, sprites, transfers, bytes), (count, records, dma, payload));
-        if (key != "AC")
+        if (key == "AC")
+            Assert.Equal((88, 19656, 148228, 649466), (windows, requests, actorHdma, hdma));
+        else
         {
             Assert.Null(run.NextPlayerAt);
             Assert.Equal(movie.FrameCount + 1, sample);

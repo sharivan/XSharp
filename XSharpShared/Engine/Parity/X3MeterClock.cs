@@ -156,8 +156,8 @@ internal ref partial struct X3TaskReturnClock
             ReserveMeter(dedicated ? 0x039109 : 0x039005);
             int start = dedicated ? 0x039113 : 0x03900F;
             Step(start + 2, 16);
-            Step(start + 5, 46); // TSB
-            if (dedicated) Step(0x03911B, 46); // TRB
+            Step(start + 5, 46, mode: X3DialogueWindow.Addressing.ModifyAbsolute); // TSB
+            if (dedicated) Step(0x03911B, 46, mode: X3DialogueWindow.Addressing.ModifyAbsolute); // TRB
             int pc = dedicated ? 0x03911B : 0x039014;
             Step(pc + 2, 16);
             Step(pc + 5, 32);

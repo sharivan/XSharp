@@ -167,20 +167,21 @@ internal ref partial struct X3TaskReturnClock
         }
     }
 
-    private NormalWork PlanNormal(ReadOnlySpan<byte> tilePayloads, X3PadSample admitted, bool? portReady)
+    private NormalWork PlanNormal(ReadOnlySpan<byte> tilePayloads, X3PadSample admitted, bool? portReady,
+        X3DialogueWindow? prepared = null)
     {
         for (int i = 0x40; i < 0x90; i += 16)
             if (memory[i] == 1 || memory[i] == 2 && memory[i + 1] == 1)
                 throw new NotSupportedException("An intervening descriptor can run before the acknowledgement.");
         if (memory[0x90] != 0)
             throw new NotSupportedException("The final descriptor starts or resumes after the acknowledgement.");
-        return PlanTransfers(tilePayloads, admitted, portReady);
+        return PlanTransfers(tilePayloads, admitted, portReady, prepared: prepared);
     }
 
     private NormalWork PlanTransfers(ReadOnlySpan<byte> tilePayloads, X3PadSample admitted, bool? portReady,
-        int extra = 0)
+        int extra = 0, X3DialogueWindow? prepared = null)
     {
-        for (int i = 0; i < 7; i++)
+        for (int i = prepared == null ? 0 : 2; i < 7; i++)
             if (memory[0x8D1 + 7 * i] != 0)
                 throw new NotSupportedException("The display setup would enable HDMA.");
         if (memory[0xA3] > 0x3F || (memory[0xA4] & 7) != 0)
@@ -206,6 +207,8 @@ internal ref partial struct X3TaskReturnClock
         else
             work.Cpu(114);
         work.Cpu(3468 + (memory[0x1F75] != 0 ? 256 : 0)); // $20BB..219D
+
+        if (prepared != null) work.Cpu(X3DialogueWindow.Setup);
 
         int fills = memory[0xA3];
         if (fills == 0)
@@ -279,6 +282,7 @@ internal ref partial struct X3TaskReturnClock
 
         // $2314..2027, second gate, and the $2409 command queue. Use only
         // the queue's timing branch. A pending handshake needs port evidence.
+        if (prepared != null) work.Cpu(X3DialogueWindow.Copy);
         work.Cpu(302 + 126 + 276);
         byte read = memory[0x9D4];
         if (read != memory[0x9D3])

@@ -6,7 +6,7 @@ namespace XSharp.Engine.Parity;
 
 internal sealed record X3CameraVisit(long PlayerAt, long CameraAt, long ClearedAt, X3Cx4Command Command,
     IReadOnlyList<X3SpriteCall> Records, X3BlockedNmi? Discarded, X3TaskInterrupt? Interrupt,
-    X3StagingTransfer? Transfer);
+    X3StagingTransfer? Transfer, int ActorHdma = 0, int TotalHdma = 0, int Requests = 0);
 
 internal ref partial struct X3TaskReturnClock
 {
@@ -21,6 +21,7 @@ internal ref partial struct X3TaskReturnClock
         private readonly X3Cx4Program program;
         private readonly byte stage;
         private StagingSequence? staging;
+        private X3DialogueWindow? dialogue;
 
         public X3TaskLoad Current { get; private set; }
         public long? NextPlayerAt { get; private set; }
@@ -41,7 +42,8 @@ internal ref partial struct X3TaskReturnClock
         /// the final ordinary visit can end at the acknowledgement.
         /// </summary>
         public X3CameraVisit Advance(int actorCycles, ReadOnlySpan<byte> scene, ReadOnlySpan<X3EventMarker> directory,
-            byte? request, X3PadSample? next, X3PadSample? following = null, bool? portReady = null)
+            byte? request, X3PadSample? next, X3PadSample? following = null, bool? portReady = null,
+            ReadOnlySpan<byte> actorBus = default)
         {
             if (NextPlayerAt is not long playerAt)
                 throw new InvalidOperationException("The last player visit has already returned.");
@@ -52,8 +54,17 @@ internal ref partial struct X3TaskReturnClock
             if (scene[0x40] != 0 || scene[0x90] != 0 || scene[0xF5] != 0 || staging != null && request.HasValue)
                 throw new NotSupportedException("An overlapping loader cannot provide a scene.");
             var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(playerAt);
-            if (clock.AdvanceCpuWork(actorCycles).VBlankEdges != 0)
+            var prepared = X3DialogueWindow.Prepare(scene);
+            if ((staging != null || request.HasValue) && (dialogue != null || prepared != null))
+                throw new NotSupportedException("A staging loader cannot share the dialogue pass.");
+            var scan = dialogue == null ? null : new X3DialogueWindow.Scan(dialogue, clock);
+            if (scan != null)
+                scan.Actors(actorCycles, actorBus);
+            else if (!actorBus.IsEmpty)
+                throw new ArgumentException("No active dialogue window.", nameof(actorBus));
+            else if (clock.AdvanceCpuWork(actorCycles).VBlankEdges != 0)
                 throw new NotSupportedException("An interrupt during actor work needs a separate continuation.");
+            int actorHdma = scan?.Total ?? 0;
             long cameraAt = clock.MasterCycles;
             byte[] state = scene.ToArray();
             state[0x9CB] = Current.TaskCounter;
@@ -75,7 +86,7 @@ internal ref partial struct X3TaskReturnClock
             }
 
             var pending = next.GetValueOrDefault();
-            var path = new X3TaskReturnClock(clock, state, pending.First, pending.Second, Entry.CameraEvents, 0x13B);
+            var path = new X3TaskReturnClock(clock, state, pending.First, pending.Second, Entry.CameraEvents, 0x13B, scan);
             var work = path.SubmitFromCameraEvents(state, directory, default, program);
             if (work.Sprites.Command is not { } command || path.stack != 0x13D)
                 throw new NotSupportedException("Expected the ordinary player return.");
@@ -88,18 +99,20 @@ internal ref partial struct X3TaskReturnClock
                 if (following.HasValue || acknowledgement.Interrupt.HasValue || clock.Scanline >= 225)
                     throw new NotSupportedException("The final task needs another physical display.");
                 NextPlayerAt = null;
-                return new(playerAt, cameraAt, cleared, command, work.Sprites.Records, null, null, null);
+                return new(playerAt, cameraAt, cleared, command, work.Sprites.Records, null, null, null,
+                    actorHdma, scan?.Total ?? 0, scan?.Requests ?? 0);
             }
 
             var admitted = acknowledgement.Interrupt?.BlockedHandler == null ? pending :
                 following ?? throw new NotSupportedException("A blocked post needs another controller sample.");
             var strips = X3CameraStripClock.FromOrdinaryScan(state);
-            var transfers = path.PlanNormal(strips.Payloads, admitted, portReady);
+            var transfers = path.PlanNormal(strips.Payloads, admitted, portReady, prepared);
             var task = path.AfterAcknowledgement(acknowledgement, transfers, admitted, path.stack + 5);
+            dialogue = prepared;
             Current = new(task.NormalHandler, task.StackPointer, task.TaskCounter);
             NextPlayerAt = clock.MasterCycles;
             return new(playerAt, cameraAt, cleared, command, work.Sprites.Records, task.DiscardedPost,
-                task.NormalInterrupt, null);
+                task.NormalInterrupt, null, actorHdma, scan?.Total ?? 0, scan?.Requests ?? 0);
         }
 
         private static void WritePad(Span<byte> state, X3Pad value)

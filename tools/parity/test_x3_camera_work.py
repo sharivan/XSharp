@@ -39,6 +39,18 @@ class CameraWork(unittest.TestCase):
         with self.assertRaises(ValueError):
             work.scene_only(self.ram[:-1])
 
+    def test_window_export_needs_a_valid_scene_and_its_own_unused_destination(self):
+        with TemporaryDirectory() as path:
+            root = Path(path)
+            with self.assertRaises(ValueError):
+                work.export(root, root, "HC", dialogue=True)
+            fixture = root / "AC.window.jsonl.gz"
+            fixture.write_bytes(b"existing")
+            with self.assertRaises(ValueError):
+                work.export(root, root, "AC", dialogue=True)
+            self.assertEqual(fixture.read_bytes(), b"existing")
+            self.assertFalse((root / "AC.camera.jsonl.gz").exists())
+
     def test_do_not_overwrite_or_accept_a_path_as_a_key(self):
         with TemporaryDirectory() as path:
             root = Path(path)

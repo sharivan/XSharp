@@ -59,6 +59,8 @@ internal ref partial struct X3TaskReturnClock
             (((state[0x1F5D] & 32) != 0 && state[0x9DA] != 0x76) || (state[0xA13] & 16) != 0))
             throw new NotSupportedException("The task leaves gameplay for a menu.");
         var scan = PlanEvents(directory, state);
+        if (window != null && scan.Columns.Count != 0)
+            throw new NotSupportedException("Dialogue during a placement scan needs its own bus steps.");
         CameraEvents(scan);
         PauseCheck();
         var events = new X3EventWork(cpu, scan.Columns.Count, scan.Reads, scan.Checks, scan.Searches,
