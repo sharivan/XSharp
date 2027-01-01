@@ -1,6 +1,7 @@
 using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Parity;
 using XSharp.Engine.Timing;
@@ -127,8 +128,9 @@ public sealed partial class RideArmorDust
 /// <summary>Stationary landing trail ($10/0B) and body followers ($2C/0C, $2C/0D).
 /// The two assemblies select the same $AF:C2CE table. Their used images are
 /// already present in the vehicle atlas, independent of enemy content.</summary>
-public sealed class RideArmorEffect : Sprite, IX1SmallPoolEffect, IX1VehicleTiming
+public sealed class RideArmorEffect : Sprite, IX1SmallPoolEffect, IX1VehicleTiming, IMovieActorState
 {
+    private const ushort VehicleRecord = 0x0E18;
     private EntityReference<RideArmor> source;
     private int age;
 
@@ -137,6 +139,8 @@ public sealed class RideArmorEffect : Sprite, IX1SmallPoolEffect, IX1VehicleTimi
     public int NativeSlot { get; private set; }
     public int Selector { get; private set; }
     private bool Attached => Selector != 11;
+    private byte Sheet => Attached ? (byte)0x4F : (byte)0x4A;
+    protected override byte? OriginalObjectQueue => 0;
     private int Duration => Attached ? 2 : 4;
     private int Step => age / Duration;
     public int Image => Selector switch
@@ -148,6 +152,14 @@ public sealed class RideArmorEffect : Sprite, IX1SmallPoolEffect, IX1VehicleTimi
     public int Remaining => Duration - age % Duration;
     public int Cursor => (Selector switch { 11 => 0xC3D1, 12 => 0xC3E5, _ => 0xC3ED }) + 3 * Step;
     public int Flags => age == (Selector == 12 ? 2 : 20) ? 0x80 : 0;
+
+    // $83:CD18 links only the followers. A stationary landing keeps
+    // the prior owner's +$0C, even when its coordinates match the armor.
+    object IMovieActorState.DescribeMovieActor() => new
+    {
+        parameter = Selector, source = Attached ? VehicleRecord : (ushort?)null,
+        Sheet, Image, Remaining, Cursor, Flags
+    };
 
     void IX1VehicleTiming.Measure(ref X1VehicleMainWork work, int x, int y)
     {
@@ -245,13 +257,13 @@ public sealed class RideArmorEffect : Sprite, IX1SmallPoolEffect, IX1VehicleTimi
         {
             pool.WriteRetainedWord(Index, 0x0A, (ushort)((Attached ? 0x2C : 0x10) | Selector << 8));
             if (Attached)
-                pool.WriteRetainedWord(Index, 0x0C, 0x0E18);
+                pool.WriteRetainedWord(Index, 0x0C, VehicleRecord);
             if (Alive)
             {
                 pool.WriteRetainedByte(Index, 0x12, 0);
                 pool.WriteRetainedByte(Index, 0x13, (byte)Remaining);
                 pool.WriteRetainedWord(Index, 0x14, (ushort)Cursor);
-                pool.WriteRetainedWord(Index, 0x16, (ushort)((Attached ? 0x4F : 0x4A) | (Image | 0x80) << 8));
+                pool.WriteRetainedWord(Index, 0x16, (ushort)(Sheet | (Image | 0x80) << 8));
             }
         }
         base.OnDeath();

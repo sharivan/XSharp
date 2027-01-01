@@ -7,8 +7,9 @@ namespace XSharp.Engine.Demos;
 
 /// <summary>X1 stage task before gameplay, measured in accepted video inputs.
 /// A paused host or an extra presentation never advances the task.</summary>
-public readonly record struct X1StageOpening
+public readonly record struct X1StageOpening : IStageReady
 {
+    internal const int ReadyAddress = 0x1CE8;
     private const int FirstScript = 0xAF76;
     private const int RowHeight = 32;
     private const int FillHeight = 256;
@@ -32,7 +33,7 @@ public readonly record struct X1StageOpening
     public bool HasHighwayMarker => Remaining >= Allocated &&
         Remaining <= Fill + 1 + (FillHeight - (368 - 240)) / RowHeight;
     public bool Initialized => HasReady && Remaining < Allocated;
-    public int DelayTicks => Initialized ? System.Math.Max(0, Remaining - FirstVisible - 1) : 0;
+    public int DelayTicks => StageReadySequence.HiddenTicks(Remaining);
     public bool Enabled => Remaining is > 0 and <= FirstVisible;
     public bool ForcedBlank => Remaining > Allocated;
     public int Brightness => ForcedBlank ? 0 : System.Math.Min(15, 2 + (Allocated - Remaining) / 2);
@@ -64,8 +65,8 @@ public readonly record struct X1StageOpening
             return Graphics + X1TransferBudget.IntroGraphicsTicks;
         if (ram[0xD3] != 2)
             return 0;
-        if (ram[0xD4] == 1 && ram[0x1CE8] != 0 && ram[0x1CE9] == 0 && ram[0x1CF2] == 0x0A)
+        if (ram[0xD4] == 1 && ram[ReadyAddress] != 0 && ram[ReadyAddress + 1] == 0 && ram[ReadyAddress + 10] == 0x0A)
             return Allocated;
-        return StageReadySequence.ReadRemaining(ram[0x1CE8..], FirstScript);
+        return StageReadySequence.ReadRemaining(ram[ReadyAddress..], FirstScript);
     }
 }

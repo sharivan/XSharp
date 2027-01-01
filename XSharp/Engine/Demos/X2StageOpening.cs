@@ -5,7 +5,7 @@ using static XSharp.Engine.Demos.StageReadySequence;
 namespace XSharp.Engine.Demos;
 
 /// <summary>X2 US normal stage entrance after the camera fill.</summary>
-public readonly record struct X2StageOpening
+public readonly record struct X2StageOpening : IStageReady
 {
     private const int FirstScript = 0xC7D1;
     public int Remaining { get; }
@@ -17,7 +17,7 @@ public readonly record struct X2StageOpening
     public int Image { get; }
 
     /// <summary>Remaining hidden ticks of the initialized HUD task at $1D04.</summary>
-    public int DisplayDelay => Remaining is > FirstVisible and < Allocated ? Remaining - FirstVisible - 1 : 0;
+    public int DisplayDelay => StageReadySequence.HiddenTicks(Remaining);
 
     /// <summary>Allocate the normal READY task as at $00:9868, before its first update.</summary>
     public static X2StageOpening BeginReady() => new(Allocated);
@@ -42,7 +42,7 @@ public readonly record struct X2StageOpening
         // have different dispatch paths. Only resume normal Maverick stages.
         if (ram.Length < 8192 || ram[0x1FAD] is < 1 or > 8 || ram[0x1FB2] != 0 ||
             ram[0xD0] != 2 || ram[0xD1] != 4 || ram[0xD2] != 2 || ram[0x9D9] != 0) return 0;
-        var ready = ram.Slice(0x1CF8, 32);
+        var ready = ram.Slice(X2X3Address, 32);
         if (ram[0xD3] == 1 && ready[0] != 0 && ready[10] == 10)
             return ready[1] switch
             {

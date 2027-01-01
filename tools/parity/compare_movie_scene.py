@@ -804,7 +804,8 @@ def compare_records(trace, identity, inputs, read_native, pin, entry=None, root=
             if animation is not None:
                 animation.observe(frame, row['entities'], data, score, row['player'])
             if native:
-                actors = row['entities']
+                from movie_scene_ready import include_ready
+                actors = include_ready(identity['game'], row['entities'], row['other']['timing'])
                 if identity['game'] == 'x2':
                     from movie_scene_armor_x2 import include_followers
                     actors = include_followers(actors, row['player'])

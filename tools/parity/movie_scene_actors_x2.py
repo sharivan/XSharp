@@ -5,6 +5,7 @@ from movie_scene_strike_chain_x2 import (HOOK, LINK, WEAPONS, hook_selector, lin
                                          related_measurements as strike_chain_measurements)
 from movie_scene_event_links_x2 import life_marker, lock_marker
 import movie_scene_armor_x2 as armor
+import movie_scene_ready as ready
 
 # All non-player dispatcher ranges. Class-specific status bytes are not generic.
 POOLS = (
@@ -132,6 +133,8 @@ def image_measurements(image, slot):
 def dispatch(pool, actor):
     """Use a reviewed adapter or the original X2 roster ID. Do not infer IDs from slot contents."""
     kind = actor['type']
+    if pool == 'effect' and kind == ready.TYPES['x2']:
+        return 0x0A
     if pool == 'pool0AE8' and kind == armor.FOLLOWER:
         selector = (actor.get('nativeActor') or {}).get('dispatch')
         return 0 if type(selector) is int and selector == 0 else None
@@ -369,6 +372,8 @@ def linked_controller(actor, slot, details, control):
 
 
 def measurements(pool, actor, slot):
+    if pool == 'effect' and slot[10] == 0x0A and actor['type'] == ready.TYPES['x2']:
+        return ready.measurements(actor, slot)
     kind = actor['type']
     details = actor.get('nativeActor') or {}
     control = details.get('controller') or {}

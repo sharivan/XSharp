@@ -5,7 +5,7 @@ using static XSharp.Engine.Demos.StageReadySequence;
 namespace XSharp.Engine.Demos;
 
 /// <summary>X3 US loading, camera fill and READY. One tick per accepted movie input.</summary>
-public readonly record struct X3StageOpening
+public readonly record struct X3StageOpening : IStageReady
 {
     private const int FirstScript = 0xAAC4;
     private const int RowHeight = 32;
@@ -51,7 +51,7 @@ public readonly record struct X3StageOpening
             ram[0xD1] != 4 || ram[0xD3] != 1 || ram[0x9D9] != 0) return 0;
         if (ram[0xD2] == 2)
         {
-            var ready = ram.Slice(0x1CF8, 32);
+            var ready = ram.Slice(X2X3Address, 32);
             if (ready[0] == 0 || ready[10] != 10) return 0;
             return ready[1] switch
             {

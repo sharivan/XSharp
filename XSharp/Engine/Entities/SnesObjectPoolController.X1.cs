@@ -438,10 +438,9 @@ public sealed partial class SnesObjectPoolController
                 // $88:EA48 replaces the spawn sequence with the display
                 // toggle. $83:E749 stores only +1E, leaving +1F intact.
                 var fragment = load.OriginalControl;
-                bool front = load.Fragment == XSharp.Gameplay.X1.X1TombotEffectKind.FrontFragment;
-                Selector(actor, 0x30, actor.Alive ? (fragment.Parity ? 1 : 0) : (front ? 6 : 5));
+                Selector(actor, 0x30, load.FragmentParameter);
                 Pool.WriteRetainedByte(owner, 0x11, load.SourceAttributes);
-                Pool.WriteRetainedByte(owner, 0x12, front ? (byte)6 : (byte)4);
+                Pool.WriteRetainedByte(owner, 0x12, load.FragmentQueue);
                 if (!actor.Alive) return;
                 var image = fragment.Animation;
                 RetainX1Image(actor, image.Remaining, image.ScriptAddress, 0x64, image.Frame | 0x80);

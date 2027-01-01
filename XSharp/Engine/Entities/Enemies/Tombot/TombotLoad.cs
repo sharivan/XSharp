@@ -15,6 +15,11 @@ public class TombotLoad : SpriteEffect, IX1GravityPoolEffect
     public override bool UpdateAfterCamera => Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X1;
     byte IX1GravityPoolEffect.StoredGravity => 0x30;
     public X1TombotEffectKind Fragment { get; set; }
+    internal byte FragmentQueue => Fragment == X1TombotEffectKind.FrontFragment ? (byte)6 : (byte)4;
+    internal byte FragmentParameter => Alive
+        ? (OriginalControl.Parity ? (byte)1 : (byte)0)
+        : Fragment == X1TombotEffectKind.FrontFragment ? (byte)6 : (byte)5;
+    protected override byte? OriginalObjectQueue => FragmentQueue;
     public X1TombotEffectControl OriginalControl { get; } = new();
     private long initializedFrame;
     public override bool InitializeInCurrentUpdate => true;
@@ -74,6 +79,7 @@ public class TombotTakeoffDust : SpriteEffect, IX1GravityPoolEffect
     public override bool InitializeInCurrentUpdate => true;
     protected override bool AutomaticallyRetireOffscreen => false;
     byte IX1GravityPoolEffect.StoredGravity => 0x10;
+    protected override byte? OriginalObjectQueue => 0;
     protected override void OnCreate()
     {
         base.OnCreate();DefaultDirection=Direction.LEFT;SpriteSheetName="TombotDust";SetAnimationNames("Expand");InitialAnimationName="Expand";

@@ -4,6 +4,7 @@ An address and dispatcher can be shared by different variants and lifetimes.
 Only compare registers whose meaning is known for the particular controller.
 """
 import movie_scene_armor_x3 as armor
+import movie_scene_ready as ready
 from movie_scene_actor_fields import palette, position, velocity
 from movie_scene_arm_orb_x3 import ORB, ORB_TRAIL, reader_selector, related_measurements
 
@@ -102,6 +103,8 @@ DYNAMIC = {
 
 def dispatch(pool, actor):
     kind = actor['type']
+    if pool == 'effect' and kind == ready.TYPES['x3']:
+        return 0x0A
     if pool == 'pool0AE8' and kind == armor.FOLLOWER:
         selector = (actor.get('nativeActor') or {}).get('dispatch')
         return 0 if type(selector) is int and selector == 0 else None
@@ -348,6 +351,8 @@ def body(actor, slot, details):
 
 
 def measurements(pool, actor, slot):
+    if pool == 'effect' and slot[10] == 0x0A and actor['type'] == ready.TYPES['x3']:
+        return ready.measurements(actor, slot)
     if pool == 'pool0AE8' and actor['type'] == armor.FOLLOWER:
         return armor.measurements(actor, slot)
     details = actor.get('nativeActor') or {}

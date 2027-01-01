@@ -39,7 +39,7 @@ class PortReplayTests(unittest.TestCase):
         for key, player, actors, unavailable in (
             ('iceless', 419, 259, 848), ('walls', 1150, 176, 1160),
             ('opening', 3702, 11417, 3929), ('capsule', 1610, 5274, 1323),
-            ('ride', 5111, 17371, 9471),
+            ('ride', 5111, 17575, 9495),
         ):
             route = self.report['routes'][key]
             with self.subTest(route=key):
@@ -52,7 +52,7 @@ class PortReplayTests(unittest.TestCase):
                     self.assertEqual(layers[field], sum(v[i] for v in layers['byField'].values()))
         ride = self.report['routes']['ride']['layers']['byField']
         self.assertEqual(ride['enemy'], [3834, 0, 7428])
-        self.assertEqual(ride['effect'], [8092, 0, 1953])
+        self.assertEqual(ride['effect'], [8296, 0, 1977])
         self.assertEqual(ride['item'], [1999, 0, 36])
 
     def test_penguin_children_keep_the_parent_and_animation_on_the_last_dispatch(self):
@@ -74,7 +74,7 @@ class PortReplayTests(unittest.TestCase):
                 'walls': (176, 0, 88, None),
                 'opening': (25625, 0, 7618, None),
                 'capsule': (6097, 0, 15284, None),
-                'ride': (41705, 0, 23250, None),
+                'ride': (42090, 0, 23338, None),
         }.items():
             with self.subTest(route=key):
                 counts = self.report['routes'][key]['order']
@@ -85,20 +85,38 @@ class PortReplayTests(unittest.TestCase):
     def test_opening_bat_trails_keep_their_slots_and_animation_clocks(self):
         route = self.report['routes']['opening']
         effects = route['pools']['effect']
-        self.assertEqual((effects['occupied'], effects['matched'], effects['unlinked']), (5532, 5405, 127))
-        self.assertEqual(effects['firstMismatch'], {'unlinked': 0})
+        self.assertEqual((effects['occupied'], effects['matched'], effects['unlinked']), (5532, 5532, 0))
+        self.assertEqual(effects['firstMismatch'], {})
         self.assertEqual((effects['selectorMismatch'], effects['emptyLinked']), (0, 0))
         self.assertEqual(effects['fields']['different'], 0)
         for field in ('image', 'imageTimer', 'animationCursor', 'animationFlags'):
-            self.assertEqual(effects['fields']['byField'][field], [3918 + 18, 0, 0])
+            self.assertEqual(effects['fields']['byField'][field], [3918 + 18 + 127, 0, 0])
         self.assertEqual(route['layers']['byField']['effect'], [4036, 0, 1369])
-        # The 127 missing observations are one object in the loading interval.
+        # READY belongs to the stage task, including the blink. Its +$0E
+        # does not imply that the HUD submitted a visible object tile.
+        for field in ('enabled', 'delay'):
+            self.assertEqual(effects['fields']['byField'][field], [127, 0, 0])
         raw = port.capture('opening')
         for sample in range(128):
             start = sample * 8192 + 0x1CE8
             self.assertEqual(raw[start], int(sample < 127))
             if sample < 127:
                 self.assertEqual(raw[start + 10:start + 12], bytes((10, 0)))
+
+    def test_every_occupied_record_has_one_owner_and_one_selector(self):
+        total = 0
+        for name, route in self.report['routes'].items():
+            for pool, values in route['pools'].items():
+                with self.subTest(route=name, pool=pool):
+                    total += values['occupied']
+                    self.assertEqual(values['matched'], values['occupied'])
+                    self.assertEqual(values['emptyLinked'], 0)
+                    self.assertEqual(values['fields']['different'], 0)
+        self.assertEqual(total, 71099)
+        effects = self.report['routes']['ride']['pools']['effect']['fields']
+        self.assertEqual(effects['byField']['source'], [6 + 22, 0, 0])
+        self.assertEqual(effects['byField']['position'], [10273, 0, 0])
+        self.assertEqual(effects['byField']['animationCursor'], [7669, 0, 0])
 
     def test_each_hardware_button_has_its_own_host_bit(self):
         for i, button in enumerate('B Y Select Start Up Down Left Right A X L R'.split()):

@@ -201,6 +201,16 @@ internal static partial class MovieSceneActors
         },
         RayBit { OriginalControl: var rabbit } => new { rabbit.Phase, script = X1Script(rabbit.Animation) },
         Tombot { OriginalControl: var flyer } => new { flyer.Phase, script = X1Script(flyer.Animation) },
+        TombotLoad { OriginalControl: var debris } load => new
+        {
+            parameter = load.FragmentParameter,
+            tick = debris.Remaining, queue = load.FragmentQueue,
+            gravity = ((IX1GravityPoolEffect)load).StoredGravity, script = X1Script(debris.Animation)
+        },
+        TombotTakeoffDust dust => new
+        {
+            gravity = ((IX1GravityPoolEffect)dust).StoredGravity, script = X1Script(dust.OriginalControl.Animation)
+        },
         SnowShooter { OriginalControl: var shooter } => new
         {
             shooter.Phase, shooter.Counter, script = X1Script(shooter.Animation)

@@ -1944,32 +1944,40 @@
         },
         "effect": {
           "occupied": 5532,
-          "matched": 5405,
-          "unlinked": 127,
+          "matched": 5532,
+          "unlinked": 0,
           "ambiguous": 0,
           "selectorMismatch": 0,
           "unmappedSelector": 0,
           "emptyLinked": 0,
-          "firstMismatch": {
-            "unlinked": 0
-          },
+          "firstMismatch": {},
           "fields": {
-            "equal": 37268,
+            "equal": 38284,
             "different": 0,
             "unavailable": 0,
             "byField": {
               "animationCursor": [
-                3936,
+                4063,
                 0,
                 0
               ],
               "animationFlags": [
-                3936,
+                4063,
                 0,
                 0
               ],
               "animationFrame": [
                 550,
+                0,
+                0
+              ],
+              "delay": [
+                127,
+                0,
+                0
+              ],
+              "enabled": [
+                127,
                 0,
                 0
               ],
@@ -1979,12 +1987,12 @@
                 0
               ],
               "image": [
-                3936,
+                4063,
                 0,
                 0
               ],
               "imageTimer": [
-                3936,
+                4063,
                 0,
                 0
               ],
@@ -1994,7 +2002,7 @@
                 0
               ],
               "lifecycle": [
-                4647,
+                4774,
                 0,
                 0
               ],
@@ -2004,7 +2012,7 @@
                 0
               ],
               "position": [
-                4647,
+                4774,
                 0,
                 0
               ],
@@ -3112,9 +3120,9 @@
         "firstDifference": {}
       },
       "layers": {
-        "equal": 22482,
+        "equal": 22686,
         "different": 0,
-        "unavailable": 9773,
+        "unavailable": 9797,
         "byField": {
           "child": [
             2356,
@@ -3122,9 +3130,9 @@
             38
           ],
           "effect": [
-            8092,
+            8296,
             0,
-            1953
+            1977
           ],
           "enemy": [
             3834,
@@ -3150,9 +3158,9 @@
         "firstDifference": {}
       },
       "order": {
-        "equal": 41705,
+        "equal": 42090,
         "different": 0,
-        "unavailable": 23250,
+        "unavailable": 23338,
         "firstUnavailable": {
           "frame": 29,
           "address": 6440,
@@ -3699,27 +3707,25 @@
         },
         "effect": {
           "occupied": 10273,
-          "matched": 10045,
+          "matched": 10273,
           "unlinked": 0,
           "ambiguous": 0,
           "selectorMismatch": 0,
-          "unmappedSelector": 228,
+          "unmappedSelector": 0,
           "emptyLinked": 0,
-          "firstMismatch": {
-            "unmappedSelector": 688
-          },
+          "firstMismatch": {},
           "fields": {
-            "equal": 92030,
+            "equal": 94224,
             "different": 0,
             "unavailable": 0,
             "byField": {
               "animationCursor": [
-                7441,
+                7669,
                 0,
                 0
               ],
               "animationFlags": [
-                7441,
+                7669,
                 0,
                 0
               ],
@@ -3749,17 +3755,17 @@
                 0
               ],
               "gravity": [
-                2318,
+                2426,
                 0,
                 0
               ],
               "image": [
-                7441,
+                7669,
                 0,
                 0
               ],
               "imageTimer": [
-                7441,
+                7669,
                 0,
                 0
               ],
@@ -3769,12 +3775,12 @@
                 0
               ],
               "lifecycle": [
-                10045,
+                10273,
                 0,
                 0
               ],
               "parameter": [
-                10045,
+                10273,
                 0,
                 0
               ],
@@ -3784,12 +3790,12 @@
                 0
               ],
               "position": [
-                10045,
+                10273,
                 0,
                 0
               ],
               "queue": [
-                947,
+                975,
                 0,
                 0
               ],
@@ -3799,7 +3805,12 @@
                 0
               ],
               "sheet": [
-                2438,
+                2508,
+                0,
+                0
+              ],
+              "source": [
+                28,
                 0,
                 0
               ],
@@ -3809,7 +3820,7 @@
                 0
               ],
               "tick": [
-                1491,
+                1519,
                 0,
                 0
               ],
@@ -3819,17 +3830,17 @@
                 0
               ],
               "velocity": [
-                3375,
+                3403,
                 0,
                 0
               ],
               "verticalVelocity": [
-                3440,
+                3520,
                 0,
                 0
               ],
               "visible": [
-                10044,
+                10272,
                 0,
                 0
               ]

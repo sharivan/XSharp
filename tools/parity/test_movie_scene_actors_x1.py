@@ -276,6 +276,72 @@ class MovieSceneActorsX1Tests(unittest.TestCase):
         self.assertNotIn('velocity', fields)
         self.assertNotIn('image', fields)
 
+    def test_vehicle_smoke_distinguishes_stationary_and_attached_records(self):
+        armor = 'XSharp.Objects.X1.RideArmorEffect'
+        for variant, code, sheet in ((11, 0x10, 0x4A), (12, 0x2C, 0x4F), (13, 0x2C, 0x4F)):
+            with self.subTest(variant=variant):
+                slot = record(code, phase=1, parameter=variant, size=32)
+                slot[12:14] = bytes.fromhex('18 0e')
+                slot[19:24] = bytes((2, 0xE5, 0xC3, sheet, 0xA2))
+                slot[26:30] = bytes.fromhex('44 33 22 11')
+                actor = entity(armor, details=dict(parameter=variant, source=0x0E18, image=34,
+                                                    remaining=2, cursor=0xC3E5, flags=0, sheet=sheet))
+                self.assertEqual(code, dispatch('effect', actor))
+                fields = measurements('effect', actor, slot)
+                self.assertNotIn('velocity', fields)
+                self.assertEqual(variant != 11, 'source' in fields)
+                for key in ('visible', 'sheet', 'image', 'imageTimer', 'animationCursor', 'animationFlags'):
+                    self.assertEqual(*fields[key], key)
+                slot[11] ^= 1
+                changed = measurements('effect', actor, slot)
+                self.assertNotEqual(*changed['parameter'])
+                self.assertNotIn('image', changed)
+        for value in (None, True, '11', 11.0, 14):
+            self.assertIsNone(dispatch('effect', entity(armor, details={'parameter': value})))
+        self.assertIsNone(dispatch('effect', entity(armor + 'Proxy', details={'parameter': 12})))
+
+    def test_wall_and_takeoff_smoke_have_distinct_motion_and_clocks(self):
+        script = dict(image=3, remaining=6, cursor=0xAE40, flags=0)
+        for wall in (False, True):
+            slot = record(0x10 if wall else 0x31, phase=1, parameter=13 if wall else 0, size=32)
+            slot[19:24] = bytes.fromhex('06 40 ae 17 83')
+            slot[26:31] = bytes.fromhex('1a 92 10 00 10')
+            actor = (entity('Effects.X1WallSlideDust', details=script) if wall else
+                     entity('Enemies.Tombot.TombotTakeoffDust', details=dict(script=script, gravity=16)))
+            actor['velocity'] = [0, -4096]
+            self.assertEqual(slot[10], dispatch('effect', actor))
+            fields = measurements('effect', actor, slot)
+            self.assertNotIn('velocity', fields)
+            self.assertEqual(not wall, 'verticalVelocity' in fields)
+            if not wall:
+                self.assertEqual(*fields['verticalVelocity'])
+                self.assertEqual(*fields['gravity'])
+            self.assertEqual((False, False), fields['visible'])
+            self.assertEqual((0xAE40, 0xAE40), fields['animationCursor'])
+            slot[19] = 1
+            self.assertEqual((1, 6), measurements('effect', actor, slot)['imageTimer'])
+
+    def test_tombot_fragments_replace_the_variant_with_display_parity(self):
+        slot = record(0x30, phase=1, parameter=0, size=32)
+        slot[2], slot[14], slot[15], slot[18], slot[30] = 255, 1, 0x80, 6, 0x30
+        slot[19:24] = bytes.fromhex('01 de ce 64 96')
+        slot[26:30] = bytes.fromhex('80 ff d0 ff')
+        actor = entity('Enemies.Tombot.TombotLoad', details=dict(
+            parameter=0, tick=255, gravity=0x30, queue=6,
+            script=dict(image=22, cursor=0xCEDE, remaining=1, flags=128)))
+        actor['velocity'] = [-32768, 12288]
+        self.assertEqual(0x30, dispatch('effect', actor))
+        fields = measurements('effect', actor, slot)
+        for key in ('position', 'lifecycle', 'visible', 'velocity', 'parameter', 'tick', 'gravity', 'queue',
+                    'image', 'animationCursor', 'imageTimer', 'animationFlags'):
+            self.assertEqual(*fields[key], key)
+        slot[11], slot[14], slot[18] = 1, 0x81, 4
+        fields = measurements('effect', actor, slot)
+        self.assertEqual((1, 0), fields['parameter'])
+        self.assertEqual((True, False), fields['visible'])
+        self.assertEqual((4, 6), fields['queue'])
+        self.assertIsNone(dispatch('effect', entity('Enemies.Tombot.TombotLoadProxy')))
+
     def test_snowball_fragments_keep_their_own_slot_clock_while_hidden(self):
         slot = record(0x2B, phase=1, parameter=0x20, size=32)
         slot[15], slot[16], slot[19], slot[22], slot[23], slot[30] = 0x80, 2, 6, 0x8B, 0x8A, 0x40

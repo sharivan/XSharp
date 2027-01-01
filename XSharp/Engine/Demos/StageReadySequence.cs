@@ -3,14 +3,29 @@ using System.Buffers.Binary;
 
 namespace XSharp.Engine.Demos;
 
+internal interface IStageReady
+{
+    int Remaining { get; }
+    bool HasReady { get; }
+    bool Enabled { get; }
+    int Script { get; }
+    int Ticks { get; }
+    int Image { get; }
+}
+
 /// <summary>Common READY program at X1 $AF:AF76, X2 $2F:C7D1 and X3 $3F:AAC4.</summary>
 internal static class StageReadySequence
 {
+    internal const int X2X3Address = 0x1CF8;
     private const int LastEntry = 24;
     private const int Delay = 32;
-    private const int Terminal = 1;
+    internal const int Terminal = 1;
     internal const int FirstVisible = 12 * 2 + 10 + 12 * 8;
     internal const int Allocated = FirstVisible + Delay + 2;
+
+    // The initial reservation does not consume the hidden delay.
+    internal static int HiddenTicks(int remaining) =>
+        remaining is > FirstVisible and < Allocated ? remaining - FirstVisible - 1 : 0;
 
     // $AF:AF76..AFC1. The terminal opcode repeats image 12 once before
     // $81:F091 releases the HUD. The first update consumes its own tick.

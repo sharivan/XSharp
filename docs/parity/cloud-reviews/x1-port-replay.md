@@ -10,9 +10,9 @@ ensaio. Nenhum desses resultados certifica um filme inteiro.
 | --- | ---: | ---: | ---: | ---: |
 | Iceless, Heart Tank de Kuwanger | 419 | 17.011 / 0 | 1.404 / 1.404 | 8.089 / 0 |
 | Paredes de Kuwanger, controle com três inimigos derrotados | 1.150 | 46.068 / 0 | 3.546 / 3.546 | 18.645 / 0 |
-| Início de Penguin e caverna | 3.830 | 144.245 / 0 | 19.889 / 20.016 | 141.190 / 0 |
+| Início de Penguin e caverna | 3.830 | 144.245 / 0 | 20.016 / 20.016 | 142.206 / 0 |
 | Cápsula de Penguin, início independente | 1.610 | 58.769 / 0 | 9.916 / 9.916 | 65.336 / 0 |
-| Saída da cápsula, Ride Armor, portas e luta | 5.413 | 204.387 / 0 | 35.989 / 36.217 | 315.394 / 0 |
+| Saída da cápsula, Ride Armor, portas e luta | 5.413 | 204.387 / 0 | 36.217 / 36.217 | 317.588 / 0 |
 
 Uma ocupação é um endereço ocupado durante uma amostra. O leitor exige um
 único proprietário ativo no endereço e o mesmo seletor de rotina. As
@@ -23,9 +23,9 @@ pode coincidir sem que exista uma leitura da sua próxima animação.
 
 ## Prioridades gráficas
 
-Das 46.489 comparações com dados disponíveis, 11.992 são de X e 34.497
+Das 46.693 comparações com dados disponíveis, 11.992 são de X e 34.701
 dos outros sprites. Todas coincidiram. O campo `layers` separa essas
-medições dos demais resultados e registra as 17.161 visitas sem comparação
+medições dos demais resultados e registra as 17.185 visitas sem comparação
 possível. Entre elas há 128 amostras de preparação e 302 com X oculto.
 A visita de um objeto corresponde a uma observação em um quadro.
 
@@ -35,7 +35,7 @@ A visita de um objeto corresponde a uma observação em um quadro.
 | Paredes | 1.326 | 0 | 1.160 |
 | Início | 15.119 | 0 | 4.057 |
 | Cápsula | 6.884 | 0 | 1.323 |
-| Ride Armor | 22.482 | 0 | 9.773 |
+| Ride Armor | 22.686 | 0 | 9.797 |
 
 Antes das correções, 116 visitas de Tombot no percurso da Ride Armor
 usavam OBJ2 em vez de OBJ3, a partir do quadro 830. As pequenas explosões
@@ -60,11 +60,11 @@ ordem interna indeterminada.
 | Paredes | 176 | 0 | 88 | — |
 | Início | 25.625 | 0 | 7.618 | — |
 | Cápsula | 6.097 | 0 | 15.284 | — |
-| Ride Armor | 41.705 | 0 | 23.250 | — |
+| Ride Armor | 42.090 | 0 | 23.338 | — |
 
 A primeira medição apontava 14.617 divergências na ordem de envio. Com as
-filas e a ordem de processamento de X1, os 73.901 pares comparáveis
-coincidiram. Outros 46.460 pares continuam sem ordem comprovada. Os totais
+filas e a ordem de processamento de X1, os 74.286 pares comparáveis
+coincidiram. Outros 46.548 pares continuam sem ordem comprovada. Os totais
 incluem os rastros de Batton Bone, a alavanca de Penguin e os efeitos de gelo e neve.
 Essas medidas descrevem a ordem de desenho. A sobreposição de pixels
 depende também da imagem, do recorte e da posição de cada peça.
@@ -75,10 +75,19 @@ A fase de Penguin contém 3.918 observações do efeito $10/$0C e 18 da
 faísca de salto na parede $10/$0E. Ambos usam o mesmo grupo de memória.
 A primeira comparação confundia os dois no quadro 2.020. Agora a posição,
 a visibilidade, o parâmetro, o índice da imagem, o contador, o endereço
-e as marcas da animação coincidem nos registros identificados. As 127
-ocupações de efeito sem correspondência vêm de $1CE8, tipo $0A/$00,
-nas amostras de preparação de 0 a 126. A recuperação do lado do contato e da marca de dano
-de Spiky resolveu as cinco diferenças de campos do grupo de inimigos.
+e as marcas da animação coincidem nos registros identificados.
+A recuperação do lado do contato e da marca de dano de Spiky resolveu
+as cinco diferenças de campos do grupo de inimigos.
+
+### READY
+
+Na abertura, as 127 ocupações restantes pertencem à tarefa da fase em
+$1CE8, tipo $0A. A [leitura da tarefa](../../../tools/parity/movie_scene_ready.py)
+usa o estado do comando aceito, incluindo a amostra inicial. A última
+célula está marcada em 126 e a reserva é liberada em 127. O piscar
+mantém a tarefa ativa até nas células em branco. Por isso o teste
+verifica a habilitação, o centro e a animação do aviso sem atribuir
+uma camada de sprite ao controlador lógico.
 
 ### Fragmentos das bolas de neve e travessia da porta
 
@@ -137,8 +146,18 @@ observa a derrota e libera o registro em 4.347, mesmo com os sprites
 congelados. As 2.369 novas ocupações incluem 1.230 da neve, 1.092 das
 esculturas e 47 dos tiros. Todos os 2.394 registros de projéteis do
 percurso têm um vínculo único, com 32.811 comparações de campos iguais.
-Das 36.217 ocupações da rota, 228 efeitos ainda não têm seletor
-identificado. No início de Penguin há 127 efeitos sem vínculo.
+As 228 ocupações restantes correspondem a 80 nuvens de partida e 28
+fragmentos de Tombot, 50 nuvens de deslizamento na parede e 70 efeitos
+da armadura. Dos últimos, 42 marcam pousos. Os seis efeitos de salto e
+os 22 de impacto seguem o endereço $0E18. Só esses dois últimos grupos
+substituem o vínculo em +$0C. As velocidades antigas do efeito parado
+não entram na comparação.
+
+Cada uma das 71.099 ocupações tem agora um proprietário e um seletor
+de rotina compatíveis. Não há vínculos com vagas vazias. Ainda faltam
+1.710 leituras de campos dos inimigos na abertura e 129 de animação
+de tiros no último percurso. A identificação de uma vaga cobre apenas
+uma parte da verificação da cena.
 
 ## Reprodução
 
@@ -225,8 +244,7 @@ ordem, controles e extensão dos registros.
 - No último percurso, o teste termina antes das 15 amostras da próxima
   cena. Posição, velocidade, câmera, vida e gerador aleatório coincidem em
   5.413 amostras. O desembarque em 873, a posse da arma em 4.850 e o
-  brilho em 5.382 já coincidem. Há objetos filhos e efeitos sem correspondência
-  na sala da luta. A análise do último trecho deve preservar
+  brilho em 5.382 já coincidem. A análise do último trecho deve preservar
   as [transições já cobertas](../x1-penguin-end-boundary.md).
 
 ## Limites da câmera na cápsula
@@ -276,10 +294,11 @@ Na rota isolada, todas as 9.916 ocupações têm um dono, sem diferenças nos
 (730), o retrato (473), a janela (655), a troca da armadura (83), as partículas
 (2.778) e o cristal (9). A rota que parte de READY identifica mais 2.167
 ocupações. No fim da luta, a mesma leitura do cristal identifica outras nove.
-Os nove registros do cristal de vitória divergem nas frações de posição.
-O teste isolado inicializa a memória desocupada com os bytes da captura.
-O percurso completo precisa conservar esses bytes entre os usuários do mesmo
-endereço. O [relatório](x1-port-replay.json) mantém essa diferença.
+Na primeira medição, as nove frações de posição do cristal de vitória
+divergiam. O teste isolado inicia a memória desocupada com os bytes da
+captura. No percurso completo, os usuários anteriores da vaga agora
+preservam as frações. O [relatório](x1-port-replay.json) confere a
+posição das 10.273 ocupações de efeito da rota.
 
 ## Quando a cápsula já entregou as botas
 
@@ -338,7 +357,7 @@ jogos, cuja duração ainda precisa de confirmação independente.
 
 Os 11.262 registros ocupados no grupo de inimigos têm identificação
 única, com 106.210 campos iguais. O resultado se limita a esse grupo.
-Ainda há diferenças em efeitos e projéteis, além de objetos sem identificação.
+Os demais grupos têm contagens e lacunas próprias na tabela inicial.
 
 ## Eventos das portas
 

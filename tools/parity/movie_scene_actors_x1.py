@@ -4,6 +4,7 @@ Only observe fields owned by the current native controller. Recycled slots can
 still hold the preceding owner's animation or speeds on their reservation tick.
 """
 from movie_scene_actor_fields import position, velocity
+import movie_scene_ready as ready
 import movie_scene_x1_capsule as capsule
 
 
@@ -35,6 +36,11 @@ PENGUIN_SCULPTURE = ENEMY + 'Bosses.ChillPenguin.PenguinSculpture'
 FLASH = EFFECT + 'X1MovementFlash'
 ARMOR_TRAIL = X1 + 'IntroArmorTrail'
 ARMOR_DUST = OBJECT + 'RideArmorDust'
+ARMOR_EFFECT = OBJECT + 'RideArmorEffect'
+WALL_DUST = EFFECT + 'X1WallSlideDust'
+READY = ready.TYPES['x1']
+TOMBOT_DUST = ENEMY + 'Tombot.TombotTakeoffDust'
+TOMBOT_FRAGMENT = ENEMY + 'Tombot.TombotLoad'
 ARMOR_FLASH = X1 + 'IntroArmorFlash'
 DIALOGUE = CORE + 'HUD.Dialogue'
 WINDOW_PHASES = {'WaitForResources': [0, 0], 'Initialize': [0, 1], 'Opening': [1, 0],
@@ -98,6 +104,7 @@ SELECTORS = {
         ENEMY + 'TurnCannon.TurnCannonSmoke': 9, EFFECT + 'X1HurtPulse': 0x0B,
         X1 + 'RoadAttackerDebris': 0x0F, X1 + 'CrusherBurst': 0x10, TORTOISE_LAUNCH: 0x10,
         SNOWBALL_DUST: 0x10, SNOWBALL_DEBRIS: 0x2B, BATTON_TRAIL: 0x10,
+        READY: 0x0A, WALL_DUST: 0x10, TOMBOT_DUST: 0x31, TOMBOT_FRAGMENT: 0x30,
         PENGUIN_SHARD: 8, PENGUIN_BLOCK: 8,
         X1 + 'CrusherChain': 0x11, X1 + 'CrusherDebris': 0x12, LIGHT: 0x19,
         BOSS + 'BeeBladerRotor': 0x1F, X1 + 'HighwayCar': 0x21,
@@ -123,6 +130,11 @@ def dispatch(pool, actor):
     if pool == 'shot' and name == WEAPON + 'BusterLemon':
         dash = details.get('dashLemon')
         return (6 if dash else 0) if type(dash) is bool else None
+    if pool == 'effect' and name == ARMOR_EFFECT:
+        variant = details.get('parameter')
+        if type(variant) is int and variant in (11, 12, 13):
+            return 0x10 if variant == 11 else 0x2C
+        return None
     if pool == 'effect' and name == ARMOR_TRAIL:
         jump = details.get('jump')
         return (0x2C if jump else 0x10) if type(jump) is bool else None
@@ -582,9 +594,30 @@ def effect_fields(actor, slot, details, fields):
         fields['visible'] = bool(slot[14]), actor.get('visible')
         fields['image'] = slot[23] & 127, (actor.get('animation') or {}).get('frame')
         return
-    if code in (2, 9, 0x0B, 0x0F, 0x10, 0x11, 0x12, 0x1F, 0x2B, 0x2C, 0x2D, 0x31):
+    if code in (2, 9, 0x0B, 0x0F, 0x10, 0x11, 0x12, 0x1F, 0x2B, 0x2C, 0x2D, 0x30, 0x31):
         fields['visible'] = bool(slot[14] & 128), actor.get('visible')
-    if name in (FLASH, BATTON_TRAIL, TORTOISE_LAUNCH, ARMOR_TRAIL, ARMOR_FLASH, ARMOR_DUST,
+    if name == ARMOR_EFFECT:
+        # $83:CD18 writes a source word only for followers. The landing
+        # trail keeps both old speed words and the previous +$0C.
+        if code == 0x2C:
+            fields['source'] = word(slot, 12), details.get('source')
+        fields['sheet'] = slot[22], details.get('sheet')
+        clock(fields, slot, details)
+        return
+    if name in (TOMBOT_DUST, TOMBOT_FRAGMENT):
+        # $88:EA48 toggles +$0B before each fragment's bounds test. The
+        # takeoff plume instead uses $82:F905 and keeps the old X speed.
+        clock(fields, slot, details.get('script') or {})
+        fields['gravity'] = slot[30], details.get('gravity')
+        if name == TOMBOT_FRAGMENT:
+            fields['velocity'] = velocity(actor, slot)
+            fields['parameter'] = slot[11], details.get('parameter')
+            fields['tick'] = slot[2], details.get('tick')
+            fields['queue'] = slot[18], details.get('queue')
+        else:
+            fields['verticalVelocity'] = vertical(actor, slot)
+        return
+    if name in (FLASH, BATTON_TRAIL, TORTOISE_LAUNCH, ARMOR_TRAIL, ARMOR_FLASH, ARMOR_DUST, WALL_DUST,
                 EFFECT + 'X1HurtPulse', EFFECT + 'X1DashDust', EFFECT + 'X1BossSmoke',
                 ENEMY + 'TurnCannon.TurnCannonSmoke'):
         clock(fields, slot, details)
@@ -793,6 +826,8 @@ def measurements(pool, actor, slot):
         return {}
     if pool == 'enemy' and code == 0x1A:
         return carrier_fields(actor, slot, details)
+    if pool == 'effect' and code == 0x0A and name == READY:
+        return ready.measurements(actor, slot)
     if pool == 'effect' and code == 8 and name in (PENGUIN_BLOCK, PENGUIN_SHARD):
         # $81:BF8F can allocate behind the small-effect scan. The owner,
         # integer positions and launch speeds are valid before dispatch.
@@ -907,7 +942,8 @@ def measurements(pool, actor, slot):
                     FLASH: 14 if code == 0x10 else 1, EFFECT + 'X1HurtPulse': 0,
                     EFFECT + 'X1DashDust': 0, EFFECT + 'X1BossSmoke': 0x80,
                     ARMOR_FLASH: 0x0D, ARMOR_TRAIL: 0x0C if code == 0x2C else 0x0B,
-                    ARMOR_DUST: 0, X1 + 'CrusherBurst': 0,
+                    ARMOR_DUST: 0, ARMOR_EFFECT: details.get('parameter'), WALL_DUST: 13, TOMBOT_DUST: 0,
+                    X1 + 'CrusherBurst': 0,
                     TORTOISE_LAUNCH: 0x28, SNOWBALL_DUST: 0x27, BATTON_TRAIL: 0x0C}.get(name)
         if expected is not None:
             fields['parameter'] = slot[11], expected

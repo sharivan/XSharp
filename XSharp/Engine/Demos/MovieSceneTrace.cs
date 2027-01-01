@@ -425,6 +425,36 @@ public sealed class MovieSceneTrace
         };
     }
 
+    // READY belongs to the stage task, outside the entity collection.
+    // Read the accepted input state, independently of video presentation.
+    internal static object ObserveReady(IStageReady task, Vector center)
+    {
+        if (task is not { HasReady: true })
+            return null;
+        return new
+        {
+            slot = task is X1StageOpening ? X1StageOpening.ReadyAddress : StageReadySequence.X2X3Address,
+            initialized = task.Remaining < StageReadySequence.Allocated, task.Enabled,
+            position = Raw(center), delay = StageReadySequence.HiddenTicks(task.Remaining),
+            image = task.Image, remaining = task.Ticks, cursor = task.Script,
+            flags = task.Remaining == StageReadySequence.Terminal ? 0x80 : 0
+        };
+    }
+
+    private object ReadyTask(Camera camera)
+    {
+        if (camera == null || engine.Demo.ReadyRemaining <= 0)
+            return null;
+        IStageReady task = engine.CurrentGame switch
+        {
+            OriginalGame.X1 => engine.Demo.Opening,
+            OriginalGame.X2 => engine.Demo.X2Opening,
+            OriginalGame.X3 => engine.Demo.X3Opening,
+            _ => null
+        };
+        return ObserveReady(task, camera.LeftTop + (camera.Size * XSharp.Math.Fixed.FixedSingle.HALF).RoundToFloor());
+    }
+
     private void WriteState(Keys? keys)
     {
         var player = engine.Player;
@@ -462,6 +492,7 @@ public sealed class MovieSceneTrace
                 timing = new
                 {
                     engineFrame = engine.FrameCounter, paused = engine.Paused, ready = engine.Demo.ReadyRemaining,
+                    readyTask = ReadyTask(camera),
                     x1MainTaskPending = engine.PendingX1MainTask,
                     dispatched = engine.Demo.PlayerDispatched, freeze = engine.Freezing, freezeClock = engine.FreezingFrameCounter,
                     freezeFrames = engine.FreezingFrames, spriteFreeze = engine.FreezingSprites,

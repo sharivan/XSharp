@@ -10,6 +10,7 @@ import compare_movie_scene as scene
 import movie_scene_globals
 from movie_identity import GAMES_BY_SHA1
 from movie_scene_actors import ActorComparison, claims, exact
+from movie_scene_ready import include_ready
 from movie_scene_x1_inventory import BUSTERS, snapshot
 from verified_movies import require, unique_fields
 
@@ -292,7 +293,7 @@ class Inventory:
         player = _player(row) if raw['player']['phase'] == 2 else {}
         charge = self._charge_role(raw, row, data, player)
         self.events.clear()
-        self.comparison.observe(frame, row['entities'], data)
+        self.comparison.observe(frame, include_ready('x1', row['entities'], row['other']['timing']), data)
         by_address = {event['address']: event for event in self.events}
         if frame == self.requested:
             self.sample = dict(frame=frame, native=raw, links=by_address, chargeRole=charge)
