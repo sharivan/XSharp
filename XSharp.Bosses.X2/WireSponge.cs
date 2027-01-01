@@ -27,6 +27,7 @@ public sealed class WireSponge : X2Maverick, XSharp.Serialization.ISerializableL
     public int AnimationAge { get; private set; }
     private Body.Hit? pendingHit;
 
+    protected override byte? OriginalObjectQueue => 4;
     public Body Control { get; private set; } = new();
     public override bool ControlsDoorIntroduction => !FortressRoom;
     public override bool OwnsWeaponCollisionPass => true;

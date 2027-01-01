@@ -555,12 +555,6 @@ public sealed class WireSpongeHook
                 else
                     Move();
                 break;
-            case Stage.Anchored:
-                FollowHand(owner);
-                TrySpark = owner.ContactDamage == 7;
-                if (Index == Extension)
-                    State = Stage.Returning;
-                break;
             case Stage.Returning:
                 if (System.Math.Abs(owner.X - X) < 18)
                 {
@@ -576,8 +570,9 @@ public sealed class WireSpongeHook
 
     private void Reverse()
     {
+        // $03:EE22 selects $06 ($EE60) for every live link on reversal.
         VelocityX = -VelocityX;
-        State = Stage.Anchored;
+        State = Stage.Returning;
     }
 
     private void CeilingLink(WireSpongeControl owner)

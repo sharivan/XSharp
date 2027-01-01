@@ -51,7 +51,7 @@ public sealed class X2WireSpongeAtlasTests
         }
 
         // Native $0D:94EE assemblies. See docs/bosses/review/wire-sponge/Art.md.
-        Assert.Equal("5FCCB8D9F2A26CCE7DB753677536DDF573C4AEFF2C74EB282BE6426491911A60",
+        Assert.Equal("7A00EE314EF1B6EE5335040A7F268D061BC1AD6C20230859FAA34EC89BDAC0ED",
             Convert.ToHexString(SHA256.HashData(actual.ToArray())));
     }
 

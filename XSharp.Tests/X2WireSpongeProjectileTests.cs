@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using XSharp.Bosses.X2;
 using XSharp.Engine.Collision;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Tools.Enemies;
@@ -34,6 +35,7 @@ public sealed class X2WireSpongeProjectileTests
         var seed = new Shot(new(Child.Seed, 100, 128), input.Owner);
         Assert.True(seed.CountsAsSeed);
         Assert.Equal(0x73, seed.Advance(input));
+        Assert.Equal(94, WireSpongeAnimation.Pose(seed.Animation, seed.AnimationAge));
         Assert.Equal(100 * 256 + 281, seed.XRaw);
         Assert.Equal(128 * 256 - 1445, seed.YRaw);
         Assert.Equal(2, seed.ContactDamage);
@@ -69,6 +71,7 @@ public sealed class X2WireSpongeProjectileTests
         seed.AcceptHit(0x80);
         Assert.False(seed.CountsAsSeed);
         Assert.False(seed.Active);
+        Assert.True(seed.BurstRequested);
         Assert.Equal(0, seed.SegmentCount);
     }
 
@@ -87,6 +90,7 @@ public sealed class X2WireSpongeProjectileTests
         Assert.Equal(capacity, seed.SegmentCount);
         Assert.Equal(capacity != 0, seed.Active);
         Assert.Throws<ArgumentOutOfRangeException>(() => seed.Segment(capacity));
+        Assert.False(seed.BurstRequested);
         seed.Cancel();
         Assert.False(seed.CountsAsSeed);
         Assert.False(seed.CheckWeapons);

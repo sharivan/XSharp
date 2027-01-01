@@ -26,7 +26,7 @@ is left. A hotspot marks the origin inside or outside the trimmed cut.
 | 64–75 | Spin arcs and charge poses |
 | 76–85 | Lightning and impact |
 | 86–93 | Flash |
-| 94–95 | Additional small effect and seed |
+| 94–95 | Flying seed and small effect |
 | 96–102 | Aura and sparks |
 | 103–112 | Growth and seed direction variants |
 
@@ -42,7 +42,13 @@ origin. Centering each cut independently would move the start point.
 $2A:B6FC and $2A:B702 load graphics $46 and $45. Decode the resources
 at $21:B529 and $21:9D4C, respectively, as X2 compressed 4bpp tiles.
 For the default actor, tile zero begins at the first tile of $45. For
-poses 76–94 and 96–102, tile $48 begins at the first tile of $46.
+poses 76–93 and 96–102, tile $48 begins at the first tile of $46.
+For B211, $03:DA3B selects script $26 and $7F:8345 supplies attribute
+$29, with zero tile bias. Pose 94 therefore reads tile $79 on the body
+page. The 8 × 8 crop at (705, 418) has 52 opaque pixels. Using the
+effect page here had selected a 36-pixel image at (47, 872).
+`test_x2_sponge_thorns` checks the spawn and recomputes the atlas digest
+from loaded VRAM and the two color rows.
 Compose each assembly from last part to first, applying each horizontal
 and vertical mirror flag before blending nonzero indices. Trim empty
 margins while preserving the actor origin.
@@ -93,7 +99,7 @@ unverified.
 `X2WireSpongeAtlasTests.EmbeddedCropsAndPivotsMatchAllEncounterAssemblies`
 decodes the embedded PNG, runs the runtime composition and compares all
 113 cuts against the independently composed reference digest
-`5FCCB8D9F2A26CCE7DB753677536DDF573C4AEFF2C74EB282BE6426491911A60`.
+`7A00EE314EF1B6EE5335040A7F268D061BC1AD6C20230859FAA34EC89BDAC0ED`.
 For each pose in order, hash the width, height, hotspot X and hotspot Y,
 then each pixel in row order. All fields are signed 32-bit little-endian
 integers. Transparent pixels are zero, other pixels are $00RRGGBB using

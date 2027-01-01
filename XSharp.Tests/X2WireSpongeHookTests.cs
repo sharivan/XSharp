@@ -200,12 +200,14 @@ public sealed class X2WireSpongeHookTests
         }
         Assert.Equal((41, 0x700, 0), (hook.X, hook.VelocityX, hook.Extension));
         Assert.Equal(1, hook.LinkSignal);
-        Assert.Equal(Hook.Stage.Anchored, link.State);
+        Assert.Equal(Hook.Stage.Returning, link.State);
+        int turnX = link.X;
         var copy = BossSnapshot.Restore(hook);
         for (int i = 0; i < 19; i++)
         {
             copy.Advance(body, 0, 0);
             link.Advance(body, 0, 0, hook: copy);
+            if (i == 0) Assert.Equal(turnX + 7, link.X);
         }
         Assert.Equal((174, 10), (copy.X, copy.Extension));
         Assert.Equal(1, copy.LinkSignal);

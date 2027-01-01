@@ -32,7 +32,23 @@ public sealed class WireSpongeShot : Enemy, INativeProjectileContact
     public byte NativeProjectileId => 0x10;
     public bool ExcludeFromShieldScan => Hook?.Contact != true && Projectile?.CheckPlayerContact != true;
     public override bool OwnsWeaponCollisionPass => true;
-    public override int ControllerPriority => parent is not null || Hook?.IsLink == true ? 2 : 1;
+    // $00:CEAB visits the guard hook ($1318), then the owner, then links ($1818).
+    public override int ControllerPriority => parent is not null || Hook?.IsLink == true ? 2
+        : Hook is { Role: Kind.GuardHook, IsSpark: false, IsDebris: false } ? -1 : 1;
+
+    // The cable links and stem segments use the last OBJ list. The hook
+    // changes queues independently of the owner's controller update order.
+    protected override byte? OriginalObjectQueue => Hook switch
+    {
+        { IsDebris: true } or { IsSpark: true } => base.OriginalObjectQueue,
+        { IsLink: true } => 8,
+        { Role: Kind.CeilingHook or Kind.PullHook } => 6,
+        { Role: Kind.EntryHook } entry => entry.State is WireSpongeHook.Stage.Hold or WireSpongeHook.Stage.Spinning
+            ? (byte)2 : (byte)6,
+        { Role: Kind.GuardHook } guard => guard.State is WireSpongeHook.Stage.Outbound or WireSpongeHook.Stage.Returning
+            ? (byte)0 : (byte)2,
+        _ => Projectile?.Role == Kind.Seed ? (byte)6 : parent is not null ? (byte)8 : base.OriginalObjectQueue
+    };
 
     internal static SnesObjectPoolController Main => SnesObjectPoolController.GetOrCreate(Engine, 0x1318, 64, 8);
     internal static SnesObjectPoolController Small => SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40);
@@ -167,9 +183,11 @@ public sealed class WireSpongeShot : Enemy, INativeProjectileContact
     private void AdvanceHook(WireSponge body, int cx, int cy)
     {
         var hook = Hook!;
+        var queue = OriginalObjectQueue;
         // $03:D5DF/D6AF/D86E check contact at the incoming position before the hook moves.
         var contactOrigin = WireSponge.FromQ8(hook.XRaw, hook.YRaw);
         hook.Advance(body.Control, cx, cy, static (x, y) => ((int)WireSponge.MaterialAt(x, y) & 63) >= 0x33, parent?.Target?.Hook);
+        if (!hook.Removed && queue != OriginalObjectQueue) RefreshObjectOrder();
         if (hook.PlayLaunch) body.PlayCue(0x72);
         if (hook.TrySpark && (WireSponge.Draw() & 7) == 0 && Allocate(body, false) is { } spark)
         {
@@ -207,7 +225,16 @@ public sealed class WireSpongeShot : Enemy, INativeProjectileContact
                 p.Dark ? WireSpongeAtlas.Dark : WireSpongeAtlas.Palette(p.PaletteOffset == 4));
             Scan(p.ContactDamage, p.CheckWeapons, Origin);
         }
-        if (!p.Active) Kill();
+        if (!p.Active)
+        {
+            // $08:E0F0 queues the cue even when all small slots are occupied.
+            if (p.BurstRequested)
+            {
+                body.PlayCue(0x23);
+                Engine.SpawnSilentX2Explosion(new Vector(p.X, p.Y));
+            }
+            Kill();
+        }
     }
 
     private void Present(Vector origin, bool right, bool flip, int pose, string palette)

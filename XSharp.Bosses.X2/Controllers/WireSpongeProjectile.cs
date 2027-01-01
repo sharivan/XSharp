@@ -17,7 +17,7 @@ public sealed class WireSpongeProjectile
 
     public readonly record struct Part(int X, int Y, int Animation, bool FacingRight, bool Flipped);
 
-    private enum Phase { Start, Flying, Sprouting, Rooted, Effect, Removed }
+    private enum Phase { Start, Flying, Sprouting, Rooted, Effect, Removed, Burst }
     private Phase phase;
     private int angle;
     private int boltOffset;
@@ -38,7 +38,8 @@ public sealed class WireSpongeProjectile
     public int VelocityY { get; private set; }
     public bool FacingRight { get; private set; }
     public bool Flipped { get; private set; }
-    public bool Active => phase != Phase.Removed;
+    public bool Active => phase is not (Phase.Removed or Phase.Burst);
+    public bool BurstRequested => phase == Phase.Burst;
     public bool CountsAsSeed => Active && Role == Child.Seed;
     public bool Visible { get; private set; }
     public bool Dark { get; private set; }
@@ -128,7 +129,7 @@ public sealed class WireSpongeProjectile
 
     private byte Seed(Input input)
     {
-        if (input.Owner.State is Body.Phase.Charge or Body.Phase.Charging or >= Body.Phase.Defeat)
+        if (input.Owner.State >= Body.Phase.Defeat)
         {
             Cancel();
             return 0;
@@ -177,7 +178,11 @@ public sealed class WireSpongeProjectile
         {
             Grow(input);
         }
-        CheckPlayerContact = true;
+        // $03:DAFA and $03:DC0F sample the charge signal after motion,
+        // before player and weapon contact. The support links only retire.
+        if (input.Owner.State is Body.Phase.Charge or Body.Phase.Charging)
+            Burst();
+        else CheckPlayerContact = true;
         return cue;
     }
 
@@ -294,7 +299,13 @@ public sealed class WireSpongeProjectile
     {
         if (!CheckWeapons) return;
         Health = (byte)(healthAfterHit & 127);
-        if (Health == 0) Cancel();
+        if (Health == 0) Burst();
+    }
+
+    private void Burst()
+    {
+        Cancel();
+        phase = Phase.Burst;
     }
 
     public void Cancel()

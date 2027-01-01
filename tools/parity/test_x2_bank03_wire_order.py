@@ -91,6 +91,19 @@ class X2Bank03WireOrder(unittest.TestCase):
         self.assertEqual(rows[42], dict(hook=None, extension=11, signal=2, links=(None,) * 10,
                                         body=6, returning=0))
 
+    def test_raised_hand_precedes_the_ceiling_hook_and_links(self):
+        p = _room(self.image, 2, 107, 6144, 0)
+        for t in range(309):
+            if t == 1:
+                p.put(0x40, 0)
+            if t == 271:
+                p.put(0x09DD, 6294, 2)
+                p.put(0x09D6, 14, 2)  # Select the ceiling attack after landing.
+            scheduled_visit(p, t)
+            if t >= 302:
+                self.assertEqual([(p.byte(slot + 11), p.byte(slot + 18)) for slot in (BODY, HOOK, LINK)],
+                                 [(0, 4), (4, 6), (4, 8)])
+
     def test_entry_snap_and_guard_owner_release_in_both_placed_rooms(self):
         for stage, index, left, top, x, y, land, count, release, reverse in (
             (2, 107, 6144, 0, 6352, 166, 83, 254, 270, 21),
@@ -107,9 +120,12 @@ class X2Bank03WireOrder(unittest.TestCase):
                     self.assertEqual((p.byte(HOOK), p.byte(HOOK + 1), p.byte(COUNT)), (1, 0, 11))
                 if t in (2, 67, 68):
                     self.assertEqual(p.byte(HOOK + 1), 2 if t < 68 else 4)
+                if t == 2:
+                    self.assertEqual([p.byte(slot + 18) for slot in (BODY, HOOK, LINK)], [4, 6, 8])
                 if t == land:
                     self.assertEqual((p.word(BODY + 8), p.byte(COUNT), p.byte(SIGNAL)), (y, count, 1))
                 if t == land + 23:
+                    self.assertEqual(p.byte(HOOK + 18), 2)
                     self.assertLess(tr.index(0x03D9D5), tr.index(0x049C01))
                     self.assertEqual((p.byte(HOOK + 58), p.word(HOOK + 8), p.byte(BODY + 3)), (20, y, 8))
                 if t == land + 24:
@@ -134,6 +150,8 @@ class X2Bank03WireOrder(unittest.TestCase):
                 if n < 0:
                     continue
                 row = _guard_row(p)
+                if n in (0, 1):
+                    self.assertEqual([p.byte(slot + 18) for slot in (BODY, HOOK, LINK)], [4, 2 if n == 0 else 0, 8])
                 self.assertEqual(row["signal"], 0 if n < reverse else 1 if n < choose else 2)
                 if n == 0:
                     self.assertEqual((row["hook"], row["links"], row["extension"]), (x, (x - 26,) * 10, 10))
