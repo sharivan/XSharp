@@ -18,10 +18,13 @@ public partial class CommonEnemyIntegrationTests
     {
         var fields = typeof(PaletteAnimation).GetFields(System.Reflection.BindingFlags.Instance |
             System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.DeclaredOnly)
-            .Where(f => !f.IsDefined(typeof(XSharp.Serialization.NotSerializableAttribute), true)).Select(f => f.Name);
+            .Where(f => !f.IsDefined(typeof(XSharp.Serialization.NotSerializableAttribute), true))
+            .ToLookup(f => f.IsDefined(typeof(XSharp.Serialization.NamedSnapshotOnlyAttribute), true), f => f.Name);
+        // BinarySerializer.SkipPositionalField excludes menu bookkeeping.
+        Assert.Equal(new[] { "x3PauseSelector", "x3StageOrigin" }, fields[true]);
         Assert.Equal(new[] { "data", "clock", "<Program>k__BackingField", "<ActivationBounds>k__BackingField", "<GateByCamera>k__BackingField",
             "<InitializeImmediately>k__BackingField", "<RetireBeforeLeftBoundary>k__BackingField", "<AffectForeground>k__BackingField",
-            "<AffectBackground>k__BackingField", "<StartEnabled>k__BackingField" }, fields);
+            "<AffectBackground>k__BackingField", "<StartEnabled>k__BackingField" }, fields[false]);
     }
 
     private sealed class AnimationPalette : Palette
