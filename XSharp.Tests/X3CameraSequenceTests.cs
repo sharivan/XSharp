@@ -9,6 +9,7 @@ using Xunit;
 
 namespace XSharp.Tests;
 
+[Collection("Engine singleton")]
 public sealed partial class X3CameraSequenceTests
 {
     private static (X3TaskReturnClock.CameraSequence Run, byte[] Scene) Setup()
@@ -142,6 +143,7 @@ public sealed partial class X3CameraSequenceTests
         using var reader = new StreamReader(data);
 
         var buses = key == "AC" ? ReadBuses() : [];
+        using var game = new ManagedScene(movie);
         var capsule = new Capsule(start.LowRam.Span);
         int messages = 0, messageCpu = 0;
         int windows = 0, requests = 0, actorHdma = 0, hdma = 0;
@@ -171,8 +173,10 @@ public sealed partial class X3CameraSequenceTests
             var current = run.Current;
             var admitted = current.NormalHandler;
             CheckPost(admitted.First, admitted.Second, current.TaskCounter, admitted.VideoCounter);
-            capsule.Produce(row.Memory, run.MessageRunning);
-            var visit = run.Advance(row.Front, row.Memory, live, row.Group,
+            var request = game.Visit(sample, scene.AsSpan(8192 * sample, 8192));
+            Assert.Equal(row.Group, request);
+            capsule.Produce(row.Memory, run.MessageRunning, game.Window);
+            var visit = run.Advance(row.Front, row.Memory, live, request,
                 Joy(sample), Joy(sample + 1), portReady: true, actorBus: bus?.Widths ?? []);
             if (visit.MessageCycles != 0) messages++;
             messageCpu += visit.MessageCycles;
@@ -193,9 +197,11 @@ public sealed partial class X3CameraSequenceTests
             {
                 holds.Add(sample);
                 CheckPost(dropped.First, dropped.Second, current.TaskCounter, dropped.VideoCounter);
+                Assert.Null(game.Visit(sample, scene.AsSpan(8192 * sample, 8192)));
                 sample++;
             }
         }
+        Assert.Equal(key == "NC" ? 2 : 1, game.Requests);
         Assert.Equal(expectedHolds, holds);
         Assert.Equal((visits, sprites, transfers, bytes), (count, records, dma, payload));
         if (key == "AC")

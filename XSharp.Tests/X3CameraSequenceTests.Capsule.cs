@@ -1,4 +1,5 @@
 using XSharp.Engine.Demos;
+using XSharp.Engine.Entities.HUD;
 using Xunit;
 using Phase = XSharp.Engine.Players.X3CapsuleDialogueWindowControl.Phase;
 
@@ -16,23 +17,20 @@ public sealed partial class X3CameraSequenceTests
 
         public Capsule(ReadOnlySpan<byte> boot) => initial = boot.Slice(0x952, 80).ToArray();
 
-        public void Produce(byte[] scene, bool reading)
+        public void Produce(byte[] scene, bool reading, X3CapsuleDialogueHUD? hud)
         {
-            // Observe only the first $2A request. Thereafter the controller
-            // owns the geometry and the scheduler owns the text lifetime.
-            if (controller == null)
+            // The packaged actor owns the slot and selects its message.
+            // No recorded request or geometry reaches the producer.
+            if (controller == null && hud != null)
             {
-                for (int i = 0x1818; i < 0x1D18; i += 32)
-                {
-                    if (scene[i] == 0 || scene[i + 10] != 0x2A) continue;
-                    Assert.Equal((128, 80, 88, 48), (scene[i + 4], scene[i + 5], scene[i + 7], scene[i + 8]));
-                    controller = new(scene[i + 6], initial);
-                    slot = i;
-                    break;
-                }
+                slot = hud.CameraEventSlotAddress;
+                Assert.InRange(slot, 0x1818, 0x1D17);
+                Assert.Equal(0, (slot - 0x1818) % 32);
+                controller = new(hud.InitialMessageId, initial);
             }
             if (controller is not { Active: true })
             {
+                Assert.Null(hud);
                 Assert.False(reading);
                 Assert.Equal((0, 0, 0), (scene[0xC4], scene[0x8D1], scene[0x60]));
                 return;
@@ -57,6 +55,12 @@ public sealed partial class X3CameraSequenceTests
                 scene[0xA1] = 0;
 
             var result = controller.Advance(scene, reading);
+            Assert.Equal(controller.Active, hud != null);
+            if (hud != null)
+            {
+                Assert.Equal(slot, hud.CameraEventSlotAddress);
+                Assert.Equal(controller.State, hud.WindowState);
+            }
             visits++;
             Assert.Equal(expected[0x60] == 2, reading);
             Assert.Equal((expected[0xC4], expected[0x8D1], expected[0x8D8]),
