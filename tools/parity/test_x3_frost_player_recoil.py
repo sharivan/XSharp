@@ -6,6 +6,7 @@ import unittest
 import annotated_routines as asm
 from native_x3_catfish_replay import TaskProbe, replay_tasks, vectors
 from native_x3_catfish_scenes import FROST, load_scene, word
+from x3_task_work import CameraTrace, cost
 
 
 ROOT = os.environ.get("XSHARP_TEST_X3_CAPTURES")
@@ -42,6 +43,31 @@ class Recoil(unittest.TestCase):
                 for i, p in replay_tasks(image, cls.scene, start, end, vectors(FROST), prepare=RecoilProbe):
                     cls.events[i].extend(p.events)
                     p.events.clear()
+
+    def test_contact_work_separates_the_pair_and_latches_protection_for_later_attackers(self):
+        def observe(image, prior):
+            cpu = TaskProbe(image, prior)
+            cpu.trace = CameraTrace(cpu)
+            return cpu
+
+        image = asm.load_game("X3")
+        for t, _, family, *_ in HITS:
+            with self.subTest(t=t):
+                (_, cpu), = replay_tasks(image, self.scene, t, t, vectors(FROST), prepare=observe)
+                trace = cpu.trace
+                end = trace.index(0x04CE3B) + 1
+                start = max(i for i in range(end) if trace[i] == 0x04CB46)
+                (a, b), = [(a, b) for a, b, *_ in trace.collisions.calls if start < a < b < end]
+
+                def cycles(first, last):
+                    return sum(cost(*trace.operations[i], trace[i + 1]) for i in range(first, last))
+
+                self.assertEqual(3136 if family == 6 else 3082, cycles(a, b))
+                self.assertEqual(2130, cycles(start, a) + cycles(b, end))
+                self.assertLess(b, trace.index(0x04CD74))
+                later = trace[end:trace.index(0x00DA3A, end)]
+                self.assertEqual(0 if family == 6 else 3, later.count(0x04CB46))
+                self.assertEqual(later.count(0x04CB46), later.count(0x04CB59))
 
     def test_body_and_shot_mark_hp_immediately_and_leave_the_old_action(self):
         for t, source, kind, hp, damage, action, speed in HITS:

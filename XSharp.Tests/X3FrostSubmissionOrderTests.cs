@@ -34,7 +34,7 @@ public sealed class X3FrostSubmissionOrderTests
 
     // $03:8EB3, then the fixed armor and player, then $03:8EF9.
     // The armor layers are part of XSharp's player sprite in this check.
-    private static IEnumerable<ushort> Submissions(byte[] memory)
+    internal static IEnumerable<ushort> Submissions(byte[] memory)
     {
         for (int group = 0; group < 6; group++)
         {

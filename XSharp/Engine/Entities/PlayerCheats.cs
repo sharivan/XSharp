@@ -33,6 +33,7 @@ public partial class Player
     [XSharp.Serialization.NotSerializable] private bool startedRecoilProtection;
 
     [XSharp.Serialization.NamedSnapshotOnly] private bool x1RecoilBlink;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool x3RecoilBlink;
 
     // $81:826C writes the current +$0E before $81:97F9 samples it. The
     // renderer latches this blink only after this update's weapon pass.
@@ -42,7 +43,17 @@ public partial class Player
     protected override void OnBlink(int frameCounter)
     {
         if (frameCounter == 0)
+        {
             x1RecoilBlink = startedRecoilProtection && UsesX1ActionHolds && Engine.UpdatePlayerPhysicsBeforeActors;
+            x3RecoilBlink = startedRecoilProtection && UsesX3RecoilClock;
+        }
+        if (x3RecoilBlink)
+        {
+            // $04:81EC tests the incoming timer before $81F4 decrements
+            // it. $8696 installs the even starting value after that test.
+            InvisibleOnNextFrame = (RemainingInvincibilityFrames & 1) != 0;
+            return;
+        }
         if (!x1RecoilBlink)
         {
             base.OnBlink(frameCounter);
@@ -57,6 +68,7 @@ public partial class Player
     protected override void OnEndBlinking()
     {
         x1RecoilBlink = false;
+        x3RecoilBlink = false;
         base.OnEndBlinking();
     }
 

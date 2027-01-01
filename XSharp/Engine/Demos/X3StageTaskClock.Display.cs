@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Items;
@@ -329,6 +330,7 @@ internal sealed partial class X3StageTaskClock
     private sealed partial class Sweep
     {
         private int records, examined, accepted, mirrors;
+        public List<Cx4SpriteRecord> Sprites { get; }
         public int Records => records;
         public int Device => Cx4SpriteWork.MinimumCycles(16, records, examined, accepted, mirrors);
 
@@ -337,11 +339,23 @@ internal sealed partial class X3StageTaskClock
             int count = Components(sheet, image);
             if (count == 0)
                 throw new NotSupportedException("Unknown component count.");
+            // Optional timing inputs in sweep order, before the list packer.
+            Sprites?.Add(new((byte)sheet, (byte)image, (byte)((right ? 64 : 0) | (inverted ? 128 : 0)), (ushort)y));
             records++;
             examined += count;
             mirrors += count * ((right ? 1 : 0) + (inverted ? 1 : 0));
             accepted += AcceptedComponents(sheet, image, count, y - after.Top, inverted);
         }
+
+        // The falling strip has one image. Landing spends the first tick
+        // before the shared idle strip runs its eight-frame loop.
+        private static int HealthImage(int falling, bool idle, int frame) => !idle ? falling : falling + (frame switch
+        {
+            0 or 7 => 1,
+            1 or 2 or 5 or 6 => 2,
+            3 or 4 => 3,
+            _ => throw new NotSupportedException("Unknown health animation cell.")
+        });
 
         private void Submit(Actor actor)
         {
@@ -385,13 +399,13 @@ internal sealed partial class X3StageTaskClock
                 case IX3TaskActor when actor.Enemy is { Family: 0x2B, Stage: 9 }:
                     sheet = 9;
                     break;
-                case BigHealthRecover:
+                case BigHealthRecover big:
                     sheet = 0x12;
-                    frame = 2; // Every reviewed large health image has four components.
+                    frame = HealthImage(2, big.State == BigHealthRecoverState.IDLE, frame);
                     break;
-                case SmallHealthRecover:
+                case SmallHealthRecover smallHealth:
                     sheet = 0x12;
-                    frame = 6;
+                    frame = HealthImage(6, smallHealth.State == SmallHealthRecoverState.IDLE, frame);
                     break;
                 default:
                     sheet = actor.Enemy.Family switch { 3 or 4 or 6 => 9, 0x2B or 0x11 => 0x20, _ => -1 };

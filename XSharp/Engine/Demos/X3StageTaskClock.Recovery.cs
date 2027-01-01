@@ -69,7 +69,8 @@ internal sealed partial class X3StageTaskClock
                     }
                     else
                     {
-                        // The rotor is drawn before its parent updates its anchor.
+                        // $02:D636 tests the old rotor position. $07:9BE3
+                        // updates the anchor before $03:8F70 reads the record.
                         bool anchored = release && old.Enemy.Family == 3;
                         if (!has || pool is 1 or 3 or 6 || !anchored && old.Motion != now.Motion || old.Image != now.Image)
                             return false;
@@ -83,7 +84,7 @@ internal sealed partial class X3StageTaskClock
                         if (old.Enemy.Family == 9)
                             Submit(0x20, old.Image, old.Y, old.Right, old.Owner is Sprite { UpsideDown: true });
                         else
-                            Submit(old);
+                            Submit(anchored ? now : old);
                         continue;
                     }
                     active |= bit;

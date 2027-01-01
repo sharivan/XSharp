@@ -2,6 +2,8 @@ namespace XSharp.Engine.Entities;
 
 public partial class Player
 {
+    internal bool HasPendingNativeRecoil => pendingX3ProjectileRecoil.HasValue;
+
     // X3 $04:8664 selects $7A. With the body upgrade $866D halves
     // the impulse and chooses the separate $83 script instead.
     private bool UsesX23RecoilClock => Engine is { UpdatePlayerPhysicsBeforeActors: true, PlayerProfile: not null } &&

@@ -187,6 +187,28 @@ class PlayerActionChecks(unittest.TestCase):
                         self.assertEqual(start, pc in trace)
                         self.assertEqual(0 if start else value, trace.cpu.byte(address))
 
+    def test_ground_dash_checks_both_sides_only_during_the_first_step(self):
+        sides = (0x04CA94, 0x04CAAA, 0x04CAC0) * 2
+        for action, work in ((0, 4012), (2, 6680), (4, 4076)):
+            for facing in (34, 98):
+                for left in (False, True):
+                    with self.subTest(action=action, facing=facing, left=left):
+                        trace, clocks, _ = self.visit({
+                            2: action, 3: 2, 5: 20, 8: 40, 17: facing, 23: 81,
+                            26: 0, 27: 255 if facing == 34 else 1, 0x36: 128, 0x37: 2 if left else 1,
+                            0x3A: 128, 0x4E: 3, 0x50: 255, 0x57: 201, 0x58: 0, 0x69: 0 if left else 64,
+                            0x6F: 0x50, 0x7D: 1, 0x9CC: 3, 0x1F35: 1})
+                        start, palette, resume, select, end = (trace.index(pc) for pc in
+                            (0x048054, 0x04AF13, 0x04AB6A, 0x048241, 0x048244))
+                        probes = (sides if action == 2 else ()) + (0x04CA04, 0x04CA20)
+                        terrain = PlayerActionTrace.terrain(trace, clocks, start, select, probes)
+                        self.assertIsNotNone(terrain)
+                        self.assertEqual(work + 24 * (facing == 34),
+                                         sum(clocks[start:palette]) + sum(clocks[resume:select+1]) - terrain)
+                        self.assertEqual(6042 if left else 5984, sum(clocks[select:end]))
+                        self.assertEqual(54, trace.cpu.byte(0x9EF) & 127)
+                        self.assertEqual((-885 if left else 885) & 65535, trace.cpu.word(0x9F2))
+
     def test_dash_entry_uses_the_old_facing_before_selecting_its_heading(self):
         for carried in (False, True):
             for facing_left in (False, True):
@@ -615,6 +637,9 @@ class PlayerActionChecks(unittest.TestCase):
                     start, exit_pc, end = (trace.index(pc) for pc in (0x048241, 0x04868D, 0x048244))
                     self.assertEqual(1384 if floor else 2356, sum(clocks[start:end]))
                     self.assertEqual(1118 if floor else 2090, sum(clocks[exit_pc:end]))
+                    self.assertEqual(204, sum(clocks[trace.index(0x048613):exit_pc]))
+                    self.assertNotIn(0x04A680, trace[start:end])
+                    self.assertEqual(not floor, 0x04B8F4 in trace[start:end])
                     self.assertNotIn(0x04B86C, trace[start:end])
                     p = trace.cpu
                     self.assertEqual((60, 8, 0xFF76), (p.byte(0x0A43), p.byte(0x0A08), p.word(0x09F2)))

@@ -192,7 +192,8 @@ fim de sua própria atualização.
 
 ## Próximas medições
 
-As oito visitas sem estimativa completa estão abaixo. Os custos
+As oito visitas abaixo ficaram pendentes às 15h UTC e foram
+[medidas no lote seguinte](p02-x3-recoil-budget.md). Os custos
 da coluna final cobrem somente o trecho entre $04:8241 e $8244,
 incluindo a chamada indexada. Reproduzir a partir da memória anterior
 com os controles da visita atual. Manter separados o teste de contato,
@@ -213,7 +214,7 @@ Em 3182 e 3560 o dano já altera a vida. O pedido $8E só muda a ação
 na visita seguinte. Em 3213 e 3591 a proteção começa em 60. A saída
 de $04:868D custa 1.118 ciclos em solo ou 2.090 no ar. Os testes de
 `test_x3_frost_player_recoil` já conferem as escritas e os limites de
-proteção. Falta incluir essas rotas no cálculo completo de XSharp.
+proteção. A medição seguinte inclui essas rotas no cálculo completo de XSharp.
 
 ## Validação do lote de 01/01 às 15h UTC
 

@@ -123,7 +123,13 @@ public abstract class EarthCommanderReceiver : EarthCommanderSprite, IX3WeaponTa
         if (Submitted)
         {
             if (OwnsWeaponCollisionPass) CheckFirstX3Weapon();
-            if (Retiring || MarkedToRemove) return;
+            if (Retiring || MarkedToRemove)
+            {
+                // $07:995D and $04:EBB0 return before enqueueing a
+                // defeated receiver. Its slot lives until breakup.
+                if (CameraEventSlotAddress != 0 && Health <= 0) Visible = false;
+                return;
+            }
             X3EnemyContact.CheckPlayer(this, Hitbox);
         }
         Submitted = X3ProjectileSlots.InDrawWindow(Origin);

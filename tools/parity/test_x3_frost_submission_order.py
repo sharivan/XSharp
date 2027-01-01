@@ -18,11 +18,14 @@ class Submissions(list):
         self.groups = ()
         self.packed = []
         self.claims = []
+        self.rotor_y = []
 
     def append(self, pc):
         super().append(pc)
         if pc in (0x079D33, 0x07B93D):
             self.claims.append((self.cpu.d, self.cpu.x, self.cpu.a & 255))
+        if (pc == 0x02D636 and self.cpu.d == 0x1318) or (pc == 0x038F70 and self.cpu.x == 0x1318):
+            self.rotor_y.append((pc, word(self.cpu.low(), 0x1320)))
         if pc == 0x038DAE:
             self.memory = self.cpu.low()
             self.groups = tuple(tuple(word(self.memory, 0x700 + 64 * group + 2 * n)
@@ -59,6 +62,23 @@ class FrostOrder(unittest.TestCase):
                 expected.append(slot)
         self.assertEqual(trace.packed, expected)
         return trace
+
+    def test_recovery_exit_checks_then_reanchors_the_rotor_before_packing(self):
+        for frame, old, new in ((358, 1077, 1078), (3971, 1064, 1063), (4368, 1075, 1074)):
+            with self.subTest(frame=frame):
+                trace = self.submit(frame)
+                self.assertEqual(trace.rotor_y, [(0x02D636, old), (0x038F70, new)])
+                self.assertLess(trace.index(0x079BE3), trace.index(0x038DAE))
+                self.assertEqual(word(trace.memory, 0xD98 + 8), new)
+
+    def test_the_lethal_receiver_scan_skips_submission_before_breakup(self):
+        for frame, slot in ((2033, 0xD98), (2043, 0x1358), (2058, 0xD58),
+                            (2973, 0xD98), (3191, 0xD58), (4375, 0x1358)):
+            with self.subTest(frame=frame):
+                trace = self.submit(frame)
+                self.assertIn(0x04D784, trace)
+                self.assertEqual(trace.memory[slot:slot+3], bytes((1, 4, 0)))
+                self.assertNotIn(slot, trace.packed)
 
     def test_same_plane_requires_both_queue_and_dispatch_order(self):
         self.assertEqual(self.submit(119).groups[1:3], ((0x1858,), (0x1878,)))

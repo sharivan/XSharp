@@ -68,7 +68,7 @@ internal sealed partial class X3StageTaskClock
         private X3ActorCollider target;
         private static X3ActorCollider Box(Actor actor, byte flags, ushort descriptor) => new(actor.X, actor.Y, flags, descriptor);
 
-        private bool protectedContact;
+        private bool protectedContact, recoilRequested;
 
         private bool TouchesPlayer(ushort page, X3ActorCollider first)
         {
@@ -76,7 +76,20 @@ internal sealed partial class X3StageTaskClock
             // even when the last tick cleared +$30. The hostile actor
             // costs include 454 outside the pair. $CB59 takes 358.
             // Pickups and the gravity platform call Pair directly.
-            if (!protectedContact) return Pair(page, first).Hit;
+            if (!protectedContact)
+            {
+                if (!Pair(page, first).Hit) return false;
+                // $04:CD74 sets +30 immediately, after the player's own
+                // dispatch. Only the next visit consumes the $8E request.
+                int damage = before.Actors[PlayerPage].Health - after.Actors[PlayerPage].Health;
+                if (!after.PendingRecoil || !before.Actors.TryGetValue(page, out var source) ||
+                    (source.Enemy.Family, first.Descriptor, damage) is not
+                        ((6, 0xBCD3, 2) or (9, 0xD1F9, 3))) return true;
+                // $CB46 through the return at $CE3B, excluding $CC5C.
+                bodies += 2130 - 254;
+                protectedContact = recoilRequested = true;
+                return false;
+            }
             bodies -= 454 - 358;
             return false;
         }

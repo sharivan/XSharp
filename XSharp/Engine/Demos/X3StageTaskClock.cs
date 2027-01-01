@@ -34,7 +34,9 @@ internal sealed partial class X3StageTaskClock
     private X3MainInput input;
     private Scene before = new(), after = new();
     public bool Held { get; private set; }
-    internal readonly record struct Work(int Front, int Device, int Records, int PoseBytes);
+    internal bool TraceSprites { get; set; }
+    internal readonly record struct Work(int Front, int Device, int Records, int PoseBytes,
+        IReadOnlyList<Cx4SpriteRecord> Sprites = null);
     internal Work? LastWork { get; private set; }
 
     public static X3StageTaskClock Start(BaseEngine game, BizHawkStart start)
@@ -119,7 +121,20 @@ internal sealed partial class X3StageTaskClock
         pad = next;
     }
 
-    private bool Late()
+    // The last recorded task has no following display. Price its sweep
+    // once, without sampling another pad or predicting a discarded post.
+    internal Work? Finish()
+    {
+        if (game.Demo.Mode != DemoMode.Completed || !started || retired || Held ||
+            !game.Demo.PlayerDispatched || !after.Read(game, opening, before))
+            return null;
+        LastWork = null;
+        Late(terminal: true);
+        retired = true;
+        return LastWork;
+    }
+
+    private bool Late(bool terminal = false)
     {
         var player = game.Player;
         if (player == null || !player.Alive || !game.UseOriginalObjectSlots || game.CurrentGame != OriginalGame.X3)
@@ -212,8 +227,8 @@ internal sealed partial class X3StageTaskClock
         {
             var work = new Sweep(this, decode, camera);
             if (!work.Measure()) return false;
-            var measured = new Work(work.Front, work.Device, work.Records, bytes);
-            bool discarded = X3TaskReturnClock.MustDiscard(edge, state, measured.Front, measured.Device);
+            var measured = new Work(work.Front, work.Device, work.Records, bytes, work.Sprites);
+            bool discarded = !terminal && X3TaskReturnClock.MustDiscard(edge, state, measured.Front, measured.Device);
             LastWork = measured;
             return discarded;
         }
@@ -302,7 +317,7 @@ internal sealed partial class X3StageTaskClock
     {
         public readonly Dictionary<ushort, Actor> Actors = [];
         public int HeldVisits;
-        public bool Frozen, Resuming, HorizontalAirDash, InterruptedDash;
+        public bool PendingRecoil, Frozen, Resuming, HorizontalAirDash, InterruptedDash;
         public int Left, Top, Upload, BusterUpload, OrbUpload, FrostUpload, SelectionRequest;
         public X2CameraLimits Effective, Requested;
         public byte Selection, DashDust, Orbs, FullShots, ArmTrails;
@@ -360,6 +375,7 @@ internal sealed partial class X3StageTaskClock
             DashTicks = player.HorizontalDashPresentation?.Ticks;
             Charge = player.NativeBusterChargeState;
             Arm = player.NativeArmFiringState;
+            PendingRecoil = player.HasPendingNativeRecoil;
             Movement = player.State;
             // $04:B666 selects the compact contact shape on a horizontal
             // dash. If an airborne arm shot interrupts it, the slide and
@@ -437,20 +453,23 @@ internal sealed partial class X3StageTaskClock
             (PlayerState.PRE_DASH or PlayerState.DASH or PlayerState.STAND or PlayerState.WALK, PlayerState.JUMP) or
             (PlayerState.JUMP, PlayerState.JUMP or PlayerState.GOING_UP or PlayerState.FALL) or
             (PlayerState.GOING_UP, PlayerState.GOING_UP or PlayerState.FALL) or (PlayerState.FALL, PlayerState.FALL) or
-            (PlayerState.TAKING_DAMAGE, PlayerState.TAKING_DAMAGE);
+            (PlayerState.GOING_UP or PlayerState.FALL, PlayerState.TAKING_DAMAGE) or
+            (PlayerState.TAKING_DAMAGE, PlayerState.TAKING_DAMAGE or PlayerState.STAND or PlayerState.FALL);
         bool dashExit = (before.Movement, after.Movement) is
             (PlayerState.DASH, PlayerState.POST_DASH or PlayerState.FALL) or
             (PlayerState.POST_DASH, PlayerState.WALK or PlayerState.POST_DASH or PlayerState.STAND);
         bool walkEntry = before.Movement == PlayerState.PRE_WALK &&
-            after.Movement is PlayerState.PRE_WALK or PlayerState.WALK;
+            after.Movement is PlayerState.PRE_WALK or PlayerState.WALK or PlayerState.PRE_DASH;
         if (before.Frozen || game.Player.X3Followers == null ||
             !before.Actors.TryGetValue(PlayerPage, out var old) || !after.Actors.TryGetValue(PlayerPage, out var now)) return false;
         bool landing = (before.Movement, after.Movement) is
             (PlayerState.FALL, PlayerState.LAND or PlayerState.WALK) or
             (PlayerState.LAND, PlayerState.LAND or PlayerState.WALK or PlayerState.STAND) ||
-            idle && old.Image is 29 or 38;
+            idle && old.Image is 29 or 38 or 51;
         if (!landing && !idle && !airborne && !dashExit && !walkEntry && (!Ground(before.Movement) || !Ground(after.Movement)) ||
-            !old.Visible || !now.Visible || now.Image >= 128 || old.Image >= 128 || old.Health != now.Health ||
+            !old.Visible || !now.Visible || now.Image >= 128 || old.Image >= 128 ||
+            (old.Health != now.Health && (!after.PendingRecoil || !airborne ||
+                before.Movement != after.Movement || old.Health <= now.Health || now.Health == 0)) ||
             !landing && !idle && !airborne && now.Motion.Vx == 0 ||
             !airborne && (old.Y != now.Y || !landing && (old.Motion.Vy != 0 || now.Motion.Vy != 0)))
             return false;

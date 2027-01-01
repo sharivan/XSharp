@@ -12,10 +12,10 @@ public sealed partial class DemoController
     private bool snapshotPlayback;
     internal bool PlayingSnapshot => snapshotPlayback && Mode == DemoMode.Playback;
     private PairedMovieClock captureClock;
-    private X3StageTaskClock stageClock;
-    internal X3StageTaskClock.Work? X3TaskWork => stageClock?.LastWork;
+    internal X3StageTaskClock X3Clock { get; private set; }
+    internal X3StageTaskClock.Work? X3TaskWork => X3Clock?.LastWork;
     internal IX2StageAdmission? X2StageAdmission { get; private set; }
-    public bool TaskHeld => captureClock?.IsHeld(Position) == true || stageClock?.Held == true ||
+    public bool TaskHeld => captureClock?.IsHeld(Position) == true || X3Clock?.Held == true ||
         X2StageAdmission?.Held == true;
     public int CapturedHolds => captureClock?.HoldCount ?? 0;
     public int CapturedScriptedInputs => captureClock?.ScriptedInputs ?? 0;
@@ -165,7 +165,7 @@ public sealed partial class DemoController
             : admission.FirstPost + X2StageOpening.BeginReady().Remaining;
         session.BeginPlayback(playback, inputsOnly: true);
         captureClock = clock;
-        stageClock = clock == null ? X3StageTaskClock.Start(engine, movie.BizHawk) : null;
+        X3Clock = clock == null ? X3StageTaskClock.Start(engine, movie.BizHawk) : null;
         AlignX1TaskClock(movie.BizHawk);
     }
 
@@ -250,7 +250,7 @@ public sealed partial class DemoController
         EndReady();
         ImportedStart = null;
         captureClock = null;
-        stageClock = null;
+        X3Clock = null;
         if (host is BaseEngine game)
             game.ReleaseX2StagePresentation();
         X2StageAdmission = null;
@@ -264,7 +264,7 @@ public sealed partial class DemoController
     {
         if (!session.TryResolveInput(liveInput, out input))
             return false;
-        stageClock?.BeginDisplay(input);
+        X3Clock?.BeginDisplay(input);
         if (X2StageAdmission?.Advance(input) == false)
             X2StageAdmission = null;
         if (X2ReadyAdmission is { PlayerRequested: false } admission && Position >= admission.FirstPost)

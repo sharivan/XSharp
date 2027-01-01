@@ -60,6 +60,7 @@ internal sealed partial class X3StageTaskClock
         {
             this.decode = decode;
             this.camera = camera;
+            if (clock.TraceSprites) Sprites = [];
             game = clock.game;
             opening = clock.opening;
             state = clock.state;
@@ -118,7 +119,7 @@ internal sealed partial class X3StageTaskClock
                 }
             }
 
-            if (!Followers(out visits[7])) return false;
+            if (recoilRequested != after.PendingRecoil || !Followers(out visits[7])) return false;
             pools = createShield
                 ? X3ActorSweepClock.CpuMasterCycles(visits, [1, 0])
                 : X3ActorSweepClock.CpuMasterCycles(visits);
