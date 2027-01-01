@@ -213,6 +213,12 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   Na [entrada com equipamento](p01-x2-moth-equipment.md), corrigimos
   1.340 diferenças nos controles de dash e escada. Os 4.014 valores
   conferem nas duas entradas. A ação de escalar segue sem cobertura aqui.
+  No [cache do corpo](p01-x2-moth-body-cache.md), os três percursos
+  conferem em 1.907 pares de leituras. O controle de Gator corrigiu
+  sete pedidos de imagem e mantém 27 leituras de cache e 29 indicadores
+  sem cobertura nas escadas. Em Neons e Burner, as
+  [14.698 chegadas à CPU](p01-x2-moth-admission-vectors.md) e as
+  [1.716 leituras de postagem](p01-x2-moth-display-post.md) coincidem.
   O [controle de Slope](p01-x2-moth-progress-schemas.md) separa as 318
   rotinas históricas das 179 medições adicionais de SHIELD.
 * **X2, CF-0.** A [medição das duas entradas](x2-mechaniloid.md#the-transfer-boundary)
@@ -239,11 +245,11 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   Com [`--approach`](x2-mechaniloid-ports.md#the-entire-stationary-wait), os
   580 estados de tela conferem com a memória independente. As
   [203 visitas em movimento](x2-mechaniloid-ports.md#moving-hatch-before-the-stationary-wait)
-  conferem até a câmera. A partir da última passagem em movimento
-  de cada percurso, encadeamos o fechamento e 81 esperas por entrada.
-  Conferem 162 postagens de espera e 164 passagens em `$00:CED7`.
-  Falta encadear as 201 visitas anteriores, obter as respostas do
-  receptor a partir do tempo e validar a integração comum e as imagens.
+  e as 162 esperas conferem desde a primeira passagem em movimento
+  em cada percurso. A [descida](x2-mechaniloid-ports.md#downward-scroll-and-first-enemy-reservation)
+  gera 54 filas de mapa e reserva o inimigo em 5225 e 6673.
+  Falta derivar a abertura, obter as respostas do receptor a partir
+  do tempo e validar a integração comum e as imagens.
 * **P02, X3.** A partir do primeiro estado de Frost Shield, as 21 esperas
   mantêm a posição, a velocidade, a câmera, a vida, o RNG e os contadores
   alinhados até a última entrada. Com a [classificação do braço](p02-x3-ground-arm-dispatch.md),
@@ -276,12 +282,14 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   o [golpe letal do escudo](p02-x3-shield-defeat.md), a [espera no
   chão](p02-x3-neutral-idle.md) e a [subida e queda com escudo](p02-x3-shield-air.md),
   a CPU coincide em 1.609 visitas. Os [marcadores de
-  câmera](p02-x3-steady-markers.md), o [dash aéreo](p02-x3-shield-air-dash.md)
+  câmera](p02-x3-steady-markers.md), o [dash aéreo](p02-x3-shield-air-dash.md),
   a [colisão antes do primeiro despacho](p02-x3-launch-boxes.md),
-  a [ordem dos fragmentos](p02-x3-ice-pass.md) e o
-  [tiro em movimento](p02-x3-firing-walk.md) ampliam a cobertura para
-  2.909 coincidências na CPU e 2.913 em CX4 e registros. Há quatro
-  limites inferiores e 2.568 visitas sem estimativa.
+  a [ordem dos fragmentos](p02-x3-ice-pass.md), o
+  [tiro em movimento](p02-x3-firing-walk.md), a [patrulha de Crablaster](p02-x3-crab-patrol.md),
+  o [início de carga](p02-x3-charge-start.md) e as
+  [poses de tiro parado](p02-x3-armed-idle.md) ampliam a cobertura para
+  3.577 coincidências em CPU, CX4 e registros. Há 1.904 visitas sem
+  estimativa.
   A direção e o temporizador coincidem nas 5.481 visitas disponíveis.
   Com o [recorte dos fragmentos](p02-x3-fragment-clipping.md),
   o custo de CX4 coincide nas 398 tarefas. Os 11.032 pedidos do braço coincidem.
@@ -347,7 +355,13 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   sprites e 4.487 transferências de 1.273.770 bytes no total. A
   [janela da cápsula](p04-x3-dialogue-window-clock.md) abrange 307
   telas e a [rotina de mensagem](p04-x3-message-clock.md), 166 chamadas.
-  Falta derivar o custo anterior à câmera e validar a apresentação completa.
+  Os [pedidos do motor](p04-x3-managed-camera-requests.md) fornecem os
+  seletores de recursos e o primeiro pedido de janela em 2.545 entradas.
+  Na [apresentação](p04-x3-capsule-window-display.md), acertamos o
+  atraso da máscara e do texto. As 305 texturas enviadas conferem em
+  17.604.608 posições. O teste de restauração cobre a
+  [fila da hélice](p04-x3-propeller-snapshot.md). Ainda falta derivar
+  o custo anterior à câmera e validar a composição completa da cena.
 * **B275.** Duas execuções do poço de Sigma em X2 coincidiram nas 1.016
   imagens, com 985 atualizações e 31 esperas. O grupo de testes do poço
   passou nos dez casos com as capturas locais.
@@ -385,7 +399,8 @@ usou SDK 9.0.321 e Python 3.14 para `compression.zstd`. Confirme as variáveis
 `XSHARP_TEST_ROM_X1`, `XSHARP_TEST_ROM_X2`, `XSHARP_TEST_ROM_X3`,
 `XSHARP_TEST_MOVIES` e as variáveis específicas de cada nota. Para P01
 confira `EMUHAWK`, `XSHARP_TEST_CX4` e o diretório privado de saída
-`XSHARP_TEST_X2_SLOPE_VIDEO`. Para P02 confira `XSHARP_TEST_X3_CAPTURES`
+`XSHARP_TEST_X2_SLOPE_VIDEO` e `XSHARP_TEST_X2_GATOR_SCENE`.
+Para P02 confira `XSHARP_TEST_X3_CAPTURES`
 e `XSHARP_TEST_X3_CLOCK`. P04 reutiliza as capturas de X3. Use os recursos
 autorizados já presentes na conta de destino. O Git não transfere ROMs,
 BK2, estados, capturas, instalações de emulador ou pacotes privados.
