@@ -126,9 +126,9 @@ public sealed partial class X3StagingWorkerTests
     private readonly record struct Entry(long At, int PC, int Stack, int Horizontal, int ToBit, int ToDispatch);
 
     private delegate SnesNtscCpuClock AtGrant(long at, int id, bool restored);
-    private delegate void AtVector(SnesNtscCpuClock clock, X3StagingSlice slice);
+    private delegate void AtSlice(SnesNtscCpuClock clock, X3StagingSlice slice);
 
-    private static void Verify(byte[] image, int id, Entry[] interrupted, long last, long exit, AtVector? resume,
+    private static void Verify(byte[] image, int id, Entry[] interrupted, long last, long exit, AtSlice? resume,
         AtGrant? grant)
     {
         var worker = X3StagingWorker.FromDirectory(image, id);
@@ -150,17 +150,19 @@ public sealed partial class X3StagingWorkerTests
             resume?.Invoke(clock, slice);
         }
         var final = grant?.Invoke(last, id, restored) ?? SnesNtscCpuClock.FromNonInterlacedPowerOn(last);
-        Assert.Null(worker.Advance(final).Interrupt);
+        var finish = worker.Advance(final);
+        Assert.Null(finish.Interrupt);
         Assert.True(worker.Retired);
         var jump = SnesNtscCpuClock.FromNonInterlacedPowerOn(exit);
         jump.AdvanceCpuWork(24);
         Assert.Equal(jump.MasterCycles, final.MasterCycles);
+        resume?.Invoke(final, finish);
     }
 
     [PrivateStagingFact]
     public void HeartTankResumesEveryOriginalStagingJob() => HeartTankJobs(null);
 
-    private static void HeartTankJobs(AtVector? resume, AtGrant? grant = null)
+    private static void HeartTankJobs(AtSlice? resume, AtGrant? grant = null)
     {
         var image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
         Verify(image, 0x28,
@@ -188,7 +190,7 @@ public sealed partial class X3StagingWorkerTests
     [PrivateStagingFact]
     public void NeonsResumesEveryOriginalStagingJob() => NeonsJobs(null);
 
-    private static void NeonsJobs(AtVector? resume, AtGrant? grant = null)
+    private static void NeonsJobs(AtSlice? resume, AtGrant? grant = null)
     {
         var image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
         Verify(image, 0x28,
@@ -223,7 +225,7 @@ public sealed partial class X3StagingWorkerTests
     [PrivateStagingFact]
     public void ClimbResumesEveryOriginalStagingJob() => ClimbJobs(null);
 
-    private static void ClimbJobs(AtVector? resume, AtGrant? grant = null)
+    private static void ClimbJobs(AtSlice? resume, AtGrant? grant = null)
     {
         var image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
         Verify(image, 0x70,

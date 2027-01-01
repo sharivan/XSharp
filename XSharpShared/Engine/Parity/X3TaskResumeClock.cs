@@ -62,6 +62,15 @@ internal ref partial struct X3TaskReturnClock
         WaitStep(work, 0x8137, 16);
         WaitStep(work, 0x8139, 16);
         WaitStep(work, 0x80FB, 24);
+        var (empty, arrival) = WaitForPlayer(work);
+        var normal = NormalHandler(work, admitted, discarded);
+        return new(acknowledgement, arrival, normal, cpu, empty, restoredStack, unchecked((byte)(memory[0x9CB] + 1)));
+    }
+
+    // $80FB is common to the ordinary empty descriptor and the exit of
+    // the last live worker. The active task stack changes only at TXS.
+    private (int Empty, X3TaskInterrupt Arrival) WaitForPlayer(NormalWork work)
+    {
         WaitStep(work, 0x80FD, 22, 6); // REP
         WaitStep(work, 0x8100, 24);
         stack = 0x2FF;
@@ -85,8 +94,7 @@ internal ref partial struct X3TaskReturnClock
         const int resume = 16 + 46 + 16 + 160 + 292;
         cpu += resume;
         clock.AdvanceCpuWork(resume);
-        var normal = NormalHandler(work, admitted, discarded);
-        return new(acknowledgement, interrupt.Value, normal, cpu, empty, restoredStack, unchecked((byte)(memory[0x9CB] + 1)));
+        return (empty, interrupt.Value);
     }
 
     private X3NormalNmi NormalHandler(NormalWork work, X3PadSample admitted, X3BlockedNmi? discarded = null)

@@ -12,6 +12,9 @@ namespace XSharp.Engine.Parity;
 internal readonly record struct X3StagingSlice(int CpuMasterCycles, X3TaskInterrupt? Interrupt,
     int? ResumeToBit, int? ResumeToRetire)
 {
+    // $815A is directly reachable only if the final JMP did not vector.
+    public long? RetiredAt { get; init; }
+
     // $8189..819E saves two word indexes, then the word stack pointer.
     // $81A0..8108 installs the scheduler stack and consumes the pending post.
     public int? ResumeToDispatch => ResumeToBit + 280 + 38 + 154;
@@ -350,7 +353,10 @@ internal sealed class X3StagingWorker
             Step(0xB814, 32);
             Step(0xB816, 24);
             Step(0x815A, 24);
-            return new(cpu, interrupt, null, interrupt.HasValue ? deferred : null);
+            return new(cpu, interrupt, null, interrupt.HasValue ? deferred : null)
+            {
+                RetiredAt = interrupt.HasValue ? null : clock.MasterCycles
+            };
         }
     }
 }

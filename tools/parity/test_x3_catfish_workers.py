@@ -1,4 +1,4 @@
-"""P04. Supplied NMI positions inside 32 X3 Catfish worker intervals."""
+"""P04. X3 Catfish staging grants, 32 worker interruptions and ten retirements."""
 import os
 import unittest
 
@@ -13,16 +13,22 @@ ROOT = os.environ.get("XSHARP_TEST_X3_CAPTURES")
 
 
 class GrantTrace(list):
-    """Count only the two yields and the loader between them."""
+    """Count the two yields and the worker exit, omitting the decompression itself."""
 
     def __init__(self, p):
         super().__init__()
         self.p = p
-        self.loader = None
+        self.loader = self.release = None
 
     def append(self, pc):
         super().append(pc)
         p = self.p
+        if pc == 0x815A and p.byte(0xA0) == 0x60:
+            if p.s != 0x2BF or p.byte(0x90) != 3 or p.byte(0xF5):
+                raise AssertionError("Unexpected staging release")
+            self.release = Trace(p)
+        if self.release is not None:
+            self.release.append(pc)
         if pc == 0x998C and p.byte(0x40):
             self.loader = Trace(p)
         if self.loader is None:
@@ -42,12 +48,28 @@ class GrantTrace(list):
 class WorkerClock(TaskProbe):
     """Keep both stacks live through the actual NMI and player restart."""
 
+    def admit(self, pad, pc):
+        self.after_release = None
+        if getattr(self.trace, "release", None) is None:
+            return super().admit(pad, pc)
+        self.trace = Trace(self)
+        handler, transfers, resume = self.resume(pad, pc)
+        if self.pc != 0x9987 or self.s != 0x13D or resume != (562 if pc == WAIT else 584):
+            raise AssertionError("Unexpected player resume after an idle poll")
+        self.after_release = (handler, len(transfers), sum(size for _, _, size in transfers), resume)
+        return self.pc
+
     def step(self, pc, vector):
         self.grant = None
         self.trace = GrantTrace(self)
         super().step(pc, vector)
+        release = self.trace.release
+        if release is not None and (self.pc != WAIT or self.s != 0x2FF or self.byte(0x90) or self.byte(0x9CE) or
+                                    release.start[0x80FB] != 276 or release.elapsed != 358):
+            raise AssertionError("Unexpected scheduler wait after a worker")
 
     def continue_at(self, pad, vector, t):
+        self.after_release = None
         task, logic = self.byte(0x9CB), self.byte(0x9CC)
         self.trace = Trace(self)
         pc = super().continue_at(pad, vector, t)
@@ -83,13 +105,15 @@ class WorkerIntervals(unittest.TestCase):
     def run_workers(self, name, spans):
         scene = load_scene(ROOT, name)
         vectors = WORKERS[name]
-        covered, work, grants = [], [], []
+        covered, work, grants, releases = [], [], [], []
         for first, last, destination in spans:
             previous = scene.sample(first - 1)
             task, logic = previous[0x09CB], previous[0x09CC]
             for t, p in replay_tasks(self.image, scene, first, last, vectors, prepare=WorkerClock):
                 if p.grant:
                     grants.append(p.grant)
+                if p.after_release:
+                    releases.append(p.after_release)
                 if t in vectors:
                     work.append(p.post)
                 self.assertEqual(((p.byte(0x09CB) - task) & 255, (p.byte(0x09CC) - logic) & 255), (1, 1))
@@ -114,6 +138,10 @@ class WorkerIntervals(unittest.TestCase):
         self.assertCountEqual(grants, [(3804, 4082, 0xB730, 0x2BF)] * first +
                               [(3450, 3728, 0xB730, 0x2BF)] * next_record +
                               [(2600, 2928, 0x8159, 0x2BA)] * len(vectors))
+        self.assertEqual(len(releases), first + next_record)
+        idle = {CLIMB: (22890, 4, 1728, 1730), HEART: (25348, 8, 3072, 1730),
+                NEONS: (34410, 12, 4512, 2292)}
+        self.assertEqual(tuple(map(sum, zip(*releases))), idle[name])
         self.assertEqual(covered, list(vectors))
         expected = {CLIMB: (64392, 33, 6976, 14098), HEART: (102922, 40, 12992, 24550),
                     NEONS: (153944, 73, 17024, 36394)}

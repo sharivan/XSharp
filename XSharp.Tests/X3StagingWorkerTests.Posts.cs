@@ -15,8 +15,12 @@ public sealed partial class X3StagingWorkerTests
     private readonly record struct Post(int Display, int Handler, int Transfers, int Bytes, int Dma,
         int Resume, int Elapsed);
 
-    private static void CheckPosts(string title, string sceneHash, string movieHash, Action<AtVector, AtGrant> run,
-        Grant[] grants, Post[] posts)
+    // The last JMP may cross a refresh. Each release interval starts at
+    // $815A on the worker clock and ends at the next $9987 fetch.
+    private readonly record struct Release(long AcceptedAt, int Empty, Post Post);
+
+    private static void CheckPosts(string title, string sceneHash, string movieHash, Action<AtSlice, AtGrant> run,
+        Grant[] grants, Post[] posts, Release[] releases)
     {
         string root = Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CAPTURES")!, title);
         string input = Path.Combine(root, "source.bk2");
@@ -33,7 +37,7 @@ public sealed partial class X3StagingWorkerTests
         var image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
         byte[] data = File.ReadAllBytes(Path.Combine(root, "scene-memory.bin"));
         Assert.Equal(sceneHash, Convert.ToHexString(SHA256.HashData(data)));
-        int index = 0, next = 0;
+        int index = 0, next = 0, done = 0;
         SnesNtscCpuClock FromYield(long at, int id, bool restored)
         {
             var row = grants[next++];
@@ -42,26 +46,49 @@ public sealed partial class X3StagingWorkerTests
 
         run((clock, slice) =>
         {
-            var post = posts[index++];
-            int at = post.Display * 8192;
+            int display = grants[next - 1].Display + 1;
+            int at = display * 8192;
             ushort Word(int offset) => BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(at + offset));
-            ushort joy = (ushort)X2OpeningCapture.Joy(movie[post.Display - 1]);
-            long accepted = clock.MasterCycles;
-            var result = X3TaskReturnClock.ResumeFromStaging(clock, slice, data.AsSpan(at - 8192, 8192),
-                new(joy), portReady: true);
-            var handler = result.NormalHandler;
+            ushort joy = (ushort)X2OpeningCapture.Joy(movie[display - 1]);
+            long start = clock.MasterCycles;
+            var memory = data.AsSpan(at - 8192, 8192);
+            X3NormalNmi handler;
+            byte task;
+            int stack;
+            Post post;
+            if (slice.Interrupt.HasValue)
+            {
+                post = posts[index++];
+                var result = X3TaskReturnClock.ResumeFromStaging(clock, slice, memory, new(joy), portReady: true);
+                Assert.Equal(post.Resume, result.RtiToPlayer);
+                (handler, task, stack) = (result.NormalHandler, result.TaskCounter, result.StackPointer);
+            }
+            else
+            {
+                var release = releases[done++];
+                post = release.Post;
+                var result = X3TaskReturnClock.ResumeAfterStaging(clock, slice, memory, new(joy), portReady: true);
+                (handler, task, stack) = (result.NormalHandler, result.TaskCounter, result.StackPointer);
+                var arrival = result.NormalInterrupt;
+                Assert.Equal((release.AcceptedAt, (int)Word(0x2FD), 0x2FF),
+                    (arrival.AcceptedAt, arrival.ResumePc, arrival.StackPointer));
+                Assert.Equal(release.Empty, result.EmptyPolls);
+                Assert.Equal(358 + 54 * release.Empty + 562, result.CpuMasterCycles);
+                Assert.Equal(post.Resume, arrival.ResumePc == 0x8106 ? 584 : 562);
+            }
+            Assert.Equal(display, post.Display);
             Assert.Equal((post.Handler, post.Transfers, post.Bytes, post.Dma),
                 (handler.CpuMasterCycles, handler.DmaTransfers, handler.PayloadBytes, handler.DmaMasterCycles));
-            Assert.Equal(post.Resume, result.RtiToPlayer);
-            Assert.Equal(post.Elapsed, clock.MasterCycles - accepted);
+            Assert.Equal(post.Elapsed, clock.MasterCycles - start);
             Assert.Equal(new X3Pad(Word(0xA8), Word(0xAA), Word(0xAC)), handler.First);
             Assert.Equal(new X3Pad(Word(0xAE), Word(0xB0), Word(0xB2)), handler.Second);
             Assert.Equal(data[at + 0x9CF], handler.VideoCounter);
-            Assert.Equal(data[at + 0x9CB], result.TaskCounter);
-            Assert.Equal(0x13D, result.StackPointer);
+            Assert.Equal(data[at + 0x9CB], task);
+            Assert.Equal(0x13D, stack);
         }, FromYield);
         Assert.Equal(grants.Length, next);
         Assert.Equal(posts.Length, index);
+        Assert.Equal(releases.Length, done);
     }
 
     [PrivateStagingFact(captures: true)]
@@ -97,6 +124,11 @@ public sealed partial class X3StagingWorkerTests
             new(321, 12732, 8, 1984, 16070, 1518, 31240),
             new(322, 7822, 2, 1056, 8496, 3204, 20122),
             new(323, 9312, 3, 672, 5456, 4024, 19352),
+        ],
+        [
+            new(4_911_230_510L, 765, new(312, 9996, 5, 1888, 15220, 584, 69486)),
+            new(4_913_732_048L, 1044, new(319, 7538, 1, 544, 4376, 562, 71330)),
+            new(4_915_518_896L, 2782, new(324, 7814, 2, 640, 5176, 584, 169098)),
         ]);
 
     [PrivateStagingFact(captures: true)]
@@ -141,6 +173,12 @@ public sealed partial class X3StagingWorkerTests
             new(452, 9996, 5, 1888, 15224, 2422, 28482),
             new(453, 7538, 1, 544, 4376, 1350, 13664),
             new(621, 12184, 7, 1728, 14002, 2224, 29290),
+        ],
+        [
+            new(4_670_723_172L, 1159, new(444, 7814, 2, 640, 5168, 584, 78768)),
+            new(4_672_867_370L, 1125, new(450, 9062, 4, 1632, 13160, 562, 86412)),
+            new(4_674_296_854L, 107, new(454, 9996, 5, 1696, 13684, 584, 31258)),
+            new(4_734_334_316L, 2347, new(622, 7538, 1, 544, 4376, 562, 143812)),
         ]);
 
     [PrivateStagingFact(captures: true)]
@@ -166,5 +204,10 @@ public sealed partial class X3StagingWorkerTests
             new(534, 7814, 2, 640, 5176, 2300, 15770),
             new(537, 10004, 5, 2240, 18046, 2154, 31124),
             new(538, 7814, 2, 640, 5176, 3018, 16488),
+        ],
+        [
+            new(5_161_029_342L, 643, new(530, 7814, 2, 640, 5176, 584, 50072)),
+            new(5_162_816_166L, 1823, new(535, 7538, 1, 544, 4384, 584, 114644)),
+            new(5_164_245_620L, 776, new(539, 7538, 1, 544, 4376, 562, 56418)),
         ]);
 }
