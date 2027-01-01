@@ -243,9 +243,7 @@ class ArmRequests(unittest.TestCase):
                     exits.append((t, state, raw, age))
                 if t == run.stop and state == 0:
                     self.assertEqual((r[0x09EF] & 127, r[0x09EB]), (85, 7))
-                    self.assertEqual((image, remaining), (-1, -1))
-                else:
-                    self.assertEqual((image, remaining), (r[0x09EF] & 127, r[0x09EB]), tag)
+                self.assertEqual((image, remaining), (r[0x09EF] & 127, r[0x09EB]), tag)
         self.assertEqual(actions, {(0x4E, "FALL"): 48, (0x50, "FALL"): 51, (0x4A, "STAND"): 16})
         self.assertEqual(pending, [(205, 73), (832, 76), (380, 67), (535, 76)])
         self.assertEqual(exits, [

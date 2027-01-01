@@ -1,5 +1,8 @@
 using System.Buffers.Binary;
+using System.Security.Cryptography;
 using System.Text.Json;
+using Moq;
+using XSharp.Enemies.X3;
 using XSharp.Engine;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
@@ -27,6 +30,96 @@ public sealed class X3StageClockEvidenceTests
                 !File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")))
                 Skip = "Set XSHARP_TEST_X3_CAPTURES, XSHARP_TEST_ROM_X3 and XSHARP_TEST_X3_CLOCK for the full CPU export.";
         }
+    }
+
+    // test_x3_frost_video.py derives these digests from OAM, VRAM and CGRAM.
+    // Compare isolated submissions on a cleared viewport at SNES color depth.
+    [BizHawkCaptureTheory("XSHARP_TEST_X3_CAPTURES")]
+    [InlineData("Frost Shield")]
+    public void QueuedHistoryShieldAndReleasedSparkMatchTheNativeObjectPixels(string title)
+    {
+        var movie = Bk2MovieFile.Read(Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CAPTURES")!,
+            title, "recording.bk2"));
+        using var stage = new PackagedStage(true, keepFrames: true);
+        stage.LoadMovie(MovieSceneTrace.RequireStartup(movie));
+        var game = stage.Game;
+        MovieSceneTrace.WaitForStand(game, 1200);
+        game.StageSize = (256, 224);
+        game.DrawScale = 1;
+        using var pass = new SnesPassCapture(game, 256, 224, logicalTarget: true);
+        var raster = new X2StageRaster(game);
+        raster.Connect(pass);
+        var calls = Mock.Get(game).Invocations;
+        void Draw(Sprite sprite)
+        {
+            calls.Clear();
+            sprite.Render(game);
+            Assert.Single(calls, c => c.Method.Name == nameof(BaseEngine.RenderSprite));
+        }
+        byte[] ReadPlane()
+        {
+            var rgb = raster.Scanout();
+            for (int i = 0; i < rgb.Length; i++) rgb[i] &= 0xF8;
+            return SHA256.HashData(rgb);
+        }
+        game.Demo.StartPartialPlayback(movie);
+        try
+        {
+            static string Expected(int row) => row switch
+            {
+                2760 => "020f3f0eb1746203ba43eaecb15697c796d0c3ccebc8d58f23cafe89410b9dd6",
+                3137 => "ad113fdf2bc9adf739f7268cf7c48b913942727578f34a1c27dee5816dd34b50",
+                3508 or 4573 => "e00b4f6c4f6bb3fa4ae5a2fabab1430f700a8fa3c099fdb8d93949da4bdb5dee",
+                3819 => "4f27e5cf7cf143a5cd316219155ca589e087676d7373ac5af582b1ce7be7fdb4",
+                5294 => "afb37f72ee4616088fc6b97071299c09622055eb6f56812563e6bd6b479f7463",
+                _ => throw new InvalidDataException("Unreviewed submission.")
+            };
+            var draws = new int[3];
+            using var history = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+            var queues = new Dictionary<Sprite, BaseEngine.MovieDraw>();
+            for (int row = 1; row <= 5294; row++)
+            {
+                game.AdvanceMovieLogic();
+                if (row is not (>= 1128 and <= 1177 or 2760 or 3137 or 3138 or 3508 or 3819 or 4573 or 5294))
+                    continue;
+                raster.StartActorPlane();
+                if (row <= 1177)
+                {
+                    foreach (var actor in X3ActorSubmissions.FrontToBack(game, queues).Reverse())
+                    {
+                        if (actor.Sprite is not X3ArmOrbTrail trail) continue;
+                        Assert.InRange(row, 1129, 1176);
+                        Draw(trail);
+                        draws[trail.CurrentAnimation.CurrentFrame]++;
+                    }
+                    if (row is >= 1129 and <= 1176)
+                        history.AppendData(ReadPlane());
+                }
+                else if (row == 3137)
+                {
+                    var spark = Assert.Single(game.Entities.OfType<CrablasterShot>(),
+                        s => s.SlotAddress == 0x1418 && s.Alive && s.MarkedToRemove);
+                    Assert.True(spark.Visible);
+                    var pool = game.Entities.OfType<SnesObjectPoolController>().Single(p => p.StartAddress == 0x1318);
+                    Assert.False(pool.Pool.TryGetOwnedSlot(spark.Index, out _));
+                    Draw(spark);
+                    Draw(spark);
+                    Assert.Equal(Expected(row), Convert.ToHexStringLower(ReadPlane()));
+                }
+                else if (row == 3138)
+                    Assert.DoesNotContain(game.Entities.OfType<CrablasterShot>(), s => s.SlotAddress == 0x1418);
+                else
+                {
+                    var shield = Assert.Single(X3ActorSubmissions.FrontToBack(game, queues), a => a.Slot == 0x10D8);
+                    Draw(shield.Sprite);
+                    Assert.Equal(Expected(row), Convert.ToHexStringLower(ReadPlane()));
+                }
+            }
+            Assert.Equal(new[] { 92, 90, 94 }, draws);
+            Assert.Equal("f870360dd8711fc80d338ebd84441ad2ff5f9b560541916019ac414074893338",
+                Convert.ToHexStringLower(history.GetHashAndReset()));
+        }
+        finally { game.Demo.StopPlayback(); }
     }
 
     [EvidenceFact]
@@ -158,7 +251,8 @@ public sealed class X3StageClockEvidenceTests
         {
             if (slot >= 0x1818 && ram[slot + 10] == 0x32)
             {
-                // Orb history readers have a queue selector but no Sprite.
+                // History readers share the live sprite queue and keep their own selector.
+                sprites.Add(slot);
                 trails.Add((slot, ram[slot + 18]));
             }
             else if (slot != 0x9D8 && ram[slot] == 0)

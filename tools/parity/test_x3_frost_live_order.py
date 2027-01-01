@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 import unittest
 
-from compare_movie_scene import compare
+from compare_movie_scene import compare, open_binary
 from native_x3_catfish_scenes import FROST, SCENES, load_scene, word
 
 
@@ -113,7 +113,7 @@ def live_order(trace):
     if sha256(movie.read_bytes()).hexdigest() != archive:
         raise ValueError("Expected the pinned Frost Shield recording")
     counts = Counter(equal=0, different=0, unavailable=0)
-    resolved, repeated = Counter(), Counter()
+    resolved, repeated, trails = Counter(), Counter(), Counter()
     first = {}
 
     def check(frame, address, peer, native, managed):
@@ -127,6 +127,8 @@ def live_order(trace):
         outcome = ("unavailable" if native is None or managed is None else
                    "equal" if native == managed else "different")
         counts[outcome] += 1
+        if any(0x1818 <= x < 0x1D18 and scene.sample(frame)[x+10] == 0x32 for x in (address, peer)):
+            trails[outcome] += 1
         if outcome != "equal":
             first.setdefault(outcome, (frame, address, peer, native, managed))
         if native is None and managed is not None:
@@ -142,7 +144,7 @@ def live_order(trace):
         raise ValueError("Lost a recorded order pair")
     return dict(states=states, tasks=len(lists)-len(held), held=len(held), entries=entries,
                 duplicates=duplicates, recorded=recorded, resolved=resolved, supplemented=counts,
-                repeatedOccurrences=repeated, first=first)
+                repeatedOccurrences=repeated, trails=trails, first=first)
 
 
 class ListRestrictions(unittest.TestCase):
@@ -185,13 +187,45 @@ class LiveOrder(unittest.TestCase):
             self.assertIs(lists[f-1], lists[f])
         self.assertNotIn(0x1418, lists[3137])
 
+    @unittest.skipUnless(TRACE, "Requires the unassisted trace")
+    def test_full_stage_reserves_the_actual_ice_and_dash_slots(self):
+        from native_x3_frost_spark_probe import dash_slots
+        from test_x3_catfish_managed_frost_freeze import active
+
+        scene = load_scene(ROOT, FROST)
+        totals = Counter()
+        kinds = {"X3DashDust": 49, "X3GroundDashSpark": 11}
+        with open_binary(Path(TRACE)) as stream:
+            for t, line in zip(range(5516), stream, strict=True):
+                row = json.loads(line)
+                self.assertEqual((row["frame"], row["assisted"]), (t, False))
+                ice, dash = {}, {}
+                for entity in row["entities"].values():
+                    name = entity["type"].split(".")[-1]
+                    if name not in kinds and name != "X3FrostFragment":
+                        continue
+                    for slot in entity["ownedSlots"] or ():
+                        self.assertNotIn(slot, ice, t)
+                        self.assertNotIn(slot, dash, t)
+                        if name in kinds:
+                            dash[slot] = kinds[name]
+                        else:
+                            x, y = entity["position"]
+                            ice[slot] = [(x >> 8) - (1280 << 8), (y >> 8) - (896 << 8)]
+                        totals[name] += 1
+                memory = scene.sample(t)
+                self.assertEqual(ice, active(memory), t)
+                self.assertEqual(dash, dash_slots(memory), t)
+        self.assertEqual(totals, {"X3FrostFragment": 4855, "X3DashDust": 4714, "X3GroundDashSpark": 454})
+
     @unittest.skipUnless(MOVIES and TRACE, "Requires the original movie and unassisted trace")
     def test_single_occurrences_match_and_repeated_submissions_are_checked_separately(self):
         result = live_order(TRACE)
         observed = result["recorded"]
-        self.assertEqual((88227, 0, 35202), tuple(observed[k] for k in ("equal", "different", "unavailable")))
-        self.assertEqual({"new": 34194, "held": 998}, result["resolved"])
-        self.assertEqual({"equal": 123419, "different": 0, "unavailable": 10},
+        self.assertEqual({"equal": 1993}, result["trails"])
+        self.assertEqual((89359, 0, 36063), tuple(observed[k] for k in ("equal", "different", "unavailable")))
+        self.assertEqual({"new": 35055, "held": 998}, result["resolved"])
+        self.assertEqual({"equal": 125412, "different": 0, "unavailable": 10},
                          result["supplemented"], result["first"])
         self.assertEqual({"equal": 10}, result["repeatedOccurrences"])
 

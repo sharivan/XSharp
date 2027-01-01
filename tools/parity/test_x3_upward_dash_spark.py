@@ -103,7 +103,7 @@ class UpwardDashSpark(unittest.TestCase):
         self.assertEqual(1819, live.entries)
         self.assertEqual([], live.duplicates)
         self.assertEqual({"equal": 1, "different": 0, "unavailable": 0}, initial.counts)
-        self.assertEqual({"equal": 3104, "different": 0, "unavailable": 0}, live.counts)
+        self.assertEqual({"equal": 5394, "different": 0, "unavailable": 0}, live.counts)
         occupied = 0
         for pool in report["actorComparison"]["pools"].values():
             self.assertEqual(pool["occupied"], pool["matched"])

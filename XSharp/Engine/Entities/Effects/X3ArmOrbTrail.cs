@@ -6,9 +6,9 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Effects;
 
-/// <summary>Logical X3 $32 reader. Owns a $1818 slot and a submission
-/// decision without adding a sprite, weapon, collision or RNG request.</summary>
-internal sealed class X3ArmOrbTrail : Entity, IMovieActorState
+/// <summary>X3 $32 reader. Each delayed position carries the draw queue
+/// from its own sample, independent of the current orbiter.</summary>
+internal sealed class X3ArmOrbTrail : SpriteEffect, IMovieActorState
 {
     private EntityReference<X3ArmOrbWeapon> producer;
     private X3ArmOrbHistory history;
@@ -17,11 +17,16 @@ internal sealed class X3ArmOrbTrail : Entity, IMovieActorState
     internal X3ArmOrbWeapon Producer => producer;
     internal int Subtype { get; private set; }
     internal byte Selector => selector;
-    internal bool Submitted { get; private set; }
+    internal bool Submitted => Visible;
+    protected override byte? OriginalObjectQueue => Visible ? selector : null;
+    protected override int? ObjectSubmissionIndex => X3SubmissionOrder(CameraEventSlotAddress);
+    public override byte? OriginalObjectPriority => 2;
+    public override byte? OriginalObjectPalette => Producer?.Variant switch { 1 => 0, 2 => 2, 3 => 3, _ => null };
 
     public override bool InitializeInCurrentUpdate => true;
     public override bool UpdateAfterCamera => true;
     protected override bool ContactsEnabledByDefault => false;
+    protected override void DoPhysics() { }
     protected override Box GetHitbox() => Box.EMPTY_BOX;
 
     internal static void Emit(X3ArmOrbWeapon source)
@@ -39,14 +44,31 @@ internal sealed class X3ArmOrbTrail : Entity, IMovieActorState
             reader.history = page;
             reader.Subtype = subtype;
             reader.KillOnOffscreen = false;
-            reader.DefaultDirection = source.Direction;
+            reader.Layer = source.Layer;
             reader.Spawn();
         }
+    }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SpriteSheetName = "X Weapons";
+        SetAnimationNames("X3/ArmTrail");
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        DefaultDirection = Direction.RIGHT;
+        Direction = Producer.Direction;
+        Visible = false;
     }
 
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();
+        SetCurrentAnimationByName("X3/ArmTrail", Producer.Variant - 1);
+        Animating = false;
         ReadSample();
     }
 
@@ -64,6 +86,7 @@ internal sealed class X3ArmOrbTrail : Entity, IMovieActorState
             return;
         }
 
+        var previous = OriginalObjectQueue;
         source.UpdateHistory(history);
         if (!history.TryRead(Subtype, out var point, out selector))
         {
@@ -72,8 +95,10 @@ internal sealed class X3ArmOrbTrail : Entity, IMovieActorState
         }
         // $87A1/$87A7 copy just the integer words of the short slot.
         Origin = point + (Origin - PixelOrigin);
-        Submitted = Engine.Camera is not { } camera || X3WeaponArea.Contains(
+        Visible = Engine.Camera is not { } camera || X3WeaponArea.Contains(
             Origin, Engine.EffectCameraLeftTop, camera.Width.Floor(), camera.Height.Floor(), 32);
+        if (Visible && previous != selector)
+            RefreshObjectOrder();
     }
 
     object IMovieActorState.DescribeMovieActor() => new

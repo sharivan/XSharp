@@ -415,6 +415,15 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
     private long initializedFrame;
     private bool retiring;
     [XSharp.Serialization.NamedSnapshotOnly] private bool sparkSubmitted;
+    [XSharp.Serialization.NamedSnapshotOnly] private long? lastSparkDraw;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool interceptedAfterDraw;
+
+    // $04:F114 precedes the late $04:CC0E scan. An early intercept,
+    // a blink or a clipped spark has no current submission to preserve.
+    void IEnemyProjectile.OnShieldIntercepted() =>
+        interceptedAfterDraw = Side != 0 && SlotAddress != 0 && Visible && lastSparkDraw == SimulationFrame;
+
+    protected override bool RetainSubmittedImage => interceptedAfterDraw && lastSparkDraw == SimulationFrame;
     protected override bool AutomaticallyRetireOffscreen => SlotAddress == 0;
     public int AnimationTicks => OriginalAnimation.Remaining;
 
@@ -435,7 +444,8 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
         drillTicks = 0;
         initializedFrame = Engine.FrameCounter;
         retiring = false;
-        sparkSubmitted = false;
+        sparkSubmitted = interceptedAfterDraw = false;
+        lastSparkDraw = null;
         // Sprite.OnSpawn resets visibility. Both $04:F058 (spark) and
         // $04:F094 (ring) leave +0E clear until the following dispatch.
         if (SlotAddress != 0) Visible = false;
@@ -495,6 +505,7 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
             if (SlotAddress != 0)
             {
                 sparkSubmitted = draw && X3ProjectileSlots.InDrawWindow(Origin);
+                if (sparkSubmitted) lastSparkDraw = SimulationFrame;
                 if (Visible != sparkSubmitted) Visible = sparkSubmitted;
             }
             else if (lifetime < 48)

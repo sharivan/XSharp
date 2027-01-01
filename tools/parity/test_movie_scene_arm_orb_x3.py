@@ -180,7 +180,16 @@ class X3ArmOrbReaderTests(unittest.TestCase):
         data[EFFECT+10] = 0x33
         self.assertEqual('selectorMismatch', observe(data, producer, reader)['outcome'])
 
-    def test_logical_projection_requires_a_nullable_reference_and_no_sprite(self):
+    def test_sprite_visibility_must_agree_with_the_submission(self):
+        data, producer, reader = fixture()
+        for submitted in (False, True):
+            reader['nativeActor']['submitted'] = submitted
+            self.assertEqual(0x32, dispatch('effect', dict(reader, visible=submitted)))
+            for invalid in (not submitted, int(submitted)):
+                with self.assertRaisesRegex(ValueError, 'X3 arm orb'):
+                    dispatch('effect', dict(reader, visible=invalid))
+
+    def test_logical_projection_still_requires_a_nullable_reference(self):
         data, producer, reader = fixture()
         with self.assertRaisesRegex(ValueError, 'X3 arm orb'):
             observe(data, producer, dict(reader, visible=False))

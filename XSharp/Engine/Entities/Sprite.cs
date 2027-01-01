@@ -39,6 +39,10 @@ public abstract partial class Sprite : Entity, IRenderable
     /// Custom/unclassified sprites have no native palette assignment.</summary>
     public virtual byte? OriginalObjectPalette => null;
 
+    // A late collision can release the hardware slot after a draw has
+    // already been queued. Only that submission survives until display.
+    protected internal virtual bool RetainSubmittedImage => false;
+
     // Some X3 actors draw a moving BG2 page as a sprite. The page follows
     // the tile ramp during defeat, independently of the boss's OBJ atlas.
     protected internal virtual bool UsesX3BackgroundPage => false;
@@ -2237,7 +2241,7 @@ public abstract partial class Sprite : Entity, IRenderable
             if (animation != null)
                 RenderAnimation(target, animation);
         }
-        else if (Alive && !MarkedToRemove && Visible && !InvisibleOnNextFrame)
+        else if (Alive && (!MarkedToRemove || RetainSubmittedImage) && Visible && !InvisibleOnNextFrame)
         {
             if (MultiAnimation)
             {

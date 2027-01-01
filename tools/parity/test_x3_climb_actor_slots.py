@@ -216,7 +216,7 @@ class ClimbLiveActors(unittest.TestCase):
         self.assertEqual([155, 161, 192], held)
         self.assertEqual([], live.duplicates)
         self.assertEqual(1969, live.entries)
-        self.assertEqual({"equal": 5692, "different": 0, "unavailable": 0}, live.counts)
+        self.assertEqual({"equal": 11753, "different": 0, "unavailable": 0}, live.counts)
 
     def test_the_earlier_copy_has_one_initialization_visit_without_a_draw(self):
         outcomes, _, issues, _, _ = self.after_split
@@ -227,7 +227,7 @@ class ClimbLiveActors(unittest.TestCase):
         _, _, _, live, held = self.after_split
         self.assertEqual([155, 161, 192, 237, 239, 242, 245, 249], held)
         self.assertEqual([], live.duplicates)
-        self.assertEqual({"equal": 7471, "different": 0, "unavailable": 0}, live.counts)
+        self.assertEqual({"equal": 13532, "different": 0, "unavailable": 0}, live.counts)
         self.assertEqual(2509, live.entries)
 
     def test_each_active_pack_and_every_slot_agree_through_the_capsule(self):
@@ -244,5 +244,5 @@ class ClimbLiveActors(unittest.TestCase):
             (0x1358, 0x09D8, 1, 1),
             (0x1358, 0x1318, 0, 0),
         ], live.retiring_shots)
-        self.assertEqual(10787, live.counts["equal"] - len(live.retiring_shots))
-        self.assertEqual({"equal": 10790, "different": 0, "unavailable": 0}, live.counts)
+        self.assertEqual(18909, live.counts["equal"] - len(live.retiring_shots))
+        self.assertEqual({"equal": 18912, "different": 0, "unavailable": 0}, live.counts)

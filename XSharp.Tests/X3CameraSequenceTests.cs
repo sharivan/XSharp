@@ -244,8 +244,8 @@ public sealed partial class X3CameraSequenceTests
         var drawTotals = key switch
         {
             "HC" => (855, 0, 0, 0, 1947),
-            "NC" => (1819, 344, 0, 0, 3933),
-            "AC" => (5034, 804, 139, 2, 11910),
+            "NC" => (1819, 344, 0, 0, 6223),
+            "AC" => (5034, 804, 139, 2, 20032),
             _ => throw new InvalidDataException("Unexpected list control.")
         };
         Assert.Equal(drawTotals, game.Draw.Totals);

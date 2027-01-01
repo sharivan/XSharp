@@ -2801,10 +2801,19 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
             if (removedEntities.Count > 0)
             {
+                // Kill has already released contacts and the native slot.
+                // Keep any submitted image at its original draw priority.
+                List<Entity> pendingDraws = null;
                 foreach (var removed in removedEntities)
-                    RemoveEntity(removed);
+                    if (removed is Sprite { RetainSubmittedImage: true })
+                        (pendingDraws ??= []).Add(removed);
+                    else
+                        RemoveEntity(removed);
 
                 removedEntities.Clear();
+                if (pendingDraws != null)
+                    foreach (var pending in pendingDraws)
+                        removedEntities.Add(pending);
             }
         }
 

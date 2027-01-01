@@ -49,8 +49,7 @@ while ((line = Console.ReadLine()) != null)
     var sheets = Get<List<SpriteSheet>>("spriteSheets");
     var names = Get<Dictionary<string, int>>("spriteSheetsByName");
     var sheet = (SpriteSheet)Activator.CreateInstance(type.GetNestedType("Sheet", BindingFlags.NonPublic)!)!;
-    foreach (string key in new[] { "X3/ArmCore", "X3/ArmOrb", "X3/ArmFusion" })
-        sheet.AddFrameSquence(key).AddFrame(new Box(0, 0, 8, 8), Box.EMPTY_BOX, 1, false);
+    Weapon.AddSequences(sheet);
     names["X Weapons"] = sheets.Count;
     sheets.Add(sheet);
     void Call(string name) => player.GetType().GetMethod(name, instance)!.Invoke(player, null);
@@ -231,7 +230,8 @@ class ShotSelection(unittest.TestCase):
                 self.assertEqual((fields[7], int(fields[18])), ("True", r[0x09EF] & 127))
             if t == 1136:
                 self.assertEqual((r[0x09EF] & 127, r[0x09EB]), (85, 7))
-                self.assertEqual((fields[5], fields[7], fields[18:]), ("-1", "False", ["255", "Stand"]))
+                # The arm selector clears as the native idle recovery takes over.
+                self.assertEqual((fields[5], fields[7], fields[18]), ("85", "True", "255"))
             active = [a for a in SLOTS if r[a]]
             self.assertEqual(len(active), r[0x0A0D], t)
             for a, shot in zip(active, shots, strict=True):

@@ -105,6 +105,13 @@ internal sealed class X2StageRaster(BaseEngine game)
         brightness = null;
     }
 
+    public void StartActorPlane()
+    {
+        Start();
+        target = stage;
+        Array.Clear(stage);
+    }
+
     public byte[] Scanout()
     {
         stage.CopyTo(visible, 0);

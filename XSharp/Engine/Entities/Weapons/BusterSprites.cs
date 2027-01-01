@@ -224,5 +224,10 @@ internal static class BusterSprites
                 }
             }
         X2BusterPresentation.AddSequences(sheet);
+
+        // $3A:08. The delayed samples use palette rows 0, 2 and 3, in variant order.
+        var trail = sheet.AddFrameSquence("X3/ArmTrail");
+        foreach (int y in new[] { 656, 690, 674 })
+            trail.AddFrame(new Box(371, y + 4, 367, y, 8, 8), Box.EMPTY_BOX);
     }
 }

@@ -28,7 +28,7 @@ public abstract partial class BaseEngine
                 throw new InvalidOperationException("Small-effect slot changed during allocation.");
             if (source != null) StoreX3TrailOwner(slots.Pool, effect, source);
             if (effect is X3DashDust or X3GroundDashSpark or X3RecoilSpark or X3SmallExplosionEffect
-                or X3WallSlideDust or X3WallKickFlash)
+                or X3WallSlideDust or X3WallKickFlash or X3ArmOrbTrail)
                 effect.CameraEventSlotAddress = slot.Address;
             if (effect is X3BusterTrailEffect)
             {

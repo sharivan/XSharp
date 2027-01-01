@@ -135,6 +135,33 @@ public sealed partial class LadderGapPhysicsTests
         Assert.False(spark.MarkedToRemove);
     }
 
+    [Theory]
+    [InlineData(0, true, false, false)]  // No submission at initialization.
+    [InlineData(1, true, false, true)]   // Late shield scan.
+    [InlineData(1, true, true, false)]   // Next tick, before the spark moves.
+    [InlineData(1, false, false, false)] // Ordinary retirement.
+    [InlineData(97, true, false, false)] // Hidden blink.
+    public void OnlyAnInterceptAfterSubmissionPreservesTheCurrentSpark(int moves, bool intercept,
+        bool nextTick, bool retained)
+    {
+        var (_, spark) = PrepareCrablasterSpark(0x1498, 208, 0xF4, 0x50, 22);
+        var frame = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!;
+        spark.Origin += (0, 32);
+        for (int i = 1; i <= moves; i++)
+        {
+            frame.SetValue(engine, engine.FrameCounter + 1);
+            AdvanceSparkActor(spark);
+        }
+        if (nextTick) frame.SetValue(engine, engine.FrameCounter + 1);
+        if (intercept) ((IEnemyProjectile)spark).OnShieldIntercepted();
+        spark.Kill();
+        Assert.True(spark.MarkedToRemove);
+        Assert.False(SnesObjectPoolController.X3EnemyProjectiles(engine).Pool.TryGetOwnedSlot(spark.Index, out _));
+        Assert.Equal(retained, ((Sprite)spark).RetainSubmittedImage);
+        frame.SetValue(engine, engine.FrameCounter + 1);
+        Assert.False(((Sprite)spark).RetainSubmittedImage);
+    }
+
     [Fact]
     public void CrablasterSparkExposesItsReservedSlotUntilRelease()
     {

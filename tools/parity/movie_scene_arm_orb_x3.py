@@ -14,7 +14,10 @@ def reader_selector(actor):
     if details is None:
         return None
     message = 'Invalid X3 arm orb reader'
-    require(isinstance(details, dict) and actor.get('visible', False) is None and
+    # Older logical readers recorded null. A sprite must report the
+    # exact submission bit, including the two empty history samples.
+    require(isinstance(details, dict) and 'visible' in actor and
+            (actor['visible'] is None or actor['visible'] is details.get('submitted')) and
             all(type(details.get(k)) is int and 0 <= details[k] <= 255
                 for k in ('dispatch', 'subtype', 'cursor', 'selector')) and
             details['dispatch'] == 0x32 and details['subtype'] in (0, 1) and details['cursor'] % 8 == 0 and

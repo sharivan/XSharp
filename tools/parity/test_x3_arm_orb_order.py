@@ -109,6 +109,8 @@ class ArmOrbOrder(unittest.TestCase):
                 return
             status = "unavailable" if None in (native, managed) else "equal" if native == managed else "different"
             outcomes[status] += 1
+            if any(0x1818 <= d < 0x1D18 and memory[d+10] == 0x32 for d in (left, right)):
+                counts["trails"] += 1
             if status != "equal" and len(failures) < 5:
                 failures.append((frame, left, right, native, managed))
             if any(0x1818 <= d < 0x1D18 and memory[d+10:d+12] == bytes((0x0B, 3)) for d in (left, right)):
@@ -136,8 +138,9 @@ class ArmOrbOrder(unittest.TestCase):
         self.assertEqual(submitted, counts["submitted"])
         self.assertEqual(submitted, counts["player"])
         if title == CLIMB:
-            self.assertEqual({"equal": 1543, "different": 0, "unavailable": 0}, live.counts)
+            self.assertEqual({"equal": 4567, "different": 0, "unavailable": 0}, live.counts)
         total = {CLIMB: 930, FROST: 403, NEONS: 339}[title]
         # Two ten-visit upward sparks overlap all three submitted parts.
         self.assertEqual(60 if title == NEONS else 0, counts["upward"])
-        self.assertEqual({"equal": total + counts["upward"]}, outcomes, failures)
+        self.assertEqual({CLIMB: 819, FROST: 765, NEONS: 981}[title], counts["trails"])
+        self.assertEqual({"equal": total + counts["upward"] + counts["trails"]}, outcomes, failures)

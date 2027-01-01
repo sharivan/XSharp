@@ -29,6 +29,7 @@ public sealed partial class X3CameraSequenceTests
             var prior = new Dictionary<int, (int Group, int Position, int Count)>();
             foreach (var (slot, sprite) in X3ActorSubmissions.FrontToBack(game, queues))
             {
+                if (sprite is X3ArmOrbTrail) orbiters++;
                 bool player = sprite == game.Player;
                 var draw = new Draw(slot, player ? (byte)0 : sprite.ReleasedQueue!.Value, sprite);
                 int group = player ? Sprite.PlayerDrawGroup : draw.Group;
@@ -52,18 +53,13 @@ public sealed partial class X3CameraSequenceTests
                 released++;
                 yield return new(mount.ReleasedSubmission, mount.ReleasedQueue!.Value, mount);
             }
-            // The history readers are logical effects. Caterkiller
-            // draws the belt with its body. Both use separate records.
+            // Caterkiller draws the belt with its body, using a separate record.
             foreach (var pool in game.Entities.OfType<SnesObjectPoolController>().Where(p => p.StartAddress == 0x1818))
             for (ushort slot = 0x1818; slot < 0x1D18; slot += 32)
             {
                 if (!pool.Pool.TryGetOwner(slot, out int index)) continue;
                 switch (game.Entities[index])
                 {
-                    case X3ArmOrbTrail { Submitted: true } trail:
-                        orbiters++;
-                        yield return new(slot, trail.Selector, trail);
-                        break;
                     case Caterkiller.TreadRecord { Submitted: true } tread:
                         treads++;
                         yield return new(slot, 6, tread);

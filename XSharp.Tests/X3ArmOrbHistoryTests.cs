@@ -58,6 +58,14 @@ public partial class CommonEnemyIntegrationTests
                 Step(reader);
                 int visit = tick - 1 - reader.Subtype;
                 Assert.Equal(visit > 0, reader.Submitted);
+                var trail = Assert.IsAssignableFrom<Sprite>(reader);
+                Assert.Equal(reader.Submitted, trail.Visible);
+                Assert.Equal("X3/ArmTrail", trail.CurrentAnimation.Name);
+                Assert.Equal(reader.Producer.Variant - 1, trail.CurrentAnimation.CurrentFrame);
+                Assert.False(trail.Animating);
+                Assert.Equal(Box.EMPTY_BOX, trail.Hitbox - trail.Origin);
+                if (trail.Visible)
+                    Assert.Equal(reader.Selector, trail.ReleasedQueue);
                 if (visit > 0)
                     Assert.Equal(samples[(reader.Producer.Index, visit)] + new Vector(0.5, 0.25), reader.Origin);
             }
