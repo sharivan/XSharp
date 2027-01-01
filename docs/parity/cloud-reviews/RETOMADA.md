@@ -219,6 +219,12 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   sem cobertura nas escadas. Em Neons e Burner, as
   [14.698 chegadas à CPU](p01-x2-moth-admission-vectors.md) e as
   [1.716 leituras de postagem](p01-x2-moth-display-post.md) coincidem.
+  Os [contadores de tarefas](p01-x2-moth-task-counter.md) e o
+  [histórico da câmera](p01-x2-moth-camera-history.md) conferem nos
+  1.716 estados. Validamos 184 chegadas nas
+  [transferências bloqueadas](p01-x2-moth-transfer-arrivals.md) e
+  a [velocidade guardada](p01-x2-moth-burner-magnitude.md) nas duas
+  ativações de Burner, inclusive durante a coleta.
   O [controle de Slope](p01-x2-moth-progress-schemas.md) separa as 318
   rotinas históricas das 179 medições adicionais de SHIELD.
 * **X2, CF-0.** A [medição das duas entradas](x2-mechaniloid.md#the-transfer-boundary)
@@ -248,6 +254,10 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   e as 162 esperas conferem desde a primeira passagem em movimento
   em cada percurso. A [descida](x2-mechaniloid-ports.md#downward-scroll-and-first-enemy-reservation)
   gera 54 filas de mapa e reserva o inimigo em 5225 e 6673.
+  No [retorno jogável](x2-mechaniloid-ports.md#returning-control-to-the-live-stage),
+  o contato com o chão ocorre na visita 77. Altura, velocidade e câmera
+  conferem em 83 visitas. Com arte pré-carregada, o chefe antecipa
+  três trocas de fase em duas visitas cada no retorno.
   Falta derivar a abertura, obter as respostas do receptor a partir
   do tempo e validar a integração comum e as imagens.
 * **P02, X3.** A partir do primeiro estado de Frost Shield, as 21 esperas
@@ -286,9 +296,11 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   a [colisão antes do primeiro despacho](p02-x3-launch-boxes.md),
   a [ordem dos fragmentos](p02-x3-ice-pass.md), o
   [tiro em movimento](p02-x3-firing-walk.md), a [patrulha de Crablaster](p02-x3-crab-patrol.md),
-  o [início de carga](p02-x3-charge-start.md) e as
-  [poses de tiro parado](p02-x3-armed-idle.md) ampliam a cobertura para
-  3.577 coincidências em CPU, CX4 e registros. Há 1.904 visitas sem
+  o [início de carga](p02-x3-charge-start.md), as
+  [poses de tiro parado](p02-x3-armed-idle.md), as
+  [faíscas](p02-x3-spark-stop.md), a [reação ao dano](p02-x3-recoil-sweep.md)
+  e as [esperas do gelo](p02-x3-two-ice-waits.md) ampliam a cobertura para
+  3.702 coincidências em CPU, CX4 e registros. Há 1.779 visitas sem
   estimativa.
   A direção e o temporizador coincidem nas 5.481 visitas disponíveis.
   Com o [recorte dos fragmentos](p02-x3-fragment-clipping.md),
@@ -357,6 +369,10 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   telas e a [rotina de mensagem](p04-x3-message-clock.md), 166 chamadas.
   Os [pedidos do motor](p04-x3-managed-camera-requests.md) fornecem os
   seletores de recursos e o primeiro pedido de janela em 2.545 entradas.
+  A [restauração dos eventos](p04-x3-saved-event-links.md) preserva o
+  estado de coleta. Os [vínculos de câmera](p04-x3-camera-owners.md)
+  vêm dos atores ativos. Nos [dois planos](p04-x3-camera-planes.md),
+  conferem 2.537 visitas, 49.714.194 ciclos e 135.936 bytes de fila.
   Na [apresentação](p04-x3-capsule-window-display.md), acertamos o
   atraso da máscara e do texto. As 305 texturas enviadas conferem em
   17.604.608 posições. O teste de restauração cobre a
