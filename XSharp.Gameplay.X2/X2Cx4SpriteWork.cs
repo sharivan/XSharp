@@ -86,6 +86,13 @@ public readonly struct X2Cx4SpriteWork
                 for (int dy = -32; dy <= 8; dy += 8)
                     if (origin + dy is >= -15 and < 224) ++accepted;
             }
+            else if (record.Group == 0x0D && frame <= 5)
+            {
+                var body = X2EntrySpriteCounts.Reploid(frame);
+                count = body.Length;
+                foreach (int dy in body)
+                    if (origin + dy is >= -15 and < 224) ++accepted;
+            }
             else if (record.Group is >= 0x6F and <= 0x71 && frame < 22 && origin is >= 14 and <= 206)
             {
                 // The 22-frame particle loop adds a pair every other

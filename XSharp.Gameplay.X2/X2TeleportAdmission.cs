@@ -17,6 +17,9 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
     private readonly X2CameraPlacementStream? columns;
     private readonly BaseEngine engine;
     private readonly X2EntryMovement movement;
+    internal X2EntryActors Actors => movement.Actors;
+    internal X2ArmFlightWork? Flight => movement.Flight;
+    internal ReadOnlySpan<byte> SmallFractions => movement.SmallFractions;
     internal X2PendingEnemy? PendingEnemy { get; private set; }
     private ushort occupiedTriggers;
     private X2GraphicsTrigger[] locks = [];
@@ -54,7 +57,7 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
                 throw new NotSupportedException("Stale X2 small-object headers require a duplicate scan.");
         movement = new(ram);
         player = new(spawn, inventory, (ushort)(start.PlayerX256 >> 8), start.PlayerY256, ram[0xA3C]);
-        particle = new(ram);
+        particle = movement.Arm.CreateChargeParticle();
         // READY installed normal tracking speed and targets after the
         // saved transfer. Only the two rectangles precede installation.
         bounds.Initialize(X2SceneMemory.DecodeCameraLimits(ram), X2SceneMemory.DecodeRequestedCameraLimits(ram));
@@ -87,7 +90,7 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
         {
             Held = Clock.BeginDisplay(X2NormalPlayerAdmission.Pad(pad), audio) == null;
             if (Held) return true;
-            if (PendingEnemy.HasValue) return false;
+            PendingEnemy = null;
             if (player.Action != 0x22)
             {
                 audio = movement.Dispatch(Clock, player, particle, tile, capacity, (equipment & 2) != 0);
@@ -111,32 +114,62 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
     private bool Finish()
     {
         Clock.TrackCamera(bounds);
-        Span<int> small = stackalloc int[40];
+        Span<int> small = stackalloc int[52];
         Span<X2Cx4SpriteRecord> sprites = stackalloc X2Cx4SpriteRecord[64];
-        int handlers = 0, count = 0, sparks = 0;
+        Span<X2Cx4SpriteRecord> behind = stackalloc X2Cx4SpriteRecord[48];
+        Span<byte> counts = stackalloc byte[6];
+        counts.Clear();
+        int handlers = 0, count = 0, sparks = 0, rear = 0;
         if (Palette is { } palette)
             small[handlers++] = palette.Visit(Clock.Loader.Queue, (ushort)(Clock.Player.Motion.XRaw >> 8),
                 (ushort)(Clock.Player.Motion.YRaw >> 8), capacity);
-        if (movement.Active)
-            handlers += movement.VisitEffects(Clock, small[handlers..], sprites, ref count, out sparks);
-        // Dust is in $E9. $EA visits the charge in $0B48 before any
-        // spark placed in the small pool on this same update.
-        int front = count - sparks;
-        if (particle.Submitted)
+        if (Flight is { } arm)
         {
-            sprites.Slice(front, sparks).CopyTo(sprites[(front + 1)..]);
-            sprites[front] = particle.Sprite;
-            ++count;
+            arm.PriorityCounts.CopyTo(counts);
+            count = counts[1];
+            arm.BeforePlayer[..count].CopyTo(sprites);
+            arm.AfterPlayer.CopyTo(behind);
+            rear = arm.AfterPlayer.Length;
         }
-        var placements = new X2TriggerPlacementBuffer(occupiedTriggers, movement.EnemyHeaders, true, movement.Occupied,
+        if (Actors.Disk?.Shield is { } shield) sprites[count++] = shield;
+        if (movement.Active)
+        {
+            handlers += Actors.VisitSupports(Clock, small[handlers..], behind[rear..], out int added);
+            rear += added;
+            counts[3] += (byte)added;
+            handlers += movement.VisitEffects(Clock, small[handlers..], sprites, ref count, out sparks);
+        }
+        if (Flight is { } flight)
+        {
+            flight.EffectHandlers.CopyTo(small[handlers..]);
+            handlers += flight.EffectHandlers.Length;
+        }
+        // $E9 receives the shield before dust. $EA receives the fixed
+        // charge and Disk Boy before small-pool sparks.
+        int front = count - sparks;
+        var guard = Actors.Disk?.Body;
+        int extra = counts[2] + (particle.Submitted ? 1 : 0) + (guard.HasValue ? 1 : 0);
+        sprites.Slice(front, sparks).CopyTo(sprites[(front + extra)..]);
+        count = front;
+        if (Flight is { } shot)
+        {
+            shot.BeforePlayer[counts[1]..].CopyTo(sprites[count..]);
+            count += counts[2];
+        }
+        if (particle.Submitted) sprites[count++] = particle.Sprite;
+        if (guard.HasValue) sprites[count++] = guard.Value;
+        count += sparks;
+        counts[1] = (byte)front;
+        counts[2] = (byte)(count - front);
+        var placements = new X2TriggerPlacementBuffer(occupiedTriggers, Actors.Occupied, true, movement.Occupied,
             Palette == null ? [] : [Palette.Placement.PlacementAddress])
         {
             Columns = columns,
             EntryLock = EntryLock
         };
         Display = Clock.CompleteDisplay([], stage, small[..handlers], locks, capacity, capacity, true,
-            sprites[..count], [], previousResident: true, commandResident: true, placements: placements,
-            priorityCounts: [0, (byte)front, (byte)(count - front), 0, 0, 0]);
+            sprites[..count], behind[..rear], previousResident: true, commandResident: true, placements: placements,
+            enemyLinks: Actors.Links, priorityCounts: counts);
         if (EntryLock is { } gate)
         {
             var visit = Display.Triggers[0];
@@ -158,8 +191,13 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
             if (EntryLock == null) return false;
         }
         if (placements.Markers.Count != 0 || placements.Observers.Count != 0 ||
-            placements.AddedEnemies.Count != 0 || placements.PendingEnemies.Count > 1) return false;
-        if (placements.PendingEnemies.Count == 1) PendingEnemy = placements.PendingEnemies[0];
+            placements.AddedEnemies.Count != 0) return false;
+        foreach (var placement in placements.PendingEnemies)
+        {
+            if (!movement.Active) return false;
+            Actors.Place(placement);
+            PendingEnemy ??= placement;
+        }
         if (placements.Palettes.Count != 0)
         {
             if (Palette != null || placements.Palettes.Count != 1 || movement.Active) return false;

@@ -75,7 +75,9 @@ public readonly partial record struct X2ReploidWork
         int dx = unchecked((short)((player.Motion.XRaw >> 8) - x));
         int clocks = 574 + 580 + (support.Timer < 5 ? 0 : 16) + (dx < 0 ? 32 : 0);
         clocks += field.Sample(beforeSway ?? x, out _);
-        if (System.Math.Abs(dx) < 16)
+        bool release = System.Math.Abs(dx) < 16;
+        X2ContactBox? hit = null;
+        if (release)
         {
             // $BF1F keeps the link for this small-object pass.
             clocks += 52 + 38 + 62;
@@ -98,6 +100,8 @@ public readonly partial record struct X2ReploidWork
             clocks += supportBox.WeaponScan(visible, weapons, out bool detached, receiverHealth: 1);
             if (detached)
             {
+                hit = supportBox;
+                release = true;
                 // $BEED takes the first hit to $BF1F before any of
                 // the head, body or player checks. The link survives.
                 clocks += 274 + 86 + 38 + 62;
@@ -113,7 +117,11 @@ public readonly partial record struct X2ReploidWork
                     + trunk.WeaponScan(visible, weapons, out _) + contact.FlightMisses(visible, player, weapons);
             }
         }
-        return TickBody(x, y, cameraX, cameraY, pose, bank2F, clocks, linkedSupport: true);
+        return TickBody(x, y, cameraX, cameraY, pose, bank2F, clocks, linkedSupport: true) with
+        {
+            ReleasedBody = release,
+            Depleted = hit
+        };
     }
 
     // $01:BF7E clears the linked small slot before testing the body.
@@ -129,6 +137,8 @@ public readonly partial record struct X2ReploidWork
     }
 
     internal bool Retiring { get; init; }
+    internal bool ReleasedBody { get; init; }
+    internal X2ContactBox? Depleted { get; init; }
 
     // $C270/C294 and $00:DB4B. A placement link adds the DB switch
     // and clearing the spawn flag in bank $7E.
@@ -177,7 +187,10 @@ public readonly partial record struct X2ReploidWork
         var contact = new X2ContactBox(x, y, 0, 0, 5, 16, right);
         clocks += 62 + 166 + contact.WeaponScan(visible, weapons, out bool depleted, receiverHealth: 8)
             + 178 + (depleted ? 92 : 0) + contact.PlayerMiss(visible, player) + 42;
-        return TickBody(x, y, cameraX, cameraY, pose, bank2F, clocks, right);
+        return TickBody(x, y, cameraX, cameraY, pose, bank2F, clocks, right) with
+        {
+            Depleted = depleted ? contact : null
+        };
     }
 
     private static X2ReploidWork TickBody(ushort x, ushort y, ushort cameraX, ushort cameraY,

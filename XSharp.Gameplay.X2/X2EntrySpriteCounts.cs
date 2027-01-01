@@ -1,11 +1,23 @@
 namespace XSharp.Gameplay.X2;
 
-/// <summary>Component counts for the player and the two small-effect
-/// sheets. The group table at $0D:8000 points to three-byte entries.
+/// <summary>Component counts for the fully visible entrance sheets.
+/// The group table at $0D:8000 points to three-byte entries.
 /// Only the count of each frame is needed when the entire sheet fits
 /// the Cx4 vertical window. No drawing or pixel data is retained.</summary>
 internal static class X2EntrySpriteCounts
 {
+    // The hanging body can extend below the viewport while landing.
+    // Vertical displacements are sorted because this path counts stores.
+    internal static ReadOnlySpan<sbyte> Reploid(int frame) => frame switch
+    {
+        0 => [-17, -16, -8, -8, -8, 0, 0],
+        1 or 2 => [-18, -14, -8, -6, -6, 1, 1, 2, 2, 9, 9, 10, 10, 17, 17],
+        3 => [-18, -8, -6, -6, 1, 1, 2, 2, 9, 9, 10, 10, 17, 17],
+        4 => [-9, -8, 0, 0, 8, 8],
+        5 => [-17, -14, -14, -6, -6, 2, 2, 2, 10, 10, 10, 18],
+        _ => throw new NotSupportedException("Unknown X2 hanging body frame.")
+    };
+
     internal static int Visible(byte group, int frame, int origin)
     {
         // $3D..42 occupy a tighter vertical envelope on all five X sheets.
@@ -22,6 +34,11 @@ internal static class X2EntrySpriteCounts
                  9,  9,  6,  6,  7,  8,  6,  7,  6,  9,  8,  4,  6,  8,  8,  6,
                  7, 10,  8,  8,  7,  4, 10, 13,  7,  4,  4,  3,  4,  1,  1,  1
             ],
+            0x0D when origin is >= 13 and <= 205 =>
+            [
+                 7, 15, 15, 14,  6, 12,  1,  2,  4,  1,  2,  2,  4,  4,  4,  4,
+                 4,  3,  3,  3,  3,  1,  1,  1,  1,  1,  1,  1, 13
+            ],
             0x17 when origin is >= 13 and <= 203 =>
             [
                  4,  4,  4,  1,  1,  1,  1,  1,  4,  4,  6,  6,  6,  2,  2,  4,
@@ -36,6 +53,10 @@ internal static class X2EntrySpriteCounts
                  8,  8,  8,  8,  5,  7,  7,  5,  6,  5,  4,  1,  1,  7,  7, 12,
                 10, 10,  6,  6,  8,  9,  6,  8,  7, 10,  9,  5,  7,  9,  9,  6,
                  7, 10,  9, 10,  8,  5, 11, 11,  8,  5,  5,  4,  4, 13, 17, 15
+            ],
+            0x54 when origin is >= 1 and <= 215 =>
+            [
+                 1,  1,  4,  4,  4,  4,  4, 12,  4,  4,  4,  4,  4
             ],
             0x5D when landing || origin is >= 18 and <= 215 =>
             [
@@ -70,6 +91,15 @@ internal static class X2EntrySpriteCounts
             0x60 when origin is >= 3 and <= 210 =>
             [
                  3,  3,  3,  4,  2,  4,  7,  7,  7,  7,  7,  4,  4
+            ],
+            0x7D when origin is >= 24 and <= 213 =>
+            [
+                20, 17, 20, 21, 23, 23, 24, 20, 16, 22, 21, 18, 17, 17, 19, 21,
+                 2,  1,  4,  4,  1,  2,  4,  4,  4,  1,  1,  1,  1,  3
+            ],
+            0x9E when origin is >= 1 and <= 215 =>
+            [
+                 6,  6, 10,  6,  8,  6,  6,  4,  4,  4,  4,  4
             ],
             _ => []
         };

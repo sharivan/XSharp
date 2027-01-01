@@ -89,12 +89,16 @@ public sealed class X2ReadyAdmissionTests
 
     [WithSource]
     [InlineData(0, 112, 21, 201)]
+    [InlineData(0x0D, 29, 13, 205)]
     [InlineData(0x17, 32, 13, 203)]
     [InlineData(0x18, 112, 29, 201)]
+    [InlineData(0x54, 13, 1, 215)]
     [InlineData(0x5D, 112, 18, 215)]
     [InlineData(0x5E, 112, 17, 215)]
     [InlineData(0x5F, 112, 49, 200)]
     [InlineData(0x60, 13, 3, 210)]
+    [InlineData(0x7D, 30, 24, 213)]
+    [InlineData(0x9E, 12, 1, 215)]
     public void EveryEntrySheetCountsTheSameExaminedAndAcceptedPiecesAsTheSource(
         byte group, int frames, ushort top, ushort bottom)
     {
@@ -109,6 +113,46 @@ public sealed class X2ReadyAdmissionTests
         Assert.Throws<NotSupportedException>(() => X2EntrySpriteCounts.Visible(group, frames, 112));
         Assert.Throws<NotSupportedException>(() => X2EntrySpriteCounts.Visible(group, 0, top - 1));
         Assert.Throws<NotSupportedException>(() => X2EntrySpriteCounts.Visible(group, 0, bottom + 1));
+    }
+
+    [WithSource]
+    [InlineData(0x0D, 1)]
+    [InlineData(0x0D, 2)]
+    [InlineData(0x0D, 3)]
+    [InlineData(0x0D, 4)]
+    [InlineData(0x0D, 5)]
+    [InlineData(0x0D, 0x12)]
+    [InlineData(0x7D, 0)]
+    [InlineData(0x7D, 3)]
+    [InlineData(0x7D, 8)]
+    [InlineData(0x7D, 9)]
+    public void EveryEntryEnemyScriptMatchesTheSourceAcrossCountdownAndLoop(byte sheet, byte id)
+    {
+        var bank = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!).AsSpan(0x2F * 32768, 32768);
+        int sourceCost = 0, entryCost = 0;
+        var source = X2ActorAnimationWork.Set(bank, sheet, id, ref sourceCost);
+        var actor = X2ActorAnimationWork.Set([], sheet, id, ref entryCost);
+        for (int step = 0; step < 200; ++step)
+        {
+            Assert.Equal(source, actor);
+            Assert.Equal(sourceCost, entryCost);
+            source = X2ActorAnimationWork.Advance(source, bank, ref sourceCost);
+            actor = X2ActorAnimationWork.Advance(actor, [], ref entryCost);
+        }
+    }
+
+    [WithSource]
+    [InlineData(0x2B)]
+    [InlineData(0x6B)]
+    public void ReploidAccountsForEveryClipAlongTheFall(byte flags)
+    {
+        var image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
+        for (byte frame = 0; frame <= 5; frame++)
+        for (int y = -48; y <= 256; ++y)
+        {
+            var sprite = new X2Cx4SpriteRecord(0x0D, frame, flags, (ushort)(512 + y));
+            Assert.Equal(X2Cx4SpriteWork.Measure(image, 512, 16, [sprite]), X2Cx4SpriteWork.StageEntry(512, [sprite]));
+        }
     }
 
     [WithSource]

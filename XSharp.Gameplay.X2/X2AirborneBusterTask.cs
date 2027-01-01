@@ -104,13 +104,16 @@ public sealed partial class X2AirborneBusterTask
         effects.ImportInitialState(memory);
     }
 
+    // The same pool owns the earlier charge and the later arm trails.
+    internal X2ChargeParticleTask CreateChargeParticle() => new(effects);
+
     // $08:BC54 reuses the trail pool. Keep vacant coordinates and the
     // original reservations when passing the next effect to its owner.
     internal X2ChargeParticleTask BeginChargeParticle(X2PlayerDispatchWork dispatch)
     {
         if (!dispatch.ChargeParticleRequested || partCount != 0 || followerCount != 0)
             throw new InvalidOperationException("Expected a new charge request after the arm trails retired.");
-        var particle = new X2ChargeParticleTask(effects);
+        var particle = CreateChargeParticle();
         particle.Request(dispatch.Player.Arm.TriggerA5);
         return particle;
     }

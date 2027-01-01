@@ -8,6 +8,12 @@ internal static class X2ActorAnimationWork
     public static X2PlayerAnimationState Set(ReadOnlySpan<byte> bank, byte sheet, byte id, ref int clocks)
     {
         // $08:C690 obtains the animation directory from $2F:A000.
+        if (bank.IsEmpty)
+        {
+            int start = X2EntryActorAnimation.Start(sheet, id);
+            clocks += 1178;
+            return Entry(bank, start, ref clocks);
+        }
         if (bank.Length != 0x8000)
             throw new ArgumentException("Supply the complete X2 script bank.", nameof(bank));
         int directory = 0x2000 + 3 * sheet;
@@ -25,8 +31,10 @@ internal static class X2ActorAnimationWork
         // $08:C673. A negative script flag adds the signed jump stored
         // immediately after the three-byte entry to that word's address.
         int offset = state.ScriptAddress - 0x8000;
-        if (offset < 0 || offset + 3 > bank.Length || state.Remaining == 0 || state.Remaining > bank[offset] ||
-            state.Flags != bank[offset + 1] || state.FrameFlags != (bank[offset + 2] | 0x80))
+        int loop = 0;
+        var cell = bank.IsEmpty ? X2EntryActorAnimation.Read(offset, out loop) : Read(bank, offset);
+        if (state.Remaining == 0 || state.Remaining > cell.Remaining ||
+            state.Flags != cell.Flags || state.FrameFlags != cell.FrameFlags)
             throw new InvalidDataException("Inconsistent X2 actor animation.");
         if (state.Remaining > 1)
         {
@@ -37,9 +45,13 @@ internal static class X2ActorAnimationWork
         clocks += 806;
         if ((state.Flags & 128) != 0)
         {
-            if (offset + 2 > bank.Length)
-                throw new InvalidDataException("Missing X2 actor animation jump.");
-            offset += BinaryPrimitives.ReadInt16LittleEndian(bank[offset..]);
+            if (bank.IsEmpty) offset = loop;
+            else
+            {
+                if (offset + 2 > bank.Length)
+                    throw new InvalidDataException("Missing X2 actor animation jump.");
+                offset += BinaryPrimitives.ReadInt16LittleEndian(bank[offset..]);
+            }
             clocks += 108;
         }
         return Entry(bank, offset, ref clocks);
@@ -47,10 +59,16 @@ internal static class X2ActorAnimationWork
 
     private static X2PlayerAnimationState Entry(ReadOnlySpan<byte> bank, int offset, ref int clocks)
     {
-        if (offset < 0 || offset + 3 > bank.Length || bank[offset] == 0)
-            throw new InvalidDataException("Invalid X2 actor animation target.");
+        var cell = bank.IsEmpty ? X2EntryActorAnimation.Read(offset, out _) : Read(bank, offset);
         int low = offset & 255;
         clocks += low == 255 ? 12 : low == 254 ? 6 : 0;
+        return cell;
+    }
+
+    private static X2PlayerAnimationState Read(ReadOnlySpan<byte> bank, int offset)
+    {
+        if (offset < 0 || offset + 3 > bank.Length || bank[offset] == 0)
+            throw new InvalidDataException("Invalid X2 actor animation target.");
         return new(bank[offset], bank[offset + 1], (byte) (bank[offset + 2] | 0x80), (ushort) (offset + 0x8000));
     }
 }
