@@ -54,6 +54,21 @@ class X3FragmentWork(unittest.TestCase):
                         state = (255, 0, (-vy & 65535) >> 1) if limit == 255 else (256, limit, vy & 65535)
                         self.assertEqual(state, (p.word(d+8), p.word(d+12), p.word(d+28)))
 
+    def test_short_release_resets_three_words_and_keeps_the_remaining_bytes(self):
+        # Both fragment families jump here after failing the lifetime
+        # test. Keep an aligned control beside the forty live pages.
+        for page in (*range(0x1818, 0x1D18, 32), 0x1900):
+            with self.subTest(page=page):
+                p = Probe(self.image, d=page, db=6)
+                for offset in range(32):
+                    p.put(page + offset, offset + 1)
+                p.trace = PlayerTrace(p)
+                p.run(0x02D928)
+                clocks = sum(cost(*op, nxt) for op, nxt in zip(p.trace.operations, p.trace[1:] + [p.pc]))
+                self.assertEqual(202 if page & 255 else 184, clocks)
+                self.assertEqual([0 if n in (0, 1, 2, 3, 14, 15) else n + 1 for n in range(32)],
+                                 [p.byte(page + n) for n in range(32)])
+
     def test_global_release_precedes_the_mode_and_limit_checks(self):
         for mode in (0, 1):
             p = Probe(self.image, d=0x1818, db=6)

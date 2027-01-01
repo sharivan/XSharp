@@ -100,8 +100,7 @@ internal sealed partial class X3StageTaskClock
             if (had && old.Fragment) return Fragment(page, old, now, has);
             if (!has && old.Enemy is { Family: 0x11, Phase: 4 })
                 return BreakShell();
-            if (!has)
-                return old.Owner is X3DashDust or X3GroundDashSpark or X3SmallExplosionEffect || old.Enemy.Family == 4;
+            if (!has) return Retire(page, old);
             switch (now.Owner)
             {
                 case VerticalLift:
@@ -230,9 +229,9 @@ internal sealed partial class X3StageTaskClock
             if (moves != has || Check(page, old, X3WindowKind.Lifetime) != has) return false;
             if (!has)
             {
-                // A shell fragment outside $D58A tail-jumps to the
-                // short-slot clear at $02:D928 after the window test.
-                if (!ice) bodies += 22 + 3 * 38 + 22 + 44;
+                // $02:FDD5 tail-jumps to $D928 for both families.
+                // The ice counter at $FDD2 is part of the body above.
+                bodies += 22 + 3 * 38 + 22 + 44;
                 return true;
             }
             Move(page, old.Motion, X3MotionKind.SubtractBoth, ay: 48);

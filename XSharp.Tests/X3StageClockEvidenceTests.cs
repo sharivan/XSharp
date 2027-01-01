@@ -56,7 +56,12 @@ public sealed class X3StageClockEvidenceTests
             758, 759, 760, 2672,            // Item ticks around the repeated dash image.
             319, 320, 337, 338, 2658, 2663,  // Direction window and expiration.
             374, 376, 389, 391,              // Sustained leftward dash.
-            3953, 3984, 4018                 // Negative vertical gun offset.
+            3953, 3984, 4018,                // Negative vertical gun offset.
+            282, 387, 730, 3991,             // Paired arcs, the last with dust.
+            373, 795, 854,                   // Terminal dust, alone or with shell fragments.
+            382, 845, 2688, 2902,            // Ground spark during a sustained dash.
+            782, 813, 855, 1641, 2681,       // One and two ice fragments, and mixed removals.
+            3958, 4345                       // Explosion tick and release.
         ];
         foreach (int task in exact) Assert.Contains(task, measured.Keys);
         Assert.Contains(2910, measured.Keys);

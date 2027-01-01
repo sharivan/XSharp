@@ -1,0 +1,48 @@
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Parity;
+
+namespace XSharp.Engine.Demos;
+
+internal sealed partial class X3StageTaskClock
+{
+    private sealed partial class Sweep
+    {
+        // The final visit still runs the controller and releases the
+        // slot. Leave other removals at the previous lower bound.
+        private bool Retire(ushort page, Actor old)
+        {
+            switch (old.Owner)
+            {
+                case X3DashDust:
+                    // $01:FE50 checks the previous marker before motion.
+                    if (old.Image == 20 && old.Motion.Vy == 24 * 16)
+                        bodies += new X3DashDustClock(page, 1, 0, 0x80).Work(out _);
+                    return true;
+                case X3GroundDashSpark spark:
+                    // $01:F613 first checks the player action, then the
+                    // previous marker. A surviving ground dash takes both.
+                    if (spark.Subtype == 1 && old.Image == 11 && after.Movement == PlayerState.DASH && game.Player.Dashing)
+                        bodies += new X3MovementSparkClock(page, 1, 1, 0x80).Advance(0x14).CpuMasterCycles;
+                    return true;
+                case X3SmallExplosionEffect:
+                    // $01:F31C advances from $85B0 to the terminal cell
+                    // before reading the marker. No submission follows.
+                    if (old.Image == 13)
+                    {
+                        display += X3AnimationTick.MinimumCycles(page, true);
+                        bodies += new X3SmallExplosionClock(page, 1).Advance(0x80).CpuMasterCycles;
+                    }
+                    return true;
+                default:
+                    if (old.Enemy.Family != 4) return false;
+                    if (old.Enemy.Phase == 4)
+                    {
+                        var arc = new X3EarthArcClock(page, 4, (byte)old.Enemy.Volley, old.Visible);
+                        bodies += arc.Advance(null, null, null, null).CpuMasterCycles;
+                    }
+                    return true;
+            }
+        }
+    }
+}
