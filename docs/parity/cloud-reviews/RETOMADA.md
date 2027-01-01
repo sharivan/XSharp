@@ -66,7 +66,8 @@ preserve envios concorrentes e evite commits vazios.
 ocorre por interrupção da varredura de câmera. O contador permanece em
 182 e volta a avançar no 485. O [pedido de gráficos do quadro 490](p01-x2-moth-decoder.md)
 também produz a espera em 491. O contador fica em 188 e chega a 189 em 492.
-Prossiga pela partícula de carga em Burner e pelos vínculos ainda ausentes.
+A [partícula de carga em Burner](p01-x2-moth-crystal-particle.md) coincide nas
+359 posições comparáveis. Prossiga pelo escudo e pela sucata magnética.
 Preserve os controles de Neons e Slope Jumps.
 O [diagnóstico por entrada](p01-x2-moth-dispatch.md) cruza o contador da
 lógica com as chamadas da CPU, sem deslocar o filme. Preserve a
@@ -91,8 +92,9 @@ lógica com as chamadas da CPU, sem deslocar o filme. Preserve a
    P04 também tem um [diagnóstico reproduzível de
    Catfish](p04-x3-catfish-buster-order.md) com a ordem corrigida.
    Preserve os [sete intervalos da abertura](p04-x3-catfish-wall-kicks.md)
-   e o avanço normal em 833. O próximo desvio na subida é a ordem em
-   107 e o de movimento ocorre em 155.
+   e o avanço normal em 833. Na [subida](p04-x3-catfish-climb-orbit.md),
+   preserve as interrupções em 155, 161 e 192. O próximo desvio de
+   movimento na versão integrada ocorre em 237.
 4. Para os relatos visuais, repita as rotas do índice na máquina de teste.
    Use o [roteiro de evidência](windows-evidence-2026-12-31.md) para os
    três casos bloqueados pelo ambiente. Preserve as falhas e os dados
@@ -168,7 +170,9 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   coração](p01-x2-moth-heart-slot.md), a [admissão do campo](p01-x2-moth-field.md),
   as [faíscas de dash](p01-x2-moth-dash-effects.md) e a [pose de carga](p01-x2-moth-dash-exits.md)
   mantêm alinhadas as 917 transições de Neons, 797 de Burner e 568 de
-  Slope Jumps. As primeiras 189 imagens do jogador em cada filme estão indisponíveis.
+  Slope Jumps. Em Burner, a [fila de gráficos](p01-x2-moth-magnetic-transfer.md)
+  confere nas 27 posições e fases e nas 26 páginas, pedidos e contadores.
+  As primeiras 189 imagens do jogador em cada filme estão indisponíveis.
 * **X2, CF-0.** A [medição das duas entradas](x2-mechaniloid.md#the-transfer-boundary)
   mostra a admissão em +46 na entrada e +47 no retorno. `75eacd768`
   calcula a [espera da porta](x2-mechaniloid-ports.md) a partir de
@@ -183,7 +187,9 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   a família, a imagem e o temporizador de imagem também coincidem nos
   5.516 estados. O seletor de tiro é uma medida distinta. Em 398 tarefas
   com contagens de objetos iguais, o [custo de CPU](p02-x3-loop-costs.md)
-  coincidiu em 152 e o de CX4 em 358. Os 11.032 pedidos do braço coincidem.
+  coincidiu em 213 após a [carga](p02-x3-full-charge-cost.md) e a
+  [recuperação](p02-x3-recovery-ticks.md). Com o [recorte dos fragmentos](p02-x3-fragment-clipping.md),
+  o custo de CX4 coincide nas 398 tarefas. Os 11.032 pedidos do braço coincidem.
   Após corrigir as [trilhas](p02-x3-frost-trail-order.md), a [ordem de desenho](p02-x3-frost-live-order.md)
   coincide nos 88.227 pares comparáveis, com 35.202 sem referência. A
   medição complementar pela CPU confirma 123.419 e deixa dez em aberto.
@@ -208,7 +214,9 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   O [controle de relógio](../native-x3-catfish-wait/README.md) repete três
   medições pareadas no BizHawk. No trecho até o coração, os [1.404 pedidos
   do braço](p04-x3-arm-repeat-pose.md) e 44.492 campos de atores coincidem.
-  Ainda há 3.244 campos sem comparação.
+  Ainda há 3.244 campos sem comparação. Na [subida de Catfish](p04-x3-catfish-climb-actor-slots.md)
+  até 236, ficaram vinculados 3.872 registros. As 65 velocidades retidas e
+  os 5.692 pares de ordem comparáveis desse intervalo conferem.
 * **B275.** Duas execuções do poço de Sigma em X2 coincidiram nas 1.016
   imagens, com 985 atualizações e 31 esperas. O grupo de testes do poço
   passou nos dez casos com as capturas locais.
@@ -221,6 +229,12 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   opcional de RGB24 e PCM16 continua sem um par real completo.
 
 ## Ambiente, execução e entrega
+
+Use a [comparação de velocidades do BizHawk](bizhawk-capture-speed.md)
+quando for necessária uma captura nova. Prefira o modo mais rápido que
+preserve os resultados no núcleo e caminho usados. Com o vídeo oculto,
+a primeira imagem divergente foi a de número 3 em Slope Jumps e 1 na
+subida de Catfish, mesmo com os cinco domínios de memória iguais.
 
 Leia o [guia de ambiente](../../development/cloud-resume.md) para localizar
 os dados e o [guia de testes](../../development/regression-testing.md).
