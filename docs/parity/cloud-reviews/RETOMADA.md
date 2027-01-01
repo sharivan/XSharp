@@ -73,8 +73,9 @@ e Slope Jumps. Após as [janelas de desenho](p01-x2-moth-enemy-window.md),
 o [pouso do Disk Boy](p01-x2-moth-disk-landing.md), o
 [retorno do divisor](p01-x2-moth-return-splitter.md) e o
 [campo magnético](p01-x2-moth-turn-field.md) conferem até 529 em Neons.
-São 1.017 chegadas da CPU em 339 visitas. Prossiga pelo contato do
-satélite em 530.
+O [contato do satélite](p01-x2-moth-satellite-wall.md) e a [retirada
+do Disk Boy e do escudo](p01-x2-moth-retirement.md) estendem o teste
+a 1.299 chegadas da CPU em 433 visitas até 623. Prossiga pelo item de vida.
 O [diagnóstico por entrada](p01-x2-moth-dispatch.md) cruza o contador da
 lógica com as chamadas da CPU, sem deslocar o filme. Preserve a
 [ordem de explosão, tiro e item](p01-x2-moth-submissions.md), os
@@ -188,7 +189,11 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
 * **X2, CF-0.** A [medição das duas entradas](x2-mechaniloid.md#the-transfer-boundary)
   mostra a admissão em +46 na entrada e +47 no retorno. `75eacd768`
   calcula a [espera da porta](x2-mechaniloid-ports.md) a partir de
-  `$01:DDCF`. Os dois replays desde o reset, normal e quadro a quadro,
+  `$01:DDCF`. Com `--hatch`, `0de3dd1f6` começa em `$00:CED7`, atualiza
+  as seis células da escotilha e recupera a ação de X. A CPU leva 43.362
+  ciclos na entrada e 43.402 no retorno até `$01:DDCF`. As 110 amostras
+  anteriores conferem, além das 20 novas registradas. Os dois replays
+  desde o reset, normal e quadro a quadro,
   repetiram 10.350 atualizações cada. Os controles independentes de
   [interrupção](x2-mechaniloid-clock.md) e de portas cobriram 6.920 e
   6.870 atualizações. Faltam o percurso anterior, as respostas do
@@ -205,6 +210,9 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   elevam o total a 349. A [releitura da armadura](p02-x3-armor-reload.md) leva o total a 357.
   O [início do dash](p02-x3-dash-setup.md) e os [comandos durante a
   recuperação](p02-x3-pickup-command.md) elevam o total a 366 de 398.
+  A [recompensa da carapaça](p02-x3-shell-reward.md), a [faísca](p02-x3-carried-spark.md),
+  a [entrada em caminhada](p02-x3-walk-entry.md) e os [marcadores de
+  crescimento](p02-x3-ice-cues.md) completam as 398 tarefas medidas.
   A direção e o temporizador coincidem nas 5.481 visitas disponíveis.
   Com o [recorte dos fragmentos](p02-x3-fragment-clipping.md),
   o custo de CX4 coincide nas 398 tarefas. Os 11.032 pedidos do braço coincidem.
@@ -242,8 +250,10 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   As [15.451 ocupações](p04-x3-catfish-capsule-slots.md) têm 97.573 campos
   iguais e 4.602 sem leitura. Nas listas salvas, 8.430 pares conferem e 2.964
   não têm leitura. A [fila observada na CPU](p04-x3-catfish-climb-live.md)
-  confirma todos os 10.787 pares ativos. Ainda faltam a imagem final e os
-  campos sem referência. A gravação termina antes da aquisição.
+  confirma todos os 10.787 pares ativos. A [proteção durante a espera](p04-x3-catfish-capsule-dispatch.md)
+  e o controlador coincidem nos 1.364 estados. A família de estado bruta
+  ainda tem 523 lacunas. Faltam a imagem final e os campos sem referência.
+  A gravação termina antes da aquisição.
 * **B275.** Duas execuções do poço de Sigma em X2 coincidiram nas 1.016
   imagens, com 985 atualizações e 31 esperas. O grupo de testes do poço
   passou nos dez casos com as capturas locais.
