@@ -29,6 +29,7 @@ internal sealed class X2PortInterruptClock
     internal long? FinalReturn { get; private set; }
     internal long InterruptWork { get; private set; }
     internal long? LastVector { get; private set; }
+    internal X2BlockedNmiArrivals LastBlocked { get; private set; }
     public X2PortTransferPoll Boundary => transfer.Boundary;
     public X2PortComparison Comparison => AwaitingNmi
         ? throw new InvalidOperationException("Resume the interrupted transfer first.")
@@ -113,7 +114,8 @@ internal sealed class X2PortInterruptClock
             throw new InvalidOperationException("No blocked transfer interrupt is pending.");
         timing.Enter();
         LastVector = timing.LastEntry;
-        var handler = X2BlockedNmiWorkPlanner.Run(timing.Clock);
+        var handler = X2BlockedNmiWorkPlanner.Run(timing.Clock, out var arrivals);
+        LastBlocked = arrivals;
         timing.Return(handler);
         InterruptWork += 94 + handler.CpuMasterCycles + X2NormalNmiWorkPlanner.ReturnFromInterruptMasterCycles;
         AwaitingNmi = false;

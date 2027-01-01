@@ -175,6 +175,44 @@ public sealed class X2PortAdmissionTests
         Check(admission);
     }
 
+    [BizHawkCaptureTheory("XSHARP_TEST_X2_TASKS")]
+    [InlineData("Moth Stage (begin with neons)")]
+    [InlineData("Moth Stage (begin with burner)")]
+    public void EveryBlockedTransferInterruptReachesThePostGate(string name)
+    {
+        var stage = Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_X2_TASKS")!, name);
+        using var movie = ZipFile.OpenRead(Path.Combine(stage, "recording.bk2"));
+        var start = BizHawkStart.TryRead("BSNESv115+", "637079014421563283CDED6AEAA0604597B2E33C",
+            movie.GetEntry("Core.bin.zst")!);
+        Assert.NotNull(start);
+        var incoming = X2PortAdmission.Resume(start);
+        Assert.NotNull(incoming);
+        List<(int Display, int Site, long Tick, int Return)> expected = [];
+        while (!incoming.Admitted)
+        {
+            int interrupted = incoming.ReturnAddress;
+            incoming.Advance();
+            if (incoming.Admitted) break;
+            int display = incoming.Interrupts;
+            expected.Add((display, 0x7E2000, incoming.LastVector, interrupted));
+            expected.Add((display, 0x7E2027, incoming.LastBlocked.Gate, 0));
+            expected.Add((display, 0x7E2034, incoming.LastBlocked.Post, 0));
+            expected.Add((display, 0x7E2042, incoming.LastBlocked.Return, interrupted));
+            if (incoming.ClearPost is long cleared)
+                expected.Add((display, 0x812B, cleared, 0));
+        }
+
+        var observed = File.ReadLines(Path.Combine(stage, "tasks.csv")).Skip(1)
+            .Select(line => line.Split(','))
+            .Select(f => (Display: int.Parse(f[0]), Site: int.Parse(f[1]), Tick: long.Parse(f[2]), Return: int.Parse(f[13])))
+            .TakeWhile(row => row.Display < incoming.Interrupts)
+            .Where(row => row.Site is 0x7E2000 or 0x7E2027 or 0x7E2034 or 0x7E2042 or 0x812B or 0x8105)
+            .Select(row => (row.Display, row.Site, row.Tick, row.Site is 0x7E2000 or 0x7E2042 ? row.Return : 0))
+            .ToList();
+        Assert.Equal(93, observed.Count);
+        Assert.Equal(observed, expected);
+    }
+
     private static void Check(X2PortAdmission admission)
     {
         List<int> modes = [], headers = [], drains = [];

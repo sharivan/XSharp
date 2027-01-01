@@ -25,6 +25,7 @@ internal sealed class X2PortSelectionClock
     public X2PortComparison Comparison => cpu.Comparison;
     public int Interrupts => cpu.Timing.Count;
     public long LastVector => cpu.Timing.LastEntry;
+    internal X2BlockedNmiArrivals LastBlocked => cpu.LastBlocked;
     public long? LastReturn { get; private set; }
     public long TransferEntry => cpu.CallEntry;
     public long LastComparisonBranch => cpu.LastComparisonBranch;

@@ -263,12 +263,18 @@ public partial class CommonEnemyIntegrationTests
         var entries = Visits(0x837B);
         var returns = Visits(0x8456);
         var interrupts = Visits(0x7E2000);
+        var gates = Visits(0x7E2027);
+        var posts = Visits(0x7E2034);
+        var resumes = Visits(0x7E2042);
         void Resume()
         {
             while (port.AwaitingNmi)
             {
                 port.ResumeInterrupt();
                 Assert.Equal(interrupts.Dequeue(), port.LastVector);
+                Assert.Equal(gates.Dequeue(), port.LastBlocked.Gate);
+                Assert.Equal(posts.Dequeue(), port.LastBlocked.Post);
+                Assert.Equal(resumes.Dequeue(), port.LastBlocked.Return);
             }
         }
         var selectors = new Queue<byte>([0x4D, 0x4F, 0x54, 0x26]);
@@ -308,6 +314,9 @@ public partial class CommonEnemyIntegrationTests
         }
         Assert.True(port.Complete);
         Assert.Empty(interrupts);
+        Assert.Empty(gates);
+        Assert.Empty(posts);
+        Assert.Empty(resumes);
         Assert.Empty(entries);
         Assert.Empty(returns);
         Assert.Empty(selectors);
