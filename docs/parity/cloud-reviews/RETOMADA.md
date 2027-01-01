@@ -1,8 +1,6 @@
 # Retomada da meta Cloud de XSharp e HunterBaseStudio
 
-**Leia primeiro ao reabrir a tarefa.** Fechamento de 01/01/2027 UTC.
-O usuário pediu o envio das pendências e a pausa da meta. Aguarde uma
-retomada explícita antes de abrir outro lote ou reiniciar a cadência.
+**Leia primeiro ao reabrir a tarefa.** Meta retomada em 01/01/2027 UTC.
 O trabalho continua em português do Brasil. O objetivo é corrigir os relatos de
 jogo e medir a paridade de X1, X2 e X3 no motor. HunterBaseStudio guarda o
 espelho da pesquisa. Esta página e as notas vinculadas substituem a necessidade
@@ -44,10 +42,10 @@ Esse marco inclui `3a96a0c29` e `3fe341091`.
 Na cópia do Studio a nota e os estudos correspondentes devem coincidir
 com o XSharp ao rodar o verificador do espelho.
 
-| Repositório | Base publicada em 31/12 às 20h45 UTC | Pesquisa incorporada ao lote de 20h00 |
+| Repositório | Base ao retomar em 01/01 UTC | Pesquisa incorporada |
 | --- | --- | --- |
-| sharivan/XSharp | `536b710bed15ec215aa417f8be14a85394ac15a4` | `712d852939af4091889c18139a03e0ed91fa5319` |
-| sharivan/HunterBaseStudio | `6f8fed2725908a1b994033741c677616cee22c3a` | `921ad6ec84ed52c8d9de829da3f9841abb663bef` |
+| sharivan/XSharp | `2a5315e09a2f544007148fee01663a1a8ba53c6f` | `712d852939af4091889c18139a03e0ed91fa5319` |
+| sharivan/HunterBaseStudio | `25be4b2eec912697db10227b9ce8026fe0858a5f` | `921ad6ec84ed52c8d9de829da3f9841abb663bef` |
 
 `master` e `parity/trilogy-dec29-followup` são as duas pontas de entrega.
 `research/snes-trilogy-native-routines` é a pesquisa independente nos dois projetos.
@@ -55,24 +53,22 @@ Confira [pedidos](engine-feedback.md) e [respostas](engine-replies.md) ao
 integrar pesquisa. A consulta ENG-20261231-01 já teve resposta.
 A rotina de publicação ficou a cargo da sessão de trabalho. O Git
 transfere notas e código, sem acionar outras sessões nem levar permissões.
-A frequência solicitada para commits, merges e pushes pendentes passou a
-**15 minutos** em 31/12 às 19h41 UTC. Nesta sessão os marcos são os minutos
-00, 15, 30 e 45 no segundo 12. Enquanto a tarefa estiver ativa, confira
-a cada intervalo se há trabalho validado para commit, merge e push nos dois
-repositórios. Sem pendências, não crie commits vazios. Registre o que
-ficou aguardando testes. Respeite as autorizações da tarefa em curso.
-Confira autores, testes, diferenças e os seis hashes remotos. Nunca force o envio.
+Em 01/01 o usuário pediu **commits, merges e pushes de hora em hora**.
+Durante esta sessão a consulta à pesquisa continua a cada 15 minutos.
+A entrega usa os lotes validados dos dois projetos a cada hora cheia UTC.
+Confira autores, testes, diferenças e as seis pontas remotas. Mantenha os
+dados privados fora do Git. Respeite as autorizações da tarefa em curso,
+preserve envios concorrentes e evite commits vazios.
 
 ## Primeira tarefa
 
-**Ao retomar, comece por P01, Begin with Neons em X2.** O
-[comparador de chamadas da CPU](p01-x2-actor-draw-order.md#supplementary-cpu-comparisons)
-encontrou em 443 a explosão em `$1838` à frente do escudo e do tiro
-armazenado. Confira `X2EnemyExplosion`, a reserva do slot e a ordem
-de desenho. Em Burner examine o Heart Tank em `$1518` e a fumaça no
-quadro 566. Preserve o diagnóstico independente do avanço de lógica
-em 484 e da ausência de nova chamada em 491. Em P02 compare o avanço
-extra no quadro 734 com a [referência pareada de Frost Shield](p02-x3-live-actors.md#paired-cpu-replay-on-31-december).
+**P01, Begin with Neons em X2.** O primeiro avanço excedente de lógica
+é o 484. No 491 também falta a chamada do jogador. O
+[diagnóstico por entrada](p01-x2-moth-dispatch.md) cruza o contador da
+lógica com as chamadas da CPU, sem deslocar o filme. Preserve Burner e
+Slope Jumps. A [ordem de explosão, tiro e item](p01-x2-moth-submissions.md)
+já foi corrigida. Em P02 acompanhe a próxima divergência de Frost Shield
+desde a primeira entrada e preserve a [referência pareada](p02-x3-live-actors.md#paired-cpu-replay-on-31-december).
 
 1. Rode `python -B tools/parity/test_cloud_resume.py` e
    `python -B tools/parity/native_research_handoff.py` na raiz do XSharp.
@@ -88,9 +84,9 @@ extra no quadro 734 com a [referência pareada de Frost Shield](p02-x3-live-acto
 3. Em P01, use a [comparação de vídeo de Slope Jumps](../x2-moth-interrupt-boundary.md#slope-jumps-display-and-stage-palette-split)
    para repetir o caso com a referência local ou reconstituí-la.
    P04 também tem um [diagnóstico reproduzível de
-   Catfish](p04-x3-catfish-buster-order.md) com a primeira inversão
-   antes da interrupção. Os arquivos, entradas e limites de cada
-   investigação estão na seção de gravações.
+   Catfish](p04-x3-catfish-buster-order.md) com a ordem corrigida.
+   Verifique o primeiro desvio de movimento em 538 e o controle de
+   avanço normal em 833.
 4. Para os relatos visuais, repita as rotas do índice na máquina de teste.
    Use o [roteiro de evidência](windows-evidence-2026-12-31.md) para os
    três casos bloqueados pelo ambiente. Preserve as falhas e os dados
@@ -155,10 +151,13 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   o teste em C# concordam na ordem de 4.186 registros. O resultado usa
   as rotinas projetadas. No motor independente, os dois diagnósticos
   de ordem juntos dão 3.106 pares iguais, zero divergentes e três
-  indeterminados em Slope Jumps. Em Neons há 59 diferenças na
-  comparação geral e mais 43 entre os pares esclarecidos pela CPU.
-  Em Burner são zero e 72, respectivamente. Veja o
-  [fechamento](engine-followup-2026-12-31.md#fechamento-para-pausa-em-0101).
+  indeterminados em Slope Jumps. Em `71962db46`, 32 inversões
+  desapareceram em Neons e 72 em Burner. A comparação suplementar
+  em Neons traz 1.153 pares iguais, 11 inversões e quatro ausências.
+  Na comparação geral permanecem 59 inversões. O [diagnóstico de
+  despacho](p01-x2-moth-dispatch.md) em `52cb0a335` vincula as 70
+  a diferenças de fila dos satélites, após os avanços excedentes.
+  Esses totais excluem os elos da Strike Chain.
 * **X2, CF-0.** A pendência de uma visita citada no roteiro de 29/12
   agora tem [medição das duas entradas](x2-mechaniloid.md#the-transfer-boundary).
   O segundo recurso termina uma visita depois no retorno, com admissão
@@ -185,13 +184,12 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   dados estão listadas no [lote das 20h45](engine-followup-2026-12-31.md#lote-de-20h45-utc).
 * **P04, trilogia.** [Fila por gravação](movie-followup.md). Em X3,
   `6bee67060` corrige a [ordem de Tornado Fang](p04-x3-wall-order.md).
-  Em [Catfish](p04-x3-catfish-buster-order.md), `141fdb691` registra
-  542 inversões entre 10.701 pares. A primeira em t319 envolve
-  `$10D8` e `$1118`. A divergência de lógica continua em t538.
-  Verifique `NativeX3Buster.cs`, `PlayerArmBuster.cs`,
-  `X3WeaponImpact.cs` e `movie_scene_actors_x3.py`. Preserve o nome
-  serializado do indicador `ZeroFollowup` e cubra o tiro médio de X,
-  a segunda reserva, os impactos e B447. Use t833 como controle.
+  Em [Catfish](p04-x3-catfish-buster-order.md), `5176f1dd4` corrigiu
+  as 542 inversões e incluiu 119 comparações de impacto. Os 10.820 pares
+  medidos agora coincidem. O tiro médio de X, a segunda reserva, o
+  indicador serializado `ZeroFollowup` e B447 têm controles.
+  O avanço excedente de lógica continua em 538. Em 833 os dois lados
+  avançam, embora ainda haja diferença acumulada.
 * **B227, B379 e B397.** [Roteiro do Windows](windows-evidence-2026-12-31.md).
   Faltam as medições Direct3D 9 na máquina afetada e o manifesto e a
   faixa do comando `$22` nessa instalação. Em áudio, resultados com
