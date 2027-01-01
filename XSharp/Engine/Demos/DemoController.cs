@@ -21,6 +21,8 @@ public sealed partial class DemoController
     public int CapturedScriptedInputs => captureClock?.ScriptedInputs ?? 0;
     private int readyFrames;
     internal IX2ReadyAdmission? X2ReadyAdmission { get; private set; }
+    internal bool? X2DisplayPost => X2StageAdmission is { } stage ? stage.DisplayPostPending :
+        X2ReadyAdmission is { PlayerRequested: false, InitialPostRelease: int release } ? Position < release : null;
     private int openingScroll;
     internal BizHawkStart ImportedStart
     {

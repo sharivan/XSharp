@@ -96,6 +96,7 @@ public abstract partial class BaseEngine
             x3ResourceRequest = game == OriginalGame.X3 && CurrentLevelPackage != null ?
                 new[] { resources.ObjectTile, resources.BackgroundTile, resources.Palette } : null,
             x2DirectBackground = ObserveX2DirectBackground(),
+            x2DisplayPost = game == OriginalGame.X2 ? Demo.X2DisplayPost : null,
             chargeMapped = CanObserveMovieCharge(x, game, selected, offset),
             x2BaseCharge = game == OriginalGame.X2 && session is { SelectedWeaponId: null }
                 ? x?.ObserveMovieX2BaseCharge() : null,

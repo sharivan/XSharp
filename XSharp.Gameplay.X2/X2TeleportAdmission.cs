@@ -42,6 +42,9 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
     internal X2NormalGameplayClock Clock { get; }
     internal X2NormalDisplayResult Display { get; private set; }
     public bool Held { get; private set; }
+    // A blocked NMI interrupted the preceding task before $812B. The held
+    // display resumes and clears that post without a new admission.
+    public bool? DisplayPostPending => !Held && Display.BlockedNmi.HasValue;
     internal long Vector { get; private set; }
     internal long? Admission { get; private set; }
     internal long? ControllerEntry { get; private set; }

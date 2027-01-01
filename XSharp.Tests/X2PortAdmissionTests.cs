@@ -98,6 +98,9 @@ public sealed class X2PortAdmissionTests
         Assert.NotNull(incoming);
         while (!incoming.Admitted) incoming.Advance();
         var ready = new X2ReadyAdmission(incoming, 512, 0xA0, 26);
+        Assert.Equal(23, incoming.InitialPostRelease);
+        Assert.Equal(incoming.InitialPostRelease, ready.InitialPostRelease);
+        Assert.Equal(24, ready.FirstPost);
         for (int i = 0; i < 166; ++i)
             ready.Advance([]);
         Assert.True(ready.PlayerRequested);

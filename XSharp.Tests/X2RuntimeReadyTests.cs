@@ -27,6 +27,7 @@ public sealed class X2RuntimeReadyTests
         {
             Assert.Null(game.Demo.X2ReadyAdmission);
             Assert.Equal(2, game.Demo.CapturedHolds);
+            Assert.Null(game.Demo.X2DisplayPost);
             game.AdvanceMovieLogic();
         }
         finally
@@ -40,6 +41,7 @@ public sealed class X2RuntimeReadyTests
         try
         {
             Assert.NotNull(game.Demo.X2ReadyAdmission);
+            Assert.True(game.Demo.X2DisplayPost);
             Assert.Equal(0, game.Demo.CapturedHolds);
             game.AdvanceMovieLogic();
         }
@@ -48,6 +50,7 @@ public sealed class X2RuntimeReadyTests
             game.Demo.StopPlayback();
         }
         Assert.Null(game.Demo.X2ReadyAdmission);
+        Assert.Null(game.Demo.X2DisplayPost);
     }
 
     [BizHawkCaptureTheory("XSHARP_TEST_MOVIES")]
@@ -69,6 +72,7 @@ public sealed class X2RuntimeReadyTests
             if (!playerReturn.HasValue)
             {
                 Assert.True(start.PlayerInitialized);
+                Assert.Null(game.Demo.X2DisplayPost);
                 Assert.Null(game.Demo.X2StageAdmission);
                 Assert.Null(game.Demo.X2ReadyAdmission);
                 game.AdvanceMovieLogic();
@@ -79,6 +83,8 @@ public sealed class X2RuntimeReadyTests
             var clock = Assert.IsType<X2ReadyAdmission>(game.Demo.X2ReadyAdmission);
             var entrance = game.Demo.X2ReadyAdmission!;
             Assert.Equal(24, entrance.FirstPost);
+            Assert.Equal(23, entrance.InitialPostRelease);
+            Assert.True(game.Demo.X2DisplayPost);
             Assert.Equal(188, game.Demo.ReadyRemaining);
             var callbacks = new List<(int Display, int Address, long Ticks, int Return)>();
             for (int display = 1; display <= 189; display++)
@@ -86,6 +92,7 @@ public sealed class X2RuntimeReadyTests
                 game.AdvanceMovieLogic();
                 Assert.Equal(display, game.Demo.Position);
                 Assert.Equal(188 - display, game.Demo.ReadyRemaining);
+                Assert.Equal(display < 23, game.Demo.X2DisplayPost);
                 Assert.Equal(display == 189, game.Demo.PlayerDispatched);
                 Assert.Equal(display == 189, clock.PlayerRequested);
                 if (display < 24)
@@ -119,6 +126,7 @@ public sealed class X2RuntimeReadyTests
         finally
         {
             game.Demo.StopPlayback();
+            Assert.Null(game.Demo.X2DisplayPost);
             Assert.Null(game.Demo.X2ReadyAdmission);
             Assert.Null(game.Demo.X2StageAdmission);
         }
@@ -142,6 +150,7 @@ public sealed class X2RuntimeReadyTests
             if (display == 190) Assert.Equal(-2, game.Demo.ReadyRemaining);
             Assert.Equal(display, game.Demo.Position);
             Assert.Same(stage, game.Demo.X2StageAdmission);
+            Assert.Equal(!burner && display is 483 or 490, game.Demo.X2DisplayPost);
             Assert.Equal(!burner && display is 484 or 491, game.Demo.TaskHeld);
             if (game.Demo.TaskHeld)
             {
@@ -593,6 +602,7 @@ public sealed class X2RuntimeReadyTests
         Span<byte> ram = stackalloc byte[8192];
         scene.Position = display * ram.Length;
         scene.ReadExactly(ram);
+        Assert.Equal(ram[0x9CE], stage.DisplayPostPending!.Value ? 0xFF : 0);
         Assert.Equal(ram[0x9CC], stage.Clock.LogicCounter);
         Assert.Equal(Word(ram, 0x1E5D), stage.Clock.CameraX);
         Assert.Equal(Word(ram, 0x1E60), stage.Clock.CameraY);

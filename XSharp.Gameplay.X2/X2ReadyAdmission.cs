@@ -23,6 +23,7 @@ internal sealed class X2ReadyAdmission : IX2ReadyAdmission
     internal X2ObjectGraphicsLoader Loader { get; } = new();
     internal SnesNtscCpuClock Clock => timing.Clock;
     public int FirstPost { get; }
+    public int? InitialPostRelease { get; }
     public X2StageOpening Ready { get; private set; }
     public bool PlayerRequested { get; private set; }
     internal X2SpawnDispatch? Spawn { get; private set; }
@@ -92,6 +93,7 @@ internal sealed class X2ReadyAdmission : IX2ReadyAdmission
         if (life < 128 || capacity is 0 or > 127)
             throw new ArgumentOutOfRangeException(nameof(life));
         FirstPost = incoming.Interrupts;
+        InitialPostRelease = incoming.InitialPostRelease;
         timing = new(incoming.Clock);
         Vector = incoming.LastVector;
         ReturnAddress = incoming.ReturnAddress;

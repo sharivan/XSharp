@@ -6,6 +6,8 @@ namespace XSharp.Engine.Demos;
 public interface IX2ReadyAdmission
 {
     int FirstPost { get; }
+    /// <summary>Completed interrupts when the stalled stage clears its original post.</summary>
+    int? InitialPostRelease => null;
     X2StageOpening Ready { get; }
     bool PlayerRequested { get; }
     void Advance();
@@ -17,6 +19,8 @@ public interface IX2ReadyAdmission
 public interface IX2StageAdmission
 {
     bool Held { get; }
+    /// <summary>True if the preceding task has not yet acknowledged its display post.</summary>
+    bool? DisplayPostPending => null;
     /// <summary>Return false when stage work exceeds the supported path.</summary>
     bool Advance(Keys pad);
 }

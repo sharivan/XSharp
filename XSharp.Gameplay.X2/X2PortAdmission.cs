@@ -122,6 +122,7 @@ public sealed class X2PortAdmission
     public SnesNtscCpuClock Clock => pending.Clock;
     public bool Admitted { get; private set; }
     public int Interrupts => Cpu.Timing.Count;
+    internal int InitialPostRelease { get; private set; }
     public long LastVector => Cpu.Timing.LastEntry;
     public ushort ReturnAddress { get; private set; }
     public long UsableCycles => Cpu.Timing.Intrinsic + Cpu.InterruptWork + normalWork;
@@ -216,6 +217,8 @@ public sealed class X2PortAdmission
         const int inactive = 16 + 16 + 22 + 30 + 16 + 16 + 16 + next;
         const int resetStack = 32 + 30 + 16 + 16 + 16 + 24 + 22 + 24 + 14 + 22;
         timing.CompleteCheckpoint(suspend + next + 5 * inactive + 22 + resetStack);
+        // $812B clears the pending signal before the next interrupt posts again.
+        InitialPostRelease = Interrupts;
         ReturnAddress = WaitForPost(timing);
         normal = true;
     }

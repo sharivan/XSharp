@@ -792,7 +792,7 @@ def compare_records(trace, identity, inputs, read_native, pin, entry=None, root=
     if identity['game'] == 'x2':
         for field in ('x2SavedControllerFamily', 'x2ResourceRequest', 'x2IdleResourceKey',
                       'x2BodyScriptAddress', 'x2BodyScriptFlags', 'x2BodyScriptImage',
-                      'x2BodyCachedFrame', 'x2BodyFramePending',
+                      'x2BodyCachedFrame', 'x2BodyFramePending', 'x2DisplayPost',
                       *movie_scene_globals.X2_BACKGROUND_FIELDS):
             metrics[field] = dict(equal=0, different=0, unavailable=0)
     if identity['game'] == 'x1':

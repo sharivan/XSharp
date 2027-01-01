@@ -67,6 +67,8 @@ def validate(other, player, frame):
     if direct is not None:
         require(game == 'x2' and isinstance(direct, dict) and direct.get('mode') == 'Half' and
                 _background_vectors(direct), 'Invalid X2 background observation')
+    post = values.get('x2DisplayPost')
+    require(post is None or (game == 'x2' and type(post) is bool), message)
     x2_request = values.get('x2ResourceRequest')
     require(x2_request is None or (game == 'x2' and isinstance(x2_request, list) and len(x2_request) == 3 and
                                    all(_integer(n) for n in x2_request)), message)
@@ -360,6 +362,10 @@ def measurements(game, data, row):
     if not values:
         return observed
     observed['logicCounter'] = (data[logic], values['logicCounter'])
+    # $09CE can already be set before any player exists. Keep a nonstandard
+    # byte observable instead of reducing every nonzero value to 'pending'.
+    if game == 'x2' and values.get('x2DisplayPost') is not None:
+        observed['x2DisplayPost'] = (data[0x9CE], 0xFF if values['x2DisplayPost'] else 0)
     if game in ('x1', 'x3'):
         observed['taskCounter'] = (data[0xB9B if game == 'x1' else 0x9CB], values['taskCounter'])
     if not other['timing'].get('paused'):
