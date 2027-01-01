@@ -237,7 +237,12 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   917 imagens coincidem. Restam três pixels em 261 e 325 em 485.
   Com a [barra da arma](p01-x2-moth-weapon-meter.md), Burner passou
   de 204 para 446 imagens idênticas em 797 e Slope de uma para 58
-  em 568. Em Burner o primeiro desvio ficou em 260.
+  em 568. A [poeira do dash](p01-x2-moth-dash-dust.md) e o
+  [disparo roxo](p01-x2-moth-purple-shot.md) elevaram esses totais.
+  Com os bancos do jogador, conferem 653/917 imagens em Neons, 610/797
+  em Burner e 58/568 em Slope. Sem os bancos, os resultados são 631/917,
+  509/797 e 58/568. Nos dois modos, Neons confere em 483–491. Há dois
+  pixels distintos em 492, fora do disparo.
   O [controle de Slope](p01-x2-moth-progress-schemas.md) separa as 318
   rotinas históricas das 179 medições adicionais de SHIELD.
 * **X2, CF-0.** A [medição das duas entradas](x2-mechaniloid.md#the-transfer-boundary)
@@ -272,10 +277,12 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   gera 54 filas de mapa e reserva o inimigo em 5225 e 6673.
   No [retorno jogável](x2-mechaniloid-ports.md#returning-control-to-the-live-stage),
   o contato com o chão ocorre na visita 77. Altura, velocidade e câmera
-  conferem em 83 visitas. Com arte pré-carregada, o chefe antecipa
-  três trocas de fase em duas visitas cada no retorno.
-  Falta derivar a aproximação, obter as respostas do receptor a partir
-  do tempo e validar a integração comum e as imagens.
+  conferem em 83 visitas. A entrada por escotilha com arte pré-carregada
+  corrigiu as seis diferenças de fase no retorno. As 83 comparações
+  incluem o temporizador de espera e os dois passos de montagem.
+  O contador de carga ainda vale 91 no pacote e 92 na captura.
+  Falta derivar a chegada até 5128 e 6580, obter as respostas do
+  receptor a partir do tempo e validar a integração comum e as imagens.
 * **P02, X3.** A partir do primeiro estado de Frost Shield, as 21 esperas
   mantêm a posição, a velocidade, a câmera, a vida, o RNG e os contadores
   alinhados até a última entrada. Com a [classificação do braço](p02-x3-ground-arm-dispatch.md),
@@ -326,7 +333,10 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   [saída do dash aéreo](p02-x3-horizontal-recovery.md), as
   [reservas de Crablaster](p02-x3-crab-reservations.md) e o
   [contato do escudo](p02-x3-crab-feedback.md) acrescentam outras 38.
-  Conferem 4.355 das 5.481 e há 1.126 sem estimativa.
+  O [início da caminhada](p02-x3-ground-walk-request.md), o
+  [recorte de recuo](p02-x3-recoil-shield-rows.md) e a
+  [subida sem arma](p02-x3-unarmed-rise.md) cobrem outras 145.
+  Conferem 4.500 das 5.481 e há 981 sem estimativa.
   A direção e o temporizador coincidem nas 5.481 visitas disponíveis.
   Com o [recorte dos fragmentos](p02-x3-fragment-clipping.md),
   o custo de CX4 coincide nas 398 tarefas. Os 11.032 pedidos do braço coincidem.
@@ -404,7 +414,10 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   fornecem 7.611 registros fixos e 7.708 ponteiros. Conferem 17.790
   pares na mesma camada. As [imagens fixas](p04-x3-camera-fixed-images.md)
   e as [dos atores](p04-x3-camera-actor-images.md) conferem nos 122.552
-  bytes enviados ao CX4.
+  bytes enviados ao CX4. A [fila de comandos](p04-x3-camera-command-ring.md)
+  confere nos 212 seletores com disponibilidade externa. A
+  [fila de transferências](p04-x3-camera-uploads.md) cobre 1.195
+  comprimentos em ordem, somando 446.944 bytes.
   Na [apresentação](p04-x3-capsule-window-display.md), acertamos o
   atraso da máscara e do texto. As 305 texturas enviadas conferem em
   17.604.608 posições. O teste de restauração cobre a
