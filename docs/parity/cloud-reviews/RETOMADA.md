@@ -196,7 +196,12 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   campos de ator iguais, com 651, 673 e 199 prioridades sem leitura.
   As [ações efetivas](p01-x2-moth-controller.md) conferem em 729, 609
   e 569 estados. Neons e Burner têm 89 ações salvas cada e 189
-  observações iniciais sem jogador ativo.
+  observações iniciais sem jogador ativo. As [durações das poses](p01-x2-moth-held-clocks.md)
+  conferem nos mesmos estados após corrigir cinco transições. Na
+  [leitura direta de BG2](p01-x2-moth-direct-background.md) os 6.855
+  campos antes indisponíveis conferem. Os [1.907 pedidos de recursos](p01-x2-moth-resource-request.md)
+  incluem 1.738 seleções com carregadores ociosos e 169 em atividade.
+  O conjunto salvo corrige os 428 primeiros estados de Slope Jumps.
 * **X2, CF-0.** A [medição das duas entradas](x2-mechaniloid.md#the-transfer-boundary)
   mostra a admissão em +46 na entrada e +47 no retorno. `75eacd768`
   calcula a [espera da porta](x2-mechaniloid-ports.md) a partir de
@@ -214,6 +219,8 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   Com `--hatch`, as duas rotas usam a mesma cópia de memória desde o
   aviso anterior até a abertura, com o tempo e a memória fora da
   pilha conferidos em `$00:CED7`, `$01:DDCF` e `$07:934F`.
+  Nos [seis passos de espera](x2-mechaniloid-ports.md#waiting-visits-before-the-camera)
+  até a câmera, coincidem as cinco marcações e a memória fora da pilha.
   Faltam o restante do percurso anterior, as respostas do
   receptor derivadas do tempo, a integração comum e a confirmação visual.
 * **P02, X3.** A partir do primeiro estado de Frost Shield, as 21 esperas
@@ -240,8 +247,12 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   [saída do escudo](p02-x3-ordinary-shield-release.md), o
   [início do passo](p02-x3-walk-lead-in.md), a [faísca atrasada](p02-x3-delayed-spark.md),
   a [patrulha](p02-x3-intact-patrol.md) e a [subida com escudo](p02-x3-carried-rise.md)
-  ampliam a medição a 811 visitas. A CPU coincide em 809, CX4 e
-  registros em 811. Faltam 4.670 estimativas. A direção e o
+  cobrem 811 visitas. A [saída do salto](p02-x3-jump-release.md),
+  a [contagem da reserva](p02-x3-reserve-countdown.md), o [primeiro
+  contato com a reserva](p02-x3-reserve-contact.md) e os [arcos em
+  rotação](p02-x3-rotating-arcs.md) ampliam a amostra para 859.
+  A CPU coincide em 857, CX4 e registros em 859. Faltam 4.622
+  estimativas. A direção e o
   temporizador coincidem nas 5.481 visitas disponíveis.
   Com o [recorte dos fragmentos](p02-x3-fragment-clipping.md),
   o custo de CX4 coincide nas 398 tarefas. Os 11.032 pedidos do braço coincidem.
@@ -293,8 +304,11 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   confere em 32 retornos, com 146 transferências. Os [seletores de
   recursos](p04-x3-saved-resource-request.md) corrigem 8.385 observações
   após o carregamento. Nos seis filmes, 11.215 pedidos e 11.158 chaves
-  com carregadores ociosos coincidem. Ainda falta verificar as transferências
-  e a apresentação completa.
+  com carregadores ociosos coincidem. A [retomada do carregador](p04-x3-staging-grant.md)
+  após a [varredura de câmera](p04-x3-camera-staging.md) confere em
+  42 visitas, com 245 registros, 153.618 ciclos de CX4 e 1.686.384
+  ciclos decorridos. Ainda falta verificar as transferências e a
+  apresentação completa.
 * **B275.** Duas execuções do poço de Sigma em X2 coincidiram nas 1.016
   imagens, com 985 atualizações e 31 esperas. O grupo de testes do poço
   passou nos dez casos com as capturas locais.
@@ -313,6 +327,9 @@ quando for necessária uma captura nova. Prefira o modo mais rápido que
 preserve os resultados no núcleo e caminho usados. Com o vídeo oculto,
 a primeira imagem divergente foi a de número 3 em Slope Jumps e 1 na
 subida de Catfish, mesmo com os cinco domínios de memória iguais.
+Na análise local, o reuso de operandos imutáveis reduziu o tempo de CPU
+de 13,270 s para 10,850 s em duas passagens de 285 atualizações, mantendo
+as sequências, desvios, registradores e escritas observados.
 
 Leia o [guia de ambiente](../../development/cloud-resume.md) para localizar
 os dados e o [guia de testes](../../development/regression-testing.md).
