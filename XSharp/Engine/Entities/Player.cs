@@ -1499,6 +1499,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (stop)
             Velocity = Vector.NULL_VECTOR;
 
+        // A blocked idle step never enters pre-walk. Keep +$5C at
+        // walking speed without changing the outgoing motion register.
+        if (Standing && Physics is MegaManX2PhysicsProfile && baseHSpeed == Physics.PreWalkingSpeed)
+            baseHSpeed = Physics.WalkingSpeed;
         SetState(PlayerState.STAND, direction, startAnimationIndex);
         // Native idle already confirms support, including the stationary ladder
         // exit. Its first walking step must not dispatch a second landing.
@@ -2271,6 +2275,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         saberMotionPrepared=false;
         hadoukenMotionPrepared = false;
+        bool sceneWasStanding = sceneControlPrepared && sceneControlPose == PlayerState.STAND;
         sceneControlPrepared = false;
         shoryukenMotionPrepared=false;
         AdvanceWaterMarker();
@@ -2757,8 +2762,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                         RefreshAnimation();
                 }
 
+                // $08:B613 posts idle at the end of a celebration. The
+                // next ordinary visit runs $08:96C0 even when the scene
+                // already projected STAND while holding the dash magnitude.
                 if (baseHSpeed == Physics.PreWalkingSpeed ||
-                    Physics is MegaManX2PhysicsProfile && Standing && baseHSpeed == 0)
+                    Physics is MegaManX2PhysicsProfile && Standing && (baseHSpeed == 0 || sceneWasStanding))
                     baseHSpeed = Physics.WalkingSpeed;
 
                 if (TakingDamage)
