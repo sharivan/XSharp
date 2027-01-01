@@ -66,6 +66,30 @@ class ProbeTests(unittest.TestCase):
         cpu = sample("E8 88 60", x=255, y=0).run(0x8000)
         self.assertEqual((cpu.x, cpu.y, cpu.p), (0, 255, X | M | N))
 
+    def test_cached_operands_still_read_each_live_register_and_memory_value(self):
+        # The same indexed instructions run twice per pass. The two branches
+        # have different outcomes. Neither an address nor data can be reused.
+        cpu = sample("A2 02 BD 00 10 9D 10 10 CA D0 F7 60")
+        for i, bank in enumerate((6, 0x7E, 6)):
+            cpu.db = bank
+            base = bank << 16 | 0x1000
+            cpu.put(base + 1, 0xA1 + i)
+            cpu.put(base + 2, 0x51 + i)
+            cpu.run(0x808000)
+            self.assertEqual(cpu.trace, [0x808000] + [0x808002, 0x808005, 0x808008, 0x808009] * 2 + [0x80800B])
+            self.assertEqual(cpu.branch_results, {0x808009: 3})
+            self.assertEqual(cpu.writes, [(base + 18, 0x51 + i), (base + 17, 0xA1 + i)])
+            self.assertEqual(cpu.a, 0xA1 + i)
+
+    def test_negative_long_displacements_retain_the_program_bank(self):
+        # BRL skips to PER, which pushes its own address. Repeat the same
+        # call using the mirror bank to check both the target and the push.
+        cpu = sample("82 01 00 EA 62 FD FF 68 60", m=16)
+        for pc in (0x8000, 0x808000, 0x8000, 0x808000):
+            cpu.run(pc)
+            self.assertEqual(cpu.trace, [pc, pc + 4, pc + 7, pc + 8])
+            self.assertEqual((cpu.a, cpu.s), (0x8004, 0x1FF))
+
     def test_status_masks_and_signed_branch_loop(self):
         cpu = sample("A2 03 CA D0 FD E2 23 C2 21 60", m=16, p=V | I)
         cpu.run(0x8000)

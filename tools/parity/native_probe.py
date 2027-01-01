@@ -195,6 +195,7 @@ class Probe:
         if self._cached_image is not image or not cacheable:
             self._instructions.clear()
             self._cached_image = image if cacheable else None
+        instructions = self._instructions
         calls = self._call_stack()
         initial_s = self.s
         while self.pc not in stop:
@@ -202,27 +203,30 @@ class Probe:
                 raise ValueError(f"Instruction limit reached at {asm.label(self.pc)}")
             pc = self.pc
             key = pc, self.p & (M | X)
-            if pc >> 16 in (0x7E, 0x7F) or (pc >> 16 & 0x7F < 0x40 and pc & 0xFFFF < 0x2000):
-                item = asm.decode(self._ram, pc, self.m, self.ix, reader=self._wram_code)
-                # Keep the bytes fetched, even if the routine later overwrites them.
-                # Mark ambiguous visits so a test cannot credit changed code as ROM.
-                if self.ram_code.setdefault(pc, item.raw) != item.raw:
-                    self.ram_code[pc] = None
-            elif cacheable:
-                # ROM is immutable, but bit 5 or 4 can change immediate length.
-                # Scope the cache to the probe, never to a global bus address.
-                item = self._instructions.get(key)
-                if item is None:
-                    item = self._instructions[key] = asm.decode(image, pc, self.m, self.ix)
+            # A hit can only come from an immutable ROM address with
+            # these operand widths. WRAM is read again on every visit.
+            op = instructions.get(key)
+            if op is None:
+                in_ram = pc >> 16 in (0x7E, 0x7F) or (pc >> 16 & 0x7F < 0x40 and pc & 0xFFFF < 0x2000)
+                if in_ram:
+                    item = asm.decode(self._ram, pc, self.m, self.ix, reader=self._wram_code)
+                    # Preserve ambiguous visits for the code coverage checks.
+                    if self.ram_code.setdefault(pc, item.raw) != item.raw:
+                        self.ram_code[pc] = None
+                else:
+                    item = asm.decode(image, pc, self.m, self.ix)
+                name = item.mnemonic
+                mode = asm.OPCODES[item.raw[0]][1]
+                arg = int.from_bytes(item.raw[1:], "little", signed=mode in ("r", "R"))
+                bank = pc & 0xFF0000
+                following = bank | ((pc + len(item.raw)) & 0xFFFF)
+                if not in_ram and cacheable:
+                    instructions[key] = item, name, mode, arg, bank, following
             else:
-                item = asm.decode(image, pc, self.m, self.ix)
+                item, name, mode, arg, bank, following = op
             self.executed[key] = item
             self.trace.append(pc)
-            name = item.mnemonic
-            mode = asm.OPCODES[item.raw[0]][1]
-            arg = int.from_bytes(item.raw[1:], "little")
-            bank = pc & 0xFF0000
-            self.pc = bank | ((pc + len(item.raw)) & 0xFFFF)
+            self.pc = following
             if name in ("RTL", "RTS"):
                 if not calls:
                     self.pc = pc
@@ -248,8 +252,7 @@ class Probe:
                     calls.append(("RTL" if name == "JSL" else "RTS", self.s))
                 self.pc = target
             elif mode in ("r", "R"):
-                delta = int.from_bytes(item.raw[1:], "little", signed=True)
-                dest = (self.pc + delta) & 0xFFFF
+                dest = (self.pc + arg) & 0xFFFF
                 if name == "PER":
                     self._push(dest, 16)
                 elif name in ("BRA", "BRL"):

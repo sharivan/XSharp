@@ -118,3 +118,28 @@ com a série histórica e a nova execução normal. Em Catfish Stage
 levaram 37,490 e 21,003 segundos, contra 19,071 e 16,786 na execução
 normal. Mantivemos o padrão normal. Para uma análise nova, use o modo
 sem limite quando a medição local comprovar ganho e preservar os dados.
+
+## Análise de CPU com os arquivos já capturados
+
+O [executor de trechos](../../../tools/parity/native_probe.py) reutiliza
+o operando, o banco e o endereço da próxima instrução quando a imagem
+de entrada é imutável. O endereço de execução e as larguras M e X fazem
+parte da chave. Os registradores, o estado do desvio, os dados lidos e
+os endereços efetivos continuam sendo calculados em cada visita. Trocar
+a imagem invalida a tabela. Instruções em WRAM e imagens modificáveis
+são decodificadas a cada visita.
+
+Em 1º de janeiro, medi o tempo de CPU com Python 3.14 na subida de
+Catfish, nas atualizações 1 a 285. Inverti a ordem dos dois processos
+na repetição. A soma das duas execuções caiu de 13,270 s para 10,850 s.
+As quatro produziram o mesmo resumo das sequências de execução, dos
+registradores, das escritas e dos resultados dos desvios. Cada uma
+também passou nas comparações da memória da cena. Os 2.180.838 endereços
+comparados por execução são os que o observador conservou ao fim de cada
+atualização. Esse tempo mede o trabalho local após a captura.
+
+Os [testes sintéticos](../../../tools/parity/test_native_probe.py)
+incluem o reuso do mesmo operando com bancos e dados diferentes,
+o deslocamento relativo negativo, as duas larguras e a troca de imagem.
+Para repetir esses controles, execute
+`python -B tools/parity/test_native_probe.py` na raiz do XSharp.
