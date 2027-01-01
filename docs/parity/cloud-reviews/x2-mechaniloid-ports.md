@@ -4,9 +4,35 @@ The [locked fall](x2-mechaniloid-clock.md) follows the control-port
 request at $07:9373. The first and checkpoint routes reach it with
 different clock phases. Neither route uses a fixed display delay.
 
+## Closing the hatch
+
+The [release](../../../XSharp.Gameplay.X2/X2LockedFallStageTasks.Door.cs)
+starts at [$01:DDCF](../native-code/x2/x2-intro-door.md), after the
+saved action request. The second player check masks the health byte.
+With zero HP the existing request survives. With bit 4 of $0A7D set,
+only bit 5 is added. Otherwise the request becomes $9E, the saved
+phase bit clears, and the player marker and action timer change.
+In all three cases the hatch restores the signed Y speed, releases
+the six held pools and retires only the three words at +0, +2 and +14.
+
+The [CPU checks](../../../tools/parity/test_x2_gate_selection.py) and
+[clock tests](../../../XSharp.Tests/X2GateDoorReleaseTests.cs) cover
+first, interior and last slots, high-bit-only health and both flag paths.
+Each vacant item after the door costs 242 clocks. Each vacant enemy
+before the owner also costs 242 clocks. The pools have distinct strides.
+An occupied intermediate slot requires a separate controller visit.
+The owner preserves both integer coordinates before clearing its
+previous submission flag and selecting $07:934F.
+
+Both recorded visits execute 239 instructions. The hatch and remaining
+items take 5,054 intrinsic clocks, then the enemy scan takes 848.
+Four refreshes occur before $00:CEE4. One more occurs during the
+first enemy scan only. This gives 6,102 elapsed clocks on first entry
+and 6,062 after the checkpoint.
+
 ## The call before the fall
 
-Start at $07:934F. Setup takes 266 intrinsic master clocks to $00:AD18
+At $07:934F, setup takes 266 intrinsic master clocks to $00:AD18
 and another 762 through its RTL. The owner has written $0040 = $0101,
 load set 10, palette 5 and the player flags before checking $1F39. A
 zero byte skips selection. Any other value reaches $00:8457 with
@@ -30,6 +56,8 @@ comparison. The physical clock continues through the calls and the
 
 | CPU observation | First entry | Checkpoint return |
 | --- | ---: | ---: |
+| Hatch $01:DDCF | 1926228948 | 2442987746 |
+| Enemy pass $00:CEE4 | 1926234162 | 2442992960 |
 | Entry $07:934F | 1926235050 | 2442993808 |
 | Entry $00:8457 | 1926236300 | 2442995058 |
 | Comparison branches | 123,881 | 123,019 |
@@ -51,7 +79,7 @@ python3 tools/parity/test_x2_gate_selection.py
 python3 tools/parity/linux_x2_mechaniloid_clock.py "$XSHARP_TEST_X2_CF0_PORTS" --ports \
     --capture --emulator "$EMUHAWK" --rom "$XSHARP_TEST_ROM_X2" --compare "$CF0_NORMAL"
 python3 tools/parity/linux_x2_mechaniloid_clock.py "$XSHARP_TEST_X2_CF0_PORTS" --ports
-dotnet test XSharp.Tests --filter 'FullyQualifiedName~X2MechaniloidCarriesThePortWait|FullyQualifiedName~X2PortSelectionTests'
+dotnet test XSharp.Tests --filter 'FullyQualifiedName~X2MechaniloidCarriesThePortWait|FullyQualifiedName~X2PortSelectionTests|FullyQualifiedName~X2GateDoorReleaseTests'
 ```
 
 The second observer ran for 6,870 fields. Five domain histories and
@@ -59,8 +87,9 @@ The second observer ran for 6,870 fields. Five domain histories and
 X11 BadMatch warnings and no Waterbox hash mismatch.
 No images were compared in this run.
 
-The test projects the actor request into the initial $07:934F state
-and checks the result at the wrapper entry outside the CPU stack.
+The test initializes the work area once at $01:DDCF. It checks the clock
+at $00:CEE4 and the clock and memory outside the CPU stack at $07:934F.
+The same work area carries the actor request to the wrapper check.
 The subsequent control bits choose each comparison branch. Branch
 addresses and times, vector entries, service calls and returns are
 checked outputs. Neither the clock nor the actor state is restored
@@ -68,7 +97,7 @@ from later observations to correct a difference. The named snapshot
 round trip during the fall retains the active task.
 
 Remaining work includes deriving the initial receiving-side state and
-each comparison from control timing alone, prehistory before $07:934F,
+each comparison from control timing alone, prehistory before $01:DDCF,
 automatic integration in the ordinary gameplay host and the full set
 of graphics and actor fields. The wrapper supports nonzero heads and
 uninterrupted walks between transfers. An unsupported interruption in

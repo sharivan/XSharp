@@ -17,6 +17,52 @@ class GateSelectionTests(unittest.TestCase):
     def setUpClass(cls):
         cls.image = load_game("X2")
 
+    def test_hatch_release_reaches_the_first_gate_after_the_remaining_item_slots(self):
+        # $01:DDCF is inside the hatch handler, its bank trampoline and
+        # the frozen item sweep. Restore only these nested continuations.
+        class Release(Probe):
+            def _call_stack(self):
+                return [('RTS', 0x134), ('RTS', 0x132), ('RTL', 0x12F), ('RTS', 0x12D)]
+
+        for item, enemy, hp, flags, before, after in (
+                (0, 0, 1, 0, 5054, 848), (1, 0, 1, 0, 4812, 848),
+                (0, 1, 1, 0, 5054, 1090), (15, 14, 1, 0, 1424, 4236),
+                (2, 4, 0x80, 0, 4338, 1816), (0, 0, 0, 0, 4822, 848),
+                (0, 0, 2, 0x90, 4948, 848), (8, 8, 4, 0x81, 3118, 2784)):
+            with self.subTest(item=item, enemy=enemy, hp=hp, flags=flags):
+                door, gate = 0x1518 + item * 48, 0xD18 + enemy * 64
+                p = Release(self.image, db=6, d=door, s=0x12D, p=0x34)
+                for offset, ret, size in ((0x12E, 0xDC97, 2), (0x130, 0xF5ED, 3),
+                                          (0x133, 0xCFD3, 2), (0x135, 0xCEDE, 2)):
+                    p.put(offset, ret, size)
+                for i in range(0x1F25, 0x1F2B):
+                    p.put(i, 1)
+                p.put(door, 0x08FF, 2)
+                p.put(door + 2, 0xAA55, 2)
+                p.put(door + 10, 0x8006, 2)
+                p.put(door + 14, 0x8001, 2)
+                p.put(door + 28, 0xFA40, 2)
+                p.put(gate, 1)
+                p.put(gate + 5, 0x1C80, 2)
+                p.put(gate + 8, 0x360, 2)
+                p.put(gate + 10, 14)
+                p.put(gate + 14, 0x83)
+                for a, v in ((0x9FF, hp), (0xA7D, flags), (0xA7B, 0x88), (0xA08, 3)):
+                    p.put(a, v)
+                p.trace = PlayerTrace(p)
+                p.run(0x01DDCF, stop={0x07934F})
+                index = p.trace.index(0xCEE4)
+                cycles = [cost(*op, pc) for op, pc in zip(p.trace.operations, p.trace[1:] + [p.pc])]
+                self.assertEqual((before, after), (sum(cycles[:index]), sum(cycles[index:])))
+                self.assertEqual((gate, 0x07934F, 0xFA40), (p.d, p.pc, p.word(0x9F4)))
+                self.assertEqual((0, 0, 0, 0x8006), tuple(p.word(door + i) for i in (0, 2, 14, 10)))
+                self.assertEqual([0] * 6, [p.byte(i) for i in range(0x1F25, 0x1F2B)])
+                self.assertEqual((0x1C80, 0x360, 3),
+                                 (p.word(gate + 34), p.word(gate + 36), p.byte(gate + 14)))
+                expected = (0x88, flags, 0, 3) if not hp & 127 else (
+                    (0x88, flags | 32, 0, 3) if flags & 16 else (0x9E, flags & 127, 128, 0))
+                self.assertEqual(expected, tuple(p.byte(i) for i in (0xA7B, 0xA7D, 0xA46, 0xA08)))
+
     def test_request_checks_the_whole_byte_and_stages_the_owner_before_the_call(self):
         for link in (0, 1, 2, 0x80, 0xFF):
             with self.subTest(link=link):

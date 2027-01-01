@@ -33,7 +33,14 @@ public partial class CommonEnemyIntegrationTests
             .Where(r => r.Field >= request && r.Field <= palette).ToArray();
         long Arrival(int pc) => Assert.Single(sites.Where(r => r.Pc == pc)).Cycle;
 
-        byte[] initial = Sample(request, 0x07934F);
+        byte[] initial = Sample(request, 0x01DDCF);
+        var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(Arrival(0x01DDCF));
+        long enemies = X2LockedFallStageTasks.ReleaseGateDoor(clock, initial.AsSpan(0, X2SceneMemory.BytesPerFrame), 0);
+        Assert.Equal(Arrival(0xCEE4), enemies);
+        Assert.Equal(Arrival(0x07934F), clock.MasterCycles);
+        byte[] atGate = Sample(request, 0x07934F);
+        Assert.True(initial.AsSpan(0, 256).SequenceEqual(atGate.AsSpan(0, 256)));
+        Assert.True(initial.AsSpan(512).SequenceEqual(atGate.AsSpan(512)));
         // Project the already issued high-level request into the single
         // initial work area. No post-wait state is imported.
         Assert.Equal((1, 0, 14, 0, 0), ((int)initial[0xD18], (int)initial[0xD19], (int)initial[0xD22],
@@ -46,7 +53,6 @@ public partial class CommonEnemyIntegrationTests
         byte[] staged = Sample(request, 0x8457);
         Assert.True(initial.AsSpan(0, 256).SequenceEqual(staged.AsSpan(0, 256)));
         Assert.True(initial.AsSpan(512).SequenceEqual(staged.AsSpan(512)));
-        var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(Arrival(0x07934F));
         var port = X2LockedFallStageTasks.BeginGateRequest(clock, initial[0x1F39], image);
         Assert.NotNull(port);
         long atWrapper = Arrival(0x8457);
@@ -156,8 +162,8 @@ public partial class CommonEnemyIntegrationTests
         loader.PostDisplaySignal();
         bool observed = !crossHeight && !crossCharge;
         var (request, palette) = first == 5418 ? (5391, 5418) : (6837, 6863);
-        // Slot zero is still running during the control-port wait. Import
-        // the request once and resume on return to the palette service.
+        // Resume the closing door, then project the request and wait for
+        // its return to the palette service with slot zero still active.
         // The crossed controls isolate the later fall at the first $812B.
         var (start, clock) = withPort ? ObserveGateSelection(image, request, palette, loader) :
             (Sample(observed ? request : first), SnesNtscCpuClock.FromNonInterlacedPowerOn(observed ?
