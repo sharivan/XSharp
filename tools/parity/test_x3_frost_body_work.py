@@ -58,7 +58,11 @@ class X3FrostBodyWork(unittest.TestCase):
                 (dict(phase=12, timer=1), 10, 12, 406, 370),
                 (dict(phase=12, timer=2), 2, 12, 846, 786),
                 (dict(phase=2, routine=4), 10, 2, 438, 396),
-                (dict(phase=2, routine=6), 10, 2, 438, 396)):
+                (dict(phase=2, routine=6), 10, 2, 438, 396),
+                (dict(phase=2, routine=10), 0, 0, 394, 364),
+                (dict(phase=4, routine=10, disabled=8), 0, 0, 394, 364),
+                (dict(phase=8, routine=10, previous=1), 0, 0, 394, 364),
+                (dict(phase=12, routine=10, disabled=1), 0, 0, 394, 364)):
             for page, clocks in ((0x10D8, ordinary), (0x1100, aligned)):
                 with self.subTest(page=page, **args):
                     self.assertEqual((routine, phase, clocks), body(image, page, **args))

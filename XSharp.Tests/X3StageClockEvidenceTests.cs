@@ -96,7 +96,8 @@ public sealed class X3StageClockEvidenceTests
             2842, 2843, 3977, 4000, 4001,  // Carried weapon, with and without spark retirement.
             4013, 4014, 4024, 4025,
             720, 785, 786,                  // Ordinary impact and a second-slot hit on the first visible visit.
-            1494, 1495, 1697, 1698, 3986, 3987 // Hidden setup, then a miss.
+            1494, 1495, 1697, 1698, 3986, 3987, // Hidden setup, then a miss.
+            811                             // Ordinary shield release while a second one falls.
         ];
         foreach (int task in exact) Assert.Contains(task, measured.Keys);
         Assert.Contains(2910, measured.Keys);
@@ -138,8 +139,8 @@ public sealed class X3StageClockEvidenceTests
         Assert.Empty(measured);
         Assert.True(commandVisits >= 5481, $"Only {commandVisits} player command visits compared.");
         // Future projections can still have conservative estimates.
-        Assert.True(exactCpu >= 735, $"Only {exactCpu} supported sweeps matched the CPU budget.");
-        Assert.True(exactDevice >= 737, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
+        Assert.True(exactCpu >= 736, $"Only {exactCpu} supported sweeps matched the CPU budget.");
+        Assert.True(exactDevice >= 738, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
     }
 
     private static ushort Word(byte[] ram, int at) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(at));

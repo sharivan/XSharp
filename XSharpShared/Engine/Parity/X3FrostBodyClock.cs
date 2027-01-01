@@ -8,6 +8,10 @@ namespace XSharp.Engine.Parity;
 internal readonly record struct X3FrostBodyClock(ushort Page, byte Routine, byte Phase, byte Disabled,
     byte Fragments, byte Timer, byte PreviousFlags, short Speed, byte Acceleration, bool Right, short Limit)
 {
+    // Routine $0A clears the slot header. Its five direct-page
+    // accesses precede the return without a movement or display call.
+    internal static int Release(ushort page) => (page & 255) == 0 ? 364 : 394;
+
     // The caller supplies the terrain flags, the animation flags before
     // any sequence change, and the result of the visibility callback.
     public int CpuMasterCycles(byte contact, byte flags, bool outside)

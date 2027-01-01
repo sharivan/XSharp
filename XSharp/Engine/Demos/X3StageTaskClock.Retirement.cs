@@ -1,5 +1,6 @@
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Parity;
 
 namespace XSharp.Engine.Demos;
@@ -14,6 +15,9 @@ internal sealed partial class X3StageTaskClock
         {
             switch (old.Owner)
             {
+                case X3FrostShieldWeapon { Charged: false } when old.Flight.Routine == 10:
+                    bodies += X3FrostBodyClock.Release(page);
+                    return true;
                 case X3DashDust:
                     // $01:FE50 checks the previous marker before motion.
                     if (old.Image == 20 && old.Motion.Vy == 24 * 16)

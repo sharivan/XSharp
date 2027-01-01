@@ -15,6 +15,14 @@ public sealed class X3FrostBodyClockTests
         Assert.Equal(aligned, (body with { Page = 0x1100 }).CpuMasterCycles(ground, flags, outside));
     }
 
+    [Fact]
+    public void ReleaseHasFiveDirectPagePenaltiesInTheWeaponPool()
+    {
+        Assert.Equal(364, X3FrostBodyClock.Release(0x1100));
+        for (ushort page = 0x10D8; page < 0x1318; page += 64)
+            Assert.Equal(394, X3FrostBodyClock.Release(page));
+    }
+
     [Theory]
     [InlineData(true, 960, 1046, 974)]
     [InlineData(true, 1008, 1046, 974)]
