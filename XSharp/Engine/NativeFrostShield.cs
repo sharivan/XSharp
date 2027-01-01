@@ -98,6 +98,9 @@ public abstract partial class BaseEngine
                 throw new System.InvalidOperationException("Frost trail allocation changed.");
             trail.NativeSlot = slot;
             StoreX3TrailOwner(pool, trail, emitter);
+            // $02:F299 initializes +$12 even when the slot retains an
+            // older selector. $02:F36F first submits on the next pass.
+            pool.WriteRetainedByte(trail.Index, 0x12, X3FrostTrail.NativeQueue);
         }
         trail.Emitter = emitter;
         trail.Origin = emitter.Origin.RoundToFloor();

@@ -471,6 +471,7 @@ public sealed partial class LadderGapPhysicsTests
         var memory = new byte[8192];
         for (int address = 0x1818; address < 0x1D18; address += 32) memory[address] = 1;
         if (trailSlot) memory[0x18D8] = 0;
+        memory[0x18EA] = 6; // Selector retained from an older effect.
         memory[0x18E4] = 0x34;
         memory[0x18E5] = 0x12;
         effects.ImportInitialState(memory);
@@ -484,6 +485,13 @@ public sealed partial class LadderGapPhysicsTests
 
         var trail = Assert.Single(engine.Entities.OfType<X3FrostTrail>());
         Assert.Equal(0x18D8, trail.NativeSlot.Address);
+        Assert.Equal((byte?)0, trail.ReleasedQueue);
+        Assert.Equal(0, effects.ReadRetainedByte(trail.Index, 0x12));
+        if (ownerSlot)
+        {
+            Assert.Equal(0, trail.GetSpawnPriority([child]));
+            Assert.Equal(-1, child.GetSpawnPriority([trail]));
+        }
         Assert.Equal(ownerSlot ? 0x1118 : 0x1234, effects.ReadRetainedWord(trail.Index, 0x0C));
         Assert.Equal(0, effects.FreeCount);
     }

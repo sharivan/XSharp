@@ -335,6 +335,18 @@ class X3MovieSceneActorsTests(unittest.TestCase):
         self.assertEqual((14, 14), fields['animationFrame'])
         self.assertEqual((7, 7), fields['ordinal'])
 
+    def test_detached_ice_trail_exposes_its_own_list_and_timer(self):
+        slot = bytearray(32)
+        slot[0], slot[1], slot[10], slot[19], slot[22] = 0x88, 1, 0x10, 2, 0x10
+        actor = managed(EFFECT + 'X3FrostTrail', 0x18D8, queue=0, animationRemaining=2)
+        fields = measurements('effect', actor, slot)
+        self.assertEqual((0, 0), fields['queue'])
+        self.assertEqual((2, 2), fields['animationRemaining'])
+        slot[18], slot[19] = 6, 1
+        fields = measurements('effect', actor, slot)
+        self.assertEqual((6, 0), fields['queue'])
+        self.assertEqual((1, 2), fields['animationRemaining'])
+
     def test_paused_body_borrows_the_selector_byte_from_the_palette_record(self):
         slot = bytearray(32)
         slot[0], slot[1], slot[10], slot[11] = 0x81, 1, 0x33, 4

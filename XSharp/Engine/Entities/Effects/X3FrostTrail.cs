@@ -15,6 +15,10 @@ public sealed class X3FrostTrail : SpriteEffect
     public X3FrostShieldWeapon Emitter { get => emitter; set => emitter = Engine.Entities.GetReferenceTo(value); }
     public SnesObjectSlot NativeSlot { get; set; }
     public override bool InitializeInCurrentUpdate => true;
+    internal const byte NativeQueue = 0;
+    internal byte Remaining => control.Remaining;
+    protected override byte? OriginalObjectQueue => NativeSlot.Address == 0 ? base.OriginalObjectQueue : NativeQueue;
+    protected override int? ObjectSubmissionIndex => X3SubmissionOrder(NativeSlot.Address);
 
     protected override void OnCreate()
     {

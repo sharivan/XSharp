@@ -280,6 +280,9 @@ def effect(actor, slot, details):
     elif kind in SHARDS or kind in (EFFECT + 'X3FrostFragment', EFFECT + 'X3DrillDebris',
                                     EFFECT + 'X3FrostTrail', ENEMY + 'MetaCapsuleMount', ENEMY + 'TrapperLight'):
         fields['animationFrame'] = (slot[23] & 127, image(actor, details))
+    if kind == EFFECT + 'X3FrostTrail':
+        fields.update(queue=(slot[18], details.get('queue')),
+                      animationRemaining=(slot[19], details.get('animationRemaining')))
     # Several unrelated effects use $10. Report a different sheet separately.
     if slot[10] == 0x10:
         sheet = {EFFECT + 'CurrentParticle': 0x1A, EFFECT + 'X3DrillDebris': 0x13,

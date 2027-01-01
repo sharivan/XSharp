@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Parity;
 using XSharp.Engine.Players;
@@ -251,6 +252,23 @@ public sealed class X3StageTaskAdmissionTests
                     Assert.True(pool.TryGetOwner(childSlot, out int index));
                     var child = Assert.IsType<X3FrostShieldWeapon>(game.Entities[index]);
                     Assert.True(child.Detached);
+                    if (n is >= 5024 and <= 5030)
+                    {
+                        var effects = game.Entities.OfType<SnesObjectPoolController>().Single(p => p.StartAddress == 0x1818).Pool;
+                        Assert.True(effects.TryGetOwner(0x18D8, out int trailOwner));
+                        var trail = Assert.IsType<X3FrostTrail>(game.Entities[trailOwner]);
+                        Assert.Equal(ram[0x18EA], trail.ReleasedQueue);
+                        Assert.Equal(ram[0x18EB], trail.Remaining);
+                        Assert.Equal(n > 5024, trail.Visible);
+                        Assert.Equal(0, trail.GetSpawnPriority([child]));
+                        foreach (var fragment in game.Entities.OfType<X3FrostFragment>())
+                        {
+                            if (!fragment.Alive || fragment.MarkedToRemove || !fragment.Visible) continue;
+                            Assert.True(fragment.NativeSlot.Address < trail.NativeSlot.Address);
+                            Assert.Equal(0, trail.GetSpawnPriority([fragment]));
+                            Assert.Equal(-1, fragment.GetSpawnPriority([trail]));
+                        }
+                    }
                     Assert.Equal(ram[childSlot + 1], child.TraceController!.Value.Routine);
                     Assert.Equal((Position(childSlot + 4), Position(childSlot + 7)),
                         (child.Origin.X.RawValue >> 8, child.Origin.Y.RawValue >> 8));

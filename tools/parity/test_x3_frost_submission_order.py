@@ -120,6 +120,24 @@ class FrostOrder(unittest.TestCase):
             self.assertIn(0x1318, rotor.packed)
             self.assertEqual(rotor.memory[0x1318 + 23] & 127, 4)
 
+    def test_the_detached_ice_trail_resets_the_selector_and_follows_lower_effect_slots(self):
+        slot = 0x18D8
+        start = self.submit(5024)
+        self.assertIn(0x02F299, start)
+        self.assertNotIn(slot, start.packed)
+        for previous in (2, 6, 255):
+            cpu = observe(self.image, self.scene.sample(5023))
+            pc = cpu.admit(self.scene.pad(5024), word(self.scene.sample(5024), 0x2FD))
+            cpu.put(slot + 18, previous)
+            cpu.step(pc, FROST_VECTORS.get(5025))
+            self.assertEqual(cpu.byte(slot + 18), 0)
+            self.assertNotIn(slot, cpu.trace.packed)
+        for t in range(5025, 5031):
+            queue = self.submit(t).groups[1]
+            self.assertEqual((queue[0], queue[-1]), (0x1118, slot))
+            self.assertTrue(all(0x1818 <= item < slot for item in queue[1:-1]))
+        self.assertNotIn(slot, self.submit(5031).packed)
+
     def test_released_dust_cannot_split_an_earlier_weapon_submission(self):
         self.assertEqual(self.submit(572).groups[1], (0x1858, 0x1878, 0x18D8))
         self.assertEqual(self.submit(573).groups[1], (0x10D8, 0x1858, 0x1878, 0x18D8))

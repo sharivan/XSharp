@@ -39,6 +39,7 @@ internal static partial class MovieSceneActors
         X3CrossShotWeapon cross => new { dispatch = cross.NativeWeaponIndex, controller = cross.OriginalState },
         X3FrostShieldWeapon shield => FrostShieldState(shield),
         X3TornadoFangWeapon drill => TornadoFangState(drill),
+        X3FrostTrail ice => new { queue = ice.ReleasedQueue, animationRemaining = ice.Remaining },
         _ => null
     };
 
