@@ -56,6 +56,10 @@ public partial class Player
         if (reloadArrival) x3ArmorFollowers.Select(false);
         bool rebind = reloadArrival || image is 55 or 58 && (DashingOnly && dashFrameCounter == 3 ||
             UsesX3HorizontalAirClock && ArmorAirDashState.Timer == 13);
+        // The X3 arm scripts enter consecutive one-tick records
+        // with the same image on emission. $04:B9AD requests the
+        // new record even when $04:8090 skips the transfer.
+        rebind |= nativeArmFiring?.EnteredX3Cell == true;
         // $04:86E4 also visits consecutive one-tick recoil cells.
         rebind |= X3RecoilPresentation is { Index: 5 };
         // $04:B8F6 selects $3F:CF24 or $CFEC on the first fall visit.

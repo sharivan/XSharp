@@ -45,6 +45,7 @@ internal sealed class X3WeaponAnimation
     {
         get; private set;
     }
+    internal bool AtEntry => Remaining == Script.Entries[entry].Duration;
     internal byte Flags => Script.Entries[entry].Flags;
     internal byte Frame => Script.Entries[entry].Frame;
     internal ushort Address => (ushort) (Script.Address + entry * 3);

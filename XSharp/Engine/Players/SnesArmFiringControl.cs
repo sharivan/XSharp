@@ -58,6 +58,7 @@ public abstract class SnesArmFiringControl
     public bool UpwardDash {get;private set;}
     internal bool ChecksAirContact => Active && Air && pendingSelector == 0 && !entryDeferred;
     internal bool Emitted => emitted;
+    internal bool EnteredX3Cell => Active && Game == OriginalGame.X3 && animation.AtEntry;
     public byte Image => Active ? Game == OriginalGame.X2 ? x2.Frame : animation.Frame : (byte) 0;
     public State Snapshot => !Active ? default : new(true, Second, Air, buffered, Selector, Address, Remaining, emitted, pendingSelector, entryDeferred,UpwardDash);
     public void Restore(State state)
