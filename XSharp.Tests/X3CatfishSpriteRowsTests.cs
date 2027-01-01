@@ -16,6 +16,12 @@ public sealed class X3CatfishSpriteRowsTests
     }
 
     [Theory]
+    [InlineData(0x10, 6, -7, false, 1)]
+    [InlineData(0x10, 6, -8, true, 0)]
+    [InlineData(0x60, 11, -12, false, 3)]
+    [InlineData(0x60, 11, -13, false, 1)]
+    [InlineData(0x60, 11, 219, true, 4)]
+    [InlineData(0x60, 11, 220, true, 3)]
     [InlineData(0x10, 19, -11, true, 1)]
     [InlineData(0x10, 19, -12, false, 0)]
     [InlineData(0x20, 17, 228, true, 2)]
@@ -60,11 +66,11 @@ public sealed class X3CatfishSpriteRowsTests
         [
             (0, player), (0x5D, player), (0x5F, player),
             (9, [9, 10, 11, 12, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]),
-            (0x10, [0, 1, 11, 12, 13, 14, 15, 16, 17, 18, 19, 23, 38, 39, 40]),
+            (0x10, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 23, 38, 39, 40]),
             (0x20, [0, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 17, 18, 19, 20, 33]),
             (0x2A, [1, 19, 20]),
             (0x39, [0, 1, 2, 3, 4, 5]),
-            (0x60, [0, 1, 2, 3, 4]),
+            (0x60, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
             (0x3A, [7, 8]),
             (0x2B, [12, 13, 14, 15, 16, 17, 20, 21, 22]),
             (0x1F, [5, 6, 22, 23, 24, 26]),

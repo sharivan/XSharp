@@ -36,7 +36,8 @@ internal sealed partial class X3StageTaskClock
         },
         0x10 => pose switch
         {
-            0 => 2, 1 => 4, 11 or 14 => 10, 13 or 15 or 16 => 8, 17 => 13, 18 => 11,
+            0 => 2, 1 => 4, 2 or 3 or 4 => 8, 5 or 8 or 9 => 9, 6 => 1, 7 => 11, 10 => 5,
+            11 or 14 => 10, 13 or 15 or 16 => 8, 17 => 13, 18 => 11,
             12 or 19 or 24 => 1, 20 or 40 => 7, 21 => 9, 22 => 8, 23 => 5, 25 or 26 => 3,
             35 or 36 or 37 => 10, 38 or 39 => 11, 53 => 4, _ => 0
         },
@@ -69,7 +70,7 @@ internal sealed partial class X3StageTaskClock
         0x39 => pose switch { 0 or 2 => 4, 1 => 10, 3 or 4 or 5 => 6, _ => 0 },
         0x60 when pose is 0 or 1 or 2 => 3,
         0x60 when pose == 4 => 2,
-        0x60 when pose is 3 or 5 => 4,
+        0x60 when pose is 3 or 5 or 11 or 12 => 4,
         0x60 when pose is >= 6 and <= 10 => 7,
         _ => 0
     };
@@ -89,6 +90,9 @@ internal sealed partial class X3StageTaskClock
             return top is >= -15 and < 224 ? quantity : 0;
         }
 
+        // The four middle recoil poses translate the same seven pieces.
+        int Recoil(int y) => Row(y) + Row(y - 5) + Row(y - 12, 2) + Row(y - 19) + Row(y - 21, 2);
+
         return (sheet, pose) switch
         {
             (0, 0 or 1 or 2) => Row(-24) + Row(-16, 1, 16) + Row(-8, 2) + Row(0)
@@ -106,6 +110,11 @@ internal sealed partial class X3StageTaskClock
             (0x60, 2) => Row(-6) + Row(-5, 2),
             (0x60, 3) => Row(-11) + Row(-9) + Row(-8) + Row(-6),
             (0x60, 4) => Row(-18) + Row(-17),
+            (0x60, 5) => Row(8, 3) + Row(-8, 1, 16),
+            (0x60, 6) => Row(-16) + Row(-14, 2) + Row(-8) + Row(-6) + Row(1) + Row(3),
+            (0x60, 7 or 8 or 9 or 10) => Recoil(pose switch { 7 => 4, 8 => 5, 9 => 7, _ => 8 }),
+            (0x60, 11) => Row(-12) + Row(-3, 2) + Row(9),
+            (0x60, 12) => Row(0) + Row(8, 3),
             (0x5F, 0 or 1 or 2 or 50) => Row(0, 2) + Row(8, 4),
             (0, 49 or 50) => Row(-24) + Row(-16, 1, 16) + Row(-8) + Row(0) + Row(0, 1, 16) + Row(8, 2),
             (0x5D, 49 or 50) => Row(-13, 1, 16) + Row(-7, 2),
@@ -200,6 +209,12 @@ internal sealed partial class X3StageTaskClock
             // The ordinary windup shares one large tile across these poses.
             (0x10, 0) => Row(-8, 1, 16) + Row(-4),
             (0x10, 1) => Row(-8, 1, 16) + Row(-6, 2) + Row(-3),
+            (0x10, 2 or 3 or 4) => Row(-8, 1, 16) + Row(-8, 2) + Row(-4, 3) + Row(-1, 2),
+            (0x10, 5) => Row(-8, 1, 16) + Row(-8, 4) + Row(-1, 4),
+            (0x10, 6) => Row(-8, 1, 16),
+            (0x10, 7 or 8 or 9) => Row(-8, 2, 16) + Row(-8, pose == 7 ? 4 : 3)
+                + Row(-4) + Row(-1, pose == 7 ? 3 : 2) + Row(0),
+            (0x10, 10) => Row(-8, 2, 16) + Row(-8) + Row(-4) + Row(0),
             (0x10, 11 or 16) => Row(-8, 1, 16) + Row(-8, 3) + Row(-1, 3)
                 + (pose == 11 ? Row(-6, 2) + Row(-3) : Row(-4)),
             (0x10, 13 or 14 or 15) => Row(-8, 1, 16) + Row(-8, 2) + Row(-1, 2)
