@@ -5,6 +5,168 @@ As verificações de CPU usam os recursos locais. A reprodução automatizada
 do motor permanece muda. O [índice](indice-2027-01-01.md) mantém as demais
 pendências, inclusive a associação entre B68 e B240.
 
+## B310 · borda das plataformas pequenas do Eagle
+
+A [referência da CPU](b310-airport-returns.md) separa o apoio de
+30 × 12 pixels, centrado 13 pixels acima do pivô, do contato lateral
+de 46 × 10. A plataforma usava 48 × 10 para o apoio. Agora a distância
+horizontal entre o centro de X em pé e o pivô pode chegar a 21 pixels.
+Ao passar a 22, X ainda recebe o último deslocamento da plataforma e
+perde o apoio. O contato para saltar da lateral alcança 29 pixels.
+
+O teste `CircuitCarriesTheLastStepButCannotSupportXBesideTheRail`
+ativa os dez circuitos da fase com câmera em (464,1040). Segue X
+na borda de duas plataformas, uma subindo e outra descendo, nos dois
+modos de alocação. Sem voo, a saída é forçada em um pixel. Os testes
+de quina, lateral e parte inferior isolam a atualização da plataforma
+em ambos os lados. As 19 verificações de CPU passaram em
+`test_x1_airport_returns`, `test_x1_platform_contacts` e
+`test_x1_crossing_platforms`. Repetir a saída por comando do jogador
+e verificar o salto de parede em movimento.
+
+A segunda fortaleza reutiliza a forma do circuito em `$86:DB98`.
+A verificação antiga ainda esperava o topo em −18. Agora
+`FortressPlatformsUseTheirOwnDeckAndPivot` verifica a área de 30 × 12
+e o topo em −19 sem deslocar a imagem. As duas fases passaram.
+
+## B311 · som do vidro na torre do Eagle
+
+O impacto de um tiro simples nas duas janelas pede `$11` seguido de
+`$1B` no mesmo quadro. Com os 31 espaços de efeitos ocupados, só fica
+`$11`. A passagem abre nos dois casos. A CPU usa o lado para espelhar
+os cacos, mas em `$87:B6C6` substitui o seletor pela coordenada X.
+As duas janelas geram o efeito em (1912,604). Na janela esquerda, o
+som precisa tocar mesmo com os cacos fora da câmera.
+
+Execute `test_x1_airport_glass.py` com a referência local e filtre
+XSharp.Tests por `X1Airport` e `AirportPellet`. Os testes reposicionam
+X e a câmera após READY e usam o gerador da fase, um tiro e um canal
+mudo com o banco Common, nos dois modos de alocação. A animação
+usa as poses 6 a 9 do grupo `$7E` durante oito quadros. Falta ouvir
+o volume e a posição do efeito no Windows.
+
+## B312 · inimigos nas plataformas de Eagle
+
+A volta de uma plataforma vertical após dez atualizações fora da
+margem de 64 pixels permite criar um Flamer de 6 HP. O motor consome
+a tentativa mesmo quando os 15 espaços estão cheios ou ainda há um
+corpo ou uma chama. Ao reutilizar uma vaga, a primeira posição vem
+do registro anterior. No passo seguinte o Flamer segue a plataforma
+a 19 pixels acima dela. Na queda de X, o congelamento da física pode
+deixar uma diferença de um pixel durante a morte. O teste de movimento
+mantém X em voo para isolar a subida, a espera e a descida da plataforma.
+
+Filtre XSharp.Tests por `X1AirportPassenger`. Sete casos passaram.
+A travessia com a câmera seguindo X parte de (1400,779) e aciona
+o script original nos dois modos de alocação. Aparecem doze
+plataformas e há inimigos visíveis em X1968, X2624 e X3120.
+O grupo inteiro sai após cruzar X3424. Testes isolados também
+derrubam o passageiro sem apagar a plataforma, mantêm as duas
+chamas restantes e conferem a próxima oportunidade de retorno.
+A [referência de CPU](b310-airport-returns.md) cobre os dois sentidos.
+No retorno de X3500 até antes de X1480 pelo mesmo script, há
+passageiros visíveis em X3120, X2624 e X2128. Falta repetir sem voo.
+
+## B318 e B320 · bolha e derrota de Thunder Slimer
+
+Com a energia ligada, a [bolha](b318-slimer-shell.md) fica na camada
+alta do segundo fundo, sobre a parte baixa do cenário. Na composição
+por software, somente os pixels sobre objetos recebem a soma saturada
+em cinco bits, com a metade da intensidade ou completa. A amostra
+`$214C` e `$14A5` dá `$18E8` e `$35F1`. Os tiros usam OBJ 5, prioridade 3.
+O caminho sem leitura dos pixels mantém a ordem aproximada das camadas.
+Falta comparar o quadro completo e esse caminho na GPU.
+
+Em XSharp.Tests, filtre por `Slimer`. Na fase, X parte de (2880,708)
+com voo e invencibilidade. A descida aciona a troca de página e a
+entrada da sala prende o fundo em (−56,1048). Para isolar a derrota,
+o teste aplica o estado letal, o relógio e a semente após o impacto.
+Nos dois [casos de CPU](b320-slimer-collapse.md), com relógio 198 e 199,
+a bolha se deforma e some em faixas até a atualização 36 e 37.
+O corpo continua piscando até soltar o fundo em 276 e 277. Os testes
+conferem cada criação e pedido de som na [lista de efeitos](b320-slimer-effects.csv).
+São 69 fragmentos e 38 explosões por caso. O primeiro pedido de explosão
+pode coincidir com o da derrota. Ainda falta conferir o impacto por
+tiro real, o áudio no dispositivo e os pixels da distorção durante a luta.
+As referências locais usam `test_x1_slimer_shell.py` e `test_x1_slimer_collapse.py`.
+
+## B326 · Dodge Blaster perto da escada de Kuwanger
+
+O marcador da direita (1496,416) nasce sobre a parede. No motor, a
+tentativa de descer meio pixel terminava meio pixel acima, mesmo sem X
+atirar. O teste em (1490,416) confirmou que a causa era o encaixe.
+A busca de parede e os deslocamentos verticais agora usam a colisão de
+terreno `$86:C940`. O indicador `+$2F` começa em `$FF`. Começar em zero
+antecipava o chão de Y465 para Y462. As plataformas móveis também
+deixaram de deslocar o canhão lateralmente ao passar por ele.
+
+Execute `test_x1_dodge_blaster.py` com a referência local e filtre
+XSharp.Tests por `DodgeBlaster`. A CPU testa a entrada pelos 13 marcadores
+e o movimento na escada. O motor verifica os encaixes nas fases 7, 9 e
+10 e o evento da escada com câmera fixa em (1280,336), voo e invencibilidade.
+Com X em (1420,530), o inimigo desce até alternar entre 465 e 465,5.
+Ao mover X para Y350 na atualização 110, ele sobe até 398 e 398,5.
+
+Quando X dispara a menos de 32 linhas da altura do canhão, é esperado
+que ele se afaste por 16 atualizações. O teste com tiro em Y446 o leva
+de Y430,5 para Y398,5 e depois a Y399. A pose restante de um tiro anterior
+fora do alcance não ativa a esquiva. A indicação do motor marca o pedido
+da pose. Falta comparar armas sem pose, bloqueio por falta de vagas
+e o trajeto sem reposicionar X.
+
+## B327 · armadura de X no veículo verde
+
+O piloto de X1 usava só o desenho azul. Agora o capacete, os braços
+e o peitoral acompanham o equipamento atual atrás da cabine.
+As botas ficam ocultas. Sem equipamento visível, permanece o desenho
+azul original. O relógio do piloto é independente do veículo.
+
+Filtre XSharp.Tests por `X1Pilot`, `X1Boarding` e `RideArmorPilot`.
+Os 23 pivôs de X1 conferem com a montagem `$6A`. A comparação entre
+o piloto e a silhueta do atlas cobre as duas direções, inclusive
+embarque, salto e soco. O teste de desenho com a partida importada
+verifica os pedidos de renderização para 24 combinações de direção,
+família e peças sem avançar a animação. O teste das silhuetas compara
+a máscara opaca, sem afirmar equivalência de cores. Falta comparar
+as imagens com a cabine durante o embarque e o desembarque na fase.
+
+## B344 · ordem de desenho do Octopus
+
+Na fase 01, o corpo estava no plano 0, X e as explosões no plano 1
+e a fumaça no plano 0. A fumaça da derrota agora usa o mesmo plano
+de X e das explosões. Na revanche da fase 11, todos usam o plano 0.
+A fila do Octopus passa a ser explicitamente `$04`, atrás de X, das
+explosões e da fumaça. Antes do ajuste, a revanche observada já
+desenhava as explosões à frente, mas colocava o corpo à frente de X.
+A ordem dependia de qual objeto havia sido inserido primeiro.
+
+Os filtros `X1Sigma3DefeatTests` e `SigmaThreeBosses` verificam as
+listas reais nas duas fases com o perfil estrito, a reutilização
+da vaga baixa e ordens distintas de inserção. O teste de fase usa
+a porta real e um golpe simulado da coluna 27. A
+[análise da CPU](b344-sigma3-defeat.md) mede também a sobreposição
+da água. Ainda falta confirmar o resultado final com a água no
+renderizador Windows e a sequência no perfil comum.
+
+## B345 · tromba do Mammoth
+
+A tromba presa agora copia a transformação de cor e a transparência
+do corpo. O perfil estrito retira os dois da tela em u374, contando
+o impacto como u0. No perfil comum, o último alfa visível é 9 em
+u444 e a tromba libera a vaga em u445, quando o corpo fica
+transparente. Antes ela permanecia opaca até o fim da sequência.
+
+A queda da tromba cortada começa no quadro seguinte ao corte.
+O perfil estrito mantém o movimento no golpe fatal e no passo
+seguinte, retomando em u62. A saída usa o contador lógico e as
+margens da câmera nas visitas ímpares. Filtre XSharp.Tests por
+`X1Sigma3DefeatTests`. Os testes entram pela porta das fases 04
+e 11, simulam os golpes das colunas 13 e 27 e medem o resultado
+no motor. Na revanche o teste posiciona X antes da porta.
+A [análise histórica](b345-mammoth-trunk-clock.md) descreve o
+comportamento anterior. Resta comparar as capturas finais e o
+corte durante a derrota com a física comum.
+
 ## B37 e B38 · paredes de Slidame
 
 No poço 40 da fase 09, a correção contra o teto acontecia antes do
@@ -289,9 +451,16 @@ final, veja `test_x1_ship_launch` e `test_x3_final_intervention`.
 
 Uma recompilação durante a primeira execução geral substituiu uma DLL
 compartilhada com o diretório de saída. Os três processos interrompidos
-ficaram fora da contagem. A repetição usa a mesma compilação do lote
-sem recompilar entre os grupos. Conferir os totais antes de publicar a
-nova contagem geral.
+ficaram fora da contagem. A repetição terminou às 19h01 UTC com
+a mesma compilação do lote, sem recompilar entre os grupos. No XSharp
+`f21a8b3f0` foram 27.587 casos, 29 a mais que às 18h.
+
+| Grupo pelo início do nome da classe | Passaram | Pulados | Falharam |
+| --- | ---: | ---: | ---: |
+| X2 | 4.656 | 0 | 0 |
+| X1 ou X3 | 5.222 | 3 | 0 |
+| Demais | 17.703 | 3 | 0 |
+| Total | 27.581 | 6 | 0 |
 
 **Rodada das 18h UTC em 01/01/2027.** Os três grupos de XSharp.Tests
 usam a mesma compilação Release, em processos separados.

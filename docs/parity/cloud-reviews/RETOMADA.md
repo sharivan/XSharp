@@ -12,13 +12,19 @@ são B321–B323 e B238–B243. Todas as nove têm alterações e testes.
 A [ponte, o declive, o menu, o som e o dano ao veículo](prioridades-2027-01-01.md#cristais-e-veículos)
 têm verificações adicionais. Conferir os limites descritos por ID antes
 de declarar encerramento, especialmente o vídeo e o áudio no dispositivo.
+O [lote das 20h UTC](prioridades-2027-01-01.md) cobre as plataformas
+e as janelas do aeroporto (B310–B312), a bolha e a derrota de Thunder
+Slimer (B318 e B320), a perseguição de Dodge Blaster (B326),
+a armadura do piloto (B327) e os efeitos de
+Octopus e Mammoth (B344 e B345).
 O [lote das 19h UTC](prioridades-2027-01-01.md) cobre a ordem das colisões
 nas paredes de Slidame (B37–B38), o cabo e os espinhos de
 Wire Sponge (B209–B214), os percursos de B238 e B243 e a saída do navio
 (B297–B298). Inclui a [fuga de Fishern](b453-fishern-reef.md) desde READY
 e o [diálogo do corredor final](b434-final-corridor.md) nas duas rotas.
-A seleção de 5.376 testes passou. Atualize a contagem geral apenas
-depois de verificar a repetição dos três grupos da mesma compilação.
+O lote foi publicado em `f21a8b3f0` e `e04f189`. A seleção de 5.376
+testes passou. Na repetição geral encerrada às 19h01 UTC passaram 27.581,
+seis ficaram sem referência e nenhum falhou.
 A integração das 18h UTC inclui a [revanche de Mandrill](prioridades-2027-01-01.md#revanche-no-terceiro-estágio-da-fortaleza)
 e a [composição de Frost Shield](p02-x3-frost-video.md). Em XSharp.Tests
 passaram 27.552 casos, seis ficaram sem referência e nenhum falhou.
