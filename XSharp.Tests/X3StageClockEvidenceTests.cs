@@ -1,7 +1,9 @@
 using System.Buffers.Binary;
 using System.Text.Json;
+using XSharp.Engine;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Parity;
+using XSharp.Engine.Players;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -29,6 +31,7 @@ public sealed class X3StageClockEvidenceTests
     {
         var measured = new Dictionary<int, X3StageTaskClock.Work>();
         var movie = Bk2MovieFile.Read(Movie);
+        var commands = new CommandDashControl.State[movie.FrameCount + 1];
         using var stage = new PackagedStage(true);
         stage.LoadMovie(MovieSceneTrace.RequireStartup(movie));
         var game = stage.Game;
@@ -40,6 +43,7 @@ public sealed class X3StageClockEvidenceTests
             for (int row = 1; row <= movie.FrameCount; row++)
             {
                 game.AdvanceMovieLogic();
+                if (game.Player is { } player) commands[row] = player.CommandDashSnapshot.Parser;
                 if (game.Demo.X3TaskWork is { } work) measured.Add(row - 1, work);
             }
         }
@@ -72,7 +76,8 @@ public sealed class X3StageClockEvidenceTests
             332, 756, 827, 889, 2670, 2704, // Ground dash entry reloads active armor.
             2916, 3101,                     // The rising jump also reloads it.
             2857, 2884, 3091,               // Leftward dash with the shield.
-            2968, 3982, 4004, 4017, 4028    // Rightward counterparts.
+            2968, 3982, 4004, 4017, 4028,   // Rightward counterparts.
+            364                             // Direction pressed on the held pickup release.
         ];
         foreach (int task in exact) Assert.Contains(task, measured.Keys);
         Assert.Contains(2910, measured.Keys);
@@ -82,15 +87,23 @@ public sealed class X3StageClockEvidenceTests
         // clipped pair, and a spark crossing the upper edge.
         int[] clipped = [337, 364, 774, 835, 845, 1632];
         foreach (int task in clipped) Assert.Contains(task, measured.Keys);
-        int exactDevice = 0;
+        int exactDevice = 0, commandVisits = 0;
         byte[] source = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
         foreach (var line in File.ReadLines(Clock("continuous")).Concat(File.ReadLines(Clock("continuation"))))
         {
             using var record = JsonDocument.Parse(line);
             var row = record.RootElement;
             int task = row.GetProperty("Sample").GetInt32();
-            if (!measured.Remove(task, out var work)) continue;
+            // The parser is live on the current player visit. Work
+            // becomes visible on the next post, including a held one.
             var ram = row.GetProperty("Memory").GetBytesFromBase64();
+            int mask = ram[0xA2C] == 2 ? ram[0xA2B] : 0;
+            Keys direction = ((mask & 1) != 0 ? Keys.RIGHT : Keys.NONE) |
+                ((mask & 2) != 0 ? Keys.LEFT : Keys.NONE) | ((mask & 8) != 0 ? Keys.UP : Keys.NONE);
+            var expected = new CommandDashControl.State(direction, ram[0xA29]);
+            Assert.True(expected == commands[task], $"Command at {task} expected {expected}, got {commands[task]}.");
+            ++commandVisits;
+            if (!measured.Remove(task, out var work)) continue;
             int reference = row.GetProperty("Front").GetInt32();
             if (exact.Contains(task)) Assert.Equal(reference, work.Front);
             Assert.True(work.Front <= reference, $"Task {task}, projected CPU {work.Front} exceeds {reference}.");
@@ -103,6 +116,7 @@ public sealed class X3StageClockEvidenceTests
                 $"Task {task}, projected device {work.Device} exceeds {device.DeviceCycles}.");
         }
         Assert.Empty(measured);
+        Assert.True(commandVisits >= 5481, $"Only {commandVisits} player command visits compared.");
         // Future projections can still have conservative device estimates.
         Assert.True(exactDevice >= 398, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
     }

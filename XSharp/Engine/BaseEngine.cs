@@ -2711,6 +2711,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             CompleteGameplaySpawns();
 
             Player?.PushKeys(keys);
+            if (Freezing || x3RecoveryReleased)
+                Player?.AdvanceX3PickupCommand();
             AdmitRoomTimeEffect();
 
             if (Freezing)

@@ -46,6 +46,19 @@ public partial class Player
         commandWallDashRemaining = value.WallRemaining;
     }
 
+    // $04:A8C8 still reads direction edges in action $18, including
+    // the release visit. A second match reaches $A93F but cannot start
+    // a dash. Keep the saved movement and wall reservation untouched.
+    internal void AdvanceX3PickupCommand()
+    {
+        if (Engine.PlayerProfile.SourceGame != OriginalGame.X3 || Engine.Paused || InputLocked ||
+            NoClip || X3VictoryActive || !Engine.CanPlayerDash ||
+            !Engine.DispatchingX3HealthRecovery && !Engine.DispatchingX3HeartTank)
+            return;
+
+        (commandDashControl ??= new()).Advance(Keys & ~LastKeys, true, true, static _ => false);
+    }
+
     private void AdvanceCommandDash()
     {
         if (Engine.Paused)

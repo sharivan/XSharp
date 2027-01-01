@@ -31,6 +31,24 @@ class TapChecks(unittest.TestCase):
         self.assertEqual(before - row["Other"], expected)
         return row
 
+    def test_pickup_dispatch_reads_taps_without_replacing_the_saved_action(self):
+        for edge, timer, mask, victory, expected in (
+                (2, 0, 0, 0, (12, 2, 2)), (8, 0, 0, 0, (12, 8, 2)),
+                (10, 0, 0, 0, (12, 2, 2)), (2, 12, 2, 0, (11, 2, 2)),
+                (1, 12, 2, 0, (11, 2, 2)), (0, 1, 2, 0, (0, 2, 0)),
+                (2, 12, 2, 1, (12, 2, 2))):
+            with self.subTest(edge=edge, timer=timer, victory=victory):
+                cpu = actions.Probe(self.image, d=0x09D8, db=6, s=0x130)
+                for offset, value in ((1, 2), (2, 0x18), (3, 2), (0x37, edge), (0x3B, edge),
+                                      (0x51, timer), (0x53, mask), (0x54, 2 if timer else 0)):
+                    cpu.put(cpu.d + offset, value)
+                cpu.put(0x1F36, victory)
+                cpu.trace = trace = CameraTrace(cpu)
+                cpu.run(0x04A8C8)
+                self.assertEqual((0x18, 2), (cpu.byte(cpu.d + 2), cpu.byte(cpu.d + 3)))
+                self.assertEqual(expected, tuple(cpu.byte(cpu.d + n) for n in (0x51, 0x53, 0x54)))
+                self.assertEqual(not victory and bool(edge & mask), 0x04A93F in trace)
+
     def test_first_direction_expiry_and_lock(self):
         for edge, clocks, direction in ((1, 3264, 1), (8, 3254, 8), (9, 3264, 1)):
             row = self.prep({0x3B: edge}, clocks)
