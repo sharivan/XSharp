@@ -90,6 +90,18 @@ class KurageilDisplay(unittest.TestCase):
                     live.script(root/"out", "normal", "observed")
                 run.assert_not_called()
 
+    def test_separate_scanlines_do_not_add_unchanged_pixels_between_the_extremes(self):
+        data = bytes(256 * 224 * 4)
+        changed = bytearray(data)
+        for x, y in ((14, 1), (9, 7), (203, 97), (48, 97), (14, 208)):
+            start = 4 * (y * 256 + x)
+            changed[start:start+4] = bytes((9, 8, 7, 6))
+        self.assertEqual([5, 9, 1, 203, 208], live.visual_difference(data, changed))
+        self.assertEqual([5, 9, 1, 203, 208], live.visual_difference(changed, data))
+        self.assertEqual([256 * 224, 0, 0, 255, 223], live.visual_difference(data, b"\xFF" * len(data)))
+        with self.assertRaisesRegex(ValueError, "Unexpected RGBA buffer"):
+            live.visual_difference(data[:-1], data[:-1])
+
     def test_pixel_positions_use_inclusive_bounds_and_alpha(self):
         a = bytes(256*224*4)
         b = bytearray(a)

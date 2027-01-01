@@ -170,13 +170,23 @@ def pixels(path):
 
 def visual_difference(left, right):
     require(len(left) == len(right) == 256*224*4, "Unexpected RGBA buffer")
-    locations = [(n % 256, n // 256) for n, (a, b) in enumerate(zip(memoryview(left).cast("I"),
-                                                                    memoryview(right).cast("I"), strict=True))
-                 if a != b]
-    if not locations:
+    if left == right:
         return None
-    x, y = zip(*locations)
-    return [len(x), min(x), min(y), max(x), max(y)]
+    # Compare complete scanlines first. Changed pixels in one line share
+    # the same vertical bound and count once even if all four bytes differ.
+    total, xmin, ymin, xmax, ymax = 0, 256, 224, -1, -1
+    pitch = 256 * 4
+    for y in range(224):
+        start = pitch * y
+        a, b = left[start:start+pitch], right[start:start+pitch]
+        if a == b:
+            continue
+        row = [x for x, (p, q) in enumerate(zip(memoryview(a).cast("I"),
+                                                memoryview(b).cast("I"), strict=True)) if p != q]
+        total += len(row)
+        xmin, xmax = min(xmin, row[0]), max(xmax, row[-1])
+        ymin, ymax = min(ymin, y), y
+    return [total, xmin, ymin, xmax, ymax]
 
 
 def domains(folder):
