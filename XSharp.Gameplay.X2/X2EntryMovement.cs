@@ -95,6 +95,7 @@ internal sealed class X2EntryMovement
         Span<int> enemies = stackalloc int[15];
         int count = Actors.Visit(clock, tile, ref Occupied, enemies, 8, Arm,
             Arm.WeaponMask == 0 ? [] : Flight.Weapons, Flight.Launch?.Posted1F1E ?? 0);
+        if (Actors.Disk is { Landed: true }) commands.Enqueue(9);
         if (Actors.StartedBurst) commands.Enqueue(0x23);
         clock.ResolvePlayer(8, 0, tile, Flight.WeaponHandlers, Flight.EffectHandlers,
             pool1518: pickups[..collected], pool0D18: enemies[..count]);

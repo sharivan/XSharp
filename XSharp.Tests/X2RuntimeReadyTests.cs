@@ -50,7 +50,7 @@ public sealed class X2RuntimeReadyTests
     }
 
     [BizHawkCaptureTheory("XSHARP_TEST_MOVIES")]
-    [InlineData("Moth Stage (begin with neons)", null, 2295702470L, 288, 496)]
+    [InlineData("Moth Stage (begin with neons)", null, 2295702470L, 288, 505)]
     [InlineData("Moth Stage (begin with burner)", "item_tracer", 2295723112L, 287, 340)]
     [InlineData("Moth Stage (slope jumps)", null, null, 0, 0)]
     public void OnlyAnUnassistedBlockedStartResumesTheTransfer(
@@ -239,6 +239,14 @@ public sealed class X2RuntimeReadyTests
                     Assert.True(guard.Hopping);
                     Assert.Null(guard.Shield);
                     if (display == 457) Assert.Equal(0x507, guard.Upward);
+                    Assert.Equal(display == 497, guard.Landed);
+                    Assert.Equal(display >= 497, guard.Recovering);
+                    if (display >= 497)
+                    {
+                        Assert.Equal((893 << 8) | 0x36, guard.YRaw);
+                        Assert.Equal(-1145, guard.Upward);
+                        Assert.Equal(display < 501 ? 0xF2FE : 0xF301, guard.Pose.ScriptAddress);
+                    }
                 }
             }
             if (display == 428)
@@ -429,7 +437,7 @@ public sealed class X2RuntimeReadyTests
         if (guard.Hopping)
         {
             Assert.Equal(unchecked((short)Word(owner, 28)), guard.Upward);
-            Assert.Equal(guard.Upward >= 0 ? 2 : 4, owner[3]);
+            Assert.Equal(guard.Recovering ? 6 : guard.Upward >= 0 ? 2 : 4, owner[3]);
         }
         Pose(owner, guard.Pose);
         Assert.Equal((owner[14] & 128) != 0, guard.Body.HasValue);

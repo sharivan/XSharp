@@ -21,6 +21,21 @@ public readonly record struct X2DiskBoyHopWork(int BodyMasterCycles, int ShieldM
         X2PlayerDispatchState player, ReadOnlySpan<X2ArmFlightActor> weapons,
         Func<ushort, ushort, byte> readTile)
     {
+        var work = Move(x, yRaw, velocityY, right, wasVisible, floorState2F, cameraX, cameraY,
+            player, weapons, readTile, out var landing);
+        if (landing.HasValue) throw new NotSupportedException("Disk Boy needs a terrain response.");
+        return work;
+    }
+
+    // $8E18..8E43. Probe once, then charge either the miss or the snap
+    // and cue. The low byte of the integrated position survives both.
+    internal static X2DiskBoyHopWork Move(ushort x, int yRaw, short velocityY, bool right,
+        bool wasVisible, byte floorState2F, ushort cameraX, ushort cameraY,
+        X2PlayerDispatchState player, ReadOnlySpan<X2ArmFlightActor> weapons,
+        Func<ushort, ushort, byte> readTile, out (ushort Y, X2PlayerAnimationState Pose)? landing,
+        ReadOnlySpan<byte> bank2F = default)
+    {
+        landing = null;
         int clocks = Integrate(x, yRaw, velocityY, cameraX, cameraY, out ushort y, out ushort previousY);
         if (velocityY >= -64)
         {
@@ -31,8 +46,17 @@ public readonly record struct X2DiskBoyHopWork(int BodyMasterCycles, int ShieldM
         else
         {
             var floor = X2ActorFloorWork.Measure(x, y, 11, 18, right, y == previousY, false, floorState2F, readTile);
-            if (floor.Landed) throw new NotSupportedException("Disk Boy needs a terrain response.");
-            clocks += 156 + 62 + floor.IntrinsicMasterCycles;
+            clocks += 62 + floor.IntrinsicMasterCycles;
+            if (floor.Landed)
+            {
+                // $8E2D..8E33, cue, $8E39..8E3B and $8E3F..8C8C.
+                clocks += 78 + X2MainActorWorkPlanner.PositionedCue(x, (ushort)(player.Motion.XRaw >> 8)) + 78 + 134;
+                var pose = X2ActorAnimationWork.Set(bank2F, 0x7D, 2, ref clocks);
+                landing = (floor.Y, pose);
+                var work = SubmitLanding(x, floor.Y, right, wasVisible, cameraX, cameraY, player, weapons, clocks, pose);
+                return new(work.HandlerMasterCycles, HiddenShieldMasterCycles, work.Sprite);
+            }
+            clocks += 156;
         }
 
         // $06:D5D7 has separate combat and terrain dimensions.
@@ -57,16 +81,12 @@ public readonly record struct X2DiskBoyHopWork(int BodyMasterCycles, int ShieldM
     {
         if (velocityY >= -64)
             throw new ArgumentOutOfRangeException(nameof(velocityY));
-        int clocks = Integrate(x, yRaw, velocityY, cameraX, cameraY, out ushort y, out ushort previousY);
-        var floor = X2ActorFloorWork.Measure(x, y, 11, 18, right, y == previousY, false, floorState2F, readTile);
-        if (!floor.Landed)
+        var work = Move(x, yRaw, velocityY, right, wasVisible, floorState2F, cameraX, cameraY,
+            player, weapons, readTile, out var landing, bank2F);
+        if (landing is not { } ground)
             throw new NotSupportedException("Expected a landing during the descending step.");
-        floorY = floor.Y;
-        // $8E29 JSL, $8E2D..8E33, cue, $8E39..8E3B, $8E3F..8C8C.
-        clocks += 62 + floor.IntrinsicMasterCycles + 78 +
-            X2MainActorWorkPlanner.PositionedCue(x, (ushort)(player.Motion.XRaw >> 8)) + 78 + 134;
-        var pose = X2ActorAnimationWork.Set(bank2F, 0x7D, 2, ref clocks);
-        return SubmitLanding(x, floorY, right, wasVisible, cameraX, cameraY, player, weapons, clocks, pose);
+        floorY = ground.Y;
+        return new(work.BodyMasterCycles, ground.Pose, work.Sprite);
     }
 
     // $8E44..8E52. The final marker enters the intact shield wait

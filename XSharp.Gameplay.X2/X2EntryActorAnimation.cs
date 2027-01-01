@@ -23,6 +23,7 @@ internal static class X2EntryActorAnimation
         (0x0D, 0x12, new(0xAE4A, [new(2, 0, 24), new(2, 0, 25), new(2, 0, 26), new(2, 128, 27)], 0)),
         (0x11, 0, new(0xBB29, [new(4, 0, 0), new(4, 128, 1)], 0)),
         (0x7D, 0, new(0xF2DC, [new(127, 128, 0)], 0)),
+        (0x7D, 2, new(0xF2FE, [new(4, 0, 0), new(12, 0, 1), new(118, 128, 1)], 0)),
         (0x7D, 3, new(0xF309, [new(127, 128, 4)], 0)),
         (0x7D, 8, new(0xF346, [new(127, 128, 14)], 0)),
         (0x7D, 9, new(0xF34B, [new(127, 128, 21)], 0))
