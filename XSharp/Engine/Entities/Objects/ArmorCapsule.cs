@@ -74,6 +74,8 @@ public sealed partial class ArmorCapsule : Sprite, IPlayerInputEffect, IPlayerPa
     private bool solidsOpen;
     private Direction playerBlockingSides, playerWallJumpSide;
     private bool savedInputLocked, savedStatic, savedInvincible;
+    [XSharp.Serialization.NamedSnapshotOnly] private int? waitProtection;
+    internal int? WaitProtection => playerOwned && !captured ? waitProtection : null;
     private Keys forcedHeld, forcedPressed;
     private long initializedFrame;
 
@@ -285,6 +287,12 @@ public sealed partial class ArmorCapsule : Sprite, IPlayerInputEffect, IPlayerPa
         if (playerOwned) return;
         owner = Engine.Entities.GetReferenceTo(player);
         savedInputLocked = player.InputLocked; savedStatic = player.Static; savedInvincible = player.Invincible;
+        // $04:D1E2 sets the scene lock at +6E independently of the
+        // finite recoil timer at +6B. Preserve any running countdown
+        // before the engine's indefinite lock replaces it.
+        int remaining = player.RemainingInvincibilityFrames;
+        waitProtection = waitForDialogue && Game == OriginalGame.X3 && player.Physics is MegaManX3PhysicsProfile &&
+            (!savedInvincible || remaining > 0) ? remaining : null;
         playerOwned = true; player.InputLocked = true; player.Invincible = true;
         // $13:C173 requests the wait at $04:D1CA. Neither that request
         // nor $04:9379 changes the idle palette selector at +$82.
@@ -371,7 +379,13 @@ public sealed partial class ArmorCapsule : Sprite, IPlayerInputEffect, IPlayerPa
         wait?.RequestRelease();
         Player player = owner;
         if (playerOwned && player != null)
-        { player.InputLocked = savedInputLocked; player.Static = savedStatic; player.Invincible = savedInvincible; }
+        {
+            player.InputLocked = savedInputLocked;
+            player.Static = savedStatic;
+            if (waitProtection is > 0) player.MakeInvincible(waitProtection.Value);
+            else player.Invincible = savedInvincible && waitProtection == null;
+        }
+        waitProtection = null;
         playerOwned = captured = false; forcedHeld = forcedPressed = Keys.NONE;
         if (!cameraOwned) return;
         Engine.Camera.FocusOn = savedCameraFocus?.Target;
@@ -409,6 +423,9 @@ public sealed partial class ArmorCapsule : Sprite, IPlayerInputEffect, IPlayerPa
     public bool ControlsPlayer(Player player) => !captured && wait?.Active == true && ReferenceEquals(player, owner?.Target);
     public PlayerControlFrame AdvancePlayerControl(Player player)
     {
+        // $04:81F4 precedes the wait dispatcher, including its first
+        // visit. A pause or a repeated display has no player visit.
+        if (waitProtection > 0) waitProtection--;
         var step = wait.AdvancePlayer(player);
         // $04:939F enters idle directly from movement. Keep the first
         // ground cell intact for the rest of the initialization visit.

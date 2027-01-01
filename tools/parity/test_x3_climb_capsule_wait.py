@@ -78,6 +78,15 @@ class ClimbCapsuleWait(unittest.TestCase):
         self.assertNotIn(0x13C597, p.trace)
         self.assertNotIn(0x05C837, p.trace)
 
+    def test_the_wait_lock_neither_clears_nor_freezes_the_recoil_timer(self):
+        for n in (920, 921, 928, 1313):
+            for initial in (0, 1, 47):
+                with self.subTest(display=n, initial=initial):
+                    p = self.dispatch(n, (0xA43, initial))
+                    self.assertEqual(initial > 0, 0x0481F4 in p.trace)
+                    self.assertEqual(initial - 1 if initial else 0, p.byte(0xA43))
+                    self.assertEqual(0 if n == 1313 else 128, p.byte(0xA46))
+
     def test_idle_selection_retains_speed_and_the_release_changes_it_on_the_next_visit(self):
         for n, action, mode, speed, remaining in (
                 (920, 0x14, 1, 885, 1), (921, 0x1E, 4, 885, 80), (922, 0x1E, 4, 885, 79),
@@ -151,5 +160,6 @@ class ClimbCapsuleWindow(unittest.TestCase):
         for name in ("animationFrame", "animationRemaining", "animationFlags"):
             self.assertEqual(921, matches[name], name)
         for field in ("position", "velocity", "health", "camera", "rng", "image", "imageTimer", "logicCounter",
-                      "taskCounter", "chargePhase", "chargeClock", "chargePaletteTimer"):
+                      "taskCounter", "chargePhase", "chargeClock", "chargePaletteTimer",
+                      "controllerFamily", "invincibilityTimer"):
             self.assertEqual(states, report["metrics"][field]["equal"], field)

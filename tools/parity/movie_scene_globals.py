@@ -1,6 +1,7 @@
 """Partial, offline comparison of live movie globals against a checked low-WRAM row."""
 from math import gcd
 
+from movie_scene_controller_x3 import capsule_timer
 from verified_movies import require
 from x1_password_screen import intro_password
 
@@ -308,6 +309,10 @@ def measurements(game, data, row):
         active = player['state'].get('invincible')
         if timer is not None and ((active is False and timer == 0) or (active is True and timer > 0)):
             observed['invincibilityTimer'] = (data[slot+0x6B], timer)
+        elif game == 'x3' and active is True:
+            remaining = capsule_timer(data, player)
+            if remaining is not None:
+                observed['invincibilityTimer'] = (data[slot+0x6B], remaining)
         base_x2 = (game == 'x2' and not data[equipment] & 2 and
                    data[slot+0x33] == 0 and data[slot+0x58] in (0, 2, 4, 6))
         if values.get('chargeMapped'):

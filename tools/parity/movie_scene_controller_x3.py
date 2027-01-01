@@ -63,6 +63,56 @@ def pickup_owner(data):
     return None
 
 
+def capsule_owner(data):
+    """Recognize the grounded $1E route, its request and its release independently."""
+    if data is None or len(data) < 0x10D8:
+        return None
+    bodies = range(0xD18, 0x10D8, 64)
+    capsules = [a for a in bodies if data[a] and data[a+1] == 2 and data[a+10] == 0x4D]
+    if len(capsules) != 1:
+        return None
+    body = capsules[0]
+    phase, step = data[body+2], data[body+3]
+    # $04:D1DA posts the request after movement. $04:823A consumes it
+    # before dispatch. $04:D200 posts idle at the end of the last wait.
+    gates = data[0xA46], data[0xA54], data[0xA7B]
+    if (phase, step) == (4, 0) and gates == (128, 0, 0x9E):
+        return 'Pending'
+    if (data[0x9DA], data[0x9DB]) != (0x1E, 4):
+        return None
+    if phase == 4 and step in (2, 4) and gates == (128, 0, 0):
+        return 'Grounded'
+    if phase != 6 or step not in (0, 1):
+        return None
+    speakers = [data[a+1] for a in bodies if data[a] and data[a+10] == 0x5C]
+    if speakers == [2] and gates == (128, 1, 0):
+        return 'Grounded'
+    if speakers == [4] and gates == (0, 0, 128):
+        return 'Releasing'
+    return None
+
+
+def capsule_signal(observed):
+    require(observed is None or isinstance(observed, dict), 'Invalid X3 dispatcher')
+    signal = observed.get('capsule') if observed else None
+    if signal is not None:
+        require(isinstance(signal, dict) and signal.get('phase') in
+                ('Pending', 'Air', 'Grounded', 'Reinitialize', 'Releasing')
+                and (signal.get('timer') is None or type(signal['timer']) is int and signal['timer'] >= 0),
+                'Invalid X3 capsule dispatcher')
+    return signal
+
+
+def capsule_timer(data, player):
+    # An indefinite lock has no finite timer by itself. The capsule
+    # records the independent +6B countdown on each wait visit.
+    observed = (player['state'].get('player') or {}).get('x3Dispatch')
+    signal = capsule_signal(observed)
+    if signal and signal['phase'] in ('Pending', 'Grounded') and signal['phase'] == capsule_owner(data):
+        return signal.get('timer')
+    return None
+
+
 def native_family(state, step, data):
     if state in DASHES and step in (0, 1):
         return DASHES[state]
@@ -70,6 +120,8 @@ def native_family(state, step, data):
         return SHOTS[state]
     if (state, step) == (0x18, 0):
         return pickup_owner(data)
+    if (state, step) == (0x1E, 4) and capsule_owner(data) in ('Grounded', 'Releasing'):
+        return 'CAPSULE_WAIT'
     return None
 
 
@@ -85,6 +137,7 @@ def dispatch(state, step, data, controller, movement):
                 and not (observed['heartHold'] and observed.get('healthHold'))
                 and type(observed.get('upward')) is bool and isinstance(observed.get('dashGame'), str)
                 and observed.get('dashPhase') in ('Inactive', 'Dash', 'Recovery'), 'Invalid X3 dispatcher')
+    capsule = capsule_signal(observed)
     arm = controller.get('arm')
     if arm is not None:
         require(isinstance(arm, dict) and type(arm.get('active')) is bool
@@ -95,7 +148,8 @@ def dispatch(state, step, data, controller, movement):
     # or the specific freeze callback. A generic freeze cannot prove either.
     if expected is not None:
         signal = arm if expected in SHOTS.values() else observed
-        if signal is None or (expected == 'HEALTH_HOLD' and 'healthHold' not in signal):
+        if (signal is None or (expected == 'HEALTH_HOLD' and 'healthHold' not in signal)
+                or (expected == 'CAPSULE_WAIT' and 'capsule' not in signal)):
             return (expected,), None
 
     # The screen hold suspends actions. Player.OnThink services an arm
@@ -104,6 +158,8 @@ def dispatch(state, step, data, controller, movement):
         active = 'HEART_HOLD'
     elif observed and observed.get('healthHold'):
         active = 'HEALTH_HOLD'
+    elif capsule and capsule['phase'] in ('Grounded', 'Releasing'):
+        active = 'CAPSULE_WAIT'
     elif arm and arm['active']:
         # The final marker survives the return to idle. Only an active
         # controller owns the action, regardless of the submitted pose.

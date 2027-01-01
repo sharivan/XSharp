@@ -276,6 +276,14 @@ public sealed class MovieSceneTrace
         return new { pose.Image, pose.Ticks, selected.Frames.Sheet, selected.Frames.Base };
     }
 
+    private object X3CapsuleDispatch(Player player)
+    {
+        if (engine.GetPlayerControlSource(player) is not ArmorCapsule
+            { Game: OriginalGame.X3, WaitState: { } wait, CameraEventSlotAddress: >= 0xD18 and < 0x10D8 } capsule)
+            return null;
+        return new { phase = wait.Phase.ToString(), timer = capsule.WaitProtection };
+    }
+
     private object PlayerControllerState(Player x)
     {
         var dash = x.HorizontalDashPresentation;
@@ -311,6 +319,7 @@ public sealed class MovieSceneTrace
             {
                 heartHold = engine.DispatchingX3HeartTank,
                 healthHold = engine.DispatchingX3HealthRecovery,
+                capsule = X3CapsuleDispatch(x),
                 dashPhase = airDash.Phase.ToString(), dashGame = airDash.Game.ToString(), airDash.Upward
             } : null,
             x3Recoil = x.X3RecoilPresentation,
