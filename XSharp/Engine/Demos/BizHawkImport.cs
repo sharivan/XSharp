@@ -783,6 +783,10 @@ namespace XSharp.Engine.Entities
                 CancelBusterCharge();
                 if (start.PlayerInitialized)
                 {
+                    // WaitForStand can stop at the teleport's pending idle.
+                    // An initialized X2 slot already owns its +$5C magnitude.
+                    if (start.Game == OriginalGame.X2 && Physics is MegaManX2PhysicsProfile)
+                        baseHSpeed = FixedSingle.FromSubpixels(BinaryPrimitives.ReadUInt16LittleEndian(slot[0x5C..]));
                     RestoreMovieCharge(start.Game, slot, MovieChargePalette(start.Game, ram));
                     if (MovieIdleFrame(start.Game, slot) is { } frame)
                     {

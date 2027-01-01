@@ -55,6 +55,39 @@ public sealed class X2RuntimeReadyTests
         Assert.Null(game.Demo.X2DisplayPost);
     }
 
+    [BizHawkCaptureTheory("XSHARP_TEST_X2_CAPTURES")]
+    [InlineData("Moth Stage (slope jumps)")]
+    public void GroundVelocityAndStoredControlMagnitudeRemainSeparate(string name)
+    {
+        string folder = Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_X2_CAPTURES")!, name);
+        var movie = Bk2MovieFile.Read(Path.Combine(folder, "source.bk2"));
+        var start = MovieSceneTrace.RequireStartup(movie);
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        stage.LoadMovie(start);
+        var game = stage.Game;
+        MovieSceneTrace.WaitForStand(game, 1200);
+        game.Demo.StartPartialPlayback(movie);
+        try
+        {
+            using var capture = File.OpenRead(Path.Combine(folder, "scene-memory.bin"));
+            byte[] ram = new byte[8192];
+            for (int display = 0; display <= movie.FrameCount; display++)
+            {
+                if (display != 0)
+                    game.AdvanceMovieLogic();
+                capture.ReadExactly(ram);
+                var slot = ram.AsSpan(start.PlayerSlot);
+                Assert.Equal(2, slot[1]);
+                Assert.Equal((display, (int)BinaryPrimitives.ReadUInt16LittleEndian(slot[0x5C..])),
+                    (display, game.Player.MagneticResistance));
+            }
+        }
+        finally
+        {
+            game.Demo.StopPlayback();
+        }
+    }
+
     [BizHawkCaptureTheory("XSHARP_TEST_MOVIES")]
     [InlineData("Moth Stage (begin with neons)", null, 2295702470L, 288, 917)]
     [InlineData("Moth Stage (begin with burner)", "item_tracer", 2295723112L, 287, 797)]
@@ -163,8 +196,7 @@ public sealed class X2RuntimeReadyTests
             Assert.Same(stage, game.Demo.X2StageAdmission);
             Assert.Equal(!burner && display is 483 or 490, game.Demo.X2DisplayPost);
             Assert.Equal(stage.TaskCounter, game.Demo.X2TaskCounter);
-            if (stage.Burner is { Active: true })
-                Assert.Equal((display, (int)clock.Player.Motion.AirSpeed), (display, game.Player.MagneticResistance));
+            Assert.Equal((display, (int)clock.Player.Motion.AirSpeed), (display, game.Player.MagneticResistance));
             Assert.Equal(!burner && display is 484 or 491, game.Demo.TaskHeld);
             if (game.Demo.TaskHeld)
             {

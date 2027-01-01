@@ -1392,6 +1392,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             ForcedState != PlayerState.NONE && state != ForcedStateException && state != ForcedState)
             return;
 
+        // X2's new teleport slot leaves +$5C clear. $08:96C0 loads
+        // the walking magnitude on the first idle dispatch after the beam.
+        if (state == PlayerState.SPAWN && Physics is MegaManX2PhysicsProfile && LatchTeleportContact)
+            baseHSpeed = 0;
         if (state == PlayerState.PRE_DASH && !Dashing)
             x1DashDustCount = x3DashDustCount = 0;
         if (state == PlayerState.STAND)
@@ -1680,7 +1684,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         supportMomentumX = 0;
         WallJumping = false;
         jumping = false;
-        baseHSpeed = Physics.WalkingSpeed;
+        if (!spawning || Physics is not MegaManX2PhysicsProfile || !LatchTeleportContact)
+            baseHSpeed = Physics.WalkingSpeed;
 
         if (CrossingBossDoor || teleporting || Dying || X3WalkAcrossGap && scriptedDrop == ScriptedDrop.Falling)
             return;
@@ -2752,7 +2757,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                         RefreshAnimation();
                 }
 
-                if (baseHSpeed == Physics.PreWalkingSpeed)
+                if (baseHSpeed == Physics.PreWalkingSpeed ||
+                    Physics is MegaManX2PhysicsProfile && Standing && baseHSpeed == 0)
                     baseHSpeed = Physics.WalkingSpeed;
 
                 if (TakingDamage)

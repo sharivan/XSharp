@@ -16,8 +16,19 @@ public partial class Player
     // buster profiles to implement an effect that ends at boss defeat.
     public int MagneticDrain => Engine?.Boss is IMagneticDrainSource source ? source.MagneticDrain : 0;
 
-    // X2 $0A34 is the magnitude stored by walking and dash control.
-    public int MagneticResistance => baseHSpeed.Abs.RawValue / (FixedSingle.RAW_ONE / 256);
+    // $0A34 (+$5C) stores the control magnitude. Pre-walk and slopes
+    // adjust only the ground velocity. A jump can then carry that speed.
+    public int MagneticResistance
+    {
+        get
+        {
+            var speed = baseHSpeed;
+            if (Physics is MegaManX2PhysicsProfile && Walking &&
+                (speed == Physics.PreWalkingSpeed || speed == Physics.SlopeWalkingSpeed1 || speed == Physics.SlopeWalkingSpeed2))
+                speed = Physics.WalkingSpeed;
+            return speed.Abs.RawValue / (FixedSingle.RAW_ONE / 256);
+        }
+    }
 
     public void CancelMagneticCharge() => CancelBusterCharge();
 
