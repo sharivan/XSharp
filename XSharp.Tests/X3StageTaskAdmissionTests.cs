@@ -3,6 +3,7 @@ using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Parity;
+using XSharp.Engine.Players;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -148,6 +149,15 @@ public sealed class X3StageTaskAdmissionTests
                 Assert.True((ram[0x9CB], ram[0x9CC]) == (player.X3TaskCounter, player.X3LogicCounter),
                     $"Display {n}. Expected task {ram[0x9CB]}, logic {ram[0x9CC]}. Observed {player.X3TaskCounter}, {player.X3LogicCounter}.");
                 if (n < 721) continue;
+                if (n is >= 3212 and <= 3216 or >= 3589 and <= 3594)
+                {
+                    // Ground and airborne recovery take different paths
+                    // through the +$50 gate before the fixed armor pass.
+                    var followers = Assert.IsType<X3ArmorFollowers>(player.X3Followers);
+                    Assert.Equal(2, followers.Active.Count());
+                    foreach (var part in followers.Active)
+                        Assert.Equal(X3ArmorPose.Read(ram.AsSpan(part.Address, 32)).Pending, part.Pose.Pending);
+                }
                 Assert.Equal((ram[0x9FF] & 127) << 16, player.Health.RawValue);
                 Assert.True(Word(0x9D6) == game.RNG.Value,
                     $"Display {n}. Expected seed {Word(0x9D6):X4}, observed {game.RNG.Value:X4}.");

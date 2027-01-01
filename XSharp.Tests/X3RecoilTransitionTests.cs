@@ -168,9 +168,14 @@ public sealed partial class LadderGapPhysicsTests
         player.Tick(Keys.NONE, animate: true);
         Assert.True(player.Falling && player.Shooting);
         Assert.True(player.AirPresentation is { Image: 25, Ticks: 4 });
+        player.RestoreX3ArmorFollowers(new byte[8192], engine.PlayerArmorEquipment);
+        player.AdvanceX3ArmorFollowers();
+        Assert.False(player.X3Followers.PlayerPending);
         player.Tick(Keys.NONE, animate: true);
         Assert.Equal(lateArm, player.Shooting);
         Assert.True(player.AirPresentation is { Image: 25, Ticks: 3 });
+        player.AdvanceX3ArmorFollowers();
+        Assert.Equal(!lateArm, player.X3Followers.PlayerPending);
         player.Tick(Keys.NONE, animate: true);
         Assert.True(player.Landing);
         Assert.False(player.Shooting);
@@ -186,6 +191,7 @@ public sealed partial class LadderGapPhysicsTests
         for (int age = 1; age <= 30; age++)
             player.Tick(Keys.NONE);
         var atRest = player.Origin;
+        player.RestoreX3ArmorFollowers(new byte[8192], engine.PlayerArmorEquipment);
         for (int step = 0; step < 3; step++)
         {
             player.PushKeys(Keys.LEFT);
@@ -194,6 +200,8 @@ public sealed partial class LadderGapPhysicsTests
             AdvanceSparkActor(player);
             Assert.Equal(60 - step, player.RemainingInvincibilityFrames);
             Assert.Equal(atRest, player.Origin);
+            player.AdvanceX3ArmorFollowers();
+            Assert.Equal(step == 2, player.X3Followers.PlayerPending);
             Assert.Equal(step < 2, player.Standing);
             Assert.Equal(step < 2 ? Direction.RIGHT : Direction.LEFT, player.Direction);
         }

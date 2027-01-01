@@ -62,11 +62,17 @@ public partial class Player
         rebind |= nativeArmFiring?.EnteredX3Cell == true;
         // $04:86E4 also visits consecutive one-tick recoil cells.
         rebind |= X3RecoilPresentation is { Index: 5 };
+        // $04:8376 -> $A61F can rebind the same idle cell before
+        // pre-walk starts. The underflow leaves its entire duration
+        // intact, whereas the normal $A627 path consumes one tick.
+        rebind |= PreWalking && x1RequestImage == 0 && ticks == StandCells(StandScript.Idle)[0];
         // $04:B8F6 selects $3F:CF24 or $CFEC on the first fall visit.
         // A short rise can end with the same image and an equal or
         // longer countdown. $04:8090 then leaves the request pending.
         // The first slide request keeps this outgoing fall cell.
-        rebind |= x1FallGunAge == 1 && image is 0x19 or 0x22 &&
+        // $04:86AE has already installed the neutral fall row on
+        // airborne recovery. A retained arm timer just advances it.
+        rebind |= !x3RecoilFallRow && x1FallGunAge == 1 && image is 0x19 or 0x22 &&
             (Falling || WallSliding && wallSlideFrameCounter == 0);
         // $04:89A6..89BA applies the slide cell flip to the wall side.
         // On departure the controller has already changed facing.

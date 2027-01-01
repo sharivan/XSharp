@@ -89,6 +89,28 @@ class Recoil(unittest.TestCase):
         self.assertEqual([self.scene.sample(t)[0x0A28] for t in range(3561, 3592)], [1] * 31)
         self.assertEqual(timer(3592), [(0x04A5E0, PLAYER, 1, 0)])
 
+    def test_rebinding_the_same_image_at_timer_underflow_sets_both_armor_requests(self):
+        image = asm.load_game("X3")
+        for t, incoming, script, cell, ticks in ((3215, 0, 0xCEBD, 0, 80), (3592, 1, 0xCF24, 25, 3)):
+            before, after = self.scene.sample(t - 1), self.scene.sample(t)
+            self.assertEqual(before[PLAYER + 0x50], incoming)
+            self.assertEqual(word(before, PLAYER + 20), script)
+            self.assertEqual(before[PLAYER + 23], cell)
+            for timer in (0, 1):
+                cpu = TaskProbe(image, before)
+                pc = cpu.admit(self.scene.pad(t), word(after, 0x2FD))
+                cpu.put(PLAYER + 0x50, timer)
+                cpu.step(pc, vectors(FROST).get(t + 1))
+                if timer == incoming:
+                    self.scene.check(cpu, t)
+                prefix = cpu.trace[:cpu.trace.index(0x048090)]
+                self.assertEqual(0x04B8F6 in prefix, timer == 0)
+                self.assertEqual(0x04B9AD in prefix, timer == 0)
+                self.assertEqual(cpu.word(PLAYER + 20), script)
+                self.assertEqual(cpu.byte(PLAYER + 19), ticks - (timer if cell == 0 else 0))
+                raw = cell | (128 if timer == 0 else 0)
+                self.assertEqual([cpu.byte(slot + 23) for slot in (PLAYER, 0x0AE8, 0x0B28)], [raw] * 3)
+
     def test_neutral_fall_binds_before_the_arm_selector_expires(self):
         for t, action, image, ticks, remaining, selector in (
                 (3590, 0x020E, 51, 4, 1, 0),
