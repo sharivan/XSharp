@@ -28,7 +28,11 @@ internal static class X1AnglergePrograms
 
     internal static void Prepare() { }
     internal static byte Image(int selector, int elapsed) => poses[selector][elapsed % poses[selector].Length];
-    internal static bool Complete(int selector, int elapsed) => elapsed >= poses[selector].Length;
+    // $82:93AD and $82:938A test $0F == $80 on entry to the last
+    // pose, before advancing the script. In both launch selectors and
+    // all four turn selectors that image occurs only in the last record.
+    internal static bool MissileAtFinalPose(int selector, int elapsed) =>
+        Image(selector, elapsed) == poses[selector][^1];
 
     internal static int Start(byte route, byte variant)
     {

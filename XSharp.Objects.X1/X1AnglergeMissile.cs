@@ -89,7 +89,7 @@ public sealed class X1AnglergeMissile : Enemy, IMovieActorState
         }
         else if (Action == 8)
             Turn();
-        else if (!X1AnglergePrograms.Complete(selector, elapsed))
+        else if (!X1AnglergePrograms.MissileAtFinalPose(selector, elapsed))
         {
             elapsed++;
             if (Action == 12 && Body is not { Alive: true, Phase: 2 })

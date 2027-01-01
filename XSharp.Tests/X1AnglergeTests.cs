@@ -306,6 +306,57 @@ public partial class CommonEnemyIntegrationTests
         }
     }
 
+    // Captured by test_x1_anglerge_volley.py, one visit per hostile dispatch.
+    [Theory]
+    [InlineData(19, 0, 1177, "153E87F6B194347937C25A1412ED91CC68DD40FA0F3AF2ED4D4D142D5B494D26")]
+    [InlineData(33, 0, 1177, "153E87F6B194347937C25A1412ED91CC68DD40FA0F3AF2ED4D4D142D5B494D26")]
+    [InlineData(19, 2, 1082, "0AB5314B0C48BA52CD5B7A40A240464C326D23A6183792EB53DC2C31C65BF5AA")]
+    [InlineData(33, 2, 1082, "0AB5314B0C48BA52CD5B7A40A240464C326D23A6183792EB53DC2C31C65BF5AA")]
+    [InlineData(19, 5, 1116, "D2340E34AF128E26A48042EF54849783B59606BAE30E20C5361F404D2CA4CC9B")]
+    [InlineData(33, 5, 1116, "D2340E34AF128E26A48042EF54849783B59606BAE30E20C5361F404D2CA4CC9B")]
+    [InlineData(19, 7, 1166, "AE9517BDA274473E19E76C28BCE2FEA6BBB281CE9659B4C614EC2AD33E72235F")]
+    [InlineData(33, 7, 1166, "AE9517BDA274473E19E76C28BCE2FEA6BBB281CE9659B4C614EC2AD33E72235F")]
+    public void X1AnglergeVolleyMatchesAllNativeTurnsAndContactBoxes(int index, ushort seed, int visits, string expected)
+    {
+        var body = ChooseAnglergeAttack(index, -88, (ushort)(index == 19 ? 1 : 0));
+        engine.Player.NoClip = true; // Isolate motion and receivers from the hurt sequence.
+        engine.RNG.UpdateSeed(seed);
+        VisitAnglerge(body, 103);
+        engine.CompleteGameplaySpawns();
+        var volley = engine.Entities.OfType<X1AnglergeMissile>().OrderByDescending(m => m.Variant).ToArray();
+        Assert.Equal(4, volley.Length);
+        using var data = new MemoryStream();
+        using var writer = new BinaryWriter(data);
+        foreach (var missile in volley)
+        {
+            for (ushort t = 1; t <= 500; t++)
+            {
+                TickRecoveryActor(missile);
+                if (!missile.Alive || missile.MarkedToRemove)
+                    break;
+                Assert.True(t < 500);
+                var box = missile.Hitbox - missile.Origin;
+                writer.Write(missile.Variant);
+                writer.Write(t);
+                writer.Write(missile.Action);
+                writer.Write((byte)missile.CurrentAnimation.CurrentFrame);
+                writer.Write((missile.Origin.X.RawValue - body.Origin.X.RawValue) >> 8);
+                writer.Write(missile.Origin.Y.RawValue >> 8);
+                writer.Write((byte)((box.Left + box.Right).Floor() / 2));
+                writer.Write((byte)((box.Top + box.Bottom).Floor() / 2));
+                writer.Write((byte)(box.Width.Floor() / 2));
+                writer.Write((byte)(box.Height.Floor() / 2));
+                if (t == 129)
+                {
+                    Assert.Equal(8, missile.Action);
+                    Assert.Equal((missile.Variant & 1) == 1 ? 26 : 13, missile.CurrentAnimation.CurrentFrame);
+                }
+            }
+        }
+        Assert.Equal(visits * 17, data.Length);
+        Assert.Equal(expected, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(data.ToArray())));
+    }
+
     [Fact]
     public void X1AnglergeDefeatRestoresCameraAndClearsOnlyLocalCells()
     {
