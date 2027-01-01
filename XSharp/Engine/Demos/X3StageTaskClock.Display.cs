@@ -27,7 +27,8 @@ internal sealed partial class X3StageTaskClock
         },
         0x10 => pose switch
         {
-            19 or 24 => 1, 20 => 7, 21 => 9, 22 => 8, 25 or 26 => 3, 35 or 36 or 37 => 10, 53 => 4, _ => 0
+            19 or 24 => 1, 20 or 40 => 7, 21 => 9, 22 => 8, 25 or 26 => 3,
+            35 or 36 or 37 => 10, 38 or 39 => 11, 53 => 4, _ => 0
         },
         0x6F or 0x70 or 0x71 => pose switch
         {
@@ -111,6 +112,11 @@ internal sealed partial class X3StageTaskClock
             // Ice chips, paired shell pieces and the Crablaster spark.
             // A pair can straddle a clip edge when its two heights differ.
             (0x10, 19) => Row(-4),
+            // Both tips recede before the standing shield settles.
+            (0x10, 38) => Row(-19, 2) + Row(-13, 2) + Row(-9, 1, 16)
+                + Row(-7, 2) + Row(-5, 2) + Row(-1, 2),
+            (0x10, 39 or 40) => Row(-19) + Row(-13, 1, 16) + Row(-9, 1, 16)
+                + Row(-6, 2) + Row(-1, 2) + (pose == 39 ? Row(-13, 2) + Row(-5, 2) : 0),
             (0x20, 17) => Row(-3, 2),
             (0x20, 18) => Row(-4, 2),
             (0x20, 19) => Row(-7) + Row(1),

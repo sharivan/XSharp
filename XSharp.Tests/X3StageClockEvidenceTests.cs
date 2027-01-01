@@ -84,7 +84,8 @@ public sealed class X3StageClockEvidenceTests
             738, 810, 3952, 4029,           // Vertical sign crossing.
             2887, 3094, 3955, 4007, 4020,   // Held weapon, three distinct spark addresses.
             314, 799, 2657, 2702, 4344,     // Start walking from three different strips.
-            365, 800, 803, 804              // Ice growth rebind, first and repeated cue.
+            365, 800, 803, 804,             // Ice growth rebind, first and repeated cue.
+            388, 395, 398, 1514, 1536       // Last growth cells, including the standing shield.
         ];
         foreach (int task in exact) Assert.Contains(task, measured.Keys);
         Assert.Contains(2910, measured.Keys);
@@ -126,8 +127,8 @@ public sealed class X3StageClockEvidenceTests
         Assert.Empty(measured);
         Assert.True(commandVisits >= 5481, $"Only {commandVisits} player command visits compared.");
         // Future projections can still have conservative estimates.
-        Assert.True(exactCpu >= 398, $"Only {exactCpu} supported sweeps matched the CPU budget.");
-        Assert.True(exactDevice >= 398, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
+        Assert.True(exactCpu >= 530, $"Only {exactCpu} supported sweeps matched the CPU budget.");
+        Assert.True(exactDevice >= 541, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
     }
 
     private static ushort Word(byte[] ram, int at) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(at));
