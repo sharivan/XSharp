@@ -49,10 +49,10 @@ public sealed class X2RuntimeReadyTests
     }
 
     [BizHawkCaptureTheory("XSHARP_TEST_MOVIES")]
-    [InlineData("Moth Stage (begin with neons)", null, 2295702470L)]
-    [InlineData("Moth Stage (begin with burner)", "item_tracer", 2295723112L)]
-    [InlineData("Moth Stage (slope jumps)", null, null)]
-    public void OnlyAnUnassistedBlockedStartResumesTheTransfer(string name, string? weapon, long? playerReturn)
+    [InlineData("Moth Stage (begin with neons)", null, 2295702470L, 288)]
+    [InlineData("Moth Stage (begin with burner)", "item_tracer", 2295723112L, 287)]
+    [InlineData("Moth Stage (slope jumps)", null, null, 0)]
+    public void OnlyAnUnassistedBlockedStartResumesTheTransfer(string name, string? weapon, long? playerReturn, int firstEnemy)
     {
         var movie = Bk2MovieFile.Read(Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_MOVIES")!, name + ".bk2"));
         var start = MovieSceneTrace.RequireStartup(movie);
@@ -110,7 +110,7 @@ public sealed class X2RuntimeReadyTests
             callbacks.Add((189, 0xCEA8, clock.PlayerReturn, 0));
             Assert.Equal(994, callbacks.Count);
             X2ReadyAdmissionTests.CheckCallbacks(name, callbacks, includeReturn: true);
-            CheckDescent(game, start, clock, name);
+            CheckStage(game, start, clock, name, firstEnemy);
             Assert.Equal(0, game.Demo.CapturedHolds);
         }
         finally
@@ -121,13 +121,13 @@ public sealed class X2RuntimeReadyTests
         }
     }
 
-    private static void CheckDescent(BaseEngine game, BizHawkStart start, X2ReadyAdmission ready, string name)
+    private static void CheckStage(BaseEngine game, BizHawkStart start, X2ReadyAdmission ready, string name, int firstEnemy)
     {
         var stage = Assert.IsType<X2TeleportAdmission>(game.Demo.X2StageAdmission);
         var clock = stage.Clock;
         Assert.Same(ready.Clock, clock.Clock);
         var arrivals = new List<(int Display, int Address, long Ticks)>();
-        for (int display = 189; display <= 224; ++display)
+        for (int display = 189; display <= firstEnemy; ++display)
         {
             if (display != 189) game.AdvanceMovieLogic();
             if (display == 190) Assert.Equal(-2, game.Demo.ReadyRemaining);
@@ -158,10 +158,24 @@ public sealed class X2RuntimeReadyTests
                 {
                     var visit = Assert.Single(stage.Display.Triggers);
                     Assert.False(visit.Retired);
-                    Assert.Equal(0, visit.BoundWrites);
+                    bool inside = (clock.Player.Motion.XRaw >> 8) is >= 96 and < 160 &&
+                        (clock.Player.Motion.YRaw >> 8) is >= 864 and < 960;
+                    Assert.Equal(inside ? 2 : 0, visit.BoundWrites);
                     Assert.Equal(0xEF38, visit.CameraScratch!.Value.Pointer);
                 }
             }
+            if (display < 225)
+                Assert.Null(stage.Palette);
+            else
+            {
+                var palette = Assert.IsType<X2EntryPalette>(stage.Palette);
+                Assert.Equal(new X2PalettePlacement(0, 0x20, 128, 896, 0xFA07), palette.Placement);
+                if (display < 227) Assert.Equal(0, palette.Task.Instruction);
+                if (display == 227) Assert.Equal((0x8128, 12), ((int)palette.Task.Instruction, (int)palette.Task.Remaining));
+            }
+            if (display <= 257) Assert.Equal(display < 257 ? 0x22 : 0, clock.Player.Mode);
+            if (display < firstEnemy) Assert.Null(stage.PendingEnemy);
+            else Assert.Equal(new X2PendingEnemy(0, 0x11, 0, 373, 872, 0xFA0C), stage.PendingEnemy);
             arrivals.Add((display, 0xCF49, stage.Display.ArmorEntry));
             arrivals.Add((display, 0xD25A, stage.Display.HudEntry));
             arrivals.Add((display, 0x812B, stage.Display.SlotAcknowledgement));
@@ -170,12 +184,12 @@ public sealed class X2RuntimeReadyTests
         Assert.Null(game.Demo.X2StageAdmission);
         Assert.False(game.Demo.TaskHeld);
         Assert.NotEqual(start.CameraY, game.Camera.Top.Floor());
-        Assert.Equal(108, arrivals.Count);
+        Assert.Equal(3 * (firstEnemy - 188), arrivals.Count);
         if (Environment.GetEnvironmentVariable("XSHARP_TEST_X2_TASKS") is not { Length: > 0 } root) return;
         var observed = File.ReadLines(Path.Combine(root, name, "tasks.csv")).Skip(1)
             .Select(line => line.Split(','))
             .Select(f => (Display: int.Parse(f[0]), Address: int.Parse(f[1]), Ticks: long.Parse(f[2])))
-            .TakeWhile(row => row.Display <= 224)
+            .TakeWhile(row => row.Display <= firstEnemy)
             .Where(row => row.Display >= 189 && row.Address is 0xCF49 or 0xD25A or 0x812B);
         Assert.Equal(arrivals, observed);
     }

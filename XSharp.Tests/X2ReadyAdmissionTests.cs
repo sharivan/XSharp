@@ -64,7 +64,7 @@ public sealed class X2ReadyAdmissionTests
         void Check(X2Cx4SpriteRecord record)
         {
             var expected = X2Cx4SpriteWork.Measure(image, cameraY, 16, [record]);
-            Assert.Equal(expected, X2Cx4SpriteWork.Teleport(cameraY, [record]));
+            Assert.Equal(expected, X2Cx4SpriteWork.StageEntry(cameraY, [record]));
         }
 
         foreach (byte flags in new byte[] { 0x22, 0x62 })
@@ -73,13 +73,42 @@ public sealed class X2ReadyAdmissionTests
                 for (int dy = -48; dy <= 256; dy++)
                     Check(new(group, 0xBC, flags, unchecked((ushort)(cameraY + dy))));
             if (cameraY == 0x7FF0) continue;
+            foreach (byte group in new byte[] { 0, 0x18, 0x5D, 0x5E, 0x5F })
+            for (byte frame = 0x3D; frame <= 0x42; frame++)
+                foreach (int dy in new[] { 11, 183, 214 })
+                    Check(new(group, frame, flags, (ushort)(cameraY + dy)));
             for (byte group = 0x6F; group <= 0x71; group++)
             for (byte frame = 0; frame < 22; frame++)
                 foreach (int dy in new[] { 14, 128, 206 })
                     Check(new(group, frame, flags, (ushort)(cameraY + dy)));
         }
-        Assert.Throws<NotSupportedException>(() => X2Cx4SpriteWork.Teleport(cameraY, [new(0, 0xBC, 0xE2, cameraY)]));
-        Assert.Throws<NotSupportedException>(() => X2Cx4SpriteWork.Teleport(cameraY, [new(0x6F, 0, 0x60, cameraY)]));
+        Assert.Throws<NotSupportedException>(() => X2Cx4SpriteWork.StageEntry(cameraY, [new(0, 0xBC, 0xE2, cameraY)]));
+        Assert.Throws<NotSupportedException>(() => X2Cx4SpriteWork.StageEntry(cameraY, [new(0x6F, 0, 0x60, cameraY)]));
+        Assert.Throws<NotSupportedException>(() => X2Cx4SpriteWork.StageEntry(cameraY, [new(0, 0x42, 0x62, cameraY)]));
+    }
+
+    [WithSource]
+    [InlineData(0, 112, 21, 201)]
+    [InlineData(0x17, 32, 13, 203)]
+    [InlineData(0x18, 112, 29, 201)]
+    [InlineData(0x5D, 112, 18, 215)]
+    [InlineData(0x5E, 112, 17, 215)]
+    [InlineData(0x5F, 112, 49, 200)]
+    [InlineData(0x60, 13, 3, 210)]
+    public void EveryEntrySheetCountsTheSameExaminedAndAcceptedPiecesAsTheSource(
+        byte group, int frames, ushort top, ushort bottom)
+    {
+        var image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
+        for (byte frame = 0; frame < frames; ++frame)
+        foreach (byte flags in new byte[] { 0x22, 0x62 })
+        foreach (ushort y in new[] { top, bottom })
+        {
+            var sprite = new X2Cx4SpriteRecord(group, (byte)(frame | 128), flags, y);
+            Assert.Equal(X2Cx4SpriteWork.Measure(image, 0, 16, [sprite]), X2Cx4SpriteWork.StageEntry(0, [sprite]));
+        }
+        Assert.Throws<NotSupportedException>(() => X2EntrySpriteCounts.Visible(group, frames, 112));
+        Assert.Throws<NotSupportedException>(() => X2EntrySpriteCounts.Visible(group, 0, top - 1));
+        Assert.Throws<NotSupportedException>(() => X2EntrySpriteCounts.Visible(group, 0, bottom + 1));
     }
 
     [WithSource]

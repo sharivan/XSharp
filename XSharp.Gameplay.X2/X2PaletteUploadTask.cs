@@ -5,6 +5,9 @@ namespace XSharp.Gameplay.X2;
 
 internal enum X2PaletteGate : byte { Open, NoHealth, BelowX, AboveX, BelowY, AboveY }
 
+internal readonly record struct X2PaletteFrame(ushort Address, ushort Source, byte Duration,
+    byte Destination, byte Colors, bool Loop);
+
 public readonly record struct X2PaletteUploadWork(int IntrinsicMasterCycles, bool Posted = false);
 
 /// <summary>
@@ -39,6 +42,20 @@ public sealed class X2PaletteUploadTask
         if (bank05.Length != 0x8000 || bank06.Length != 0x8000)
             throw new ArgumentException("Expected complete X2 LoROM banks 05 and 06.");
 
+        return Visit(queue, stage, Gate(bank06, Selector, playerX, playerY, health), animationPaused, bank05, null);
+    }
+
+    internal X2PaletteUploadWork Visit(X2GraphicsTransferQueue queue, X2EntryPalette entry,
+        ushort x, ushort y, byte health)
+    {
+        if (queue.Video != null || entry.Task != this)
+            throw new NotSupportedException("The X2 timing path requires its own palette task and no video sink.");
+        return Visit(queue, 1, entry.Gate(x, y, health), false, [], entry);
+    }
+
+    private X2PaletteUploadWork Visit(X2GraphicsTransferQueue queue, byte stage, X2PaletteGate gate,
+        bool animationPaused, ReadOnlySpan<byte> bank05, X2EntryPalette? entry)
+    {
         bool initial = Instruction == 0;
         int clocks = 76; // $01:F1BB LDX and JMP.
         if (!initial)
@@ -49,7 +66,7 @@ public sealed class X2PaletteUploadTask
         }
 
         clocks += 46; // $F1FA or $F216 JSR $F224.
-        int blocked = GateClocks(Gate(bank06, Selector, playerX, playerY, health));
+        int blocked = GateClocks(gate);
         if (blocked != 0)
             return new(clocks + blocked + (initial ? 60 : 66));
         clocks += 618 + (initial ? 130 : 48);
@@ -65,13 +82,36 @@ public sealed class X2PaletteUploadTask
             }
         }
 
+        var frame = entry?.Next(Instruction) ?? Next(bank05);
+        clocks += initial ? 668 : frame.Loop ? 662 : 442;
+
+        // $C981..C9B7. Both indirect reads use 8-bit Y, with the extra
+        // internal cycle when indexing carries into the next page.
+        clocks += 484 + 234 * frame.Colors + 198;
+        if ((frame.Address & 255) == 255)
+            clocks += 6;
+        for (int i = 0; i < frame.Colors; i++)
+            if ((frame.Source & 255) + 2 * i > 255)
+                clocks += 6;
+
+        Instruction = frame.Address;
+        Remaining = frame.Duration;
+        DestinationOffset = frame.Destination;
+        ColorCount = frame.Colors;
+        queue.Video?.StageColors(frame.Source, DestinationOffset, ColorCount);
+        queue.RequestPalette(); // $C9B2 INC $A1.
+        return new(clocks, Posted: true);
+    }
+
+    private X2PaletteFrame Next(ReadOnlySpan<byte> bank05)
+    {
+        bool loop = false;
         int header = Word(bank05, Selector * 2) - 0x8000;
         if ((uint) header > bank05.Length - 2)
             throw new InvalidDataException("Palette header leaves bank 05.");
         int instruction;
-        if (initial)
+        if (Instruction == 0)
         {
-            clocks += 668; // $08:C956..C980.
             instruction = header + 2;
         }
         else
@@ -83,10 +123,8 @@ public sealed class X2PaletteUploadTask
                 // $C94B increments to the signed offset before adding it.
                 instruction++;
                 instruction += unchecked((short) Word(bank05, instruction));
-                clocks += 662;
+                loop = true;
             }
-            else
-                clocks += 442;
         }
 
         int source = Word(bank05, instruction + 1);
@@ -95,22 +133,7 @@ public sealed class X2PaletteUploadTask
             source < 0x8000 || source + 2 * colors > 0x10000)
             throw new InvalidDataException("Unsupported X2 animated palette entry.");
 
-        // $C981..C9B7. Both indirect reads use 8-bit Y, with the extra
-        // internal cycle when indexing carries into the next page.
-        clocks += 484 + 234 * colors + 198;
-        if ((instruction & 255) == 255)
-            clocks += 6;
-        for (int i = 0; i < colors; i++)
-            if ((source & 255) + 2 * i > 255)
-                clocks += 6;
-
-        Instruction = (ushort) (instruction + 0x8000);
-        Remaining = bank05[instruction];
-        DestinationOffset = bank05[header];
-        ColorCount = (byte) colors;
-        queue.Video?.StageColors((ushort)source, DestinationOffset, colors);
-        queue.RequestPalette(); // $C9B2 INC $A1.
-        return new(clocks, Posted: true);
+        return new((ushort)(instruction + 0x8000), (ushort)source, bank05[instruction], bank05[header], (byte)colors, loop);
     }
 
     internal static X2PaletteGate Gate(ReadOnlySpan<byte> bank06, byte selector, int x, int y, byte health)

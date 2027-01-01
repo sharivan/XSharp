@@ -16,8 +16,11 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
     private readonly byte stage, capacity, equipment;
     private readonly X2CameraPlacementStream? columns;
     private readonly BaseEngine engine;
+    private readonly X2EntryMovement movement;
+    internal X2PendingEnemy? PendingEnemy { get; private set; }
     private ushort occupiedTriggers;
     private X2GraphicsTrigger[] locks = [];
+    internal X2EntryPalette? Palette { get; private set; }
     internal X2EntryCameraLock? EntryLock { get; private set; }
     internal ReadOnlySpan<X2GraphicsTrigger> Locks => locks;
     private X2NmiAudioState audio;
@@ -44,6 +47,12 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
                 throw new NotSupportedException("The X2 entrance requires an empty trigger pool.");
             if (ram[address + 1] != 0) occupiedTriggers |= (ushort)(1 << slot);
         }
+        // The ordinary READY actor releases its small slot. A stale
+        // second header in the incoming pool would also affect $F1C6.
+        for (int address = 0x1818; address < 0x1D18; address += 32)
+            if (ram[address + 1] != 0)
+                throw new NotSupportedException("Stale X2 small-object headers require a duplicate scan.");
+        movement = new(ram);
         player = new(spawn, inventory, (ushort)(start.PlayerX256 >> 8), start.PlayerY256, ram[0xA3C]);
         particle = new(ram);
         // READY installed normal tracking speed and targets after the
@@ -78,6 +87,12 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
         {
             Held = Clock.BeginDisplay(X2NormalPlayerAdmission.Pad(pad), audio) == null;
             if (Held) return true;
+            if (PendingEnemy.HasValue) return false;
+            if (player.Action != 0x22)
+            {
+                audio = movement.Dispatch(Clock, player, particle, tile, capacity, (equipment & 2) != 0);
+                return Finish();
+            }
             byte step = player.Step, phase = player.Charge.Phase;
             Clock.DispatchTeleport(player, [], tile, particle, capacity, equipment);
             // Only pending port work affects the following interrupt.
@@ -96,16 +111,32 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
     private bool Finish()
     {
         Clock.TrackCamera(bounds);
-        if (player.Action != 0x22) return false;
-        var placements = new X2TriggerPlacementBuffer(occupiedTriggers)
+        Span<int> small = stackalloc int[40];
+        Span<X2Cx4SpriteRecord> sprites = stackalloc X2Cx4SpriteRecord[64];
+        int handlers = 0, count = 0, sparks = 0;
+        if (Palette is { } palette)
+            small[handlers++] = palette.Visit(Clock.Loader.Queue, (ushort)(Clock.Player.Motion.XRaw >> 8),
+                (ushort)(Clock.Player.Motion.YRaw >> 8), capacity);
+        if (movement.Active)
+            handlers += movement.VisitEffects(Clock, small[handlers..], sprites, ref count, out sparks);
+        // Dust is in $E9. $EA visits the charge in $0B48 before any
+        // spark placed in the small pool on this same update.
+        int front = count - sparks;
+        if (particle.Submitted)
+        {
+            sprites.Slice(front, sparks).CopyTo(sprites[(front + 1)..]);
+            sprites[front] = particle.Sprite;
+            ++count;
+        }
+        var placements = new X2TriggerPlacementBuffer(occupiedTriggers, movement.EnemyHeaders, true, movement.Occupied,
+            Palette == null ? [] : [Palette.Placement.PlacementAddress])
         {
             Columns = columns,
             EntryLock = EntryLock
         };
-        ReadOnlySpan<X2Cx4SpriteRecord> front = particle.Submitted ? [particle.Sprite] : [];
-        Display = Clock.CompleteDisplay([], stage, [], locks, capacity, capacity, true, front, [],
-            previousResident: true, commandResident: true, placements: placements,
-            priorityCounts: [0, 0, (byte)front.Length, 0, 0, 0]);
+        Display = Clock.CompleteDisplay([], stage, small[..handlers], locks, capacity, capacity, true,
+            sprites[..count], [], previousResident: true, commandResident: true, placements: placements,
+            priorityCounts: [0, (byte)front, (byte)(count - front), 0, 0, 0]);
         if (EntryLock is { } gate)
         {
             var visit = Display.Triggers[0];
@@ -125,6 +156,16 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
             locks = [placements.Added[0]];
             EntryLock = X2EntryCameraLock.Read(engine, stage, locks[0]);
             if (EntryLock == null) return false;
+        }
+        if (placements.Markers.Count != 0 || placements.Observers.Count != 0 ||
+            placements.AddedEnemies.Count != 0 || placements.PendingEnemies.Count > 1) return false;
+        if (placements.PendingEnemies.Count == 1) PendingEnemy = placements.PendingEnemies[0];
+        if (placements.Palettes.Count != 0)
+        {
+            if (Palette != null || placements.Palettes.Count != 1 || movement.Active) return false;
+            Palette = X2EntryPalette.Read(engine, stage, placements.Palettes[0]);
+            if (Palette == null) return false;
+            movement.Occupied = Palette.Occupied;
         }
         return true;
     }

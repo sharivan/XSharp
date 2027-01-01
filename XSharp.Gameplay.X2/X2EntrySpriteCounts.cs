@@ -1,0 +1,80 @@
+namespace XSharp.Gameplay.X2;
+
+/// <summary>Component counts for the player and the two small-effect
+/// sheets. The group table at $0D:8000 points to three-byte entries.
+/// Only the count of each frame is needed when the entire sheet fits
+/// the Cx4 vertical window. No drawing or pixel data is retained.</summary>
+internal static class X2EntrySpriteCounts
+{
+    internal static int Visible(byte group, int frame, int origin)
+    {
+        // $3D..42 occupy a tighter vertical envelope on all five X sheets.
+        bool landing = frame is >= 0x3D and <= 0x42 && origin is >= 11 and <= 214;
+        ReadOnlySpan<byte> counts = group switch
+        {
+            0x00 when landing || origin is >= 21 and <= 201 =>
+            [
+                 8,  9,  9,  5,  5,  6,  9,  7,  5,  9, 10,  9, 10,  5,  7,  8,
+                 6,  8,  7, 10,  7,  6,  8,  7,  8, 10,  8, 10, 11,  8,  9,  9,
+                 7,  9, 11,  9, 12, 12,  8, 11, 12,  8, 10,  8, 11, 11,  8, 13,
+                 8,  7,  7,  9,  9,  6,  8, 12,  8,  9, 10,  8,  6,  7,  7, 14,
+                14, 21, 27,  8,  4,  5,  5,  4,  8,  5,  4,  1,  1,  6,  6, 12,
+                 9,  9,  6,  6,  7,  8,  6,  7,  6,  9,  8,  4,  6,  8,  8,  6,
+                 7, 10,  8,  8,  7,  4, 10, 13,  7,  4,  4,  3,  4,  1,  1,  1
+            ],
+            0x17 when origin is >= 13 and <= 203 =>
+            [
+                 4,  4,  4,  1,  1,  1,  1,  1,  4,  4,  6,  6,  6,  2,  2,  4,
+                 6,  6,  7,  6,  2,  5, 11, 11, 11, 11, 11,  1,  1,  1,  1,  2
+            ],
+            0x18 when landing || origin is >= 29 and <= 201 =>
+            [
+                 9, 10, 10,  6,  5,  6,  9,  7,  6,  9,  8, 10, 10,  6,  7,  9,
+                 6,  8,  8, 10,  8,  6,  8,  8,  6,  7,  8,  8,  9,  9,  9,  9,
+                 8, 10,  8,  9, 10, 10,  9,  9, 10,  9, 11,  9, 10,  9,  9, 11,
+                 9,  8,  8, 10,  9,  6,  8, 12,  9,  9, 13,  9,  6,  7,  8,  8,
+                 8,  8,  8,  8,  5,  7,  7,  5,  6,  5,  4,  1,  1,  7,  7, 12,
+                10, 10,  6,  6,  8,  9,  6,  8,  7, 10,  9,  5,  7,  9,  9,  6,
+                 7, 10,  9, 10,  8,  5, 11, 11,  8,  5,  5,  4,  4, 13, 17, 15
+            ],
+            0x5D when landing || origin is >= 18 and <= 215 =>
+            [
+                 2,  2,  2,  2,  2,  2,  3,  2,  2,  2,  2,  3,  2,  4,  5,  4,
+                 3,  4,  5,  4,  4,  4,  4,  4,  2,  3,  3,  3,  2,  3,  2,  2,
+                 6,  4,  5,  4,  4,  4,  4,  4,  3,  3,  3,  3,  5,  5,  5,  4,
+                 5,  4,  4,  2,  2,  6,  3,  3,  2,  5,  5,  5,  6,  7,  2,  2,
+                 2,  2,  2,  1,  4,  2,  2,  4,  1,  1,  5,  1,  1,  4,  3,  1,
+                 3,  2,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,
+                 1,  1,  1,  2,  2,  2,  4,  1,  1,  1,  2,  2,  2,  1,  1,  1
+            ],
+            0x5E when landing || origin is >= 17 and <= 215 =>
+            [
+                 3,  3,  3,  2,  3,  3,  3,  3,  3,  3,  4,  3,  3,  3,  4,  1,
+                 3,  3,  4,  4,  3,  4,  3,  2,  4,  1,  3,  4,  3,  3,  3,  3,
+                 2,  4,  1,  3,  4,  3,  3,  3,  2,  3,  3,  3,  3,  2,  3,  3,
+                 3,  3,  3,  4,  4,  6,  3,  3,  4,  3,  3,  4,  6,  7,  3,  3,
+                 3,  3,  3,  3,  2,  4,  4,  2,  3,  3,  3,  1,  1,  1,  1,  1,
+                 5,  3,  2,  2,  1,  3,  3,  1,  1,  3,  1,  1,  3,  1,  3,  1,
+                 1,  3,  3,  1,  1,  1,  1,  1,  3,  4,  3,  1,  2,  1,  1,  1
+            ],
+            0x5F when landing || origin is >= 49 and <= 200 =>
+            [
+                 6,  6,  6,  1,  2,  6,  6,  6,  1,  1,  6,  6,  7,  1,  4,  6,
+                 6,  6,  1,  1,  6,  6,  6,  4,  2,  5,  2,  4,  6,  6,  6,  6,
+                 4,  2,  5,  2,  4,  6,  6,  4,  2,  3,  2,  2,  4,  2,  3,  2,
+                 2,  6,  6,  3,  3,  6,  2,  2,  6,  2,  2,  6,  6,  7,  6,  6,
+                 6,  6,  6,  1,  4,  4,  4,  4,  4,  3,  4,  1,  1,  2,  5,  1,
+                 6,  5,  6,  6,  6,  6,  6,  6,  6,  6,  6,  2,  4,  2,  5,  2,
+                 2,  4,  2,  6,  4,  2,  6,  1,  3,  3,  3,  1,  1,  1,  1,  1
+            ],
+            0x60 when origin is >= 3 and <= 210 =>
+            [
+                 3,  3,  3,  4,  2,  4,  7,  7,  7,  7,  7,  4,  4
+            ],
+            _ => []
+        };
+        if ((uint)frame >= counts.Length)
+            throw new NotSupportedException("An X2 entry component list needs its own clipping path.");
+        return counts[frame];
+    }
+}

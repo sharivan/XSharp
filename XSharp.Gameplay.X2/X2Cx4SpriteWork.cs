@@ -67,16 +67,16 @@ public readonly struct X2Cx4SpriteWork
     }
 
     // The $3C descent frame shares six vertical offsets across the two
-    // X sheets and all three armor layers. The charge effect can join
-    // this list only while its whole component envelope is in view.
-    internal static X2Cx4SpriteWork Teleport(ushort cameraY, ReadOnlySpan<X2Cx4SpriteRecord> records)
+    // X sheets and all three armor layers. Landing and charge effects
+    // require their whole component envelopes to be in view.
+    internal static X2Cx4SpriteWork StageEntry(ushort cameraY, ReadOnlySpan<X2Cx4SpriteRecord> records)
     {
         const int reserved = 16;
         int examined = 0, accepted = 0, mirrors = 0;
         foreach (var record in records)
         {
             if ((record.Flags & 0x80) != 0)
-                throw new NotSupportedException("Unexpected flipped X2 teleport.");
+                throw new NotSupportedException("Unexpected vertically flipped X2 entry sprite.");
             int origin = unchecked((short)record.Y - (short)cameraY);
             int frame = record.Frame & 127;
             int count;
@@ -93,7 +93,11 @@ public readonly struct X2Cx4SpriteWork
                 count = 2 * System.Math.Min(4, 1 + System.Math.Min(frame, 21 - frame) / 2);
                 accepted += count;
             }
-            else throw new NotSupportedException("Unsupported X2 entry sprite or clipping path.");
+            else
+            {
+                count = X2EntrySpriteCounts.Visible(record.Group, frame, origin);
+                accepted += count;
+            }
             examined += count;
             if ((record.Flags & 0x40) != 0) mirrors += count;
         }

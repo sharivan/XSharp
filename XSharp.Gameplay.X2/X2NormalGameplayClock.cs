@@ -592,8 +592,9 @@ public sealed partial class X2NormalGameplayClock
             itemSlots: itemSlots, selectedEnergy: selectedEnergy);
         pendingArmor = 0;
         preparation.Run(beforePlayer.Length, visible, afterPlayer.Length, priorityCounts);
-        var work = image.IsEmpty && Player.Mode == 0x22 && count != 0
-            ? X2Cx4SpriteWork.Teleport(CameraY, records[..count])
+        bool stageEntry = Player.Mode == 0x22 || placements?.Columns != null;
+        var work = image.IsEmpty && stageEntry && count != 0
+            ? X2Cx4SpriteWork.StageEntry(CameraY, records[..count])
             : X2Cx4SpriteWork.Measure(image, CameraY, 16, records[..count]);
         var sprites = X2SpriteCommandClock.RunPrepared(spriteTiming, work, previousResident, commandResident);
         preparation.ReturnToSlotOne(knownCleanup: true, continueScan: true);
