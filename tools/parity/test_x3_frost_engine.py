@@ -11,6 +11,11 @@ import native_x3_frost_engine as study
 from native_x3_catfish_scenes import Scene, buttons
 
 
+# CF records five windows. The full FZ run used by origin/carry has
+# a different stop point and hook list. Keep the legacy CF-only setup.
+CLOCK_PAIR = os.getenv("XSHARP_TEST_X3_FROST_CF") or os.getenv("XSHARP_TEST_X3_FROST_PAIR")
+
+
 def receipt():
     return json.loads(study.DEST.with_suffix(".json").read_bytes())
 
@@ -98,13 +103,12 @@ class FrostEngineTests(unittest.TestCase):
         self.assertEqual(study.beam(anchor, dict(frame=1, cycles=0, h=0, v=225)), (0, 225, True))
         self.assertEqual(study.beam(anchor, dict(frame=1, cycles=37*1364-4, h=0, v=0)), (0, 0, False))
 
-    @unittest.skipUnless(all(os.environ.get(k) for k in ("XSHARP_TEST_ROM_X3", "XSHARP_TEST_X3_CAPTURES",
-                                                         "XSHARP_TEST_X3_FROST_PAIR", "XSHARP_TEST_ASSEMBLIES")),
+    @unittest.skipUnless(CLOCK_PAIR and all(os.environ.get(k) for k in
+                         ("XSHARP_TEST_ROM_X3", "XSHARP_TEST_X3_CAPTURES", "XSHARP_TEST_ASSEMBLIES")),
                          "Requires private paired BSNES runs, X3 references and a compatible .NET build")
     def test_managed_clock(self):
-        paths = [Path(os.environ[k]) for k in ("XSHARP_TEST_X3_FROST_PAIR", "XSHARP_TEST_X3_CAPTURES",
-                                              "XSHARP_TEST_ASSEMBLIES")]
-        self.assertEqual(study.evidence(*paths), receipt())
+        self.assertEqual(study.evidence(Path(CLOCK_PAIR), Path(os.environ["XSHARP_TEST_X3_CAPTURES"]),
+                                        Path(os.environ["XSHARP_TEST_ASSEMBLIES"])), receipt())
 
 
 if __name__ == "__main__":

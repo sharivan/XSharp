@@ -158,9 +158,9 @@ Após separar os leitores e aplicar a visibilidade, 132 visitas diferiam.
 
 As 5.482 filas de objetos vivos conferem. O teste compara ainda a
 fila e os leitores com o estado anterior em cada uma das 21 esperas.
-Esses dados não mostram a imagem resultante dos dois desenhos do escudo,
-da faísca liberada ou dos rastros lógicos. O próximo ensaio precisa
-comparar esses elementos após a composição de vídeo.
+A [comparação de vídeo posterior](p02-x3-frost-video.md) identifica os
+dois desenhos do escudo, a faísca liberada e os rastros na imagem exibida.
+Com os rastros ativos, a nova contagem inclui mais 1.993 pares.
 
 ## Como conferir
 

@@ -8,7 +8,7 @@ import annotated_routines as asm
 from native_x3_catfish_enemy_control import ACTORS, BIN, PROGRAM
 from native_x3_catfish_replay import replay_tasks, vectors
 from native_x3_catfish_scenes import FROST, load_scene, word
-from native_x3_frost_detached_damage import BODY, FIRST, HELD, ICE, ITEM, LAST, outcome
+from native_x3_frost_detached_damage import BODY, FIRST, ITEM, LAST, outcome
 from native_x3_frost_schedule import INITIAL, from_pause
 from test_x3_catfish_managed_arm import ROOT, speed
 from test_x3_catfish_managed_fang_full import buttons
@@ -18,9 +18,6 @@ from test_x3_catfish_managed_frost_stride import END, WEAPONS, controls, parse
 
 LIMIT = 3277
 ORIGINAL, CHILD, LATE, BOTH = "charged-control", "charged-child", "charged-late", "charged"
-GUN = ((2760, 2760), (2842, 3182), (3508, 3508), (3514, 3592), (3819, 3819),
-       (3962, 3970), (3977, 4150), (4573, 4992), (5294, 5408))
-
 
 def visits(*periods):
     return [t for a, b in periods for t in range(a, b + 1)]
@@ -130,17 +127,19 @@ class FrostCharged(unittest.TestCase):
                 hp.append((t, fields[15]))
             if r[0x1FB7] != prior[0x1FB7]:
                 reserve.append((t, meters[0]))
-        self.assertEqual(hurting, visits((3182, 3212), (3561, 3590)))
-        self.assertEqual([t for t in hurting if self.scene.sample(t)[0x09DA] != 14], [3182])
+        self.assertEqual(hurting, visits((3183, 3212), (3561, 3590)))
+        self.assertEqual([t for t in hurting if self.scene.sample(t)[0x09DA] != 14], [])
         self.assertEqual(immune, visits((3213, 3272), (3591, 3650)))
         self.assertEqual(hp, [(353, 20), (357, 21), (767, 22), (3182, 20), (3560, 17),
                               (3966, 18), (3970, 19), (4039, 20), (4043, 21), (4367, 22)])
         self.assertEqual(reserve, [(847, 1), (1489, 3), (1659, 5), (2498, 7), (2863, 9),
                                    (2924, 11), (3041, 13), (3166, 14)])
-        self.assertEqual(changed.pop(0), visits(*GUN))
-        self.assertEqual(changed.pop(1), [3182])
-        self.assertEqual(changed.pop(2), [3182])
-        self.assertEqual(self.full[3182][1][1:3], [-35328, -131072])
+        # The probe emits 255 when the firing selector is off. WRAM
+        # retains the inactive timer's zero through this recovery.
+        self.assertEqual(changed.pop(0), visits((3183, 3214)))
+        for t in range(3183, 3215):
+            self.assertEqual((self.full[t][1][0], self.scene.sample(t)[0x0A28]), (255, 0), t)
+        self.assertEqual(self.full[3182][1][1:3], [0, -152320])
         self.assertEqual(stock(self.scene.sample(3182), base)[1:3], [0, -152320])
         self.assertEqual(dict(changed), {})
 
@@ -162,9 +161,7 @@ class FrostCharged(unittest.TestCase):
                     if a != b:
                         differences[m, i].append((t, a - b))
         self.assertEqual(totals, {13: 3014, 22: 1679, 33: 191})
-        self.assertEqual(differences.pop((ICE, 5)), [(t, 2 - 186) for t in range(1426, 1496)])
-        self.assertEqual({k: (len(v), v[0]) for k, v in differences.items()}, {
-            (HELD, 3): (33, (3146, -256)), (HELD, 4): (31, (3146, -256))})
+        self.assertEqual(dict(differences), {})
 
     def test_rotor_exit_enemy_pool_and_health_drop_order(self):
         total = Counter()

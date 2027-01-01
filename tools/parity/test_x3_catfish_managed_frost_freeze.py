@@ -87,7 +87,18 @@ class FrostFreeze(unittest.TestCase):
                 amount.append(t)
             if pixels(current) != pixels(expected):
                 integer.append(t)
-        self.assertEqual((LAST, affected, original, len(integer)), (5515, 1184, 1196, 83))
-        self.assertEqual(rows, list(range(3166, 3258)))
-        self.assertEqual(slots, list(range(3191, 3258)))
-        self.assertEqual(amount, [3251])
+        self.assertEqual((LAST, affected, original, len(integer)), (5515, 1196, 1212, 83))
+        # The fragment-only host omits other effect reservations. The
+        # full stage test in test_x3_frost_live_order checks actual slots.
+        self.assertEqual(rows, list(range(3191, 3274)))
+        self.assertEqual(slots, rows)
+        self.assertEqual(amount, [])
+        for t in rows:
+            # Two reused slots retain different low position bytes in
+            # this reduced host. Check both fractions and all other slots.
+            expected = active(self.scene.sample(t))
+            x, y = expected.pop(0x18D8)
+            expected[0x18F8] = [x + 32, y]
+            if 0x1918 in expected:
+                expected[0x1918][1] += 64
+            self.assertEqual(self.after[t], expected, t)

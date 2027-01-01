@@ -12,9 +12,13 @@ são B321–B323 e B238–B243. Todas as nove têm alterações e testes.
 A [ponte, o declive, o menu, o som e o dano ao veículo](prioridades-2027-01-01.md#cristais-e-veículos)
 têm verificações adicionais. Conferir os limites descritos por ID antes
 de declarar encerramento, especialmente o vídeo e o áudio no dispositivo.
-Na integração das 17h, XSharp.Tests teve 27.512 aprovações, 22 casos
-sem os dados necessários e nenhuma falha após a repetição. Para refazer
-os 15 casos recuperados, configure `XSHARP_TEST_LEVEL_CATALOG` com a
+A integração das 18h UTC inclui a [revanche de Mandrill](prioridades-2027-01-01.md#revanche-no-terceiro-estágio-da-fortaleza)
+e a [composição de Frost Shield](p02-x3-frost-video.md). Em XSharp.Tests
+passaram 27.552 casos, seis ficaram sem referência e nenhum falhou.
+Antes de retomar, leia a [lista das seis capturas pendentes por teste](prioridades-2027-01-01.md#capturas-recuperadas-e-dependências-externas)
+e o [roteiro do Windows para B227, B379 e B397](windows-evidence-2026-12-31.md).
+
+Para refazer os 15 casos recuperados às 17h, configure `XSHARP_TEST_LEVEL_CATALOG` com a
 pasta Levels do sandbox, `XSHARP_TEST_X2_LISTS` com a pasta de Slope
 Jumps gerada por `x2_stage_task_clock.py --capture --lists`,
 `XSHARP_TEST_X2_GAP_SCENE` com o arquivo scene-memory.bin de Gap Jumps
@@ -137,8 +141,10 @@ lógica com as chamadas da CPU, sem deslocar o filme. Preserve a
    acrescentam 18. O [contato, o recuo e o dash](p02-x3-recoil-budget.md)
    completam as 5.481 visitas até 5514. Com a [última visita e o DMA](p02-x3-recoil-budget.md#última-visita-e-dma)
    conferem 5.482. O [conteúdo do CX4 e a ordem dos objetos vivos](p02-x3-recoil-budget.md#fila-de-objetos-vivos)
-   têm testes separados. Conferir a composição final do escudo carregado,
-   dos rastros de órbita e da faísca interceptada.
+   têm testes separados. A [composição dos efeitos de Frost Shield](p02-x3-frost-video.md)
+   confere em 54 visitas, inclusive 276 envios dos rastros e a última
+   imagem da faísca interceptada. O próximo passo é conferir também
+   a cena completa no motor, com os planos e os demais objetos juntos.
    O [mapa de rotinas](p02-x3-live-actors.md#final-sweeps-before-the-first-hold)
    e o [limite em 734](p02-x3-phase-margin.md) registram os ensaios anteriores.
 3. Em P01, preserve a [comparação visual das duas entradas de X2](p01-x2-moth-heart-video.md).
@@ -430,11 +436,12 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   Com o [recorte dos fragmentos](p02-x3-fragment-clipping.md),
   a comparação inicial cobria 398 tarefas. A [medição ampliada](p02-x3-recoil-budget.md#registros-do-cx4)
   cobre os 45.173 registros nas 5.482 visitas. A [fila de objetos vivos](p02-x3-recoil-budget.md#fila-de-objetos-vivos)
-  confere nas 5.482 visitas e nas 21 esperas. Restam os pixels dos rastros,
-  da faísca interceptada e das repetições do escudo. Os 11.032 pedidos do braço coincidem.
+  confere nas 5.482 visitas e nas 21 esperas. Os 11.032 pedidos do braço coincidem.
   Após corrigir as [trilhas](p02-x3-frost-trail-order.md), a [ordem de desenho](p02-x3-frost-live-order.md)
-  coincide nos 88.227 pares comparáveis, com 35.202 sem referência. A
-  medição complementar pela CPU confirma 123.419 e deixa dez em aberto.
+  passou a incluir os rastros visíveis. A [comparação atual](p02-x3-frost-video.md)
+  confirma 89.359 pares diretamente e 125.412 com a fila da CPU.
+  Outros dez conferem ao considerar as duas cópias do escudo.
+  Verificar o quadro inteiro no motor, além dos efeitos já medidos.
 * **P03, X1.** O [replay de Penguin](x1-port-replay.md) mantém os controles
   em 286 e 527. `2bbf11867`, `4df3a6e5a` e `ab0374a35` cobrem a fila
   de entrada e a saída pela porta, os efeitos pequenos e os fragmentos

@@ -64,18 +64,18 @@ class ManagedSpark(unittest.TestCase):
                     self.assertEqual(dash_slots(cpu.ram), occupied(trial), (name, t))
                     self.assertEqual(active(cpu.ram), trial.pieces, (name, t))
 
-    def test_late_exit_agrees_even_with_an_earlier_swap_of_dust_and_spark(self):
+    def test_late_exit_agrees_despite_shifted_slots_in_the_restricted_host(self):
         rows = spark_run(ROOT, visit=True, owner=True)
         trial = self.runs[COMBINED]
         prior = self.scene.sample(3952)
         self.assertEqual((prior[0x18E2], prior[0x1902]), (2, DUST))
-        self.assertIn(0x18D8, trial[3952].slots)
+        self.assertEqual(occupied(trial[3952]), {0x1938: DUST})
         for t in range(3962, 3972):
             native = dash_slots(rows[t].ram)
             projected = occupied(trial[t])
             spark = SPARK if t == 3962 else None
             self.assertEqual((native.get(0x18F8), native.get(0x1918)), (DUST, spark), t)
-            self.assertEqual((projected.get(0x18F8), projected.get(0x1918)), (spark, DUST), t)
+            self.assertEqual((projected.get(0x1938), projected.get(0x1958)), (DUST, spark), t)
             self.assertEqual(sorted(native.values()), sorted(projected.values()), t)
 
     def test_resumed_action_keeps_the_slot_and_its_fraction_through_reuse(self):

@@ -152,7 +152,7 @@ class FrostStride(unittest.TestCase):
                 if shield[5] != expected[5]:
                     changes.append((t, m, shield[5], expected[5]))
         self.assertEqual(count, 2849)
-        self.assertEqual(changes, [(t, 0x1118, 2, 0xBA) for t in range(1426, 1496)])
+        self.assertEqual(changes, [])
         self.assertEqual(self.scene.sample(1126)[0x1118 + 58], 2)
         for t in range(1127, 1496):
             self.assertEqual(word(self.scene.sample(t), 0x1118 + 57), 0xBA00, t)

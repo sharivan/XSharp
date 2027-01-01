@@ -53,15 +53,14 @@ class FrostCamera(unittest.TestCase):
                 if actual != native:
                     player_delta[i].append(t)
             self.assertEqual(len(shields), expected[14], t)
-        # The original projection of the firing timer is still independent.
-        self.assertEqual(player_delta, {0: list(range(5294, 5409))})
+        self.assertEqual(dict(player_delta), {})
         self.assertEqual(LAST - FIRST + 1, 484)
 
     def test_camera_argument_movement_gate_and_retained_slots(self):
         scheduled = set(vectors(FROST)) - {828}
-        for trial, before, live, visits, positions, slots in (
-                (self.current, False, 4705, 1250, 1196, 202),
-                (self.old, True, 4708, 1250, 1196, 202)):
+        for trial, before, live, visits, positions, slots, sizes in (
+                (self.current, False, 4706, 1250, 1212, 218, 65),
+                (self.old, True, 4708, 1250, 1212, 218, 66)):
             counts = Counter()
             changed, address, amount, active = [], [], [], {}
             n = 0
@@ -94,7 +93,7 @@ class FrostCamera(unittest.TestCase):
                 if len(expected) != len(active):
                     amount.append(t)
             self.assertEqual(counts, {(0, 1): 72, (1, 1): live, (1, 0): 72})
-            self.assertEqual((n, len(changed), len(address), len(amount)), (visits, positions, slots, 66))
+            self.assertEqual((n, len(changed), len(address), len(amount)), (visits, positions, slots, sizes))
             self.assertEqual((changed[0], address[0], amount[0]), (349, 351, 351))
 
     def test_main_outputs_and_pose_readings_are_separate_from_fragment_records(self):

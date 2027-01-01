@@ -31,8 +31,23 @@ O controle da derrota no perfil estrito já passava.
   perfil. A física de X e o tipo de explosão continuam seguindo a escolha
   do jogador. Os testes injetam o dano pendente após a apresentação e
   comparam a pose e a visibilidade em u0–375. Os dois perfis estabilizam
-  na imagem 5 em u16 e deixam de desenhar o corpo em u374. Repetir na
-  revanche com o disparo efetivo do jogador.
+  na imagem 5 em u16 e deixam de desenhar o corpo em u374.
+
+### Revanche no terceiro estágio da fortaleza
+
+A nova regressão de B321–B323 abre a fase 11 no ponto zero, posiciona
+X uma vez perto da porta em (1216, 675) e percorre as colunas de câmera
+até a sala. Saltar as colunas omite o evento com a alocação original.
+A porta fecha com a câmera em (1280, 512). O teste repete os 212 passos
+da entrada, compara as cores dos dois planos e do chefe e verifica a
+paleta das faíscas tanto na horizontal quanto na vertical.
+
+Durante o combate, X fica invencível e usa o Buster a cada nove
+atualizações. O teste aproxima X pelas teclas e observa a barra cair
+dos 32 HP até zero. O disparo letal atingiu Mandrill durante a subida
+em X1 e durante o impacto em X1Strict. As poses e a visibilidade do
+corpo conferiram de u0 a u375 nos dois casos. Os 37 testes focados
+passaram. Ainda falta observar o resultado na GPU em ambas as salas.
 
 ## Cristais e veículos
 
@@ -134,8 +149,24 @@ O controle da derrota no perfil estrito já passava.
 
 ## Verificação
 
-**Resultado acumulado de XSharp.Tests em Release** em 01/01/2027.
-Os três grupos abaixo usam a mesma compilação, em processos separados.
+**Rodada das 18h UTC em 01/01/2027.** Os três grupos de XSharp.Tests
+usam a mesma compilação Release, em processos separados.
+
+| Grupo pelo início do nome da classe | Passaram | Pulados | Falharam |
+| --- | ---: | ---: | ---: |
+| X2 | 4.638 | 0 | 0 |
+| X1 ou X3 | 5.220 | 3 | 0 |
+| Demais | 17.694 | 3 | 0 |
+| Total | 27.552 | 6 | 0 |
+
+O inventário por classe e método preserva os 27.534 casos anteriores.
+Os 24 casos a mais incluem cinco de interceptação da faísca, um de
+composição de Frost Shield e dois da revanche. Com as referências
+privadas, a leitura das gravações de X1 passou a enumerar mais quatro
+casos e os testes do CF-0 mais 12. Ao todo, 16 dos 22 testes sem dados
+na rodada anterior voltaram a executar.
+
+### Rodada das 17h UTC
 
 | Grupo pelo início do nome da classe | Passaram | Pulados | Falharam |
 | --- | ---: | ---: | ---: |
@@ -159,9 +190,40 @@ chamadas, com um aviso de hash Waterbox e dois de X11 BadMatch.
 Conferiram os instantes de seleção da página, partida do comando e
 retorno. Gap Jumps e Gator Capsule conferiram com a referência de
 memória em 4.187 e 7.396 estados. Os dados privados ficam fora do Git.
-Os 22 restantes dependem de capturas ou exportações adicionais de
-entrada, câmera, transferências, agendamento e cenas específicas.
+A rodada seguinte recuperou mais casos, detalhados abaixo.
 Esses testes não certificam a paridade integral de uma gravação.
+
+### Capturas recuperadas e dependências externas
+
+* **X1.** As cinco rotas de X1PortMovieTests passaram ao apontar
+  `XSHARP_TEST_X1_PORT_MOVIES` para a pasta das gravações de entrada.
+  Foram conferidos o início, a cápsula, a Ride Armor, a rota sem gelo
+  e as paredes. Manter separados os testes que pedem estados de memória.
+* **P01.** Para o [agendamento de Neons e Burner](p01-neons-interrupts.md),
+  as duas exportações de `x2_moth_interrupt_reference.py` contêm 2.631 e
+  2.561 eventos. Use `XSHARP_TEST_X2_NEONS_SCHEDULER` e
+  `XSHARP_TEST_X2_BURNER_SCHEDULER` com o CSV de cada rota. A captura
+  histórica de 2.833 linhas continua sendo uma referência independente.
+* **X2.** A [captura do CF-0](x2-mechaniloid.md) confere em 10.350
+  quadros nas execuções normal e pausada. Use `XSHARP_TEST_X2_CF0` com
+  as duas pastas e as saídas específicas de [interrupções](x2-mechaniloid-clock.md)
+  e [portas](x2-mechaniloid-ports.md) em `XSHARP_TEST_X2_CF0_INTERRUPTS`
+  e `XSHARP_TEST_X2_CF0_PORTS`. As cenas de abertura e do Sea Canthller
+  entram por `XSHARP_TEST_X2_CHOP_SCENE` e `XSHARP_TEST_X2_SEA_SCENE`.
+  A segunda usa 6.087 estados de WRAM.
+* **B275.** A [repetição do poço de Sigma](b275-sigma-shaft-video.md)
+  confere em 1.016 telas, 985 visitas e 102.211 observações de portas.
+  Aponte `XSHARP_TEST_X2_SHAFT_VIDEO` para as duas capturas e index.bin.
+* **P02.** Repetidos os blocos de 42 e 19 visitas de `x3_staging_work.py`
+  em `XSHARP_TEST_X3_CLOCK`. Veja também a [comparação dos
+  efeitos](p02-x3-frost-video.md) e a verificação dos fragmentos de gelo.
+
+Os seis testes pulados dependem de dados privados ausentes. Dois usam
+`XSHARP_TEST_X1_INTRO_CAPTURES` e dois usam `XSHARP_TEST_X1_CAPTURES`
+para os conjuntos históricos de abertura e Penguin. Um usa
+`XSHARP_TEST_X1_SNES9X_CAPTURE` para os 11 pares de estados e memória
+da câmera. O último usa `XSHARP_TEST_X2_INTERRUPT` para o CSV histórico
+citado acima. Preservar as versões originais dessas referências.
 
 ### Seleções anteriores e reprodução
 
