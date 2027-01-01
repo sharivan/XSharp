@@ -75,7 +75,10 @@ o [pouso do Disk Boy](p01-x2-moth-disk-landing.md), o
 [campo magnético](p01-x2-moth-turn-field.md) conferem até 529 em Neons.
 O [contato do satélite](p01-x2-moth-satellite-wall.md) e a [retirada
 do Disk Boy e do escudo](p01-x2-moth-retirement.md) estendem o teste
-a 1.299 chegadas da CPU em 433 visitas até 623. Prossiga pelo item de vida.
+a 1.299 chegadas da CPU em 433 visitas até 623. A [coleta de vida](p01-x2-moth-grant.md)
+fecha o relógio de Neons em 917, com 2.181 chegadas em 727 visitas e os
+48 bytes de cada item ativo conferidos. Prossiga por Burner após 340.
+A validação dos demais campos de cena continua.
 O [diagnóstico por entrada](p01-x2-moth-dispatch.md) cruza o contador da
 lógica com as chamadas da CPU, sem deslocar o filme. Preserve a
 [ordem de explosão, tiro e item](p01-x2-moth-submissions.md), os
@@ -213,6 +216,8 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   A [recompensa da carapaça](p02-x3-shell-reward.md), a [faísca](p02-x3-carried-spark.md),
   a [entrada em caminhada](p02-x3-walk-entry.md) e os [marcadores de
   crescimento](p02-x3-ice-cues.md) completam as 398 tarefas medidas.
+  Com o [gelo no chão](p02-x3-standing-ice.md), há 143 novas visitas
+  avaliáveis. A CPU coincide em 530 de 541 e CX4 e os registros em 541.
   A direção e o temporizador coincidem nas 5.481 visitas disponíveis.
   Com o [recorte dos fragmentos](p02-x3-fragment-clipping.md),
   o custo de CX4 coincide nas 398 tarefas. Os 11.032 pedidos do braço coincidem.
@@ -253,7 +258,10 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   confirma todos os 10.787 pares ativos. A [proteção durante a espera](p04-x3-catfish-capsule-dispatch.md)
   e o controlador coincidem nos 1.364 estados. A família de estado bruta
   ainda tem 523 lacunas. Faltam a imagem final e os campos sem referência.
-  A gravação termina antes da aquisição.
+  A gravação termina antes da aquisição. No [percurso do coração](p04-x3-catfish-heart-actors.md),
+  os 5.120 registros e os 159 estados de posição do item estão associados.
+  As listas ativas confirmam 1.174 pares nesse trecho e 3.104 em Neons.
+  Restam diferenças de posição, paleta e orientação em outros atores.
 * **B275.** Duas execuções do poço de Sigma em X2 coincidiram nas 1.016
   imagens, com 985 atualizações e 31 esperas. O grupo de testes do poço
   passou nos dez casos com as capturas locais.
