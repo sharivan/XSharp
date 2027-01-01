@@ -347,6 +347,74 @@ public sealed class X2GateHatchTests
         Assert.Equal(before, clock.MasterCycles);
     }
 
+    [Theory]
+    [InlineData(0xC8FD, 0)]
+    [InlineData(0xC8FE, 6)]
+    [InlineData(0xC8FF, 12)]
+    [InlineData(0xC900, 0)]
+    public void HeldScriptChargesEachIndexedByteAcrossThePage(int cursor, int extra)
+    {
+        var (ram, image) = Waiting(0, 0);
+        Put(ram, Slot, 0x04FF);
+        ram[Slot + 19] = 1;
+        Put(ram, Slot + 20, cursor - 3);
+        int cell = 0x2F * 0x8000 + cursor - 0x8000;
+        image[cell] = 4;
+        image[cell + 2] = 9;
+        var clock = new SnesNtscCpuClock();
+        var expected = new SnesNtscCpuClock();
+        expected.AdvanceCpuWork(24256 + extra);
+        X2LockedFallStageTasks.OpenGateHatch(clock, ram, image, 0);
+        Assert.Equal(expected.MasterCycles, clock.MasterCycles);
+        Assert.Equal(4, ram[Slot + 1]);
+        Assert.Equal(0x89, ram[Slot + 23]);
+        Assert.Equal(1, ram[0xEB]);
+        Assert.Equal(0, ram[0xA6]);
+    }
+
+    [Fact]
+    public void TheOpeningMarkerChangesSixMapsBeforeMovingThePlayer()
+    {
+        var (ram, image) = Waiting(0, 0);
+        Put(ram, Slot, 0x04FF);
+        ram[Slot + 19] = 1;
+        Put(ram, Slot + 8, 0x2F7);
+        Put(ram, 0x1E60, 0x220);
+        Put(ram, 0x1E78, 0);
+        Put(ram, 0x1E7E, 0x220);
+        ram[0x9DF] = 103;
+        Put(ram, 0x9E0, 0x2DD);
+        Put(ram, 0x9FC, 0x2DD);
+        Put(ram, 0x9F4, 0xFA40);
+        for (int i = 0; i < 6; i++)
+        {
+            Put(image, 6 * 0x8000 + 0x6365 + i * 2, 10 + i);
+            image[0x18 * 0x8000 + (10 + i) * 8] = (byte)(20 + i);
+        }
+        var clock = new SnesNtscCpuClock();
+        var expected = new SnesNtscCpuClock();
+        expected.AdvanceCpuWork(64498);
+        X2LockedFallStageTasks.OpenGateHatch(clock, ram, image, 0);
+        Assert.Equal(expected.MasterCycles, clock.MasterCycles);
+        ushort Word(int i) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(i));
+        Assert.Equal(0x06FF, Word(Slot));
+        Assert.Equal(0xE36F, Word(Slot + 0x27));
+        Assert.Equal(0x220, Word(0x1E60));
+        Assert.Equal(0x2FF, Word(0x1E78));
+        Assert.Equal(0x510, Word(0x1E7E));
+        Assert.Equal(103, ram[0x9DF]);
+        Assert.Equal(0x2DD, Word(0x9E0));
+        Assert.Equal(0xFF40, Word(0x9F4));
+        Assert.Equal(0, ram[0xEB]);
+        Assert.Equal(96, Word(0xA6));
+        for (int i = 0; i < 6; i++)
+        {
+            int cell = (i < 3 ? 0x2BEE : 0x2C0E) + 2 * (i % 3);
+            Assert.Equal(10 + i, Word(cell));
+            Assert.Equal(20 + i, ram[0xF004 + 16 * i]);
+        }
+    }
+
     private static (byte[] Ram, byte[] Image) Waiting(int item, int enemy)
     {
         var (ram, image) = Before(item);

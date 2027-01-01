@@ -114,19 +114,20 @@ public partial class CommonEnemyIntegrationTests
         }
     }
 
-    // Keep the first moving pass through the entire wait and release.
+    // Keep the opening script through the entire descent, wait and release.
     // A shorter recording begins at the first available stationary sweep.
     private static (byte[] Ram, SnesNtscCpuClock Clock) RunWaitingHatchPasses(
         byte[] image, string root, int release)
     {
         bool approach = File.Exists(Path.Combine(root, "5128-WRAM.bin"));
         int first = release - (approach ? 81 : 3);
-        int start = !approach ? first : release switch
+        int rideStart = !approach ? first : release switch
         {
             5391 => 5208,
             6837 => 6655,
             _ => throw new InvalidDataException("No moving hatch interval for this release.")
         };
+        int start = approach ? rideStart - 52 : first;
         var pads = File.ReadLines(Path.Combine(root, "pad.tsv")).Skip(start - 1).Take(release - start + 1)
             .Select(ParseGatePad).ToArray();
         var log = File.ReadLines(Path.Combine(root, "interrupts.csv")).Skip(1).Select(l => l.Split(','))
@@ -159,8 +160,9 @@ public partial class CommonEnemyIntegrationTests
         {
             if (field > start)
             {
-                // The closing effect is accepted on the very next NMI on both routes.
-                bool? ready = approach && field == first ? true : null;
+                // The two queued opening commands and the first closing
+                // command are each accepted at the next NMI on both routes.
+                bool? ready = approach && (field <= start + 2 || field == first) ? true : null;
                 var next = X2LockedFallStageTasks.AdmitGateDisplay(clock, ram, pads[field - start], ready);
                 Assert.Equal(At(field, 0x7E2000), next.NmiEntry);
                 Assert.Equal(At(field, 0xCE75), clock.MasterCycles);
@@ -172,14 +174,17 @@ public partial class CommonEnemyIntegrationTests
                 return (ram, clock);
             if (field < first)
             {
-                var ride = X2LockedFallStageTasks.DescendWithHatch(clock, ram, image, 0);
+                bool opening = field < rideStart;
+                var ride = opening ? X2LockedFallStageTasks.OpenGateHatch(clock, ram, image, 0)
+                    : X2LockedFallStageTasks.DescendWithHatch(clock, ram, image, 0);
                 Assert.Equal(At(field, 0xCEE4), ride.Enemies);
                 Assert.Equal(At(field, 0xCEF1), ride.AfterEnemies);
                 Assert.Equal(At(field, 0xCF1A), ride.Contact);
                 Assert.Equal(At(field, 0xCF1E), ride.AfterContact);
                 Assert.Equal(At(field, 0xCF26), clock.MasterCycles);
                 Check($"{field}-{0xCF26}");
-                CheckDisplay(field, X2LockedFallStageTasks.FinishGateMotion(clock, ram, image));
+                CheckDisplay(field, opening ? X2LockedFallStageTasks.FinishGateOpening(clock, ram, image, 0)
+                    : X2LockedFallStageTasks.FinishGateMotion(clock, ram, image));
                 continue;
             }
             var visit = X2LockedFallStageTasks.AdvanceGateHatch(clock, ram, image, 0);

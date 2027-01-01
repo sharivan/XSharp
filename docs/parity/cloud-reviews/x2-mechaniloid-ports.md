@@ -114,6 +114,37 @@ observations are assertions only. The measured cases require
 stationary bounds, resident command pages, no intervening transfer
 slot or blocked NMI, and the hatch as the final submission.
 
+## Opening script before motion
+
+The two `--approach` checks now start from $00:CED7 at 5156 and 6603,
+before either descent. They carry the same clock and non-stack memory
+through the two openings, 203 moving visits, 162 stationary waits and
+the releases. Each opening consumes 52 visits at $01:DD4F. The first
+two interrupts acknowledge the pending command pairs. The queue starts
+with read and write offsets $16 and $1A on entry, $06 and $0A on retry.
+
+* In each route, 36 visits count down and 15 advance to another pose.
+  From $00:CED7 to $00:CF26 those paths take 23,614 and 24,188 CPU
+  clocks before memory refresh. At 5179 and 6626 the script advances
+  from $C8FB to $C8FE. The indexed read at $08:C6D0 reaches $C900
+  and costs another six clocks. The adjacent low bytes $FD, $FE, $FF
+  and $00 exercise zero, one, two and zero extra reads at $08:C6CB
+  and $08:C6D0 combined.
+* At 5207 and 6654, $08:C673 encounters the end marker at $C919.
+  From $01:DD5C the call to $01:DE92 selects six separate map words
+  from $E365 through $E36F, offset by twelve times the low seven bits
+  of the door selector. This writes three columns in two rows and
+  queues 96 bytes of descriptors. Closing uses paired map words.
+  The terminal visit takes 64,430 CPU clocks to $00:CF26. The camera
+  receives $02FF and a limit of $0510. The signed speed is $FF40.
+  The first displacement occurs on the following visit.
+
+The checks compare the intermediate display and the next item sweep
+against independent observations. No later capture replaces the working
+memory. The initial player contact at 5155 or 6602 precedes this interval.
+The external acknowledgement bits and the timing of the boss graphics
+loader still need independent derivation.
+
 ## Moving hatch before the stationary wait
 
 The same `--approach` run covers 102 moving visits at 5208–5309 and

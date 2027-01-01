@@ -34,28 +34,10 @@ public sealed partial class X2LockedFallStageTasks
 
         Spend(HeldHatchSweep(ram, itemSlot));
         long script = clock.MasterCycles;
-        // $08:C673. The script owns the draw flag, independently of
-        // the final saved Y coordinate used for the terrain update.
-        door[14] &= 127;
-        if (--door[19] != 0)
-        {
-            Spend(340);
-            return new(script, null, null);
-        }
-
-        int cursor = Word(door, 20) + 3;
-        var cell = HatchRom(image, 0x2F, cursor, 3);
-        PutHatchWord(door, 20, cursor);
-        door[19] = cell[0];
-        door[15] = cell[1];
-        door[23] = (byte)(cell[2] | 128);
+        Spend(AdvanceHatchCell(door, image));
         if ((door[15] & 128) == 0)
-        {
-            Spend(914);
             return new(script, null, null);
-        }
 
-        Spend(920);
         long maps = clock.MasterCycles;
         Spend(RestoreHatchMaps(ram, image, door));
         long action = clock.MasterCycles;
@@ -65,6 +47,43 @@ public sealed partial class X2LockedFallStageTasks
         ram[0xA46] = 0;
         Spend(352);
         return new(script, maps, action);
+    }
+
+    private static int AdvanceHatchCell(Span<byte> door, ReadOnlySpan<byte> image)
+    {
+        // $08:C673. The script owns the draw flag, independently of
+        // the final saved Y coordinate used for the terrain update.
+        door[14] &= 127;
+        if (--door[19] != 0)
+            return 340;
+
+        int cursor = Word(door, 20) + 3;
+        var cell = HatchRom(image, 0x2F, cursor, 3);
+        PutHatchWord(door, 20, cursor);
+        door[19] = cell[0];
+        door[15] = cell[1];
+        door[23] = (byte)(cell[2] | 128);
+        // $08:C6CB and $08:C6D0 index the same base by one and two
+        // with 8-bit Y. Each crossing adds one internal cycle.
+        int crosses = (cursor & 255) switch { 255 => 2, 254 => 1, _ => 0 };
+        return ((door[15] & 128) == 0 ? 914 : 920) + 6 * crosses;
+    }
+
+    // $01:DE92 visits the six maps in row order. Closing uses a
+    // different table and writes two copies of each map by column.
+    private static int OpenHatchMaps(Span<byte> ram, ReadOnlySpan<byte> image, Span<byte> door)
+    {
+        int table = 0xE365 + 12 * (door[11] & 127);
+        var maps = HatchRom(image, 6, table, 12);
+        int work = 616 + 292 + 330 + 446 + 292 + 330 + 64;
+        for (int cell = 0; cell < 6; cell++)
+        {
+            int x = (ushort)(Word(door, 5) + 16 * (cell % 3 - 1));
+            int y = (ushort)(Word(door, 26) + 16 * (cell / 3));
+            PutHatchWord(door, 0x27, table + 2 * cell);
+            work += RestoreHatchCell(ram, image, x, y, Word(maps, cell * 2));
+        }
+        return work;
     }
 
     private static int HeldHatchSweep(ReadOnlySpan<byte> ram, int itemSlot)

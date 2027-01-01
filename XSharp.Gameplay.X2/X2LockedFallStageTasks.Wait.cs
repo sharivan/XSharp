@@ -4,6 +4,8 @@ namespace XSharp.Gameplay.X2;
 
 public sealed partial class X2LockedFallStageTasks
 {
+    private enum HatchPhase { Opening = 4, Descending = 6, Closing = 8 }
+
     internal readonly record struct HatchWait(long Enemies, long AfterEnemies, long Contact, long AfterContact);
 
     /// <summary>
@@ -11,13 +13,18 @@ public sealed partial class X2LockedFallStageTasks
     /// still counts all of its slots and the normal terrain check still runs.
     /// </summary>
     internal static HatchWait WaitForHatch(SnesNtscCpuClock clock, byte[] ram, byte[] image, int itemSlot) =>
-        VisitHeldHatch(clock, ram, image, itemSlot, moving: false);
+        VisitHeldHatch(clock, ram, image, itemSlot, HatchPhase.Closing);
 
     /// <summary>$00:CED7 through $00:CF26 while the hatch carries X down.</summary>
     internal static HatchWait DescendWithHatch(SnesNtscCpuClock clock, byte[] ram, byte[] image, int itemSlot) =>
-        VisitHeldHatch(clock, ram, image, itemSlot, moving: true);
+        VisitHeldHatch(clock, ram, image, itemSlot, HatchPhase.Descending);
 
-    private static HatchWait VisitHeldHatch(SnesNtscCpuClock clock, byte[] ram, byte[] image, int itemSlot, bool moving)
+    /// <summary>Run the opening script and the held pools before the first downward step.</summary>
+    internal static HatchWait OpenGateHatch(SnesNtscCpuClock clock, byte[] ram, byte[] image, int itemSlot) =>
+        VisitHeldHatch(clock, ram, image, itemSlot, HatchPhase.Opening);
+
+    private static HatchWait VisitHeldHatch(SnesNtscCpuClock clock, byte[] ram, byte[] image, int itemSlot,
+        HatchPhase phase)
     {
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentNullException.ThrowIfNull(ram);
@@ -29,7 +36,8 @@ public sealed partial class X2LockedFallStageTasks
         int address = 0x1518 + itemSlot * 48;
         var door = ram.AsSpan(address, 48);
         var x = ram.AsSpan(X2SceneMemory.PlayerAddress, 0xB0);
-        if (Word(door, 0) != (moving ? 0x06FF : 0x08FF) || Word(door, 10) != 0x8006 ||
+        bool moving = phase == HatchPhase.Descending;
+        if (door[0] != 0xFF || door[1] != (byte)phase || Word(door, 10) != 0x8006 ||
             ((door[15] & 128) != 0) != moving ||
             door[18] != 4 || ram[0xEB] > 32 || ram[0x1F27] == 0 || ram[0x1F28] == 0 ||
             ram[0x1F35] != 0 || ram[0x1F2B] != 0 || ram[0x1F2E] != 0 ||
@@ -41,6 +49,22 @@ public sealed partial class X2LockedFallStageTasks
         int items = HeldTail(ram, address + 48, 0x1818, 48);
         int enemies = HeldTail(ram, 0xD18, 0x10D8, 64);
         int beforeReturn = moving ? MoveWithHatch(ram, image, itemSlot) : 0;
+        bool startRide = false;
+        if (phase == HatchPhase.Opening)
+        {
+            beforeReturn = HeldHatchSweep(ram, itemSlot) + AdvanceHatchCell(door, image);
+            if ((door[15] & 128) != 0)
+            {
+                // $01:DD5C changes the target now. The first downward
+                // step belongs to the next item pass.
+                beforeReturn += OpenHatchMaps(ram, image, door) + 334;
+                door[1] = 6;
+                PutHatchWord(x, 0x1C, -192);
+                PutHatchWord(ram, 0x1E78, Word(door, 26) + 8);
+                PutHatchWord(ram, 0x1E7E, 0x510);
+                startRide = true;
+            }
+        }
         ushort px = Word(x, 5), py = Word(x, 8);
         byte ReadClear(ushort probeX, ushort probeY)
         {
@@ -58,7 +82,7 @@ public sealed partial class X2LockedFallStageTasks
                 throw new NotSupportedException("Interrupted hatch wait.");
         }
 
-        if (!moving)
+        if (!moving && !startRide)
         {
             // $D859 tests horizontal range first. A full queue leaves the
             // visible flag set but cannot publish a thirty-third address.
@@ -68,7 +92,7 @@ public sealed partial class X2LockedFallStageTasks
             door[14] = visible ? (byte)0x81 : (byte)0;
             if (visible && ram[0xEB] < 32)
                 PutHatchWord(ram, 0x7C0 + 2 * ram[0xEB]++, address);
-            beforeReturn = 62 + draw;
+            beforeReturn += 62 + draw;
         }
         // Three returns, held item tail and exit. The enemy branch has
         // its own prologue before the same per-slot test.

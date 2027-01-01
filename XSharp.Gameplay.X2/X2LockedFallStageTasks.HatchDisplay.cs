@@ -19,7 +19,25 @@ public sealed partial class X2LockedFallStageTasks
     internal static HatchDisplay FinishGateMotion(SnesNtscCpuClock clock, byte[] ram, byte[] image) =>
         FinishGateDisplay(clock, ram, image, moving: true);
 
-    private static HatchDisplay FinishGateDisplay(SnesNtscCpuClock clock, byte[] ram, byte[] image, bool moving)
+    internal static HatchDisplay FinishGateOpening(SnesNtscCpuClock clock, byte[] ram, byte[] image, int itemSlot)
+    {
+        ArgumentNullException.ThrowIfNull(ram);
+        if (ram.Length != 0x20000)
+            throw new ArgumentException("Expected complete X2 work RAM.", nameof(ram));
+        if ((uint)itemSlot >= 16)
+            throw new ArgumentOutOfRangeException(nameof(itemSlot));
+        int door = 0x1518 + 48 * itemSlot;
+        // The marker already requested the lower room, although X has
+        // not moved yet. A missing or clipped sprite cannot signal this.
+        bool released = Word(ram, door) == 0x06FF;
+        if (Word(ram, door + 10) != 0x8006 ||
+            !released && (Word(ram, door) != 0x04FF || Word(ram, 0x7C0) != door))
+            throw new NotSupportedException("Expected the opening hatch in its active item slot.");
+        return FinishGateDisplay(clock, ram, image, moving: released, opening: true);
+    }
+
+    private static HatchDisplay FinishGateDisplay(SnesNtscCpuClock clock, byte[] ram, byte[] image, bool moving,
+        bool opening = false)
     {
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentNullException.ThrowIfNull(ram);
@@ -33,7 +51,9 @@ public sealed partial class X2LockedFallStageTasks
             Word(ram, 0x1E58) != 0x0201 || Word(ram, 0x1E98) != 0x0201 ||
             ram[0x1F23] != 4 || health == 0 || health > maximum || maximum > 32 ||
             ram[0x1F71] != 0 || ram[0xEB] != (moving ? 0 : 1) || ram[0xEC] != 0 || ram[0xED] != 0 ||
-            ram[0x90] != 0 || Word(ram, 0xA6) != 0)
+            ram[0x90] != 0 || (opening && moving
+                ? Word(ram, 0xA6) > 96 || Word(ram, 0xA6) % 16 != 0
+                : Word(ram, 0xA6) != 0))
             throw new NotSupportedException("Expected the held camera and the ordinary hatch priority lists.");
         for (int address = 0x40; address <= 0x80; address += 16)
             if (ram[address] != 0)
@@ -53,7 +73,7 @@ public sealed partial class X2LockedFallStageTasks
                 throw new NotSupportedException("Expected X as the final visible object and a command on arrival.");
         }
         else if (owner is < 0x1518 or >= 0x1818 || (owner - 0x1518) % 48 != 0 ||
-            Word(ram, owner) != 0x08FF || Word(ram, owner + 10) != 0x8006)
+            Word(ram, owner) != (opening ? 0x04FF : 0x08FF) || Word(ram, owner + 10) != 0x8006)
             throw new NotSupportedException("The last priority slot must still name the hatch.");
 
         ushort x = Word(ram, player + 5), y = Word(ram, player + 8);
@@ -77,6 +97,17 @@ public sealed partial class X2LockedFallStageTasks
             PutHatchWord(ram, 0x1E6C, bounds.Effective.MaxY);
             PutHatchWord(ram, 0x1E60, fg.Y);
             PutHatchWord(ram, 0x1EA0, bg.Y);
+            if (opening)
+            {
+                // $00:B803 replaces the foreground map context installed
+                // by the six terrain changes, even with no pending BG row.
+                PutHatchWord(ram, 0x1FDE, 0x5800);
+                PutHatchWord(ram, 0x1FE0, bg.X);
+                PutHatchWord(ram, 0x1FE4, bx);
+                PutHatchWord(ram, 0x1FE8, 0xA600);
+                ram.AsSpan(0x9C8, 3).CopyTo(ram.AsSpan(0x1FEA));
+                PutHatchWord(ram, 0x1FED, 0xEC00);
+            }
             PutHatchWord(ram, 0x1FE2, bg.Y);
             ram[0xB7] = (byte) fg.Y;
             ram[0xBB] = (byte) bg.Y;
