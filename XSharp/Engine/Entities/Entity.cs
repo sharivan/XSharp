@@ -60,7 +60,7 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
     public virtual int ControllerPriority => 0;
 
     /// <summary>Apply environmental forces before profiles that integrate player motion early.</summary>
-    internal virtual bool UpdateBeforePlayerMotion => false;
+    protected internal virtual bool UpdateBeforePlayerMotion => false;
 
     /// <summary>
     /// Initializes a pending spawn after this update's controllers, without

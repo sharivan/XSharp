@@ -56,7 +56,9 @@ public partial class CommonEnemyIntegrationTests
         weather.RestoreWeather(ram, 0);
         var helper = Assert.Single(engine.Entities.OfType<X2WeatherHelper>());
         Assert.True(helper.Alive);
-        Assert.True(helper.UpdateAfterCamera && helper.ControllerPriority < weather.ControllerPriority);
+        Assert.True(((Entity)helper).UpdateBeforePlayerMotion);
+        Assert.False(helper.UpdateAfterCamera);
+        Assert.True(helper.ControllerPriority < weather.ControllerPriority);
         var frame = new MovieSceneActors.Frame(engine);
         Assert.Equal(WeatherOwner, Assert.Single(frame.OwnedSlots(weather)));
         var actor = X2MovieActor(weather, dispatcher);

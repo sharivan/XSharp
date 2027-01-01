@@ -27,7 +27,9 @@ public sealed class X2WeatherHelper : Entity
         Response = response;
     }
 
-    public override bool UpdateAfterCamera => true;
+    // $08:FD8A changes the player's 24-bit X before $08:C314 tests
+    // support. Join the pre-motion pass, not the weather owner's visit.
+    protected override bool UpdateBeforePlayerMotion => true;
     // The projectile visit precedes the weather owner's small-pool visit.
     public override int ControllerPriority => 99;
     protected override bool ContactsEnabledByDefault => false;

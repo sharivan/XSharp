@@ -41,6 +41,24 @@ class SpongePipe(unittest.TestCase):
         self.assertEqual(self.data["native"]["weather"]["gains"], 256)
         self.assertEqual(self.data["native"]["weather"]["losses"], 256)
 
+    @unittest.skipUnless(os.getenv("XSHARP_TEST_CURRENT_BUILD"), "Set XSHARP_TEST_CURRENT_BUILD to a fresh test build")
+    def test_current_engine_applies_wind_before_testing_both_lips(self):
+        from managed_field_symbols import current_documents
+        build = Path(os.environ["XSHARP_TEST_CURRENT_BUILD"]).resolve(strict=True)
+        with pipe.packaged():
+            pass
+        records = [*current_documents(build, (*pipe.SOURCES, "XSharp/Engine/Entities/Entity.cs")), str(pipe.PACKAGE)]
+        expected = []
+        for cases, storm, early in ((pipe.INPUTS, 0, 1), (pipe.EDGES, 2, 1), (pipe.EDGES, 2, 0)):
+            for case in cases:
+                records.append(" ".join(map(str, (*case, storm, early))))
+                x, y, support = (pipe.displaced if storm else pipe.expected)(*case)
+                expected.append([x, y, support, support])
+        lines = pipe.run_control(build, "#define CURRENT_PIPE\n" + pipe.CONTROL, records, x2_enemies=True)
+        self.assertEqual(len(expected), len(lines))
+        for line, row in zip(lines, expected, strict=True):
+            self.assertEqual(list(map(int, line.split())), row)
+
     def test_reject_corrupt_witnesses(self):
         for keys in (("native", "bands", 1, 0), ("native", "witnesses", 7, 2, 2, 2),
                      ("native", "weather", "gains"), ("native", "weather", "route", 6, 1),

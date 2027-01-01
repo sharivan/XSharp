@@ -335,7 +335,11 @@ while (Console.ReadLine() is string line)
     Set("aliveEntities", new EntitySet<Entity> { p, owner, helper });
     engine.UpdatePlayerPhysicsBeforeActors = f[5] == 1;
     helper.PreThink();
+#if CURRENT_PIPE
+    if (helper.UpdateAfterCamera || !helper.UpdateBeforePlayerMotion) throw new InvalidDataException();
+#else
     if (!helper.UpdateAfterCamera || helper.UpdateBeforePlayerMotion) throw new InvalidDataException();
+#endif
     if (f[4] == 1) engine.AdvanceAfterCameraControllers(false);
     p.PreThink();
     engine.AdvanceEntityControllers(false);

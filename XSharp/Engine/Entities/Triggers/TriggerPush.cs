@@ -19,7 +19,7 @@ public class TriggerPush : EntryTrigger
     [XSharp.Serialization.NotSerializable]
     private List<(Player Player, Vector Delta)> pendingDisplacements;
 
-    internal override bool UpdateBeforePlayerMotion => !UpdateAfterCamera;
+    protected internal override bool UpdateBeforePlayerMotion => !UpdateAfterCamera;
     public override bool UpdateAfterCamera => DisplaceAfterCamera && !PushOnce;
 
     /// <summary>Sample continuous pushes after camera movement and displace directly, bypassing the velocity sweep.</summary>
