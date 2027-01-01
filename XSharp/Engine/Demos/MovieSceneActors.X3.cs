@@ -32,6 +32,8 @@ internal static partial class MovieSceneActors
         },
         VerticalLift lift => new { lift.Travel, lift.InTransit, lift.Returning, lift.Delay, queue = lift.ReleasedQueue },
         VerticalLiftMotor motor => new { animationFrame = motor.Image, animationRemaining = motor.Remaining, queue = motor.ReleasedQueue },
+        Entities.HUD.X3CapsuleDialogueHUD { WindowState: { } window, CameraEventSlotAddress: >= 0x1818 and < 0x1D18 }
+            => new { dispatch = 0x2A, windowPhase = window.Phase.ToString(), window.HalfWidth, window.HalfHeight },
         X3BusterTrailEffect trail => new { trail.Ordinal },
         X3WeaponImpact impact => new { queue = impact.ReleasedQueue },
         NativeX3Buster shot => new { dispatch = shot.WeaponId, controller = shot.OriginalState, queue = shot.ReleasedQueue },

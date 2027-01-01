@@ -46,6 +46,10 @@ public sealed class X3CapsuleDialogueHUD : HUD, IX3CapsuleDialogueSignals
     public X3ArmorCapsuleHologramControl.Dialogue DialogueSignals =>
         new(visible != 0, printing, mouth, text?.Active == true, ContinuationPending);
     public override bool InitializeInCurrentUpdate => true;
+    // $05:C837 reads the previous $1F50 and $1F3F. $02:F9E3 runs
+    // later in the small-effect pass even with a recycled entity index.
+    public override int ControllerPriority => CameraEventSlotAddress is >= 0x1818 and < 0x1D18
+        ? 200 + (CameraEventSlotAddress - 0x1818) / 32 : base.ControllerPriority;
 
     /// <summary>Use a validated message from an optional X3 scene for
     /// the first window. Capsule message IDs remain independent.</summary>

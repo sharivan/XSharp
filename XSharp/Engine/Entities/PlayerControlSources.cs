@@ -60,6 +60,8 @@ public partial class Player
         Velocity = frame.Velocity;
         LastVelocity = previous;
         SetState(frame.Pose, frame.AnimationStart);
+        if (frame.HoldStandingCell && Physics is MegaManX3PhysicsProfile)
+            RestartIdleAfterX3Wait();
         // The X2 alignment scene skips the ordinary player dispatcher.
         // Enter the walking row without consuming time, then tick on motion.
         if (Physics is MegaManX2PhysicsProfile && UsesOriginalWalkClock)

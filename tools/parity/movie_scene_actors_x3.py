@@ -35,6 +35,7 @@ LIFT = ENTITIES + 'Objects.VerticalLift'
 GRAVITY_PLATFORM = ENTITIES + 'Objects.X3GravityWellPlatform'
 MOTOR = EFFECT + 'VerticalLiftMotor'
 TREAD = ENEMY + 'Caterkiller+TreadRecord'
+CAPSULE_WINDOW = ENTITIES + 'HUD.X3CapsuleDialogueHUD'
 LOCK = ENTITIES + 'Triggers.CameraLockTrigger'
 CROSSING = ENTITIES + 'Triggers.ChangeDynamicPropertyTrigger'
 SCROLL = ENTITIES + 'Triggers.BackgroundScrollTrigger'
@@ -99,6 +100,7 @@ CHARGE = EFFECT + 'ChargingEffect'
 DYNAMIC = {
     ('pool0B48', CHARGE): (1,),
     ('effect', TREAD): (0x27,),
+    ('effect', CAPSULE_WINDOW): (0x2A,),
     ('event', CROSSING): range(0x15, 0x1B),
     ('weapon', BUSTER): (0, 1, 3, 6),
     ('weapon', CROSS): (0x1F, 0x20),
@@ -373,6 +375,16 @@ def measurements(pool, actor, slot):
     if pool == 'pool0AE8' and actor['type'] == armor.FOLLOWER:
         return armor.measurements(actor, slot)
     details = actor.get('nativeActor') or {}
+    if actor['type'] == CAPSULE_WINDOW:
+        # $02:F9E3 dispatches the window from +01/+02. Its geometry
+        # lives at +1A/+1B. +04 and +07 are unrelated retained bytes.
+        phases = {(0, 0): 'WaitForFont', (0, 2): 'WaitForPaletteBackup', (0, 4): 'Initialize',
+                  (1, 0): 'Opening', (1, 2): 'WaitForText', (1, 4): 'Closing', (1, 6): 'Cleanup'}
+        window = dict(windowPhase=(phases.get((slot[1], slot[2])), details.get('windowPhase')))
+        if slot[1]:
+            window.update(halfWidth=(slot[26], details.get('halfWidth')),
+                          halfHeight=(slot[27], details.get('halfHeight')))
+        return window
     if pool == 'event':
         return event(actor, slot, details)
     if actor['type'] == PALETTE:

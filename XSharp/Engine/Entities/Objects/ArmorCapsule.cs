@@ -330,9 +330,23 @@ public sealed partial class ArmorCapsule : Sprite, IPlayerInputEffect, IPlayerPa
         {
             if (hud == null)
             {
-                if (Engine.Entities.TryCreate<X3CapsuleDialogueHUD>(out var result,
+                // $02:FCCE claims a short record before starting the
+                // window. A full pool cannot produce an unowned window.
+                var effects = Engine.UseOriginalObjectSlots && Engine.CurrentGame == OriginalGame.X3
+                    ? SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40) : null;
+                if (effects is not { Pool.HasFree: false } && Engine.Entities.TryCreate<X3CapsuleDialogueHUD>(out var result,
                     new { InitialMessageId = DialogueMessage ?? message, ContinuationPending = continuation }))
-                { dialogue = result; hud = result.Target; hud.Spawn(); }
+                {
+                    hud = result.Target;
+                    if (effects != null)
+                    {
+                        if (!effects.TryReserveUntilDeath(hud, out var slot))
+                            throw new InvalidOperationException("Dialogue slot changed during allocation.");
+                        hud.CameraEventSlotAddress = slot.Address;
+                    }
+                    dialogue = result;
+                    hud.Spawn();
+                }
             }
             else hud.OpenMessage(DialogueMessage ?? message);
             source.DialogueSource = hud;
@@ -381,7 +395,14 @@ public sealed partial class ArmorCapsule : Sprite, IPlayerInputEffect, IPlayerPa
         ? new(playerBlockingSides, playerWallJumpSide) : default;
 
     public bool ControlsPlayer(Player player) => !captured && wait?.Active == true && ReferenceEquals(player, owner?.Target);
-    public PlayerControlFrame AdvancePlayerControl(Player player) => wait.AdvancePlayer(player);
+    public PlayerControlFrame AdvancePlayerControl(Player player)
+    {
+        var step = wait.AdvancePlayer(player);
+        // $04:939F enters idle directly from movement. Keep the first
+        // ground cell intact for the rest of the initialization visit.
+        return step.ResetMovement && step.Pose == PlayerState.STAND && !player.Standing
+            ? step with { HoldStandingCell = true } : step;
+    }
 
     public string GetPlayerPaletteName(Player player) => playerOwned && ReferenceEquals(player, owner?.Target) &&
         paletteControl?.PlayerResource is { } resource ? X3CapsulePalettes.PlayerKey(resource) : null;
