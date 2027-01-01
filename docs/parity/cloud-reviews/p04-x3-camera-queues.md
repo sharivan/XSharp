@@ -43,7 +43,9 @@ different plane from X, as is the mount from the dust.
 * A lethal contact removes Caterkiller at 172 while the belt
   remains on the list. The two shots sent at 374 enter mode 4 at
   $04:EE15 and still submit through $04:EE2E. They retire on the
-  next visit through $02:D937.
+  next visit through $02:D937. This restores the two comparisons
+  with X and the comparison between the shots in the separate
+  [live actor audit](p04-x3-catfish-climb-live.md).
 * In the climb at 194 and Neons at 443 the first orbiter leaves
   through $01:C303 without a draw. Two visits later the other
   two pass $01:C327, enter 10/0 and submit the existing image.

@@ -106,7 +106,7 @@ class ClimbActorSlots(unittest.TestCase):
         return [p.word(0x700 + 64 * index + 2 * i) for i in range(p.byte(0xE8 + index))]
 
 
-OrderSample = namedtuple("OrderSample", "duplicates entries counts")
+OrderSample = namedtuple("OrderSample", "duplicates entries counts retiring_shots")
 
 
 def climb(*limits):
@@ -152,8 +152,16 @@ def climb(*limits):
                                        address == 0x10D8 and 214 <= n <= 217):
                 fields["retained"] += 1
 
+    retiring_shots = []
+
+    def observe_pair(frame, address, peer, native, managed):
+        # Both Caterkiller shots submit before entering mode 4.
+        if frame == 374 and (address in (0x1318, 0x1358) or peer in (0x1318, 0x1358)):
+            retiring_shots.append((address, peer, native, managed))
+
     tasks = admitted()
     live = ActiveLists(tasks)
+    live.observer = observe_pair
     audit = ActorComparison("x3", observer=record)
     previous = None
 
@@ -172,7 +180,7 @@ def climb(*limits):
         player = row["player"] if row["other"]["timing"].get("dispatched") is not False else None
         audit.observe(n, actors, memory, player)
         if n in limits:
-            order = OrderSample(live.duplicates.copy(), live.entries, live.counts.copy())
+            order = OrderSample(live.duplicates.copy(), live.entries, live.counts.copy(), retiring_shots.copy())
             snapshots[n] = outcomes.copy(), fields.copy(), issues.copy(), order, held.copy()
 
     try:
@@ -231,4 +239,10 @@ class ClimbLiveActors(unittest.TestCase):
         self.assertEqual([155, 161, 192, 237, 239, 242, 245, 249], held)
         self.assertEqual([], live.duplicates)
         self.assertEqual(5034, live.entries)
-        self.assertEqual({"equal": 10787, "different": 0, "unavailable": 0}, live.counts)
+        self.assertCountEqual([
+            (0x1318, 0x09D8, 1, 1),
+            (0x1358, 0x09D8, 1, 1),
+            (0x1358, 0x1318, 0, 0),
+        ], live.retiring_shots)
+        self.assertEqual(10787, live.counts["equal"] - len(live.retiring_shots))
+        self.assertEqual({"equal": 10790, "different": 0, "unavailable": 0}, live.counts)

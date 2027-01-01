@@ -44,6 +44,8 @@ The 16 focused C# cases passed, including a repeated lock,
 a pause, expiry and release before the first wait visit. The
 Python controls passed 108/108. With the private climb recording,
 `test_x3_climb_capsule_wait` and `test_x3_climb_actor_slots` passed
-19/19. The latter retained 10,787 equal active pairs.
+19/19. The latter retained the original 10,787 equal active pairs.
+The [last Caterkiller shot submissions](p04-x3-catfish-climb-live.md)
+subsequently added three, bringing the count to 10,790.
 The wider C# run passed 1,213 cases. Its one skipped X2 direction
 test passed separately with the Basic Movements capture configured.
