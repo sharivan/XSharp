@@ -596,6 +596,10 @@ public sealed partial class X2NormalGameplayClock
             afterTriggers: true, pause: X2SpriteCommandWorkPlanner.PauseGate(acquisition, Player.Arm.Active7E,
                 life, (byte) (Pressed >> 8)),
             itemSlots: itemSlots, selectedEnergy: selectedEnergy);
+        // $D5D1 redraws the equipped weapon bar and clears its dirty bit.
+        // Unselected stocks keep their flag until their own first redraw.
+        if (selectedEnergy is byte energy)
+            selectedEnergy = weaponStock[selectedWeapon] = (byte)(energy & 127);
         pendingArmor = 0;
         preparation.Run(beforePlayer.Length, visible, afterPlayer.Length, priorityCounts);
         bool stageEntry = Player.Mode == 0x22 || placements?.Columns != null;

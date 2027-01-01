@@ -51,7 +51,7 @@ public sealed class X2RuntimeReadyTests
 
     [BizHawkCaptureTheory("XSHARP_TEST_MOVIES")]
     [InlineData("Moth Stage (begin with neons)", null, 2295702470L, 288, 917)]
-    [InlineData("Moth Stage (begin with burner)", "item_tracer", 2295723112L, 287, 340)]
+    [InlineData("Moth Stage (begin with burner)", "item_tracer", 2295723112L, 287, 367)]
     [InlineData("Moth Stage (slope jumps)", null, null, 0, 0)]
     public void OnlyAnUnassistedBlockedStartResumesTheTransfer(
         string name, string? weapon, long? playerReturn, int firstEnemy, int through)
@@ -242,6 +242,18 @@ public sealed class X2RuntimeReadyTests
                 Assert.Equal(2, body.Action);
                 Assert.Equal(1, body.Support!.Value.Slot);
                 Assert.Equal(8, body.Support.Value.Timer);
+            }
+            if (name == "Moth Stage (begin with burner)" && display is >= 340 and <= 367)
+            {
+                bool active = display is >= 341 and < 367;
+                Assert.Equal(active, stage.Burner?.Active == true);
+                Assert.Equal(display is >= 341 and < 366, stage.Burner?.Sprite.HasValue == true);
+                Assert.Equal(display == 340 ? 0x5C : 0x5A, clock.SelectedEnergy!.Value);
+                Assert.Equal(active ? 1 : 0, clock.Player.Shot.Active35);
+                Assert.Equal(active ? 1 : 0, clock.Player.Arm.Charged7D);
+                Assert.Equal(display switch { < 342 => 6, < 366 => 0x5E, 366 => 0x56, _ => 8 }, clock.Player.Mode);
+                if (display == 367)
+                    Assert.Equal(0x10D8, stage.Burner!.ReleasedSlot.Address);
             }
             if (display is >= 396 and < 607)
             {
@@ -435,6 +447,26 @@ public sealed class X2RuntimeReadyTests
         Assert.Equal(ram[0x9CC], stage.Clock.LogicCounter);
         Assert.Equal(Word(ram, 0x1E5D), stage.Clock.CameraX);
         Assert.Equal(Word(ram, 0x1E60), stage.Clock.CameraY);
+        byte selected = ram[0x9D8 + 0x33];
+        Assert.Equal(selected == 0 ? (byte?)null : ram[0x1FB9 + selected], stage.Clock.SelectedEnergy);
+        var weapon = ram.Slice(0x10D8, 64);
+        if (weapon[0] != 0 && weapon[10] == 0x17)
+        {
+            var burner = Assert.IsType<X2AirborneBurnerTask>(stage.Burner);
+            var carried = burner.Carrier!.Value;
+            Assert.Equal(0x10D8, carried.Address);
+            Assert.Equal((Word(weapon, 5) << 8) | weapon[4], carried.XRaw);
+            Assert.Equal((Word(weapon, 8) << 8) | weapon[7], carried.YRaw);
+            Assert.Equal((weapon[14] & 128) != 0, carried.Submitted);
+            Assert.Equal(weapon[17], carried.Flags);
+            Assert.Equal(weapon[19], carried.Remaining);
+            Assert.Equal(weapon[22], carried.Group);
+            Assert.Equal(weapon[23] & 127, carried.Image);
+            Assert.Equal(weapon[24], carried.TilePage);
+            Assert.Equal(weapon[48] == 0, burner.CanDamage);
+            Assert.Equal(weapon[48] != 0, carried.InhibitContact);
+        }
+        else Assert.Null(stage.Burner?.Carrier);
         var effect = ram.Slice(0x0B48, 32);
         Assert.Equal(effect[0] != 0 && effect[10] == 1, stage.Particle.Active);
         if (stage.Particle.Active)

@@ -22,6 +22,7 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
     internal byte Lives => movement.Lives;
     internal X2HeartInventory Inventory => movement.Inventory;
     internal byte Acquisition => movement.Acquisition;
+    internal X2AirborneBurnerTask? Burner => movement.Burner;
     internal X2ArmFlightWork? Flight => movement.Flight;
     internal ReadOnlySpan<byte> SmallFractions => movement.SmallFractions;
     internal X2PendingEnemy? PendingEnemy { get; private set; }
@@ -153,6 +154,7 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
             if (field.Owner.Retired) Field = null;
         }
         if (movement.Pickup is { } pickup) sprites[count++] = pickup;
+        if (Burner?.Sprite is { } flame) sprites[count++] = flame;
         if (Flight is { } arm)
         {
             arm.PriorityCounts.CopyTo(counts);

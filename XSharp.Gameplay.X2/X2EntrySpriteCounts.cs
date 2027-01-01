@@ -31,6 +31,14 @@ internal static class X2EntrySpriteCounts
         _ => throw new NotSupportedException("Unknown X2 Disk Boy frame.")
     };
 
+    internal static ReadOnlySpan<sbyte> Burner(int frame) => frame switch
+    {
+        0 => [-15, -15, -15, -7, 1, 1, 1, 1, 9],
+        1 => [-15, -15, -15, -7, -7, -7, -7, 1, 1, 1, 1, 9, 17, 17, 17, 17],
+        2 => [-64],
+        _ => throw new NotSupportedException("Unknown X2 Speed Burner frame.")
+    };
+
     internal static int Visible(byte group, int frame, int origin)
     {
         // $3D..42 occupy a tighter vertical envelope on all five X sheets.

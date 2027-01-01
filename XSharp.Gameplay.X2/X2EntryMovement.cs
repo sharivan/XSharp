@@ -1,3 +1,4 @@
+using XSharp.Engine.Parity;
 using XSharp.Engine.Players;
 
 namespace XSharp.Gameplay.X2;
@@ -19,6 +20,8 @@ internal sealed class X2EntryMovement
     internal byte[] Items { get; }
     internal X2Cx4SpriteRecord? Pickup { get; private set; }
 
+    private readonly SnesObjectSlot firstWeapon;
+    internal X2AirborneBurnerTask? Burner { get; private set; }
     internal X2AirborneBusterTask Arm { get; }
     internal X2ChargeParticleTask Particle { get; private set; }
     internal X2ArmFlightWork? Flight { get; private set; }
@@ -43,6 +46,7 @@ internal sealed class X2EntryMovement
             if (Items[i] != 0)
                 throw new NotSupportedException("The X2 entrance needs an empty item pool.");
         Actors = new(ram);
+        firstWeapon = new(0x10D8, ram[0x10DC], ram[0x10DF]);
         Arm = new(ram);
         Particle = Arm.CreateChargeParticle();
     }
@@ -59,9 +63,17 @@ internal sealed class X2EntryMovement
         }
         if ((clock.Pressed & 0x30) != 0)
             throw new NotSupportedException("The X2 entrance charge changed weapon.");
+        if (Burner is { Active: true }) return VisitBurner(clock, tile, arms);
         if (released) return VisitArm(clock, tile);
         if (!charge.Charging || (clock.Pressed & 0x4000) != 0)
             throw new NotSupportedException("The X2 entrance needs a running charge.");
+        if (teleport.Weapon == 0x10 && (clock.Held & 0x4000) == 0)
+        {
+            if (Arm.WeaponMask != 0)
+                throw new NotSupportedException("The X2 Speed Burner entrance needs a vacant weapon pool.");
+            Burner = new(firstWeapon);
+            return VisitBurner(clock, tile, arms);
+        }
         released = (clock.Held & 0x4000) == 0;
         if (released && (teleport.Weapon != 0 || !arms))
             throw new NotSupportedException("Expected the upgraded X2 Buster release.");
@@ -82,6 +94,23 @@ internal sealed class X2EntryMovement
         Span<int> enemies = stackalloc int[15];
         int count = Actors.Visit(clock, tile, ref Occupied, enemies, commands, floorState);
         clock.ResolveChargingPlayer(floorState, 0, tile, Particle, charge.Snapshot, Inventory.Health, arms, enemies[..count]);
+        return PendingCommand();
+    }
+
+    private X2NmiAudioState VisitBurner(X2NormalGameplayClock clock, Func<ushort, ushort, byte> tile, bool arms)
+    {
+        var prior = clock.Player;
+        var flame = Burner!;
+        var next = clock.DispatchEntryBurner(flame, Occupied, tile, charge!, arms);
+        Occupied = next.SmallSlots;
+        X2NormalStageTasks.AllocateEffects(prior, next, effects, fractions);
+        if (flame.Audio.Pending) commands.Enqueue(flame.Audio.Command);
+        floorState = 8;
+        Span<int> enemies = stackalloc int[15];
+        int count = Actors.Visit(clock, tile, ref Occupied, enemies, commands, floorState,
+            weapons: flame.Carrier is { } carrier ? [carrier] : []);
+        clock.ResolveChargingPlayer(floorState, 0, tile, Particle, charge!.Snapshot, Inventory.Health, arms,
+            enemies[..count], [flame.HandlerMasterCycles]);
         return PendingCommand();
     }
 

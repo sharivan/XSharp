@@ -44,6 +44,15 @@ internal sealed class X2AirborneBurnerTask
         HandlerMasterCycles = 0;
     }
 
+    // $05:A1AA. The empty-looking third pose still requests the
+    // first pair of transfers. No tile data enters the timing queue.
+    internal static IReadOnlyList<X2SpriteTileTransfer> EntryTransfers(byte image) => image switch
+    {
+        0 or 2 => [new(128, 0x62A0, 0x2B88A0, 448), new(128, 0x63A0, 0x2B8A60, 416)],
+        1 => [new(128, 0x62A0, 0x2B8C00, 448), new(128, 0x63A0, 0x2B8DC0, 448)],
+        _ => throw new NotSupportedException("Unknown X2 Speed Burner transfer.")
+    };
+
     internal X2PlayerDispatchState Visit(X2PlayerDispatchState player, X2GraphicsTransferQueue queue,
         ReadOnlySpan<byte> bank05)
     {
@@ -110,7 +119,15 @@ internal sealed class X2AirborneBurnerTask
                 queue.RequestPalette();
             }
         }
-        if (advance)
+        if (advance && bank05.IsEmpty)
+        {
+            if (graphics.CachedFrame != aura.Image)
+            {
+                queue.Append(EntryTransfers(aura.Image));
+                graphics.Reset(aura.Image);
+            }
+        }
+        else if (advance)
         {
             var frame = graphics.Step((byte)(aura.Image | 128), false, 0x02, 0xA1AA, 0, bank05);
             queue.Append(frame.Transfers);
@@ -298,11 +315,19 @@ public sealed partial class X2NormalGameplayClock
     internal X2PlayerDispatchWork DispatchAirborneBurner(X2AirborneBurnerTask task, ulong smallSlots,
         Func<ushort, ushort, byte> readTile, X2BusterChargeControl charge, bool arms, ReadOnlySpan<byte> bank05)
     {
+        if (bank05.Length != 0x8000)
+            throw new NotSupportedException("Expected the X2 Speed Burner transfer bank.");
+        return DispatchEntryBurner(task, smallSlots, readTile, charge, arms, bank05);
+    }
+
+    internal X2PlayerDispatchWork DispatchEntryBurner(X2AirborneBurnerTask task, ulong smallSlots,
+        Func<ushort, ushort, byte> readTile, X2BusterChargeControl charge, bool arms, ReadOnlySpan<byte> bank05 = default)
+    {
         ArgumentNullException.ThrowIfNull(task);
         ArgumentNullException.ThrowIfNull(charge);
         if (!arms || selectedWeapon != 0x10 || selectedEnergy is not byte energy ||
-            (!task.Active && (energy & 0x3F) < 2) || bank05.Length != 0x8000)
-            throw new NotSupportedException("Expected the equipped X2 Speed Burner, arm upgrade and transfer bank.");
+            !task.Active && (energy & 0x3F) < 2)
+            throw new NotSupportedException("Expected the equipped X2 Speed Burner and arm upgrade.");
         Start(X2NormalGameplayPhase.Player);
         bool held = heldSubstateA6.HasValue && lockedFall.Lock6E != 0;
         if (!held)

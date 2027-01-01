@@ -170,9 +170,25 @@ public sealed class X2ReadyAdmissionTests
     }
 
     [WithSource]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void EverySpeedBurnerFlamePostsTheSourceTransfers(int image)
+    {
+        var bank = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!).AsSpan(5 * 32768, 32768);
+        var graphics = new X2SpriteGraphicsControl();
+        graphics.Reset(0xFF);
+        var source = graphics.Step((byte)(image | 128), false, 2, 0xA1AA, 0, bank);
+        Assert.Equal(source.Transfers.ToArray(), X2AirborneBurnerTask.EntryTransfers((byte)image).ToArray());
+    }
+
+    [WithSource]
     [InlineData(0x11, 0)]
     [InlineData(0x11, 1)]
     [InlineData(0x11, 2)]
+    [InlineData(0x26, 0)]
+    [InlineData(0x26, 1)]
+    [InlineData(0x26, 2)]
     [InlineData(0x38, 0)]
     [InlineData(0x38, 1)]
     [InlineData(0x38, 2)]
@@ -180,7 +196,7 @@ public sealed class X2ReadyAdmissionTests
     [InlineData(0x7D, 4)]
     [InlineData(0x7D, 14)]
     [InlineData(0x7D, 21)]
-    public void PickupsAndDiskBoyAccountForRowsCrossingEitherEdge(byte group, byte frame)
+    public void EntrySpritesAccountForRowsCrossingEitherEdge(byte group, byte frame)
     {
         var image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
         for (int y = -48; y <= 256; ++y)
