@@ -6,6 +6,11 @@ jogo e medir a paridade de X1, X2 e X3 no motor. HunterBaseStudio guarda o
 espelho da pesquisa. Esta página e as notas vinculadas substituem a necessidade
 do ZIP de transferência e do histórico da conversa anterior.
 
+Consulte também o [relatório de correções e pendências de 01/01](balanco-2027-01-01.md)
+e o [índice dos 484 IDs](indice-2027-01-01.md). As [prioridades de 01/01](prioridades-2027-01-01.md)
+são B321–B323 e B238–B243. Próximos estudos de CPU em B238 e B241.
+B242 continua com conferência de áudio pendente.
+
 ## Primeiros minutos em uma tarefa Cloud já existente
 
 1. Leia as instruções locais, confira `git status -sb`, `git worktree list`
@@ -119,9 +124,11 @@ lógica com as chamadas da CPU, sem deslocar o filme. Preserve a
    subtanque e o salto com dash](p02-x3-ice-release.md) acrescentam 21.
    O [fim da patrulha, a seleção e a quebra do gelo](p02-x3-ice-release.md#fim-da-patrulha-de-crablaster)
    acrescentam mais 15. O [dash aéreo, a criação do escudo e os contatos](p02-x3-ice-release.md#início-do-dash-aéreo)
-   acrescentam 18. Restam [oito visitas de 5.481](p02-x3-ice-release.md#próximas-medições).
-   Comece pelas saídas do recuo em 3213 e 3591. Ainda falta a
-   verificação do desenho duplo do escudo carregado.
+   acrescentam 18. O [contato, o recuo e o dash](p02-x3-recoil-budget.md)
+   completam as 5.481 visitas até 5514. Com a [última visita e o DMA](p02-x3-recoil-budget.md#última-visita-e-dma)
+   conferem 5.482. O [conteúdo do CX4 e a ordem dos objetos vivos](p02-x3-recoil-budget.md#fila-de-objetos-vivos)
+   têm testes separados. Conferir a composição final do escudo carregado,
+   dos rastros de órbita e da faísca interceptada.
    O [mapa de rotinas](p02-x3-live-actors.md#final-sweeps-before-the-first-hold)
    e o [limite em 734](p02-x3-phase-margin.md) registram os ensaios anteriores.
 3. Em P01, preserve a [comparação visual das duas entradas de X2](p01-x2-moth-heart-video.md).
@@ -404,15 +411,17 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   acrescentam 6 e 79. Com [os pousos e os marcadores](p02-x3-landing.md),
   as [saídas do dash](p02-x3-dash-expiry.md), as [pausas de vida](p02-x3-health-pause.md),
   o [impacto no Crablaster, as trocas e o disparo do braço](p02-x3-ice-floor.md)
-  e a [separação do gelo e os saltos](p02-x3-ice-release.md),
-  conferem 5.473 das 5.481 e há 8 sem estimativa.
-  Os bytes de DMA conferem nas 5.451 visitas com
-  cálculo e com a visita anterior disponível na exportação.
-  A direção e o temporizador coincidem nas 5.481 visitas disponíveis.
-  Na [reprodução sem assistência](p02-x3-ice-release.md#validação-do-lote-de-0101-às-15h-utc),
+  a [separação do gelo e os saltos](p02-x3-ice-release.md)
+  e o [recuo](p02-x3-recoil-budget.md), conferem as 5.482 visitas de 13 até 5515.
+  Os bytes de DMA, a direção e o temporizador coincidem nas 5.482,
+  incluindo as visitas após as 21 esperas e a [visita final](p02-x3-recoil-budget.md#última-visita-e-dma).
+  Na [reprodução sem assistência](p02-x3-recoil-budget.md#como-conferir),
   posição, velocidade, vida e invencibilidade de X coincidem nos 5.516 estados.
   Com o [recorte dos fragmentos](p02-x3-fragment-clipping.md),
-  o custo de CX4 coincide nas 398 tarefas. Os 11.032 pedidos do braço coincidem.
+  a comparação inicial cobria 398 tarefas. A [medição ampliada](p02-x3-recoil-budget.md#registros-do-cx4)
+  cobre os 45.173 registros nas 5.482 visitas. A [fila de objetos vivos](p02-x3-recoil-budget.md#fila-de-objetos-vivos)
+  confere nas 5.482 visitas e nas 21 esperas. Restam os pixels dos rastros,
+  da faísca interceptada e das repetições do escudo. Os 11.032 pedidos do braço coincidem.
   Após corrigir as [trilhas](p02-x3-frost-trail-order.md), a [ordem de desenho](p02-x3-frost-live-order.md)
   coincide nos 88.227 pares comparáveis, com 35.202 sem referência. A
   medição complementar pela CPU confirma 123.419 e deixa dez em aberto.
