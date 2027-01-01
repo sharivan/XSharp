@@ -1,9 +1,12 @@
 using System.IO.Compression;
+using System.Text.Json;
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Enemies.AxeMax;
 using XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin;
 using XSharp.Engine.Entities.Enemies.Flammingle;
 using XSharp.Engine.Entities.Enemies.Snowball;
@@ -218,6 +221,7 @@ public sealed class X1PenguinEndingRouteTests
     public void OpeningAndCaveKeepBothClocksFromReady()
     {
         byte[] capture = Join(("penguin-stage-begin", 991), ("penguin-stage-cave", 2838));
+        int retained = 0;
         Replay("opening", capture, (t, engine) =>
         {
             var row = capture.AsSpan(t * Size, Size);
@@ -227,6 +231,23 @@ public sealed class X1PenguinEndingRouteTests
             // the selected slot, including offscreen visits and reuse.
             for (int k = 0xE68; k < 0x1228; k += 64)
             {
+                // $81:D046 retires the target, but the pile still owns
+                // the enemy record until the camera removes it.
+                if (row[k] != 0 && row[k + 10] == 0x0B && row[k + 1] == 6)
+                {
+                    var axe = Assert.Single(engine.Entities.OfType<AxeMax>(),
+                        a => a.Alive && !a.MarkedToRemove && a.CameraEventSlotAddress == k);
+                    var state = JsonSerializer.SerializeToElement(MovieSceneActors.Describe(OriginalGame.X1, axe));
+                    Assert.Equal(JsonValueKind.Object, state.ValueKind);
+                    Assert.Equal((t, k, (int)row[k + 1], (int)row[k + 2], (int)row[k + 0x3B], (int)row[k + 11]),
+                        (t, k, state.GetProperty("Phase").GetInt32(), state.GetProperty("Subphase").GetInt32(),
+                            state.GetProperty("actionTimer").GetInt32(), state.GetProperty("regenerationTimer").GetInt32()));
+                    Assert.Equal((row[k + 0x27] & 0x7F) << 16, state.GetProperty("bodyHealth").GetInt32());
+                    var position = state.GetProperty("bodyPosition");
+                    Assert.Equal((Coordinate(row, k + 4), Coordinate(row, k + 7)),
+                        (position[0].GetInt32() >> 8, position[1].GetInt32() >> 8));
+                    retained++;
+                }
                 if (row[k] == 0 || row[k + 1] == 0 || row[k + 10] != 0x15)
                     continue;
                 var wheel = Assert.Single(engine.Entities.OfType<Spiky>(),
@@ -235,6 +256,7 @@ public sealed class X1PenguinEndingRouteTests
                 Assert.Equal((t, k, (row[k + 0x27] & 0x80) != 0), (t, k, wheel.HitMarker));
             }
         });
+        Assert.Equal(285, retained);
     }
 
     private static void DashDust(int t, ReadOnlySpan<byte> row, BaseEngine engine)

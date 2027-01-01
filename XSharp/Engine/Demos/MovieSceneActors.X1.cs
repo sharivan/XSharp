@@ -99,6 +99,19 @@ internal static partial class MovieSceneActors
         };
     }
 
+    private static int[] AxeMaxPosition(AxeMax pile, AxeMaxLumberjack worker)
+    {
+        int x = worker.Origin.X.RawValue, y = worker.Origin.Y.RawValue;
+        if (worker.OriginalControl.Phase == 6)
+        {
+            // $81:D04E restores the anchor's integers after the explosion.
+            // The fractional bytes are still those of the worker.
+            x = (pile.Origin.X.Floor() << 16) | (x & 0xFFFF);
+            y = (pile.Origin.Y.Floor() << 16) | (y & 0xFFFF);
+        }
+        return [x, y];
+    }
+
     private static object X1(Entity actor, ContentObjectSlotPool[] pools) => actor switch
     {
         X1StageSlotMarker marker => X1StageRecord(marker, pools, marker.EventLink),
@@ -179,9 +192,12 @@ internal static partial class MovieSceneActors
         },
         // The root stays at the log pile after dispatch. The enemy slot
         // now contains the lumberjack's position, HP and action clock.
-        AxeMax { Alive: true, Spawning: false, Lumberjack: { Alive: true, MarkedToRemove: false } worker } axe => new
+        // $81:D046 keeps the last body fields in phase 6 even after
+        // the worker dies. A new worker has not initialized those fields.
+        AxeMax { Alive: true, Spawning: false, Lumberjack: { Spawning: false } worker } axe
+            when worker is { Alive: true, MarkedToRemove: false } or { OriginalControl.Phase: 6 } => new
         {
-            bodyPosition = new[] { worker.Origin.X.RawValue, worker.Origin.Y.RawValue },
+            bodyPosition = AxeMaxPosition(axe, worker),
             bodyHealth = worker.Health.RawValue, worker.OriginalControl.Phase, worker.OriginalControl.Subphase,
             actionTimer = worker.OriginalControl.Timer, regenerationTimer = axe.TrunkBase?.NativeRegeneration.Timer
         },

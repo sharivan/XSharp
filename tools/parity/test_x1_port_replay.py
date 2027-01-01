@@ -112,7 +112,16 @@ class PortReplayTests(unittest.TestCase):
                     self.assertEqual(values['matched'], values['occupied'])
                     self.assertEqual(values['emptyLinked'], 0)
                     self.assertEqual(values['fields']['different'], 0)
+                    self.assertEqual(values['fields']['unavailable'], 0)
         self.assertEqual(total, 71099)
+        owners = [values for route in self.report['routes'].values() for values in route['pools'].values()]
+        self.assertEqual(sum(item['fields']['equal'] for item in owners), 553703)
+        enemies = self.report['routes']['opening']['pools']['enemy']['fields']['byField']
+        for key in ('actionTimer', 'regenerationTimer'):
+            self.assertEqual(enemies[key], [441, 0, 0])
+        shots = self.report['routes']['ride']['pools']['shot']['fields']['byField']
+        for key in ('animationCursor', 'animationFlags', 'imageTimer'):
+            self.assertEqual(shots[key], [318, 0, 0])
         effects = self.report['routes']['ride']['pools']['effect']['fields']
         self.assertEqual(effects['byField']['source'], [6 + 22, 0, 0])
         self.assertEqual(effects['byField']['position'], [10273, 0, 0])

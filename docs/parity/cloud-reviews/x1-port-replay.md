@@ -10,9 +10,9 @@ ensaio. Nenhum desses resultados certifica um filme inteiro.
 | --- | ---: | ---: | ---: | ---: |
 | Iceless, Heart Tank de Kuwanger | 419 | 17.011 / 0 | 1.404 / 1.404 | 8.089 / 0 |
 | Paredes de Kuwanger, controle com três inimigos derrotados | 1.150 | 46.068 / 0 | 3.546 / 3.546 | 18.645 / 0 |
-| Início de Penguin e caverna | 3.830 | 144.245 / 0 | 20.016 / 20.016 | 142.206 / 0 |
+| Início de Penguin e caverna | 3.830 | 144.245 / 0 | 20.016 / 20.016 | 143.916 / 0 |
 | Cápsula de Penguin, início independente | 1.610 | 58.769 / 0 | 9.916 / 9.916 | 65.336 / 0 |
-| Saída da cápsula, Ride Armor, portas e luta | 5.413 | 204.387 / 0 | 36.217 / 36.217 | 317.588 / 0 |
+| Saída da cápsula, Ride Armor, portas e luta | 5.413 | 204.387 / 0 | 36.217 / 36.217 | 317.717 / 0 |
 
 Uma ocupação é um endereço ocupado durante uma amostra. O leitor exige um
 único proprietário ativo no endereço e o mesmo seletor de rotina. As
@@ -153,11 +153,25 @@ os 22 de impacto seguem o endereço $0E18. Só esses dois últimos grupos
 substituem o vínculo em +$0C. As velocidades antigas do efeito parado
 não entram na comparação.
 
-Cada uma das 71.099 ocupações tem agora um proprietário e um seletor
-de rotina compatíveis. Não há vínculos com vagas vazias. Ainda faltam
-1.710 leituras de campos dos inimigos na abertura e 129 de animação
-de tiros no último percurso. A identificação de uma vaga cobre apenas
-uma parte da verificação da cena.
+Cada uma das 71.099 ocupações tem um proprietário e um seletor de rotina
+compatíveis. Os 553.703 campos medidos para esses proprietários coincidem
+sem lacunas. O resultado se limita aos campos publicados. As comparações
+globais, de camadas e de ordem têm contagens próprias.
+
+### A pilha de Axe Max e o impacto do disparo intermediário
+
+Nas 285 visitas após a derrota do lenhador, a fase 6 preserva a ocupação
+da pilha. [A rotina em $81:D046](../native-code/x1/x1-actor-0b.md)
+restaura os inteiros da posição original logo após pedir a explosão.
+As frações, os contadores e a vida continuam no registro. O teste de
+abertura confere esses dados de 365 a 510 e de 704 a 842, até a saída
+de cada pilha do alcance da câmera.
+
+Os [dez passos do impacto](../x1-intro/semicharged.md) usam quatro
+entradas de 2, 4, 2 e 2 visitas a partir de $AF:AB60. As duas últimas
+exibem a mesma imagem. A posição no programa e o sinal de fim permitem
+distingui-las mesmo quando uma espera repete a imagem. As 43 amostras
+de impacto acrescentam 129 comparações de campos no último percurso.
 
 ## Reprodução
 

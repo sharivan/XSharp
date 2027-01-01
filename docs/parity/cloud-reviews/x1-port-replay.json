@@ -1490,14 +1490,14 @@
           "emptyLinked": 0,
           "firstMismatch": {},
           "fields": {
-            "equal": 56730,
+            "equal": 58440,
             "different": 0,
-            "unavailable": 1710,
+            "unavailable": 0,
             "byField": {
               "actionTimer": [
-                156,
+                441,
                 0,
-                285
+                0
               ],
               "aimLeft": [
                 140,
@@ -1585,9 +1585,9 @@
                 0
               ],
               "health": [
-                1597,
+                1882,
                 0,
-                285
+                0
               ],
               "history": [
                 545,
@@ -1610,9 +1610,9 @@
                 0
               ],
               "phase": [
-                4117,
+                4402,
                 0,
-                285
+                0
               ],
               "portrait": [
                 1409,
@@ -1620,14 +1620,14 @@
                 0
               ],
               "position": [
-                6089,
+                6374,
                 0,
-                285
+                0
               ],
               "regenerationTimer": [
-                156,
+                441,
                 0,
-                285
+                0
               ],
               "remaining": [
                 1,
@@ -1660,9 +1660,9 @@
                 0
               ],
               "subphase": [
-                896,
+                1181,
                 0,
-                285
+                0
               ],
               "suppressDrop": [
                 740,
@@ -3336,9 +3336,9 @@
           "emptyLinked": 0,
           "firstMismatch": {},
           "fields": {
-            "equal": 9665,
+            "equal": 9794,
             "different": 0,
-            "unavailable": 129,
+            "unavailable": 0,
             "byField": {
               "action": [
                 159,
@@ -3346,14 +3346,14 @@
                 0
               ],
               "animationCursor": [
-                275,
+                318,
                 0,
-                43
+                0
               ],
               "animationFlags": [
-                275,
+                318,
                 0,
-                43
+                0
               ],
               "animationTable": [
                 318,
@@ -3386,9 +3386,9 @@
                 0
               ],
               "imageTimer": [
-                275,
+                318,
                 0,
-                43
+                0
               ],
               "lemonState": [
                 159,

@@ -689,7 +689,18 @@ def semi_fields(actor, slot, details, fields):
             index = (0, 0, 1, 2, 2, 3)[tick]
             script = [0xAB52 + 3 * index, 2 if tick in (0, 3) else 1, 128 if tick == 5 else 0]
         elif state == 2 and type(ticks) is int and 1 <= ticks <= 10:
-            pose = 8 if 5 <= ticks <= 8 else 7
+            # $81:A3D9. The impact has its own countdown. Its final
+            # two entries use the same cell and different script flags.
+            if ticks > 8:
+                index, left = 0, ticks - 8
+            elif ticks > 4:
+                index, left = 1, ticks - 4
+            elif ticks > 2:
+                index, left = 2, ticks - 2
+            else:
+                index, left = 3, ticks
+            pose = 8 if index == 1 else 7
+            script = [0xAB60 + 3 * index, left, 128 if index == 3 else 0]
     fields['semiState'] = native, state
     fields['semiCell'] = cell, pose
     if native in (0, 1):

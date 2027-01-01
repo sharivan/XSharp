@@ -136,7 +136,32 @@ class X1LiveShotTests(unittest.TestCase):
             self.assertEqual((8, 8), fields['phase'])
             self.assertEqual((action, action), fields['action'])
             self.assertEqual((0xBE25, 0xBE25), fields['hitboxPointer'])
-            self.assertIsNone(fields['animationCursor'][1])
+            self.assertEqual(0xAB60 if ticks == 10 else 0xAB69, fields['animationCursor'][1])
+
+    def test_impact_reads_each_script_entry_and_holds_the_last_flag(self):
+        # $AF:AB60..AB6B, including stalls and the boundary between the
+        # two distinct closing entries that both use image zero.
+        actor, slot = buster(1, 23, 2)
+        for ticks, cursor, image, left, flags in (
+                (10, 0xAB60, 0, 2, 0), (9, 0xAB60, 0, 1, 0),
+                (8, 0xAB63, 1, 4, 0), (7, 0xAB63, 1, 3, 0),
+                (7, 0xAB63, 1, 3, 0), (6, 0xAB63, 1, 2, 0), (5, 0xAB63, 1, 1, 0),
+                (4, 0xAB66, 0, 2, 0), (3, 0xAB66, 0, 1, 0),
+                (2, 0xAB69, 0, 2, 128), (1, 0xAB69, 0, 1, 128)):
+            actor['nativeActor']['impactTicks'] = ticks
+            script(slot, 14, image, cursor, left, flags)
+            measured = measurements('shot', actor, slot)
+            for name in ('animationCursor', 'imageTimer', 'animationFlags', 'image', 'semiCell'):
+                self.assertEqual(*measured[name], (ticks, name))
+        for offset, name in [(15, 'animationFlags'), (19, 'imageTimer'), (20, 'animationCursor')]:
+            slot[offset] ^= 1
+            self.assertNotEqual(*measurements('shot', actor, slot)[name])
+            slot[offset] ^= 1
+        for ticks in (None, 0, 11, False):
+            actor['nativeActor']['impactTicks'] = ticks
+            measured = measurements('shot', actor, slot)
+            for name in ('animationCursor', 'imageTimer', 'animationFlags', 'image'):
+                self.assertIsNone(measured[name][1])
 
     def test_historical_records_do_not_infer_unobserved_state(self):
         actor, slot = buster(1, 5, shotRecord=None, pierced=None, contactAge=None)
