@@ -232,9 +232,12 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   e junto às paredes de Gator. Após ajustar o [medidor de vida](p01-x2-moth-life-meter.md)
   e a [apresentação de tarefas](p01-x2-moth-stage-presentation.md), os
   quadros 483 e 484 passaram de 21.926 pixels diferentes a zero. Na
-  saída lógica de Neons, 548 das 917 imagens coincidem. Restam 356
-  pixels no primeiro desvio em 252 e 325 em 485. Em Burner, 204 de 797
-  coincidem e a primeira diferença é a barra da arma em 190.
+  saída lógica, o [capacete na chegada](p01-x2-moth-helmet-teleport.md)
+  corrigiu 815 pixels por entrada entre 252 e 255. Em Neons, 552 das
+  917 imagens coincidem. Restam três pixels em 261 e 325 em 485.
+  Com a [barra da arma](p01-x2-moth-weapon-meter.md), Burner passou
+  de 204 para 446 imagens idênticas em 797 e Slope de uma para 58
+  em 568. Em Burner o primeiro desvio ficou em 260.
   O [controle de Slope](p01-x2-moth-progress-schemas.md) separa as 318
   rotinas históricas das 179 medições adicionais de SHIELD.
 * **X2, CF-0.** A [medição das duas entradas](x2-mechaniloid.md#the-transfer-boundary)
@@ -263,7 +266,9 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   [104 visitas de abertura](x2-mechaniloid-ports.md#opening-script-before-motion),
   as [203 em movimento](x2-mechaniloid-ports.md#moving-hatch-before-the-stationary-wait)
   e as 162 esperas conferem desde o [contato inicial](x2-mechaniloid-ports.md#first-contact-with-the-hatch)
-  em 5155 e 6602. A [descida](x2-mechaniloid-ports.md#downward-scroll-and-first-enemy-reservation)
+  em 5155 e 6602. A [aproximação](x2-mechaniloid-ports.md#before-the-hatch-appears)
+  acrescenta as 49 telas anteriores, desde 5128 e 6580, sem recarregar
+  a memória. A [descida](x2-mechaniloid-ports.md#downward-scroll-and-first-enemy-reservation)
   gera 54 filas de mapa e reserva o inimigo em 5225 e 6673.
   No [retorno jogável](x2-mechaniloid-ports.md#returning-control-to-the-live-stage),
   o contato com o chão ocorre na visita 77. Altura, velocidade e câmera
@@ -316,7 +321,12 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   [contato com a hélice](p02-x3-rotor-contact.md) elevam o total para
   3.716. A [queda sem pose de tiro](p02-x3-unarmed-fall.md) e a
   [fase ativa do escudo](p02-x3-dry-parent.md) acrescentam 601 visitas.
-  Conferem 4.317 das 5.481 e há 1.164 sem estimativa.
+  A [primeira varredura](p02-x3-dry-first-scan.md), a
+  [perda do vínculo](p02-x3-lost-muzzle.md), a
+  [saída do dash aéreo](p02-x3-horizontal-recovery.md), as
+  [reservas de Crablaster](p02-x3-crab-reservations.md) e o
+  [contato do escudo](p02-x3-crab-feedback.md) acrescentam outras 38.
+  Conferem 4.355 das 5.481 e há 1.126 sem estimativa.
   A direção e o temporizador coincidem nas 5.481 visitas disponíveis.
   Com o [recorte dos fragmentos](p02-x3-fragment-clipping.md),
   o custo de CX4 coincide nas 398 tarefas. Os 11.032 pedidos do braço coincidem.
@@ -354,7 +364,8 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   As [15.451 ocupações](p04-x3-catfish-capsule-slots.md) têm 100.361 campos
   iguais e 1.814 sem leitura. Nas listas salvas, 8.430 pares conferem e 2.964
   não têm leitura. A [fila observada na CPU](p04-x3-catfish-climb-live.md)
-  confirma 10.790 pares ativos, incluindo os três dos dois tiros em 374 antes da remoção em 375. A [proteção durante a espera](p04-x3-catfish-capsule-dispatch.md)
+  confirma 10.790 pares ativos. Dois tiros ainda aparecem em três pares
+  em 374 antes da remoção em 375. A [proteção durante a espera](p04-x3-catfish-capsule-dispatch.md)
   e o controlador coincidem nos 1.364 estados. A família de estado bruta
   ainda tem 523 lacunas. Faltam a imagem final e os campos sem referência.
   A gravação termina antes da aquisição. No [percurso do coração](p04-x3-catfish-heart-actors.md),
@@ -391,7 +402,9 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   Os [medidores](p04-x3-camera-meters.md) conferem nas mesmas 2.537
   visitas, com 24.998.708 ciclos. As [seis filas de desenho](p04-x3-camera-queues.md)
   fornecem 7.611 registros fixos e 7.708 ponteiros. Conferem 17.790
-  pares na mesma camada.
+  pares na mesma camada. As [imagens fixas](p04-x3-camera-fixed-images.md)
+  e as [dos atores](p04-x3-camera-actor-images.md) conferem nos 122.552
+  bytes enviados ao CX4.
   Na [apresentação](p04-x3-capsule-window-display.md), acertamos o
   atraso da máscara e do texto. As 305 texturas enviadas conferem em
   17.604.608 posições. O teste de restauração cobre a
@@ -425,6 +438,8 @@ Em nove replays independentes com a mesma compilação do .NET 9 neste
 sandbox, usar `DOTNET_TieredPGO=0` apenas nos processos de coleta
 reduziu o tempo de CPU de 99,392 s para 81,154 s. Os nove arquivos
 comprimidos, com 13.740 registros ao todo, ficaram idênticos byte a byte.
+O [ensaio em duas filas](bizhawk-capture-speed.md#replays-independentes-no-sandbox)
+reduziu o tempo de parede de 104 s para 45 e 62 s, com os mesmos bytes.
 Repita o controle ao mudar o ambiente ou o modo de captura.
 
 Leia o [guia de ambiente](../../development/cloud-resume.md) para localizar

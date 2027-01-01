@@ -144,6 +144,33 @@ o deslocamento relativo negativo, as duas larguras e a troca de imagem.
 Para repetir esses controles, execute
 `python -B tools/parity/test_native_probe.py` na raiz do XSharp.
 
+## Replays independentes no sandbox
+
+Em 01/01/2027, com quatro núcleos disponíveis para toda a tarefa, os
+nove replays locais do XSharp usaram o mesmo binário do .NET 9 e
+`DOTNET_TieredPGO=0`. A entrada de cada processo se limitou ao estado
+inicial e aos controles do filme. A saída de áudio permaneceu muda.
+
+* A primeira fila executou Heart Tank, Climb, Slope Jumps e Frost Shield.
+* A segunda executou Catfish Begin, Neons to Heart Tank, Burner, Begin
+  with Neons e Tornado Fang.
+
+Em série, a coleta levou 104 s. Com dois processos simultâneos, levou
+45 s e 62 s em duas execuções. Havia outras suítes ativas durante as
+medições. São tempos de parede do lote neste ambiente. A comparação
+com `cmp` confirmou que cada um dos nove arquivos gzip era idêntico ao
+correspondente em série nas duas passagens, totalizando 13.740 registros
+por execução.
+
+Para repetir a verificação, separe as saídas por execução e reserve
+`TMPDIR`, `LOCALAPPDATA` e `XDG_DATA_HOME` próprios para cada fila.
+Capture o retorno de cada processo com `wait` e verifique os nove
+arquivos completos antes de reutilizar o lote. Se houver diferença,
+isole o caso em série. Preserve a ordem interna de cada filme, o
+registro inicial e as retenções. Essa divisão vale para processos do
+XSharp com entradas independentes. A captura de referência no BizHawk
+segue os controles específicos do núcleo e do caminho de vídeo.
+
 ## Releitura de replays locais
 
 Com Python 3.14, o [comparador de cena](../../../tools/parity/compare_movie_scene.py)
