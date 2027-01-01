@@ -36,6 +36,22 @@ public sealed class X3FrostBurstClockTests
         Assert.Equal(12152, work);
     }
 
+    [Theory]
+    [InlineData(0, 8476, 8320)]
+    [InlineData(2, 9868, 9712)]
+    [InlineData(39, 32218, 32152)]
+    [InlineData(40, 31432, 31396)]
+    public void MissingGunStartsAtTheReturnFromTheProjectileScan(int used, int work, int aligned)
+    {
+        var clock = new X3FrostBurstClock(0x10D8, (1UL << used) - 1, 0);
+        int add = System.Math.Min(40 - used, 4);
+        var result = ((1UL << (used + add)) - 1, (byte)add);
+        Assert.Equal(result, clock.MissingGun(out int clocks));
+        Assert.Equal(work, clocks);
+        Assert.Equal(result, (clock with { Page = 0x1200 }).MissingGun(out clocks));
+        Assert.Equal(aligned, clocks);
+    }
+
     [Fact]
     public void ARecordInTheNextPoolIsNotAnEffect()
     {

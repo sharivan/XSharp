@@ -25,6 +25,15 @@ internal readonly record struct X3FrostBurstClock(ushort Page, ulong Occupied, b
         return Allocate(extra, ref clocks);
     }
 
+    // $01:BC2D after the late scan. $018C24 cannot find a muzzle
+    // for the new pose. $01:BD9E allocates from the old location.
+    public (ulong Occupied, byte Count) MissingGun(out int clocks)
+    {
+        int extra = (Page & 255) == 0 ? 0 : 6;
+        clocks = 1804 + 6 * extra + 4 * 438;
+        return Allocate(extra, ref clocks);
+    }
+
     private (ulong Occupied, byte Count) Allocate(int extra, ref int clocks)
     {
         if ((Occupied >> 40) != 0) throw new ArgumentOutOfRangeException(nameof(Occupied));

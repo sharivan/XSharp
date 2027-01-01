@@ -178,3 +178,25 @@ class IcePass(unittest.TestCase):
                     trace, _ = measured(q, BODY, 0x04CB74)
                     self.assertEqual((12, 0, 0) if lock else (128, 2, 1),
                                      (q.byte(BODY+39), trace.count(0x04CC5C), trace.count(0x04CEDC)))
+
+    def test_lost_muzzle_bursts_from_the_previous_location_after_interception(self):
+        for used, after_scan, aligned in ((0, 8476, 8320), (2, 9868, 9712),
+                                         (39, 32218, 32152), (40, 31432, 31396)):
+            for page in (ARM, 0x1200):
+                for routine in (2, 6):
+                    with self.subTest(used=used, page=page, routine=routine):
+                        p = deepcopy(self.ready)
+                        for i in range(64):
+                            p.put(page + i, p.byte(ARM + i))
+                        p.put(page + 1, routine)
+                        p.put(0x09EF, 27)
+                        for i in range(40):
+                            p.put(0x1818 + 32*i, int(i < used))
+                        before = p.word(page+5), p.word(page+8)
+                        trace, clocks = measured(p, page, 0x01BAC8)
+                        start = trace.index(0x01BC2D)
+                        self.assertEqual((10, 0, 358), (p.byte(page+1), p.byte(page+2), p.word(page+58)))
+                        self.assertEqual(before, (p.word(page+5), p.word(page+8)))
+                        self.assertEqual((1, 4, 0), tuple(trace.count(pc) for pc in (0x04CC0E, 0x02D9A8, 0x02D636)))
+                        self.assertEqual(min(4, 40-used), p.byte(0x0A82))
+                        self.assertEqual(after_scan if page == ARM else aligned, sum(clocks[start:]))

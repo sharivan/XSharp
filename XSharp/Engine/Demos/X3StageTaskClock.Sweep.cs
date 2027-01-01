@@ -357,10 +357,12 @@ internal sealed partial class X3StageTaskClock
         // then checks that old shape against each updated projectile.
         private bool Carry(ushort page, Actor old, Actor now)
         {
-            if (now.WaitingForIce || !old.Carried || now.Support != old.Support - 1 ||
+            var parent = (X3FrostShieldWeapon)now.Owner;
+            if (!old.Carried || parent.DispatchRoutine is not (2 or 6) ||
+                parent.TraceController is not { Timer: int timer } || timer != old.Support - 1 ||
                 shots[(page - 0x10D8) / 64] is not { } shot) return false;
             int visited = 0;
-            int winner = ((X3FrostShieldWeapon)now.Owner).InterceptedSlot;
+            int winner = parent.InterceptedSlot;
             int? clear = null;
             for (ushort address = 0x1318; address < 0x1518; address += 64)
             {
@@ -396,13 +398,19 @@ internal sealed partial class X3StageTaskClock
             if (winner >= 0 && !clear.HasValue) return false;
             // $01:BCFE restores dry phase four without clearing routine
             // six. A receiver can set it just before this late dispatch.
-            bool feedback = now.Owner is X3FrostShieldWeapon { TraceController: { Routine: 6 } };
-            bodies += 370 + (feedback ? 254 : 0) + 162 + (clear ?? 1830 + 110 * visited);
+            bodies += 370 + (parent.DispatchRoutine == 6 ? 254 : 0) + (clear ?? 1830 + 110 * visited);
             // $01:8C24 sign-extends each gun offset before mirroring
             // the horizontal coordinate. Use the unmirrored pair.
             byte image = (byte)after.Actors[PlayerPage].Image;
-            if (!X3BusterControl.TryGunOrigin(default, image, false, out var gun)) return false;
-            bodies += (now.Right ? 958 : 926) + (gun.X < 0 ? 18 : 0) + (gun.Y < 0 ? 18 : 0);
+            if (!X3BusterControl.TryGunOrigin(default, image, false, out var gun))
+            {
+                if (!now.WaitingForIce || !old.Visible || now.Visible || old.Motion != now.Motion)
+                    return false;
+                var burst = new X3FrostBurstClock(page, small, iceCount);
+                return Fragments(burst.MissingGun(out int work), work);
+            }
+            if (now.WaitingForIce || now.Support != timer) return false;
+            bodies += 162 + (now.Right ? 958 : 926) + (gun.X < 0 ? 18 : 0) + (gun.Y < 0 ? 18 : 0);
             Draw(page, now, now);
             return true;
         }

@@ -28,6 +28,9 @@ public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, 
     internal X3FrostShieldControl.State Flight => !Charged && normal.Alive ? normal.Snapshot : default;
     internal ushort FlightBox => normal.HitboxAddress;
     internal int InterceptedSlot => charge.InterceptedSlot;
+    // A failed attachment overwrites the routine after the late scan.
+    [field: XSharp.Serialization.NotSerializable]
+    internal byte DispatchRoutine { get; private set; }
     // $01:BC0F sets +$30 before trying to allocate the child.
     // Cancelling an already formed shield leaves it unchanged.
     internal byte? DryReceiverLock => Charged && !Detached ? charge.ReceiverLock : null;
@@ -183,6 +186,7 @@ public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, 
         int w = camera.Width.Floor(), h = camera.Height.Floor();
         if (Charged)
         {
+            DispatchRoutine = charge.Routine;
             var input = ShieldInput(player);
             // The late increment occurs before the socket lookup. Losing
             // the socket still preserves this tick of the firing timer.

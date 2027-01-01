@@ -52,11 +52,21 @@ internal sealed partial class X3StageTaskClock
                 return false;
             bool coast = fall && now.Motion.Vx == 0 && (input.Held & 0x300) == 0;
             bool neutralFall = fall && old.Image is >= 25 and <= 27 && now.Image is >= 25 and <= 27;
-            if (fall && (old.Right != now.Right || old.Motion.Vy >= 0 || old.Motion.Vy < -1408 ||
-                now.Motion.Vy != old.Motion.Vy - 64 || (input.Held & 0x800) != 0 ||
-                !coast && old.Motion.Vx != now.Motion.Vx || (neutralFall ? before.Shooting != after.Shooting :
-                    !carried || old.Image is < 34 or > 36 || now.Image is < 34 or > 36)))
-                return false;
+            bool resumeFall = fall && old.Image == 57 && now.Image == 27 && old.Motion.Vx == 0;
+            if (fall)
+            {
+                if (old.Right != now.Right || old.Motion.Vy > 0 || old.Motion.Vy < -1408 ||
+                    now.Motion.Vy != old.Motion.Vy - 64 || (input.Held & 0x800) != 0)
+                    return false;
+                if (resumeFall)
+                {
+                    if (!carried || !before.Shooting || after.Ticks != 3) return false;
+                }
+                else if (old.Motion.Vy == 0 || !coast && old.Motion.Vx != now.Motion.Vx ||
+                    (neutralFall ? before.Shooting != after.Shooting :
+                        !carried || old.Image is < 34 or > 36 || now.Image is < 34 or > 36))
+                    return false;
+            }
             if (cancel && (!carried || old.Right != now.Right || old.Motion.Vy <= 0 || now.Motion.Vy != -64 ||
                 old.Motion.Vx != now.Motion.Vx || old.Image is not (32 or 33) || now.Image != 34 ||
                 (input.Held & 0x8800) != 0 || (input.Previous & 0x8000) == 0))
@@ -254,7 +264,10 @@ internal sealed partial class X3StageTaskClock
             }
             else if (airborne)
             {
-                var air = new X3AirActionClock(action, (byte)(input.Held >> 8 & 3), 0, (ushort)System.Math.Abs((int)old.Motion.Vx),
+                // $04:8BB3 clears the current speed. The steering
+                // branch at $8508 can still use the saved dash speed.
+                int speed = resumeFall ? x.Physics.DashSpeed.RawValue >> 8 : System.Math.Abs((int)old.Motion.Vx);
+                var air = new X3AirActionClock(action, (byte)(input.Held >> 8 & 3), 0, (ushort)speed,
                     old.Motion.Vx, startMotion.Vy, -1408, 0);
                 var next = air.Advance(out int work);
                 if (next.Vx != now.Motion.Vx) return false;
@@ -263,6 +276,13 @@ internal sealed partial class X3StageTaskClock
                 // the arm has returned to the unarmed fall script.
                 movement += work + (rise && freeArm || neutralFall && !before.Shooting ? 0 : 60);
                 if (cancel) movement += air.JumpRelease(now.Right);
+                if (resumeFall)
+                {
+                    // $04:84DA consumes +$87 bit two. Select the final
+                    // fall cell before the common tick consumes one count.
+                    movement += 122 + 74 + 512 + 236 + 92 + 42 + 272 - 76 - 250;
+                    display += X3AnimationStart.BaseCycles;
+                }
             }
             if (preWalk)
             {
@@ -372,7 +392,7 @@ internal sealed partial class X3StageTaskClock
             {
                 // $04:A680..A686 clear +01 on all three armor slots
                 // when the player installs a new movement script.
-                rebindArmor = firstRise || cancel || start || enterWalk;
+                rebindArmor = firstRise || cancel || resumeFall || start || enterWalk;
                 Tick(PlayerPage, old, now, rebindArmor);
                 // The walk reaches $3F:CEFE. Only the image read at
                 // $04:B9A7 crosses the page on that three-byte entry.
