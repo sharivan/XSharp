@@ -30,6 +30,31 @@ public sealed class X3ChargedFrostShieldTests
     }
 
     [Theory]
+    [InlineData(64, true)]
+    [InlineData(160, false)]
+    public void AttachmentPreservesSpeedWordsUntilTheWetSelector(int water, bool wet)
+    {
+        var carried = new X3ChargedFrostShieldControl();
+        Vector residue = (-2.5, 1.125);
+        carried.Begin((126.25, 94.5), true, false, residue);
+        var input = Dry with { WaterY = water };
+        for (int i = 0; i < 10; i++)
+        {
+            carried.Step(input, Air);
+            Assert.Equal(residue, carried.Velocity);
+        }
+        var at = carried.Origin;
+        carried.Step(input, Air);
+        Assert.Equal(at, carried.Origin);
+        Assert.Equal(wet ? 6 : 2, carried.Phase);
+        Assert.Equal(wet ? Vector.NULL_VECTOR : residue, carried.Velocity);
+
+        var child = new X3ChargedFrostShieldControl();
+        child.Begin(at, false, true, residue);
+        Assert.Equal(new Vector(-1, -3), child.Velocity);
+    }
+
+    [Theory]
     [InlineData(4, 0, true, 960)]
     [InlineData(11, 4095, true, 2096)]
     [InlineData(11, 4096, true, 512)]

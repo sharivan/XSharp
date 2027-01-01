@@ -151,6 +151,31 @@ public sealed partial class LadderGapPhysicsTests
         Assert.True(player.Landing);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X3SparkRecoilInAirBindsNeutralFallBeforeClearingTheFiringSelector(bool lateArm)
+    {
+        var player = BeginX3SparkRecoil(left: false, airborne: true, firing: true);
+        using var sheet = player.CurrentAnimation.SpriteSheet;
+        for (int age = 1; age <= 30; age++)
+        {
+            player.Tick(Keys.NONE, animate: true);
+            if (age == 1 && lateArm)
+                SetX3FiringTimer(player, 1);
+        }
+
+        player.Tick(Keys.NONE, animate: true);
+        Assert.True(player.Falling && player.Shooting);
+        Assert.True(player.AirPresentation is { Image: 25, Ticks: 4 });
+        player.Tick(Keys.NONE, animate: true);
+        Assert.Equal(lateArm, player.Shooting);
+        Assert.True(player.AirPresentation is { Image: 25, Ticks: 3 });
+        player.Tick(Keys.NONE, animate: true);
+        Assert.True(player.Landing);
+        Assert.False(player.Shooting);
+    }
+
     [Fact]
     public void X3SparkRecoilProtectsTheExitPassBeforeAcceptingSteering()
     {

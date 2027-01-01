@@ -74,6 +74,12 @@ public partial class Player
         if (armorAirDashMotionPrepared && armorAirDashEntryUpward)
             return ArmorAirDash.UpwardGunImage;
         if (lostArm) return 27;
+        // $01:BD43 uses the submitted image. A ground request retains
+        // its outgoing socket even after the movement state has changed.
+        if (!horizontal && UsesX3GroundPresentation && Shooting && X3ContactShot == null &&
+            (X3LandingPresentation?.Image ?? MovementRequestPresentation?.Image ??
+             X3StandingShotPresentation?.Image) is byte pose)
+            return pose;
         if (!horizontal || Physics is MegaManX3PhysicsProfile && Engine.PlayerProfile.UsesLegacyVisualProjection)
             return X3HeldGunPose(drill: false);
         // Other profiles can equip X3 boots without using the X3 animation clock.

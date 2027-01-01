@@ -1419,10 +1419,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         var previousAnimation = CurrentAnimation;
         int? ladderFrame = enteringTopClimb && Physics is StrictMegaManXPhysicsProfile && OnLadderOnly &&
             CurrentAnimationName == "LadderMoving" ? previousAnimation.CurrentFrame : null;
+        x3RecoilFallRow = state == PlayerState.FALL && TakingDamage &&
+            startedRecoilProtection && Shooting && UsesX3RecoilClock;
         this.state = state;
         stateDirection = direction;
 
-        var animation = GetAnimation(state, Shooting);
+        var animation = GetAnimation(state, Shooting && !x3RecoilFallRow);
         if (animation != CurrentAnimation)
         {
             CurrentAnimation = animation;
@@ -4185,6 +4187,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private void RefreshAnimation()
     {
+        x3RecoilFallRow = false;
         CurrentAnimation = GetAnimation(state, Shooting);
     }
 

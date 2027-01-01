@@ -12,6 +12,10 @@ public partial class Player
 
     private bool UsesX3RecoilClock => UsesX23RecoilClock && Physics is MegaManX3PhysicsProfile;
 
+    // $04:86AE binds row $55 directly. A later state or firing
+    // request reselects the row from +$6F.
+    [XSharp.Serialization.NamedSnapshotOnly] private bool x3RecoilFallRow;
+
     // The unarmored script has a separate trace field.
     internal X1AirPose? X3RecoilPresentation => TakingDamage && UsesX3RecoilClock && !UsesBodyRecoil
         ? RecoilCell(TakingDamageFrameCounter) : null;
@@ -51,7 +55,9 @@ public partial class Player
             // Airborne recovery binds the initial falling cell immediately.
             // The next dispatch resumes steering and the retained fall speed.
             TakingDamageFrameCounter = 0;
-            Shooting = false;
+            // X3 leaves +$6F alone. The next regular controller
+            // visits consume the remaining +$50 before clearing it.
+            if (!UsesX3RecoilClock) Shooting = false;
             SetState(PlayerState.FALL, 0);
             skipGroundSupportLossMotion = true;
         }

@@ -76,7 +76,9 @@ public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, 
         {
             previousAirDash = false;
             charge = new();
-            charge.Begin(Origin, Direction == Direction.RIGHT, Detached);
+            var retained = WeaponSlots is { Pool.UsesNativeSlots: true } slots
+                ? slots.RetainedVelocity(this) : Vector.NULL_VECTOR;
+            charge.Begin(Origin, Direction == Direction.RIGHT, Detached, retained);
             // $01:BB0F advances the held animation during allocation, unlike the child.
             if (!Detached)
             {
@@ -101,7 +103,7 @@ public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, 
     {
         // $02:D933 only clears the lifecycle bytes. A carried shield
         // updates its attachment point without writing either speed word.
-        if (Alive && !Charged && WeaponSlots is { Pool.UsesNativeSlots: true } slots && slots.Pool.TryGetOwnedSlot(Index, out _))
+        if (Alive && WeaponSlots is { Pool.UsesNativeSlots: true } slots && slots.Pool.TryGetOwnedSlot(Index, out _))
         {
             slots.Pool.WriteRetainedWord(Index, 0x1A, unchecked((ushort)(Velocity.X.RawValue >> 8)));
             slots.Pool.WriteRetainedWord(Index, 0x1C, unchecked((ushort)(-Velocity.Y.RawValue >> 8)));

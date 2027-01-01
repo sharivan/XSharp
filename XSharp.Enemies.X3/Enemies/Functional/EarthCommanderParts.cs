@@ -156,6 +156,11 @@ public abstract class EarthCommanderReceiver : EarthCommanderSprite, IX3WeaponTa
 
 public sealed class EarthCommanderFragment : X3ShatterPiece
 {
+    // $07:9B68 and $04:EBD8 both select queue 2 before $02:D9E5
+    // copies the selector into +$12 of each newly claimed record.
+    protected override byte? OriginalObjectQueue => 2;
+    protected override int? ObjectSubmissionIndex => X3SubmissionOrder(ShatterSlot);
+
     [Precache]
     internal static void Precache() { }
 

@@ -349,6 +349,7 @@ public sealed class X3FrostShieldTests
         Assert.True(control.DebrisRequested);
         Assert.Equal((byte)0x2C, control.SoundRequested);
         Assert.Equal(10, control.Snapshot.Routine);
+        Assert.False(control.Visible);
     }
 
     private sealed class SourceFactAttribute : FactAttribute

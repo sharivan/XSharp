@@ -59,7 +59,10 @@ public sealed class X3ChargedFrostShieldControl
         y += delta.Y.RawValue >> 8;
     }
 
-    public void Begin(Vector gun, bool right, bool detached = false)
+    public void Begin(Vector gun, bool right, bool detached = false) =>
+        Begin(gun, right, detached, Vector.NULL_VECTOR);
+
+    internal void Begin(Vector gun, bool right, bool detached, Vector retainedVelocity)
     {
         if (Alive) throw new InvalidOperationException("Charged Frost Shield is already active.");
         ClearRequests();
@@ -72,8 +75,10 @@ public sealed class X3ChargedFrostShieldControl
         Routine = 2;
         Phase = child ? (byte)12 : (byte)0;
         Timer = child ? 180 : 360;
-        vx = child ? Face(256) : (short)0;
-        vy = child ? (short)768 : (short)0;
+        // The muzzle writes coordinates only. The child initializes both
+        // speed words, while a new parent keeps the slot's previous values.
+        vx = child ? Face(256) : (short)(retainedVelocity.X.RawValue >> 8);
+        vy = child ? (short)768 : (short)(-retainedVelocity.Y.RawValue >> 8);
         animation.Set(0x10, child ? (byte)15 : (byte)10);
     }
 
@@ -200,6 +205,7 @@ public sealed class X3ChargedFrostShieldControl
                 if (animation.Marker && Remaining == 1)
                 {
                     wet = (y >> 8) >= input.WaterY;
+                    if (wet) vx = vy = 0;
                     Phase = wet ? (byte)6 : (byte)2;
                     animation.Set(0x10, wet ? (byte)13 : (byte)12);
                 }

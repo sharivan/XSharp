@@ -27,6 +27,8 @@ public abstract class X3ShatterPiece : SpriteEffect
     [XSharp.Serialization.SnapshotMember(LegacyKey + nameof(initializedFrame))]
     private long initializedFrame;
 
+    protected ushort ShatterSlot => slot.Address;
+
     public override bool UpdateAfterCamera => true;
     public override bool InitializeInCurrentUpdate => true;
 

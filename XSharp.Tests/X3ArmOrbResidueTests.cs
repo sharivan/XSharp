@@ -61,6 +61,21 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void X3ArmOrbResidueLeavesEachHistoryPageInTheNextOwnersRecord()
+    {
+        var (pool, owner) = PrepareOrbResidue(1, 1, 1, 1);
+        var parts = LaunchOrbResidueVolley(owner);
+        ushort[] pages = [0, 0xBA00, 0xB900, 0xB800];
+        Assert.Equal(pages, parts.Select(part => pool.ReadRetainedWord(part.Index, 0x39)));
+        foreach (var part in parts) part.Kill();
+        for (int i = 0; i < pages.Length; i++)
+        {
+            Assert.True(pool.TryAllocateAt(1000 + i, i, out _));
+            Assert.Equal(pages[i], pool.ReadRetainedWord(1000 + i, 0x39));
+        }
+    }
+
+    [Fact]
     public void X3ArmOrbResidueClimbRetainsIndependentCountsAcrossTheTwoVolleys()
     {
         var (pool, owner) = PrepareOrbResidue(4, 2, 1, 1);

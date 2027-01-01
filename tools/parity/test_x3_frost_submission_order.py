@@ -72,6 +72,20 @@ class FrostOrder(unittest.TestCase):
             self.assertEqual(groups[3], (0xD98,))
             self.assertEqual(groups[4], (0x1318, active + 128, active + 192))
 
+    def test_earth_commander_and_rotor_submit_debris_to_the_same_list(self):
+        for sample, caller, first, images in ((2034, 0x079B6A, 0x18D8, (25, 25, 26, 26)),
+                                              (2044, 0x04EBDA, 0x1978, (25, 26))):
+            trace = self.submit(sample)
+            self.assertLess(trace.index(caller), trace.index(0x02D9E5, trace.index(caller)))
+            for i, image in enumerate(images):
+                slot = first + 32*i
+                self.assertEqual((trace.memory[slot+10], trace.memory[slot+18],
+                                  trace.memory[slot+23] & 127), (0x2B, 2, image))
+                self.assertNotIn(slot, trace.packed)
+        for t, slots in ((2035, (0x18D8, 0x1918)), (2036, (0x18F8, 0x1938)),
+                         (2045, (0x18D8, 0x1918, 0x1998)), (2046, (0x18F8, 0x1938, 0x1978))):
+            self.assertEqual(self.submit(t).groups[2], slots)
+
     def test_initialization_precedes_the_first_submission(self):
         for t in (242, 691):
             self.assertNotIn(0xD58, self.submit(t).packed)

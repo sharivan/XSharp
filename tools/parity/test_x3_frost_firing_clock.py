@@ -234,9 +234,9 @@ class ManagedFiring(unittest.TestCase):
         self.assertEqual((len(over), over[0]), (1026, 2842))
         # The diagnostic projects $FF for an inactive selector. The CPU
         # can still retain a zero timer during and just after recoil.
-        self.assertEqual(timer, expand((3183, 3214), (3591, 3592)))
+        self.assertEqual(timer, expand((3183, 3214)))
         self.assertEqual(active, timer)
-        self.assertEqual(selector, [3591, 3592])
+        self.assertEqual(selector, [])
 
     def test_each_exit_matches_the_late_write_instead_of_the_control_mutation(self):
         for shifted in (False, True):
@@ -251,14 +251,19 @@ class ManagedFiring(unittest.TestCase):
                     if v.late.shooting != (r[SELECTOR] == 0):
                         selector.append(t)
             if shifted:
-                self.assertEqual(timer, expand((3166, 3214), (4976, 4992), (3561, 3591),
+                self.assertEqual(timer, expand((3166, 3214), (4976, 4992), (3561, 3592),
                                                (4117, 4150), (5385, 5408)))
-                self.assertEqual(selector, expand((3167, 3214), (4977, 4992), (3591, 3591),
+                self.assertEqual(selector, expand((3167, 3214), (4977, 4992), (3592, 3592),
                                                   (4134, 4150), (5404, 5408)))
             else:
-                self.assertEqual(timer, expand((3183, 3214), (3591, 3592)))
-                self.assertEqual(selector, [3591, 3592])
+                self.assertEqual(timer, expand((3183, 3214)))
+                self.assertEqual(selector, [])
         end = self.run_data[3591]
         self.assertEqual((end.main[0], end.before.shooting, end.player.shooting,
-                          end.before.counter, end.player.counter), ("FALL", 1, 0, 15, 15))
+                          end.before.counter, end.player.counter), ("FALL", 1, 1, 15, 15))
+        # The neutral fall at $04:86AE does not clear the selector. Only
+        # the later underflow at $04:A5E6 can retire it.
+        for t, timer, shooting in ((3591, 1, 1), (3592, 0, 1), (3593, 255, 0)):
+            v = self.run_data[t]
+            self.assertEqual((v.main[1][0], v.late.shooting), (timer, shooting), t)
         self.assertEqual((visits[3591][1][TIMER], visits[3591][1][SELECTOR]), (0, 0))

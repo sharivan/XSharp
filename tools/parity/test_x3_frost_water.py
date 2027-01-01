@@ -85,6 +85,18 @@ class FrostWater(unittest.TestCase):
         cls.image = asm.load_game("X3")
 
 
+    def test_only_the_wet_selector_overwrites_the_carried_speed_words(self):
+        residue = (0xFFB1, 0xFE76)
+        for y, expected in ((960, residue), (961, (0, 0))):
+            p = charged_fall(self.image, y)
+            for field, value in zip((26, 28), residue):
+                p.put(ARM + field, value, 2)
+            for visit in range(11):
+                tick(p, visit)
+                self.assertEqual((p.word(ARM + 26), p.word(ARM + 28)),
+                                 residue if visit < 10 else expected)
+            self.assertEqual(p.word(ARM + 8), y - 1)
+
     def test_arm_attachment_classifies_the_selector_visit(self):
         for y, wet in ((960, 0), (961, 1)):
             p = _armed(charged_fall(self.image, y), 0, 10)

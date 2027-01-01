@@ -226,6 +226,9 @@ public sealed class X3FrostShieldControl
 
     private void BreakIce()
     {
+        // The break bypasses the display pass. The slot survives until
+        // the following dispatch, but the grounded image is no longer sent.
+        Visible = false;
         routine = 10;
         RequestFragments();
     }

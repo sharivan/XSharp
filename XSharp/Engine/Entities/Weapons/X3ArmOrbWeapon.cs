@@ -126,6 +126,8 @@ public sealed class X3ArmOrbWeapon : X3BusterWeapon
             control.InitializeOrbiter(Variant, Direction == Direction.RIGHT, Origin, Engine.Camera.Left.Floor(),
                 Engine.Camera.Top.Floor(), SlotContactInhibitor);
             historyFrame = -1;
+            // $01:C2D0 selects the history page. +$3A survives slot release.
+            ShotSlots?.Pool.WriteRetainedWord(Index, 0x39, (ushort)((0xB7 + Variant) << 8));
             X3ArmOrbTrail.Emit(this);
         }
         Sync();

@@ -14,7 +14,7 @@ HITS = ((3182, 0x0D58, 6, 22, 2, 0x0206, 0x0253), (3560, 0x13D8, 9, 20, 3, 0x020
 PLAYER, PARENT = 0x09D8, 0x10D8
 WATCH = {0x04CD74, 0x04CD77, 0x04CE04, 0x04CE0D, 0x04CE26, 0x0390BF,
          0x04B900, 0x04863E, 0x04865F, 0x04AF7F, 0x04AF84, 0x048696,
-         0x0481F4, 0x0481FC, 0x04A5E0, 0x01BBF1, 0x01BC02, 0x02D9BB}
+         0x0481F4, 0x0481FC, 0x04A5E0, 0x04A5E6, 0x01BBF1, 0x01BC02, 0x02D9BB}
 
 
 class RecoilProbe(TaskProbe):
@@ -38,7 +38,7 @@ class Recoil(unittest.TestCase):
         cls.events = defaultdict(list)
         for t, *_ in HITS:
             # Independent windows. Each starts at the preceding scheduler wait.
-            for start, end in ((t, t + 2), (t + 30, t + 32), (t + 90, t + 91)):
+            for start, end in ((t, t + 2), (t + 30, t + 33), (t + 90, t + 91)):
                 for i, p in replay_tasks(image, cls.scene, start, end, vectors(FROST), prepare=RecoilProbe):
                     cls.events[i].extend(p.events)
                     p.events.clear()
@@ -88,3 +88,14 @@ class Recoil(unittest.TestCase):
         self.assertEqual((word(r, PARENT + 1), word(r, PARENT + 58), r[0x0A82]), (10, 350, 4))
         self.assertEqual([self.scene.sample(t)[0x0A28] for t in range(3561, 3592)], [1] * 31)
         self.assertEqual(timer(3592), [(0x04A5E0, PLAYER, 1, 0)])
+
+    def test_neutral_fall_binds_before_the_arm_selector_expires(self):
+        for t, action, image, ticks, remaining, selector in (
+                (3590, 0x020E, 51, 4, 1, 0),
+                (3591, 0x0208, 25, 4, 1, 0),
+                (3592, 0x0208, 25, 3, 0, 0),
+                (3593, 0x020A, 28, 2, 255, 80)):
+            r = self.scene.sample(t)
+            self.assertEqual((word(r, PLAYER + 2), r[PLAYER + 23] & 127, r[PLAYER + 19],
+                              r[PLAYER + 0x50], r[PLAYER + 0x6F]), (action, image, ticks, remaining, selector))
+        self.assertIn((0x04A5E6, PLAYER, PLAYER + 0x6F, 0, 80, 8, 8), self.events[3593])
