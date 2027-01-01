@@ -49,10 +49,23 @@ internal readonly record struct X3PlayerIdleClock(byte Phase, byte Resume, byte 
 
     private static int BeforeFire(bool resuming) => 326 + (resuming ? 90 : 52) + 216 + 136 + 84;
 
-    internal static int FiringExpiry(bool resuming) => BeforeFire(resuming) + 106 + 138 + 130;
+    internal static int WalkRequest(bool wasRight, bool right, bool firing, bool expiry)
+    {
+        // $04:A62A stores the request in +$69. $C9E3 still reads the
+        // incoming facing from +$11 for both corner probes. Terrain
+        // owns their lookups. $8331..8363 commits action 2, phase 0.
+        int select = 98 + (right ? 188 : 134);
+        int corners = 78 + (wasRight ? 450 : 474) + 336 + 114;
+        return 326 + select + corners + 78 + 102 + 120 + 68 + 84 + FireTail(firing, expiry);
+    }
+
+    private static int FireTail(bool firing, bool expiry) =>
+        expiry ? 106 + 138 + 130 : (firing ? 112 : 52) + 24 + 62 + 42;
+
+    internal static int FiringExpiry(bool resuming) => BeforeFire(resuming) + FireTail(false, true);
 
     internal static int Continuing(bool resuming, bool firing) =>
-        BeforeFire(resuming) + (firing ? 112 : 52) + 24 + 62 + 42;
+        BeforeFire(resuming) + FireTail(firing, false);
 
     private static X3AnimationTick StartIdle(ReadOnlySpan<byte> bank3F, ref int clocks) =>
         X3AnimationStart.Install(0x09D8, 0, 0x50, bank3F, ref clocks);

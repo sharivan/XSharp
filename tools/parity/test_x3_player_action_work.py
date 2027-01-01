@@ -464,3 +464,25 @@ class PlayerActionChecks(unittest.TestCase):
                         self.assertEqual(0 if exited else 2, len(services))
                         work = 614 if remaining == 1 else 688 if direction else 724 if arm < 128 else 664
                         self.assertEqual(work + (2576 if first else 0), sum(clocks[start+1:end]) - sum(services))
+
+    def test_walk_request_probes_with_incoming_facing_and_keeps_speed_zero(self):
+        for was_left in (False, True):
+            for right in (False, True):
+                for timer, extra in ((255, 0), (13, 60), (0, 1140)):
+                    with self.subTest(was_left=was_left, right=right, timer=timer):
+                        idle = timer == 255
+                        old = 0x22 if was_left else 0x62
+                        trace, clocks, _ = self.visit({
+                            2: 0, 3: 2, 5: 20, 8: 40, 0x11: old, 0x13: 2,
+                            0x14: 0xBD if idle else 0x4B, 0x15: 0xCE if idle else 0xCF,
+                            0x17: 0 if idle else 49, 0x1A: 0, 0x1B: 0, 0x37: 1 if right else 2,
+                            0x50: timer, 0x57: 0, 0x58: 0, 0x69: 0 if was_left else 64, 0x6F: 0x50})
+                        begin, end = (trace.index(pc) for pc in (0x048241, 0x048244))
+                        self.assertEqual(6968 + 88 * was_left + 54 * right + extra, sum(clocks[begin+1:end]))
+                        self.assertEqual(2, trace.count(0x04BE53))
+                        self.assertEqual((2, 0, old, 64 * right),
+                                         tuple(trace.cpu.byte(0x09D8+i) for i in (2, 3, 0x11, 0x69)))
+                        self.assertEqual(0, trace.cpu.word(0x09F2))
+                        self.assertEqual(timer == 0, 0x04B967 in trace)
+                        self.assertEqual(timer != 0, 0x04B94A in trace)
+                        self.assertEqual(80 if timer == 0 else 1, trace.cpu.byte(0x09EB))

@@ -29,17 +29,18 @@ internal sealed partial class X3StageTaskClock
             bool carried = before.Actors.Values.Any(a => a.Carried);
             bool freeArm = old.Image is >= 23 and <= 25 && before.Actors.Values.Any(a => a.Carried && a.WaitingForIce);
             bool idle = before.Movement == PlayerState.STAND;
+            bool walkRequest = idle && after.Movement == PlayerState.PRE_WALK;
             bool armedIdle = idle && old.Image is 49 or 50;
             if (idle)
             {
-                if (old.Right != now.Right || old.Motion != now.Motion || old.Motion.Vx != 0 ||
-                    (input.Held & 0x0F80) != 0) return false;
+                if (!walkRequest && old.Right != now.Right || old.Motion != now.Motion || old.Motion.Vx != 0 ||
+                    (input.Held & 0x0F80) != (walkRequest ? now.Right ? 0x100 : 0x200 : 0)) return false;
                 if (armedIdle)
                 {
                     if (before.Ticks is not > 0 || (old.Image, now.Image) is not
                         ((49, 49) or (49, 50) or (50, 50) or (50, 0))) return false;
                 }
-                else if (carried || old.Image is < 0 or > 2 || now.Image is < 0 or > 2) return false;
+                else if (!walkRequest && carried || old.Image is < 0 or > 2 || now.Image is < 0 or > 2) return false;
             }
             bool cancel = before.Movement == PlayerState.JUMP && after.Movement == PlayerState.FALL;
             bool hurt = before.Movement == PlayerState.TAKING_DAMAGE;
@@ -110,7 +111,7 @@ internal sealed partial class X3StageTaskClock
                 return false;
             bool dash = release || !idle && !airborne && !recover && x.Dashing;
             bool start = dash && before.Movement == PlayerState.WALK;
-            byte action = (byte)(hurt ? 0x0E : airDash ? 0x54 : airRecovery ? exitRecovery ? 8 : 0x56 : idle ? 0 : fall || cancel ? 8 : rise ? 6 : release ? 0x20 : dash ? 0x14 : preWalk && !walking ? 2 : 4);
+            byte action = (byte)(hurt ? 0x0E : airDash ? 0x54 : airRecovery ? exitRecovery ? 8 : 0x56 : idle ? walkRequest ? 2 : 0 : fall || cancel ? 8 : rise ? 6 : release ? 0x20 : dash ? 0x14 : preWalk && !walking ? 2 : 4);
             byte facing = (byte)(now.Right ? 0x62 : 0x22);
             ushort box = (ushort)(dash || airDash ? 0xB418 : 0xB404);
             if (x.PlayingX3Zero || x.MountedVehicle != null || x.Underwater || x.InputLocked ||
@@ -126,7 +127,7 @@ internal sealed partial class X3StageTaskClock
             Direct(0, 8);
             Direct(0, 8);
             Direct(0, -8);
-            if (start)
+            if (start || walkRequest)
             {
                 sbyte corner = (sbyte)(old.Right ? 7 : -7);
                 Direct(corner, 8, true);
@@ -138,7 +139,7 @@ internal sealed partial class X3StageTaskClock
                 (byte)(airborne ? 64 : 0), 0, 0, 0, input.Held, input.Pressed, 0, 0), out var entry);
             byte active = (byte)before.Actors.Keys.Count(p => p is >= 0x10D8 and < 0x1318);
             byte shards = (byte)before.Actors.Values.Count(a => a.Owner is X3FrostFragment);
-            var guard = new X3PlayerShoulderClock(exitRecovery ? (byte)0x56 : cancel ? (byte)6 : action, after.Selection, active, (byte)(input.Held >> 8),
+            var guard = new X3PlayerShoulderClock(exitRecovery ? (byte)0x56 : cancel ? (byte)6 : walkRequest ? (byte)0 : action, after.Selection, active, (byte)(input.Held >> 8),
                 (byte)input.Pressed, charge.Phase, charge.PaletteLevel, 0, 0, shards, 0, 0, 0, 0, 0, 0, 0, 0, 0);
             shoulders = guard.Selection(out _) + guard.Cursor() + guard.Fang();
             var finish = new X3PlayerTailClock(action, 0, entry.Index65, facing, 0, 0x20, 64, (byte)now.Image, 0x45);
@@ -210,17 +211,20 @@ internal sealed partial class X3StageTaskClock
             }
             if (idle)
             {
-                if (armedIdle && now.Image == 0)
+                bool expiry = now.Image == 0 && (armedIdle || walkRequest && x.X3IdleRestart(after.Ticks));
+                movement += walkRequest
+                    ? X3PlayerIdleClock.WalkRequest(old.Right, now.Right, armedIdle, expiry)
+                    : expiry ? X3PlayerIdleClock.FiringExpiry(before.WalkingResume)
+                    : X3PlayerIdleClock.Continuing(before.WalkingResume, armedIdle);
+                if (expiry)
                 {
                     // $04:A61F restores the neutral strip without a
                     // second tick even when the old cell was expiring.
-                    movement += X3PlayerIdleClock.FiringExpiry(before.WalkingResume);
                     display += X3AnimationStart.BaseCycles;
                     // $A61F changes the player script but keeps the
                     // armor followers initialized.
                     return DisplayPlayer(old, now);
                 }
-                movement += X3PlayerIdleClock.Continuing(before.WalkingResume, armedIdle);
                 if (armedIdle && old.Image == 50 && before.Ticks == 1)
                 {
                     // $3F:CF4E wraps to itself. A cache hit still pays

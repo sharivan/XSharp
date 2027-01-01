@@ -50,6 +50,9 @@ public partial class Player
         }
     }
 
+    internal bool X3IdleRestart(byte? ticks) =>
+        PreWalking && x1RequestImage == 0 && ticks == StandCells(StandScript.Idle)[0];
+
     internal void AdvanceX3ArmorFollowers(bool reloadArrival = false)
     {
         if (x3ArmorFollowers == null || !Alive || MarkedToRemove || Engine.Paused ||
@@ -79,7 +82,7 @@ public partial class Player
         // $04:8376 -> $A61F can rebind the same idle cell before
         // pre-walk starts. The underflow leaves its entire duration
         // intact, whereas the normal $A627 path consumes one tick.
-        rebind |= PreWalking && x1RequestImage == 0 && ticks == StandCells(StandScript.Idle)[0];
+        rebind |= X3IdleRestart(ticks);
         // $04:B8F6 selects $3F:CF24 or $CFEC on the first fall visit.
         // A short rise can end with the same image and an equal or
         // longer countdown. $04:8090 then leaves the request pending.
