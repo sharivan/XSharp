@@ -79,13 +79,19 @@ internal sealed partial class X3StageTaskClock
             if (winner == 0) step = clock.Advance(start, service);
             else
             {
-                if (!ground || old.Health != 5 || now.Health != 0 ||
-                    !before.Actors.TryGetValue(winner, out var arm) || !arm.Carried ||
-                    shots[(winner - 0x10D8) / 64] is not { Family: 0x16 } shield) return false;
+                if (old.Health != 5 || now.Health != 0 || !before.Actors.TryGetValue(winner, out var arm) ||
+                    shots[(winner - 0x10D8) / 64] is not { } shield) return false;
                 var pair = new X3ActorPairClock(page, box, shield.Collider);
                 var impact = pair.Advance(Boxes, out int repeated);
                 collisions += repeated;
-                step = clock.ShieldDefeat(start, service, impact, arm.Motion.Vx, now.Right);
+                if (ground && arm.Carried && shield.Family == 0x16)
+                    step = clock.ShieldDefeat(start, service, impact, arm.Motion.Vx, now.Right);
+                else if (!ground && !iceHit && winner == breakingIce && shield.Family == 0x21)
+                {
+                    step = clock.IceDefeat(start, service, impact, arm.Motion.Vx, now.Right);
+                    iceHit = true;
+                }
+                else return false;
             }
             if ((step.Allocated & reused) != reused) return false;
             if (ground)

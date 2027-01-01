@@ -37,12 +37,39 @@ internal readonly record struct X3EarthCommanderClock(ushort Page)
         int work = Ground(ref s, call, unchecked((short)(call.Player - call.X)),
             (short)(call.Home - call.Y), out var move);
         if (move == null) throw Unsupported();
-        const int normal = 208 + 372 + 82 + 156;
-        // $04:CFA8 reads the shield's retained horizontal velocity.
-        int recoil = shieldVx switch { < 0 => 256 + 200, > 0 => 192 + 200, _ => 176 + 306 };
-        int feedback = 668 + 244 + 154 + recoil + 512 + 612 + 114 + 220 + 374 - (right ? 0 : 24);
-        work += 124 + feedback + 38 + 118 - normal;
+        int horizontal = 512 + 612 - (right ? 0 : 24);
+        work += DefeatAdjustment(shieldVx, horizontal, 114 + 220);
         return new(s with { Routine = 4, Phase = 0, Side = 0, Volley = (byte)(s.Volley - 1) }, move, 0, work);
+    }
+
+    public X3CommanderStep IceDefeat(X3CommanderState s, X3CommanderServices call,
+        X3PairResult impact, short iceVx, bool right)
+    {
+        if (Page is < 0x0D18 or >= 0x10D8 || (Page - 0x0D18) % 64 != 0)
+            throw new ArgumentOutOfRangeException(nameof(Page));
+        if (s is not { Active: 1, Routine: 2, Phase: 0 or 2, Side: <= 1, Volley: > 0 and <= 23 } ||
+            call is not { Submitted: true, Draw: null, Rotor: 2, Pair: null, Weapon: ushort slot, First: null, Last: null } ||
+            slot is < 0x10D8 or >= 0x1318 || (slot - 0x10D8) % 64 != 0 ||
+            impact is not { Hit: true, OverlapX: short x, OverlapY: short y } ||
+            x is < -20 or 0 or > 20 || y is < -16 or 0 or > 16) throw Unsupported();
+
+        int work = Fly(ref s, unchecked((short)(call.Player - call.X)), (short)(call.Home - call.Y), out var move);
+        // $04:D794 and $D81A compare the penetration depth on each
+        // axis with the corresponding radius from $06:BAD8. Deeper
+        // contacts copy the ice origin and skip the facing adjustment.
+        int horizontal = System.Math.Abs((int)x) > 11 ? 586 : 512 + 612 - (right ? 0 : 24) - (x > 0 ? 72 : 0);
+        int vertical = System.Math.Abs((int)y) > 7 ? 114 + 220 : 702 + 72 + (y < 0 ? 72 : 0);
+        work += DefeatAdjustment(iceVx, horizontal, vertical);
+        return new(s with { Routine = 4, Phase = 0, Volley = (byte)(s.Volley - 1) }, move, 0, work);
+    }
+
+    private static int DefeatAdjustment(short vx, int horizontal, int vertical)
+    {
+        const int normal = 208 + 372 + 82 + 156;
+        // $04:CFA8 reads the weapon's retained horizontal velocity.
+        int recoil = vx switch { < 0 => 256 + 200, > 0 => 192 + 200, _ => 176 + 306 };
+        int feedback = 668 + 244 + 154 + recoil + horizontal + vertical + 374;
+        return 124 + feedback + 38 + 118 - normal;
     }
 
     public X3CommanderStep Advance(X3CommanderState s, X3CommanderServices call)

@@ -36,6 +36,8 @@ internal sealed partial class X3StageTaskClock
         private ulong small;
         private ushort claimedHealth;
         private byte iceCount;
+        private ushort breakingIce;
+        private bool iceHit;
         private bool rebindArmor;
         private int pools, wrappers, display, motion, visibility, collisions, terrain, bodies;
         private int prepass, shoulders, movement, tail, post, services;
@@ -74,6 +76,14 @@ internal sealed partial class X3StageTaskClock
             for (byte pool = 0; pool < 7; ++pool)
             {
                 var (first, stride, count) = Pools[pool];
+                // $1F35 defers the weapon until after the receiver
+                // scans. A late impact must be claimed exactly once.
+                if (first == 0x1818 && breakingIce != 0)
+                {
+                    if (!iceHit) return false;
+                    var burst = new X3FrostBurstClock(breakingIce, small, iceCount);
+                    if (!Fragments(burst.DetachedImpact(out int cost), cost)) return false;
+                }
                 for (int i = 0; i < count; ++i)
                 {
                     ushort page = (ushort)(first + stride * i);
@@ -416,6 +426,20 @@ internal sealed partial class X3StageTaskClock
 
         private bool DetachedIce(ushort page, Actor old, Actor now)
         {
+            if (now.WaitingForIce)
+            {
+                // A winning receiver can select $01:BCFE before the
+                // child decrements +$3A or takes a motion step.
+                if (breakingIce != 0 || old.Support <= 0 || !old.Visible || now.Visible ||
+                    old.Motion != now.Motion || old.Right != now.Right ||
+                    now.Owner is not X3FrostShieldWeapon { Detached: true, TraceController: { Timer: int timer } } ||
+                    timer != old.Support || !before.Actors.Values.Any(a => a.Carried && a.WaitingForIce))
+                    return false;
+                shots[(page - 0x10D8) / 64] = new(0x21, 0,
+                    Box(old, (byte)(old.Right ? 0x66 : 0x26), 0xBAD8));
+                breakingIce = page;
+                return true;
+            }
             // $01:BC9B decrements +$3A. The static image has no tick.
             // The parent waits at $01:BD2A in its own slot.
             bool capped = old.Motion.Vy <= -2048;
@@ -433,6 +457,17 @@ internal sealed partial class X3StageTaskClock
             return true;
         }
 
+        private bool Fragments((ulong Occupied, byte Count) result, int cost)
+        {
+            for (int i = 0; i < 40; ++i)
+                if (((result.Occupied ^ small) & (1UL << i)) != 0 &&
+                    (!after.Actors.TryGetValue((ushort)(0x1818 + 32 * i), out var piece) || piece.Owner is not X3FrostFragment))
+                    return false;
+            (small, iceCount) = result;
+            bodies += cost;
+            return true;
+        }
+
         private bool Shield(ushort page, Actor old, Actor now, (byte Flags, bool Queued) cue)
         {
             var s = old.Flight;
@@ -441,14 +476,7 @@ internal sealed partial class X3StageTaskClock
             if (s.Routine == 6 && s.Fragments == 0)
             {
                 var entry = new X3FrostBurstClock(page, small, iceCount);
-                var (next, count) = entry.Advance(!Draw(page, now, now), out int cost);
-                for (int i = 0; i < 40; ++i)
-                    if (((next ^ small) & (1UL << i)) != 0 &&
-                        (!after.Actors.TryGetValue((ushort)(0x1818 + 32 * i), out var piece) || piece.Owner is not X3FrostFragment))
-                        return false;
-                (small, iceCount) = (next, count);
-                bodies += cost;
-                return true;
+                return Fragments(entry.Advance(!Draw(page, now, now), out int cost), cost);
             }
             if (s.Routine != 2 || s.Phase is not (2 or 4 or 6 or 8 or 10))
                 return false;

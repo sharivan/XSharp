@@ -6,6 +6,47 @@ namespace XSharp.Tests;
 public sealed class X3ShieldDefeatClockTests
 {
     [Fact]
+    public void TheDetachedHitUsesTheOldIcePositionAndBothPenetrationDepths()
+    {
+        var clock = new X3EarthCommanderClock(0x0D18);
+        var s = new X3CommanderState(1, 2, 2, 1, 0, 17, 0, 0, 15, -99, -501);
+        var calls = new X3CommanderServices(500, 340, 472, 300, 1, 2, true, null, 0x1158, null);
+        var hit = new X3PairResult(true, -11, 7);
+        var step = clock.IceDefeat(s, calls, hit, -256, true);
+        Assert.Equal(6032, step.CpuMasterCycles);
+        Assert.Equal(X3MotionKind.VelocityOnly, step.Move);
+        Assert.Equal(s with { Routine = 4, Phase = 0, Angle = 16, Delay = 6, Volley = 14 }, step.State);
+        Assert.Equal(5960, clock.IceDefeat(s, calls, hit with { OverlapX = 11 }, -256, true).CpuMasterCycles);
+        Assert.Equal(5494, clock.IceDefeat(s, calls, hit with { OverlapX = -12 }, -256, true).CpuMasterCycles);
+        Assert.Equal(6104, clock.IceDefeat(s, calls, hit with { OverlapY = -7 }, -256, true).CpuMasterCycles);
+        Assert.Equal(5592, clock.IceDefeat(s, calls, hit with { OverlapY = 8 }, -256, true).CpuMasterCycles);
+        Assert.Equal(6008, clock.IceDefeat(s, calls, hit, -256, false).CpuMasterCycles);
+        Assert.Equal(6058, clock.IceDefeat(s, calls, hit, 0, true).CpuMasterCycles);
+        Assert.Equal(5968, clock.IceDefeat(s, calls, hit, 256, true).CpuMasterCycles);
+        Assert.Throws<System.NotSupportedException>(() => clock.IceDefeat(s, calls with { Rotor = 4 }, hit, 0, true));
+        Assert.Throws<System.NotSupportedException>(() => clock.IceDefeat(s, calls, hit with { Hit = false }, 0, true));
+        Assert.Throws<System.NotSupportedException>(() => clock.IceDefeat(s, calls, hit with { OverlapY = 17 }, 0, true));
+        Assert.Throws<System.NotSupportedException>(() => clock.IceDefeat(s with { Volley = 0 }, calls, hit, 0, true));
+    }
+
+    [Fact]
+    public void TheDetachedBurstSearchesAllFourTimesBeforeTheFragmentsTick()
+    {
+        foreach (var (mask, next, count, cost) in new (ulong, ulong, byte, int)[]
+        {
+            (0, 15, 8, 8114), (0x15F, 0x7FF, 8, 12464), (0x3EBF, 0xFFFF, 8, 14552),
+            (0x7FFFFFFFFF, 0xFFFFFFFFFF, 5, 31856), (0xFFFFFFFFFF, 0xFFFFFFFFFF, 4, 31070)
+        })
+        {
+            var burst = new X3FrostBurstClock(0x11D8, mask, 4);
+            Assert.Equal((next, count), burst.DetachedImpact(out int work));
+            Assert.Equal(cost, work);
+            Assert.Equal((next, count), (burst with { Page = 0x1200 }).DetachedImpact(out work));
+            Assert.Equal(cost - 42 - 30 * (count - 4), work);
+        }
+    }
+
+    [Fact]
     public void DefeatBypassesThePlayerPairAndTheLateScanStopsAtTheFirstClear()
     {
         var body = new X3EarthCommanderClock(0x0D58);

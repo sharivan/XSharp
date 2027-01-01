@@ -7,6 +7,7 @@ import annotated_routines as asm
 from native_x3_catfish_scheduler import TaskProbe
 from native_x3_catfish_scenes import FROST, load_scene, word
 from test_x3_frost_detached_column import ICE, point, release
+from test_x3_frost_receiver_order import BODY, receiver
 from test_x3_frost_scan import ARM, arm_ready
 from test_x3_frost_shield_defeat import measured
 from x3_task_work import CameraTrace
@@ -96,3 +97,47 @@ class IcePass(unittest.TestCase):
                                          tuple(p.byte(page + k) for k in (1, 2, 48)))
                         self.assertEqual(timer, p.word(page + 58))
                         self.assertEqual(count, p.byte(0x0A82))
+
+    def test_flying_commander_breaks_the_child_before_its_next_motion(self):
+        base = release(self.ready)
+        for dx, dy, work in ((9, -9, 3794), (8, -9, 3256), (9, -8, 3354), (8, -8, 2816),
+                             (-9, -9, 3722), (-9, -8, 3282), (9, 9, 3866), (9, 8, 3354)):
+            with self.subTest(dx=dx, dy=dy):
+                p = deepcopy(base)
+                receiver(p, BODY, 5, 3)
+                x, y = point(p, ICE)
+                p.put(BODY + 5, x + dx, 2)
+                p.put(BODY + 8, y + dy, 2)
+                for k, value in ((2, 2), (10, 6), (17, 107)):
+                    p.put(BODY + k, value)
+                p.put(BODY + 32, 0xBCD3, 2)
+                p.put(ICE + 17, 38)
+                p.put(ICE + 26, 0xFF00, 2)
+                trace, clocks = measured(p, BODY, 0x04CB74)
+                begin = trace.index(0x04CEDC)
+                pair = trace.index(0x04CC5C, begin)
+                end = trace.index(0x04D788, pair)
+                self.assertEqual(2, trace.count(0x04CC5C))
+                self.assertEqual(work, sum(clocks[begin:pair]) + sum(clocks[end:]))
+                self.assertEqual((128, 6, 0), (p.byte(BODY + 39), p.byte(ICE + 1), p.byte(ICE + 48)))
+                trace, _ = measured(p, ICE, 0x01BAC8)
+                self.assertNotIn(0x01BC9B, trace)
+                self.assertEqual((x, y), point(p, ICE))
+                self.assertEqual((10, 1, 180), (p.byte(ICE + 1), p.byte(ICE + 48), p.byte(ICE + 58)))
+
+    def test_impact_restarts_the_effect_search_even_when_exhausted(self):
+        base = release(self.ready)
+        for mask, count, work in ((0, 8, 8114), (0x15F, 8, 12464), (0x3EBF, 8, 14552),
+                                  (0x7FFFFFFFFF, 5, 31856), (0xFFFFFFFFFF, 4, 31070)):
+            for page in (ICE, 0x1200):
+                with self.subTest(mask=mask, page=page):
+                    p = deepcopy(base)
+                    for i in range(64):
+                        p.put(page + i, p.byte(ICE + i))
+                    p.put(page + 1, 6)
+                    for i in range(40):
+                        p.put(0x1818 + 32*i, mask >> i & 1)
+                    trace, clocks = measured(p, page, 0x01BAC8)
+                    self.assertEqual(4, trace.count(0x02D9A8))
+                    self.assertEqual(count, p.byte(0x0A82))
+                    self.assertEqual(work if page == ICE else work - 42 - 30*(count - 4), sum(clocks))

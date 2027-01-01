@@ -10,10 +10,24 @@ internal readonly record struct X3FrostBurstClock(ushort Page, ulong Occupied, b
 {
     public (ulong Occupied, byte Count) Advance(bool outside, out int clocks)
     {
-        if ((Occupied >> 40) != 0) throw new ArgumentOutOfRangeException(nameof(Occupied));
         int extra = (Page & 255) == 0 ? 0 : 6;
         clocks = 5278 + 35 * extra;
         if (outside) clocks += 34 + extra;
+        return Allocate(extra, ref clocks);
+    }
+
+    // $01:BCFE calls $BD9E directly for family $21. Each of the
+    // four $02:D9A8 calls pays its entry even when the pool is full.
+    public (ulong Occupied, byte Count) DetachedImpact(out int clocks)
+    {
+        int extra = (Page & 255) == 0 ? 0 : 6;
+        clocks = 1436 + 7 * extra + 4 * 438;
+        return Allocate(extra, ref clocks);
+    }
+
+    private (ulong Occupied, byte Count) Allocate(int extra, ref int clocks)
+    {
+        if ((Occupied >> 40) != 0) throw new ArgumentOutOfRangeException(nameof(Occupied));
         ulong mask = Occupied;
         byte count = Count;
         for (int piece = 0; piece < 4; piece++)
