@@ -60,6 +60,29 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(camera.LeftTop, camera.EventScroll);
     }
 
+    [Theory]
+    [InlineData(0, 2, 0, true)]
+    [InlineData(0, 2, 1, true)]
+    [InlineData(0, 2, 2, false)]
+    [InlineData(0, 4, 0, false)]
+    [InlineData(4, 2, 0, false)]
+    [InlineData(2, 4, 0, true)]
+    public void X2GatorImportsPreviousScrollOnlyForStageSetupOrTracking(byte mode, byte task, byte phase, bool restore)
+    {
+        WarmGatorScenery();
+        var ram = GatorReady();
+        ram[0xD0] = 2;
+        ram[0xD1] = 4;
+        ram[0xD2] = task;
+        ram[0xD3] = phase;
+        ram[0x1E59] = mode;
+        GatorWord(ram, 0x1E7A, 120);
+        GatorWord(ram, 0x1E7C, 288);
+        var previous = engine.Camera.PreviousScroll;
+        engine.RestoreX2Scenery(ram);
+        Assert.Equal(restore ? new Vector(120, 288) : previous, engine.Camera.PreviousScroll);
+    }
+
     [Fact]
     public void X2GatorReadyAndActiveImportsReplaceTheWarmupScrollWithoutAddingAPulseTwice()
     {

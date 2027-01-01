@@ -414,6 +414,10 @@ namespace XSharp.Engine
             if (start.Game == OriginalGame.X3 && !start.LoadingCheckpoint && start.PlayerInitialized)
                 player.RestoreX3ChargeParticle(ram, SpawnImportedActor);
             RNG.UpdateSeed(BinaryPrimitives.ReadUInt16LittleEndian(ram[(start.PlayerSlot - 2)..]));
+            // The checkpoint has already set both camera origins even
+            // while its scenery tasks are still inactive.
+            if (start.LoadingCheckpoint && start.Game == OriginalGame.X2)
+                RestoreX2ScrollHistory(ram, Vector.NULL_VECTOR);
             var shake = start.LoadingCheckpoint ? Vector.NULL_VECTOR : start.Game switch
             {
                 OriginalGame.X2 => RestoreX2Scenery(ram),

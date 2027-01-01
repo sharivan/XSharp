@@ -121,3 +121,27 @@ class X2BackgroundTests(unittest.TestCase):
         self.followers[1]['nativeActor']['offset'] = [False, 128 << 16]
         with self.assertRaisesRegex(ValueError, 'X2 background'):
             self.metrics()
+
+    def test_setup_and_tracking_preserve_the_preceding_foreground(self):
+        for frame, row in enumerate(self.case.rows):
+            base = 8192 * frame
+            if frame:
+                self.case.samples[base + 0x1E59] = 2
+            struct.pack_into('<HH', self.case.samples, base + 0x1E7A, 96 + frame, 512)
+            row['camera']['state'] = dict(size=[256 << 16, 224 << 16], previousScroll=[(96 + frame) << 16, 512 << 16])
+        self.case.rows[1]['camera']['state']['previousScroll'][0] += 1
+        score = self.metrics()['x2PreviousScroll']
+        self.assertEqual(score['equal'], 2)
+        self.assertEqual(score['firstDifference']['frame'], 1)
+
+    def test_prior_registers_need_a_supported_mode_and_a_present_pair(self):
+        for row in self.case.rows:
+            row['camera']['state'] = dict(size=[256 << 16, 224 << 16], previousScroll=[0, 0])
+        self.case.samples[0xD3] = 2
+        self.case.samples[8192 + 0x1E59] = 4
+        self.case.samples[16384 + 0x1E59] = 2
+        del self.case.rows[2]['camera']['state']['previousScroll']
+        self.assertEqual(self.metrics()['x2PreviousScroll']['unavailable'], 3)
+        self.case.rows[2]['camera']['state']['previousScroll'] = [False, 0]
+        with self.assertRaisesRegex(ValueError, 'X2 previous camera scroll'):
+            self.metrics()

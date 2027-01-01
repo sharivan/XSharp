@@ -3,6 +3,7 @@ using XSharp.Engine;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Parity;
 using XSharp.Gameplay.X2;
+using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -86,6 +87,9 @@ public sealed class X2RuntimeReadyTests
             var entrance = game.Demo.X2ReadyAdmission!;
             Assert.Equal(24, entrance.FirstPost);
             Assert.Equal(23, entrance.InitialPostRelease);
+            var savedScroll = new Vector(BinaryPrimitives.ReadUInt16LittleEndian(start.LowRam.Span[0x1E7A..]),
+                BinaryPrimitives.ReadUInt16LittleEndian(start.LowRam.Span[0x1E7C..]));
+            Assert.Equal(savedScroll, game.Camera.PreviousScroll);
             byte initialTasks = start.LowRam.Span[0x9CB];
             Assert.Equal(initialTasks, game.Demo.X2TaskCounter);
             Assert.True(game.Demo.X2DisplayPost);
@@ -97,6 +101,7 @@ public sealed class X2RuntimeReadyTests
                 Assert.Equal(display, game.Demo.Position);
                 Assert.Equal(188 - display, game.Demo.ReadyRemaining);
                 Assert.Equal(display < 23, game.Demo.X2DisplayPost);
+                Assert.Equal(savedScroll, game.Camera.PreviousScroll);
                 Assert.Equal(unchecked((byte)(initialTasks + System.Math.Max(0, display - 23))), game.Demo.X2TaskCounter);
                 Assert.Equal(display == 189, game.Demo.PlayerDispatched);
                 Assert.Equal(display == 189, clock.PlayerRequested);

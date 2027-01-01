@@ -147,14 +147,22 @@ public abstract partial class BaseEngine
         RestoreX2OpeningHeart(ram);
         RestoreX2Bg3ScrollSlot(ram);
         var pulse = RestoreX2GatorScenery(ram);
+        RestoreX2ScrollHistory(ram, pulse);
+        return pulse;
+    }
+
+    private void RestoreX2ScrollHistory(ReadOnlySpan<byte> ram, Vector pulse)
+    {
         // The follow mode's saved origin can differ from the new position
         // on either axis, including a pulse published on the previous tick.
-        Vector? previous = ram[0x1E59] == 2 && Camera?.Width == 256
+        // During stage setup $00:E5F7 / $00:E603 already published the
+        // checkpoint to both previous registers. Tracking starts later.
+        bool setup = ram[0x1E59] == 0 && ram[0xD0..].StartsWith<byte>([2, 4, 2]) && ram[0xD3] <= 1;
+        Vector? previous = (ram[0x1E59] == 2 || setup) && Camera?.Width == 256
             ? new Vector(BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E7A..]),
                 BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E7C..]))
             : null;
         Camera?.RestoreX2Scroll(previous, pulse);
-        return pulse;
     }
 
     private Vector RestoreX2GatorScenery(ReadOnlySpan<byte> ram)

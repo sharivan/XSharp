@@ -265,6 +265,23 @@ def _background_vectors(info):
                all(_integer(value, -2**31, 2**31-1) for value in info[key]) for key in ('scroll', 'offset'))
 
 
+def _x2_previous_scroll(data, camera):
+    """X2 $00:E5F7 and $00:E603 publish the checkpoint before ordinary follow starts."""
+    setup = data[0x1E59] == 0 and data[0xD0:0xD3] == bytes((2, 4, 2)) and data[0xD3] <= 1
+    if not camera or not (setup or data[0x1E59] == 2):
+        return {}
+    state = camera.get('state')
+    if not isinstance(state, dict) or state.get('size') != [256 << 16, 224 << 16]:
+        return {}
+    previous = state.get('previousScroll')
+    if previous is None:
+        return {}
+    require(isinstance(previous, list) and len(previous) == 2 and all(type(v) is int for v in previous),
+            'Invalid X2 previous camera scroll')
+    native = [int.from_bytes(data[i:i+2], 'little') << 16 for i in (0x1E7A, 0x1E7C)]
+    return {'x2PreviousScroll': (native, previous)}
+
+
 def _x2_background(data, row):
     """$00:DEDC. Compare only a selected follower or the direct checkpoint projection."""
     # Stage select reuses the camera direct page, including $1E99.
@@ -315,6 +332,7 @@ def measurements(game, data, row):
     values = other.get('globals', {})
     observed = _x1_camera(data, row.get('camera')) if game == 'x1' else {}
     if game == 'x2':
+        observed.update(_x2_previous_scroll(data, row.get('camera')))
         observed.update(_x2_background(data, row))
     remaining = _ready_remaining(game, data, ready, cursor)
     if remaining is not None:
