@@ -159,6 +159,13 @@ public sealed class X3FusionEntryTests
                 Assert.NotEmpty(draws);
                 var image = playerFrames[(ITexture)draws[^1].Arguments[0]];
                 Assert.Equal(!visiting && image == 99 ? 2 : 1, draws.Length);
+                if (n == 2678)
+                {
+                    // $05:8F83 releases the wait before the first combat draw.
+                    Assert.False(player.InputLocked);
+                    Assert.Null(boss.PlayerWaitImage);
+                    Assert.Equal((byte)0, image);
+                }
                 waitImages.Add(image);
                 if (!visiting)
                 {

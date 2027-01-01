@@ -237,6 +237,13 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource, IX3PlayerWait
             PalmSlotY = Control.ArrivalStep;
             FistSlotY = message == 2 ? Control.ArrivalStep : FixedSingle.ZERO;
             HitResponse = HitResponse.ACCEPT;
+            // $05:8F83 releases action $1E before the battle cue. The
+            // ordinary stand clock has kept ticking behind the wait pose.
+            if (playerWait?.Waiting == true)
+            {
+                playerWait.RequestRelease();
+                playerWait.AdvancePlayer(player);
+            }
             OnStartBattle();
         }
         if (step.Charge) Cue(0x46);
