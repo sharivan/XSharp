@@ -208,8 +208,12 @@ public static partial class X2PlayerDispatchWorkPlanner
             var wall = player.Wall;
             if (boost)
                 wall = wall with { DashWindow56 = 16 };
-            player = player with { Substate = 2, Wall = wall,
-                Flags11 = (byte) ((player.Flags11 & 0x3F) | (right ? 0x40 : 0)) };
+            // $9AA9 restores the side saved by the slide or wall probe.
+            player = player with
+            {
+                Substate = 2, Wall = wall, Arm = player.Arm with { Direction69 = timers.WalkGrace },
+                Flags11 = (byte)((player.Flags11 & 0x3F) | timers.WalkGrace)
+            };
             motion = motion with { SurfaceDrift = 0 };
             timers = timers with { StepTime = 4 };
             clocks += 2364 + (boost ? 40 : 0);

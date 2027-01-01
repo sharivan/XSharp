@@ -577,9 +577,14 @@ public static partial class X2PlayerDispatchWorkPlanner
         clocks += Animate(animation, player.CachedFrame, animationEntry, out var transfers);
         if (sliding)
         {
-            // $9BED..9C01 uses the newly advanced animation flag to face the slide.
-            int facing = timers.StepTime ^ (animation.State.Flags & 0x40);
-            player = player with { Flags11 = (byte) ((player.Flags11 & 0x3F) | facing) };
+            // $9BF9 stores the animated facing in +$69 before +$11,
+            // even when this visit has already requested a kick.
+            byte facing = (byte)(timers.StepTime ^ (animation.State.Flags & 0x40));
+            player = player with
+            {
+                Flags11 = (byte)((player.Flags11 & 0x3F) | facing),
+                Arm = player.Arm with { Direction69 = facing }
+            };
         }
         player = player with { Motion = motion, Timers = timers, Animation = animation.State, Contact2C = 0,
             CachedFrame = (byte) (animation.State.FrameFlags & 127) };

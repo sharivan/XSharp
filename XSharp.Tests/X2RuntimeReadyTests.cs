@@ -610,6 +610,7 @@ public sealed class X2RuntimeReadyTests
         Assert.Equal(player[0x33], state.Arm.Weapon33);
         Assert.Equal(player[0x5A], state.Arm.PaletteCountdown5A);
         Assert.Equal(player[0x5B], state.Arm.PaletteTimer5B);
+        Assert.Equal(player[0x69], state.Arm.Direction69);
         Assert.Equal(player[0x7D], state.Arm.Charged7D);
         Assert.Equal(player[0x7E], state.Arm.Active7E);
         Assert.Equal(player[0x82], state.Arm.PaletteSelector82);

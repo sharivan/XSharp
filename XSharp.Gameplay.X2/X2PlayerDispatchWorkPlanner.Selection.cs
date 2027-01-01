@@ -55,7 +55,7 @@ public static partial class X2PlayerDispatchWorkPlanner
                 Arm = movement.Player.Arm with
                 {
                     Weapon33 = weapon,
-                    Direction69 = rising ? (byte)(movement.Player.Flags11 & 64) : arm.Direction69
+                    Direction69 = rising ? (byte)(movement.Player.Flags11 & 64) : movement.Player.Arm.Direction69
                 },
                 Shot = timer == 255 ? player.Shot : player.Shot with { Timer50 = movement.Player.Shot.Timer50 }
             }
@@ -110,7 +110,7 @@ public static partial class X2PlayerDispatchWorkPlanner
             {
                 Arm = movement.Player.Arm with
                 {
-                    Direction69 = player.Mode is 6 or 0 ? (byte)(movement.Player.Flags11 & 64) : arm.Direction69,
+                    Direction69 = player.Mode is 6 or 0 ? (byte)(movement.Player.Flags11 & 64) : movement.Player.Arm.Direction69,
                     Weapon33 = weapon, PaletteTimer5B = next.PaletteLevel, PaletteCountdown5A = next.PaletteTimer,
                     PaletteSelector82 = next.PaletteIndex, Stock8E = next.FirstStored, Stock8F = next.SecondStored
                 },
