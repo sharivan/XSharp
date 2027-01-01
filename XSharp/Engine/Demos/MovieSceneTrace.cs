@@ -302,6 +302,9 @@ public sealed class MovieSceneTrace
             x2BodyScript = engine.CurrentGame == OriginalGame.X2 ? x.X2BodyScript : null,
             x2Dispatch = engine.CurrentGame == OriginalGame.X2 ? new
             {
+                horizontal = engine.Demo.PlayerDispatched && x.Physics is MegaManX2PhysicsProfile &&
+                    x.Alive && !x.NoClip && !x.Dying && !x.IsCaptured && x.MountedVehicle == null
+                    ? new { x.MagneticResistance, terrainSides = (int?)x.X2TerrainSides } : null,
                 cachedFrame = engine.Demo.PlayerDispatched ? x.X2Followers?.CachedFrame : null,
                 framePending = engine.Demo.PlayerDispatched ? x.X2Followers?.FramePending : null,
                 heartHold = engine.DispatchingX2HeartTank,

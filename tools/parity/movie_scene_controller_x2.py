@@ -72,6 +72,33 @@ def script_fields(data, controller):
                 x2BodyScriptImage=(data[slot+0x17] & 127, cell['image']))
 
 
+def horizontal_fields(data, controller):
+    """Read the retained magnitude and terrain response separately from velocity."""
+    signal = controller.get('x2Dispatch')
+    if signal is None:
+        return {}
+    require(isinstance(signal, dict), 'Invalid X2 dispatcher')
+    control = signal.get('horizontal')
+    if control is None:
+        return {}
+    require(isinstance(control, dict) and type(control.get('magneticResistance')) is int
+            and 0 <= control['magneticResistance'] <= 0xFFFF and 'terrainSides' in control
+            and (control['terrainSides'] is None or
+                 type(control['terrainSides']) is int and control['terrainSides'] in (0, 1, 4, 5)),
+            'Invalid X2 horizontal control')
+    if data is None:
+        return {}
+    slot = 0x9D8
+    speed = int.from_bytes(data[slot+0x5C:slot+0x5E], 'little')
+    fields = dict(x2MagneticResistance=(speed, control['magneticResistance']))
+    if control['terrainSides'] is not None:
+        # +$2B bit zero is right, bit one is left. Direction uses 4 and 1.
+        terrain = data[slot+0x2B]
+        sides = (4 if terrain & 1 else 0) | (1 if terrain & 2 else 0)
+        fields['x2TerrainSides'] = (sides, control['terrainSides'])
+    return fields
+
+
 def graphics_fields(data, controller):
     """The base player owns the cache even when all three armor slots are empty."""
     signal = controller.get('x2Dispatch')

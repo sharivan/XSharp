@@ -24,6 +24,11 @@ public partial class Player
     private Direction PreviousHorizontalContact => originalWallContact |
         (CanUseSolidContacts ? solidContactSides & Direction.BOTH_HORIZONTAL : Direction.NONE);
 
+    // X2 +$2B is the last terrain sweep. Solid actors supply +$2C
+    // independently, before the next controller combines the two at $08:9436.
+    internal Direction? X2TerrainSides => Physics is MegaManX2PhysicsProfile && CheckCollisionWithWorld && !NoClip
+        ? originalWallContact : null;
+
     // X3 $04:D308 reads $09DD during the actor pass. The wall probe
     // at $00:D9F7 has not pushed X out of the wall yet.
     public Vector X3PursuitTarget =>

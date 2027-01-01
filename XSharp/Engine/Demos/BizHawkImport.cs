@@ -784,9 +784,14 @@ namespace XSharp.Engine.Entities
                 if (start.PlayerInitialized)
                 {
                     // WaitForStand can stop at the teleport's pending idle.
-                    // An initialized X2 slot already owns its +$5C magnitude.
+                    // The imported slot supplies +$5C and the last terrain sweep.
+                    // Leave the solid actors' separate contact byte out of +$2B.
                     if (start.Game == OriginalGame.X2 && Physics is MegaManX2PhysicsProfile)
+                    {
                         baseHSpeed = FixedSingle.FromSubpixels(BinaryPrimitives.ReadUInt16LittleEndian(slot[0x5C..]));
+                        originalWallContact = ((slot[0x2B] & 1) != 0 ? Direction.RIGHT : Direction.NONE) |
+                            ((slot[0x2B] & 2) != 0 ? Direction.LEFT : Direction.NONE);
+                    }
                     RestoreMovieCharge(start.Game, slot, MovieChargePalette(start.Game, ram));
                     if (MovieIdleFrame(start.Game, slot) is { } frame)
                     {

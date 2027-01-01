@@ -502,6 +502,7 @@ def x2_controller_fields(state, substate, controller, data=None):
         state, substate, data, controller, observed.get('controllerFamily')))
     observed.update(movie_scene_controller_x2.script_fields(data, controller))
     observed.update(movie_scene_controller_x2.graphics_fields(data, controller))
+    observed.update(movie_scene_controller_x2.horizontal_fields(data, controller))
     return observed
 
 
@@ -793,6 +794,7 @@ def compare_records(trace, identity, inputs, read_native, pin, entry=None, root=
         for field in ('x2SavedControllerFamily', 'x2ResourceRequest', 'x2IdleResourceKey',
                       'x2BodyScriptAddress', 'x2BodyScriptFlags', 'x2BodyScriptImage',
                       'x2BodyCachedFrame', 'x2BodyFramePending', 'x2DisplayPost', 'x2PreviousScroll',
+                      'x2MagneticResistance', 'x2TerrainSides',
                       *movie_scene_globals.X2_BACKGROUND_FIELDS):
             metrics[field] = dict(equal=0, different=0, unavailable=0)
     if identity['game'] == 'x1':

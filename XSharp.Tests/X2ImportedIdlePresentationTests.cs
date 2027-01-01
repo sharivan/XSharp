@@ -9,6 +9,33 @@ namespace XSharp.Tests;
 public sealed partial class LadderGapPhysicsTests
 {
     [Theory]
+    [InlineData(1, Direction.RIGHT)]
+    [InlineData(2, Direction.LEFT)]
+    [InlineData(3, Direction.BOTH_HORIZONTAL)]
+    [InlineData(4, Direction.NONE)]
+    public void X2ImportedControlKeepsTheTerrainSweepSeparateFromSolidActors(byte contact, Direction expected)
+    {
+        var player = PrepareNativeChargeHost();
+        player.CapturePhysics(PlayerPhysicsProfile.MegaManX2);
+        byte[] ram = new byte[8192];
+        var slot = ram.AsSpan(0x9D8);
+        slot[1] = slot[3] = 2;
+        slot[0x11] = 0x40;
+        slot[0x27] = ram[0x1FD1] = 16;
+        slot[0x2B] = contact;
+        slot[0x2C] = 3;
+        BinaryPrimitives.WriteUInt16LittleEndian(slot[0x5C..], 0x375);
+        var movie = DemoMovieTests.SavedMovie(1, "|..|............|", ram, cx4Game: OriginalGame.X2);
+        player.ApplyBizHawkPlayer(movie.BizHawk!, player.Origin);
+        Assert.Equal(0x375, player.MagneticResistance);
+        var collision = typeof(Sprite).GetProperty(nameof(Sprite.CheckCollisionWithWorld))!;
+        collision.SetValue(player, true);
+        Assert.Equal(expected, player.X2TerrainSides);
+        collision.SetValue(player, false);
+        Assert.Null(player.X2TerrainSides);
+    }
+
+    [Theory]
     [InlineData(0xA4D1, 0, 2, 78)]
     [InlineData(0xA4D7, 2, 5, 87)]
     public void X2ImportedIdleReplacesTheBootstrapTeleportRequest(ushort cursor, byte image, byte ticks, int frame)

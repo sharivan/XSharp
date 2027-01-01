@@ -125,6 +125,46 @@ class X2PlayerDispatcherTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Invalid X2 body script'):
                 x2_controller_fields(6, 2, dict(controllerName='GOING_UP', x2BodyScript=pose), bytes(8192))
 
+    def test_horizontal_control_reads_the_stored_magnitude_and_only_terrain_sides(self):
+        observed = player('WALK')
+        data = bytearray(8192)
+        data[0x9D8+0x1A:0x9D8+0x1C] = (456).to_bytes(2, 'little')
+        data[0x9D8+0x5C:0x9D8+0x5E] = (376).to_bytes(2, 'little')
+        data[0x9D8+0x2C] = 3
+        for terrain, direction in [(0, 0), (1, 4), (2, 1), (3, 5)]:
+            data[0x9D8+0x2B] = 12 | terrain
+            observed['x2Dispatch']['horizontal'] = dict(magneticResistance=456, terrainSides=1)
+            fields = x2_controller_fields(4, 2, observed, data)
+            self.assertEqual((376, 456), fields['x2MagneticResistance'])
+            self.assertEqual((direction, 1), fields['x2TerrainSides'])
+
+    def test_horizontal_control_preserves_disabled_probes_and_absent_legacy_sources(self):
+        observed = player()
+        data = bytes(8192)
+        for source in [{}, dict(horizontal=None)]:
+            observed['x2Dispatch'].update(source)
+            fields = x2_controller_fields(0, 2, observed, data)
+            self.assertNotIn('x2MagneticResistance', fields)
+            self.assertNotIn('x2TerrainSides', fields)
+        observed['x2Dispatch']['horizontal'] = dict(magneticResistance=0, terrainSides=None)
+        fields = x2_controller_fields(0x22, 0, observed, data)
+        self.assertEqual((0, 0), fields['x2MagneticResistance'])
+        self.assertNotIn('x2TerrainSides', fields)
+        self.assertNotIn('x2MagneticResistance', x2_controller_fields(0x22, 0, observed))
+
+    def test_horizontal_control_rejects_partial_words_and_nonhorizontal_flags(self):
+        for signal in [False, {}, dict(magneticResistance=1), dict(terrainSides=1),
+                       dict(magneticResistance=True, terrainSides=None),
+                       dict(magneticResistance=-1, terrainSides=1),
+                       dict(magneticResistance=65536, terrainSides=None),
+                       dict(magneticResistance=1, terrainSides=True),
+                       dict(magneticResistance=1, terrainSides=2),
+                       dict(magneticResistance=1, terrainSides=8)]:
+            observed = player()
+            observed['x2Dispatch']['horizontal'] = signal
+            with self.subTest(signal=signal), self.assertRaisesRegex(ValueError, 'Invalid X2 horizontal control'):
+                x2_controller_fields(0, 2, observed, bytes(8192))
+
     def test_body_cache_is_independent_of_the_script_and_visible_followers(self):
         data = bytearray(8192)
         data[0x9D8 + 0xA4] = 55
