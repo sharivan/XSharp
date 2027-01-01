@@ -39,7 +39,8 @@ internal ref partial struct X3TaskReturnClock
     }
 
     private X3SpriteTaskResume SubmitSprites(int records, X3Cx4BusyReads waits, NormalWork transfers,
-        X3PadSample admitted, X3Cx4Program? program, int reserved)
+        X3PadSample admitted, X3Cx4Program? program, int reserved,
+        int? minimumDeviceCycles = null)
     {
         var submission = SubmitToPoll(records, waits, program, reserved);
         return submission.WithTask(Resume(transfers, admitted));
@@ -52,7 +53,8 @@ internal ref partial struct X3TaskReturnClock
             new(CpuToFinalPoll, Records, InterruptedRecord, task) { Command = Command };
     }
 
-    private X3SpriteSubmission SubmitToPoll(int records, X3Cx4BusyReads waits, X3Cx4Program? program, int reserved)
+    private X3SpriteSubmission SubmitToPoll(int records, X3Cx4BusyReads waits, X3Cx4Program? program, int reserved,
+        int? minimumDeviceCycles = null)
     {
         var calls = new List<X3SpriteCall>(records);
         int? interrupted = null;
@@ -73,12 +75,17 @@ internal ref partial struct X3TaskReturnClock
             var work = Cx4SpriteWork.Measure(source.Image.Span, Word(0x1E60), reserved, inputs);
             command = MeasureCommand(work, source);
         }
+        else if (minimumDeviceCycles is int cycles)
+        {
+            MaskedWork(PageWrite);
+            MaskedWork(EarliestCommandPoll(clock, cycles));
+        }
         else
         {
             // Up to, but excluding, the first cycle of the successful LDA.
             MaskedWork(PageWrite + Trigger + Retry * (waits.BeforeTrigger + waits.AfterTrigger));
         }
-        int strobe = command.HasValue ? StatusStrobe : 0;
+        int strobe = command.HasValue || minimumDeviceCycles.HasValue ? StatusStrobe : 0;
         int prefix = cpu - strobe;
         CommandTail(strobe);
         return new(prefix, calls.AsReadOnly(), interrupted, command);

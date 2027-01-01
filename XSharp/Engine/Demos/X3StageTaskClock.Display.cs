@@ -16,16 +16,16 @@ internal sealed partial class X3StageTaskClock
         0 => pose switch
         {
             3 or 4 or 8 => 5, 5 => 6, 6 or 9 or 11 => 9, 7 => 7,
-            10 or 12 => 10, 26 or 54 or 56 => 8, 55 => 12, _ => 0
+            10 or 12 => 10, 32 => 7, 26 or 54 or 56 or 59 => 8, 57 => 9, 58 => 10, 55 => 12, _ => 0
         },
-        0x5D => pose switch { 4 or 11 or 54 or 55 => 3, >= 3 and <= 12 or 26 or 56 => 2, _ => 0 },
+        0x5D => pose switch { 4 or 11 or 32 or 54 or 55 or 57 or 58 => 3, >= 3 and <= 12 or 26 or 56 or 59 => 2, _ => 0 },
         0x5F => pose switch
         {
-            3 or 8 or 9 => 1, 4 or 26 or 54 or 55 => 2, 5 or 6 or 7 or 10 or 11 or 12 or 56 => 6, _ => 0
+            3 or 8 or 9 => 1, 4 or 26 or 54 or 55 or 57 or 58 => 2, 32 => 4, 59 => 3, 5 or 6 or 7 or 10 or 11 or 12 or 56 => 6, _ => 0
         },
         0x10 => pose switch
         {
-            19 or 24 => 1, 20 => 7, 21 => 9, 22 => 8, 25 or 26 => 3, 35 or 36 or 37 => 10, _ => 0
+            19 or 24 => 1, 20 => 7, 21 => 9, 22 => 8, 25 or 26 => 3, 35 or 36 or 37 => 10, 53 => 4, _ => 0
         },
         0x6F or 0x70 or 0x71 => pose switch
         {
@@ -41,9 +41,10 @@ internal sealed partial class X3StageTaskClock
         0x41 when pose == 1 => 4,
         0x2A when pose == 1 => 20,
         8 => pose switch { 5 or 6 or 8 or 9 or 10 => 4, 7 => 5, 11 => 6, 13 => 2, _ => 0 },
-        0x12 => pose switch { >= 2 and <= 5 => 4, 6 => 2, _ => 0 },
+        0x12 => pose switch { >= 2 and <= 5 => 4, >= 6 and <= 9 => 2, _ => 0 },
         0x17 => pose switch { >= 3 and <= 7 => 1, 31 => 2, _ => 0 },
         0x60 when pose == 5 => 4,
+        0x60 when pose is >= 6 and <= 10 => 7,
         _ => 0
     };
 
@@ -103,12 +104,12 @@ internal sealed partial class X3StageTaskClock
                     sheet = 0x12;
                     frame = 2; // Every reviewed large health image has four components.
                     break;
-                case SmallHealthRecover when actor.Support == 0:
+                case SmallHealthRecover:
                     sheet = 0x12;
                     frame = 6;
                     break;
                 default:
-                    sheet = actor.Enemy.Family switch { 3 or 4 or 6 => 9, 0x2B => 0x20, _ => -1 };
+                    sheet = actor.Enemy.Family switch { 3 or 4 or 6 => 9, 0x2B or 0x11 => 0x20, _ => -1 };
                     break;
             }
             Submit(sheet, frame, actor.Y, actor.Right && actor.Owner is not (Item or X3SmallExplosionEffect),

@@ -17,18 +17,25 @@ internal sealed partial class X3StageTaskClock
             var old = before.Actors[PlayerPage];
             var now = after.Actors[PlayerPage];
             var charge = before.Charge;
-            bool dash = x.Dashing;
+            bool rise = after.Movement == PlayerState.JUMP;
+            bool carried = before.Actors.Values.Any(a => a.Carried);
+            if (rise && (!carried || now.Right || now.Image != 32 || old.Image != 59 || old.Motion.Vx != 0 ||
+                old.Motion.Vy <= 64 || now.Motion.Vy != old.Motion.Vy - 64 || (input.Held & 0x8080) != 0x8080))
+                return false;
+            bool dash = !rise && x.Dashing;
             bool start = dash && before.Movement == PlayerState.WALK;
-            byte action = (byte)(dash ? 0x14 : 4);
+            byte action = (byte)(rise ? 6 : dash ? 0x14 : 4);
             byte facing = (byte)(now.Right ? 0x62 : 0x22);
             ushort box = (ushort)(dash ? 0xB418 : 0xB404);
             if (x.PlayingX3Zero || x.MountedVehicle != null || x.Underwater || x.InputLocked ||
-                Material(old.X, old.Y + 17) != 0x3B || !now.Right ||
-                (input.Held & 0x300) != 0x100 || (input.Pressed & 0xC030) != 0)
+                Material(old.X, old.Y + 17) != 0x3B ||
+                (input.Held & 0x300) != (now.Right ? 0x100 : 0x200) || (input.Pressed & 0xC030) != 0)
                 return false;
             target = Box(now, facing, box);
-            var step = Move(PlayerPage, old.Motion with { Vx = now.Motion.Vx }, X3MotionKind.HorizontalOnly);
-            if (step.X != now.Motion.X || Terrain(PlayerPage, old, now, box) != 4) return false;
+            var step = Move(PlayerPage, old.Motion with { Vx = now.Motion.Vx },
+                rise ? X3MotionKind.SubtractBoth : X3MotionKind.HorizontalOnly, ay: (byte)(rise ? 64 : 0));
+            if (step.X != now.Motion.X || rise && step.Y != now.Motion.Y ||
+                Terrain(PlayerPage, old, now, box, (byte)(rise ? 8 : 0)) != (rise ? 0 : 4)) return false;
             Direct(0, 8);
             Direct(0, 8);
             Direct(0, -8);
@@ -40,7 +47,8 @@ internal sealed partial class X3StageTaskClock
             }
 
             prepass = X3PlayerPrepassClock.Ordinary(new(old.Motion.Vx, (byte)(old.Right ? 0x62 : 0x22),
-                0x3B, 4, 0, 0, 0, 0, 0, old.Y, 0, 0, 0, 0, input.Held, input.Pressed, 0, 0), out var entry);
+                (byte)(rise ? 0 : 0x3B), (byte)(rise ? 0 : 4), 0, 0, 0, 0, 0, old.Y,
+                (byte)(rise ? 64 : 0), 0, 0, 0, input.Held, input.Pressed, 0, 0), out var entry);
             byte active = (byte)before.Actors.Keys.Count(p => p is >= 0x10D8 and < 0x1318);
             byte shards = (byte)before.Actors.Values.Count(a => a.Owner is X3FrostFragment);
             var guard = new X3PlayerShoulderClock(action, after.Selection, active, (byte)(input.Held >> 8),
@@ -52,15 +60,28 @@ internal sealed partial class X3StageTaskClock
 
             movement = X3PlayerActionClock.Cleanup(0, out _);
             bool fire = (input.Held & 0x4000) != 0;
-            if ((input.Pressed & 0x4B00) == 0 && (fire ? charge.Phase is 4 or 6 : charge.Phase == 0) &&
+            if ((input.Pressed & 0x4B00) == 0 && (fire ? charge.Phase is 4 or 6 or 8 : charge.Phase == 0) &&
                 ((input.Pressed & 0x80) == 0 || start))
             {
                 int setup = X3PlayerActionClock.Prepare(charge.Phase, charge.Counter, out byte phase, out byte counter, start);
-                if (phase == after.Charge.Phase && counter == after.Charge.Counter)
+                // $AB61 with a carried shield returns via $AEBD
+                // before charge accumulation. Price the three JSRs,
+                // the guard and return. Leave the palette to $AF13.
+                if (carried && !fire && !start && charge.Phase == 0 && after.Charge.Phase == 0)
+                    movement += 670 + 342 + 234 + 158 + 206 + 248 + 3 * 46 + 266 + 142 + 32;
+                else if (!carried && phase == after.Charge.Phase && counter == after.Charge.Counter)
                     movement += setup;
             }
+            if (rise)
+            {
+                // $04:845C, the first leftward rise after a dash jump.
+                // Price the steering calls around the script installation.
+                movement += 62 + 168 + 500 + 78 + 466 + 46 + 586 + 106 + 92 + 42;
+                movement += 318 + 500 + 204 + 62 + 42 + 46 + 354 + 40 + 168 + 62 + 42;
+                display += X3AnimationStart.BaseCycles;
+            }
             if (!dash && before.Movement == PlayerState.WALK && old.Image is >= 3 and <= 12)
-                movement += X3PlayerActionClock.Walking(false, 0x3B, old.Motion.Vx, out _);
+                movement += X3PlayerActionClock.Walking(!now.Right, 0x3B, old.Motion.Vx, out _);
             if (dash && (input.Held & 0x80) != 0)
             {
                 int? dust = NewEffect<X3DashDust>();
@@ -68,6 +89,8 @@ internal sealed partial class X3StageTaskClock
                 byte budget = start ? (byte)0 : before.DashDust;
                 if (((logic & 3) == 0 && budget < 6) == dust.HasValue)
                     movement += X3PlayerActionClock.Dash(start, budget, logic, false, false, dust, out _);
+                if (carried && !start && old.Image is >= 57 and <= 59)
+                    movement += now.Right ? 122 : 142;
                 if (dust.HasValue)
                 {
                     Direct(0, 34);
@@ -77,7 +100,10 @@ internal sealed partial class X3StageTaskClock
                     movement += X3MovementSparkClock.GroundRequest(spark, dust);
             }
 
-            Tick(PlayerPage, old, now, start || now.Image == 3 && old.Image is < 3 or > 12);
+            if (dash && old.Image == now.Image && now.Image is 56 or 59 &&
+                before.DashTicks == 1 && after.DashTicks == 2)
+                display += X3AnimationTick.MinimumCycles(PlayerPage, true) + 108;
+            else Tick(PlayerPage, old, now, rise || start || now.Image == 3 && old.Image is < 3 or > 12);
             return DisplayPlayer(old, now);
         }
 
@@ -122,8 +148,9 @@ internal sealed partial class X3StageTaskClock
         8 => [15, 10],
         9 => [15, 12],
         10 => [16, 16],
-        11 => [16, 16, 1],
-        54 or 55 or 56 => [16, 16, 7],
+        11 or 32 => [16, 16, 1],
+        54 or 55 or 56 or 57 or 58 => [16, 16, 7],
+        59 => [16, 16, 9],
         _ => []
     };
 }

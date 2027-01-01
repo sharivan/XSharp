@@ -615,9 +615,11 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void DetachedFrostShieldResolvesCatfishCeilingAndFloorFromTiles(bool mirror)
+    [InlineData(false, 0)]
+    [InlineData(false, 5)]
+    [InlineData(true, 0)]
+    [InlineData(true, 2)]
+    public void DetachedFrostShieldResolvesCatfishCeilingAndFloorFromTiles(bool mirror, int offsetTicks)
     {
         engine.PlayerProfile = PlayerProfile.X3;
         var player = PrepareFrostShield();
@@ -651,7 +653,9 @@ public sealed partial class LadderGapPhysicsTests
         foreach (var type in new[] { typeof(X3FrostTrail), typeof(SnesObjectPoolController) })
             actions[type.AssemblyQualifiedName!] = new(type) { Called = true };
         var clock = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!;
-        clock.SetValue(engine, (long)rows[0][1]);
+        // Imported gameplay time ($09CC) may differ from the host tick.
+        clock.SetValue(engine, (long)rows[0][1] + offsetTicks);
+        player.AlignX3LogicClock((byte)rows[0][1]);
         Assert.True(engine.SpawnFrostShield(player, true, true, mirror ? Direction.LEFT : Direction.RIGHT, Position(rows[0], 3)));
         var child = Assert.Single(FrostShots());
         child.CreateResources();
@@ -665,7 +669,7 @@ public sealed partial class LadderGapPhysicsTests
         X3FrostTrail trail = null;
         foreach (var row in rows.Skip(1))
         {
-            clock.SetValue(engine, (long)row[1]);
+            clock.SetValue(engine, (long)row[1] + offsetTicks);
             child.PreThink();
             child.DoFrame();
             child.PostThink();

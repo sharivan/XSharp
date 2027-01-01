@@ -49,6 +49,12 @@ internal sealed partial class X3StageTaskClock
             {
                 if (page is >= 0x1818 and < 0x1D18) small |= 1UL << ((page - 0x1818) / 32);
                 if (actor.Owner is X3FrostFragment) iceCount++;
+                if (actor.Carried)
+                {
+                    if (actor.Support <= 1) return false;
+                    shots[(page - 0x10D8) / 64] = new(0x16, 0,
+                        Box(actor, (byte)(actor.Right ? 0x66 : 0x26), 0xBACA));
+                }
             }
             Span<ulong> visits = stackalloc ulong[Pools.Length];
             visits.Clear();
@@ -118,6 +124,8 @@ internal sealed partial class X3StageTaskClock
                     }
                     return true;
                 case X3FrostShieldWeapon shot:
+                    if (now.Carried)
+                        return had && Carry(page, old, now);
                     shots[(page - 0x10D8) / 64] = new(shot.NativeWeaponIndex, now.Flight.Disabled,
                         Box(now, (byte)(now.Right ? 0x66 : 0x26), shot.FlightBox));
                     return had && Shield(page, old, now);
@@ -143,7 +151,10 @@ internal sealed partial class X3StageTaskClock
                     bodies += new X3DashDustClock(page, (byte)(had ? 1 : 0), 0, 0).Work(out _);
                     if (!had) return true;
                     Move(page, old.Motion, X3MotionKind.SubtractXAddY, ay: 16);
-                    Tick(page, old, now);
+                    // The final pair of records share the same image.
+                    if (old.Image == now.Image && now.Motion.Vy == 24 * 16)
+                        display += X3AnimationTick.MinimumCycles(page, true);
+                    else Tick(page, old, now);
                     Draw(page, now, now);
                     return true;
                 case X3GroundDashSpark:
@@ -193,12 +204,43 @@ internal sealed partial class X3StageTaskClock
             var (_, moves) = piece.Advance(start, out int clocks);
             bodies += clocks;
             if (moves != has || Check(page, old, X3WindowKind.Lifetime) != has) return false;
-            if (!has) return true;
+            if (!has)
+            {
+                // A shell fragment outside $D58A tail-jumps to the
+                // short-slot clear at $02:D928 after the window test.
+                if (!ice) bodies += 22 + 3 * 38 + 22 + 44;
+                return true;
+            }
             Move(page, old.Motion, X3MotionKind.SubtractBoth, ay: 48);
             Tick(page, old, now);
             var gate = new X3EffectDisplayGate(page, (byte)((page - 0x1818) & 32), (byte)now.Age);
             display += gate.CpuMasterCycles;
             if (gate.Submitted) Draw(page, now, now);
+            return true;
+        }
+
+        // $1F35 delays a carried shield until after the projectile and
+        // receiver passes. Receivers see the previous shield. $04:CC0E
+        // then checks that old shape against each updated projectile.
+        private bool Carry(ushort page, Actor old, Actor now)
+        {
+            if (!old.Carried || now.Support != old.Support - 1 ||
+                shots[(page - 0x10D8) / 64] is not { } shot) return false;
+            int visited = 0;
+            for (ushort address = 0x1318; address < 0x1518; address += 64)
+            {
+                if (!after.Actors.TryGetValue(address, out var projectile)) continue;
+                ushort shape = projectile.Enemy.Family switch { 3 => 0xD14D, 4 => 0xD17D, _ => 0 };
+                if (shape == 0 || !before.Actors.ContainsKey(address)) return false;
+                byte flags = (byte)(projectile.Right ? 0x6B : 0x2B);
+                var pair = new X3ActorPairClock(page, shot.Collider, Box(projectile, flags, shape));
+                if (pair.Advance(Boxes, out int cost).Hit) return false;
+                collisions += cost;
+                visited++;
+            }
+            bodies += 624 + 162 + 1830 + 110 * visited;
+            bodies += now.Right ? 976 : 944;
+            Draw(page, now, now);
             return true;
         }
 
@@ -264,6 +306,54 @@ internal sealed partial class X3StageTaskClock
             return true;
         }
 
+        private bool Arc(ushort page, Actor old, Actor now, byte side)
+        {
+            if (now.Age == 1)
+            {
+                if (now.Enemy.Phase != 2 || now.Enemy.Volley != 7 || now.Visible) return false;
+                bodies += new X3EarthArcClock(page, 0, 0, false).Advance(null, null, null, null).CpuMasterCycles;
+                return true;
+            }
+            if (old.Enemy.Phase != 2 || old.Enemy.Volley is < 1 or > 7 ||
+                !before.Actors.TryGetValue(old.Enemy.Parent, out var parent) ||
+                parent.Enemy.Family != 6 || !parent.Visible ||
+                !Check(page, now, X3WindowKind.Lifetime)) return false;
+            Tick(page, old, now);
+            if (old.Visible && Pair(page, Box(now, side, 0xD17D)).Hit) return false;
+            bool draw = Draw(page, now, now);
+            var motion = parent.Motion;
+            var anchor = new X3ArcParent(2, parent.Enemy.Phase, 1, motion.X, motion.Y, motion.Vx, motion.Vy, false);
+            var arc = new X3EarthArcClock(page, 2, (byte)old.Enemy.Volley, old.Visible);
+            var next = arc.Advance(anchor, true, old.Visible ? false : null, draw);
+            bodies += next.CpuMasterCycles;
+            return true;
+        }
+
+        // $07:B714, before the volley timer expires. The receiver scan
+        // hands off the winning slot to $04:CEDC. That code calls the pair
+        // service again at $D784, still using the shield's old position.
+        private bool ShieldStrike(ushort page, Actor old, Actor now)
+        {
+            if (old.Enemy.Phase != 2 || old.Enemy.Volley is <= 1 or > 48 ||
+                old.Motion != now.Motion || old.Health != 12 || now.Health != 0 ||
+                old.Right || !old.Visible || !Draw(page, old, now)) return false;
+            Tick(page, old, now);
+            var receiver = Box(old, 0x2D, 0xBDC3);
+            var scan = new X3ReceiverScanClock(page, old.Health, 0, 0x81, 0, receiver);
+            var winner = scan.Advance(Boxes, shots, out int cost);
+            collisions += cost;
+            if (winner.Slot == 0 || shots[(winner.Slot - 0x10D8) / 64] is not { Family: 0x16 } shield)
+                return false;
+            var hit = new X3ActorPairClock(page, receiver, shield.Collider).Advance(Boxes, out cost);
+            if (!hit.Hit || hit.OverlapX >= 0 || -hit.OverlapX > 10 || System.Math.Abs((int)hit.OverlapY) <= 17)
+                return false;
+            collisions += cost;
+            // Entry, visible dispatch, countdown, $CEDC..$CFC8,
+            // $D781..$D88B around the pair, return and pending death.
+            bodies += 228 + 108 + 330 + 460 + 1062 + 106 + 878 + 450 + 374 + 178 + 44;
+            return true;
+        }
+
         private bool Enemy(ushort page, Actor old, Actor now)
         {
             byte side = (byte)(now.Right ? 0x6B : 0x2B);
@@ -272,34 +362,31 @@ internal sealed partial class X3StageTaskClock
                 case 9:
                     return Spark(page, old, now);
                 case 0x11:
-                    return Volley(page, old, now);
+                    return now.Enemy.Phase == 4 ? ShieldStrike(page, old, now) : Volley(page, old, now);
                 case 0x18:
                     return Gunner(page, old, now);
                 case 3:
                     if (now.Age < 3) return true;
                     Tick(page, old, now);
-                    if (!Check(page, old, X3WindowKind.Lifetime) || !Scan(page, old, Box(old, 0x2B, 0xD14D))) return false;
+                    if (!Check(page, old, X3WindowKind.Lifetime) || !Scan(page, old, Box(old, (byte)(old.Right ? 0x6B : 0x2B), 0xD14D))) return false;
                     bool draw = Draw(page, old, now);
                     bodies += new X3RotorClock(page, 2, 0).Advance(2, true, 0, draw).CpuMasterCycles;
                     return true;
                 case 4:
-                    if (now.Age == 1) return true;
-                    if (!before.Actors.Values.Any(a => a.Enemy.Family == 6 && a.Visible)) return false;
-                    if (!Check(page, now, X3WindowKind.Lifetime)) return false;
-                    Tick(page, old, now);
-                    if (old.Visible && Pair(page, Box(now, side, 0xD17D)).Hit) return false;
-                    Draw(page, now, now);
-                    bodies += old.Visible ? 2478 : 2232;
-                    return true;
+                    return Arc(page, old, now, side);
                 case 6:
                     if (now.Age < 2 || old.Enemy.Phase > 2) return false;
                     var commander = Box(now, side, 0xBCD3);
                     if (!Scan(page, old, commander) || old.Visible && Pair(page, commander).Hit) return false;
-                    if (old.Motion.X != now.Motion.X || old.Motion.Y != now.Motion.Y)
+                    if (old.Enemy.Stage is 1 or 3)
+                        Move(page, old.Motion, X3MotionKind.SubtractXAddY, ay: 16);
+                    else if (old.Motion.X != now.Motion.X || old.Motion.Y != now.Motion.Y)
                         Move(page, old.Motion, X3MotionKind.VelocityOnly);
                     Tick(page, old, now);
                     Draw(page, now, now);
-                    bodies += (old.Enemy.Phase == 0 ? 2550 : 2600) - (old.Visible ? 0 : 246);
+                    int work = old.Enemy.Phase == 0 ? 2550 :
+                        old.Enemy.Stage switch { 1 => 2598, 2 => 2350, 3 => 2648, _ => 2600 };
+                    bodies += work - (old.Visible ? 0 : 246);
                     return true;
                 default:
                     return false;

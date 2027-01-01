@@ -93,6 +93,18 @@ public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, 
 
     protected override void OnPostSpawn() { base.OnPostSpawn(); Sync(); }
 
+    protected override void OnDeath()
+    {
+        // $02:D933 only clears the lifecycle bytes. A carried shield
+        // updates its attachment point without writing either speed word.
+        if (Alive && !Charged && WeaponSlots is { Pool.UsesNativeSlots: true } slots && slots.Pool.TryGetOwnedSlot(Index, out _))
+        {
+            slots.Pool.WriteRetainedWord(Index, 0x1A, unchecked((ushort)(Velocity.X.RawValue >> 8)));
+            slots.Pool.WriteRetainedWord(Index, 0x1C, unchecked((ushort)(-Velocity.Y.RawValue >> 8)));
+        }
+        base.OnDeath();
+    }
+
     private byte Material()
     {
         var layout = Engine.World.ForegroundLayout;
@@ -133,9 +145,11 @@ public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, 
         int? water = Engine.CurrentX3WaterReference;
         // $01:BD2A waits on $0A82. Shared across the parent and detached ice.
         bool hold = charge.Routine == 10 && charge.Phase == 0 && HasIceFragments();
+        // $09CC gates the dry trail and its acceleration together. Its
+        // imported phase can differ from the host tick used for spawn order.
         sampledPlayerOrigin = player.ArmAttachmentOrigin;
         return new(sampledPlayerOrigin.Value, player.FrostShieldGunPose(ref previousAirDash), player.X3ArmFacing == Direction.RIGHT,
-            unchecked((int)Engine.FrameCounter), x, camera.Top.Floor(), water, hold,
+            player.X3LogicCounter, x, camera.Top.Floor(), water, hold,
             camera.Width.Floor(), camera.Height.Floor()) { ReleaseArm = ArmControlReleased(player) };
     }
 
@@ -175,7 +189,7 @@ public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, 
         {
             byte pad = (byte)((player.Keys.HasFlag(Keys.UP) ? 8 : 0) | (player.Keys.HasFlag(Keys.DOWN) ? 4 : 0));
             var emission = normal.Origin;
-            normal.Step(new(x, y, Material(), pad, unchecked((int)Engine.FrameCounter), w, h), Resolve);
+            normal.Step(new(x, y, Material(), pad, player.X3LogicCounter, w, h), Resolve);
             if (normal.BubbleRequested) Engine.EmitFrostBubble(emission, Direction, Layer);
         }
         if (Charged ? charge.ReflectionRequested : normal.ReflectionRequested)

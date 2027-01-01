@@ -192,6 +192,7 @@ internal sealed partial class X3StageTaskClock
     private readonly record struct Actor(Entity Owner, X3ActorMotion Motion, byte Health, bool Right, bool Visible,
         byte Priority, long Age, int Image, X3TaskActor Enemy, X3FrostShieldControl.State Flight, int Support, ushort Limit)
     {
+        public bool Carried => Owner is X3FrostShieldWeapon { Charged: true, Detached: false };
         public ushort X => (ushort)(Motion.X >> 8);
         public ushort Y => (ushort)(Motion.Y >> 8);
         public X3LiftWaitClock? Deck { get; init; }
@@ -215,7 +216,8 @@ internal sealed partial class X3StageTaskClock
             return new(entity, motion, (byte)(sprite?.Health.Floor() ?? 0), sprite?.Direction == Direction.RIGHT,
                 sprite?.Visible == true, sprite?.ReleasedQueue ?? 0, entity.FrameCounter, frame,
                 (entity as IX3TaskActor)?.Visit ?? default, (entity as X3FrostShieldWeapon)?.Flight ?? default,
-                entity is Item item ? item.DurationFrameCounter : entity is PaletteAnimation program ? program.Remaining : 0, limit);
+                entity is Item item ? item.DurationFrameCounter : entity is PaletteAnimation program ? program.Remaining :
+                entity is X3FrostShieldWeapon { Charged: true, TraceController: { Routine: 6, Phase: 4 } carried } ? carried.Timer : 0, limit);
         }
     }
 
@@ -226,6 +228,7 @@ internal sealed partial class X3StageTaskClock
         public int Left, Top, Upload;
         public X2CameraLimits Effective, Requested;
         public byte Selection, DashDust;
+        public byte? DashTicks;
         public SnesBusterChargeControl.State Charge;
         public PlayerState Movement;
 
@@ -245,6 +248,7 @@ internal sealed partial class X3StageTaskClock
             }
             Selection = game.X3ChargeSelection;
             DashDust = player.X3DashDustBudget;
+            DashTicks = player.HorizontalDashPresentation?.Ticks;
             Charge = player.NativeBusterChargeState;
             Movement = player.State;
             Actors.Add(PlayerPage, Actor.Read(player));
@@ -267,15 +271,16 @@ internal sealed partial class X3StageTaskClock
     private bool Eligible()
     {
         static bool Ground(PlayerState state) => state is PlayerState.WALK or PlayerState.PRE_DASH or PlayerState.DASH;
-        if (before.Frozen || !Ground(before.Movement) || !Ground(after.Movement) ||
+        bool rise = before.Movement == PlayerState.JUMP && after.Movement == PlayerState.JUMP;
+        if (before.Frozen || !rise && (!Ground(before.Movement) || !Ground(after.Movement)) ||
             before.Selection != after.Selection || game.Player.X3Followers == null ||
             !before.Actors.TryGetValue(PlayerPage, out var old) || !after.Actors.TryGetValue(PlayerPage, out var now) ||
             !old.Visible || !now.Visible || now.Image >= 128 || old.Image >= 128 || old.Health != now.Health ||
-            old.Motion.Vy != 0 || now.Motion.Vy != 0 || old.Y != now.Y || now.Motion.Vx == 0)
+            now.Motion.Vx == 0 || !rise && (old.Motion.Vy != 0 || now.Motion.Vy != 0 || old.Y != now.Y))
             return false;
         foreach (var (slot, actor) in after.Actors)
         {
-            if (actor.Owner is X3FrostShieldWeapon { Charged: true } ||
+            if (actor.Owner is X3FrostShieldWeapon { Charged: true } && (!actor.Carried || actor.Support <= 0) ||
                 slot is >= 0x10D8 and < 0x1318 && actor.Owner is not X3FrostShieldWeapon ||
                 before.Actors.TryGetValue(slot, out var prior) && actor.Owner != prior.Owner)
                 return false;

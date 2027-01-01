@@ -50,7 +50,8 @@ internal ref partial struct X3TaskReturnClock
     }
 
     private (X3EventWork Events, X3MeterWork Meters, X3SpriteSubmission Sprites) SubmitFromCameraEvents(
-        byte[] state, ReadOnlySpan<X3EventMarker> directory, X3Cx4BusyReads waits, X3Cx4Program? program)
+        byte[] state, ReadOnlySpan<X3EventMarker> directory, X3Cx4BusyReads waits, X3Cx4Program? program,
+        int? minimumDeviceCycles = null)
     {
         int records = ValidateLists(waits, program);
         ValidateMeters();
@@ -63,7 +64,7 @@ internal ref partial struct X3TaskReturnClock
         var events = new X3EventWork(cpu, scan.Columns.Count, scan.Reads, scan.Checks, scan.Searches,
             scan.Allocations.AsReadOnly());
         var meters = Meters();
-        return (events, meters, SubmitToPoll(records, waits, program, meters.ReservedSprites & 255));
+        return (events, meters, SubmitToPoll(records, waits, program, meters.ReservedSprites & 255, minimumDeviceCycles));
     }
 
     private readonly record struct EventPool(int Start, int Stride, int Count, int Routine);

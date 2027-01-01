@@ -32,6 +32,29 @@ public sealed class X3StageTaskAdmissionTests
         Assert.Throws<NotSupportedException>(() => Cx4SpriteWork.MinimumCycles(16, 10, 112, 96, 0));
     }
 
+    [Fact]
+    public void MaskedPollCannotPrecedeTheProjectedLine()
+    {
+        const long odd = 262L * 1364;
+        foreach (long start in new long[] { 0, 225 * 1364, odd + 239 * 1364, odd + 240 * 1364 })
+        foreach (int offset in new[] { 0, 52, 496, 600, 984, 1280, 1356 })
+        foreach (int work in new[] { 0, 1260, 1280, 2048, 8192, 11000, 12690 })
+        {
+            var floor = SnesNtscCpuClock.FromNonInterlacedPowerOn(start + offset);
+            floor.AdvanceCpuWork(X3TaskReturnClock.EarliestCommandPoll(floor, work));
+            Assert.Equal(0, floor.HorizontalMasterCycles);
+
+            // $26B8. Poll after the page write, then issue the command
+            // from the exact strobe phase of the first successful read.
+            var measured = SnesNtscCpuClock.FromNonInterlacedPowerOn(start + offset);
+            long ready = Cx4DeviceTiming.Completion(measured, 0, false);
+            measured.AdvanceCpuWork(36);
+            while (measured.MasterCycles < ready) measured.AdvanceCpuWork(78);
+            measured.AdvanceCpuWork(90);
+            Assert.True(floor.MasterCycles <= Cx4DeviceTiming.Completion(measured, work, true));
+        }
+    }
+
     [SourceFact]
     public void ReviewedImageBoundsAndTransferPacketsMatchTheirDirectories()
     {
@@ -95,7 +118,7 @@ public sealed class X3StageTaskAdmissionTests
             int Word(int address) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(address));
             int Position(int offset) => BinaryPrimitives.ReadInt32LittleEndian(ram.AsSpan(offset)) & 0xFFFFFF;
             var held = new List<int>();
-            for (int n = 1; n <= 2904; n++)
+            for (int n = 1; n <= movie.FrameCount; n++)
             {
                 long frame = game.FrameCounter;
                 game.AdvanceMovieLogic();
@@ -114,15 +137,39 @@ public sealed class X3StageTaskAdmissionTests
                 Assert.True((ram[0x9CB], ram[0x9CC]) == (player.X3TaskCounter, player.X3LogicCounter),
                     $"Display {n}. Expected task {ram[0x9CB]}, logic {ram[0x9CC]}. Observed {player.X3TaskCounter}, {player.X3LogicCounter}.");
                 if (n < 721) continue;
-                Assert.Equal(Word(0x9D6), game.RNG.Value);
+                Assert.Equal((ram[0x9FF] & 127) << 16, player.Health.RawValue);
+                Assert.True(Word(0x9D6) == game.RNG.Value,
+                    $"Display {n}. Expected seed {Word(0x9D6):X4}, observed {game.RNG.Value:X4}.");
+                if (n is >= 3179 and <= 3189)
+                {
+                    Assert.Equal(ram[0x9DA] == 0x0E, player.TakingDamage);
+                    if (player.TakingDamage) Assert.Equal((byte?)(ram[0x9EF] & 127), player.X3Followers.TransferImage);
+                }
+                if (n is >= 4976 and <= 5035)
+                {
+                    // The child hits the crab on the scan following
+                    // its last advance. Shell fragments consume RNG later.
+                    const ushort childSlot = 0x1118;
+                    var pool = game.Entities.OfType<SnesObjectPoolController>().Single(p => p.StartAddress == 0x10D8).Pool;
+                    Assert.True(pool.TryGetOwner(childSlot, out int index));
+                    var child = Assert.IsType<X3FrostShieldWeapon>(game.Entities[index]);
+                    Assert.True(child.Detached);
+                    Assert.Equal(ram[childSlot + 1], child.TraceController!.Value.Routine);
+                    Assert.Equal((Position(childSlot + 4), Position(childSlot + 7)),
+                        (child.Origin.X.RawValue >> 8, child.Origin.Y.RawValue >> 8));
+                    if (n <= 5031)
+                        Assert.Equal(((short)Word(childSlot + 26), -(short)Word(childSlot + 28)),
+                            (child.Velocity.X.RawValue >> 8, child.Velocity.Y.RawValue >> 8));
+                }
                 Assert.Equal((Position(0x9DC), Position(0x9DF)), (player.Origin.X.RawValue >> 8, player.Origin.Y.RawValue >> 8));
                 Assert.Equal(((short)Word(0x9F2), -(short)Word(0x9F4)), (player.Velocity.X.RawValue >> 8, player.Velocity.Y.RawValue >> 8));
                 Assert.Equal((Word(0x1E5D), Word(0x1E60)), (game.Camera.Left.Floor(), game.Camera.Top.Floor()));
-                if (n > 829) continue;
+                if (n > 829 && n is not (>= 2896 and <= 2924 or >= 3976 and <= 4018 or >= 4328 and <= 4380)) continue;
                 var charge = player.NativeBusterChargeState;
                 Assert.Equal((ram[0xA2F], ram[0xA30], ram[0xA32], ram[0xA33]),
                     (charge.Counter, charge.Phase, charge.PaletteTimer, charge.PaletteLevel));
-                Assert.Equal(ram[0x9EF] & 127, player.X3Followers.TransferImage!.Value);
+                Assert.True((ram[0x9EF] & 127) == player.X3Followers.TransferImage,
+                    $"Display {n}. Expected image {ram[0x9EF] & 127}, observed {player.X3Followers.TransferImage}.");
                 var shots = game.Entities.OfType<SnesObjectPoolController>().Single(p => p.StartAddress == 0x10D8).Pool;
                 for (ushort slot = 0x10D8; slot < 0x1318; slot += 64)
                 {
@@ -130,14 +177,26 @@ public sealed class X3StageTaskAdmissionTests
                     if (ram[slot] == 0) continue;
                     var shot = Assert.IsType<X3FrostShieldWeapon>(game.Entities[owner]);
                     var state = shot.TraceController!.Value;
-                    Assert.Equal((ram[slot + 1], ram[slot + 2], (int)ram[slot + 58], ram[slot + 23] & 127),
+                    Assert.Equal((ram[slot + 1], ram[slot + 2], shot.Charged ? Word(slot + 58) : ram[slot + 58], ram[slot + 23] & 127),
                         (state.Routine, state.Phase, state.Timer, (int)state.Image));
                     Assert.Equal((Position(slot + 4), Position(slot + 7)), (shot.Origin.X.RawValue >> 8, shot.Origin.Y.RawValue >> 8));
-                    Assert.Equal(((short)Word(slot + 26), -(short)Word(slot + 28)),
-                        (shot.Velocity.X.RawValue >> 8, shot.Velocity.Y.RawValue >> 8));
+                    // The attached shield follows the muzzle. The two words
+                    // in its slot still belong to the previous flight.
+                    if (shot.Charged)
+                    {
+                        Assert.False(shot.Detached);
+                        Assert.Equal(((ushort)Word(slot + 26), (ushort)Word(slot + 28)),
+                            (shots.ReadRetainedWord(owner, 26), shots.ReadRetainedWord(owner, 28)));
+                    }
+                    else
+                    {
+                        Assert.Equal(((short)Word(slot + 26), -(short)Word(slot + 28)),
+                            (shot.Velocity.X.RawValue >> 8, shot.Velocity.Y.RawValue >> 8));
+                    }
                 }
             }
-            Assert.Equal(new[] { 734, 757, 762, 778, 781, 784, 788, 790, 792, 794, 796, 801, 805, 817 }, held);
+            Assert.Equal(new[] { 734, 757, 762, 778, 781, 784, 788, 790, 792, 794, 796, 801, 805, 817,
+                2905, 2911, 2917, 3985, 4012, 4337, 4355 }, held);
         }
         finally { game.Demo.StopPlayback(); }
     }

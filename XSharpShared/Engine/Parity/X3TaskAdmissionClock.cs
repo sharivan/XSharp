@@ -4,23 +4,28 @@ namespace XSharp.Engine.Parity;
 
 internal ref partial struct X3TaskReturnClock
 {
-    // $26B8..$26C4 observes the page at H0..76. The command follows
-    // 90 clocks later. Subtract one refresh per line, reserve the
-    // short line and let the first successful read sample at +36.
-    // A cold page or a later device retirement can only add polls.
-    internal static int MinimumCommandRetries(int deviceCycles)
+    // The first line boundary after the page write is the earliest
+    // possible successful page strobe. The command follows 90 clocks
+    // later on that same line. Only a later synchronization can expose
+    // its result. Ending at H0 omits the nonnegative poll alignment.
+    internal static int EarliestCommandPoll(SnesNtscCpuClock phase, int deviceCycles)
     {
         int lines = Cx4DeviceTiming.EarliestCompletionLine(deviceCycles);
-        int latestWrite = Retry - 2 + Trigger - StatusStrobe;
-        int work = checked(lines * (1364 - 40) - 4 - latestWrite - StatusStrobe);
-        return (work + Retry - 1) / Retry;
+        if (lines > 30)
+            throw new NotSupportedException("The command exceeds the masked single-post window.");
+        int remaining = phase.MasterCyclesPerLine - phase.HorizontalMasterCycles;
+        if (phase.HorizontalMasterCycles < phase.RefreshPosition) remaining -= 40;
+        int clocks = remaining + lines * (1364 - 40);
+        if (phase.OddField && phase.Scanline < 240 && phase.Scanline + lines >= 240)
+            clocks -= 4;
+        return clocks;
     }
 
     /// <summary>
     /// Given the physical VBlank edge opening an ordinary post, can even
     /// the earliest possible acknowledgement clear the next one in time?
     /// The service projection must only include known CPU work. Missing
-    /// transfers, event visits and page waits contribute zero. A negative
+    /// transfers, event visits and extra page polls contribute zero. A negative
     /// answer to MustDiscard leaves the scheduler's normal admission intact.
     /// </summary>
     internal static bool MustDiscard(long edge, byte[] state, int front, int deviceCycles)
@@ -40,8 +45,7 @@ internal ref partial struct X3TaskReturnClock
         if (phase.Scanline > 225 || phase.Scanline == 225 && phase.HorizontalMasterCycles > 6)
             throw new NotSupportedException("The front must return before a second pending post.");
 
-        int busy = MinimumCommandRetries(deviceCycles);
-        path.SubmitFromCameraEvents(state, default, new(0, 0, busy), null);
+        path.SubmitFromCameraEvents(state, default, default, null, deviceCycles);
         return path.Yield().Interrupt?.BlockedHandler.HasValue == true;
     }
 }

@@ -1,0 +1,91 @@
+using System.Buffers.Binary;
+using System.Text.Json;
+using XSharp.Engine.Demos;
+using XSharp.Engine.Parity;
+using Xunit;
+
+namespace XSharp.Tests;
+
+[Collection("Engine singleton")]
+public sealed class X3StageClockEvidenceTests
+{
+    private static string Clock(string part) => Path.Combine(
+        Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CLOCK") ?? "", "Frost Shield", part + ".jsonl");
+    private static string Movie => Path.Combine(
+        Environment.GetEnvironmentVariable("XSHARP_TEST_X3_CAPTURES") ?? "", "Frost Shield", "recording.bk2");
+
+    private sealed class EvidenceFactAttribute : FactAttribute
+    {
+        public EvidenceFactAttribute()
+        {
+            if (!File.Exists(Movie) || !File.Exists(Clock("continuous")) || !File.Exists(Clock("continuation")) ||
+                !File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")))
+                Skip = "Set XSHARP_TEST_X3_CAPTURES, XSHARP_TEST_ROM_X3 and XSHARP_TEST_X3_CLOCK for the full CPU export.";
+        }
+    }
+
+    [EvidenceFact]
+    public void ProjectedSweepsRespectTheIndependentCpuAndDeviceBudgets()
+    {
+        var measured = new Dictionary<int, X3StageTaskClock.Work>();
+        var movie = Bk2MovieFile.Read(Movie);
+        using var stage = new PackagedStage(true);
+        stage.LoadMovie(MovieSceneTrace.RequireStartup(movie));
+        var game = stage.Game;
+        MovieSceneTrace.WaitForStand(game, 1200);
+        game.Demo.StartPartialPlayback(movie);
+        try
+        {
+            Assert.Equal(0, game.Demo.CapturedHolds);
+            for (int row = 1; row <= movie.FrameCount; row++)
+            {
+                game.AdvanceMovieLogic();
+                if (game.Demo.X3TaskWork is { } work) measured.Add(row - 1, work);
+            }
+        }
+        finally { game.Demo.StopPlayback(); }
+
+        // Open the reference work and source only after recording the
+        // entire unassisted pass. An unsupported sweep has no estimate.
+        Assert.Contains(733, measured.Keys);
+        Assert.Contains(2910, measured.Keys);
+        Assert.Contains(4011, measured.Keys);
+        Assert.Contains(4354, measured.Keys);
+        byte[] source = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
+        foreach (var line in File.ReadLines(Clock("continuous")).Concat(File.ReadLines(Clock("continuation"))))
+        {
+            using var record = JsonDocument.Parse(line);
+            var row = record.RootElement;
+            int task = row.GetProperty("Sample").GetInt32();
+            if (!measured.Remove(task, out var work)) continue;
+            var ram = row.GetProperty("Memory").GetBytesFromBase64();
+            int reference = row.GetProperty("Front").GetInt32();
+            Assert.True(work.Front <= reference, $"Task {task}, projected CPU {work.Front} exceeds {reference}.");
+            var records = Records(ram).ToArray();
+            Assert.Equal(records.Length, work.Records);
+            var device = Cx4SpriteWork.Measure(source, Word(ram, 0x1E60), 16, records);
+            Assert.True(work.Device <= device.DeviceCycles,
+                $"Task {task}, projected device {work.Device} exceeds {device.DeviceCycles}.");
+        }
+        Assert.Empty(measured);
+    }
+
+    private static ushort Word(byte[] ram, int at) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(at));
+
+    private static IEnumerable<Cx4SpriteRecord> Records(byte[] ram)
+    {
+        Cx4SpriteRecord Read(int page) =>
+            new(ram[page + 22], ram[page + 23], ram[page + 17], Word(ram, page + 8));
+        for (int group = 0; group < 6; group++)
+        {
+            if (group == 3)
+            {
+                foreach (int slot in new[] { 0xB08, 0xB28, 0xAE8 })
+                    if (ram[slot] != 0 && ram[slot + 14] != 0) yield return Read(slot);
+                if (ram[0x9E6] != 0) yield return Read(0x9D8);
+            }
+            for (int index = 0; index < ram[0xE8 + group]; index++)
+                yield return Read(Word(ram, 0x700 + 64 * group + 2 * index));
+        }
+    }
+}

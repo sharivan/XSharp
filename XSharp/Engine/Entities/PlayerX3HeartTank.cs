@@ -14,6 +14,16 @@ public partial class Player
     internal void ResumeX3PickupMotion()
     {
         if (Physics is not MegaManX3PhysicsProfile || NativeArmFiringState.Active) return;
+        // $04:D130 returns the walking action through its entry at
+        // $04:83EC. The held release still shows the old cell. On this
+        // next player visit the normal walk clock consumes the first tick.
+        if (WalkingOnly && !Shooting && !IsCaptured && !EncounterHeld && !ScriptedWalking && UsesX3GroundPresentation)
+        {
+            x1WalkGunFrame = 0;
+            x1WalkGunRemaining = X1WalkingDurations[0];
+            CurrentAnimation?.Start(0);
+            return;
+        }
         // $04:D15C clears the saved-phase bit for ordinary idle.
         // $04:82F4 binds the current row without advancing the first cell.
         if (Standing && !Shooting && !IsCaptured && !EncounterHeld && !ScriptedWalking &&

@@ -1,6 +1,7 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
@@ -11,9 +12,16 @@ using XSharp.Serialization;
 namespace XSharp.Enemies.X3;
 
 /// <summary>X3 event 06, $07:995D. The rotor is an independent damage receiver.</summary>
-public sealed class EarthCommander : EarthCommanderReceiver, IX3TaskActor
+public sealed class EarthCommander : EarthCommanderReceiver, IX3TaskActor, INativeRecoilContact
 {
-    X3TaskActor IX3TaskActor.Visit => new(6, phase switch { Phase.Hover => 0, Phase.Sweep => 2, _ => 4 }, volley);
+    // $04:CD74 posts the late body hit. X keeps the movement just
+    // submitted and consumes the recoil on the next player visit.
+    public OriginalGame RecoilGame => OriginalGame.X3;
+    public bool DefersPlayerRecoil => UsesNativeTerrain;
+
+    internal ushort BodyPage => CameraEventSlotAddress;
+    X3TaskActor IX3TaskActor.Visit => new(6, phase switch { Phase.Hover => 0, Phase.Fall => 4, Phase.Run => 6, _ => 2 },
+        volley, Stage: phase switch { Phase.Brake => 1, Phase.Wait => 2, Phase.Rise => 3, _ => 0 });
 
     // $07:9983, $07:9B18 and $07:9B46..9B51
     public override bool IgnoresTriadThunderField => phase != Phase.Run || (UsesNativeTerrain ? unsupported : !Landed);
