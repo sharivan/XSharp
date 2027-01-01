@@ -56,6 +56,22 @@ def player_action(controller, dispatch, arm):
     return controller.get('controllerName')
 
 
+def script_fields(data, controller):
+    """Compare the presentation owner's selected $2F entry, independently of the motion observer."""
+    cell = controller.get('x2BodyScript')
+    if cell is None:
+        return {}
+    require(isinstance(cell, dict) and type(cell.get('address')) is int and 0x8000 <= cell['address'] <= 0xFFFF
+            and type(cell.get('flags')) is int and 0 <= cell['flags'] <= 255
+            and type(cell.get('image')) is int and 0 <= cell['image'] < 128, 'Invalid X2 body script')
+    if data is None:
+        return {}
+    slot = 0x9D8
+    return dict(x2BodyScriptAddress=(int.from_bytes(data[slot+0x14:slot+0x16], 'little'), cell['address']),
+                x2BodyScriptFlags=(data[slot+0x0F], cell['flags']),
+                x2BodyScriptImage=(data[slot+0x17] & 127, cell['image']))
+
+
 def action_fields(state, step, data, controller, movement):
     expected = native_family(state, step, data)
     if not expected and not movement:

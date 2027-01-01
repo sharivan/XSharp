@@ -136,9 +136,25 @@ public sealed class X2MothSubmissionTests
             graphics.Reset(start.LowRam.Span[Player + 0xA4]);
         }
 
-        internal void Check(BaseEngine game, ReadOnlySpan<byte> current)
+        internal static void CheckScript(BaseEngine game, ReadOnlySpan<byte> current)
         {
             Assert.Equal(current[Player + 1] == 2, game.Demo.PlayerDispatched);
+            var cell = game.Player.X2BodyScript;
+            if (!game.Demo.PlayerDispatched)
+            {
+                Assert.Null(cell);
+                return;
+            }
+            var script = Assert.IsType<XSharp.Engine.Entities.Player.X2ScriptCell>(cell);
+            Assert.Equal(BinaryPrimitives.ReadUInt16LittleEndian(current[(Player + 0x14)..]), script.Address);
+            Assert.Equal(current[Player + 0x0F], script.Flags);
+            Assert.Equal(current[Player + 0x17] & 127, script.Image);
+            Assert.Equal(cell, game.Player.X2BodyScript);
+        }
+
+        internal void Check(BaseEngine game, ReadOnlySpan<byte> current)
+        {
+            CheckScript(game, current);
             if (!game.Demo.PlayerDispatched) return;
             byte image = Assert.IsType<byte>(game.Player.X2TransferImage);
             Assert.Equal(current[Player + 23] & 127, image);
@@ -209,6 +225,7 @@ public sealed class X2MothSubmissionTests
         game.Demo.StartPartialPlayback(movie);
         try
         {
+            BodyUploads.CheckScript(game, memory.AsSpan(0, 8192));
             var draws = new Dictionary<Sprite, BaseEngine.MovieDraw>();
             int checkedCalls = 0;
             for (int sample = 1; sample <= movie.FrameCount; sample++)

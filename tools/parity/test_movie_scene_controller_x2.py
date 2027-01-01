@@ -98,3 +98,29 @@ class X2PlayerDispatcherTests(unittest.TestCase):
                 x2_controller_fields(8, 2, observed)
         with self.assertRaisesRegex(ValueError, 'Invalid X2 arm dispatcher'):
             x2_controller_fields(0x4E, 2, dict(arm=dict(active=True, air=1, second=False)))
+
+    def test_same_image_and_countdown_can_have_different_body_scripts(self):
+        data = bytearray(8192)
+        data[0x9D8 + 0x14:0x9D8 + 0x16] = (0xA61A).to_bytes(2, 'little')
+        data[0x9D8 + 0x0F] = 0x42
+        data[0x9D8 + 0x17] = 55 | 128
+        observed = player('DASH')
+        observed.update(dashImage=55, dashTicks=1)
+        self.assertNotIn('x2BodyScriptAddress', x2_controller_fields(0x14, 1, observed, data))
+        observed['x2BodyScript'] = dict(address=0xA617, flags=1, image=55)
+        fields = x2_controller_fields(0x14, 1, observed, data)
+        self.assertEqual((0xA61A, 0xA617), fields['x2BodyScriptAddress'])
+        self.assertEqual((0x42, 1), fields['x2BodyScriptFlags'])
+        self.assertEqual((55, 55), fields['x2BodyScriptImage'])
+        observed['x2BodyScript'] = dict(address=0xA61A, flags=0x42, image=55)
+        fields = x2_controller_fields(0x14, 1, observed, data)
+        self.assertEqual((0xA61A, 0xA61A), fields['x2BodyScriptAddress'])
+        self.assertEqual((0x42, 0x42), fields['x2BodyScriptFlags'])
+
+    def test_body_script_requires_all_native_fields(self):
+        for key, value in [('address', 0x7FFF), ('address', 65536), ('flags', False),
+                           ('flags', 256), ('image', 128), ('image', None)]:
+            pose = dict(address=0xA51D, flags=0x82, image=25)
+            pose[key] = value
+            with self.assertRaisesRegex(ValueError, 'Invalid X2 body script'):
+                x2_controller_fields(6, 2, dict(controllerName='GOING_UP', x2BodyScript=pose), bytes(8192))
