@@ -124,13 +124,15 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
     private bool Finish()
     {
         bool paused = Clock.Phase == X2NormalGameplayPhase.HeldActors;
+        int hidden = 0;
         if (!paused) Clock.TrackCamera(bounds);
         else
         {
             // The negative palette actor still runs. The invisible marker
-            // remains linked but only its draw gate is inspected.
-            ulong resident = (Palette?.Occupied ?? 0) | (Marker is { } owner ? 1UL << owner.Slot : 0);
-            if (movement.Occupied != resident) return false;
+            // and residual fragments keep their slots without a dispatch.
+            ulong held = (Field?.Active?.Fragments ?? 0) | (Marker is { } owner ? 1UL << owner.Slot : 0);
+            if (movement.Occupied != ((Palette?.Occupied ?? 0) | held)) return false;
+            hidden = System.Numerics.BitOperations.PopCount(held);
         }
         Span<int> small = stackalloc int[40];
         Span<X2Cx4SpriteRecord> sprites = stackalloc X2Cx4SpriteRecord[64];
@@ -221,10 +223,10 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
         Display = Clock.CompleteDisplay([], stage, small[..handlers], triggers, Inventory.Health, Inventory.Capacity, true,
             sprites[..count], behind[..rear], previousResident: true, commandResident: true, placements: placements,
             enemyLinks: Actors.Links, priorityCounts: counts, itemSlots: Items, audio: audio,
-            heldHiddenSmall: paused && Marker.HasValue ? 1 : 0, acquisition: Acquisition);
+            heldHiddenSmall: hidden, acquisition: Acquisition);
         if (!placements.ItemSlots.IsEmpty)
         {
-            if (Flight == null && Crystal == null) return false;
+            if (Flight == null && Crystal == null && Burner == null) return false;
             placements.ItemSlots.CopyTo(movement.Items);
         }
         int retained = 0;

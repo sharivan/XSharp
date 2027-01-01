@@ -63,11 +63,13 @@ internal static class X2EntrySpriteCounts
 
     internal static int Visible(byte group, int frame, int origin)
     {
-        // $3D..42 occupy a tighter vertical envelope on all five X sheets.
-        bool landing = frame is >= 0x3D and <= 0x42 && origin is >= 11 and <= 214;
+        // The jump and landing sequences each fit a tighter vertical
+        // envelope across both player sheets and all three armor layers.
+        bool visible = frame is >= 0x17 and <= 0x1D && origin is >= 12 and <= 203 ||
+            frame is >= 0x3D and <= 0x42 && origin is >= 11 and <= 214;
         ReadOnlySpan<byte> counts = group switch
         {
-            0x00 when landing || origin is >= 21 and <= 201 =>
+            0x00 when visible || origin is >= 21 and <= 201 =>
             [
                  8,  9,  9,  5,  5,  6,  9,  7,  5,  9, 10,  9, 10,  5,  7,  8,
                  6,  8,  7, 10,  7,  6,  8,  7,  8, 10,  8, 10, 11,  8,  9,  9,
@@ -92,7 +94,7 @@ internal static class X2EntrySpriteCounts
                  4,  4,  4,  1,  1,  1,  1,  1,  4,  4,  6,  6,  6,  2,  2,  4,
                  6,  6,  7,  6,  2,  5, 11, 11, 11, 11, 11,  1,  1,  1,  1,  2
             ],
-            0x18 when landing || origin is >= 29 and <= 201 =>
+            0x18 when visible || origin is >= 29 and <= 201 =>
             [
                  9, 10, 10,  6,  5,  6,  9,  7,  6,  9,  8, 10, 10,  6,  7,  9,
                  6,  8,  8, 10,  8,  6,  8,  8,  6,  7,  8,  8,  9,  9,  9,  9,
@@ -106,7 +108,7 @@ internal static class X2EntrySpriteCounts
             [
                  1,  1,  4,  4,  4,  4,  4, 12,  4,  4,  4,  4,  4
             ],
-            0x5D when landing || origin is >= 18 and <= 215 =>
+            0x5D when visible || origin is >= 18 and <= 215 =>
             [
                  2,  2,  2,  2,  2,  2,  3,  2,  2,  2,  2,  3,  2,  4,  5,  4,
                  3,  4,  5,  4,  4,  4,  4,  4,  2,  3,  3,  3,  2,  3,  2,  2,
@@ -116,7 +118,7 @@ internal static class X2EntrySpriteCounts
                  3,  2,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,
                  1,  1,  1,  2,  2,  2,  4,  1,  1,  1,  2,  2,  2,  1,  1,  1
             ],
-            0x5E when landing || origin is >= 17 and <= 215 =>
+            0x5E when visible || origin is >= 17 and <= 215 =>
             [
                  3,  3,  3,  2,  3,  3,  3,  3,  3,  3,  4,  3,  3,  3,  4,  1,
                  3,  3,  4,  4,  3,  4,  3,  2,  4,  1,  3,  4,  3,  3,  3,  3,
@@ -126,7 +128,7 @@ internal static class X2EntrySpriteCounts
                  5,  3,  2,  2,  1,  3,  3,  1,  1,  3,  1,  1,  3,  1,  3,  1,
                  1,  3,  3,  1,  1,  1,  1,  1,  3,  4,  3,  1,  2,  1,  1,  1
             ],
-            0x5F when landing || origin is >= 49 and <= 200 =>
+            0x5F when visible || origin is >= 49 and <= 200 =>
             [
                  6,  6,  6,  1,  2,  6,  6,  6,  1,  1,  6,  6,  7,  1,  4,  6,
                  6,  6,  1,  1,  6,  6,  6,  4,  2,  5,  2,  4,  6,  6,  6,  6,

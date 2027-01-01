@@ -64,11 +64,10 @@ internal sealed class X2EntryMovement
             charge = new();
             charge.Restore(teleport.Charge);
         }
-        if (Burner is { Active: false })
+        if (Burner != null)
             return VisitSelection(clock, tile, equipment);
         if ((clock.Pressed & 0x30) != 0)
             throw new NotSupportedException("The X2 entrance charge changed weapon.");
-        if (Burner is { Active: true }) return VisitBurner(clock, tile, arms);
         if (released) return VisitArm(clock, tile);
         if (!charge.Charging || (clock.Pressed & 0x4000) != 0)
             throw new NotSupportedException("The X2 entrance needs a running charge.");
@@ -76,8 +75,7 @@ internal sealed class X2EntryMovement
         {
             if (Arm.WeaponMask != 0)
                 throw new NotSupportedException("The X2 Speed Burner entrance needs a vacant weapon pool.");
-            Burner = new(firstWeapon);
-            return VisitBurner(clock, tile, arms);
+            return VisitSelection(clock, tile, equipment);
         }
         released = (clock.Held & 0x4000) == 0;
         if (released && (teleport.Weapon != 0 || !arms))
@@ -102,34 +100,32 @@ internal sealed class X2EntryMovement
         return PendingCommand();
     }
 
-    private X2NmiAudioState VisitBurner(X2NormalGameplayClock clock, Func<ushort, ushort, byte> tile, bool arms)
-    {
-        var prior = clock.Player;
-        var flame = Burner!;
-        var next = clock.DispatchEntryBurner(flame, Occupied, tile, charge!, arms);
-        Occupied = next.SmallSlots;
-        X2NormalStageTasks.AllocateEffects(prior, next, effects, fractions);
-        if (flame.Audio.Pending) commands.Enqueue(flame.Audio.Command);
-        floorState = 8;
-        Span<int> enemies = stackalloc int[15];
-        int count = Actors.Visit(clock, tile, ref Occupied, enemies, commands, floorState,
-            weapons: flame.Carrier is { } carrier ? [carrier] : []);
-        clock.ResolveChargingPlayer(floorState, 0, tile, Particle, charge!.Snapshot, Inventory.Health, arms,
-            enemies[..count], [flame.HandlerMasterCycles]);
-        return PendingCommand();
-    }
-
     private X2NmiAudioState VisitSelection(X2NormalGameplayClock clock, Func<ushort, ushort, byte> tile, byte equipment)
     {
         bool arms = (equipment & 2) != 0;
         var prior = clock.Player;
+        bool release = Burner == null || !Burner.Active && prior.Arm.Weapon33 == 0x10 &&
+            prior.Shot.ChargeMode58 >= 8 && (clock.Held & 0x4000) == 0;
+        if (release)
+        {
+            // The first charge comes from teleport. Later releases take
+            // the selector's current charge and the previous slot fractions.
+            if (Burner != null) charge!.Restore(prior.ArmCharge);
+            Burner = new(Crystal?.ReleasedSlot ?? Burner?.ReleasedSlot ?? firstWeapon);
+            Crystal = null;
+        }
+        var flame = release || Burner!.Active ? Burner : null;
+        if (flame != null && (clock.Pressed & 0x30) != 0)
+            throw new NotSupportedException("Weapon switch during the X2 Speed Burner dash.");
         X2CrystalHunterTask? crystal = null;
         if (prior.Arm.Weapon33 == 2 && (clock.Pressed & 0x30) == 0 &&
             (Crystal != null || (clock.Pressed & 0x4000) != 0))
             crystal = Crystal ??= new(Burner!.ReleasedSlot, tile);
-        var next = crystal != null
-            ? clock.DispatchEntryCrystal(crystal, Occupied, tile, equipment, Particle)
-            : clock.DispatchEntrySelection(Occupied, tile, arms, Crystal?.WeaponMask ?? Arm.WeaponMask, Particle);
+        var next = flame != null
+            ? clock.DispatchEntryBurner(flame, Occupied, tile, charge!, arms)
+            : crystal != null
+                ? clock.DispatchEntryCrystal(crystal, Occupied, tile, equipment, Particle)
+                : clock.DispatchEntrySelection(Occupied, tile, arms, Crystal?.WeaponMask ?? Arm.WeaponMask, Particle);
         Occupied = next.SmallSlots;
         X2NormalStageTasks.AllocateEffects(prior, next, effects, fractions);
         if (next.SelectionSound is byte sound) commands.Enqueue(sound);
@@ -146,9 +142,11 @@ internal sealed class X2EntryMovement
         if (next.Player.Mode == 6 && prior.Mode is not (6 or 0x10) || next.Player.Mode == 8 && prior.Mode != 8)
             floorState = 8;
         if (crystal?.Cue is byte cue) commands.Enqueue(cue);
+        if (flame?.Audio is { Pending: true } posted) commands.Enqueue(posted.Command);
         Span<int> pickups = stackalloc int[1];
         int collected = VisitPickup(clock, tile, pickups, out var grant);
-        if (grant.HasValue) throw new NotSupportedException("The X2 selector entered a heart grant.");
+        if (grant.HasValue && (Actors.Occupied != 0 || Particle.Submitted))
+            throw new NotSupportedException("Unexpected enemy or particle at X2 carried heart contact.");
         if (crystal?.CreatedImpact is { } impact)
         {
             if (Impact != null) throw new NotSupportedException("Overlapping X2 Crystal Hunter impacts.");
@@ -156,10 +154,15 @@ internal sealed class X2EntryMovement
         }
         Span<int> enemies = stackalloc int[15];
         int count = Actors.Visit(clock, tile, ref Occupied, enemies, commands, floorState,
-            weapons: crystal?.Weapon is { } shot ? [shot] : [], crystal: crystal);
-        int weapon = crystal?.HandlerMasterCycles ?? 0;
-        clock.ResolveChargingPlayer(floorState, 0, tile, Particle, clock.Player.ArmCharge, Inventory.Health,
-            arms, enemies[..count], weapon == 0 ? [] : [weapon], pickups[..collected]);
+            weapons: (flame?.Carrier ?? crystal?.Weapon) is { } shot ? [shot] : [], crystal: crystal);
+        int weapon = flame?.HandlerMasterCycles ?? crystal?.HandlerMasterCycles ?? 0;
+        scoped ReadOnlySpan<int> active = weapon == 0 ? [] : [weapon];
+        if (grant is { } heart)
+            ResolveGrant(clock, heart, active, [], tile);
+        else
+            clock.ResolveChargingPlayer(floorState, 0, tile, Particle,
+                flame != null ? charge!.Snapshot : clock.Player.ArmCharge, Inventory.Health,
+                arms, enemies[..count], active, pickups[..collected]);
         return PendingCommand();
     }
 
@@ -208,15 +211,19 @@ internal sealed class X2EntryMovement
             armEffects = Particle.HandlerMasterCycles == 0 ? [] : [Particle.HandlerMasterCycles];
         }
         if (grant is { } heart)
-        {
-            clock.ResolveHeartGrant(heart, Inventory, Flight.WeaponHandlers, armEffects, floorState, tile);
-            if (heart.Award is { } award)
-                Inventory = award with { Health = (byte)(award.Health & 127) };
-        }
+            ResolveGrant(clock, heart, Flight.WeaponHandlers, armEffects, tile);
         else
             clock.ResolvePlayer(floorState, 0, tile, Flight.WeaponHandlers, armEffects,
                 pool1518: pickups[..collected], pool0D18: enemies[..count]);
         return PendingCommand();
+    }
+
+    private void ResolveGrant(X2NormalGameplayClock clock, X2PlacedHeartWork heart,
+        ReadOnlySpan<int> weapons, ReadOnlySpan<int> effects, Func<ushort, ushort, byte> tile)
+    {
+        clock.ResolveHeartGrant(heart, Inventory, weapons, effects, floorState, tile);
+        if (heart.Award is { } award)
+            Inventory = award with { Health = (byte)(award.Health & 127) };
     }
 
     // Only requests pending at the following NMI affect its work.

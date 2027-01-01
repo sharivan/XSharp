@@ -74,6 +74,10 @@ public sealed class X2ReadyAdmissionTests
                     Check(new(group, 0xBC, flags, unchecked((ushort)(cameraY + dy))));
             if (cameraY == 0x7FF0) continue;
             foreach (byte group in new byte[] { 0, 0x18, 0x5D, 0x5E, 0x5F })
+            for (byte frame = 0x17; frame <= 0x1D; frame++)
+                foreach (int dy in new[] { 12, 46, 203 })
+                    Check(new(group, frame, flags, (ushort)(cameraY + dy)));
+            foreach (byte group in new byte[] { 0, 0x18, 0x5D, 0x5E, 0x5F })
             for (byte frame = 0x3D; frame <= 0x42; frame++)
                 foreach (int dy in new[] { 11, 183, 214 })
                     Check(new(group, frame, flags, (ushort)(cameraY + dy)));

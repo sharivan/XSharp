@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using XSharp.Engine;
 using XSharp.Engine.Demos;
+using XSharp.Engine.Parity;
 using XSharp.Gameplay.X2;
 using Xunit;
 
@@ -51,7 +52,7 @@ public sealed class X2RuntimeReadyTests
 
     [BizHawkCaptureTheory("XSHARP_TEST_MOVIES")]
     [InlineData("Moth Stage (begin with neons)", null, 2295702470L, 288, 917)]
-    [InlineData("Moth Stage (begin with burner)", "item_tracer", 2295723112L, 287, 606)]
+    [InlineData("Moth Stage (begin with burner)", "item_tracer", 2295723112L, 287, 797)]
     [InlineData("Moth Stage (slope jumps)", null, null, 0, 0)]
     public void OnlyAnUnassistedBlockedStartResumesTheTransfer(
         string name, string? weapon, long? playerReturn, int firstEnemy, int through)
@@ -309,6 +310,41 @@ public sealed class X2RuntimeReadyTests
                 if (display >= 438)
                     Assert.Equal(CrystalHunterPhase.Settled, crystal.State.Phase);
             }
+            if (burner && display is >= 606 and <= 717)
+            {
+                var flame = Assert.IsType<X2AirborneBurnerTask>(stage.Burner);
+                bool active = display is >= 607 and <= 716;
+                Assert.Equal(active, flame.Active);
+                Assert.Equal(display is >= 607 and <= 715, flame.Sprite.HasValue);
+                Assert.Equal(display == 606 ? 0x5A : 0x58, clock.SelectedEnergy!.Value);
+                Assert.Equal(active ? 1 : 0, clock.Player.Shot.Active35);
+                Assert.Equal(active ? 1 : 0, clock.Player.Arm.Charged7D);
+                Assert.Equal(display switch
+                {
+                    < 608 => 0x10,
+                    < 611 => 0x5E,
+                    < 700 => 0x18,
+                    < 716 => 0x5E,
+                    716 => 0x20,
+                    _ => 6
+                }, clock.Player.Mode);
+                if (display is >= 611 and <= 699)
+                {
+                    Assert.Equal(0, flame.HandlerMasterCycles);
+                    Assert.False(flame.CanDamage);
+                    Assert.Equal(1, flame.Carrier!.Value.Remaining);
+                    Assert.Equal(2, flame.Carrier.Value.Image);
+                    Assert.Equal(display == 699, (clock.Player.Arm.TriggerA5 & 128) != 0);
+                }
+                if (display == 700)
+                {
+                    Assert.True(flame.CanDamage);
+                    Assert.Equal(1, clock.Player.Substate);
+                    Assert.Equal(0, clock.Player.Arm.TriggerA5 & 128);
+                }
+                if (display == 717)
+                    Assert.Equal(0x10D8, flame.ReleasedSlot.Address);
+            }
             if (!burner && display is >= 396 and < 607)
             {
                 var guard = Assert.IsType<X2EntryDiskBoy>(stage.Actors.Disk);
@@ -482,17 +518,11 @@ public sealed class X2RuntimeReadyTests
             // The second interruption follows the HUD and precedes $812B.
             arrivals.Add((!burner && display == 490 ? 491 : completion, 0x812B, stage.Display.SlotAcknowledgement));
         }
-        if (through == game.Demo.FrameCount)
-            Assert.Equal(DemoMode.Completed, game.Demo.Mode);
-        else
-        {
-            game.AdvanceMovieLogic();
-            Assert.Null(game.Demo.X2StageAdmission);
-        }
+        Assert.Equal(game.Demo.FrameCount, through);
+        Assert.Equal(DemoMode.Completed, game.Demo.Mode);
         Assert.False(game.Demo.TaskHeld);
-        if (burner && through is >= 587 and < 768) Assert.Equal(start.CameraY, game.Camera.Top.Floor());
-        else Assert.NotEqual(start.CameraY, game.Camera.Top.Floor());
-        Assert.Equal(!burner && through >= 491 ? 2 : 0, held);
+        Assert.NotEqual(start.CameraY, game.Camera.Top.Floor());
+        Assert.Equal(burner ? 0 : 2, held);
         Assert.Equal(3 * (through - 188 - held), arrivals.Count);
         if (Environment.GetEnvironmentVariable("XSHARP_TEST_X2_TASKS") is not { Length: > 0 } root) return;
         var observed = File.ReadLines(Path.Combine(root, name, "tasks.csv")).Skip(1)
@@ -522,7 +552,13 @@ public sealed class X2RuntimeReadyTests
         Assert.Equal(ram[0x9CC], stage.Clock.LogicCounter);
         Assert.Equal(Word(ram, 0x1E5D), stage.Clock.CameraX);
         Assert.Equal(Word(ram, 0x1E60), stage.Clock.CameraY);
-        byte selected = ram[0x9D8 + 0x33];
+        Assert.Equal(Word(ram, X2SceneMemory.SeedAddress), stage.Clock.Seed);
+        var player = ram[X2SceneMemory.PlayerAddress..];
+        Assert.Equal((Word(player, 5) << 8) | player[4], stage.Clock.Player.Motion.XRaw);
+        Assert.Equal((Word(player, 8) << 8) | player[7], stage.Clock.Player.Motion.YRaw);
+        Assert.Equal(player[2], stage.Clock.Player.Mode);
+        Assert.Equal(player[3], stage.Clock.Player.Substate);
+        byte selected = player[0x33];
         Assert.Equal(selected == 0 ? (byte?)null : ram[0x1FB9 + selected], stage.Clock.SelectedEnergy);
         var weapon = ram.Slice(0x10D8, 64);
         if (weapon[0] != 0 && weapon[10] == 0x17)
