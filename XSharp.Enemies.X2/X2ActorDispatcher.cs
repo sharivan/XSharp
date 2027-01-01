@@ -319,6 +319,15 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
         projectileSlots.WriteRetainedByte(actor.Index, 0x3D, motion.Counter);
     }
     // $05:8C2C leaves +34 untouched. The first chooser at $05:8CC7 writes it.
+    // $01:BDED calls $00:DA22, then copies +$11 into +$34. The
+    // Reploid's resident Moth sheet uses OBJ attributes $2B. Releasing
+    // the owner leaves them for the next user of this main actor slot.
+    internal void InitializeReploidAttributes(HangedReploid body)
+    {
+        if (enemySlots is { UsesNativeSlots: true } && enemySlots.TryGetOwnedSlot(body.Index, out _))
+            enemySlots.WriteRetainedByte(body.Index, 0x34, 0x2B);
+    }
+
     internal byte ReadDiskBoyBand(DiskBoy08 body) =>
         enemySlots.UsesNativeSlots ? enemySlots.ReadRetainedByte(body.Index, 0x34) : (byte)0;
 

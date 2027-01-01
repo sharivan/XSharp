@@ -91,7 +91,10 @@ public sealed class HangedReploid : ContentEnemy
         // The first actor update runs initialization. The live dispatcher
         // enters $01:BE4F on the following update, before the first sway.
         if (FrameCounter == 0)
+        {
+            X2EnemyFactories.EnsureDispatcher(Engine).InitializeReploidAttributes(this);
             return;
+        }
         var owner = EnsureControl();
         if (owner.Defeat == HangedReploidDefeat.CameraRetirement)
         {
