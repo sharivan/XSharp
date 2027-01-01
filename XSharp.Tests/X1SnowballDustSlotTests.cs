@@ -110,6 +110,45 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(dust.Visible);
     }
 
+    [Fact]
+    public void X1SnowballDustDoorHoldOnlyResubmitsAlreadyVisibleSlots()
+    {
+        PrepareEventSpawning();
+        Set("freezingSpriteExceptions", new EntitySet<Sprite>());
+        var ball = PrepareSnowballAudioActor();
+        engine.UseOriginalObjectSlots = true;
+        RollSnowballOnce(ball);
+        var dust = Assert.Single(engine.Entities.OfType<SnowballDustEffect>());
+        engine.AdvanceEntityControllers(false);
+        engine.AdvanceAfterCameraControllers(false);
+        AdvanceSnowDustFrame();
+        engine.AdvanceEntityControllers(false);
+        engine.AdvanceAfterCameraControllers(false);
+        Assert.True(dust.Visible);
+        var origin = dust.Origin;
+
+        void HoldAt(int delta, bool expected)
+        {
+            AdvanceSnowDustFrame();
+            engine.Camera.SetOrigin(origin.X.Floor() + 128 + delta, 128, false);
+            engine.AdvanceEntityControllers(true);
+            engine.AdvanceAfterCameraControllers(true);
+            Assert.Equal(expected, dust.Visible);
+            Assert.Equal(origin, dust.Origin);
+            Assert.False(dust.MarkedToRemove);
+        }
+
+        // A hold longer than the effect's lifetime must not consume a tick.
+        for (int i = 0; i < 10; i++)
+            HoldAt(32, true);
+        HoldAt(33, false);
+        HoldAt(32, false);
+        AdvanceSnowDustFrame();
+        engine.AdvanceEntityControllers(false);
+        engine.AdvanceAfterCameraControllers(false);
+        Assert.True(dust.Visible);
+    }
+
     [Theory]
     [InlineData(OriginalGame.X1, false)]
     [InlineData(OriginalGame.X2, true)]

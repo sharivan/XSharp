@@ -37,6 +37,7 @@ WINDOW_PHASES = {'WaitForResources': [0, 0], 'Initialize': [0, 1], 'Opening': [1
 TORTOISE_LAUNCH = ENEMY + 'MegaTortoise.X1MegaTortoiseLaunch'
 BATTON_TRAIL = X1 + 'BattonBoneTrail'
 SNOWBALL_DUST = ENEMY + 'Snowball.SnowballDustEffect'
+SNOWBALL_DEBRIS = ENEMY + 'Snowball.SnowballDebrisEffect'
 LOCK = TRIGGER + 'CameraLockTrigger'
 LINE = TRIGGER + 'ChangeDynamicPropertyTrigger'
 CHECKPOINT = TRIGGER + 'CheckpointTriggerOnce'
@@ -90,7 +91,7 @@ SELECTORS = {
         EFFECT + 'X1SmallExplosionEffect': 2, EFFECT + 'X1LemonImpact': 9, EFFECT + 'X1BossSmoke': 9,
         ENEMY + 'TurnCannon.TurnCannonSmoke': 9, EFFECT + 'X1HurtPulse': 0x0B,
         X1 + 'RoadAttackerDebris': 0x0F, X1 + 'CrusherBurst': 0x10, TORTOISE_LAUNCH: 0x10,
-        SNOWBALL_DUST: 0x10, BATTON_TRAIL: 0x10,
+        SNOWBALL_DUST: 0x10, SNOWBALL_DEBRIS: 0x2B, BATTON_TRAIL: 0x10,
         X1 + 'CrusherChain': 0x11, X1 + 'CrusherDebris': 0x12, LIGHT: 0x19,
         BOSS + 'BeeBladerRotor': 0x1F, X1 + 'HighwayCar': 0x21,
         X1 + 'IntroArmorFragment': 0x2B, ARMOR_FLASH: 0x2C, ARMOR_DUST: 9,
@@ -541,6 +542,13 @@ def effect_fields(actor, slot, details, fields):
         fields['verticalVelocity'] = vertical(actor, slot)
     elif code in (0x0F, 0x12, 0x2B, 0x2D):
         fields['velocity'] = velocity(actor, slot)
+        if name == SNOWBALL_DEBRIS:
+            # $83:F9AC replaces the spawn variant with slot parity.
+            fields['parameter'] = slot[11], details.get('parity')
+            fields['tick'] = slot[16], details.get('tick')
+            fields['sheet'] = slot[22], details.get('sheet')
+            fields['gravity'] = slot[30], details.get('gravity')
+            clock(fields, slot, details)
         if code in (0x0F, 0x2D):
             fields['image'] = slot[23] & 127, (actor.get('animation') or {}).get('frame')
         if code == 0x2D:

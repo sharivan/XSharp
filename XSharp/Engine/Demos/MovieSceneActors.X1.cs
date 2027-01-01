@@ -186,6 +186,11 @@ internal static partial class MovieSceneActors
         {
             shooter.Phase, shooter.Counter, script = X1Script(shooter.Animation)
         },
+        SnowballDebrisEffect { OriginalControl: var fragment } piece => new
+        {
+            fragment.Parity, fragment.Tick, fragment.Image, fragment.Remaining,
+            cursor = fragment.Script, fragment.Flags, fragment.Sheet, gravity = piece.StoredGravity
+        },
         Snowball { OriginalControl.Snapshot: var ball } => new
         {
             ball.Phase, ball.Image, ball.Remaining, ball.Gravity, ball.Contact, ball.GroundTick, ball.GrowthStep

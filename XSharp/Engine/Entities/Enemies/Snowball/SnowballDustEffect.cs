@@ -27,7 +27,7 @@ public sealed class SnowballDustEffect : SpriteEffect, IX1SmallPoolEffect
         base.OnSpawn(); initializedFrame = Engine.FrameCounter; age = 0;
         KillOnOffscreen = false; CheckCollisionWithSolidSprites = false; Animating = false; Visible = false;
         SetCurrentAnimationByName("Dust");
-        X1ObjectSlotResources.InitializeSnowballDust(this);
+        X1ObjectSlotResources.InitializeSnowballEffect(this);
     }
     protected override void OnThink()
     {

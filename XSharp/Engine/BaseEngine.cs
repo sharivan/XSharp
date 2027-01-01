@@ -2435,8 +2435,14 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         effectScrollPending = true;
         bool CanUpdate(Entity entity) => !spritesFrozen || entity is not Sprite || freezingSpriteExceptions.Contains(entity);
         foreach (var entity in aliveEntities.OrderBy(entity => entity.ControllerPriority))
-            if (CanUpdateGameplayEntity(entity) && entity != Player && entity != Camera && entity.UpdateAfterCamera && CanUpdate(entity))
+        {
+            if (!CanUpdateGameplayEntity(entity) || entity == Player || entity == Camera)
+                continue;
+            if (spritesFrozen && entity is IX1SmallPoolEffect && !CanUpdate(entity))
+                CheckHeldX1EffectVisibility(entity);
+            else if (entity.UpdateAfterCamera && CanUpdate(entity))
                 entity.DoFrame();
+        }
         InitializeLateSpawns(CanUpdate, afterCamera: true);
     }
 

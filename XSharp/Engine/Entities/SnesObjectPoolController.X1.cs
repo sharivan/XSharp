@@ -440,6 +440,18 @@ public sealed partial class SnesObjectPoolController
                 var image = fragment.Animation;
                 RetainX1Image(actor, image.Remaining, image.ScriptAddress, 0x64, image.Frame | 0x80);
                 break;
+            case Enemies.Snowball.SnowballDebrisEffect piece:
+                // $83:F945 reads the variant once. $83:F9AC then replaces
+                // it with the slot parity used for alternating visibility.
+                var debris = piece.OriginalControl;
+                Selector(actor, 0x2B, actor.Alive ? debris.Parity : 0x4B - (int)piece.DebrisType);
+                Pool.WriteRetainedWord(owner, 0x0C, 0);
+                Pool.WriteRetainedByte(owner, 0x1F, 0);
+                if (!actor.Alive) return;
+                Pool.WriteRetainedByte(owner, 0x10, debris.Tick);
+                Pool.WriteRetainedByte(owner, 0x12, 0);
+                RetainX1Image(actor, debris.Remaining, debris.Script, debris.Sheet, debris.Image | 0x80);
+                break;
             case Enemies.Snowball.SnowballDustEffect snow:
                 Selector(actor, 0x10, 0x27);
                 if (!actor.Alive) return;

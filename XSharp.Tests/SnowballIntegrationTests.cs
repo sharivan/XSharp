@@ -35,6 +35,46 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void PenguinFragmentsInheritFractionsButReplaceTheirOwnVelocityAndGravity()
+    {
+        PrepareEventSpawning();
+        var ball = PrepareSnowballAudioActor();
+        engine.UseOriginalObjectSlots = true;
+        SelectX1SlotResources(8, 5);
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1928, 32, 31).Pool;
+        Assert.True(pool.TryAllocate(1000, out _)); // Leave the first slot occupied.
+        Assert.True(pool.TryAllocate(1001, out _));
+        pool.WriteRetainedWord(1001, 0x1A, 0x3333);
+        pool.WriteRetainedWord(1001, 0x1C, 0x4444);
+        pool.WriteRetainedWord(1001, 0x1E, 0x5555);
+        pool.Release(1001, new Vector(23.5, 17.25));
+        ball.Break();
+        var piece = Assert.Single(engine.Entities.OfType<SnowballDebrisEffect>(), e => e.NativeSlot == 1);
+        Assert.True(pool.TryGetOwnedSlot(piece.Index, out var assigned));
+        Assert.Equal(0x1948, assigned.Address);
+        var emitted = piece.Velocity;
+        Assert.InRange(emitted.X.RawValue >> 8, -1023, 1023);
+        Assert.InRange(-emitted.Y.RawValue >> 8, 512, 1535);
+        piece.CreateResources();
+        piece.NotifySpawn();
+        piece.PostSpawn();
+        Assert.Equal(new Vector(100.5, 100.25), piece.Origin);
+        Assert.Equal(piece.Origin, piece.OriginalControl.Origin);
+        Assert.Equal(emitted, piece.OriginalControl.Velocity);
+        Assert.Equal(32, piece.OriginalControl.Parity);
+        Assert.False(piece.Visible);
+        piece.Kill();
+        Assert.True(pool.IsVacant(1));
+        Assert.True(pool.TryAllocate(1002, out var reused));
+        Assert.Equal(0x1948, reused.Address);
+        Assert.Equal(new Vector(21.5, 27.25), reused.ApplyFractions(new Vector(21, 27)));
+        Assert.Equal(0x202B, pool.ReadRetainedWord(1002, 0x0A));
+        Assert.Equal(0x40, pool.ReadRetainedWord(1002, 0x1E));
+        Assert.Equal(unchecked((ushort)(emitted.X.RawValue >> 8)), pool.ReadRetainedWord(1002, 0x1A));
+        Assert.Equal(unchecked((ushort)(-emitted.Y.RawValue >> 8)), pool.ReadRetainedWord(1002, 0x1C));
+    }
+
+    [Fact]
     public void SnowballFragmentRetainsItsEmittedVelocityThroughSpriteInitialization()
     {
         var ball=PrepareSnowballAudioActor();ball.Break();

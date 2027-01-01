@@ -12,7 +12,7 @@ public enum SnowballDebrisType
     BIG = 3
 }
 
-public class SnowballDebrisEffect : SpriteEffect, IX1SmallPoolEffect
+public class SnowballDebrisEffect : SpriteEffect, IX1GravityPoolEffect
 {
     #region StaticFields
     private static readonly string[] ANIMATION_NAMES = ["SmallestDebris", "SmallDebris", "MediumDebris", "BigDebris"];
@@ -30,6 +30,8 @@ public class SnowballDebrisEffect : SpriteEffect, IX1SmallPoolEffect
     public int NativeSlot { get; set; }
     public X1TerrainDebrisControl OriginalControl { get; } = new();
     public override bool InitializeInCurrentUpdate => true;
+    public override bool UpdateAfterCamera => Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X1;
+    public byte StoredGravity => 0x40;
 
     public SnowballDebrisType DebrisType
     {
@@ -63,6 +65,7 @@ public class SnowballDebrisEffect : SpriteEffect, IX1SmallPoolEffect
     {
         base.OnSpawn();
 
+        X1ObjectSlotResources.InitializeSnowballEffect(this);
         HasGravity = false;
         KillOnOffscreen = false;
         Blinking = false;

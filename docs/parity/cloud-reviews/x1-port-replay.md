@@ -10,9 +10,9 @@ ensaio. Nenhum desses resultados certifica um filme inteiro.
 | --- | ---: | ---: | ---: | ---: |
 | Iceless, Heart Tank de Kuwanger | 419 | 17.011 / 0 | 1.404 / 1.404 | 8.089 / 0 |
 | Paredes de Kuwanger, controle com três inimigos derrotados | 1.150 | 46.068 / 0 | 3.546 / 3.546 | 18.645 / 0 |
-| Início de Penguin e caverna | 3.830 | 144.245 / 0 | 19.889 / 20.016 | 141.185 / 5 |
+| Início de Penguin e caverna | 3.830 | 144.245 / 0 | 19.889 / 20.016 | 141.190 / 0 |
 | Cápsula de Penguin, início independente | 1.610 | 58.769 / 0 | 9.916 / 9.916 | 65.336 / 0 |
-| Saída da cápsula, Ride Armor, portas e luta | 5.413 | 202.649 / 0 | 31.116 / 36.217 | 244.589 / 4.733 |
+| Saída da cápsula, Ride Armor, portas e luta | 5.413 | 204.387 / 0 | 32.616 / 36.217 | 264.532 / 2.748 |
 
 Uma ocupação é um endereço ocupado durante uma amostra. O leitor exige um
 único proprietário ativo no endereço e o mesmo seletor de rotina. As
@@ -23,9 +23,9 @@ pode coincidir sem que exista uma leitura da sua próxima animação.
 
 ## Prioridades gráficas
 
-Das 42.909 comparações com dados disponíveis, 11.992 são de X e 30.917
+Das 43.157 comparações com dados disponíveis, 11.992 são de X e 31.165
 dos outros sprites. Todas coincidiram. O campo `layers` separa essas
-medições dos demais resultados e registra as 15.868 visitas sem comparação
+medições dos demais resultados e registra as 17.120 visitas sem comparação
 possível. Entre elas há 128 amostras de preparação e 302 com X oculto.
 A visita de um objeto corresponde a uma observação em um quadro.
 
@@ -35,7 +35,7 @@ A visita de um objeto corresponde a uma observação em um quadro.
 | Paredes | 1.326 | 0 | 1.160 |
 | Início | 15.119 | 0 | 4.057 |
 | Cápsula | 6.884 | 0 | 1.323 |
-| Ride Armor | 18.902 | 0 | 8.480 |
+| Ride Armor | 19.150 | 0 | 9.732 |
 
 Antes das correções, 116 visitas de Tombot no percurso da Ride Armor
 usavam OBJ2 em vez de OBJ3, a partir do quadro 830. As pequenas explosões
@@ -60,12 +60,12 @@ ordem interna indeterminada.
 | Paredes | 176 | 0 | 88 | — |
 | Início | 25.625 | 0 | 7.618 | — |
 | Cápsula | 6.097 | 0 | 15.284 | — |
-| Ride Armor | 28.789 | 0 | 16.731 | — |
+| Ride Armor | 29.199 | 0 | 17.276 | — |
 
 A primeira medição apontava 14.617 divergências na ordem de envio. Com as
-filas e a ordem de processamento de X1, os 60.985 pares comparáveis
-coincidiram. Outros 39.941 pares continuam sem ordem comprovada. Os totais
-cresceram com a leitura dos rastros de Batton Bone e da alavanca de Penguin.
+filas e a ordem de processamento de X1, os 61.395 pares comparáveis
+coincidiram. Outros 40.486 pares continuam sem ordem comprovada. Os totais
+incluem os rastros de Batton Bone, a alavanca de Penguin e os fragmentos de neve.
 Essas medidas descrevem a ordem de desenho. A sobreposição de pixels
 depende também da imagem, do recorte e da posição de cada peça.
 
@@ -77,8 +77,30 @@ A primeira comparação confundia os dois no quadro 2.020. Agora a posição,
 a visibilidade, o parâmetro, o índice da imagem, o contador, o endereço
 e as marcas da animação coincidem nos registros identificados. As 127
 ocupações de efeito sem correspondência vêm de $1CE8, tipo $0A/$00,
-nas amostras de preparação de 0 a 126. As cinco diferenças de campos
-restantes nessa parte do percurso pertencem ao grupo de inimigos.
+nas amostras de preparação de 0 a 126. A recuperação do lado do contato e da marca de dano
+de Spiky resolveu as cinco diferenças de campos do grupo de inimigos.
+
+### Fragmentos das bolas de neve e travessia da porta
+
+Na amostra 1.763, a primeira divergência estava no endereço $1988. A rotina
+$87:E213 reserva um registro de efeito antes de sortear a velocidade e
+escreve apenas as partes inteiras de X e Y. As frações pertencem ao registro.
+O [teste de percurso](../../../XSharp.Tests/X1PenguinEndingRouteTests.cs)
+examina as 1.491 ocupações de fragmentos $2B, inclusive as 1.251 ocultas,
+e confere o dono, as coordenadas, as velocidades e o estado da animação.
+
+A porta mantém o controle dos fragmentos suspenso em 1.016 dessas
+ocupações. A câmera continua se movendo. Em 1.947, um fragmento fica 33
+pixels à esquerda da câmera. A passagem por $80:D39B e $82:80B4 apaga a
+marca de visibilidade sem consumir outro passo da animação. A volta da
+câmera só pode tornar o efeito visível outra vez quando o controle voltar
+a executar. O [teste da poeira](../../../XSharp.Tests/X1SnowballDustSlotTests.cs)
+exercita o limite de 32 pixels e o retorno durante a suspensão.
+
+Na última rota, o total de ocupações identificadas subiu de 31.116 para
+32.616. As 2.748 diferenças de campos restantes estão nos efeitos a partir
+da amostra 2.512. Ainda faltam vínculos para 2.369 ocupações de objetos
+filhos e 1.232 de efeitos.
 
 ## Reprodução
 
@@ -165,8 +187,8 @@ ordem, controles e extensão dos registros.
 - No último percurso, o teste termina antes das 15 amostras da próxima
   cena. Posição, velocidade, câmera, vida e gerador aleatório coincidem em
   5.413 amostras. O desembarque em 873, a posse da arma em 4.850 e o
-  brilho em 5.382 já coincidem. Há lacunas em efeitos e projéteis,
-  inclusive objetos sem correspondência na sala da luta. A análise do último trecho deve preservar
+  brilho em 5.382 já coincidem. Há objetos filhos e efeitos sem correspondência
+  na sala da luta. A análise do último trecho deve preservar
   as [transições já cobertas](../x1-penguin-end-boundary.md).
 
 ## Limites da câmera na cápsula
@@ -376,6 +398,7 @@ solicita a espera de novo em 947. $84:A01D solicita a celebração em 1.410.
 O retorno a $00 começa em 1.469. As leituras anteriores confundiam a ação
 com a locomoção preservada para a animação.
 
+A ação efetiva (`controllerFamily`) coincide nas 5.413 leituras.
 O campo `rawStateFamily` ainda tem 1.738 amostras sem leitura na rota da
 Ride Armor. São 236 em $1C, 940 em $1E, 470 em $1A e 92 durante a saída
 com X oculto. As ações já observadas em testes isolados das portas não

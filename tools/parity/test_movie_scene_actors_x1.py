@@ -180,6 +180,24 @@ class MovieSceneActorsX1Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             marker()
 
+    def test_snowball_fragments_keep_their_own_slot_clock_while_hidden(self):
+        slot = record(0x2B, phase=1, parameter=0x20, size=32)
+        slot[15], slot[16], slot[19], slot[22], slot[23], slot[30] = 0x80, 2, 6, 0x8B, 0x8A, 0x40
+        slot[20:22] = bytes.fromhex('7c dc')
+        actor = entity('Enemies.Snowball.SnowballDebrisEffect',
+                       details=dict(parity=32, tick=2, image=10, remaining=6, cursor=0xDC7C, flags=128,
+                                    gravity=64, sheet=0x8B))
+        result = observe(0x1948, slot, actor)['pools']['effect']
+        self.assertEqual(1, result['matchedHidden'])
+        for key in ('position', 'visible', 'parameter', 'velocity', 'tick', 'image', 'imageTimer',
+                    'animationCursor', 'animationFlags', 'gravity', 'sheet'):
+            self.assertEqual(1, result['metrics'][key]['equal'], key)
+        slot[11], slot[19] = 0, 7
+        fields = measurements('effect', actor, slot)
+        self.assertEqual((0, 32), fields['parameter'])
+        self.assertEqual((7, 6), fields['imageTimer'])
+        self.assertIsNone(dispatch('effect', entity('Enemies.Snowball.SnowballDebrisProxy')))
+
     def test_event_controller_scratch_bytes_are_not_coordinates(self):
         light = entity('Logical.HighwayLight', visible=None, details=dict(
             phase=0, level=1, left=0x1234, gap=0x5678, wait=0, parameter=1))

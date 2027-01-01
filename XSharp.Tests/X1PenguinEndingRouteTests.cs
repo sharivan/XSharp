@@ -236,6 +236,34 @@ public sealed class X1PenguinEndingRouteTests
         });
     }
 
+    private static void SnowballFragments(int t, ReadOnlySpan<byte> row, BaseEngine engine)
+    {
+        // $87:E213 copies only integer pixels. Even hidden $2B fragments
+        // own their record until the retirement test before movement.
+        var live = engine.Entities.OfType<SnowballDebrisEffect>()
+            .Where(piece => piece.Alive && !piece.MarkedToRemove).ToArray();
+        int occupied = 0;
+        for (int k = 0x1928; k < 0x1D08; k += 32)
+        {
+            if (row[k] == 0 || row[k + 10] != 0x2B || row[k + 22] != 0x8B) continue;
+            occupied++;
+            var actor = Assert.Single(live, piece => 0x1928 + piece.NativeSlot * 32 == k);
+            var pool = Assert.Single(engine.Entities.OfType<SnesObjectPoolController>(), p => p.StartAddress == 0x1928).Pool;
+            Assert.True(pool.TryGetOwnedSlot(actor.Index, out var slot), $"Unowned fragment at {t}, ${k:X4}");
+            Assert.Equal(k, slot.Address);
+            var state = actor.OriginalControl;
+            Assert.Equal((t, k, Coordinate(row, k + 4), Coordinate(row, k + 7)),
+                (t, k, actor.Origin.X.RawValue >> 8, actor.Origin.Y.RawValue >> 8));
+            Assert.Equal((t, k, (short)Word(row, k + 26), (short)Word(row, k + 28)),
+                (t, k, (short)(actor.Velocity.X.RawValue >> 8), (short)(-actor.Velocity.Y.RawValue >> 8)));
+            Assert.Equal((t, k, row[k + 11], row[k + 16], (row[k + 14] & 128) != 0),
+                (t, k, state.Parity, state.Tick, actor.Visible));
+            Assert.Equal((t, k, row[k + 23] & 127, row[k + 19], Word(row, k + 20), row[k + 15]),
+                (t, k, (int)state.Image, state.Remaining, (int)state.Script, state.Flags));
+        }
+        Assert.Equal((t, occupied), (t, live.Length));
+    }
+
     private static void ReusedCapsuleSlot(int count, ReadOnlySpan<byte> row, BaseEngine engine)
     {
         // The original allocator writes integer pixels at +5 and +8.
@@ -306,6 +334,7 @@ public sealed class X1PenguinEndingRouteTests
             var row = capture.AsSpan(count * Size, Size);
             Assert.NotEqual(0, row[0x1F26]);
             ReusedCapsuleSlot(count, row, engine);
+            SnowballFragments(count, row, engine);
             LeverRecord(count, row, engine);
             // Script dispatch and high-level movement are independent.
             // Holds belonging to a pickup or boss keep their own mapping.

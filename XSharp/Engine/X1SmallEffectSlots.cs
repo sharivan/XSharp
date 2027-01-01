@@ -41,6 +41,20 @@ public abstract partial class BaseEngine
     private SnesObjectPoolController X1SmallEffects =>
         SnesObjectPoolController.GetOrCreate(this, 0x1928, 32, 31);
 
+    // $80:D380 visits the held pool without advancing ordinary effects.
+    // $D39B resubmits only an already visible slot to $82:80B4. Once
+    // clipped it cannot reappear until the owner runs again.
+    private void CheckHeldX1EffectVisibility(Entity entity)
+    {
+        if (!UseOriginalObjectSlots || CurrentGame != XSharp.Engine.Content.OriginalGame.X1 ||
+            entity is not Sprite { Visible: true, MarkedToRemove: false } effect || Camera is not { } camera)
+            return;
+        var view = WorldCameraLeftTop;
+        if (Sprite.OutsideX1Viewport(effect.Origin.X.Floor() - view.X.Floor(), effect.Origin.Y.Floor() - view.Y.Floor(),
+            camera.Width.Floor(), camera.Height.Floor()))
+            effect.Visible = false;
+    }
+
     // Only apply retained fractions when the source writes integer words.
     // Owners that merely occupy a slot still participate in the same scan.
     public void RetainX1SmallEffectPosition(Entity effect, int index)

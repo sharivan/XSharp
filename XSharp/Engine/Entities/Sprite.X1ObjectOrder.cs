@@ -81,7 +81,7 @@ public abstract partial class Sprite
         X1BossSmoke or X1LemonImpact => 0xFF,
         BusterLemon or BusterSemiCharged or X1FullCharge or BombBeenBomb => 0,
         SmallAmmoRecover or BigAmmoRecover or SmallHealthRecover or BigHealthRecover or HeartTank => 0,
-        X1DashDust or X1SmallExplosionEffect or X1CapsuleCrystalEffect or SnowballDustEffect => 0,
+        X1DashDust or X1SmallExplosionEffect or X1CapsuleCrystalEffect or SnowballDustEffect or SnowballDebrisEffect => 0,
         X1MovementFlash spark => spark.WallKick ? (byte)2 : spark.RetainedQueue,
         ArmorCapsule or X1ArmorCapsuleOverlayEffect or X1ArmorCapsuleParticleEffect => 2,
         BombBeen or Flammingle => 2,

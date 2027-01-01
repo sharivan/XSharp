@@ -173,19 +173,20 @@ public static class X1ObjectSlotResources
         return attributes;
     }
 
-    internal static void InitializeSnowballDust(Enemies.Snowball.SnowballDustEffect dust)
+    internal static void InitializeSnowballEffect<T>(T effect) where T : Sprite, IX1SmallPoolEffect
     {
-        // $82:ED9E loads the $86:DDBD resource once, before the first draw.
+        // Dust and $2B fragments use the same $85 snow resource.
+        // Resolve it once, before the first draw.
         var engine = Entity.Engine;
         if (!Enabled(engine) ||
             !TryResolve(engine.CurrentStage, engine.CurrentResourceState.ObjectTile, 0x85, out var tile, out var flags))
             return;
-        var pool = dust.OwnedX1ObjectPool(0x1928, 32, 31);
-        if (pool == null || !pool.TryGetOwnedSlot(dust.Index, out var slot) ||
-            slot.Address != 0x1928 + dust.NativeSlot * 32 || pool.ReadRetainedByte(dust.Index, 1) != 0)
+        var pool = effect.OwnedX1ObjectPool(0x1928, 32, 31);
+        if (pool == null || !pool.TryGetOwnedSlot(effect.Index, out var slot) ||
+            slot.Address != 0x1928 + effect.NativeSlot * 32 || pool.ReadRetainedByte(effect.Index, 1) != 0)
             return;
-        pool.WriteRetainedByte(dust.Index, 0x11, flags);
-        pool.WriteRetainedByte(dust.Index, 0x18, tile);
+        pool.WriteRetainedByte(effect.Index, 0x11, flags);
+        pool.WriteRetainedByte(effect.Index, 0x18, tile);
     }
 
     internal static void InitializeBeam(X1ArmorCapsuleParticleEffect beam)

@@ -1490,8 +1490,8 @@
           "emptyLinked": 0,
           "firstMismatch": {},
           "fields": {
-            "equal": 56725,
-            "different": 5,
+            "equal": 56730,
+            "different": 0,
             "unavailable": 1710,
             "byField": {
               "actionTimer": [
@@ -1645,8 +1645,8 @@
                 0
               ],
               "side": [
-                737,
-                3,
+                740,
+                0,
                 0
               ],
               "slopePhase": [
@@ -1655,8 +1655,8 @@
                 0
               ],
               "spentHealth": [
-                738,
-                2,
+                740,
+                0,
                 0
               ],
               "subphase": [
@@ -1680,10 +1680,7 @@
                 0
               ]
             },
-            "firstDifference": {
-              "side": 1754,
-              "spentHealth": 1776
-            }
+            "firstDifference": {}
           }
         },
         "shot": {
@@ -2847,9 +2844,9 @@
         "remaining global state"
       ],
       "globals": {
-        "equal": 202649,
+        "equal": 204387,
         "different": 0,
-        "unavailable": 78827,
+        "unavailable": 77089,
         "byField": {
           "armorMask": [
             5413,
@@ -2897,9 +2894,9 @@
             5413
           ],
           "controllerFamily": [
-            3675,
+            5413,
             0,
-            1738
+            0
           ],
           "health": [
             5413,
@@ -3115,9 +3112,9 @@
         "firstDifference": {}
       },
       "layers": {
-        "equal": 18902,
+        "equal": 19150,
         "different": 0,
-        "unavailable": 8480,
+        "unavailable": 9732,
         "byField": {
           "child": [
             24,
@@ -3125,9 +3122,9 @@
             1
           ],
           "effect": [
-            6844,
+            7092,
             0,
-            697
+            1949
           ],
           "enemy": [
             3834,
@@ -3153,9 +3150,9 @@
         "firstDifference": {}
       },
       "order": {
-        "equal": 28789,
+        "equal": 29199,
         "different": 0,
-        "unavailable": 16731,
+        "unavailable": 17276,
         "firstUnavailable": {
           "frame": 29,
           "address": 6440,
@@ -3331,8 +3328,8 @@
           "emptyLinked": 0,
           "firstMismatch": {},
           "fields": {
-            "equal": 9660,
-            "different": 5,
+            "equal": 9665,
+            "different": 0,
             "unavailable": 129,
             "byField": {
               "action": [
@@ -3356,8 +3353,8 @@
                 0
               ],
               "contactWords": [
-                315,
-                3,
+                318,
+                0,
                 0
               ],
               "direction": [
@@ -3406,8 +3403,8 @@
                 0
               ],
               "phase": [
-                317,
-                1,
+                318,
+                0,
                 0
               ],
               "position": [
@@ -3421,8 +3418,8 @@
                 0
               ],
               "scanExclusion": [
-                317,
-                1,
+                318,
+                0,
                 0
               ],
               "semiCell": [
@@ -3461,11 +3458,7 @@
                 0
               ]
             },
-            "firstDifference": {
-              "scanExclusion": 3500,
-              "contactWords": 3498,
-              "phase": 3500
-            }
+            "firstDifference": {}
           }
         },
         "child": {
@@ -3668,30 +3661,30 @@
         },
         "effect": {
           "occupied": 10273,
-          "matched": 7541,
-          "unlinked": 2520,
+          "matched": 9041,
+          "unlinked": 970,
           "ambiguous": 0,
           "selectorMismatch": 34,
-          "unmappedSelector": 178,
-          "emptyLinked": 31,
+          "unmappedSelector": 228,
+          "emptyLinked": 22,
           "firstMismatch": {
-            "unlinked": 1763,
+            "unlinked": 3457,
             "selectorMismatch": 3662,
             "unmappedSelector": 688,
-            "emptyLinked": 1847
+            "emptyLinked": 4206
           },
           "fields": {
-            "equal": 53847,
-            "different": 4728,
+            "equal": 73785,
+            "different": 2748,
             "unavailable": 0,
             "byField": {
               "animationCursor": [
-                4944,
+                6441,
                 4,
                 0
               ],
               "animationFlags": [
-                4948,
+                6445,
                 0,
                 0
               ],
@@ -3705,13 +3698,18 @@
                 0,
                 0
               ],
+              "gravity": [
+                1491,
+                0,
+                0
+              ],
               "image": [
-                4944,
+                6441,
                 4,
                 0
               ],
               "imageTimer": [
-                4932,
+                6429,
                 16,
                 0
               ],
@@ -3721,22 +3719,27 @@
                 0
               ],
               "lifecycle": [
-                7541,
+                9041,
                 0,
                 0
               ],
               "parameter": [
-                7535,
-                6,
+                9041,
+                0,
                 0
               ],
               "position": [
-                3301,
-                4240,
+                6333,
+                2708,
                 0
               ],
               "renderedImage": [
                 8,
+                0,
+                0
+              ],
+              "sheet": [
+                1491,
                 0,
                 0
               ],
@@ -3745,8 +3748,13 @@
                 0,
                 0
               ],
+              "tick": [
+                1491,
+                0,
+                0
+              ],
               "velocity": [
-                1056,
+                2547,
                 0,
                 0
               ],
@@ -3756,15 +3764,13 @@
                 0
               ],
               "visible": [
-                7093,
-                442,
+                9041,
+                0,
                 0
               ]
             },
             "firstDifference": {
-              "position": 1777,
-              "parameter": 4242,
-              "visible": 2391,
+              "position": 2512,
               "image": 2512,
               "imageTimer": 2512,
               "animationCursor": 2512,

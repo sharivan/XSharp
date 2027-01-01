@@ -186,14 +186,19 @@ public class Snowball : Enemy, IFSMEntity<SnowballState>
     protected override void DoPhysics() { } // The shared native terrain service already moved/resolved this update.
     public override FixedSingle GetGravity() => FixedSingle.FromSubpixels(OriginalControl.Snapshot.Gravity);
 
-    private int? ReserveSmallSlot() => Engine.FindFreeX1SmallEffectSlot(
-        Engine.UseOriginalObjectSlots ? 31 : Consts.MAX_ENTITIES);
+    private int? ReserveSmallSlot()
+    {
+        int? index = Engine.FindFreeX1SmallEffectSlot(Engine.UseOriginalObjectSlots ? 31 : Consts.MAX_ENTITIES);
+        // Account for the pool controller before the fragment's three RNG draws.
+        if (index.HasValue && Engine.UseOriginalObjectSlots && Engine.CurrentGame == OriginalGame.X1 &&
+            !SnesObjectPoolController.TryGetEffectPool(Engine, 0x1928, 32, 31, out _))
+            return null;
+        return index;
+    }
+
     private void CreateDust(Vector origin)
     {
         if (ReserveSmallSlot() is not { } slot) return;
-        if (Engine.UseOriginalObjectSlots && Engine.CurrentGame == OriginalGame.X1 &&
-            !SnesObjectPoolController.TryGetEffectPool(Engine, 0x1928, 32, 31, out _))
-            return;
         // $87:E1B4 and $87:E1BD copy only +$05 and +$08. Do not let
         // PostSpawn reapply the integer origin over the recycled fractions.
         SnowballDustEffect dust = Engine.Entities.Create<SnowballDustEffect>(new { NativeSlot = slot, Layer });
@@ -267,15 +272,19 @@ public class Snowball : Enemy, IFSMEntity<SnowballState>
     {
         OriginalControl.EmitDebris(ReserveSmallSlot, Engine.RNG.NextAccumulatorValue, piece =>
         {
+            var velocity = new Vector(FixedSingle.FromSubpixels(piece.Horizontal), FixedSingle.FromSubpixels(-piece.Upward));
             SnowballDebrisEffect debris = Engine.Entities.Create<SnowballDebrisEffect>(new
             {
                 DebrisType = (SnowballDebrisType)(12 - piece.Image),
                 NativeSlot = piece.Slot,
-                Origin = new Vector(Origin.X.Floor(), Origin.Y.Floor()),
-                Velocity = new Vector(FixedSingle.FromSubpixels(piece.Horizontal), FixedSingle.FromSubpixels(-piece.Upward)),
+                Velocity = velocity,
                 Layer
             });
-            debris.NativeSlot = piece.Slot;
+            // $87:E202..E227 writes both speeds and only the two integer
+            // coordinates. Keep the inherited fractions through PostSpawn.
+            debris.Origin = Origin.RoundToFloor();
+            Engine.RetainX1SmallEffectPosition(debris, piece.Slot);
+            debris.Velocity = velocity;
             debris.Spawn();
         });
         // Source87:E232 queues this once after all successful/failed allocations.
