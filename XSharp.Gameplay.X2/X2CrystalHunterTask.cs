@@ -56,10 +56,15 @@ internal sealed class X2CrystalHunterTask
         this.slot = slot;
     }
 
-    // $05:9D28, normal flight. These are DMA requests only.
+    // $05:9D28. Formation requests new tiles, the settled poses are resident.
     internal static IReadOnlyList<X2SpriteTileTransfer> EntryTransfers(byte image) => image switch
     {
         3 => [new(128, 0x62A0, 0x2CC320, 160), new(128, 0x63A0, 0x2CC3C0, 32)],
+        6 => [new(128, 0x62A0, 0x2CC3E0, 32)],
+        7 => [new(128, 0x62A0, 0x2CC400, 128)],
+        8 => [new(128, 0x62A0, 0x2CC480, 160), new(128, 0x63A0, 0x2CC520, 64)],
+        9 => [new(128, 0x62A0, 0x2CC560, 64), new(128, 0x63A0, 0x2CC5A0, 64)],
+        >= 10 and <= 13 => [],
         _ => throw new NotSupportedException("Unknown Crystal Hunter transfer.")
     };
 

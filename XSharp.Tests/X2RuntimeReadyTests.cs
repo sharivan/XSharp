@@ -51,7 +51,7 @@ public sealed class X2RuntimeReadyTests
 
     [BizHawkCaptureTheory("XSHARP_TEST_MOVIES")]
     [InlineData("Moth Stage (begin with neons)", null, 2295702470L, 288, 917)]
-    [InlineData("Moth Stage (begin with burner)", "item_tracer", 2295723112L, 287, 418)]
+    [InlineData("Moth Stage (begin with burner)", "item_tracer", 2295723112L, 287, 454)]
     [InlineData("Moth Stage (slope jumps)", null, null, 0, 0)]
     public void OnlyAnUnassistedBlockedStartResumesTheTransfer(
         string name, string? weapon, long? playerReturn, int firstEnemy, int through)
@@ -163,7 +163,10 @@ public sealed class X2RuntimeReadyTests
             if (display >= marker)
             {
                 Assert.Equal(new X2TracerPlacement((byte)(burner ? 2 : 1), 816, 768, 0xFA25), stage.Marker);
-                Assert.Equal(display >= 553 ? 4 : display >= 482 ? 3 : 2, stage.Triggers.Length);
+                int third = burner ? 423 : 482;
+                Assert.Equal(display >= 553 ? 4 : display >= third ? 3 : 2, stage.Triggers.Length);
+                if (display >= third)
+                    Assert.Equal(0xFA39, stage.Triggers[2].PlacementAddress);
                 if (display >= 553)
                 {
                     Assert.Equal(0xFA20, stage.Triggers[3].PlacementAddress);
@@ -172,7 +175,6 @@ public sealed class X2RuntimeReadyTests
                 }
                 if (display >= 482)
                 {
-                    Assert.Equal(0xFA39, stage.Triggers[2].PlacementAddress);
                     Assert.Equal(display < 623 ? 0xFA34 : 0xFA4D,
                         BinaryPrimitives.ReadUInt16LittleEndian(stage.Items[12..]));
                     Assert.Equal(display < 623 ? 4 : 0x0B, stage.Items[10]);
@@ -287,6 +289,22 @@ public sealed class X2RuntimeReadyTests
                     Assert.Equal(0x480 - (display - 403) * 0x18, guard.ShieldUpward);
                 }
             }
+            if (burner && display is >= 419 and <= 454)
+            {
+                var guard = Assert.IsType<X2EntryDiskBoy>(stage.Actors.Disk);
+                var crystal = Assert.IsType<X2CrystalHunterTask>(stage.Crystal);
+                Assert.Equal(0x5A, clock.SelectedEnergy!.Value);
+                Assert.Equal(0, crystal.TargetSlot);
+                Assert.Equal(display >= 420, crystal.Captured);
+                Assert.True(crystal.Weapon!.Value.InhibitContact);
+                Assert.Equal(display >= 420, guard.Frozen);
+                Assert.Equal(display == 420, guard.ShieldPendingRemoval);
+                Assert.Equal(display > 420 ? -1 : 3, guard.ShieldSlot);
+                Assert.Equal(41, guard.Timer);
+                Assert.Equal(display < 438 ? 1 : 0, clock.Player.Shot.Active35);
+                if (display >= 438)
+                    Assert.Equal(CrystalHunterPhase.Settled, crystal.State.Phase);
+            }
             if (!burner && display is >= 396 and < 607)
             {
                 var guard = Assert.IsType<X2EntryDiskBoy>(stage.Actors.Disk);
@@ -355,12 +373,13 @@ public sealed class X2RuntimeReadyTests
                 Assert.Equal(display == 515 ? 0xADC3 : 0xADC8, turning.Pose.ScriptAddress);
                 Assert.Equal(644 << 8, turning.XRaw);
             }
-            if (display is 517 or 518)
+            int fieldEntry = burner ? 453 : 517;
+            if (display == fieldEntry || display == fieldEntry + 1)
             {
                 var field = Assert.IsType<X2EntryMagneticField>(stage.Field);
                 Assert.Equal((3, 0xFA3E), ((int)field.Owner.Slot, (int)field.Owner.PlacementAddress));
-                Assert.Equal(display == 517 ? 0 : 2, field.Owner.Routine);
-                Assert.Equal(0x10, stage.SmallFractions[field.Owner.Slot]);
+                Assert.Equal(display == fieldEntry ? 0 : 2, field.Owner.Routine);
+                Assert.Equal(burner ? 0x40 : 0x10, stage.SmallFractions[field.Owner.Slot]);
             }
             else Assert.Null(stage.Field);
             if (display is 530 or 531)
@@ -383,14 +402,14 @@ public sealed class X2RuntimeReadyTests
                 Assert.Equal(10, jumping.Step);
                 Assert.Equal(644 << 8, jumping.XRaw);
             }
-            if (display == 428)
+            if (!burner && display == 428)
             {
                 Assert.Equal(0x4E, clock.Player.Mode);
                 Assert.Equal(2, clock.Player.Arm.Stock8E);
                 Assert.Equal(2, clock.Player.Arm.Stock8F);
                 Assert.Null(stage.Flight);
             }
-            if (display is 437 or 442)
+            if (!burner && display is 437 or 442)
             {
                 var shot = Assert.Single(Assert.IsType<X2ArmFlightWork>(stage.Flight).Weapons.ToArray());
                 Assert.Equal(0x10D8, shot.Address);
@@ -399,7 +418,7 @@ public sealed class X2RuntimeReadyTests
                 Assert.Equal(display == 442, hit.Exploding);
                 Assert.Equal(display == 437, hit.Support.HasValue);
             }
-            if (display == 443)
+            if (!burner && display == 443)
             {
                 Assert.Equal(0x79B9, clock.Seed);
                 var burst = Assert.IsType<X2EntryBurst>(stage.Actors.Burst);
@@ -407,7 +426,7 @@ public sealed class X2RuntimeReadyTests
                 Assert.True(burst.Pieces.IsEmpty);
                 Assert.True(stage.Actors[1]!.Retiring);
             }
-            if (display == 444)
+            if (!burner && display == 444)
             {
                 Assert.Null(stage.Actors[1]);
                 Assert.Equal(0x2F44, clock.Seed);
@@ -511,6 +530,8 @@ public sealed class X2RuntimeReadyTests
             Assert.Equal(weapon[19], shot.Remaining);
             Assert.Equal(weapon[22], shot.Group);
             Assert.Equal(weapon[23] & 127, shot.Image);
+            Assert.Equal(Word(weapon, 20), crystal.State.Script);
+            Assert.Equal(weapon[48] != 0, shot.InhibitContact);
         }
         else Assert.Null(stage.Crystal?.Weapon);
         if (stage.Impact is { } impact)
@@ -650,7 +671,15 @@ public sealed class X2RuntimeReadyTests
         }
         Pose(owner, guard.Pose);
         Assert.Equal((owner[14] & 128) != 0, guard.Body.HasValue);
+        Assert.Equal(owner[1] == 6, guard.Frozen);
+        if (guard.ShieldSlot < 0)
+        {
+            Assert.True(guard.Frozen);
+            Assert.Null(guard.Shield);
+            return;
+        }
         var shield = ram.Slice(0x0D18 + 64 * guard.ShieldSlot, 64);
+        Assert.Equal(guard.Frozen && shield[1] == 4, guard.ShieldPendingRemoval);
         Assert.Equal(0x4A, shield[10]);
         Pose(shield, guard.ShieldPose);
         if (guard.ShieldLost && shield[3] == 2)

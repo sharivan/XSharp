@@ -31,6 +31,19 @@ internal static class X2EntrySpriteCounts
         _ => throw new NotSupportedException("Unknown X2 Disk Boy frame.")
     };
 
+    internal static ReadOnlySpan<sbyte> Crystal(int frame) => frame switch
+    {
+        6 => [-8, 0],
+        7 => [-16, -8, -8, -4, -4, 0, 0, 8],
+        8 => [-16, -16, -16, -8, -8, 0, 0, 0, 8, 8],
+        9 => [-24, -24, -8, -8, -8, -8, -8, 0, 0, 0, 0, 0, 8, 8],
+        10 => [-20, -20, -17, -14, -9, -9, -7, -2, 1, 1, 4, 4],
+        11 => [-20, -20, -17, -14, -10, -9, -9, -7, -6, -2, 1, 1, 1, 4, 4],
+        12 => [-20, -20, -9, -9, -9, -6, -2, -1, 1, 1, 2, 4, 4, 6, 9],
+        13 => [-20, -20, -9, -9, -6, -1, 1, 1, 4, 4, 6, 9],
+        _ => throw new NotSupportedException("Unknown X2 Crystal Hunter pose.")
+    };
+
     internal static ReadOnlySpan<sbyte> Burner(int frame) => frame switch
     {
         0 => [-15, -15, -15, -7, 1, 1, 1, 1, 9],

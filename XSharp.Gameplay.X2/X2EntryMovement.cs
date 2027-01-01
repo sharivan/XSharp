@@ -146,6 +146,9 @@ internal sealed class X2EntryMovement
         if (next.Player.Mode == 6 && prior.Mode is not (6 or 0x10) || next.Player.Mode == 8 && prior.Mode != 8)
             floorState = 8;
         if (crystal?.Cue is byte cue) commands.Enqueue(cue);
+        Span<int> pickups = stackalloc int[1];
+        int collected = VisitPickup(clock, tile, pickups, out var grant);
+        if (grant.HasValue) throw new NotSupportedException("The X2 selector entered a heart grant.");
         if (crystal?.CreatedImpact is { } impact)
         {
             if (Impact != null) throw new NotSupportedException("Overlapping X2 Crystal Hunter impacts.");
@@ -156,7 +159,7 @@ internal sealed class X2EntryMovement
             weapons: crystal?.Weapon is { } shot ? [shot] : [], crystal: crystal);
         int weapon = crystal?.HandlerMasterCycles ?? 0;
         clock.ResolveChargingPlayer(floorState, 0, tile, Particle, clock.Player.ArmCharge, Inventory.Health,
-            arms, enemies[..count], weapon == 0 ? [] : [weapon]);
+            arms, enemies[..count], weapon == 0 ? [] : [weapon], pickups[..collected]);
         return PendingCommand();
     }
 

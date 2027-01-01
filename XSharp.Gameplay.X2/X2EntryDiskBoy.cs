@@ -7,6 +7,8 @@ internal sealed class X2EntryDiskBoy(X2PendingEnemy placement, byte fractionX, b
 {
     private bool right, shieldReceiver;
     private byte guardStep;
+    internal bool Frozen { get; private set; }
+    internal bool ShieldPendingRemoval { get; private set; }
     internal bool ShieldLost => guardStep != 0;
     internal short ShieldUpward { get; private set; }
     internal int ShieldYRaw { get; private set; }
@@ -42,6 +44,11 @@ internal sealed class X2EntryDiskBoy(X2PendingEnemy placement, byte fractionX, b
             if (child < 0) throw new NotSupportedException("An X2 entrance guard could not claim its shield.");
             ShieldSlot = child;
         }
+        else if (crystal is { Captured: true } && crystal.TargetSlot == placement.Slot)
+        {
+            Frozen = true;
+            work = X2DiskBoyGuardWork.Frozen(placement.X, y, right, clock.CameraX, clock.CameraY, []);
+        }
         else if (X2DiskBoyHopWork.BeginRetirement(placement.X, y, clock.CameraX, clock.CameraY) is { } exit)
         {
             // $8C79 tests the old origin before movement or a random draw.
@@ -57,7 +64,7 @@ internal sealed class X2EntryDiskBoy(X2PendingEnemy placement, byte fractionX, b
                 throw new NotSupportedException("The unshielded X2 guard needs a live crystal task.");
             work = X2DiskBoyGuardWork.Unshielded(placement.X, y, right, Body.HasValue, clock.CameraX,
                 clock.CameraY, guardStep, pose, [], clock.Player, crystal.Weapon, out bool hit);
-            if (hit) throw new NotSupportedException("The X2 guard was captured by Crystal Hunter.");
+            if (hit) crystal.CaptureBody(placement.Slot, new(placement.X, y));
             guardStep = (byte)((work.Animation.Flags & 128) == 0 ? 4 : 6);
         }
         else if (Recovering)
@@ -113,6 +120,17 @@ internal sealed class X2EntryDiskBoy(X2PendingEnemy placement, byte fractionX, b
         pose = work.Animation;
         Body = work.Sprite?.InEnemySlot(placement.Slot);
         return work.HandlerMasterCycles;
+    }
+
+    // $8FD8 checks the actual owner header. The negative hit on
+    // the preceding pass only scheduled attachment to this body.
+    internal int RetireFrozenShield()
+    {
+        Shield = null;
+        bool release = ShieldPendingRemoval;
+        if (release) ShieldSlot = -1;
+        ShieldPendingRemoval = !release;
+        return X2DiskBoyGuardWork.FrozenOwnerShield(release);
     }
 
     internal int VisitShield(X2NormalGameplayClock clock, ReadOnlySpan<X2ArmFlightActor> weapons,

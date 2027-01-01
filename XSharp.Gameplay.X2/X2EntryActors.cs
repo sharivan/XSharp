@@ -48,6 +48,17 @@ internal sealed class X2EntryActors
         ReadOnlySpan<X2ArmFlightActor> weapons = default, byte launch = 0, X2CrystalHunterTask? crystal = null)
     {
         linked = 0;
+        // The settled crystal removes its captive before the enemy
+        // scan. The retired body has no handler on this pass.
+        if (crystal?.ReleasedBodySlot is int released)
+        {
+            if (Disk is not { Frozen: true, ShieldSlot: -1 } captive || captive.Placement.Slot != released)
+                throw new NotSupportedException("Unexpected X2 crystal captive.");
+            fractionX[released] = (byte)captive.XRaw;
+            fractionY[released] = (byte)captive.YRaw;
+            Occupied &= (ushort)~(1 << released);
+            Disk = null;
+        }
         // $0D18 posts cues in the same order as the enemy scan.
         int count = 0;
         for (int slot = 0; slot < bodies.Length; ++slot)
@@ -77,12 +88,23 @@ internal sealed class X2EntryActors
                     }
                     handlers[count++] = disk.Visit(clock, Occupied, weapons, tile, floorState, launch, crystal);
                     if (disk.Landed) commands.Enqueue(9);
-                    Occupied |= (ushort)(1 << disk.ShieldSlot);
+                    if (crystal is { Captured: false } && crystal.TargetSlot == slot) commands.Enqueue(0x20);
+                    if (disk.ShieldSlot >= 0) Occupied |= (ushort)(1 << disk.ShieldSlot);
                     links[linked++] = disk.Placement.PlacementAddress;
                     continue;
                 }
                 if (slot == disk.ShieldSlot)
                 {
+                    if (disk.Frozen)
+                    {
+                        handlers[count++] = disk.RetireFrozenShield();
+                        if (disk.ShieldSlot < 0)
+                        {
+                            fractionY[slot] = (byte)disk.ShieldYRaw;
+                            Occupied ^= bit;
+                        }
+                        continue;
+                    }
                     bool lost = disk.ShieldLost;
                     handlers[count++] = disk.VisitShield(clock, weapons, crystal, fractionY[slot]);
                     if (!lost && disk.ShieldLost) commands.Enqueue(0x3E);
@@ -112,7 +134,9 @@ internal sealed class X2EntryActors
             }
             else
             {
-                handlers[count++] = body.Visit(clock, tile, ref small, arm, weapons);
+                // Capture sets the projectile's contact gate immediately.
+                handlers[count++] = body.Visit(clock, tile, ref small, arm,
+                    crystal?.Weapon is { } current ? [current] : weapons);
                 if (body.Cue != 0) commands.Enqueue(body.Cue);
             }
             links[linked++] = body.Placement.PlacementAddress;

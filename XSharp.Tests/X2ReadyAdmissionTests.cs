@@ -205,9 +205,34 @@ public sealed class X2ReadyAdmissionTests
     }
 
     [WithSource]
+    [InlineData(6)]
+    [InlineData(7)]
+    [InlineData(8)]
+    [InlineData(9)]
+    [InlineData(10)]
+    [InlineData(11)]
+    [InlineData(12)]
+    [InlineData(13)]
+    public void CrystalHunterMatchesFormationAndResidentTransfers(int pose)
+    {
+        var bank = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!).AsSpan(5 * 32768, 32768);
+        var graphics = new X2SpriteGraphicsControl();
+        var source = graphics.Step((byte)(pose | 0x80), true, 0, 0x9D28, 0, bank);
+        Assert.Equal(source.Transfers.ToArray(), X2CrystalHunterTask.EntryTransfers((byte)pose).ToArray());
+    }
+
+    [WithSource]
     [InlineData(0x11, 0)]
     [InlineData(0x11, 1)]
     [InlineData(0x10, 3)]
+    [InlineData(0x10, 6)]
+    [InlineData(0x10, 7)]
+    [InlineData(0x10, 8)]
+    [InlineData(0x10, 9)]
+    [InlineData(0x10, 10)]
+    [InlineData(0x10, 11)]
+    [InlineData(0x10, 12)]
+    [InlineData(0x10, 13)]
     [InlineData(0x11, 2)]
     [InlineData(0x26, 0)]
     [InlineData(0x26, 1)]

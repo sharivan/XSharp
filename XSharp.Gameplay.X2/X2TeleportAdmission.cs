@@ -220,7 +220,7 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
             heldHiddenSmall: paused && Marker.HasValue ? 1 : 0, acquisition: Acquisition);
         if (!placements.ItemSlots.IsEmpty)
         {
-            if (Flight == null) return false;
+            if (Flight == null && Crystal == null) return false;
             placements.ItemSlots.CopyTo(movement.Items);
         }
         int retained = 0;
