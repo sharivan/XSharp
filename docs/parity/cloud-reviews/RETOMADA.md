@@ -53,9 +53,9 @@ Confira [pedidos](engine-feedback.md) e [respostas](engine-replies.md) ao
 integrar pesquisa. A consulta ENG-20261231-01 já teve resposta.
 A rotina de publicação ficou a cargo da sessão de trabalho. O Git
 transfere notas e código, sem acionar outras sessões nem levar permissões.
-Em 01/01 o usuário pediu **commits, merges e pushes de hora em hora**.
-Durante esta sessão a consulta à pesquisa continua a cada 15 minutos.
-A entrega usa os lotes validados dos dois projetos a cada hora cheia UTC.
+Em 01/01 o usuário mudou o intervalo de **commits, merges e pushes para
+15 minutos**. Revise os lotes validados dos dois projetos aos 00, 15, 30
+e 45 minutos de cada hora UTC. Consulte a pesquisa a cada 15 minutos.
 Confira autores, testes, diferenças e as seis pontas remotas. Mantenha os
 dados privados fora do Git. Respeite as autorizações da tarefa em curso,
 preserve envios concorrentes e evite commits vazios.
@@ -64,8 +64,10 @@ preserve envios concorrentes e evite commits vazios.
 
 **P01, Begin with Neons em X2.** A [espera no quadro 484](p01-x2-moth-life.md)
 ocorre por interrupção da varredura de câmera. O contador permanece em
-182 e volta a avançar no 485. Continue pelo pedido de gráficos do
-quadro 490 e pela próxima espera em 491. Preserve Burner e Slope Jumps.
+182 e volta a avançar no 485. O [pedido de gráficos do quadro 490](p01-x2-moth-decoder.md)
+também produz a espera em 491. O contador fica em 188 e chega a 189 em 492.
+Prossiga pela partícula de carga em Burner e pelos vínculos ainda ausentes.
+Preserve os controles de Neons e Slope Jumps.
 O [diagnóstico por entrada](p01-x2-moth-dispatch.md) cruza o contador da
 lógica com as chamadas da CPU, sem deslocar o filme. Preserve a
 [ordem de explosão, tiro e item](p01-x2-moth-submissions.md), os
@@ -80,8 +82,8 @@ lógica com as chamadas da CPU, sem deslocar o filme. Preserve a
 2. Em P02, preserve a [admissão do escudo](p02-x3-carried-task-admission.md)
    e a [apresentação do braço](p02-x3-frost-presentation.md). Rode
    `X3StageTaskAdmissionTests`, `X3StageClockEvidenceTests` e os controles
-   de disparo. A espera em 734 já ocorre. Acompanhe as esferas, os
-   fragmentos, o seletor na recuperação aérea e os vínculos de atores.
+   de disparo. A espera em 734 já ocorre. Preserve a ordem das esferas e dos
+   fragmentos. Aprofunde os custos de CPU e as submissões sem referência.
    O [mapa de rotinas](p02-x3-live-actors.md#final-sweeps-before-the-first-hold)
    e o [limite em 734](p02-x3-phase-margin.md) registram os ensaios anteriores.
 3. Em P01, use a [comparação de vídeo de Slope Jumps](../x2-moth-interrupt-boundary.md#slope-jumps-display-and-stage-palette-split)
@@ -162,7 +164,11 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   Burner, confere 456 até 340. Em `82f8099b8`, os 3.825 pares
   comparáveis dos elos coincidem. Antes, 3.546 estavam invertidos.
   Preserve os testes de [fila](p01-x2-moth-selectors.md), inclusive
-  quando uma submissão ou um vínculo de sprite está ausente.
+  quando uma submissão ou um vínculo de sprite está ausente. A [coleta de
+  coração](p01-x2-moth-heart-slot.md), a [admissão do campo](p01-x2-moth-field.md),
+  as [faíscas de dash](p01-x2-moth-dash-effects.md) e a [pose de carga](p01-x2-moth-dash-exits.md)
+  mantêm alinhadas as 917 transições de Neons, 797 de Burner e 568 de
+  Slope Jumps. As primeiras 189 imagens do jogador em cada filme estão indisponíveis.
 * **X2, CF-0.** A [medição das duas entradas](x2-mechaniloid.md#the-transfer-boundary)
   mostra a admissão em +46 na entrada e +47 no retorno. `75eacd768`
   calcula a [espera da porta](x2-mechaniloid-ports.md) a partir de
@@ -176,16 +182,18 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   alinhados até a última entrada. Com a [classificação do braço](p02-x3-ground-arm-dispatch.md),
   a família, a imagem e o temporizador de imagem também coincidem nos
   5.516 estados. O seletor de tiro é uma medida distinta. Em 398 tarefas
-  com contagens de objetos iguais, o custo de CPU coincidiu em 110 e
-  o de CX4 em 358. Os demais custos ainda foram subestimados. A primeira
-  inversão de desenho está em 1.127. Na medição após a mudança de pose,
-  110 inversões envolvem esferas e 2.268 envolvem fragmentos de
-  Earth Commander. Confira a nova gravação a cada mudança na ordem.
+  com contagens de objetos iguais, o [custo de CPU](p02-x3-loop-costs.md)
+  coincidiu em 152 e o de CX4 em 358. Os 11.032 pedidos do braço coincidem.
+  Após corrigir as [trilhas](p02-x3-frost-trail-order.md), a [ordem de desenho](p02-x3-frost-live-order.md)
+  coincide nos 88.227 pares comparáveis, com 35.202 sem referência. A
+  medição complementar pela CPU confirma 123.419 e deixa dez em aberto.
 * **P03, X1.** O [replay de Penguin](x1-port-replay.md) mantém os controles
   em 286 e 527. `2bbf11867`, `4df3a6e5a` e `ab0374a35` cobrem a fila
   de entrada e a saída pela porta, os efeitos pequenos e os fragmentos
   de gelo. Em 12.422 amostras dos cinco percursos, 470.480 campos globais
-  comparáveis coincidem. Ainda há registros sem dono ou seletor. As três
+  comparáveis coincidem. `0c9a3792c` completa os vínculos de 71.099
+  ocupações, com 553.703 campos de atores iguais. Ainda há 46.548 pares
+  sem ordem de desenho comprovada e 17.185 visitas sem camada. As três
   teorias de X1 sem capturas históricas estão listadas no
   [lote das 20h45](engine-followup-2026-12-31.md#lote-de-20h45-utc).
 * **P04, trilogia.** [Fila por gravação](movie-followup.md). Em X3,
@@ -195,9 +203,18 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   de câmera, RNG, lógica e tarefas. Há 1.115 estados com movimento
   comparável. O [contato da broca](p04-x3-catfish-drill-contact.md)
   cobre as 195 posições dos fragmentos e as 360 do controle em Tornado
-  Fang. Os 27.288 pares comparáveis da abertura coincidem. Restam 164
-  registros de READY sem vínculo e 66 reservas antecipadas.
-* **B227, B379 e B397.** [Roteiro do Windows](windows-evidence-2026-12-31.md).
+  Fang. Os 27.288 pares comparáveis da abertura coincidem. O [READY](ready-task-ownership.md)
+  cobre as 164 ocupações em Catfish e nos dois inícios de Morph Moth.
+  O [controle de relógio](../native-x3-catfish-wait/README.md) repete três
+  medições pareadas no BizHawk. No trecho até o coração, os [1.404 pedidos
+  do braço](p04-x3-arm-repeat-pose.md) e 44.492 campos de atores coincidem.
+  Ainda há 3.244 campos sem comparação.
+* **B275.** Duas execuções do poço de Sigma em X2 coincidiram nas 1.016
+  imagens, com 985 atualizações e 31 esperas. O grupo de testes do poço
+  passou nos dez casos com as capturas locais.
+* **B227, B379 e B397.** `da0764b75` corrige a liberação de X antes do
+  primeiro desenho de combate de Godkarmachine. O teste cobre os dois
+  perfis de alocação e a entrada da música. Consulte o [Roteiro do Windows](windows-evidence-2026-12-31.md).
   Faltam as medições Direct3D 9 na máquina afetada e o manifesto e a
   faixa do comando `$22` nessa instalação. Em áudio, resultados com
   saída muda validam pedidos, bancos e sincronização lógica. A comparação
