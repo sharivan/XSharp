@@ -15,7 +15,8 @@ namespace XSharp.Enemies.X3;
 /// <summary>X3 USA $07:B68F..B9C4. The ring is a separate damage receiver.</summary>
 public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget, IMovieActorState, IX3DrillReceiver, IX3TaskActor
 {
-    X3TaskActor IX3TaskActor.Visit => new(0x11, (byte)(pendingDeath ? 4 : 2), phase == Phase.Volley ? timer : 0);
+    X3TaskActor IX3TaskActor.Visit => new(0x11, (byte)(pendingDeath ? 4 : 2),
+        phase == Phase.Volley ? timer : 0, Stage: dropRow);
 
     object IMovieActorState.DescribeMovieActor() => new
     {

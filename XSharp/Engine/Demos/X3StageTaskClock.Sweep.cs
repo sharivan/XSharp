@@ -24,6 +24,7 @@ internal sealed partial class X3StageTaskClock
         private readonly int decode, camera;
         private readonly bool opening;
         private ulong small;
+        private ushort claimedHealth;
         private byte iceCount;
         private bool rebindArmor;
         private int pools, wrappers, display, motion, visibility, collisions, terrain, bodies;
@@ -101,7 +102,7 @@ internal sealed partial class X3StageTaskClock
         {
             if (had && old.Fragment) return Fragment(page, old, now, has);
             if (!has && old.Enemy is { Family: 0x11, Phase: 4 })
-                return BreakShell();
+                return BreakShell(old);
             if (!has) return Retire(page, old);
             switch (now.Owner)
             {
@@ -208,7 +209,7 @@ internal sealed partial class X3StageTaskClock
         // The pending death emits the four shell pieces and the small
         // explosion before the late effects pass. Count the individual
         // searches only after confirming their slots and order.
-        private bool BreakShell()
+        private bool BreakShell(Actor old)
         {
             for (int i = 0; i < 5; i++)
             {
@@ -220,6 +221,22 @@ internal sealed partial class X3StageTaskClock
                     return false;
                 bodies += X3CrablasterBreakClock.ClaimCycles(index, explosion);
                 small |= 1UL << index;
+            }
+
+            // $04:D5E5 chooses a health item on drop row seven. It
+            // copies the integer origin after the item pass has ended.
+            if (old.Enemy.Stage != 7) return true;
+            for (int i = 0; i < 16; ++i)
+            {
+                ushort page = (ushort)(0x1518 + 48 * i);
+                if ((claimedHealth & (1 << i)) != 0 || before.Actors.ContainsKey(page)) continue;
+                if (!after.Actors.TryGetValue(page, out var reward) ||
+                    reward.Owner is not Item { X3LaunchedHealth: true } || reward.X != old.X || reward.Y != old.Y)
+                    break;
+                bodies += X3CrablasterBreakClock.OutsideClaims(old.X, after.Actors[PlayerPage].X,
+                    reward.Owner is SmallHealthRecover, i, old.Owner.UseX3CameraEventSlot);
+                claimedHealth |= (ushort)(1 << i);
+                break;
             }
             return true;
         }
@@ -324,19 +341,38 @@ internal sealed partial class X3StageTaskClock
         {
             bool small = now.Owner is SmallHealthRecover;
             if (now.Age > 1 && !Check(page, old, X3WindowKind.Lifetime)) return false;
-            if (now.Age == 2) return true;
+            var meter = new X3HealthItemMeters(state[0x9FF], state[0x1FD2], 0, 0);
+            var item = new X3HealthItemClock(page, (byte)(small ? 2 : 0), old.Motion.Vy,
+                (byte)(old.Support > 0 || old.Age == 2 ? 4 : 0));
+            bool launched = now.Owner is Item { X3LaunchedHealth: true };
+            if (now.Age == 2)
+            {
+                // $01:D75A installs the launch velocity without moving.
+                if (launched) bodies += item.Advance(new(1, 2, 0, 0, 255, 0), meter).CpuMasterCycles;
+                return true;
+            }
             bool moved = old.Motion.Y != now.Motion.Y;
             Actor provisional = now;
             if (moved)
                 provisional = now with { Motion = Move(page, old.Motion, X3MotionKind.SubtractBoth, ay: 55) };
             if (!Draw(page, provisional, now)) return false;
-            if (now.Age <= 2 || old.Motion.Vy > 0 && now.Motion.Vy == 0) return true;
+            if (now.Age <= 1)
+            {
+                // The first visit binds the strip and submits immediately.
+                if (launched) bodies += item.Advance(new(1, 0, 0, 0, 0, 0), meter).CpuMasterCycles;
+                return true;
+            }
+            if (old.Motion.Vy > 0 && now.Motion.Vy == 0)
+            {
+                // Integrate once before detecting the sign crossing.
+                // The apex skips both terrain and player contact.
+                if (launched && old.Motion.Vy < 55)
+                    bodies += item.Advance(new(1, 2, 0, 1, 255, 0), meter).CpuMasterCycles;
+                return true;
+            }
             ushort box = (ushort)(small ? 0xD4CB : 0xD4D5);
             byte flags = Terrain(page, old, now, box, (byte)(old.Support == 0 ? 0x24 : 0), old.Support < 2);
             if (Pair(page, Box(now, 0x24, box)).Hit) return false;
-            var meter = new X3HealthItemMeters(state[0x9FF], state[0x1FD2], 0, 0);
-            var item = new X3HealthItemClock(page, (byte)(small ? 2 : 0), old.Motion.Vy,
-                (byte)(old.Support > 0 || old.Age == 2 ? 4 : 0));
             var phase = (byte)(old.Support >= 2 ? 4 : old.Motion.Vy > 0 ? 0 : 2);
             var start = new X3HealthItemState(1, 2, phase, (byte)(old.Support == 2 ? 0 : 1),
                 (byte)(phase < 4 ? 255 : 242 - old.Support), 0);

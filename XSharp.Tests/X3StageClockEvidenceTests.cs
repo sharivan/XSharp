@@ -77,7 +77,11 @@ public sealed class X3StageClockEvidenceTests
             2916, 3101,                     // The rising jump also reloads it.
             2857, 2884, 3091,               // Leftward dash with the shield.
             2968, 3982, 4004, 4017, 4028,   // Rightward counterparts.
-            364                             // Direction pressed on the held pickup release.
+            364,                            // Direction pressed on the held pickup release.
+            721, 787, 2838, 2904, 4322,     // Both row-seven rewards and both positional branches.
+            722, 789, 2839, 2906, 4323,     // First item pass.
+            723, 791, 2840, 4324,           // Launch after binding.
+            738, 810, 3952, 4029            // Vertical sign crossing.
         ];
         foreach (int task in exact) Assert.Contains(task, measured.Keys);
         Assert.Contains(2910, measured.Keys);

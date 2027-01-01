@@ -16,6 +16,20 @@ internal readonly record struct X3CrablasterBreakClock(ushort Page, ushort Playe
     // Each first-free search visits every preceding occupied slot.
     internal static int ClaimCycles(int index, bool explosion) => (explosion ? 2026 : 2414) + 174 * index;
 
+    private static int Pan(ushort x, ushort player) => unchecked((short)(x - player)) >> 1;
+
+    // All work outside the five short-effect searches. A successful
+    // row-seven reward also tells the live sweep which branch won.
+    internal static int OutsideClaims(ushort x, ushort player, bool small, int reward, bool linked)
+    {
+        int pan = Pan(x, player);
+        int position = pan < -127 ? 58 : pan is < 0 or >= 127 ? 18 : 0;
+        int roll = 154 + (small ? 1638 : 1742);
+        int search = reward == 16 ? 2344 : 174 * reward;
+        int release = (linked ? 516 : 368) + 86;
+        return 324 + 3 * 16 + position + roll + search + release;
+    }
+
     public X3CrablasterBreakVisit Advance(Span<byte> body, ushort seed, ReadOnlySpan<X3BreakSlot> slots,
         ReadOnlySpan<byte> bank06)
     {
@@ -30,7 +44,7 @@ internal readonly record struct X3CrablasterBreakClock(ushort Page, ushort Playe
         int next = 0;
         // The entry and four immediate selectors precede four calls to
         // $02:D96D. Each orientation draw precedes the search for a slot.
-        int clocks = 324 + 3 * 16;
+        int clocks = 0;
         body[17] |= body[16];
         for (int i = 0; i < 4; ++i)
         {
@@ -56,8 +70,8 @@ internal readonly record struct X3CrablasterBreakClock(ushort Page, ushort Playe
         }
 
         // $04:D6E0 queues the positional command even if $02:D859 fails.
-        int pan = unchecked((short)(BinaryPrimitives.ReadUInt16LittleEndian(body[5..]) - PlayerX)) >> 1;
-        clocks += pan < -127 ? 58 : pan is < 0 or >= 127 ? 18 : 0;
+        ushort x = BinaryPrimitives.ReadUInt16LittleEndian(body[5..]);
+        int pan = Pan(x, PlayerX);
         ushort command = unchecked((ushort)((System.Math.Clamp(pan, -127, 127) << 8) | 0x23));
         int explosion = BitOperations.TrailingZeroCount(~effects);
         if (explosion == 40)
@@ -75,19 +89,14 @@ internal readonly record struct X3CrablasterBreakClock(ushort Page, ushort Playe
 
         // $04:D5E5 walks row seven at $06:B473. Only the two health
         // buckets are populated. The roll still occurs with a full pool.
-        clocks += 154;
         seed = SnesRandom.NextSeed(seed);
         int row = 0x3473 + 7 * 8;
         if (bank06[row] != 0 || bank06[row + 1] + bank06[row + 2] != 256)
             throw new NotSupportedException("Expected the two Catfish recovery buckets.");
         bool small = (seed & 255) < bank06[row + 1];
-        clocks += small ? 1638 : 1742;
         int reward = BitOperations.TrailingZeroCount(~(uint)items);
-        if (reward == 16)
-            clocks += 2344;
-        else
+        if (reward != 16)
         {
-            clocks += 174 * reward;
             items |= (ushort)(1 << reward);
             var item = Claim(body, slots, ref next, 0x1518 + 48 * reward, 48);
             item[10] = 2;
@@ -98,7 +107,7 @@ internal readonly record struct X3CrablasterBreakClock(ushort Page, ushort Playe
 
         // $02:D917 retires an event-backed enemy and clears the link target.
         bool linked = BinaryPrimitives.ReadUInt16LittleEndian(body[12..]) != 0;
-        clocks += (linked ? 516 : 368) + 86;
+        clocks += OutsideClaims(x, PlayerX, small, reward, linked);
         body[..4].Clear();
         body.Slice(14, 2).Clear();
         return new(clocks, seed, effects, items, (byte)((Queue + 2) & 30), command, linked ? (byte)0 : null);
