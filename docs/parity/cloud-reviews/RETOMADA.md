@@ -111,10 +111,12 @@ lógica com as chamadas da CPU, sem deslocar o filme. Preserve a
    acrescentam 13, incluindo 359. As [pausas de vida](p02-x3-health-pause.md)
    acrescentam 42, das quais 32 ocorrem durante a pausa e dez na entrada
    ou na saída. O [contato com o teto](p02-x3-health-pause.md#contato-do-gelo-com-o-teto)
-   cobre mais cinco. Restam 114 de 5.481 visitas ordinárias. Comece pelo
-   contato do gelo com o piso e pelo rastro em 5024–5031.
-   Ainda faltam o impacto em 5032, os fragmentos em 5033,
-   a criação das esferas em 1127 e a
+   cobre mais cinco. O [gelo no piso e a carapaça](p02-x3-ice-floor.md)
+   incluem as dez visitas de 5024 a 5033. As [trocas de projéteis](p02-x3-ice-floor.md#trocas-de-projéteis)
+   cobrem mais 14. A [preparação do braço e o lançamento](p02-x3-ice-floor.md#preparação-e-disparo-do-braço)
+   cobrem 1120 a 1127. O [início da queda](p02-x3-ice-floor.md#início-da-queda)
+   e a retirada dos arcos acrescentam 20. Restam 62 de 5.481 visitas
+   ordinárias. Comece pelo suporte dos projéteis em 3166 e 3276. Ainda falta a
    verificação do desenho duplo do escudo carregado.
    O [mapa de rotinas](p02-x3-live-actors.md#final-sweeps-before-the-first-hold)
    e o [limite em 734](p02-x3-phase-margin.md) registram os ensaios anteriores.
@@ -194,6 +196,7 @@ foram revistos. Não reaplique os patches sobre os descendentes.
 | B440–B444 | [Armadura nas cenas](b440-b441-x3-intro-armor.md) em `94def5bc3` e [captura, suporte, entrada e música](b442-b444-mac-handoff.md). Há 144 projeções conferidas. As peças mistas usam o desenho equivalente de X3. Pacotes antigos sem o banco mantêm o visual base. |
 | B445–B450 | [Corpo e sabre](b445-zero-cells.md), [seletores](b446-zero-actions.md), [tiros](b447-zero-buster.md), [escadas, paredes e dano](b449-zero-movement.md) e [inventário](b450-zero-equipment.md). O teste com 136 seletores é separado das 29 rotas de controle. |
 | B361–B362, B451–B452 | [Cenário de Mac](b361-mac-engine.md), [aproximação](b451-maoh-approach.md) e [Maoh e a saída](b362-maoh-floor.md). `35f75efe6` cobre 337 estados finais e o retorno de fase. A comparação isolada do chefe fixa a semente na entrada em combate. |
+| B453 | [Fishern em Bubble Crab](b453-fishern-reef.md). A colisão retira o corpo da rocha e preserva a fração. Oito cenários conferem em 699 atualizações, incluindo a volta à parede. Conferir a cena jogada na descida pela esquerda. |
 
 ## Gravações e frentes ainda abertas
 
@@ -394,10 +397,11 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   acrescentam 194 e 123, respectivamente. As [esferas e seus rastros](p02-x3-idle-orbit.md)
   cobrem outras 78. [Caminhada, salto e recuperação do dash](p02-x3-walk-recovery.md)
   acrescentam 167. O [disparo comum e o anel do Crablaster](p02-x3-frost-ring.md)
-  acrescentam 6 e 79. Com [os pousos e os marcadores](p02-x3-landing.md)
-  mais as [saídas do dash](p02-x3-dash-expiry.md) e as [pausas de vida](p02-x3-health-pause.md),
-  conferem 5.367 das 5.481 e há 114 sem estimativa.
-  Os bytes de DMA conferem nas 5.345 visitas com
+  acrescentam 6 e 79. Com [os pousos e os marcadores](p02-x3-landing.md),
+  as [saídas do dash](p02-x3-dash-expiry.md), as [pausas de vida](p02-x3-health-pause.md),
+  o [impacto no Crablaster, as trocas e o disparo do braço](p02-x3-ice-floor.md),
+  conferem 5.419 das 5.481 e há 62 sem estimativa.
+  Os bytes de DMA conferem nas 5.397 visitas com
   cálculo e com a visita anterior disponível na exportação.
   A direção e o temporizador coincidem nas 5.481 visitas disponíveis.
   Com o [recorte dos fragmentos](p02-x3-fragment-clipping.md),

@@ -106,7 +106,11 @@ public sealed class X3StageClockEvidenceTests
             4138, 4139, 4140, 4141, 4142, // Fragments still active as jump is released.
             3593, 3594, 3595, 3596, 3597, 4130, 4131, 4156, 4157, 4158, 4159, 4160, // Firing expiry and neutral landings.
             105, 510, 882, 931, 3023, 3024, 3025, 3144, 3145, 3146, 3147, 3148, // Ground contact and landing recovery.
+            2825, 2834, 2972, 3027, 3086, 3135, 3921, // Late projectile reservations retain the previous descriptor.
+            3978, 3981, 4647, 4654, 4726, 4740, 4912,
             4985, 4986, 4987, 4988, 4989, // Detached ice brushes the ceiling without cancelling its rise.
+            5024, 5025, 5026, 5027, 5028, 5029, 5030, 5031, // Detached ice slides, emits a trail and retires its marker.
+            5032, 5033, // The shell separates one visit after the ice hit.
             5034, 5035, 5036, 5037, 5038, 5039, // Impact tick, final marker and slot release.
             3963, 3964, 3965, 3966, 3967, 3968, 3969, 3970, // Recovery with a carried shield.
             4036, 4037, 4038, 4039, 4040, 4041, 4042, 4043, // Airborne while the pickup owns the action.
@@ -127,9 +131,15 @@ public sealed class X3StageClockEvidenceTests
             326, 937, 1790, 4074, 4768, 4799, // Resume before the window expires.
             360, 424, 1296, 1297, 4213, 4214, // Reversal, deferred graphics and steering during early charge.
             169, 170, 174, 175, 425, 426, 427, 451, 452, 457, 458, // Dash recovery while standing and late steering.
+            916, 917, 918, 919, 2719, 2720, 2721, // Dash beyond the ledge, request and deferred fall.
+            840, // The last arc projection uses the retiring owner.
+            499, 500, 3695, 3696, 5133, 5134, // Ceiling request, then the deferred fall script.
+            866, 951, 2947, 3346, 3647, 5203, // Early release and steering from a vertical fall.
             89, 2939, 3002, 3064, 3123, 3341, 3558, 3642, 5201, 5359, // Rebind the first fall cell even if the image repeats.
             3060, 3061, 3063, 3517, 3518, 3519, 3544, 3547, 3557, 4091, 5347, 5351, 5358, // Vertical rise while carrying ice.
             3216, 3217, 3219, 3220, // Neutral lead-in with ice still active.
+            1120, 1121, 1122, 1123, 1124, 1125, 1126, // Stored arm windup and its last cell before emission.
+            1127,                            // Four fresh weapons and six history readers.
             1128, 1129, 1134, 1135, 1136, 1137, // Stored arm shot recovery and return to idle.
             1138, 1139, 1142, 1143, 1144, 1153, 1158, 1159, 1160, // Rightward orbit and the acceleration latch.
             1171, 1172, 1173, 1174, 1175, 1176, 1177, 1178, 1179, // Window exits, sentinels and readers.
@@ -239,11 +249,11 @@ public sealed class X3StageClockEvidenceTests
                 $"Task {task}, projected device {work.Device} exceeds {device.DeviceCycles}.");
         }
         Assert.Empty(measured);
-        Assert.True(transfers >= 5345, $"Only {transfers} consecutive upload budgets compared.");
+        Assert.True(transfers >= 5397, $"Only {transfers} consecutive upload budgets compared.");
         Assert.True(commandVisits >= 5481, $"Only {commandVisits} player command visits compared.");
         // Future projections can still have conservative estimates.
-        Assert.True(exactCpu >= 5367, $"Only {exactCpu} supported sweeps matched the CPU budget.");
-        Assert.True(exactDevice >= 5367, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
+        Assert.True(exactCpu >= 5419, $"Only {exactCpu} supported sweeps matched the CPU budget.");
+        Assert.True(exactDevice >= 5419, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
     }
 
     private static ushort Word(byte[] ram, int at) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(at));

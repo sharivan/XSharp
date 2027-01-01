@@ -17,6 +17,12 @@ internal sealed partial class X3StageTaskClock
         {
             switch (old.Owner)
             {
+                case ChargingEffect effect when before.Charge.Phase == 10 && after.Charge.Phase == 0 && after.Arm.Active:
+                    var particle = new X3ChargeParticleClock(page, false, state[0x9FF], after.Selection,
+                        after.Charge.Counter, after.Charge.Phase, false, true, false);
+                    if (particle.Advance(effect.X3PreviousSelection, out int work).Alive) return false;
+                    bodies += work;
+                    return true;
                 case Item { X3LaunchedHealth: true, Collected: true } item:
                     // A direct pickup and a completed refill both release
                     // through routine 04. The reserve cue has its own delay.
@@ -52,9 +58,9 @@ internal sealed partial class X3StageTaskClock
                     if (spark.Subtype == 2 && before.HorizontalAirDash && game.Player.ArmorAirDashAction == 0x56)
                         bodies += new X3MovementSparkClock(page, 1, 2, 0).Advance(0x56).CpuMasterCycles;
                     else if (spark.Subtype == 1 && before.Movement is PlayerState.PRE_DASH or PlayerState.DASH &&
-                        after.Movement is PlayerState.JUMP or PlayerState.POST_DASH)
+                        after.Movement is PlayerState.JUMP or PlayerState.FALL or PlayerState.POST_DASH)
                         bodies += new X3MovementSparkClock(page, 1, 1, (byte)(old.Image == 11 ? 128 : 0))
-                            .Advance(after.Movement == PlayerState.JUMP ? (byte)6 : (byte)0x20).CpuMasterCycles;
+                            .Advance(after.Movement switch { PlayerState.JUMP => 6, PlayerState.FALL => 8, _ => 0x20 }).CpuMasterCycles;
                     else if (spark.Subtype == 1 && old.Image == 11 && after.Movement == PlayerState.DASH && game.Player.Dashing)
                         bodies += new X3MovementSparkClock(page, 1, 1, 0x80).Advance(0x14).CpuMasterCycles;
                     return true;
@@ -84,6 +90,7 @@ internal sealed partial class X3StageTaskClock
                         else bodies += X3CrablasterShotClock.Release;
                         return true;
                     }
+                    if (page == clearedRotor) return true;
                     if (old.Enemy is { Family: 3, Phase: 4 } && !old.Visible)
                     {
                         byte phase = (byte)(old.Health == 0 ? 1 : 4);

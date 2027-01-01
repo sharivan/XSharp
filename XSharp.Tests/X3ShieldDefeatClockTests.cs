@@ -100,6 +100,17 @@ public sealed class X3ShieldDefeatClockTests
     }
 
     [Fact]
+    public void CarriedShieldUsesItsOwnRadiiAtTheRotor()
+    {
+        var rotor = new X3RotorClock(0x1318, 2, 0);
+        Assert.Equal(4506, rotor.FrostDefeat(new(true, -1, 3), -200, true, carried: true).CpuMasterCycles);
+        Assert.Equal(4506, rotor.FrostDefeat(new(true, -10, 17), -200, true, carried: true).CpuMasterCycles);
+        Assert.Equal(3544, rotor.FrostDefeat(new(true, -11, 18), -200, true, carried: true).CpuMasterCycles);
+        Assert.Throws<System.NotSupportedException>(() => rotor.FrostDefeat(new(true, -24, 3), -200, true, carried: true));
+        Assert.Throws<System.NotSupportedException>(() => rotor.FrostDefeat(new(true, -1, 23), -200, true, carried: true));
+    }
+
+    [Fact]
     public void AHitOnTheRaisedRotorLeavesItWaitingForBreakup()
     {
         var rotor = new X3RotorClock(0x1358, 2, 0);

@@ -305,6 +305,11 @@ internal sealed partial class X3StageTaskClock
         public byte ArmWeapons => (byte)(Orbs + FullShots);
         public SnesArmFiringControl.State Arm;
         public bool IdleOrbit => Movement == PlayerState.STAND && Selection == 0 && Orbs != 0 && FullShots == 0;
+        public bool StartsOrbit(Scene next) =>
+            Movement == PlayerState.STAND && Selection == 0 && ArmWeapons == 0 && ArmTrails == 0 &&
+            Arm is { Active: true, Selector: 48, Air: false, Buffered: false, Emitted: false, Remaining: 1 } &&
+            next.IdleOrbit && next.Orbs == 4 && next.ArmTrails == 6 &&
+            next.Arm is { Active: true, Selector: 48, Air: false, Buffered: false, Emitted: true, Remaining: 1 };
         public bool AirWeapon => ArmWeapons != 0 && !IdleOrbit || ChargingAfterDash;
         public bool ChargingAfterDash => InterruptedDash && Movement == PlayerState.GOING_UP &&
             Selection == 0 && ArmWeapons == 0 && Charge.Phase == 2 && Charge.Counter < 19;
@@ -430,7 +435,8 @@ internal sealed partial class X3StageTaskClock
             (PlayerState.GOING_UP, PlayerState.GOING_UP or PlayerState.FALL) or (PlayerState.FALL, PlayerState.FALL) or
             (PlayerState.TAKING_DAMAGE, PlayerState.TAKING_DAMAGE);
         bool dashExit = (before.Movement, after.Movement) is
-            (PlayerState.DASH, PlayerState.POST_DASH) or (PlayerState.POST_DASH, PlayerState.WALK or PlayerState.POST_DASH or PlayerState.STAND);
+            (PlayerState.DASH, PlayerState.POST_DASH or PlayerState.FALL) or
+            (PlayerState.POST_DASH, PlayerState.WALK or PlayerState.POST_DASH or PlayerState.STAND);
         bool walkEntry = before.Movement == PlayerState.PRE_WALK &&
             after.Movement is PlayerState.PRE_WALK or PlayerState.WALK;
         if (before.Frozen || before.Selection != after.Selection || game.Player.X3Followers == null ||
@@ -449,7 +455,7 @@ internal sealed partial class X3StageTaskClock
             if (actor.Owner is X3FrostShieldWeapon { Charged: true } &&
                 actor.Support <= 0 && !actor.WaitingForIce ||
                 slot is >= 0x10D8 and < 0x1318 &&
-                    (before.IdleOrbit ? actor.Owner is not X3ArmOrbWeapon : actor.Owner is not X3FrostShieldWeapon) ||
+                    (before.IdleOrbit || before.StartsOrbit(after) ? actor.Owner is not X3ArmOrbWeapon : actor.Owner is not X3FrostShieldWeapon) ||
                 before.Actors.TryGetValue(slot, out var prior) && actor.Owner != prior.Owner &&
                 !ArcTransfer(slot, prior, actor, after))
                 return false;

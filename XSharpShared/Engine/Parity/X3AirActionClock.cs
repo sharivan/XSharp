@@ -22,9 +22,18 @@ internal readonly record struct X3AirActionClock(byte Action, byte Direction, by
         // With negative vertical speed $84A4 takes the shorter path
         // to $84DA. Releasing jump then no longer changes the cost.
         int cancel = 52 + 62 + 46 + 38 + 46 + 60 + 42 + 46 + 42 + 24 - (pastApex ? 68 : 0);
+        return 394 + Steering + cancel + FallSetup(right);
+    }
+
+    // $04:848E tests +$5E bit 3 and tail-calls $A75B. Only the
+    // action changes. $84DA installs the strip on the next visit.
+    internal const int CeilingRequest = 76 + 114 + 86 + 84 + 102 + 88;
+
+    internal static int FallSetup(bool right)
+    {
         // $04:AF79 negates the horizontal speed only when facing left.
         int enter = 76 + 46 + 74 + (right ? 200 : 232) + 238 + 42 + 108 + 46 + 490 + 42 + 22 + 60 + 46;
-        return 394 + Steering + cancel + enter + 30 + 62 + X3AnimationStart.BaseCycles + 42 - 76;
+        return enter + 30 + 62 + X3AnimationStart.BaseCycles + 42 - 76;
     }
 
     internal (short Vx, short Vy, byte Timer) Advance(out int work)

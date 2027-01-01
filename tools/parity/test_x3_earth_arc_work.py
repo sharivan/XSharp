@@ -52,7 +52,8 @@ class EarthArcWork(unittest.TestCase):
                 self.assertEqual(expected, rest.get("Other", row["Measured"]))
 
     def test_phase_and_countdown_can_both_request_retirement_before_the_last_projection(self):
-        for args, clocks in ((dict(owner=4), 1736), (dict(visible=0), 1790), (dict(x=2222), 1930),
+        for args, clocks in ((dict(owner=4), 1736), (dict(owner=4, phase=4), 1776),
+                             (dict(visible=0), 1790), (dict(x=2222), 1930),
                              (dict(phase=4, submitted=1, timer=1), 2558)):
             with self.subTest(args=args):
                 p, _, _, row = self.visit(vx=-256, vy=-256, carry=1, **args)

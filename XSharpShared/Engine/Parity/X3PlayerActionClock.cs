@@ -24,6 +24,10 @@ internal static class X3PlayerActionClock
     // without changing the charge counter or checking held fire.
     internal static int PrepareCarried(bool startingDash) => Dispatch(startingDash) + 30 + 22 + 42;
 
+    // $04:AB6A..AD6E. Both arm stocks are ready. The saber is
+    // absent, so $AD85 restores the Buster palette via $B6D6.
+    internal static int ReleaseGroundArm() => Dispatch(false) + 1396 + 5630 + 728;
+
     // The ordinary helper exits require unlocked X, no competing request,
     // a dry ground weapon and the standard arm charge path. The caller
     // owns both indexed JSRs. The selected action starts at callee entry.

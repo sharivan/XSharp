@@ -30,6 +30,28 @@ class PlayerActionChecks(unittest.TestCase):
         clocks = [cost(*op, pc) for op, pc in zip(trace.operations, trace[1:] + [0x04B180])]
         return trace, clocks, trace.services(clocks, [(0, len(trace)-1)], [])
 
+    def test_dash_leaves_the_ledge_before_starting_the_fall(self):
+        for budget, expected in ((4, 1206), (6, 1142)):
+            t, clocks, _ = self.visit({2: 20, 3: 1, 0x11: 0x62, 0x13: 1, 0x17: 56, 0x1A: 117,
+                                      0x1B: 3, 0x2E: 0, 0x36: 128, 0x37: 65, 0x55: 16,
+                                      0x5E: 0, 0x6F: 80, 0x75: budget, 0x9CC: 159})
+            work = sum(clocks[t.index(0x048241)+1:t.index(0x048244)])
+            self.assertEqual((expected, 8, 56, 1), (work, t.cpu.word(0x09DA),
+                                                    t.cpu.byte(0x09EF) & 127, t.cpu.byte(0x09EB)))
+            self.assertNotIn(0x04B862, t)
+
+    def test_ceiling_changes_action_one_visit_before_gravity(self):
+        fields = {0x11: 0x22, 0x13: 1, 0x17: 23, 0x1A: 0x8B, 0x1B: 0xFC, 0x1C: 0x93, 0x1D: 4,
+                  0x1E: 64, 0x36: 128, 0x37: 0x82, 0x55: 16, 0x5C: 0x75, 0x5D: 3, 0x5F: 128,
+                  0x60: 250, 0x69: 0, 0x6F: 80, 0x57: 0, 0x58: 0}
+        for action, phase, contact, expected in (
+                (6, 2, 8, (550, 8, 1171, 23, 1)), (8, 0, 0, (6286, 0x208, 0xFFC0, 25, 3))):
+            t, clocks, _ = self.visit(fields | {2: action, 3: phase, 0x5E: contact})
+            work = sum(clocks[t.index(0x048241)+1:t.index(0x048244)])
+            self.assertEqual(expected, (work, t.cpu.word(0x09DA), t.cpu.word(0x09F4),
+                                        t.cpu.byte(0x09EF) & 127, t.cpu.byte(0x09EB)))
+            self.assertEqual(not contact, 0x04B86C in t)
+
     def test_ordinary_walk_keeps_charged_and_idle_paths_separate(self):
         for fields, expected, timer, charge in (
                 ({}, 5510, 70, 4), ({0x57: 79}, 5626, 80, 6), ({0x57: 255}, 5510, 0, 4),
@@ -68,6 +90,18 @@ class PlayerActionChecks(unittest.TestCase):
         released, _, _ = self.visit({0x58: 10, 0x57: 200, 0x37: 1})
         self.assertNotIn(0x04AD32, released)
         self.assertEqual(0, released.cpu.byte(0x0A30))
+
+    def test_releasing_full_stock_binds_the_ground_arm_before_the_first_tick(self):
+        for right in (0, 64):
+            t, c, _ = self.visit({2: 0, 0x1A: 0, 0x1B: 0, 0x33: 0, 0x37: 0, 0x57: 201, 0x58: 10,
+                                  0x8E: 2, 0x8F: 2, 0x69: right, 0x11: right | 0x22,
+                                  0x1FCA: 64, 0x1FC8: 64, 0x1FB2: 1})
+            release, restore, back, tap, arm, end = (t.index(pc) for pc in
+                (0x04AB6A, 0x04B6D6, 0x04AD3B, 0x04A8C8, 0x0493FC, 0x048244))
+            self.assertEqual((1396, 5630, 774, 3060), (sum(c[release:restore]), sum(c[restore:back]),
+                                                       sum(c[back:tap]), sum(c[arm:end])))
+            self.assertEqual((0x024A, 82, 1), (t.cpu.word(0x09DA), t.cpu.byte(0x09EF) & 127, t.cpu.byte(0x09EB)))
+            self.assertEqual(0, t.cpu.byte(0x0A30))
 
     def test_ground_dash_resets_all_armor_controls_before_the_follower_pass(self):
         for start in (False, True):
@@ -269,6 +303,18 @@ class PlayerActionChecks(unittest.TestCase):
                         self.assertEqual(0x20 if release else 4, trace.cpu.word(0x09DA))
                         self.assertEqual(velocity & 0xFFFF, trace.cpu.word(0x09F2))
                         self.assertEqual((56 if release else 54) + 3 * carried, trace.cpu.byte(0x09EF) & 127)
+
+    def test_waiting_frost_parent_rejects_a_press_without_starting_charge(self):
+        fields = {2: 0, 3: 2, 5: 40, 8: 40, 0x11: 98, 0x14: 0xBD, 0x15: 0xCE, 0x17: 0,
+                  0x1A: 0, 0x1B: 0, 0x35: 2, 0x37: 64, 0x57: 0, 0x58: 0, 0x67: 2,
+                  0x7D: 1, 0x1F35: 2, 0x10D8: 1, 0x1118: 1}
+        for pressed, expected in ((0, 4164), (64, 4586)):
+            trace, clocks, _ = self.visit(fields | {0x3B: pressed})
+            self.assertEqual(expected, sum(clocks))
+            self.assertEqual(bool(pressed), 0x04AE4D in trace)
+            self.assertEqual(bool(pressed), 0x04A414 in trace)
+            self.assertNotIn(0x04A511, trace)
+            self.assertEqual(0, trace.cpu.byte(0xA30))
 
     def test_frost_limit_rejects_an_extra_press_without_resetting_the_pose(self):
         # +35 is compared to +67 before allocation. Compare the action

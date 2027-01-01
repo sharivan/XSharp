@@ -79,6 +79,7 @@ class ClimbOrbitClock(unittest.TestCase):
     def test_rightward_core_exits_before_history_readers_and_disabled_orbiters(self):
         scene = load_scene(ROOT, FROST)
         expected = {
+            1127: ((7300, 20736, 21432, 25328), (2678,) * 6),
             1128: ((4884, 4094, 4134, 4134), (1246,) * 6),
             1171: ((4856, 4134, 3716, 4094), (1794,) * 6),
             1172: ((4856, 4134, 312, 3546), (1794,) * 6),
@@ -97,6 +98,7 @@ class ClimbOrbitClock(unittest.TestCase):
         # $04:93FC after emission. The last two cells have the same
         # image, but only the first transition enqueues a pose upload.
         actions = {
+            1127: (3040, 84, 1, 16),
             1128: (1448, 85, 7, 16),
             1129: (874, 85, 6, 0),
             1135: (1448, 85, 7, 0),

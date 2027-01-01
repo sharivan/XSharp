@@ -46,6 +46,97 @@ class X3FrostBurstWork(unittest.TestCase):
                     self.assertEqual((10, phase, 1), (p.byte(page+1), p.byte(page+2), p.byte(0x1F35)))
                     self.assertNotIn(0x04CC0E, trace)
 
+    def test_sliding_ice_only_allocates_and_accelerates_on_the_eighth_tick(self):
+        image = asm.load_game("X3")
+        page = 0x1118
+        for mask, target, work in ((0, 0, 1472), (5, 1, 1646), (63, 6, 2516),
+                                   ((1 << 39) - 1, 39, 8258), ((1 << 40) - 1, None, 7792)):
+            for right in (False, True):
+                for phase in range(8):
+                    p = Probe(image, d=page, db=6)
+                    p.put(page + 17, 0x66 if right else 0x26)
+                    p.put(page + 26, 256, 2)
+                    p.put(page + 28, 0xFC00, 2)
+                    p.put(0x9CC, phase)
+                    for i in range(40):
+                        p.put(0x1818 + 32 * i, mask >> i & 1)
+                    p.trace = trace = CameraTrace(p)
+                    p.run(0x01BCBE, stop=(0x01BCDB,), limit=3000)
+                    actual = sum(cost(*op, pc) for op, pc in zip(trace.operations, trace[1:] + [p.pc]))
+                    self.assertEqual(130 if phase else work + 32 * right, actual)
+                    self.assertEqual(0, p.word(page + 28))
+                    self.assertEqual(256 if phase else 768 if right else 0xFD00, p.word(page + 26))
+                    allocated = [i for i in range(40) if not (mask >> i & 1) and p.byte(0x1818 + 32 * i)]
+                    self.assertEqual([] if phase or target is None else [target], allocated)
+                    if allocated:
+                        self.assertEqual(page, p.word(0x1818 + 32 * target + 12))
+
+    def test_ice_trail_follows_integer_pixels_before_retiring(self):
+        image = asm.load_game("X3")
+        for page in (0x1818, 0x18D8, 0x1CF8):
+            p = Probe(image, d=page, db=6)
+            for offset, value in ((0, 0x88), (2, 18), (4, 66), (7, 33), (10, 16), (16, 63), (17, 0x66)):
+                p.put(page + offset, value)
+            p.put(page + 12, 0x1118, 2)
+            for tick, expected in enumerate((1628, 1598, 2172, 1598, 2172, 1598, 2172, 658)):
+                p.put(0x111D, 100 + tick, 2)
+                p.put(0x1120, 101, 2)
+                p.put(page + 14, 0)
+                p.trace = trace = CameraTrace(p)
+                p.run(0x02F263, limit=2000)
+                cycles = sum(cost(*op, pc) for op, pc in zip(trace.operations, trace[1:] + [p.pc]))
+                self.assertEqual(expected, cycles)
+                self.assertEqual((66, 33), (p.byte(page + 4), p.byte(page + 7)))
+                self.assertEqual(tick < 7, bool(p.byte(page)))
+                self.assertEqual(0 < tick < 7, bool(p.byte(page + 14)))
+                if tick:
+                    self.assertEqual((100 + tick, 101), (p.word(page + 5), p.word(page + 8)))
+
+    def test_surviving_shell_allocates_impact_then_four_pieces_on_the_next_visit(self):
+        image = asm.load_game("X3")
+        page, ice = 0x0D58, 0x1118
+        for used, release, shell_cycles in ((0, False, 13692), (6, False, 17868),
+                                            (6, True, 16998), (35, False, 38052)):
+            for gap in (24, 29, 34):
+                p = Probe(image, d=page, db=6)
+
+                def fields(base, values):
+                    for offset, value in values.items():
+                        p.put(base + offset, value)
+
+                def visit(actor, entry):
+                    p.d = actor
+                    p.trace = trace = CameraTrace(p)
+                    p.run(entry, limit=5000)
+                    return sum(cost(*op, pc) for op, pc in zip(trace.operations, trace[1:] + [p.pc]))
+
+                fields(page, {0: 1, 1: 2, 5: 120, 8: 100, 10: 17, 14: 129, 16: 45, 17: 45, 19: 3,
+                              20: 3, 21: 145, 22: 32, 23: 132, 24: 128, 32: 195, 33: 189, 38: 2,
+                              39: 12, 40: 2, 41: 24, 42: 17, 43: 4, 44: 128, 46: 59, 57: 2})
+                fields(0x10D8, {0: 1, 1: 10, 10: 22, 48: 180})
+                fields(ice, {0: 1, 1: 2, 2: 12, 5: 120 - gap, 8: 108, 10: 33, 14: 129, 16: 255,
+                             17: 102, 22: 16, 23: 151, 27: 3, 32: 216, 33: 186, 39: 3, 58: 125})
+                for i in range(used):
+                    p.put(0x1818 + i * 32, 1)
+                self.assertEqual(13578, visit(page, 0x07B68F))
+                self.assertEqual((8, 0x83, 1), (p.byte(page + 2), p.byte(page + 39), p.byte(ice + 48)))
+                self.assertEqual(1132 + 174 * used, visit(ice, 0x01BAC8))
+                self.assertIn(0x01BD19, p.trace)
+                self.assertNotIn(0x01BCFE, p.trace)
+                impact = 0x1818 + 32 * used
+                self.assertEqual(9, p.byte(impact + 10))
+                self.assertEqual(2966, visit(impact, 0x01F4DE))
+
+                # A previous ice fragment may retire in the late effects pass.
+                if release:
+                    p.put(impact - 32, 0)
+                p.put(page + 39, 3)
+                self.assertEqual(shell_cycles, visit(page, 0x07B68F))
+                self.assertEqual(6, p.byte(page + 2))
+                slots = [i for i in range(40) if p.byte(0x1822 + 32 * i) == 0x2B]
+                self.assertEqual([used - 1, used + 1, used + 2, used + 3] if release
+                                 else list(range(used + 1, used + 5)), slots)
+
     def test_vacancies_and_saturation(self):
         image = asm.load_game("X3")
         for mask, added, ordinary, aligned in (

@@ -1,5 +1,6 @@
 using System;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Parity;
@@ -285,7 +286,25 @@ internal sealed partial class X3StageTaskClock
 
             int work;
             bool rebind = false;
-            if (old.Enemy.DischargeTicks is byte timer)
+            if (old.Enemy is { DischargeTicks: null, PatrolPause: null } &&
+                now.Enemy is { DischargeTicks: 4, Stage: 0 } && now.Image == 1)
+            {
+                // $07:B889 advances the outgoing cell before rebinding
+                // the shell-less pose and reserving four short records.
+                if (old.Health != 3 || old.Image != 4) return false;
+                for (int i = 0; i < 4; ++i)
+                {
+                    int index = System.Numerics.BitOperations.TrailingZeroCount(~small);
+                    if (index >= 40 || !after.Actors.TryGetValue((ushort)(0x1818 + index * 32), out var piece) ||
+                        piece.Enemy.Family != 0x2B) return false;
+                    bodies += 1392 + 174 * index;
+                    small |= 1UL << index;
+                }
+                display += X3AnimationStart.BaseCycles;
+                rebind = true;
+                work = 1654;
+            }
+            else if (old.Enemy.DischargeTicks is byte timer)
             {
                 if (old.Image != 1 || now.Image != 1) return false;
                 switch (old.Enemy.Stage, now.Enemy.Stage)
@@ -391,7 +410,8 @@ internal sealed partial class X3StageTaskClock
         private bool IntactCrab(ushort page, Actor old, Actor now)
         {
             bool defeated = now.Enemy.Phase == 4;
-            if (old.Enemy.Phase != 2 || old.Health != 12 || now.Health != (defeated ? 0 : 12) ||
+            bool cracking = !defeated && now.Health == 3 && breakingIce != 0;
+            if (old.Enemy.Phase != 2 || old.Health != 12 || !cracking && now.Health != (defeated ? 0 : 12) ||
                 !CrabReady(old) || !now.Visible || !Check(page, old, X3WindowKind.Ordinary)) return false;
             var destination = old.Motion;
             bool start = false;
@@ -424,6 +444,7 @@ internal sealed partial class X3StageTaskClock
                     display += X3AnimationStart.BaseCycles;
                     start = true;
                     break;
+                case (0, null) when cracking && now.Image == 4 && now.Right == old.Right:
                 case (0, 0) when now.Image is >= 2 and <= 9 && now.Right == old.Right:
                     // $07:B8C4 reads +$35 after the animation tick.
                     // The two marked cells each move once. On their
@@ -454,9 +475,39 @@ internal sealed partial class X3StageTaskClock
             Tick(page, old, now, start);
             bodies += 228 + 108 + countdown;
             Submit(0x20, now.Image, now.Y, now.Right, now.Owner is Sprite { UpsideDown: true });
+            if (cracking) return CrackShell(page, old, now, box);
             if (defeated) return ShieldStrike(page, old, now, box);
             if (!Scan(page, now, box) || TouchesPlayer(page, box)) return false;
             bodies += 434 + 190;
+            return true;
+        }
+
+        private bool CrackShell(ushort page, Actor old, Actor now, X3ActorCollider box)
+        {
+            // $07:B733 selects phase 08 while the receiver is still alive.
+            // The preceding patrol tick remains visible until $B889.
+            if (iceHit || old.Enemy.PatrolPause != 0 || now.Right ||
+                Winner(page, old, box) != breakingIce || shots[(breakingIce - 0x10D8) / 64] is not { Family: 0x21 } shot ||
+                !before.Actors.TryGetValue(breakingIce, out var ice) || ice.Motion.Vx <= 0) return false;
+            var pair = new X3ActorPairClock(page, box, shot.Collider);
+            var impact = pair.Advance(Boxes, out int cost);
+            // $04:D794 adjusts the horizontal point. $D81A copies Y.
+            if (!impact.Hit || impact.OverlapX is not (>= -11 and < 0) || impact.OverlapY is not > 7) return false;
+            collisions += cost;
+            // $04:CEDC through the return to $B731, excluding the
+            // repeated pair. Then the shell transition and both returns.
+            bodies += 4354 + 294;
+
+            // The surviving receiver sends $21 through $01:BD19. Reserve
+            // one impact, leaving the existing ice fragments alone.
+            int index = System.Numerics.BitOperations.TrailingZeroCount(~small);
+            if (index >= 40) return false;
+            iceImpact = (ushort)(0x1818 + 32 * index);
+            if (!after.Actors.TryGetValue(iceImpact, out var effect) || effect.Owner is not X3WeaponImpact)
+                return false;
+            small |= 1UL << index;
+            bodies += 76 + 1056 + 174 * index;
+            iceHit = true;
             return true;
         }
 

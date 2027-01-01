@@ -14,6 +14,30 @@ internal sealed partial class X3StageTaskClock
 
     private sealed partial class Sweep
     {
+        private ushort clearedRotor;
+
+        // $04:EB26 sees the carried weapon before the body moves.
+        // $04:CC0E scans in the opposite order after the body has
+        // reserved its arcs. The second contact releases the rotor.
+        private bool ClearRotor(ushort weapon, X3ActorCollider shield, ushort page, Actor rotor)
+        {
+            if (clearedRotor != 0 || !rotor.Visible || rotor.Health != 12 ||
+                !before.Actors.TryGetValue(rotor.Enemy.Parent, out var body) || body.Enemy.Family != 6 ||
+                !after.Actors.TryGetValue(rotor.Enemy.Parent, out var falling) || falling.Enemy.Phase != 4 ||
+                !before.Actors.TryGetValue(weapon, out var frost) || !frost.Carried ||
+                !Check(page, rotor, X3WindowKind.Lifetime)) return false;
+            var box = Box(rotor, (byte)(rotor.Right ? 0x6B : 0x2B), 0xD14D);
+            if (Winner(page, rotor, box) != weapon) return false;
+            var impact = new X3ActorPairClock(page, box, shield).Advance(Boxes, out int repeated);
+            if (!new X3ActorPairClock(weapon, shield, box).Advance(Boxes, out int late).Hit) return false;
+            collisions += repeated + late;
+            bodies += new X3RotorClock(page, 2, 0).FrostDefeat(impact, frost.Motion.Vx, rotor.Right,
+                shield.X >= box.X, carried: true).CpuMasterCycles;
+            display += X3AnimationTick.MinimumCycles(page, false);
+            clearedRotor = page;
+            return true;
+        }
+
         private bool RotateArc(ushort page, Actor old, Actor now, byte side)
         {
             var arc = old.Enemy;
@@ -159,6 +183,12 @@ internal sealed partial class X3StageTaskClock
             byte occupied = 0;
             for (ushort page = 0x1318; page < 0x1518; page += 64)
             {
+                if (page == clearedRotor)
+                {
+                    occupied |= (byte)(1 << ((page - 0x1318) / 64));
+                    if (before.Actors[page].Enemy.Parent == owner) rotor = 4;
+                    continue;
+                }
                 if (!after.Actors.TryGetValue(page, out var shot)) continue;
                 if (shot.Enemy.Family == 3 && shot.Enemy.Parent == owner)
                     rotor = shot.Enemy.Phase;

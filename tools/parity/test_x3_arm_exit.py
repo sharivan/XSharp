@@ -5,6 +5,7 @@ import unittest
 
 import annotated_routines as asm
 from native_probe import Probe
+from x3_task_work import CameraTrace, cost
 
 
 D, CORE = 0x09D8, 0x10D8
@@ -54,6 +55,33 @@ class GroundExit(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.image = asm.load_game("X3")
+
+    def test_first_reader_is_retained_when_the_second_search_skips_a_busy_slot(self):
+        for right, busy, expected in (
+                (True, (), (7300, 20040, 20736, 24632)),
+                (False, (), (7286, 20040, 20736, 24632)),
+                (True, (0, 1), (7300, 20736, 21432, 25328)),
+                (True, (0, 2), (7300, 20562, 21432, 25328))):
+            with self.subTest(right=right, busy=busy):
+                p = launch(self.image)
+                if not right:
+                    p.put(D + 17, 0x22)
+                    p.put(D + 0x69, 0)
+                for i in range(7):
+                    tick(p, i)
+                for slot in busy:
+                    p.put(0x1818 + slot * 32, 1)
+                p.d = D
+                p.run(0x048213, stop=(0x048244,), limit=5000)
+                p.d = 0
+                p.trace = t = CameraTrace(p)
+                p.run(0x00DB9F, limit=18000)
+                c = [cost(*op, dest) for op, dest in zip(t.operations, t[1:] + [p.pc])]
+                self.assertEqual(expected, tuple(sum(c[j:t.index(t[j-1] + 4, j)])
+                                                 for j, pc in enumerate(t) if pc == 0x01C0E8))
+                slots = [i for i in range(8) if i not in busy][:6]
+                self.assertEqual([(50, 1), (50, 0)] * 3, [(p.byte(0x1822 + i * 32), p.byte(0x1823 + i * 32))
+                                                          for i in slots])
 
     def test_last_arm_marker_and_offscreen_readers_still_block_the_shoulders(self):
         p = launch(self.image)

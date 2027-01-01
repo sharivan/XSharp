@@ -18,7 +18,7 @@ internal sealed partial class X3StageTaskClock
         0 => pose switch
         {
             28 => 11, 29 or 38 => 8, 37 => 12,
-            51 or 52 => 9, 53 => 6, 84 or 85 => 7,
+            51 or 52 => 9, 53 or 82 or 83 => 6, 84 or 85 => 7,
             13 => 5, 14 or 18 or 20 => 7, 15 or 17 or 22 => 8, 16 or 21 => 6, 19 => 10,
             3 or 4 or 8 => 5, 5 => 6, 1 or 2 or 6 or 9 or 11 or 33 or 35 or 81 => 9, 7 => 7,
             10 or 12 or 25 or 27 => 10, 23 or 32 or 49 or 50 => 7, 34 => 11, 0 or 24 or 26 or 43 or 54 or 56 or 59 => 8, 57 => 9, 58 => 10, 36 or 55 => 12, _ => 0
@@ -26,14 +26,14 @@ internal sealed partial class X3StageTaskClock
         0x5D => pose switch
         {
             28 or 29 or 37 or 38 => 2,
-            51 or 52 => 2, 53 => 6, 84 or 85 => 1,
+            51 or 52 => 2, 53 => 6, 82 or 83 or 84 or 85 => 1,
             16 => 5, 23 => 4, 4 or 11 or 14 or 15 or 18 or 25 or 32 or 34 or 43 or 49 or 50 or 54 or 55 or 57 or 58 => 3,
             >= 0 and <= 13 or 17 or (>= 19 and <= 22) or 24 or 26 or 27 or 33 or 35 or 36 or 56 or 59 or 81 => 2, _ => 0
         },
         0x5F => pose switch
         {
             28 or 37 => 6, 29 or 38 => 7,
-            51 or 52 => 3, 53 => 1, 84 or 85 => 6,
+            51 or 52 => 3, 53 => 1, 82 or 83 or 84 or 85 => 6,
             13 or 18 or 19 => 1, 14 => 4, 15 or 16 or 17 or 20 or 21 or 22 => 6,
             3 or 8 or 9 => 1, 23 => 4, 4 or 24 or 26 or 33 or 35 or 43 or 54 or 55 or 57 or 58 => 2, 25 or 34 or 81 => 5, 27 or 32 or 36 => 4, 59 => 3, 0 or 1 or 2 or 5 or 6 or 7 or 10 or 11 or 12 or 49 or 50 or 56 => 6, _ => 0
         },
@@ -43,7 +43,7 @@ internal sealed partial class X3StageTaskClock
             11 or 14 => 10, 13 or 15 or 16 => 8, 17 => 13, 18 => 11,
             12 or 19 or 24 => 1, 20 or 40 => 7, 21 => 9, 22 => 8, 23 => 5, 25 or 26 => 3,
             35 or 36 or 37 => 10, 38 or 39 => 11, 41 or 42 => 8, 43 => 12, 44 => 20,
-            50 or 51 or 52 or 53 => 4, _ => 0
+            50 or 51 or 52 or 53 or 58 => 4, 59 or 61 => 5, 60 => 6, _ => 0
         },
         0x6F or 0x70 or 0x71 => pose switch
         {
@@ -123,10 +123,12 @@ internal sealed partial class X3StageTaskClock
             (0x60, 7 or 8 or 9 or 10) => Recoil(pose switch { 7 => 4, 8 => 5, 9 => 7, _ => 8 }),
             (0x60, 11) => Row(-12) + Row(-3, 2) + Row(9),
             (0x60, 12) => Row(0) + Row(8, 3),
+            (0, 82 or 83) => Row(-24, 1, 16) + Row(-8, 1, 16) + Row(8, 4),
+            (0x5D, 82 or 83) => Row(-8, 1, 16),
             (0, 84) => Row(-16, 1, 16) + Row(-8) + Row(-1) + Row(0) + Row(0, 1, 16) + Row(8, 2),
             (0, 85) => Row(-16) + Row(-16, 1, 16) + Row(-13, 1, 16) + Row(0) + Row(0, 1, 16) + Row(8, 2),
             (0x5D, 84 or 85) => Row(pose == 84 ? -9 : -8),
-            (0x5F, 0 or 1 or 2 or 50 or 84 or 85) => Row(0, 2) + Row(8, 4),
+            (0x5F, 0 or 1 or 2 or 50 or 82 or 83 or 84 or 85) => Row(0, 2) + Row(8, 4),
             (0, 49 or 50) => Row(-24) + Row(-16, 1, 16) + Row(-8) + Row(0) + Row(0, 1, 16) + Row(8, 2),
             (0x5D, 49 or 50) => Row(-13, 1, 16) + Row(-7, 2),
             (0x5F, 49) => Row(3, 2) + Row(8) + Row(11, 3),
@@ -258,6 +260,10 @@ internal sealed partial class X3StageTaskClock
             (0x10, 50) => Row(-8, 2) + Row(-1, 2),
             (0x10, 51) => Row(-12, 2) + Row(-4) + Row(-4, 1, 16),
             (0x10, 52 or 53) => Row(-16, 1, 16) + Row(-4, 2) + Row(0, 1, 16),
+            (0x10, 58) => Row(-8) + Row(0, 3),
+            (0x10, 59) => Row(-10) + Row(-8) + Row(0, 3),
+            (0x10, 60) => Row(-10) + Row(-7) + Row(-3) + Row(0, 3),
+            (0x10, 61) => Row(-12) + Row(-4) + Row(0, 3),
             (0x20, 0) => Row(-18, 2) + Row(-10, 6) + Row(-2, 2, 16) + Row(1, 4) + Row(4, 4) + Row(8, 4),
             (0x20, 1) => Row(-10, 4) + Row(-2, 2, 16) + Row(1, 4) + Row(4, 4) + Row(8, 4),
             (0x20, 21) => Row(-10, 4) + Row(-2, 2, 16) + Row(-1) + Row(1, 4) + Row(4, 3) + Row(5, 2) + Row(8, 2),
@@ -346,7 +352,7 @@ internal sealed partial class X3StageTaskClock
                 case ChargingEffect particle:
                     sheet = 0x6E + particle.X3Particle.Stage;
                     break;
-                case X3FrostShieldWeapon or X3FrostFragment:
+                case X3FrostShieldWeapon or X3FrostFragment or X3FrostTrail:
                     sheet = 0x10;
                     break;
                 case X3DashDust:

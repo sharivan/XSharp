@@ -79,7 +79,8 @@ custo. O controle do projétil já aplicava a resposta do terreno.
 
 ## Continuação
 
-Restam 114 visitas. Priorize as seguintes medições.
+Ao fechar este lote, restavam 114 visitas. O [lote seguinte](p02-x3-ice-floor.md)
+cobriu o item 1, o impacto e a quebra da carapaça.
 
 1. O próximo teste falhou em 5024. Inclua 5024–5031 nas exigências
    de cobertura ao tratar o piso. O contato $04 zera a velocidade
@@ -92,7 +93,7 @@ Restam 114 visitas. Priorize as seguintes medições.
    referência e o trecho até $00:DA3A fica em 2.952 ciclos nas oito
    visitas. Meça o alocador com outras ocupações antes de integrar.
    De 5025 a 5030, $02:F36F copia as coordenadas inteiras. Em 5030
-   também começa uma nova carga. Em 5031 o marcador encerra o rastro
+   o jogador pede um tiro, mas a CPU bloqueia a carga. Em 5031 o marcador encerra o rastro
    via $02:F383. Separe o impacto em 5032 e os fragmentos em 5033.
 2. Compare as 14 recusas durante a troca de dono de um projétil em
    `Carry`, começando em 2825, 2834, 2972 e 3027. O descritor antigo
