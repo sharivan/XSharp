@@ -63,6 +63,18 @@ class X3ActorCollisionWork(unittest.TestCase):
             clocks = run(p, 0x04CC5C)
             self.assertEqual(result, (p.p & 1, p.word(0), p.word(2), clocks))
 
+    def test_carried_shield_checks_the_updated_lateral_spark(self):
+        for dx, dy, hit, ox, oy, work in ((54, 39, 0, 32, 25, 2218), (40, 51, 0, 18, 25, 2218),
+                                           (22, 0, 0, 0, 25, 2218), (21, 0, 1, -1, -26, 3050)):
+            for facing in (0x2D, 0x6D):
+                with self.subTest(dx=dx, dy=dy, facing=facing):
+                    p = Probe(self.image, d=0x10D8, x=0x13D8, db=6, ix=16)
+                    actor(p, p.d, 128+dx, 128+dy, 0xBACA, 0x26)
+                    actor(p, p.x, 128, 128, 0xD1F9, facing)
+                    clocks = run(p, 0x04CC5C)
+                    self.assertEqual((hit, ox & 65535, oy & 65535, work + (32 if facing & 64 else 0)),
+                                     (p.p & 1, p.word(0), p.word(2), clocks))
+
     def test_missing_boxes_preserve_both_scratch_words(self):
         for first, second, expected in ((0, 0x350, 178), (0x340, 0, 246)):
             p = self.pair()

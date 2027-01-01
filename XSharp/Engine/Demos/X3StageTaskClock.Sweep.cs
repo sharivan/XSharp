@@ -284,9 +284,16 @@ internal sealed partial class X3StageTaskClock
             for (ushort address = 0x1318; address < 0x1518; address += 64)
             {
                 if (!after.Actors.TryGetValue(address, out var projectile)) continue;
-                ushort shape = projectile.Enemy.Family switch { 3 => 0xD14D, 4 => 0xD17D, _ => 0 };
-                if (shape == 0 || !before.Actors.ContainsKey(address)) return false;
-                byte flags = (byte)(projectile.Right ? 0x6B : 0x2B);
+                ushort shape = projectile.Enemy.Family switch
+                {
+                    3 => 0xD14D,
+                    4 when projectile.Enemy.Stage == 0 => 0xD17D,
+                    9 => 0xD1F9,
+                    _ => 0
+                };
+                if (shape == 0 || !before.Actors.TryGetValue(address, out var previous) ||
+                    previous.Owner != projectile.Owner) return false;
+                byte flags = projectile.Enemy.Family == 9 ? Facing(projectile) : (byte)(projectile.Right ? 0x6B : 0x2B);
                 var pair = new X3ActorPairClock(page, shot.Collider, Box(projectile, flags, shape));
                 if (pair.Advance(Boxes, out int cost).Hit) return false;
                 collisions += cost;
