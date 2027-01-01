@@ -50,7 +50,7 @@ public sealed class X2RuntimeReadyTests
     }
 
     [BizHawkCaptureTheory("XSHARP_TEST_MOVIES")]
-    [InlineData("Moth Stage (begin with neons)", null, 2295702470L, 288, 489)]
+    [InlineData("Moth Stage (begin with neons)", null, 2295702470L, 288, 496)]
     [InlineData("Moth Stage (begin with burner)", "item_tracer", 2295723112L, 287, 340)]
     [InlineData("Moth Stage (slope jumps)", null, null, 0, 0)]
     public void OnlyAnUnassistedBlockedStartResumesTheTransfer(
@@ -140,13 +140,18 @@ public sealed class X2RuntimeReadyTests
             if (display == 190) Assert.Equal(-2, game.Demo.ReadyRemaining);
             Assert.Equal(display, game.Demo.Position);
             Assert.Same(stage, game.Demo.X2StageAdmission);
-            Assert.Equal(display == 484, game.Demo.TaskHeld);
+            Assert.Equal(display is 484 or 491, game.Demo.TaskHeld);
             if (game.Demo.TaskHeld)
             {
                 ++held;
                 Assert.Equal(prior, (clock.Player, clock.Seed, clock.LogicCounter, clock.Clock.MasterCycles));
             }
-            Assert.Equal(display == 483 ? X2NormalGameplayPhase.Discarded : X2NormalGameplayPhase.Waiting, clock.Phase);
+            if (display is 483 or 490)
+                Assert.Equal(X2NormalGameplayPhase.Discarded, clock.Phase);
+            else if (display >= 491)
+                Assert.Equal(clock.Loader.DisplaySignalPending ? X2NormalGameplayPhase.Retained :
+                    X2NormalGameplayPhase.Waiting, clock.Phase);
+            else Assert.Equal(X2NormalGameplayPhase.Waiting, clock.Phase);
             Assert.Equal(unchecked((byte)(start.LowRam.Span[0x9CC] + display - 188 - held)), clock.LogicCounter);
             Assert.Equal(clock.Player.Motion.XRaw << 8, game.Player.Origin.X.RawValue);
             Assert.Equal(clock.Player.Motion.YRaw << 8, game.Player.Origin.Y.RawValue);
@@ -279,18 +284,25 @@ public sealed class X2RuntimeReadyTests
                 Assert.Equal(3, stage.Flight!.Weapons.Length);
                 Assert.Equal(new X2BlockedSpriteNmi(2401091800L, 5312, 0xDD18, 0x19), stage.Display.BlockedNmi);
             }
+            else if (display == 490)
+            {
+                Assert.Equal(new X2BlockedSpriteNmi(2403593372L, 5378, 0x817E, null), stage.Display.BlockedNmi);
+                Assert.Equal(12, clock.Loader.LoadSet);
+                Assert.Equal(0x36, clock.Loader.Resource);
+            }
             else Assert.Null(stage.Display.BlockedNmi);
             arrivals.Add((display, 0xCF49, stage.Display.ArmorEntry));
             // The first interruption precedes the HUD and slot-one scan.
             int completion = display == 483 ? display + 1 : display;
             arrivals.Add((completion, 0xD25A, stage.Display.HudEntry));
-            arrivals.Add((completion, 0x812B, stage.Display.SlotAcknowledgement));
+            // The second interruption follows the HUD and precedes $812B.
+            arrivals.Add((display == 490 ? 491 : completion, 0x812B, stage.Display.SlotAcknowledgement));
         }
         game.AdvanceMovieLogic();
         Assert.Null(game.Demo.X2StageAdmission);
         Assert.False(game.Demo.TaskHeld);
         Assert.NotEqual(start.CameraY, game.Camera.Top.Floor());
-        Assert.Equal(through >= 484 ? 1 : 0, held);
+        Assert.Equal(through >= 491 ? 2 : 0, held);
         Assert.Equal(3 * (through - 188 - held), arrivals.Count);
         if (Environment.GetEnvironmentVariable("XSHARP_TEST_X2_TASKS") is not { Length: > 0 } root) return;
         var observed = File.ReadLines(Path.Combine(root, name, "tasks.csv")).Skip(1)

@@ -33,6 +33,7 @@ public sealed class X2GraphicsDecodeDispatcher
     public X2GraphicsDispatchBoundary Boundary { get; private set; }
     public bool DisplaySignalPending { get; private set; }
     public int ConsumedBytes => task?.ConsumedBytes ?? 0;
+    internal int ProducedBytes => task?.ProducedBytes ?? 0;
     public int RemainingBytes => task?.RemainingBytes ?? 0;
     internal int SourceAddress => task?.SourceAddress ?? 0;
     internal bool MatchingValidationWord => task?.MatchingValidationWord ?? false;
@@ -40,11 +41,15 @@ public sealed class X2GraphicsDecodeDispatcher
 
     /// <summary>$B23F / $81A0 register a fresh task, replacing any saved context in this slot.</summary>
     public void Register(X2CompressedGraphicsResource resource, ReadOnlySpan<byte> compressed,
-        ushort destinationBase = 0, ushort validationWord = 0)
+        ushort destinationBase = 0, ushort validationWord = 0) =>
+        Register(resource, compressed, destinationBase, validationWord, false);
+
+    internal void Register(X2CompressedGraphicsResource resource, ReadOnlySpan<byte> compressed,
+        ushort destinationBase, ushort validationWord, bool lengthsOnly)
     {
         if (Boundary != X2GraphicsDispatchBoundary.BetweenPasses)
             throw new InvalidOperationException("Cannot replace a running graphics task.");
-        task = new(compressed, resource.OutputSize, resource.SourceAddress, destinationBase, validationWord);
+        task = new(compressed, resource.OutputSize, resource.SourceAddress, destinationBase, validationWord, lengthsOnly);
         State = X2GraphicsSlotState.Registered;
     }
 

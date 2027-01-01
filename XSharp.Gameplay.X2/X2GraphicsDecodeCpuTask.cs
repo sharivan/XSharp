@@ -37,6 +37,10 @@ public sealed class X2GraphicsDecodeCpuTask
     /// <param name="validationWord">The caller's retained WRAM $7F:D000 value, tested by B2F7 after copies.</param>
     public X2GraphicsDecodeCpuTask(ReadOnlySpan<byte> bytes, int size, int sourceLoRomAddress,
         ushort destinationBase = 0, ushort validationWord = 0)
+        : this(bytes, size, sourceLoRomAddress, destinationBase, validationWord, false) { }
+
+    internal X2GraphicsDecodeCpuTask(ReadOnlySpan<byte> bytes, int size, int sourceLoRomAddress,
+        ushort destinationBase, ushort validationWord, bool lengthsOnly)
     {
         if (size is <= 0 or > 0x8000)
             throw new ArgumentOutOfRangeException(nameof(size));
@@ -46,7 +50,7 @@ public sealed class X2GraphicsDecodeCpuTask
         // bus mappings need their own cost model, rather than a guessed scale.
         if (sourceLoRomAddress < 0 || sourceLoRomAddress > 0x3FFFFF || (sourceLoRomAddress & 0xFFFF) < 0x8000)
             throw new ArgumentOutOfRangeException(nameof(sourceLoRomAddress));
-        decoder = new(bytes, size);
+        decoder = new(bytes, size, lengthsOnly);
         sourceAddress = sourceLoRomAddress;
         matchingValidationWord = validationWord == size;
     }

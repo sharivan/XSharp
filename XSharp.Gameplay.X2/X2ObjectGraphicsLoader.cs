@@ -15,7 +15,10 @@ public readonly record struct X2ObjectGraphicsVisit(int IntrinsicMasterCycles, b
 
 /// <summary>One caller-supplied object job, without an image or palette contents.</summary>
 public readonly record struct X2ObjectGraphicsJob(X2ObjectGraphicsLoad Load, X2CompressedGraphicsResource Source,
-    ReadOnlyMemory<byte> Compressed, ReadOnlyMemory<byte> TransferScript, ReadOnlyMemory<byte> PaletteRowLengths);
+    ReadOnlyMemory<byte> Compressed, ReadOnlyMemory<byte> TransferScript, ReadOnlyMemory<byte> PaletteRowLengths)
+{
+    internal ReadOnlyMemory<byte> TokenLengths { get; init; }
+}
 
 /// <summary>
 /// Device-free X2 USA object load task ($00:AD38), its slot-six decoder and
@@ -122,7 +125,7 @@ public sealed class X2ObjectGraphicsLoader : XSharp.Engine.IX2ObjectGraphicsTask
     public X2ObjectGraphicsVisit Visit(ReadOnlySpan<byte> image, ushort validationWord = 0) =>
         VisitCore(image, default, prepared: false, validationWord);
 
-    // The opening caller owns one immutable list for the entire slot-one job.
+    // The caller owns one immutable list for the entire slot-one job.
     internal X2ObjectGraphicsVisit VisitPrepared(ReadOnlySpan<X2ObjectGraphicsJob> jobs, ushort validationWord) =>
         VisitCore(default, jobs, prepared: true, validationWord);
 
@@ -187,9 +190,19 @@ public sealed class X2ObjectGraphicsLoader : XSharp.Engine.IX2ObjectGraphicsTask
             }
 
             byte id = list[next].Resource;
-            ushort destination = fresh ? (ushort) 0 : checked((ushort) (LoadedBase + decoder.Output.Length));
+            ushort destination = fresh ? (ushort) 0 : checked((ushort) (LoadedBase + decoder.ProducedBytes));
             if (prepared)
-                decoder.Register(jobs[next].Source, jobs[next].Compressed.Span, destination, validationWord);
+            {
+                var job = jobs[next];
+                if (job.TokenLengths.IsEmpty)
+                    decoder.Register(job.Source, job.Compressed.Span, destination, validationWord);
+                else
+                {
+                    if (Queue.Video != null || !job.Compressed.IsEmpty)
+                        throw new NotSupportedException("A timing-only X2 job cannot supply video memory.");
+                    decoder.Register(job.Source, job.TokenLengths.Span, destination, validationWord, lengthsOnly: true);
+                }
+            }
             else
             {
                 var resource = X2ObjectGraphicsMetadata.ReadResource(bank06, id);
@@ -231,7 +244,7 @@ public sealed class X2ObjectGraphicsLoader : XSharp.Engine.IX2ObjectGraphicsTask
         {
             var batch = task.Resume(Queue.UsedUnits);
             work += TransferClocks(Phase, batch);
-            Queue.AppendObject(batch.Transfers, Resource, LoadedBase, decoder.Output.Length);
+            Queue.AppendObject(batch.Transfers, Resource, LoadedBase, decoder.ProducedBytes);
             if (!task.Completed)
             {
                 Phase = batch.Boundary == X2ObjectGraphicsYield.UploadBudget

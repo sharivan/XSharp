@@ -599,7 +599,10 @@ public sealed partial class X2NormalGameplayClock
         var sprites = X2SpriteCommandClock.RunPrepared(spriteTiming, work, previousResident, commandResident);
         preparation.ReturnToSlotOne(knownCleanup: true, continueScan: true);
         var slotOne = Loader.Phase;
-        preparation.ScanToDecoder(slotOne, Loader.Visit(image, validationWord));
+        var transfer = image.IsEmpty && placements?.Columns != null && slotOne != X2ObjectGraphicsPhase.Inactive
+            ? Loader.VisitPrepared(X2EntryObjectLoads.Read(Loader.Stage, Loader.LoadSet), validationWord)
+            : Loader.Visit(image, validationWord);
+        preparation.ScanToDecoder(slotOne, transfer);
 
         var timing = new X2GraphicsDecodeClock(Loader, spriteTiming);
         timing.SetNextNmi(Tiles.Sizes, audio);
@@ -667,11 +670,7 @@ public sealed partial class X2NormalGameplayClock
                 visit = X2GraphicsTriggerWorkPlanner.Visit(actor, view with { Checkpoint = Checkpoint },
                     image.Slice(2 * 0x8000, 0x8000), image.Slice(6 * 0x8000, 0x8000), Loader.Queue);
             else if (actor.Id is 0x15 or 0x18 && entryLocks != null)
-            {
                 visit = X2GraphicsTriggerWorkPlanner.Visit(actor, view, [], []);
-                if (visit.LoadSet.HasValue)
-                    throw new NotSupportedException("The X2 splitter requires a stage resource list.");
-            }
             else if (entryLocks != null && actor.Slot < entryLocks.Length && entryLocks[actor.Slot] is { } gate)
                 visit = gate.Visit(actor, view);
             else throw new NotSupportedException("An X2 trigger needs its stage metadata.");
