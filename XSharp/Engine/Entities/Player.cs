@@ -671,10 +671,20 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         set;
     } = PlayerState.NONE;
 
+    private long firingPoseRequestFrame = -1;
+
+    // Enemies reacting to a new shot must not treat a held firing pose
+    // as another request on each of its subsequent updates.
+    public bool FiringPoseRequestedThisFrame => firingPoseRequestFrame == Engine.FrameCounter;
+
     public bool Shooting
     {
         get;
-        private set;
+        private set
+        {
+            field = value;
+            if (value) firingPoseRequestFrame = Engine.FrameCounter;
+        }
     }
 
     // State is the active action. Movement predicates also describe

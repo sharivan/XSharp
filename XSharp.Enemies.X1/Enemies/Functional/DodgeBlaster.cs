@@ -4,6 +4,7 @@ using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Timing;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Serialization;
 
@@ -36,6 +37,7 @@ public sealed class DodgeBlaster : OriginalAnimatedEnemy, IX1LegacyPlacement, IX
     private byte mode, dodgeTimer, shotTimer;
     private bool dodging, playerBelow;
     private short velocityY;
+    private byte below, side, airborne;
     [Precache]
     internal static void Precache()
     {
@@ -48,13 +50,17 @@ public sealed class DodgeBlaster : OriginalAnimatedEnemy, IX1LegacyPlacement, IX
         mode = 2;
         dodging = false;
         velocityY = 0x80;
+        below = side = 0;
+        airborne = 0xFF; // $82:99F0 skips the grounded four-pixel floor probe.
+        // The green platforms move past the wall mount independently.
+        CanBePushedHorizontally = CanBePushedVertically = CanBeCarriedWhenLanded = false;
         Direction = StartFacingRight ? Direction.RIGHT : Direction.LEFT;
         SetOriginalAnimation(0);
         short probe = Direction == Direction.RIGHT ? (short) -0x800 : (short) 0x800;
+        var start = Origin;
         for (int attempt = 0; attempt < 8; attempt++)
         {
-            MoveOriginal(probe, 0);
-            if (BlockedLeft || BlockedRight)
+            if ((MoveOnWall(start, probe, 0) & 3) != 0)
             {
                 Velocity = Vector.NULL_VECTOR;
                 return;
@@ -100,7 +106,7 @@ public sealed class DodgeBlaster : OriginalAnimatedEnemy, IX1LegacyPlacement, IX
                 playerBelow = !playerBelow;
                 velocityY = (short) -velocityY;
             }
-            MoveOriginal(0, velocityY);
+            MoveOnWall(Origin, 0, velocityY);
             AdvanceOriginalAnimation();
             if (--dodgeTimer == 0)
             {
@@ -113,7 +119,7 @@ public sealed class DodgeBlaster : OriginalAnimatedEnemy, IX1LegacyPlacement, IX
         // object's subpixel byte. Shot alignment samples the body after tracking.
         int playerY = player.Origin.Y.Floor();
         int bodyY = Origin.Y.Floor();
-        if (player.Shooting && System.Math.Abs(playerY - bodyY) < 32)
+        if (player.FiringPoseRequestedThisFrame && System.Math.Abs(playerY - bodyY) < 32)
         {
             playerBelow = bodyY < playerY;
             dodging = true;
@@ -130,6 +136,23 @@ public sealed class DodgeBlaster : OriginalAnimatedEnemy, IX1LegacyPlacement, IX
             SetOriginalAnimation(1);
         }
     }
+    // $82:9A10 tests the new position against $86:C940 after each
+    // eight-pixel step. The combat box can already overlap the wall
+    // at the marker and must not block the initial correction.
+    private byte MoveOnWall(Vector previous, short horizontal, short upward)
+    {
+        Velocity = (FixedSingle.FromSubpixels(horizontal), FixedSingle.FromSubpixels(-upward));
+        var terrain = X1EnemyTerrain.Resolve(Origin + Velocity,
+            unchecked((ushort)previous.X.Floor()), unchecked((ushort)previous.Y.Floor()),
+            velocityY, 0, airborne, Direction == Direction.RIGHT, new(1, 0, 12, 14, 3),
+            point => CollisionAt(new Vector(point.X, point.Y)), below, side);
+        Origin = terrain.Origin;
+        below = terrain.Below;
+        side = terrain.Side;
+        airborne = terrain.Airborne;
+        return terrain.Contact;
+    }
+
     private byte ProbeAhead()
     {
         return CollisionAt(Origin +
@@ -140,7 +163,7 @@ public sealed class DodgeBlaster : OriginalAnimatedEnemy, IX1LegacyPlacement, IX
     {
         velocityY = playerY >= Origin.Y.Floor() ? (short) -0x80 : (short) 0x80;
         if (ProbeAhead() >= 0x34)
-            MoveOriginal(0, velocityY);
+            MoveOnWall(Origin, 0, velocityY);
     }
 }
 
