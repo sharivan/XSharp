@@ -131,6 +131,20 @@ class VerifiedMoviesTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.verify()
 
+    def test_field_hook_keeps_order_and_rejects_the_first_nested_duplicate(self):
+        def decode(text):
+            return json.loads(text, object_pairs_hook=movies.unique_fields)
+
+        row = decode('{"z": {"b": null, "a": 1}, "x": [{"a": []}], "y": {}}')
+        self.assertEqual(list(row), ['z', 'x', 'y'])
+        self.assertEqual(list(row['z'].items()), [('b', None), ('a', 1)])
+        self.assertEqual(row['x'], [dict(a=[])])
+        self.assertEqual(row['y'], {})
+        with self.assertRaisesRegex(ValueError, '^Duplicate JSON field: x$'):
+            decode(r'{"entities":[{"a":1,"x":null,"\u0078":null,"a":1}]}')
+        with self.assertRaisesRegex(ValueError, '^Duplicate JSON field: z$'):
+            movies.unique_fields(iter([('z', 2), ('z', 2)]))
+
     def test_duplicate_json_key_cannot_hide_an_unregistered_success(self):
         self.path.write_text('{"nested":{"fullSceneParityPassed":true},"nested":{}}')
         with self.assertRaisesRegex(ValueError, 'Duplicate|Unregistered'):

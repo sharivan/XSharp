@@ -29,12 +29,17 @@ def require(ok, message):
 
 
 def unique_fields(pairs):
-    # JSON's default last-value-wins behavior can discard an actor or an error.
-    fields = {}
-    for key, value in pairs:
-        if key in fields:
-            raise ValueError(f'Duplicate JSON field: {key}')
-        fields[key] = value
+    # The JSON decoder supplies a list. Build each object once on the hot
+    # path and rescan only on loss of a key, preserving the first diagnostic.
+    if not isinstance(pairs, list):
+        pairs = list(pairs)
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        seen = set()
+        for key, _ in pairs:
+            if key in seen:
+                raise ValueError(f'Duplicate JSON field: {key}')
+            seen.add(key)
     return fields
 
 
