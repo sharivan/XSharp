@@ -35,6 +35,39 @@ class X2BackgroundTests(unittest.TestCase):
         self.assertFalse(result['wholeSceneParity'])
         return result['metrics']
 
+    def install_direct(self):
+        records = []
+        for row, actor in zip(self.case.rows, self.followers):
+            info = actor['nativeActor']
+            direct = {k: copy.deepcopy(info[k]) for k in ('mode', 'scroll', 'offset')}
+            row['other']['globals'] = dict(logicCounter=None, taskCounter=None, brightness=15, healthCapacity=16 << 16,
+                                           inventory=None, chargeMapped=False, x2DirectBackground=direct)
+            records.append(direct)
+        return records
+
+    def test_direct_checkpoint_projection_compares_all_three_fields(self):
+        records = self.install_direct()
+        for row in self.case.rows:
+            del row['entities']['entity:4:1']
+        records[1]['scroll'][1] += 1 << 16
+        records[2]['offset'][0] = 0
+        stats = self.metrics()
+        self.assertEqual(stats[self.keys[0]]['equal'], 3)
+        self.assertEqual(stats[self.keys[1]]['firstDifference']['frame'], 1)
+        self.assertEqual(stats[self.keys[2]]['firstDifference']['frame'], 2)
+
+    def test_a_conflicting_owner_cannot_borrow_the_direct_projection(self):
+        self.install_direct()
+        stats = self.metrics()
+        for key in self.keys:
+            self.assertEqual(stats[key]['unavailable'], 3)
+
+    def test_malformed_direct_projection_is_rejected(self):
+        records = self.install_direct()
+        records[0]['offset'] = [False, 0]
+        with self.assertRaisesRegex(ValueError, 'Invalid X2 background observation'):
+            self.metrics()
+
     def test_each_field_can_diverge_without_changing_the_foreground_metric(self):
         metrics = self.metrics()
         for key in self.keys:

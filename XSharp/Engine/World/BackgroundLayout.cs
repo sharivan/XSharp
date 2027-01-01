@@ -53,6 +53,18 @@ public class BackgroundLayout : Layout
         return scroll;
     }
 
+    // $00:E07B..E08E shifts the camera before adding the signed
+    // offsets. Only aligned pages can use this direct projection.
+    // Displaced pages have their own tracking state.
+    internal static Vector? X2DirectPosition(Checkpoint checkpoint, Vector screenLT)
+    {
+        if (checkpoint.Scroll != 0 || Engine.CurrentGame != Content.OriginalGame.X2 ||
+            Engine.CurrentLevelPackage?.NativeControllersEnabled == false ||
+            checkpoint.BackgroundPos != checkpoint.CameraPos.Scale(0.5f).RoundToFloor() + checkpoint.ForceBackground)
+            return null;
+        return screenLT.Scale(0.5f).RoundToFloor() + checkpoint.ForceBackground;
+    }
+
     internal static void RenderGrid(Layout grid, int layer) => RenderGrid(grid, layer, FindScroll());
 
     internal static void RenderGrid(Layout grid, int layer, IBackgroundScrollSource scroll)
@@ -74,15 +86,8 @@ public class BackgroundLayout : Layout
         Vector screenDelta;
         if (scroll != null)
             screenDelta = screenLT - scroll.BackgroundCameraPosition;
-        else if (checkpoint.Scroll == 0 && Engine.CurrentGame == Content.OriginalGame.X2 &&
-            Engine.CurrentLevelPackage?.NativeControllersEnabled != false &&
-            backgroundPos == checkpoint.CameraPos.Scale(0.5f).RoundToFloor() + checkpoint.ForceBackground)
-        {
-            // $00:E07B..E08E shifts the camera before adding the signed
-            // offsets. Rounding the destination instead advances BG2 one
-            // pixel early at odd camera positions without a live follower.
-            screenDelta = screenLT - screenLT.Scale(0.5f).RoundToFloor() - checkpoint.ForceBackground;
-        }
+        else if (X2DirectPosition(checkpoint, screenLT) is { } direct)
+            screenDelta = screenLT - direct;
         else
             screenDelta = (checkpoint.Scroll & 0x2) != 0 ? Vector.NULL_VECTOR : (screenLT + checkpoint.CameraPos).Scale(0.5f) - backgroundPos;
 

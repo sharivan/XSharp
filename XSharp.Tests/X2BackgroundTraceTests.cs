@@ -9,6 +9,44 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Theory]
+    [InlineData(1, 0, 0, 256)]
+    [InlineData(3, 1, 136, 496)]
+    public void X2BackgroundTraceReadsTheDirectCheckpointAtTheSameOddPixelsAsDrawing(int stage, ushort point,
+        int left, int top)
+    {
+        PrepareEventSpawning();
+        LoadX2BackgroundPoint(X2BackgroundPoints(stage), point);
+        Assert.Null(BackgroundLayout.FindScroll());
+        // The fixture keeps checkpoint coordinates on a smaller map.
+        // Use the same unconstrained placement as LoadX2BackgroundPoint.
+        var origin = engine.CurrentCheckpoint.CameraPos + new Vector(1, 3);
+        engine.Camera.SetOrigin(origin + new Vector(128, 128), false);
+        Assert.Equal(origin, engine.Camera.LeftTop);
+        JsonElement Read() => JsonSerializer.SerializeToElement(engine.ObserveX2DirectBackground());
+        var row = Read();
+        Assert.Equal("Half", row.GetProperty("mode").GetString());
+        Assert.Equal(new[] { left << 16, (top + 1) << 16 }, row.GetProperty("scroll").Deserialize<int[]>());
+        Assert.Equal(new[] { 0, 0 }, row.GetProperty("offset").Deserialize<int[]>());
+        Assert.Equal(row.GetRawText(), Read().GetRawText());
+        Assert.Equal(origin, engine.Camera.LeftTop);
+        var script = SpawnTestController<BackgroundScroll>();
+        Assert.Null(engine.ObserveX2DirectBackground());
+        script.Disable();
+        Assert.Equal(row.GetRawText(), Read().GetRawText());
+    }
+
+    [Theory]
+    [InlineData(5, true)]
+    [InlineData(1, false)]
+    [InlineData(0, true)]
+    public void X2BackgroundTraceExcludesTrackedOptedOutAndScriptedPoints(int stage, bool native)
+    {
+        PrepareEventSpawning();
+        LoadX2BackgroundPoint(X2BackgroundPoints(stage, native), 0);
+        Assert.Null(engine.ObserveX2DirectBackground());
+    }
+
     [Fact]
     public void X2BackgroundTraceObservesTheSelectedFollowerWithoutAdvancingItOrClaimingASlot()
     {

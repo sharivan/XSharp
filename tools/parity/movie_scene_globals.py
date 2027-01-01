@@ -63,6 +63,10 @@ def validate(other, player, frame):
     resource = values.get('resourceKey')
     require(resource is None or (game == 'x1' and isinstance(resource, list) and len(resource) == 3 and
                                  all(type(n) is int for n in resource)), message)
+    direct = values.get('x2DirectBackground')
+    if direct is not None:
+        require(game == 'x2' and isinstance(direct, dict) and direct.get('mode') == 'Half' and
+                _background_vectors(direct), 'Invalid X2 background observation')
     x3_request = values.get('x3ResourceRequest')
     require(x3_request is None or (game == 'x3' and isinstance(x3_request, list) and len(x3_request) == 3 and
                                    all(_integer(n) for n in x3_request)), message)
@@ -249,8 +253,13 @@ def _x1_player(data, slot, player, mapped):
     return result
 
 
+def _background_vectors(info):
+    return all(isinstance(info.get(key), list) and len(info[key]) == 2 and
+               all(_integer(value, -2**31, 2**31-1) for value in info[key]) for key in ('scroll', 'offset'))
+
+
 def _x2_background(data, row):
-    """$00:DEDC. A follower projects registers independently of actor slots."""
+    """$00:DEDC. Compare only a selected follower or the direct checkpoint projection."""
     # Stage select reuses the camera direct page, including $1E99.
     if (data[0xD0:0xD2] != bytes((2, 4)) or data[0xD2] not in (2, 4) or
             data[0x1FAD] != row['other'].get('level', {}).get('stage')):
@@ -273,10 +282,11 @@ def _x2_background(data, row):
                 state.get('spawning') or info.get('enabled') is not True):
             continue
         require(type(info.get('rising')) is bool and isinstance(info.get('mode'), str) and
-                all(isinstance(info.get(key), list) and len(info[key]) == 2 and
-                    all(_integer(value, -2**31, 2**31-1) for value in info[key])
-                    for key in ('scroll', 'offset')), message)
+                _background_vectors(info), message)
         selected.append(info)
+    direct = row['other'].get('globals', {}).get('x2DirectBackground')
+    if direct is not None:
+        selected.append(dict(direct, rising=False))
     if len(selected) != 1:
         return {}
 

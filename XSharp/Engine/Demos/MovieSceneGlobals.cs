@@ -7,6 +7,7 @@ using XSharp.Engine.Entities.HUD;
 using XSharp.Engine.Games;
 using XSharp.Engine.Menus;
 using XSharp.Engine.Players;
+using XSharp.Engine.World;
 
 namespace XSharp.Engine;
 
@@ -41,6 +42,20 @@ public abstract partial class BaseEngine
                 }
             }
         }
+    }
+
+    internal object ObserveX2DirectBackground()
+    {
+        if (CurrentGame != OriginalGame.X2 || CurrentCheckpoint is not { } checkpoint || Camera == null ||
+            BackgroundLayout.FindScroll() != null ||
+            BackgroundLayout.X2DirectPosition(checkpoint, Camera.LeftTop) is not { } position)
+            return null;
+        return new
+        {
+            mode = "Half",
+            scroll = new[] { position.X.RawValue, position.Y.RawValue },
+            offset = new[] { checkpoint.ForceBackground.X.RawValue, checkpoint.ForceBackground.Y.RawValue }
+        };
     }
 
     internal object ObserveMovieSceneGlobals()
@@ -78,6 +93,7 @@ public abstract partial class BaseEngine
                 new[] { resources.ObjectTile, resources.BackgroundTile, resources.Palette } : null,
             x3ResourceRequest = game == OriginalGame.X3 && CurrentLevelPackage != null ?
                 new[] { resources.ObjectTile, resources.BackgroundTile, resources.Palette } : null,
+            x2DirectBackground = ObserveX2DirectBackground(),
             chargeMapped = CanObserveMovieCharge(x, game, selected, offset),
             x2BaseCharge = game == OriginalGame.X2 && session is { SelectedWeaponId: null }
                 ? x?.ObserveMovieX2BaseCharge() : null,
