@@ -13,6 +13,17 @@ def edge(frame, pc, tick, v, h, **fields):
 
 
 class X3TaskClockTests(unittest.TestCase):
+    def test_interrupted_sprite_task_owns_its_ram_and_ready_port(self):
+        import x3_task_work as work
+
+        task = work.setup(bytes(0x50000), bytes(work.RAM))
+        self.assertEqual(0, next(task.waits))
+        interrupted = work.fork_ready_task(task)
+        interrupted.put(0x9CE, 42)
+        self.assertEqual((0, 42), (task.byte(0x9CE), interrupted.byte(0x9CE)))
+        self.assertIsNot(task.waits, interrupted.waits)
+        self.assertEqual([0, 0], [next(p.waits) for p in (task, interrupted)])
+
     def test_last_prefix_has_no_next_controller_sample_and_consumes_the_capture(self):
         from io import BytesIO
         from types import SimpleNamespace

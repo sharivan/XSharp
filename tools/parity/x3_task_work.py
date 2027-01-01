@@ -46,6 +46,12 @@ def setup(image, ram):
     return p
 
 
+def fork_ready_task(p):
+    # setup() supplies an always-ready port. Python 3.14 cannot deepcopy
+    # itertools.repeat, so give the fork its own identical response stream.
+    return deepcopy(p, {id(p.waits): repeat(0)})
+
+
 def entry(event, phase):
     origin, short = phase
     line = (event.v - 225) % 262
@@ -1889,7 +1895,7 @@ def continuous(folder, events, beam, image, pad, *, complete=False, terminal=Non
                         initial = entry(starts[n], beam[n]) if n == 13 else {}
                         yield dict(Sample=n, **initial, **state, Camera=cameras.get(n, 0))
                     if n == 733:
-                        interrupted = deepcopy(p)
+                        interrupted = fork_ready_task(p)
                     p.run(0x9C54, stop=(0x8103,), limit=50000)
             expected = stream.read(8192)
             actual = memory(p, 0, 8192)
