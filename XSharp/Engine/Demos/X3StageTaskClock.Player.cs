@@ -89,7 +89,19 @@ internal sealed partial class X3StageTaskClock
                 movement += 318 + 500 + 204 + 62 + 42 + 46 + 354 + 40 + 168 + 62 + 42;
                 display += X3AnimationStart.BaseCycles;
             }
-            if (!dash && before.Movement == PlayerState.WALK && old.Image is >= 3 and <= 12)
+            bool enterWalk = !rise && !dash && before.Movement == PlayerState.WALK &&
+                now.Image == 3 && old.Image is < 3 or > 12;
+            if (enterWalk)
+            {
+                // $04:83EC installs the strip and seeds speed in the old
+                // direction. $AF79 and $CB0B see that sign. $A62A and
+                // $AF9B use the newly chosen direction on the same visit.
+                movement += 168 + 148 + 46 + 500 + 46 + 586 + 198 + 42;
+                display += X3AnimationStart.BaseCycles;
+                movement += 348 + 46 + 22 + 46 + 150 + 320;
+                movement += 900 + (old.Right ? 0 : 32 + 10) + (now.Right ? 188 : 134 + 32);
+            }
+            else if (!dash && before.Movement == PlayerState.WALK && old.Image is >= 3 and <= 12)
                 movement += X3PlayerActionClock.Walking(!now.Right, 0x3B, old.Motion.Vx, out _);
             if (dash && (input.Held & 0x80) != 0)
             {
@@ -126,7 +138,7 @@ internal sealed partial class X3StageTaskClock
             {
                 // $04:A680..A686 clear +01 on all three armor slots
                 // when the player installs a new movement script.
-                rebindArmor = rise || start || now.Image == 3 && old.Image is < 3 or > 12;
+                rebindArmor = rise || start || enterWalk;
                 Tick(PlayerPage, old, now, rebindArmor);
                 // The walk reaches $3F:CEFE. Only the image read at
                 // $04:B9A7 crosses the page on that three-byte entry.

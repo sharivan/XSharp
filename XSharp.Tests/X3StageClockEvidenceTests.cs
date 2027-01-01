@@ -82,7 +82,8 @@ public sealed class X3StageClockEvidenceTests
             722, 789, 2839, 2906, 4323,     // First item pass.
             723, 791, 2840, 4324,           // Launch after binding.
             738, 810, 3952, 4029,           // Vertical sign crossing.
-            2887, 3094, 3955, 4007, 4020    // Held weapon, three distinct spark addresses.
+            2887, 3094, 3955, 4007, 4020,   // Held weapon, three distinct spark addresses.
+            314, 799, 2657, 2702, 4344      // Start walking from three different strips.
         ];
         foreach (int task in exact) Assert.Contains(task, measured.Keys);
         Assert.Contains(2910, measured.Keys);

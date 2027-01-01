@@ -129,6 +129,27 @@ class PlayerActionChecks(unittest.TestCase):
                                if trace.cpu.word(page + 10) == 0x010B]
                     self.assertEqual([0x1818 + 32 * occupied] if marker and occupied < 40 else [], spawned)
 
+    def test_walk_entry_seeds_speed_before_selecting_the_new_direction(self):
+        for was_left in (False, True):
+            for left in (False, True):
+                for velocity in (-376, 0, 376):
+                    with self.subTest(was_left=was_left, left=left, velocity=velocity):
+                        trace, clocks, _ = self.visit({
+                            3: 0, 5: 20, 8: 40, 0x11: 0x22 if was_left else 0x62,
+                            0x14: 0x13, 0x15: 0xD0, 0x17: 0x51, 0x1A: velocity & 255,
+                            0x1B: velocity >> 8 & 255, 0x37: 2 if left else 1, 0x57: 0, 0x58: 0,
+                            0x69: 0 if was_left else 64, 0x6F: 0x50, 0x75: 6, 0x09CC: 3})
+                        self.assertEqual(was_left, 0x04AF7B in trace)
+                        self.assertEqual(was_left, 0x04CB0D in trace)
+                        self.assertEqual(left, 0x04AF9D in trace)
+                        self.assertEqual(2, trace.cpu.byte(0x09DB))
+                        self.assertEqual(3, trace.cpu.byte(0x09EF) & 127)
+                        begin, end = (trace.index(pc) for pc in (0x048241, 0x048244))
+                        move, moved, tick, ticked = (trace.index(pc, begin, end) for pc in
+                            (0x02D7F3, 0x04B866, 0x04B94A, 0x04B8FF))
+                        body = sum(clocks[begin+1:move]) + sum(clocks[moved:tick]) + sum(clocks[ticked:end])
+                        self.assertEqual(4932 + 42 * was_left - 22 * left, body)
+
     def test_left_dash_executes_both_sign_adjustments(self):
         for left in (False, True):
             trace, clocks, _ = self.visit({
