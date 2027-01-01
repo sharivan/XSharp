@@ -2019,9 +2019,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             if (AcquiringX2HeartTank)
                 AdvanceX2HeartEffects(restricted: true);
 
-            // X1 $81:EAC6 and X3 $01:E940 keep the submitted pose on contact. The first
-            // suspended update clears its draw bit without freeing the slot.
-            if (FreezingFrameCounter == 1 && (OnFreezeComplete == FirstX1HeartTankTick || AcquiringX3HeartTank))
+            // X1 $81:EAC6, X2 $01:E450 and X3 $01:E940 keep the submitted
+            // pose on contact. The first suspended update clears its draw bit.
+            if (FreezingFrameCounter == 1 && (OnFreezeComplete == FirstX1HeartTankTick ||
+                OnFreezeComplete == FirstX2HeartTankTick || AcquiringX3HeartTank))
                 foreach (var heart in aliveEntities.OfType<HeartTank>())
                     if (heart.NativeTiming && heart.Collected)
                         heart.Visible = false;

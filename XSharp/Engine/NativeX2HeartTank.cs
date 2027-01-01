@@ -7,10 +7,10 @@ public abstract partial class BaseEngine
 {
     // Keep the phase in the existing serialized freeze callback. Palette
     // clocks continue while the actor dispatch flags at $1F25..2B are set.
-    private bool AcquiringX2HeartTank =>
-        OnFreezeComplete == FirstX2HeartTankTick ||
-        OnFreezeComplete == SecondX2HeartTankTick ||
-        OnFreezeComplete == ReleaseX2HeartTank;
+    internal bool AcquiringX2HeartTank => Freezing &&
+        (OnFreezeComplete == FirstX2HeartTankTick ||
+         OnFreezeComplete == SecondX2HeartTankTick ||
+         OnFreezeComplete == ReleaseX2HeartTank);
 
     private void AdvanceX2HeartEffects(bool restricted)
     {

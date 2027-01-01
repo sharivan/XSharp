@@ -11,8 +11,8 @@ public partial class HeartTank : PlacedTankItem
     [NamedSnapshotOnly] private bool retiring;
 
     protected override bool UseOriginalTiming => Engine.PlayerProfile.UseOriginalX1HeartTankTiming;
-    protected override bool RemoveAfterCollection => !NativeTiming || X2PlacedHeart ||
-        (X3PlacedHeart ? HasCollectionCarrier : !Engine.AcquiringX1HeartTank);
+    protected override bool RemoveAfterCollection => !NativeTiming ||
+        (X2PlacedHeart || X3PlacedHeart ? HasCollectionCarrier : !Engine.AcquiringX1HeartTank);
 
     #region Precache
     [Precache]
@@ -42,7 +42,7 @@ public partial class HeartTank : PlacedTankItem
     {
         base.OnThink();
         if (!NativeTiming || HasCollectionCarrier) return;
-        if (X2PlacedHeart)
+        if (X2PlacedHeart && !Collected)
         {
             AdvanceX2Heart();
             return;
@@ -55,7 +55,8 @@ public partial class HeartTank : PlacedTankItem
         }
         if (Collected)
         {
-            // $81:EB62 changes to the release state on the restoration pass.
+            // X1 $81:EB62 and X2 $01:E502 select retirement on the
+            // restoration pass. The next item visit releases the record.
             Visible = false;
             if (retiring) Kill();
             retiring = true;
@@ -81,8 +82,9 @@ public partial class HeartTank : PlacedTankItem
     protected override void OnCollecting(Player player)
     {
         Engine.StartHeartTankAcquiring();
-        // $01:E97B retires an already capped pickup on the next item visit.
-        if (X3PlacedHeart && !Engine.AcquiringX3HeartTank)
+        // X2 $01:E483 and X3 $01:E97B retire a capped pickup on
+        // the next item visit, without entering a recovery hold.
+        if (X2PlacedHeart && !Engine.AcquiringX2HeartTank || X3PlacedHeart && !Engine.AcquiringX3HeartTank)
             retiring = true;
     }
 }
