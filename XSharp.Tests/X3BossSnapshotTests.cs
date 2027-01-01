@@ -125,15 +125,15 @@ public sealed class X3BossSnapshotTests
     {
         var boss = typeof(XSharp.Engine.Entities.Enemies.Bosses.Boss);
         var actors = typeof(BlastHornet).Assembly.GetTypes().Where(type => !type.IsAbstract && boss.IsAssignableFrom(type)).ToArray();
-        Assert.Contains(typeof(PressDisposer), actors);
-        Assert.Contains(typeof(Godkarmachine), actors);
-        Assert.Contains(typeof(VileMkII), actors);
-        Assert.Contains(typeof(VoltKurageil), actors);
-        Assert.Contains(typeof(BitOfficer), actors);
-        Assert.Contains(typeof(ByteOfficer), actors);
-        Assert.Contains(typeof(DoctorDoppler), actors);
-        Assert.Contains(typeof(DopplerSigma), actors);
-        Assert.Equal(16, actors.Length);
+        Type[] expected =
+        [
+            typeof(Maoh), typeof(BlastHornet), typeof(BlizzardBuffalo), typeof(GravityBeetle),
+            typeof(ToxicSeahorse), typeof(VoltCatfish), typeof(CrushCrawfish), typeof(TunnelRhino),
+            typeof(NeonTiger), typeof(PressDisposer), typeof(Godkarmachine), typeof(VileMkII),
+            typeof(VoltKurageil), typeof(BitOfficer), typeof(ByteOfficer), typeof(DoctorDoppler),
+            typeof(DopplerSigma)
+        ];
+        Assert.Equal(expected.OrderBy(t => t.Name), actors.OrderBy(t => t.Name));
         foreach (var type in actors)
             Assert.Equal(XSharp.Engine.Content.OriginalGame.X3, XSharp.Engine.Entities.Enemies.Enemy.GetDefaultSoundGame(type));
 
