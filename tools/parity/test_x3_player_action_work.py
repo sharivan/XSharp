@@ -356,3 +356,33 @@ class PlayerActionChecks(unittest.TestCase):
                 pair = sum(sum(clocks[a:b]) for a, b, *_ in trace.collisions.calls)
                 self.assertEqual(int(gate == 0), len(trace.collisions.calls))
                 self.assertEqual(358 if gate else 454, sum(clocks)-pair)
+
+    def test_recoil_uses_the_new_marker_before_requesting_the_short_slot(self):
+        for pose, flags, cursor, timer, after, ticks, work in (
+                (51, 0, 0xCFB3, 2, 51, 1, 928), (51, 0, 0xCFB3, 1, 52, 1, 928),
+                (52, 1, 0xCFB6, 1, 52, 1, 928), (52, 0, 0xCFB9, 1, 53, 2, 938),
+                (53, 64, 0xCFBC, 2, 53, 1, 938), (53, 64, 0xCFBC, 1, 52, 2, 928)):
+            request = pose == 51 and timer == 1
+            for occupied in ((0, 6, 7, 39, 40) if request else (0,)):
+                with self.subTest(cursor=cursor, timer=timer, occupied=occupied):
+                    p = Probe(self.image, d=0x09D8, db=6)
+                    for k, value in ((2, 14), (3, 2), (0x0F, flags), (0x11, 98), (0x13, timer),
+                                     (0x17, pose), (0x1E, 64), (0x27, 20), (0x37, 2), (0x69, 64), (0x7D, 2)):
+                        p.put(p.d+k, value)
+                    for k, value in ((5, 1919), (8, 1116), (0x14, cursor), (0x1A, -138), (0x1C, 64)):
+                        p.put(p.d+k, value & 65535, 2)
+                    for i in range(occupied):
+                        p.put(0x1818+32*i, 1)
+                    p.put(0x1FD1, 0xDA)
+                    p.trace = trace = CameraTrace(p)
+                    p.run(0x048613, limit=2500)
+                    clocks = [cost(*op, dest) for op, dest in zip(trace.operations, trace[1:] + [p.pc])]
+                    (a, b, *_), = trace.display.calls
+                    (s, e, *_), = trace.motion.calls
+                    self.assertLess(b, s)
+                    self.assertEqual(806 if timer == 1 else 232, sum(clocks[a:b]))
+                    extra = (7364 if occupied == 40 else 730 + 174*occupied) if request else 0
+                    self.assertEqual(work + extra, sum(clocks)-sum(clocks[a:b])-sum(clocks[s:e]))
+                    self.assertEqual((after, ticks, 0), (p.byte(p.d+0x17) & 127, p.byte(p.d+0x13), p.word(p.d+0x1C)))
+                    allocated = [i for i in range(occupied, 40) if p.byte(0x1818+32*i)]
+                    self.assertEqual([occupied] if request and occupied < 40 else [], allocated)

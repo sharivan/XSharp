@@ -17,17 +17,20 @@ internal sealed partial class X3StageTaskClock
     {
         0 => pose switch
         {
+            51 or 52 => 9, 53 => 6,
             13 => 5, 14 or 18 or 20 => 7, 15 or 17 or 22 => 8, 16 or 21 => 6, 19 => 10,
             3 or 4 or 8 => 5, 5 => 6, 1 or 2 or 6 or 9 or 11 or 33 or 35 or 81 => 9, 7 => 7,
             10 or 12 or 25 => 10, 23 or 32 or 49 or 50 => 7, 34 => 11, 0 or 24 or 26 or 43 or 54 or 56 or 59 => 8, 57 => 9, 58 => 10, 36 or 55 => 12, _ => 0
         },
         0x5D => pose switch
         {
+            51 or 52 => 2, 53 => 6,
             16 => 5, 23 => 4, 4 or 11 or 14 or 15 or 18 or 25 or 32 or 34 or 43 or 49 or 50 or 54 or 55 or 57 or 58 => 3,
             >= 0 and <= 13 or 17 or (>= 19 and <= 22) or 24 or 26 or 33 or 35 or 36 or 56 or 59 or 81 => 2, _ => 0
         },
         0x5F => pose switch
         {
+            51 or 52 => 3, 53 => 1,
             13 or 18 or 19 => 1, 14 => 4, 15 or 16 or 17 or 20 or 21 or 22 => 6,
             3 or 8 or 9 => 1, 23 => 4, 4 or 24 or 26 or 33 or 35 or 43 or 54 or 55 or 57 or 58 => 2, 25 or 34 or 81 => 5, 32 or 36 => 4, 59 => 3, 0 or 1 or 2 or 5 or 6 or 7 or 10 or 11 or 12 or 49 or 50 or 56 => 6, _ => 0
         },
@@ -64,7 +67,9 @@ internal sealed partial class X3StageTaskClock
         0x12 => pose switch { >= 2 and <= 5 => 4, >= 6 and <= 9 => 2, _ => 0 },
         0x17 => pose switch { >= 3 and <= 7 => 1, 31 => 2, _ => 0 },
         0x39 => pose switch { 0 or 2 => 4, 1 => 10, 3 or 4 or 5 => 6, _ => 0 },
-        0x60 when pose == 5 => 4,
+        0x60 when pose is 0 or 1 or 2 => 3,
+        0x60 when pose == 4 => 2,
+        0x60 when pose is 3 or 5 => 4,
         0x60 when pose is >= 6 and <= 10 => 7,
         _ => 0
     };
@@ -89,6 +94,18 @@ internal sealed partial class X3StageTaskClock
             (0, 0 or 1 or 2) => Row(-24) + Row(-16, 1, 16) + Row(-8, 2) + Row(0)
                 + Row(0, 1, 16) + Row(8, 2) + (pose == 0 ? 0 : Row(-10)),
             (0x5D, 0 or 1 or 2) => Row(-5, 2),
+            (0, 51) => Row(-22, 1, 16) + Row(-6, 1, 16) + Row(-6) + Row(-5) + Row(2) + Row(10, 4),
+            (0, 52) => Row(-17, 1, 16) + Row(-9, 1, 16) + Row(-1, 2) + Row(7, 3) + Row(15, 2),
+            (0 or 0x5D, 53) => Row(-25, 1, 16) + Row(-17) + Row(-9, 2, 16) + Row(7, 2, 16),
+            (0x5D, 51 or 52) => Row(-4) + Row(-3),
+            (0x5F, 51) => Row(4) + Row(12) + Row(4, 1, 16),
+            (0x5F, 52) => Row(3) + Row(11) + Row(3, 1, 16),
+            (0x5F, 53) => Row(7),
+            (0x60, 0) => Row(10) + Row(12) + Row(13),
+            (0x60, 1) => Row(2) + Row(3) + Row(5),
+            (0x60, 2) => Row(-6) + Row(-5, 2),
+            (0x60, 3) => Row(-11) + Row(-9) + Row(-8) + Row(-6),
+            (0x60, 4) => Row(-18) + Row(-17),
             (0x5F, 0 or 1 or 2 or 50) => Row(0, 2) + Row(8, 4),
             (0, 49 or 50) => Row(-24) + Row(-16, 1, 16) + Row(-8) + Row(0) + Row(0, 1, 16) + Row(8, 2),
             (0x5D, 49 or 50) => Row(-13, 1, 16) + Row(-7, 2),
@@ -272,6 +289,9 @@ internal sealed partial class X3StageTaskClock
                 case IX3TaskActor when actor.Enemy is { Family: 0x10, Phase: 16 }:
                     sheet = 0x17;
                     frame = frame switch { 0 => 3, 4 => 4, 9 => 5, 14 => 6, 17 => 7, 20 => 31, _ => -1 };
+                    break;
+                case X3RecoilSpark:
+                    sheet = 0x60;
                     break;
                 case X3GroundDashSpark spark:
                     sheet = spark.Sheet;

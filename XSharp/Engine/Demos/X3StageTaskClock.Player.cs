@@ -37,7 +37,12 @@ internal sealed partial class X3StageTaskClock
                 else if (carried || old.Image is < 0 or > 2 || now.Image is < 0 or > 2) return false;
             }
             bool cancel = before.Movement == PlayerState.JUMP && after.Movement == PlayerState.FALL;
-            bool airborne = rise || cancel || fall || airDash;
+            bool hurt = before.Movement == PlayerState.TAKING_DAMAGE;
+            if (hurt && (old.Right != now.Right || old.Motion.Vx != now.Motion.Vx || before.Protection != 0 ||
+                old.Motion.Vy <= -1408 || now.Motion.Vy != old.Motion.Vy - 64 || old.Image is < 51 or > 53 ||
+                before.Ticks is not > 0 || !carried || charge.Phase != 0 || after.Charge.Phase != 0))
+                return false;
+            bool airborne = rise || cancel || fall || airDash || hurt;
             if (airDash && (before.Movement != PlayerState.FALL || after.Movement != PlayerState.FALL ||
                 !after.HorizontalAirDash && !dashExpiry || old.Right != now.Right || old.Motion.Vx != now.Motion.Vx ||
                 old.Motion.Vy != now.Motion.Vy || old.Image is < 57 or > 59 || now.Image is < 57 or > 59 ||
@@ -81,12 +86,12 @@ internal sealed partial class X3StageTaskClock
                 return false;
             bool dash = release || !idle && !airborne && !recover && x.Dashing;
             bool start = dash && before.Movement == PlayerState.WALK;
-            byte action = (byte)(airDash ? 0x54 : idle ? 0 : fall || cancel ? 8 : rise ? 6 : release ? 0x20 : dash ? 0x14 : preWalk && !walking ? 2 : 4);
+            byte action = (byte)(hurt ? 0x0E : airDash ? 0x54 : idle ? 0 : fall || cancel ? 8 : rise ? 6 : release ? 0x20 : dash ? 0x14 : preWalk && !walking ? 2 : 4);
             byte facing = (byte)(now.Right ? 0x62 : 0x22);
             ushort box = (ushort)(dash || airDash ? 0xB418 : 0xB404);
             if (x.PlayingX3Zero || x.MountedVehicle != null || x.Underwater || x.InputLocked ||
                 (!airborne || firstRise) && Material(old.X, old.Y + 17) != 0x3B ||
-                !idle && !coast && !airDash && (input.Held & 0x300) != (now.Right ? 0x100 : 0x200) || (input.Pressed & 0xC030) != 0)
+                !idle && !coast && !airDash && !hurt && (input.Held & 0x300) != (now.Right ? 0x100 : 0x200) || (input.Pressed & 0xC030) != 0)
                 return false;
             target = Box(now, facing, box);
             var startMotion = old.Motion with { Vx = now.Motion.Vx, Vy = cancel ? (short)0 : old.Motion.Vy };
@@ -105,7 +110,7 @@ internal sealed partial class X3StageTaskClock
             }
 
             prepass = X3PlayerPrepassClock.Ordinary(new(old.Motion.Vx, (byte)(old.Right ? 0x62 : 0x22),
-                (byte)(airborne ? 0 : 0x3B), (byte)(airborne ? 0 : 4), 0, 0, 0, 0, 0, old.Y,
+                (byte)(airborne ? 0 : 0x3B), (byte)(airborne ? 0 : 4), 0, 0, (byte)(hurt ? 8 : 0), 0, 0, old.Y,
                 (byte)(airborne ? 64 : 0), 0, 0, 0, input.Held, input.Pressed, 0, 0), out var entry);
             byte active = (byte)before.Actors.Keys.Count(p => p is >= 0x10D8 and < 0x1318);
             byte shards = (byte)before.Actors.Values.Count(a => a.Owner is X3FrostFragment);
@@ -204,6 +209,24 @@ internal sealed partial class X3StageTaskClock
                 // only the last wraps to the first cell at $3F:CEBD.
                 if (old.Image == 1 && now.Image == 0 && x.CurrentAnimation?.CurrentFrame == 0)
                     display += X3AnimationTick.LoopCycles(PlayerPage);
+                return DisplayPlayer(old, now);
+            }
+            if (hurt)
+            {
+                // $04:868D checks the old terminal marker. $86B3 ticks
+                // first, then $86E6 reads the new marker. The spark is
+                // reserved before the short effect pool is visited.
+                if (x.X3RecoilPresentation is not { } recoil || recoil.Image != now.Image) return false;
+                protectedContact = true;
+                movement += 76 + 180 + 150 + 98 + 68; // Entry, tick wrapper and contact tests.
+                movement += 150 + 68 + 138; // Motion wrapper, pose flags and marker check.
+                if (now.Image == 53) movement += 10; // $86E0 follows the cell's bit six.
+                if (recoil.Index == 4)
+                {
+                    if (NewEffect<X3RecoilSpark>() is not int slot) return false;
+                    movement += X3MovementSparkClock.GroundRequest(slot, null);
+                }
+                display += X3AnimationTick.MinimumCycles(PlayerPage, before.Ticks == 1);
                 return DisplayPlayer(old, now);
             }
             if (firstRise)
@@ -389,7 +412,8 @@ internal sealed partial class X3StageTaskClock
     internal static ReadOnlySpan<byte> PoseUploads(int pose) => pose switch
     {
         3 => [13, 11],
-        17 or 21 or 25 or 34 => [16, 16, 2],
+        17 or 21 or 25 or 34 or 52 => [16, 16, 2],
+        53 => [16, 10],
         20 or 26 or 35 => [16, 16, 3],
         43 => [16, 16, 4],
         4 => [15, 13],
@@ -399,7 +423,7 @@ internal sealed partial class X3StageTaskClock
         9 => [15, 12],
         10 or 14 => [16, 16],
         0 or 1 or 11 or 15 or 16 or 22 or 23 or 32 or 49 or 50 => [16, 16, 1],
-        24 or 33 or 36 => [16, 16, 5],
+        24 or 33 or 36 or 51 => [16, 16, 5],
         54 or 55 or 56 or 57 or 58 => [16, 16, 7],
         59 => [16, 16, 9],
         _ => []

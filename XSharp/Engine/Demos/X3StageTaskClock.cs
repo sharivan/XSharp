@@ -239,6 +239,7 @@ internal sealed partial class X3StageTaskClock
                 PaletteAnimation palette => palette.AnimationFrame,
                 ChargingEffect particles => particles.NativeParticleImage,
                 X3GroundDashSpark spark => spark.Image,
+                X3RecoilSpark recoil => recoil.Image,
                 X3SmallExplosionEffect => ExplosionImage(sprite.CurrentAnimation?.CurrentFrame ?? 0),
                 _ => sprite?.CurrentAnimation?.CurrentFrame ?? 0
             };
@@ -358,7 +359,8 @@ internal sealed partial class X3StageTaskClock
         bool idle = before.Movement == PlayerState.STAND && after.Movement == PlayerState.STAND;
         bool airborne = (before.Movement, after.Movement) is
             (PlayerState.JUMP, PlayerState.JUMP or PlayerState.GOING_UP or PlayerState.FALL) or
-            (PlayerState.GOING_UP, PlayerState.GOING_UP) or (PlayerState.FALL, PlayerState.FALL);
+            (PlayerState.GOING_UP, PlayerState.GOING_UP) or (PlayerState.FALL, PlayerState.FALL) or
+            (PlayerState.TAKING_DAMAGE, PlayerState.TAKING_DAMAGE);
         bool dashExit = (before.Movement, after.Movement) is
             (PlayerState.DASH, PlayerState.POST_DASH) or (PlayerState.POST_DASH, PlayerState.WALK);
         bool walkEntry = before.Movement == PlayerState.PRE_WALK &&

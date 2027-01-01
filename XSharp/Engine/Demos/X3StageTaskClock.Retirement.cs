@@ -23,6 +23,9 @@ internal sealed partial class X3StageTaskClock
                     if (old.Image == 20 && old.Motion.Vy == 24 * 16)
                         bodies += new X3DashDustClock(page, 1, 0, 0x80).Work(out _);
                     return true;
+                case X3RecoilSpark when old.Image == 4 && after.Movement == PlayerState.TAKING_DAMAGE:
+                    bodies += new X3MovementSparkClock(page, 1, 0, 0x80).Advance(0x0E).CpuMasterCycles;
+                    return true;
                 case X3GroundDashSpark spark:
                     // $01:F613 first checks the player action, then the
                     // previous marker. A surviving ground dash takes both.
