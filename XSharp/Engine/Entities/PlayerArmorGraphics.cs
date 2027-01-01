@@ -111,8 +111,9 @@ public partial class Player
         // X3 $04:8B48 binds the stop row before testing the exit.
         // Air recovery $04:8B9D binds the same row. $8BB3 skips
         // the tick when steering or timeout requests fall.
-        // A sustained drill holds +$50 without reloading this row.
-        bool held = Physics is MegaManX3PhysicsProfile && wasShooting && shotFrameCounter == 0;
+        // The drill holds +$50. Attached ice may extend it above 16.
+        // Neither effect rebinds the row on every recovery visit.
+        bool held = Physics is MegaManX3PhysicsProfile && wasShooting && shotFrameCounter <= 0;
         if (entering || Shooting && shotFrameCounter <= 1 && !held)
             x2PostDashAge = 0;
         if (!advancing)
@@ -187,7 +188,7 @@ public partial class Player
             return true;
         }
         if (x1RequestImage is byte outgoing && HasNativeArmUpgrade &&
-            (PreservingNativeArmFall || (WallSliding && wallSlideFrameCounter == 0 ||
+            (PreservingNativeArmFall || X3GroundArmIdleRequest || (WallSliding && wallSlideFrameCounter == 0 ||
                 WallJumpAge == 1 && UsesX3ArmInterruptions) && RequestPose(outgoing) == null))
         {
             pose = new(NativeChargeGame, false, outgoing);

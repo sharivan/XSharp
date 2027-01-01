@@ -81,6 +81,42 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Theory]
+    [InlineData(false, 85)]
+    [InlineData(true, 90)]
+    public void X3ArmorPoseClockRetainsTheGroundArmMarkerUntilIdle(bool second, int image)
+    {
+        // Equipped arm trace. The first marker survives step 167 and
+        // the stored shot survives step 198 before the idle row starts.
+        var player = PrepareEquippedX3Arms();
+        player.ApplyConsolePhysics(PlayerPhysicsProfile.MegaManX3);
+        var control = new X3ArmFiringControl();
+        control.Begin(second, false);
+        var terminal = control.Snapshot;
+        for (int i = 0; i < 40 && control.Active; i++)
+        {
+            terminal = control.Snapshot;
+            control.Step(false, false, true);
+        }
+        Assert.False(control.Active);
+        player.RestoreNativeArmFiring(terminal);
+        Assert.Equal(terminal.Remaining, ReadX3ArmorTicks(player, image));
+
+        var origin = player.Origin;
+        player.Tick(Keys.NONE, animate: true);
+        Assert.False(player.NativeArmFiringState.Active);
+        Assert.True(player.Standing);
+        Assert.Equal(terminal.Remaining, ReadX3ArmorTicks(player, image));
+
+        player.Tick(Keys.NONE, animate: true);
+        Assert.False(player.TryGetNativeArmorPose(out _));
+        Assert.Equal(origin, player.Origin);
+        Assert.Equal("Stand", player.CurrentAnimationName);
+        Assert.Equal(0, player.CurrentAnimation.CurrentFrame);
+        player.Tick(Keys.NONE, animate: true);
+        Assert.Equal(1, player.CurrentAnimation.CurrentFrame);
+    }
+
+    [Theory]
     [InlineData(false, 94)]
     [InlineData(true, 98)]
     public void X3ArmorPoseClockRetainsTheTerminalArmMarkerUntilFall(bool second, int image)

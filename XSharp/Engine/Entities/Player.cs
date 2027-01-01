@@ -2167,10 +2167,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             PlayingX3Zero && x1RequestImage is 0x51 or >= 0x27 and <= 0x29 or >= 0x2C and <= 0x2E;
         // $04:82D0 also consumes the landing request before $82F8 can steer.
         bool x3IdleFromLanding = x1RequestImage is 0x1D or 0x26 && UsesX3LandingPresentation;
+        bool x3IdleFromArm = X3GroundArmIdleRequest;
         bool initializeX3Idle = !Engine.Paused && Standing && x3WalkIdlePending &&
             (x1RequestImage == RecoilInitialImage && UsesX3RecoilClock ||
              x1RequestImage == 0 && x2MovementRequestTicks == 255 && UsesX3LandingPresentation ||
-             x3IdleFromLanding || x3IdleFromWalk);
+             x3IdleFromLanding || x3IdleFromWalk || x3IdleFromArm);
         bool holdWaitRequest = x1DefeatWaitRequested && X1ForcedWait && Standing;
         if (!Engine.Paused)
         {
@@ -2396,7 +2397,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         UpdateOriginalTopLadderDescent();
         if (initializeX3Idle && Standing)
         {
-            InitializeX3IdleAfterRequest(x3IdleFromLanding || x3IdleFromWalk);
+            InitializeX3IdleAfterRequest(x3IdleFromLanding || x3IdleFromWalk || x3IdleFromArm);
             return;
         }
         if (TakingDamage && AdvanceX23RecoilTransition())

@@ -189,28 +189,34 @@ class ManagedFiring(unittest.TestCase):
 
     def test_real_source_counter_and_shooting_are_sampled_at_three_points(self):
         sources = ((2760, 3165), (3508, 3560), (3819, 4116), (4573, 4975), (5294, 5384))
-        before, late, exceptions, changed = [], [], [], []
+        before, late, changed = [], [], []
         for t, v in self.run_data.items():
             if v.before.source:
                 before.append(t)
-                if not v.held and v.player.counter:
-                    exceptions.append(t)
             if v.late.source:
                 late.append(t)
             if v.before.source != v.player.source:
                 changed.append(t)
-            self.assertEqual((v.player.shooting, v.player.counter), (v.late.shooting, v.late.counter), t)
+            # $01:BB7A/BBF1 increment the same byte the player just
+            # decremented. This also runs on the final lost-attachment
+            # visit, and resumes after the two pickup freezes.
+            writes = (v.before.source or v.late.source) and not v.late.frozen
+            counter = v.player.counter - int(writes)
+            if t in (3166, 4976):  # $01:BC1B releases a child and writes zero.
+                counter = 16
+            self.assertEqual((v.player.shooting, counter), (v.late.shooting, v.late.counter), t)
             self.assertEqual(v.main[1][0], 16 - v.late.counter if v.late.shooting else 255, t)
             if v.late.shooting:
-                self.assertIn(v.late.counter, range(17), t)
+                self.assertIn(v.late.counter, range(-18, 17), t)
         self.assertEqual(late, expand(*sources))
         self.assertEqual(before, [t + 1 for t in late])
-        self.assertEqual((exceptions, changed), ([3561], [3561]))
-        for t, end in sources:
+        self.assertEqual(changed, [3561])
+        for (t, end), following in zip(sources, (1, 1, 1, -1, 0), strict=True):
             launch = self.run_data[t]
             self.assertEqual((launch.before.source, launch.player.source, launch.late.source), (0, 0, 1))
-            self.assertEqual((launch.player.counter, launch.late.counter), (1, 1))
-            self.assertEqual(self.run_data[t + 1].player.counter, 0)
+            self.assertEqual((launch.player.counter, launch.late.counter),
+                             (0, -1) if t == 4573 else (1, 0))
+            self.assertEqual(self.run_data[t + 1].player.counter, following)
             self.assertEqual(self.run_data[end + 1].late.source, 0)
 
     def test_timer_projection_and_selector_have_different_error_sets(self):
@@ -225,13 +231,14 @@ class ManagedFiring(unittest.TestCase):
                 selector.append(t)
             if 16 < r[TIMER] < 255:
                 over.append(t)
-        self.assertEqual((len(timer), timer[0]), (1141, 2760))
         self.assertEqual((len(over), over[0]), (1026, 2842))
-        tail = ((3591, 3592), (4134, 4150), (4977, 4992), (5404, 5408))
-        self.assertEqual(active, expand((3167, 3182), *tail))
-        self.assertEqual(selector, expand((3167, 3214), *tail))
+        # The diagnostic projects $FF for an inactive selector. The CPU
+        # can still retain a zero timer during and just after recoil.
+        self.assertEqual(timer, expand((3183, 3214), (3591, 3592)))
+        self.assertEqual(active, timer)
+        self.assertEqual(selector, [3591, 3592])
 
-    def test_one_late_write_per_exit_leaves_the_air_recovery(self):
+    def test_each_exit_matches_the_late_write_instead_of_the_control_mutation(self):
         for shifted in (False, True):
             visits = firing_visits(ROOT, keep_pose=shifted)
             timer, selector = [], []
@@ -244,10 +251,14 @@ class ManagedFiring(unittest.TestCase):
                     if v.late.shooting != (r[SELECTOR] == 0):
                         selector.append(t)
             if shifted:
-                self.assertEqual((timer, selector), ([3591], [3591]))
+                self.assertEqual(timer, expand((3166, 3214), (4976, 4992), (3561, 3591),
+                                               (4117, 4150), (5385, 5408)))
+                self.assertEqual(selector, expand((3167, 3214), (4977, 4992), (3591, 3591),
+                                                  (4134, 4150), (5404, 5408)))
             else:
-                self.assertEqual((len(timer), len(selector)), (124, 88))
+                self.assertEqual(timer, expand((3183, 3214), (3591, 3592)))
+                self.assertEqual(selector, [3591, 3592])
         end = self.run_data[3591]
         self.assertEqual((end.main[0], end.before.shooting, end.player.shooting,
-                          end.before.counter, end.player.counter), ("FALL", 1, 0, 16, 16))
+                          end.before.counter, end.player.counter), ("FALL", 1, 0, 15, 15))
         self.assertEqual((visits[3591][1][TIMER], visits[3591][1][SELECTOR]), (0, 0))

@@ -140,6 +140,26 @@ public sealed class X3StageTaskAdmissionTests
                 Assert.Equal((ram[0x9FF] & 127) << 16, player.Health.RawValue);
                 Assert.True(Word(0x9D6) == game.RNG.Value,
                     $"Display {n}. Expected seed {Word(0x9D6):X4}, observed {game.RNG.Value:X4}.");
+                if (n is >= 1134 and <= 1275 or >= 1441 and <= 1447)
+                {
+                    Assert.Equal((byte?)(ram[0x9EF] & 127), player.X3Followers.TransferImage);
+                    if (n == 1136)
+                    {
+                        Assert.True(player.TryGetNativeArmorPose(out _, out var ticks));
+                        Assert.Equal(ram[0x9EB], ticks);
+                    }
+                    if (n is >= 1442 and <= 1445) Assert.Equal(ram[0x9EB], player.X3PreWalkTicks);
+                    if (n == 1446) Assert.Equal(ram[0x9EB], player.X3MovementRequestTicks);
+                }
+                if (n is >= 3158 and <= 3182 or >= 4085 and <= 4151 or >= 4973 and <= 4994 or >= 5336 and <= 5410)
+                {
+                    // The two child releases clear +$50. The two exits
+                    // without a muzzle retain the accumulated countdown.
+                    Assert.Equal(ram[0xA28] != 255, player.Shooting);
+                    Assert.Equal((byte?)(ram[0x9EF] & 127), player.X3Followers.TransferImage);
+                    if (n is 4088 or 5339) Assert.Equal(ram[0x9EB], player.X3MovementRequestTicks);
+                    if (n is >= 5377 and <= 5384) Assert.Equal(ram[0x9EB], player.HorizontalDashPresentation?.Ticks);
+                }
                 if (n is >= 3179 and <= 3189)
                 {
                     Assert.Equal(ram[0x9DA] == 0x0E, player.TakingDamage);

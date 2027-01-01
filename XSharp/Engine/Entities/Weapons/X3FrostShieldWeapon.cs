@@ -79,7 +79,11 @@ public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, 
             charge.Begin(Origin, Direction == Direction.RIGHT, Detached);
             // $01:BB0F advances the held animation during allocation, unlike the child.
             if (!Detached)
-                charge.Step(ShieldInput(PlayerOwner), Resolve);
+            {
+                var input = ShieldInput(PlayerOwner);
+                charge.Step(input, Resolve);
+                if (!input.ReleaseArm) PlayerOwner.AdvanceX3FrostArm(false);
+            }
         }
         else
         {
@@ -172,9 +176,13 @@ public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, 
         if (Charged)
         {
             var input = ShieldInput(player);
+            // The late increment occurs before the socket lookup. Losing
+            // the socket still preserves this tick of the firing timer.
+            bool attached = !Detached && !input.ReleaseArm && charge.Routine is 2 or 6 && charge.Phase < 8;
             if (charge.Phase == 4 && charge.Visible && !input.ReleaseArm)
                 Intercept(input);
             else charge.Step(input, Resolve);
+            if (attached) player.AdvanceX3FrostArm(charge.ChildRequested);
             if (charge.ChildRequested)
             {
                 // $01:BD43 copies the parent pixels. $01:8B99 replaces them

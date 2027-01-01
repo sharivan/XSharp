@@ -13,6 +13,24 @@ public partial class Player
             shotFrameCounter = 0;
     }
 
+    private bool UsesX3FrostArmTimer => UsesX3GroundPresentation && UsesNativeX3SpecialCharge &&
+        Engine.SelectedSpecialWeapon?.Id == BaseEngine.FrostShieldWeaponId;
+
+    private bool HoldX3FrostArmTimer => HoldX3FiringTimer() ||
+        NormalJumping && jumping && !WallJumping && !immediateWalkingJump && JumpScriptAge == 0 ||
+        WalkingOnly && initializeWalkingAfterTransition;
+
+    // $01:BB7A/$BBF1 run after the player. A request that bypassed
+    // $04:A5E0/$A61B therefore extends +$50 above the initial 16.
+    // Store elapsed age relative to 16, including its negative range.
+    // $01:BC1B clears the timer only on the child allocation path.
+    internal void AdvanceX3FrostArm(bool releaseChild)
+    {
+        if (!UsesX3FrostArmTimer || !Shooting) return;
+        int timer = releaseChild ? 0 : unchecked((byte)(Consts.SHOT_DURATION - shotFrameCounter + 1));
+        shotFrameCounter = Consts.SHOT_DURATION - timer;
+    }
+
     private void AdvanceWeaponFiringPoseClock()
     {
         bool x2Chain = UsesX2ChainFiringTimer;
@@ -29,7 +47,8 @@ public partial class Player
         bool endingDrill = UsesX3GroundPresentation &&
             Engine.SelectedSpecialWeapon?.Id == BaseEngine.TornadoFangWeaponId &&
             (!PressingShot || Engine.GetWeaponEnergy(BaseEngine.TornadoFangWeaponId) == 0);
-        if (!endingDrill && Engine.HasPlayerFiringPoseSource(this))
+        bool frost = UsesX3FrostArmTimer;
+        if (!endingDrill && (!frost || !Shooting) && Engine.HasPlayerFiringPoseSource(this))
         {
             // $08:C43E synthesizes Shot while $1F35 holds the chain.
             // $08:B76B reloads +$50 to $10. A normal controller tail
@@ -41,7 +60,7 @@ public partial class Player
                 RefreshAnimation();
             }
         }
-        else if (Shooting && !holdChainTimer && !HoldX3GroundFiringTimer)
+        else if (Shooting && !holdChainTimer && !(frost ? HoldX3FrostArmTimer : HoldX3GroundFiringTimer))
         {
             // X2 $08:9CCC -> $B9C8 prepares the jump before $B930 can
             // decrement +$50. Walking jumps that already moved still tick.
@@ -79,9 +98,9 @@ public partial class Player
 
             if (++shotFrameCounter > Consts.SHOT_DURATION)
             {
-                // $08:97AE -> $B95F installs $2F:A5E9 at all eight ticks.
-                // The movement atlas still advances once after this visit.
-                if (X2FiringPreWalk)
+                // $08:97AE -> $B95F and $04:A61F bind the neutral startup
+                // row at all eight ticks. The atlas still advances once.
+                if (X2FiringPreWalk || X3PreWalkFiringRow)
                     x2PreWalkRestartOffset = (byte)(CurrentAnimation.CurrentFrame + 1);
                 bool restartIdle = X2StandingBuster && !x1RequestImage.HasValue;
                 Shooting = false;

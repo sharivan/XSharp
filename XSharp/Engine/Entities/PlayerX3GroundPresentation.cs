@@ -82,9 +82,11 @@ public partial class Player
         ? new(49, (byte)(5 - age), "Shooting", 0, 0xCF4B)
         : new(50, (byte)(7 - age), "Shooting", 4, 0xCF4E);
 
-    private bool X3FiringStartup =>
-        PreWalking && Shooting && !initializeWalkingAfterTransition && Physics.UseOriginalWalkingStartTiming &&
-        CurrentAnimationName == "PreWalking" && CurrentAnimation.CurrentFrame is >= 1 and <= 4 &&
+    private bool X3FiringStartup => X3PreWalkFiringRow && CurrentAnimation.CurrentFrame > 0;
+
+    private bool X3PreWalkFiringRow =>
+        UsesX3GroundPresentation && PreWalking && Shooting && !initializeWalkingAfterTransition && Physics.UseOriginalWalkingStartTiming &&
+        CurrentAnimationName == "PreWalking" && CurrentAnimation.CurrentFrame is >= 0 and <= 4 &&
         CurrentAnimation.SpriteSheet.GetFrameSequence("PreWalking") is { Count: 5 };
 
     internal X1StandPose? X3StandingShotPresentation
@@ -103,7 +105,7 @@ public partial class Player
             // The final $83D8 request leaves one tick on the outgoing row.
             int elapsed = CurrentAnimation.CurrentFrame;
             if (shotFrameCounter > 0 || PressedShot && !Engine.HasPlayerFiringPoseSource(this))
-                elapsed = System.Math.Min(elapsed, shotFrameCounter);
+                elapsed = System.Math.Clamp(shotFrameCounter, 0, elapsed);
             return X3StandingShotCell((byte)elapsed);
         }
     }
@@ -139,19 +141,26 @@ public partial class Player
     internal byte? X3MovementRequestTicks =>
         UsesX3GroundPresentation && MovementRequestPresentation.HasValue ? x2MovementRequestTicks : null;
 
-    internal byte? X3PreWalkTicks => UsesX3GroundPresentation ? PreWalkScriptTicks : null;
+    internal byte? X3PreWalkTicks => UsesX3GroundPresentation && PreWalkScriptTicks is byte ticks
+        ? (byte)(ticks + x2PreWalkRestartOffset) : null;
 
     private X1AirPose? ReadX3GroundRequest(PlayerState next)
     {
         if (!UsesX3GroundPresentation || IsCaptured || EncounterHeld || ScriptedWalking)
             return null;
 
+        if (next == PlayerState.PRE_WALK) x2PreWalkRestartOffset = 0;
+
         // The $06/00 request leaves the idle cursor, image and remaining
         // ticks untouched. The first moving dispatch selects $3F:CF03.
         if (next == PlayerState.JUMP && Standing && jumping && !immediateWalkingJump &&
-            JumpScriptAge == 0 && !Shooting && !PressedShot && !PressedUnblockedDash &&
+            JumpScriptAge == 0 && !PressedShot && !PressedUnblockedDash &&
             !horizontalDashRequestPose.HasValue)
-            return IdleRequestCell(false);
+        {
+            if (!Shooting) return IdleRequestCell(false);
+            if (X3StandingShotPresentation is { } firing)
+                return new X1AirPose(firing.Image, firing.Ticks, firing.Sequence, firing.Index);
+        }
 
         // $04:83D8 and $8441 return before advancing the outgoing row.
         if ((next == PlayerState.WALK || PlayingX3Zero && next == PlayerState.STAND) && X3PreWalkTicks is byte ticks)

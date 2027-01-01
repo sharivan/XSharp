@@ -10,6 +10,11 @@ public partial class Player
     [XSharp.Serialization.NotSerializable] private bool nativeArmMotionPrepared;
     [XSharp.Serialization.NotSerializable] private Vector nativeArmMotion;
 
+    // Ground actions $4A and $4C return through $00/00 with their
+    // terminal arm marker intact. $04:82D0 binds idle on the next visit.
+    private bool X3GroundArmIdleRequest => Standing && x3WalkIdlePending &&
+        x1RequestImage is 0x55 or 0x5A && HasX3ArmUpgrade && UsesX3GroundPresentation;
+
     private bool PreservingNativeArmFall => NativeArmFallRemainder && (Falling || GoingUp) && !jumping &&
         !TakingDamage && !Dying && !NoClip && !spawning && !teleporting && !CrossingBossDoor && MountedVehicle == null;
     [field: XSharp.Serialization.NotSerializable]
@@ -179,7 +184,14 @@ public partial class Player
         {
             nativeArmMotion = Vector.NULL_VECTOR;
             SetState(Landed ? PlayerState.STAND : PlayerState.FALL, Direction, 0);
-            if (PreservingNativeArmFall)
+            if (Landed && HasX3ArmUpgrade && !PlayingX3Zero && UsesX3GroundPresentation &&
+                NativeArmFiring.Game == Content.OriginalGame.X3)
+            {
+                x1RequestImage = outgoingImage;
+                x2MovementRequestTicks = outgoingTicks;
+                x3WalkIdlePending = true;
+            }
+            else if (PreservingNativeArmFall)
             {
                 // X2 $08:AED4/B014 and X3 $04:99CC/9B0F set +87 bit 2.
                 // Keep the arm image for the request. The next fall update
