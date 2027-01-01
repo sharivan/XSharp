@@ -4,6 +4,31 @@ The [locked fall](x2-mechaniloid-clock.md) follows the control-port
 request at $07:9373. The first and checkpoint routes reach it with
 different clock phases. Neither route uses a fixed display delay.
 
+## The previous scheduler post
+
+The [gate admission](../../../XSharp.Gameplay.X2/X2LockedFallStageTasks.HatchAdmission.cs)
+starts at $00:812B of the preceding pass. With no decoder job, the slot
+acknowledges the post and returns directly to $80F8. The existing display
+wait distinguishes a completed LDA from a completed BEQ at the interrupt.
+Full palette DMA takes precedence when both requests are present. The
+handler reads the physical pad before the main routine maps it using the
+six bindings. The previous mapped value determines new action presses.
+
+| Route | Field | Palette queued | Post to NMI entry | Post to $00:CE75 | Resumed PC |
+| --- | ---: | --- | ---: | ---: | --- |
+| First | 5389 | Full | 248,408 | 268,778 | $8103 |
+| First | 5390 | None | 245,650 | 261,482 | $8100 |
+| First | 5391 | None | 249,798 | 265,644 | $8103 |
+| Checkpoint | 6835 | Full and player | 237,472 | 257,820 | $8100 |
+| Checkpoint | 6836 | None | 240,230 | 256,076 | $8103 |
+| Checkpoint | 6837 | Full and player | 237,526 | 257,874 | $8100 |
+
+The offsets are elapsed master clocks, including refresh. The six independent
+tests take only the preceding slot state, its clock and one recorded pad as
+inputs. The interrupt entry, main arrival, counters and seed are assertions.
+The player and the frozen object scans between $00:CE75 and $00:CED7 remain
+a separate interval.
+
 ## Closing the hatch
 
 From $00:CED7 the [item sweep](../../../XSharp.Gameplay.X2/X2LockedFallStageTasks.Hatch.cs)

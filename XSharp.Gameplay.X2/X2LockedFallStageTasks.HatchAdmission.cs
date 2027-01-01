@@ -1,0 +1,59 @@
+using XSharp.Engine.Parity;
+
+namespace XSharp.Gameplay.X2;
+
+public sealed partial class X2LockedFallStageTasks
+{
+    /// <summary>
+    /// Acknowledge the closing hatch display at $00:812B. Only the
+    /// palette queues can be pending. Stop before $00:CE75 saves X's
+    /// integer position and advances the logic counter.
+    /// </summary>
+    internal static X2MainAdmission AdmitGateDisplay(SnesNtscCpuClock clock, Span<byte> ram, ushort pad)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        if (ram.Length != 0x20000)
+            throw new ArgumentException("Expected X2 work RAM with the controller bindings.", nameof(ram));
+        if (ram[0x1F28] == 0 || !ram[0xD0..].StartsWith<byte>([2, 4, 4]) ||
+            ram[0x30] != 2 || ram[0x31] != 1 || ram[0x90] != 0 || ram[0x9CE] != 255 ||
+            ram[0x9D0] != 0 || ram[0x9D3] != ram[0x9D4] || ram[0x1F24] != 0 ||
+            ram[0x1F32] >= 128 || ram[0x1F37] != 0 || ram[0x1F38] != 0 || ram[0xF5] != 0 ||
+            ram[0xA3..0xA8].ContainsAnyExcept((byte)0) || ram[0x1F63] != 0 || (pad & 15) != 0)
+            throw new NotSupportedException("Expected an idle decoder and the ordinary X2 gate wait.");
+
+        var loader = new X2ObjectGraphicsLoader();
+        loader.PostDisplaySignal();
+        if (ram[0xA2] != 0)
+            loader.Queue.RequestChargePalette();
+        if (ram[0xA1] != 0)
+            loader.Queue.RequestPalette();
+        if (clock.AdvanceCpuWork(loader.Decoder.Dispatch().IntrinsicMasterCycles).VBlankEdges != 0)
+            throw new NotSupportedException("The interrupt arrived before the decoder returned.");
+
+        ushort previous = Word(ram, 0xA0E);
+        var next = X2NormalPlayerAdmission.Run(clock, loader, pad, previous, Word(ram, 0x9D6), ram.Slice(0xFFC0, 6));
+        // $7E:2596 samples physical controllers before $00:E52E maps
+        // the first port. A held physical bit need not be a held action.
+        ushort priorPad = Word(ram, 0xA8);
+        ram[0xA1..0xA3].Clear();
+        PutHatchWord(ram, 0xAA, priorPad);
+        PutHatchWord(ram, 0xA8, pad);
+        PutHatchWord(ram, 0xAC, pad & ~priorPad);
+        PutHatchWord(ram, 0xB0, Word(ram, 0xAE));
+        PutHatchWord(ram, 0xAE, 0);
+        PutHatchWord(ram, 0xB2, 0);
+
+        // RTI has popped the return address, leaving it in the top
+        // scheduler stack slot. A sampled LDA resumes at the BEQ.
+        PutHatchWord(ram, 0x2FD, next.InterruptedLoad ? 0x8103 : 0x8100);
+        ram[0x9CF]++;
+        ram[0x9CB]++;
+        ram[0xA0] = 0;
+        PutHatchWord(ram, 0x30, 3);
+        PutHatchWord(ram, 0xA10, previous);
+        PutHatchWord(ram, 0xA0E, next.Controller.Held);
+        PutHatchWord(ram, 0xA12, next.Controller.Pressed);
+        PutHatchWord(ram, 0x9D6, next.Controller.Seed);
+        return next;
+    }
+}

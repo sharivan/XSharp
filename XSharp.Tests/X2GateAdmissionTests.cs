@@ -1,0 +1,80 @@
+using System.Buffers.Binary;
+using XSharp.Engine.Parity;
+using XSharp.Gameplay.X2;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public sealed class X2GateAdmissionTests
+{
+    private static byte[] Ready()
+    {
+        byte[] ram = new byte[0x20000];
+        ram[0x30] = 2;
+        ram[0x31] = ram[0x1F28] = 1;
+        ram[0xD0] = 2;
+        ram[0xD1] = ram[0xD2] = 4;
+        ram[0x9CE] = ram[0x9CB] = ram[0x9CF] = 255;
+        ram[0x9D6] = 0x49;
+        ram[0x9D7] = 0xBF;
+        ReadOnlySpan<byte> buttons = [0x40, 0x80, 0x20, 8, 4, 1];
+        buttons.CopyTo(ram.AsSpan(0xFFC0));
+        return ram;
+    }
+
+    [Theory]
+    [InlineData(1925189248, 1, 0, 1925437656, true, 1925458026)]
+    [InlineData(1925549370, 0, 0, 1925795020, false, 1925810852)]
+    [InlineData(1925902586, 0, 0, 1926152384, true, 1926168230)]
+    [InlineData(2441951430L, 1, 1, 2442188902L, false, 2442209250L)]
+    [InlineData(2442306028L, 0, 0, 2442546258L, true, 2442562104L)]
+    [InlineData(2442666100L, 1, 1, 2442903626L, false, 2442923974L)]
+    public void HatchConsumesOneDisplayAndReusesTheRestoredController(long start, byte full, byte player,
+        long nmi, bool afterLoad, long actors)
+    {
+        var ram = Ready();
+        ram[0xA1] = full;
+        ram[0xA2] = player;
+        ram[0xA9] = 0x40; // Raw Y, mapped previously to A.
+        ram[0xA0E] = 0x80;
+        var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(start);
+        var result = X2LockedFallStageTasks.AdmitGateDisplay(clock, ram, 0x8180);
+        Assert.Equal(nmi, result.NmiEntry);
+        Assert.Equal(afterLoad, result.InterruptedLoad);
+        Assert.Equal(actors, clock.MasterCycles);
+        Assert.Equal(0x8180, Word(0xA8));
+        Assert.Equal(0x4000, Word(0xAA));
+        Assert.Equal(0x8180, Word(0xAC));
+        Assert.Equal(0x8180, Word(0xA0E));
+        Assert.Equal(0x80, Word(0xA10));
+        Assert.Equal(0x8100, Word(0xA12));
+        Assert.Equal(0x3D86, Word(0x9D6));
+        Assert.Equal(afterLoad ? 0x8103 : 0x8100, Word(0x2FD));
+        Assert.Equal(3, Word(0x30));
+        Assert.Equal(0, Word(0xA1));
+        Assert.Equal(0, ram[0x9CB]);
+        Assert.Equal(0, ram[0x9CF]);
+        Assert.Equal(255, ram[0x9CE]);
+
+        ushort Word(int address) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(address));
+    }
+
+    [Theory]
+    [InlineData(0x30)]
+    [InlineData(0x90)]
+    [InlineData(0xA4)]
+    [InlineData(0xA7)]
+    [InlineData(0x9CE)]
+    [InlineData(0x1F28)]
+    [InlineData(0x1F63)]
+    public void AForeignPassCannotConsumeTheDisplay(int offset)
+    {
+        var ram = Ready();
+        ram[offset] ^= 1;
+        var original = (byte[]) ram.Clone();
+        var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(1925902586);
+        Assert.Throws<NotSupportedException>(() => X2LockedFallStageTasks.AdmitGateDisplay(clock, ram, 0));
+        Assert.Equal(1925902586, clock.MasterCycles);
+        Assert.Equal(original, ram);
+    }
+}

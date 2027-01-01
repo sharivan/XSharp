@@ -23,6 +23,42 @@ public partial class CommonEnemyIntegrationTests
         }
     }
 
+    [MechaniloidCaptureTheory(withPort: true)]
+    [InlineData(5389)]
+    [InlineData(5390)]
+    [InlineData(5391)]
+    [InlineData(6835)]
+    [InlineData(6836)]
+    [InlineData(6837)]
+    public void X2MechaniloidTracksGateDisplayFromThePreviousSlotAcknowledgement(int field)
+    {
+        string root = Environment.GetEnvironmentVariable("XSHARP_TEST_X2_CF0_PORTS")!;
+        var ram = File.ReadAllBytes(Path.Combine(root, $"{field - 1}-{0x812B}-WRAM.bin"));
+        var samples = File.ReadLines(Path.Combine(root, "interrupts.csv")).Skip(1).Select(l => l.Split(','))
+            .Where(r => int.Parse(r[0]) == field || int.Parse(r[0]) == field - 1 && int.Parse(r[1]) == 0x812B)
+            .ToArray();
+        string[] At(int pc) => Assert.Single(samples.Where(r => int.Parse(r[1]) == pc &&
+            int.Parse(r[0]) == (pc == 0x812B ? field - 1 : field)));
+        ushort pad = File.ReadLines(Path.Combine(root, "pad.tsv")).ElementAt(field - 1).Split('\t')[1] switch
+        {
+            "" => 0,
+            "Y" => 0x4000,
+            _ => throw new InvalidDataException()
+        };
+        var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(long.Parse(At(0x812B)[2]));
+        var admission = X2LockedFallStageTasks.AdmitGateDisplay(clock, ram, pad);
+        Assert.Equal(long.Parse(At(0x7E2000)[2]), admission.NmiEntry);
+        var entry = At(0xCE75);
+        Assert.Equal(long.Parse(entry[2]), clock.MasterCycles);
+        Assert.Equal(byte.Parse(entry[12]), ram[0x9CB]);
+        Assert.Equal(byte.Parse(entry[13]), ram[0x9CC]);
+        Assert.Equal(byte.Parse(entry[14]), ram[0x9CE]);
+        Assert.Equal(byte.Parse(entry[15]), ram[0x9CF]);
+        Assert.Equal(ushort.Parse(entry[23]), admission.Controller.Seed);
+        Assert.Equal(pad, admission.Controller.Held);
+        Assert.Equal(0, admission.Controller.Pressed);
+    }
+
     private static (byte[] Start, SnesNtscCpuClock Clock) ObserveGateSelection(
         byte[] image, int request, int palette, X2ObjectGraphicsLoader loader)
     {
