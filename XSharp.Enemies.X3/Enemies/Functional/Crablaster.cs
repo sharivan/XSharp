@@ -492,9 +492,12 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
         if (Side == 0)
         {
             byte clock = Engine.Player?.X3LogicCounter ?? unchecked((byte)Engine.FrameCounter);
-            Visible = (clock & 3) != 3;
+            // $04:F17F uses the same $02:D636 clipping as the sparks.
+            // A clipped submission leaves the current animation running.
+            bool restart = (clock & 3) == 3;
+            Visible = !restart && (SlotAddress == 0 || X3ProjectileSlots.InDrawWindow(Origin));
             // $04:F184 selects script 0F only while the parent's +38 is 03.
-            if (!Visible) SetOriginalAnimation(Owner.Target.ExtendedDischarge ? 15 : 14);
+            if (restart) SetOriginalAnimation(Owner.Target.ExtendedDischarge ? 15 : 14);
         }
     }
 

@@ -151,6 +151,18 @@ public sealed class X3StageTaskAdmissionTests
                     if (n is >= 1442 and <= 1445) Assert.Equal(ram[0x9EB], player.X3PreWalkTicks);
                     if (n == 1446) Assert.Equal(ram[0x9EB], player.X3MovementRequestTicks);
                 }
+                if (n is >= 5118 and <= 5122)
+                {
+                    const ushort ring = 0x1358;
+                    var pool = game.Entities.OfType<SnesObjectPoolController>().Single(p => p.StartAddress == 0x1318).Pool;
+                    Assert.Equal(ram[ring] != 0, pool.TryGetOwner(ring, out int index));
+                    if (ram[ring] != 0)
+                    {
+                        var shot = Assert.IsType<XSharp.Enemies.X3.CrablasterShot>(game.Entities[index]);
+                        Assert.Equal(0, shot.Side);
+                        Assert.Equal((ram[ring + 14] & 128) != 0, shot.Visible);
+                    }
+                }
                 if (n is >= 4158 and <= 4300)
                 {
                     var projectiles = game.Entities.OfType<SnesObjectPoolController>().Single(p => p.StartAddress == 0x1318).Pool;

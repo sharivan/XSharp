@@ -75,6 +75,15 @@ class FrostOrder(unittest.TestCase):
             self.assertEqual(groups[3], (0xD98,))
             self.assertEqual(groups[4], (0x1318, active + 128, active + 192))
 
+    def test_ring_clipping_and_animation_restart_use_separate_paths(self):
+        for t, draw, restart, visible in ((5118, True, False, True), (5119, False, True, False),
+                                          (5120, True, False, False)):
+            trace = self.submit(t)
+            self.assertEqual(0x04F17F in trace, draw)
+            self.assertEqual(0x04F184 in trace, restart)
+            self.assertEqual(0x1358 in trace.groups[3], visible)
+            self.assertEqual(bool(trace.memory[0x1358 + 14] & 128), visible)
+
     def test_body_address_orders_simultaneous_projectile_claims(self):
         self.assertEqual(self.submit(4159).claims, [(0xD98, 0x1398, 4), (0xD98, 0x13D8, 4)])
         self.assertEqual(self.submit(4160).claims, [

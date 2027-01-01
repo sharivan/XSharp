@@ -36,6 +36,37 @@ public partial class CommonEnemyIntegrationTests
         }
     }
 
+    [Fact]
+    public void CrablasterDischargeUsesTheWindowWithoutRetiringOrRestartingTheRing()
+    {
+        Prepare(typeof(Crablaster));
+        Target();
+        var body = (Crablaster)Spawn(typeof(Crablaster));
+        body.Origin = (100, 96);
+        EnableX3ProjectileSlots(1);
+        PrepareVictoroidEffects();
+        body.Health = 6;
+        ArmNotorProbe(body.Origin).Hurt(body, 3);
+        AdvanceCrablaster(body, 34);
+        var ring = Assert.Single(engine.Entities.OfType<CrablasterShot>());
+        Assert.Equal(0, ring.Side);
+        ring.CreateResources();
+        ring.NotifySpawn();
+        ring.PostSpawn();
+        AdvanceCrablaster(ring, 1);
+
+        engine.Camera.NoConstraints = true;
+        engine.Camera.Size = (256, 224);
+        engine.Camera.SetOrigin((128, 112), false);
+        foreach (var (x, visible) in new[] { (-33, false), (-32, true), (287, true), (288, false), (287, true) })
+        {
+            body.Origin = (x, 96);
+            AdvanceCrablaster(ring, 1);
+            Assert.Equal(visible, ring.Visible);
+            Assert.True(ring.Alive && !ring.MarkedToRemove);
+        }
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
