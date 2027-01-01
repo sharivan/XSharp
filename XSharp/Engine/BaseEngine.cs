@@ -2017,7 +2017,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (Freezing)
         {
             if (AcquiringX2HeartTank)
-                ObserveX2HeartWeather(restricted: true);
+                AdvanceX2HeartEffects(restricted: true);
 
             // X1 $81:EAC6 and X3 $01:E940 keep the submitted pose on contact. The first
             // suspended update clears its draw bit without freeing the slot.

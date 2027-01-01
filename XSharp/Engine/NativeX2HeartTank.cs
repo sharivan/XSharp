@@ -12,8 +12,22 @@ public abstract partial class BaseEngine
         OnFreezeComplete == SecondX2HeartTankTick ||
         OnFreezeComplete == ReleaseX2HeartTank;
 
-    private void ObserveX2HeartWeather(bool restricted)
+    private void AdvanceX2HeartEffects(bool restricted)
     {
+        if (restricted)
+        {
+            // $08:BBD4 visits $BE18 before testing the movement hold,
+            // including on the visit that clears it in the item pass.
+            Player?.AdvancePickupPalette(OriginalGame.X2);
+        }
+        else
+        {
+            // Contact follows the player dispatch. Finish the follower
+            // copies and the small palette pass before suspending the host.
+            Player?.AdvanceX2ArmorFollowers();
+            AdvanceOpeningPalettes();
+        }
+
         if (CurrentGame != OriginalGame.X2 || CurrentStage != 2 || Player == null)
             return;
         IX2WeatherSource.Find(Player)?.ObserveHeartTankPass(restricted);
@@ -25,7 +39,7 @@ public abstract partial class BaseEngine
         if (Player == null || Player.Health <= 0 || HealthCapacity >= 32) return;
         // $00:CF2F tests the small pool gate before the item sets it.
         // Freezing this visit will suppress the usual post-camera update.
-        ObserveX2HeartWeather(restricted: false);
+        AdvanceX2HeartEffects(restricted: false);
         PlayCollectionSound(Players.CollectionAudioAction.HeartTank);
         FreezeForUpdates(84, FirstX2HeartTankTick);
     }
