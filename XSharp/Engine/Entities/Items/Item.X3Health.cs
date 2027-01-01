@@ -18,10 +18,12 @@ public abstract partial class Item
     [NamedSnapshotOnly] private byte x3HealthRemaining;
     [NamedSnapshotOnly] private bool x3HealthBlinkOdd;
 
-    // $01:D6D0 selects list zero for both placed and dropped health.
-    protected override byte? OriginalObjectQueue => x3LaunchedHealth || X3PlacedHealth ? (byte)0 : base.OriginalObjectQueue;
+    // $01:D6D0 selects list zero for placed and dropped health.
+    // $01:D3FF uses the same queue for both sizes of launched ammo.
+    private bool X3RecoveryQueue => x3LaunchedHealth || x3LaunchedAmmo || X3PlacedHealth;
+    protected override byte? OriginalObjectQueue => X3RecoveryQueue ? (byte)0 : base.OriginalObjectQueue;
     protected override int? ObjectSubmissionIndex =>
-        x3LaunchedHealth || X3PlacedHealth ? X3SubmissionOrder(CameraEventSlotAddress) : base.ObjectSubmissionIndex;
+        X3RecoveryQueue ? X3SubmissionOrder(CameraEventSlotAddress) : base.ObjectSubmissionIndex;
 
     internal bool X3LaunchedHealth => x3LaunchedHealth;
     internal bool X3LaunchedAmmo => x3LaunchedAmmo;

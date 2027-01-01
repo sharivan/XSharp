@@ -159,9 +159,10 @@ internal sealed partial class X3StageTaskClock
                     else Tick(page, old, now);
                     Draw(page, now, now);
                     return true;
-                case X3GroundDashSpark:
-                    var spark = new X3MovementSparkClock(page, (byte)(had ? 1 : 0), 1, 0);
-                    bodies += spark.Advance((byte)(game.Player.Dashing ? 0x14 : 4)).CpuMasterCycles;
+                case X3GroundDashSpark flash:
+                    var spark = new X3MovementSparkClock(page, (byte)(had ? 1 : 0), flash.Subtype, 0);
+                    byte action = game.Player.ArmorAirDashAction ?? (byte)(game.Player.Dashing ? 0x14 : 4);
+                    bodies += spark.Advance(action).CpuMasterCycles;
                     if (!had) return true;
                     Tick(page, old, now);
                     Draw(page, now, now);

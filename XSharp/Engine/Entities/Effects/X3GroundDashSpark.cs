@@ -4,7 +4,7 @@ using XSharp.Engine.Entities.Weapons;
 namespace XSharp.Engine.Entities.Effects;
 
 /// <summary>X3 ground dash spark, small effect $0B/01 on sheet $60.</summary>
-internal sealed class X3GroundDashSpark : SpriteEffect, IMovieActorState
+internal class X3GroundDashSpark : SpriteEffect, IMovieActorState
 {
     private EntityReference<Player> owner;
     private int age;
@@ -19,11 +19,18 @@ internal sealed class X3GroundDashSpark : SpriteEffect, IMovieActorState
     internal int Cursor => 0xDA26 + 3 * (Image - 5);
     internal int Remaining => age < 4 ? 4 - age : 2 - age % 2;
 
-    internal static X3GroundDashSpark Emit(Player player)
+    internal virtual byte Subtype => 1;
+    protected virtual bool MatchesAction(Player player) => player.Dashing;
+
+    internal static X3GroundDashSpark Emit(Player player) => Emit(player, airborne: false);
+
+    internal static X3GroundDashSpark Emit(Player player, bool airborne)
     {
         // $04:B497 reserves the slot and latches facing. The effect dispatcher
         // receives the final integer position after player motion.
-        var spark = Engine.CreateX3SmallEffect<X3GroundDashSpark>(player.PixelOrigin);
+        var spark = airborne
+            ? Engine.CreateX3SmallEffect<X3AirDashSpark>(player.PixelOrigin)
+            : Engine.CreateX3SmallEffect<X3GroundDashSpark>(player.PixelOrigin);
         if (spark == null) return null;
         spark.owner = Engine.Entities.GetReferenceTo<Player>(player);
         spark.Spawn();
@@ -54,8 +61,8 @@ internal sealed class X3GroundDashSpark : SpriteEffect, IMovieActorState
             return;
         }
 
-        // $01:F5D6..F5DE writes only +5 and +8. Subtype 01 does not
-        // follow X on later updates. Keep the pool's original fractions.
+        // $01:F5D6..F5DE writes only +5 and +8. Both horizontal
+        // sparks retain this point and the pool's original fractions.
         Origin += player.PixelOrigin - PixelOrigin;
         if (CurrentAnimation != null)
             CurrentAnimation.Offset = (Direction == Direction.LEFT ? 2 : -2, 17);
@@ -69,12 +76,12 @@ internal sealed class X3GroundDashSpark : SpriteEffect, IMovieActorState
 
     internal void AdvanceSpark()
     {
-        // $01:F613 matches action $14 through $06:D8CB. A jump or stop
+        // $01:F613 matches $14 or $54 through $06:D8CB. A jump or stop
         // removes the spark before drawing, as does the previous end flag.
         // Action $18 masks the saved dash on held updates, including
         // release. On the contact pass the old action is still live.
         if (age == 14 || Engine.UseOriginalObjectSlots && Engine.DispatchingX3HealthRecovery ||
-            owner?.Target is not { Alive: true, Dashing: true })
+            owner?.Target is not { Alive: true } player || !MatchesAction(player))
         {
             Kill();
             return;
@@ -92,4 +99,11 @@ internal sealed class X3GroundDashSpark : SpriteEffect, IMovieActorState
     };
 
     protected override void DoPhysics() { }
+}
+
+/// <summary>Air dash subtype $02 shares the horizontal spark script at $3F:DA26.</summary>
+internal sealed class X3AirDashSpark : X3GroundDashSpark
+{
+    internal override byte Subtype => 2;
+    protected override bool MatchesAction(Player player) => player.ArmorAirDashAction == 0x54;
 }

@@ -18,6 +18,7 @@ class MovementEffects(unittest.TestCase):
                 ("X3WallSlideDust", 0x10, 0, 0x17),
                 ("X3WallKickFlash", 0x10, 0, 0x17),
                 ("X3GroundDashSpark", 0x0B, 1, 0x60),
+                ("X3AirDashSpark", 0x0B, 2, 0x60),
                 ("X3RecoilSpark", 0x0B, 0, 0x60)):
             with self.subTest(kind=kind):
                 actor = managed(EFFECT + kind, 0x1858, visible=True)

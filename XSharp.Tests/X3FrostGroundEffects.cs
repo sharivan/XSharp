@@ -55,7 +55,7 @@ public sealed partial class X3TaskClockCaptureTests
             var dustCalls = new List<DustCall>();
             var sparkCalls = new List<SparkCall>();
             var player = after[0x09D8].Motion;
-            byte action = held ? (byte)0x18 : FrostDisplayState.Movement(game.Player.State);
+            byte action = held ? (byte)0x18 : game.Player.ArmorAirDashAction ?? FrostDisplayState.Movement(game.Player.State);
             for (ushort page = 0x1818; page < 0x1D18; page += 32)
             {
                 bool had = before.TryGetValue(page, out var old);
@@ -78,7 +78,7 @@ public sealed partial class X3TaskClockCaptureTests
                     row = new byte[32];
                     row[0] = 1;
                     row[10] = slot.Family;
-                    row[11] = (byte)(dust ? 0 : 1);
+                    row[11] = slot.Owner is X3GroundDashSpark spark ? spark.Subtype : (byte)0;
                     int direction = ((Sprite)slot.Owner).Direction == Direction.RIGHT ? 0x60 : 0x20;
                     row[17] = (byte)(direction | (dust ? 2 : 0));
                     GroundPosition(row, current.Motion, dust, !dust);

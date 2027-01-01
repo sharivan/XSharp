@@ -47,6 +47,7 @@ DASH_DUST = EFFECT + 'X3DashDust'
 WALL_DUST = EFFECT + 'X3WallSlideDust'
 WALL_FLASH = EFFECT + 'X3WallKickFlash'
 DASH_SPARK = EFFECT + 'X3GroundDashSpark'
+AIR_SPARK = EFFECT + 'X3AirDashSpark'
 RECOIL_SPARK = EFFECT + 'X3RecoilSpark'
 # Dispatcher, subtype after setup, sheet. The two wall requests clear
 # +0B at setup and keep distinct scripts on the same sheet.
@@ -55,6 +56,7 @@ MOVEMENT_EFFECTS = {
     WALL_DUST: (0x10, 0, 0x17),
     WALL_FLASH: (0x10, 0, 0x17),
     DASH_SPARK: (0x0B, 1, 0x60),
+    AIR_SPARK: (0x0B, 2, 0x60),
     RECOIL_SPARK: (0x0B, 0, 0x60),
 }
 DUST_CELLS = {0: 3, 4: 4, 9: 5, 14: 6, 17: 7, 20: 31}
