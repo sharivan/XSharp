@@ -85,7 +85,9 @@ public sealed class X3StageClockEvidenceTests
             2887, 3094, 3955, 4007, 4020,   // Held weapon, three distinct spark addresses.
             314, 799, 2657, 2702, 4344,     // Start walking from three different strips.
             365, 800, 803, 804,             // Ice growth rebind, first and repeated cue.
-            388, 395, 398, 1514, 1536       // Last growth cells, including the standing shield.
+            388, 395, 398, 1514, 1536,      // Last growth cells, including the standing shield.
+            2372, 2373, 2374, 2375, 2376, 2377, // Early charge and release with a pending tap.
+            2385, 2386, 2387, 2388          // The same path after the window elapsed.
         ];
         foreach (int task in exact) Assert.Contains(task, measured.Keys);
         Assert.Contains(2910, measured.Keys);
@@ -127,7 +129,7 @@ public sealed class X3StageClockEvidenceTests
         Assert.Empty(measured);
         Assert.True(commandVisits >= 5481, $"Only {commandVisits} player command visits compared.");
         // Future projections can still have conservative estimates.
-        Assert.True(exactCpu >= 530, $"Only {exactCpu} supported sweeps matched the CPU budget.");
+        Assert.True(exactCpu >= 540, $"Only {exactCpu} supported sweeps matched the CPU budget.");
         Assert.True(exactDevice >= 541, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
     }
 

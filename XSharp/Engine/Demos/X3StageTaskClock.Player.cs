@@ -65,7 +65,21 @@ internal sealed partial class X3StageTaskClock
             bool full = charge.Phase == 10 && x.HasX3ArmUpgrade && before.Selection != 0x12 &&
                 !x.ChargedBusterActive && !game.SaberWeaponsActive &&
                 !before.Actors.Values.Any(a => a.Owner is X3FrostShieldWeapon { Charged: true });
-            if ((input.Pressed & 0x4B00) == 0 && (fire ? charge.Phase is 4 or 6 or 8 || full : charge.Phase == 0) &&
+            // Before the first charge effect, $ABDC can release the
+            // level with the old timer intact. The tap helper also
+            // owns $A8C8, so this path never adds a second countdown.
+            if (!start && !carried && charge.Phase == 2 && (!fire || charge.Counter < 19) &&
+                (input.Pressed & 0x4B80) == 0)
+            {
+                byte window = before.Command.Remaining;
+                var tap = new X3PlayerTapClock(window, (byte)(Joy(before.Command.Direction) >> 8),
+                    (byte)(window == 0 ? 0 : 2), charge.Counter, charge.Phase, 0);
+                var next = tap.Advance(fire, (byte)(input.Pressed >> 8), false, null, out _, out int setup);
+                if (next.Level == after.Charge.Phase && next.Timer == after.Charge.Counter &&
+                    next.Window == after.Command.Remaining)
+                    movement += setup;
+            }
+            else if ((input.Pressed & 0x4B00) == 0 && (fire ? charge.Phase is 4 or 6 or 8 || full : charge.Phase == 0) &&
                 ((input.Pressed & 0x80) == 0 || start))
             {
                 int setup = X3PlayerActionClock.Prepare(charge.Phase, charge.Counter, out byte phase, out byte counter, start);
