@@ -26,7 +26,14 @@ public sealed class X1FortressPlatformTests
             Assert.Equal(number == 9 ? "HoverPlatform" : X1AirportPrograms.CircuitSheet, platform.SpriteSheetName);
             Assert.Equal(number == 9 ? "Moving" : "Original", platform.CurrentAnimationName);
             Assert.Equal(Vector.NULL_VECTOR, platform.CurrentAnimation.Offset);
-            Assert.Equal(number == 9 ? -11 : -18, (platform.Hitbox.Top - platform.Origin.Y).Floor());
+            // $14 uses $86:DB98, the same primary extents as $0E.
+            // The graphic's pivot stays fixed when the solid top moves.
+            if (number == 10)
+            {
+                Assert.Equal(30, platform.Hitbox.Width.Floor());
+                Assert.Equal(12, platform.Hitbox.Height.Floor());
+            }
+            Assert.Equal(number == 9 ? -11 : -19, (platform.Hitbox.Top - platform.Origin.Y).Floor());
         }
     }
 }

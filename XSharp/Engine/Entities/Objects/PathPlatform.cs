@@ -53,7 +53,7 @@ public sealed class PathPlatformPoint : LogicalEntity
     }
 }
 
-public sealed class PathPlatform : Sprite
+public sealed class PathPlatform : Sprite, IPlayerSolidContactSource
 {
     private const string Sheet = "PathPlatform";
     private const int DeckPivot = 5;
@@ -63,6 +63,9 @@ public sealed class PathPlatform : Sprite
     public int DeckOffset { get; set; }
     public int DeckHalfHeight { get; set; } = 5;
     private int segment, remaining, elapsed;
+    private byte outside;
+    private Direction contact, wall;
+    private bool Circuit => SpriteSheetName == X1AirportPrograms.CircuitSheet;
     private Sequence sequence;
     private bool Airport => SpriteSheetName is X1AirportPrograms.CircuitSheet or X1AirportPrograms.LiftSheet;
     [XSharp.Serialization.NotSerializable]
@@ -76,6 +79,9 @@ public sealed class PathPlatform : Sprite
         {
             Engine.PrecacheX1Airport(0x5B);
             Engine.PrecacheX1Airport(0x5C);
+            if (Engine.CurrentGame == Content.OriginalGame.X1 && Engine.CurrentStage == 5 &&
+                Engine.Content.AirportPassenger.Actor is Type passenger)
+                Engine.PrecacheEntityAssets(passenger);
         }
         var sheet = Engine.CreateSpriteSheet(Sheet, true, true);
         sheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource("Sprites.Objects.Storm Eagle Platform 1.png");
@@ -149,7 +155,9 @@ public sealed class PathPlatform : Sprite
         };
     }
 
-    protected override Box GetHitbox() => (Vector.NULL_VECTOR, (-24, DeckOffset - DeckHalfHeight), (24, DeckOffset + DeckHalfHeight));
+    protected override Box GetHitbox() => Circuit
+        ? new Box(-15, -19, 30, 12)
+        : (Vector.NULL_VECTOR, (-24, DeckOffset - DeckHalfHeight), (24, DeckOffset + DeckHalfHeight));
     public override FixedSingle GetGravity() => 0;
 
     protected override void OnSpawn()
@@ -159,6 +167,8 @@ public sealed class PathPlatform : Sprite
         CheckCollisionWithWorld = false;
         CollisionData = CollisionData.SOLID;
         Steps ??= ParseRoute(Route, StartSegment, InitialFrames);
+        contact = wall = Direction.NONE;
+        outside = 0;
         segment = StartSegment;
         remaining = InitialFrames > 0 ? InitialFrames : Steps[segment].Frames;
         if (Airport)
@@ -169,6 +179,60 @@ public sealed class PathPlatform : Sprite
         }
         else if (SpriteSheetName == Sheet && CurrentAnimation != null)
             CurrentAnimation.Offset = (0, DeckOffset - DeckHalfHeight + DeckPivot);
+    }
+
+    public PlayerSolidContact GetPlayerSolidContact(Player player) =>
+        Circuit && player == Engine.Player ? new(contact, wall) { CarriesUp = Velocity.Y < 0 } : default;
+
+    public void AddResolvedSolids(Player player, EntitySet<Sprite> solids)
+    {
+        if (Circuit && player == Engine.Player) solids.Add(this);
+    }
+
+    protected override void DoPhysics()
+    {
+        if (!Circuit)
+        {
+            base.DoPhysics();
+            return;
+        }
+
+        var before = PixelOrigin;
+        Origin += Velocity;
+        bool rider = contact == Direction.DOWN;
+        contact = wall = Direction.NONE;
+        if (Engine.Player is not { Alive: true, NoClip: false, Dying: false, IsCaptured: false,
+            PlayerSpawning: false, MountedVehicle: null, CheckCollisionWithSolidSprites: true } player) return;
+
+        // $84:AB9F transfers the previous rider before testing the new
+        // position, including the last step walking off either edge.
+        if (rider) player.Origin += PixelOrigin - before;
+        var box = player.Hitbox.RoundOriginToFloor();
+        var deck = Hitbox.RoundOriginToFloor();
+        bool left = box.Center.X <= deck.Center.X, above = box.Center.Y <= deck.Center.Y;
+        int dx = (left ? box.Right - deck.Left : deck.Right - box.Left).Floor();
+        int dy = (above ? box.Bottom - deck.Top : deck.Bottom - box.Top).Floor();
+        if (dx >= 0 && dy >= 0)
+        {
+            if (dx < dy)
+            {
+                player.Origin += ((left ? -1 : 1) * System.Math.Min(8, dx), 0);
+                contact = left ? Direction.RIGHT : Direction.LEFT;
+            }
+            else if (above)
+            {
+                player.Origin -= (0, System.Math.Min(8, dy));
+                contact = Direction.DOWN;
+            }
+            else contact = Direction.UP;
+        }
+
+        // $86:DAB1 is wider and shallower. It only supplies the wall
+        // jump side, never a second chance to stand on the deck.
+        box = player.Hitbox.RoundOriginToFloor();
+        if (box.Left <= deck.Right + 8 && box.Right >= deck.Left - 8 &&
+            box.Bottom >= deck.Top + 1 && box.Top <= deck.Bottom - 1)
+            wall = box.Center.X <= deck.Center.X ? Direction.RIGHT : Direction.LEFT;
     }
 
     private void SelectPose(Vector motion)
@@ -185,6 +249,24 @@ public sealed class PathPlatform : Sprite
         Animating = false;
     }
 
+    // $83:F140..F184. Only the vertical lifts can carry a Flamer.
+    // An occupied enemy bank still consumes this return opportunity.
+    private void CheckLiftReturn()
+    {
+        var camera = Engine.Camera;
+        if (camera == null) return;
+        var next = Origin + Velocity;
+        int x = next.X.Floor() - camera.Left.Floor(), y = next.Y.Floor() - camera.Top.Floor();
+        if (x < -64 || x >= camera.Width + 64 || y < -64 || y >= camera.Height + 64)
+        {
+            if (outside < 128) outside++;
+            return;
+        }
+        bool returning = outside >= 10;
+        outside = 0;
+        if (returning) Engine.Content.AirportPassenger.TryMount?.Invoke(this);
+    }
+
     protected override void OnThink()
     {
         base.OnThink();
@@ -192,6 +274,8 @@ public sealed class PathPlatform : Sprite
         Velocity = Steps[segment].Velocity;
         if (Airport)
         {
+            if (SpriteSheetName == X1AirportPrograms.LiftSheet && Engine.CurrentStage == 5)
+                CheckLiftReturn();
             SelectPose(Velocity);
             elapsed++;
         }

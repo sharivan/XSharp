@@ -3,6 +3,7 @@ using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Items;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -57,6 +58,29 @@ public sealed class Flamer : OriginalAnimatedEnemy, IX1LegacyPlacement
         get; set;
     }
 
+    internal static void TryMount(Sprite lift)
+    {
+        // $84:A1D0 scans ID $38, including chain links after their
+        // owner dies. A second returning lift also sees a pending body.
+        foreach (var actor in Engine.Entities)
+            if (actor is Flamer or FlamerFlame && (actor.Alive || actor.Spawning) && !actor.MarkedToRemove)
+                return;
+        if (!SnesObjectPoolController.TryCreateX1Enemy<Flamer>(Engine, Vector.NULL_VECTOR, out var body, out var pool))
+            return;
+        // $83:F169 writes the link only. The first follow is on the
+        // next pass, after the attack check against the retained origin.
+        if (pool != null)
+            body.Origin += new Vector(pool.ReadRetainedWord(body.Index, 5), pool.ReadRetainedWord(body.Index, 8));
+        body.Carrier = Engine.Entities.GetReferenceTo(lift);
+        body.FollowsCarrier = true;
+        body.Spawn();
+    }
+
+    private bool Mounted => FollowsCarrier && Carrier is not null;
+    public override int ControllerPriority => Mounted ? 1 : base.ControllerPriority;
+    public override bool InitializeInCurrentUpdate => Mounted;
+    protected override bool AutomaticallyRetireOffscreen => !Mounted && base.AutomaticallyRetireOffscreen;
+
     [Precache]
     internal static void Precache()
     {
@@ -79,23 +103,42 @@ public sealed class Flamer : OriginalAnimatedEnemy, IX1LegacyPlacement
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         Motion = new(Origin, Direction, FollowsCarrier);
         OriginalAnimation = Motion.Animation;
+        if (Mounted)
+            Visible = KillOnOffscreen = false;
         // Source subtypes1..4 require a linked body; unbound level records cannot act as bodies.
         if (IsFlameSegment)
             KillOnNextFrame();
     }
     protected override void ThinkOriginalControl()
     {
-        Motion.Advance(Origin, Engine.Player?.Origin ?? Origin, Emit,
-            FollowsCarrier ? Carrier?.Target?.Origin : null);
+        Vector? anchor = null;
+        if (Mounted)
+        {
+            if (Carrier.Target is not { Alive: true, MarkedToRemove: false } deck)
+            {
+                Kill();
+                return;
+            }
+            // The lift selected this frame's motion before the enemy pass.
+            // Its position is integrated in PostThink, after the follow.
+            anchor = deck is PathPlatform ? deck.Origin + deck.Velocity : deck.Origin;
+        }
+        Motion.Advance(Origin, Engine.Player?.Origin ?? Origin, Emit, anchor);
         Origin = Motion.Origin;
         Direction = Motion.Facing;
         Velocity = Vector.NULL_VECTOR;
+        if (Mounted)
+        {
+            Visible = InX1Viewport();
+            if (FortressEmitter.OutsideRetention(Origin)) Kill();
+        }
     }
     internal bool Emit(byte part, byte distance, Direction facing)
     {
         if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 1)
             return false;
-        var flame = Engine.Entities.Create<FlamerFlame>().Target;
+        if (!SnesObjectPoolController.TryCreateX1Enemy<FlamerFlame>(Engine, Motion.Origin, out var flame, out _))
+            return false;
         flame.Owner = Engine.Entities.GetReferenceTo(this);
         flame.Motion = new(part, distance, facing);
         flame.Origin = Motion.Origin;

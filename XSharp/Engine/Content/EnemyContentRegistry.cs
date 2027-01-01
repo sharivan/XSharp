@@ -256,6 +256,16 @@ public sealed class EnemyContentRegistry
     }
 
     /// <summary>Registers a module transactionally, preserving existing content on a duplicate or invalid entry.</summary>
+    internal (Type Actor, Action<Sprite> TryMount) AirportPassenger { get; private set; }
+
+    public void RegisterAirportPassenger<T>(Action<Sprite> tryMount) where T : Entities.Enemies.Enemy
+    {
+        ArgumentNullException.ThrowIfNull(tryMount);
+        if (AirportPassenger.Actor != null)
+            throw new InvalidOperationException("An airport passenger is already registered.");
+        AirportPassenger = (typeof(T), tryMount);
+    }
+
     public void RegisterModule(IGameContentModule module)
     {
         ArgumentNullException.ThrowIfNull(module);
@@ -271,6 +281,7 @@ public sealed class EnemyContentRegistry
             playerWeapons = new(playerWeapons),
             playerEffects = new(playerEffects),
             gameControllers = new(gameControllers),
+            AirportPassenger = AirportPassenger,
             namedEntities = new(namedEntities, namedEntities.Comparer),
             X2ReadyAdmission = X2ReadyAdmission,
             X2RematchMenu = X2RematchMenu,
@@ -292,6 +303,7 @@ public sealed class EnemyContentRegistry
         playerWeapons = staged.playerWeapons;
         playerEffects = staged.playerEffects;
         gameControllers = staged.gameControllers;
+        AirportPassenger = staged.AirportPassenger;
         namedEntities = staged.namedEntities;
         X2ReadyAdmission = staged.X2ReadyAdmission;
         X2RematchMenu = staged.X2RematchMenu;
