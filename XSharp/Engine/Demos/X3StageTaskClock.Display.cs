@@ -49,6 +49,34 @@ internal sealed partial class X3StageTaskClock
         _ => 0
     };
 
+    // Command zero keeps the component if its top edge is in [-15,223].
+    // Count groups at a common height. Vertical mirroring also subtracts
+    // the component height. A horizontal mirror only changes the cost.
+    internal static int AcceptedComponents(int sheet, int pose, int count, int dy, bool inverted)
+    {
+        // All reviewed extents, including mirrors, fit in [-32,21].
+        if (dy is >= 17 and <= 202) return count;
+
+        int Row(int offset, int quantity = 1, int height = 8)
+        {
+            int top = dy + (inverted ? -offset - height : offset);
+            return top is >= -15 and < 224 ? quantity : 0;
+        }
+
+        return (sheet, pose) switch
+        {
+            (0x2A, 1) => Row(-24, 2) + Row(-20) + Row(-16, 4) + Row(-16, 1, 16)
+                + Row(-8, 4) + Row(0, 3) + Row(0, 1, 16) + Row(8) + Row(8, 2, 16) + Row(16),
+            (0x2A, 19 or 20) => Row(-5, 2) + Row(-3),
+            (0x17, 3) => Row(-4),
+            (0x17, >= 4 and <= 7) => Row(-8, 1, 16),
+            (0x17, 31) => Row(-8) + Row(-7),
+            (0x12, >= 2 and <= 5) => Row(-8, 2) + Row(0, 2),
+            (0x12, >= 6 and <= 9) => Row(-4, 2),
+            _ => 0 // Unreviewed rows retain the conservative bound.
+        };
+    }
+
     // The managed strip repeats a cell for its whole native duration.
     private static int ExplosionImage(int step) => step switch
     {
@@ -73,10 +101,7 @@ internal sealed partial class X3StageTaskClock
             records++;
             examined += count;
             mirrors += count * ((right ? 1 : 0) + (inverted ? 1 : 0));
-            // The supported component extents, including vertical mirroring,
-            // are contained in [-32,21]. Count ambiguous rows as clipped.
-            int dy = y - after.Top;
-            if (dy is >= 17 and <= 202) accepted += count;
+            accepted += AcceptedComponents(sheet, image, count, y - after.Top, inverted);
         }
 
         private void Submit(Actor actor)

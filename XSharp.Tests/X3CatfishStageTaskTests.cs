@@ -38,16 +38,16 @@ public sealed class X3CatfishStageTaskTests
                 if (game.FrameCounter == previous) held.Add(n);
                 // The CPU fronts come from the preceding completed
                 // sweep. These eight paths have a complete CPU projection.
-                var (front, records) = n switch
+                var (front, records, device) = n switch
                 {
-                    538 => (277240, 12),
-                    833 => (261124, 13),
-                    878 => (278772, 11),
-                    881 => (275596, 11),
-                    884 => (280356, 12),
-                    887 => (279026, 12),
-                    891 => (287692, 13),
-                    895 => (278396, 13),
+                    538 => (277240, 12, 8977),
+                    833 => (261124, 13, 9893),
+                    878 => (278772, 11, 9042),
+                    881 => (275596, 11, 8889),
+                    884 => (280356, 12, 8754),
+                    887 => (279026, 12, 8323),
+                    891 => (287692, 13, 8911),
+                    895 => (278396, 13, 7658),
                     _ => default
                 };
                 if (front != 0)
@@ -56,6 +56,8 @@ public sealed class X3CatfishStageTaskTests
                     Assert.NotNull(work);
                     Assert.True(front == work.Value.Front, $"Display {n}. Expected {front} CPU clocks, measured {work.Value.Front}.");
                     Assert.Equal((records, 0), (work.Value.Records, work.Value.PoseBytes));
+                    Assert.True(device == work.Value.Device,
+                        $"Display {n}. Expected {device} device cycles, measured {work.Value.Device}.");
                 }
                 observations.Position = n * ram.Length;
                 observations.ReadExactly(ram);
