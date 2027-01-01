@@ -75,9 +75,33 @@ public class NativeWallSlideDust : SpriteEffect
         animation.Set(AnimationSheet, AnimationId);
         if (AdvanceAnimationOnSpawn)
             animation.Advance();
-        SetCurrentAnimationByName(VisualAnimation, VisualFrame);
-        Animating = false;
+        BindVisual();
     }
+    private void BindVisual()
+    {
+        int frame = VisualFrame;
+        bool dust = VisualAnimation == "WallSlideEffect" &&
+            SpriteSheet?.GetFrameSequence(VisualAnimation) is { Count: 23 };
+        // The six dust images occupy repeated cells in X Effects.
+        // Other animations and compact sheets use their own indices.
+        if (dust)
+            frame = frame switch { 0 => 0, 1 => 4, 2 => 9, 3 => 14, 4 => 17, 5 => 20, _ => frame };
+        SetCurrentAnimationByName(VisualAnimation, frame);
+        Animating = false;
+        if (!dust || CurrentAnimation == null) return;
+        MirrorAnimationFromDirection = false;
+        CurrentAnimation.Mirrored = FacingRight;
+        // Centre the odd-sized crops on the integer component pivot.
+        // Image $1F positions its last six opaque dots above the pivot.
+        CurrentAnimation.Offset = animation.Frame switch
+        {
+            4 => (0, 1),
+            5 => (FacingRight ? -1 : 1, 1),
+            31 => (0, -5),
+            _ => (0, 0)
+        };
+    }
+
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();
@@ -100,8 +124,7 @@ public class NativeWallSlideDust : SpriteEffect
             Kill();
             return;
         }
-        SetCurrentAnimationByName(VisualAnimation, VisualFrame);
-        Animating = false;
+        BindVisual();
         if (rising)
             Origin += Velocity;
         SyncVisibility();

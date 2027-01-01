@@ -21,11 +21,15 @@ public sealed class X2ImportedScanoutTests
     }
 
     [EntranceVideo]
-    [InlineData("neons", 1, 260)]
-    [InlineData("burner", 1, 259)]
-    [InlineData("neons", 483, 484)]
-    [InlineData("burner", 380, 394)]
-    public void X2ImportedScanoutComparesThePresentedStageAtTheSameDisplay(string route, int first, int last)
+    [InlineData("neons", 1, 260, false)]
+    [InlineData("burner", 1, 259, false)]
+    [InlineData("neons", 483, 484, false)]
+    [InlineData("burner", 380, 394, false)]
+    [InlineData("neons", 1, 264, true)]
+    [InlineData("burner", 1, 263, true)]
+    [InlineData("neons", 483, 484, true)]
+    public void X2ImportedScanoutComparesThePresentedStageAtTheSameDisplay(string route, int first, int last,
+        bool playerBanks)
     {
         var reference = route == "neons" ? Presentation.Neons : Presentation.Burner;
         byte[] index = File.ReadAllBytes(Path.Combine(Environment.GetEnvironmentVariable(reference.DirectoryVariable)!,
@@ -35,7 +39,10 @@ public sealed class X2ImportedScanoutTests
         var movie = Bk2MovieFile.Read(Path.Combine(Environment.GetEnvironmentVariable("XSHARP_TEST_MOVIES")!,
             $"Moth Stage (begin with {route}).bk2"));
         var start = MovieSceneTrace.RequireStartup(movie);
-        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true);
+        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true)
+        {
+            IncludePlayerBanks = playerBanks
+        };
         var game = stage.Game;
         var raster = X2StageRaster.Attach(game);
         stage.LoadMovie(start);
@@ -64,7 +71,7 @@ public sealed class X2ImportedScanoutTests
                 if (route == "neons" && display is 483 or 484)
                     Assert.Equal(display == 484, game.Demo.TaskHeld);
                 Assert.True(SHA256.HashData(raster.Scanout()).AsSpan().SequenceEqual(index.AsSpan(32 * display, 32)),
-                    $"{route} RGB24 mismatch at display {display}.");
+                    $"{route} RGB24 mismatch at display {display} with player banks {playerBanks}.");
             }
         }
         finally
