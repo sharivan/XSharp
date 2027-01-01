@@ -279,6 +279,10 @@ public sealed class HangedReploid : ContentEnemy
         if (!Released && attacker is Weapon && zone == HangedReploidHitZone.None)
             return false;
         bool accepted = base.OnTakeDamage(attacker, ref damage);
+        // $01:C2A5 leaves +$27 at $80 on depletion. The last support
+        // or intact body draw still uses the actor's original palette.
+        if (accepted && damage > 0 && damage >= Health && (Released || zone == HangedReploidHitZone.Support))
+            ClearHitFlash();
         if (accepted && !Released && damage > 0 && attacker is Weapon)
         {
             motion.QueueHit(zone);

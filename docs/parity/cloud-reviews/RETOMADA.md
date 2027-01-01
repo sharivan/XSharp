@@ -95,14 +95,18 @@ lógica com as chamadas da CPU, sem deslocar o filme. Preserve a
    Ambos funcionam sem ROM. Verifique o espelho no comando da última seção.
    O [índice de 39 IDs](field-reports-2026-12-31.md) liga cada relato
    recente à implementação e ao próximo teste de jogo.
-2. Em P02, preserve a [admissão do escudo](p02-x3-carried-task-admission.md)
+2. Em P02, [a exportação do relógio](p02-x3-clock-fork.md) foi conferida
+   em Python 3.12 e 3.14 com os seis arquivos privados idênticos.
+   Preserve a [admissão do escudo](p02-x3-carried-task-admission.md)
    e a [apresentação do braço](p02-x3-frost-presentation.md). Rode
    `X3StageTaskAdmissionTests`, `X3StageClockEvidenceTests` e os controles
    de disparo. A espera em 734 já ocorre. Preserve a ordem das esferas e dos
    fragmentos. Aprofunde os custos de CPU e as submissões sem referência.
    O [mapa de rotinas](p02-x3-live-actors.md#final-sweeps-before-the-first-hold)
    e o [limite em 734](p02-x3-phase-margin.md) registram os ensaios anteriores.
-3. Em P01, use a [comparação de vídeo de Slope Jumps](../x2-moth-interrupt-boundary.md#slope-jumps-display-and-stage-palette-split)
+3. Em P01, comece pela [explosão em Neons 444](p01-x2-moth-last-hit.md#next-check).
+   Preserve os prefixos de Neons e Burner em X2ImportedScanoutTests.
+   Use a [comparação de vídeo de Slope Jumps](../x2-moth-interrupt-boundary.md#slope-jumps-display-and-stage-palette-split)
    para repetir o caso com a referência local ou reconstituí-la.
    P04 também tem um [diagnóstico reproduzível de
    Catfish](p04-x3-catfish-buster-order.md) com a ordem corrigida.
@@ -246,8 +250,10 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   Neons confere de 483 a 530 com os bancos e de 483 a 509 sem eles.
   A [caminhada de X2](p01-x2-moth-walk.md) estende os prefixos com bancos
   até 437 em Neons e 402 em Burner. Os totais sobem para 788 e 634 com
-  os bancos do jogador e 722 e 515 sem eles. Confira a cor do impacto
-  no Reploid suspenso em Neons 438 e no inimigo em Burner 403.
+  os bancos do jogador e 722 e 515 sem eles. A [cor do último impacto
+  no Reploid](p01-x2-moth-last-hit.md) leva Neons a 791/917 e 725/917.
+  Com bancos, conferem 1–443 e 483–540. Verifique a origem e as máscaras
+  de X2EnemyExplosion em 444, a diferença em 541 e a paleta em Burner 403.
   O [controle de Slope](p01-x2-moth-progress-schemas.md) separa as 318
   rotinas históricas das 179 medições adicionais de SHIELD.
 * **X2, CF-0.** A [medição das duas entradas](x2-mechaniloid.md#the-transfer-boundary)
