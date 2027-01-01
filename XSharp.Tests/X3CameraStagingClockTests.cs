@@ -8,7 +8,7 @@ namespace XSharp.Tests;
 
 public sealed class X3CameraStagingClockTests
 {
-    private static (byte[] Ram, X3Cx4Program Program) Setup()
+    internal static (byte[] Ram, X3Cx4Program Program) Setup()
     {
         var ram = X3MeterClockTests.Setup([21, 22, 8, 14, 0x57, 2, 2]);
         Convert.FromHexString("0100FCB174017F01").CopyTo(ram, 0x40);

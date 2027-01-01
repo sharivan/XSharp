@@ -39,6 +39,41 @@ class StagingVisits(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.capture()
 
+    def transfer(self):
+        return work.capture("AC", 1, self.display, self.snapshot, scatter=True)
+
+    def test_transfer_excludes_worker_grants_and_uses_the_saved_stack(self):
+        self.assertIsNone(self.transfer())
+        self.rows.pop()
+        self.memory[0x40] = self.display.low[0x40] = 2
+        self.display.low[0x44:0x46] = bytes([0x74, 1])
+        self.assertEqual(self.transfer()["Clear"], 34680)
+        self.display.low[0x44] = 0x6C
+        with self.assertRaises(ValueError):
+            self.transfer()
+        self.rows[-1] = (0x8131, 34680, 0x16C)
+        self.assertEqual(self.transfer()["Key"], "AC")
+        self.display.low[0x40] = 0
+        with self.assertRaises(ValueError):
+            self.transfer()
+        self.rows[-1] = (0x8131, 34680, 0x17F)
+        self.assertEqual(self.transfer()["Sample"], 1)
+        self.assertIsNone(self.capture())
+
+    def test_transfer_rejects_active_worker_stale_loader_and_reversed_return(self):
+        self.rows.pop()
+        self.memory[0x40] = self.display.low[0x40] = 2
+        self.display.low[0x44:0x46] = bytes([0x74, 1])
+        for data, at in ((self.memory, 0x40), (self.memory, 0x90), (self.display.low, 0x90),
+                         (self.display.low, 0x40)):
+            old, data[at] = data[at], 1
+            with self.assertRaises(ValueError):
+                self.transfer()
+            data[at] = old
+        self.rows[-1] = (0x8131, 31999, 0x174)
+        with self.assertRaises(ValueError):
+            self.transfer()
+
     def test_export_does_not_replace_existing_work_or_write_to_git(self):
         with TemporaryDirectory() as root:
             folder = Path(root)
@@ -47,6 +82,9 @@ class StagingVisits(unittest.TestCase):
             with self.assertRaises(ValueError):
                 work.export(folder, folder)
             self.assertEqual(saved.read_bytes(), b"prior")
+            (folder / "scatter.jsonl").touch()
+            with self.assertRaises(ValueError):
+                work.export(folder, folder, scatter=True)
             (folder / ".git").mkdir()
             with self.assertRaises(ValueError):
                 work.export(folder, folder / "nested")

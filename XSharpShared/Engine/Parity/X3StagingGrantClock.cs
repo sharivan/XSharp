@@ -76,13 +76,28 @@ internal ref partial struct X3TaskReturnClock
         return new(cpu, cleared, waiting ? 0x8159 : 0xB730, waiting ? 0x2BA : 0x2BF, cursor, request);
     }
 
-    // Both pointer layers are relative to $08:8623. A resumed X register
-    // must refer to a live six-byte record of this exact request group.
     private (int Cursor, int Request) StagingRequest(ReadOnlySpan<byte> image, bool first, bool waiting)
+    {
+        var (start, end) = StagingGroup(image);
+        int cursor = first ? start : Word(0x178);
+        if (cursor < start || cursor >= end || (cursor - start) % 6 != 0 ||
+            !first && !waiting && cursor == start)
+            throw new NotSupportedException("Wrong or exhausted object record.");
+        int request = image[ObjectDirectory + cursor];
+        if (waiting && request != memory[0x98])
+            throw new NotSupportedException("The request differs from the suspended worker.");
+        return (cursor, request);
+    }
+
+    private const int ObjectDirectory = 0x40623;
+
+    // Both pointer layers are relative to $08:8623. A resumed X register
+    // must refer to this group, including its terminator on release only.
+    private (int Start, int End) StagingGroup(ReadOnlySpan<byte> image)
     {
         if (image.Length < 0x48000)
             throw new InvalidDataException("Missing X3 object program directory.");
-        var bank = image[0x40623..0x48000];
+        var bank = image[ObjectDirectory..0x48000];
         static int Read(ReadOnlySpan<byte> data, int at) =>
             at <= data.Length - 2 ? BinaryPrimitives.ReadUInt16LittleEndian(data[at..]) :
                 throw new InvalidDataException("Object pointer leaves bank $08.");
@@ -107,20 +122,12 @@ internal ref partial struct X3TaskReturnClock
         if (slot != lists || selected >= System.Math.Min(lists, end))
             throw new InvalidDataException("Unknown object group.");
         int start = Read(bank, selected);
-        int cursor = first ? start : Word(0x178);
-        int request = -1;
         for (int at = start; at < bank.Length && at - start < 256 * 6; at += 6)
         {
             if (bank[at] == 0xFF)
-            {
-                if (request < 0 || !first && !waiting && cursor == start ||
-                    waiting && request != memory[0x98])
-                    throw new NotSupportedException("Wrong or exhausted object record.");
-                return (cursor, request);
-            }
+                return (start, at);
             if (bank[at] >= X3StagingWorker.DirectoryCount || at > bank.Length - 6)
                 throw new InvalidDataException("Invalid object record.");
-            if (at == cursor) request = bank[at];
         }
         throw new InvalidDataException("Unterminated object group.");
     }

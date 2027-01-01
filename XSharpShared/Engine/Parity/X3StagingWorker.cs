@@ -46,6 +46,12 @@ internal sealed class X3StagingWorker
     // spans both halves and the worker still pays the bank change cost.
     public static X3StagingWorker FromDirectory(ReadOnlySpan<byte> image, int request)
     {
+        var (offset, length) = Lookup(image, request);
+        return new(image[offset..], length, offset & 0x7FFF);
+    }
+
+    internal static (int Offset, int Length) Lookup(ReadOnlySpan<byte> image, int request)
+    {
         const int start = 0x37732;
         if ((uint)request >= DirectoryCount)
             throw new ArgumentOutOfRangeException(nameof(request));
@@ -57,7 +63,7 @@ internal sealed class X3StagingWorker
         int offset = (entry[2] & 127) * 0x8000 + (pointer & 0x7FFF);
         if (pointer < 0x8000 || offset >= image.Length || length is 0 or > 0x8000)
             throw new InvalidDataException("Invalid staging request.");
-        return new(image[offset..], length, pointer & 0x7FFF);
+        return (offset, length);
     }
 
     public X3StagingWorker(ReadOnlySpan<byte> compressed, int length, int sourceOffset = 0,

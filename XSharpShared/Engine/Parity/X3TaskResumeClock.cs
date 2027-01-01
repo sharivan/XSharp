@@ -45,8 +45,13 @@ internal ref partial struct X3TaskReturnClock
     private X3TaskResume Resume(NormalWork work, X3PadSample admitted)
     {
         X3TaskReturn acknowledgement = Yield();
+        return AfterAcknowledgement(acknowledgement, work, admitted, stack + 5);
+    }
+
+    private X3TaskResume AfterAcknowledgement(X3TaskReturn acknowledgement, NormalWork work,
+        X3PadSample admitted, int restoredStack)
+    {
         X3BlockedNmi? discarded = acknowledgement.Interrupt?.BlockedHandler;
-        int restoredStack = stack + 5;
         if (discarded.HasValue)
         {
             // $812E has erased the post. Wait for the following field's

@@ -144,7 +144,12 @@ internal ref partial struct X3TaskReturnClock
         Step(0x8181, 22, 6);
         Step(0x811B, 22, 6);
 
-        for (int offset = loader ? 0x20 : 0x10; ; offset += 0x10)
+        return Scan(loader ? 0x20 : 0x10);
+    }
+
+    private X3TaskReturn Scan(int start)
+    {
+        for (int offset = start; ; offset += 0x10)
         {
             Step(0x811C, 14, 6, implied: true); // TXA
             Step(0x811D, 14, 6, implied: true); // CLC
