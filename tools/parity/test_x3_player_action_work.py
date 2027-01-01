@@ -129,6 +129,32 @@ class PlayerActionChecks(unittest.TestCase):
                                if trace.cpu.word(page + 10) == 0x010B]
                     self.assertEqual([0x1818 + 32 * occupied] if marker and occupied < 40 else [], spawned)
 
+    def test_walk_lead_in_releases_without_moving_and_can_restore_the_firing_strip(self):
+        # Entry, entry as the firing timer clears, an ordinary step
+        # and the final decrement of +4E. The latter skips both services.
+        for start, arm, count, ticks, right, left in (
+                (True, False, 0, 59, 4410, 4394), (True, True, 0, 1, 5550, 5534),
+                (False, False, 4, 7, 1722, 1674), (False, False, 1, 4, 882, 828)):
+            for facing_left in (False, True):
+                with self.subTest(start=start, arm=arm, count=count, facing_left=facing_left):
+                    speed = 0 if start else -256 if facing_left else 256
+                    trace, clocks, _ = self.visit({
+                        2: 2, 3: 0 if start else 2, 5: 20, 8: 40, 0x0F: 128 if arm or not start else 0,
+                        0x11: 0x22 if facing_left else 0x62, 0x13: ticks, 0x14: 0x4E if arm else 0xBD if start else 0x13,
+                        0x15: 0xCF if arm else 0xCE if start else 0xD0, 0x17: 0xB2 if arm else 0 if start else 81,
+                        0x1A: 0, 0x1B: speed >> 8 & 255, 0x37: 2 if facing_left else 1, 0x4E: count,
+                        0x50: 0 if arm else 255, 0x57: 0, 0x58: 0, 0x69: 0 if facing_left else 64,
+                        0x6F: 0 if arm else 80, 0x75: 0 if arm else 6, 0x09CC: 3})
+                    begin, end = (trace.index(pc) for pc in (0x048241, 0x048244))
+                    self.assertEqual(left if facing_left else right, sum(clocks[begin+1:end]))
+                    self.assertEqual(4 if count == 1 else 2, trace.cpu.byte(0x09DA))
+                    self.assertEqual(4 if start else count-1, trace.cpu.byte(0x0A26))
+                    self.assertEqual(81, trace.cpu.byte(0x09EF) & 127)
+                    self.assertEqual(8 if arm else 7 if start else ticks - (count != 1), trace.cpu.byte(0x09EB))
+                    self.assertEqual(count != 1, 0x02D7F3 in trace)
+                    self.assertEqual(count != 1 and not arm, 0x04B94A in trace)
+                    self.assertEqual(start + arm, trace.count(0x04B967))
+
     def test_walk_entry_seeds_speed_before_selecting_the_new_direction(self):
         for was_left in (False, True):
             for left in (False, True):

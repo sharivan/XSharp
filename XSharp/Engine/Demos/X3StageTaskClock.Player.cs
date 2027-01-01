@@ -22,6 +22,13 @@ internal sealed partial class X3StageTaskClock
             if (rise && (!carried || now.Right || now.Image != 32 || old.Image != 59 || old.Motion.Vx != 0 ||
                 old.Motion.Vy <= 64 || now.Motion.Vy != old.Motion.Vy - 64 || (input.Held & 0x8080) != 0x8080))
                 return false;
+            bool preWalk = before.Movement == PlayerState.PRE_WALK;
+            bool walking = preWalk && after.Movement == PlayerState.WALK;
+            if (preWalk && (carried || now.Image != 81 || old.Right != now.Right ||
+                now.Motion.Vx != (now.Right ? 256 : -256) ||
+                (old.Image == 81 ? old.Motion.Vx != now.Motion.Vx :
+                    old.Image is not (0 or 50) || old.Motion.Vx != 0 || walking)))
+                return false;
             bool release = after.Movement == PlayerState.POST_DASH;
             bool recover = before.Movement == PlayerState.POST_DASH;
             // Neither short exit calls the horizontal integrator. The
@@ -33,7 +40,7 @@ internal sealed partial class X3StageTaskClock
                 return false;
             bool dash = release || !rise && !recover && x.Dashing;
             bool start = dash && before.Movement == PlayerState.WALK;
-            byte action = (byte)(rise ? 6 : release ? 0x20 : dash ? 0x14 : 4);
+            byte action = (byte)(rise ? 6 : release ? 0x20 : dash ? 0x14 : preWalk && !walking ? 2 : 4);
             byte facing = (byte)(now.Right ? 0x62 : 0x22);
             ushort box = (ushort)(dash ? 0xB418 : 0xB404);
             if (x.PlayingX3Zero || x.MountedVehicle != null || x.Underwater || x.InputLocked ||
@@ -41,7 +48,7 @@ internal sealed partial class X3StageTaskClock
                 (input.Held & 0x300) != (now.Right ? 0x100 : 0x200) || (input.Pressed & 0xC030) != 0)
                 return false;
             target = Box(now, facing, box);
-            var step = release || recover ? old.Motion : Move(PlayerPage, old.Motion with { Vx = now.Motion.Vx },
+            var step = release || recover || walking ? old.Motion : Move(PlayerPage, old.Motion with { Vx = now.Motion.Vx },
                 rise ? X3MotionKind.SubtractBoth : X3MotionKind.HorizontalOnly, ay: (byte)(rise ? 64 : 0));
             if (step.X != now.Motion.X || rise && step.Y != now.Motion.Y ||
                 Terrain(PlayerPage, old, now, box, (byte)(rise ? 8 : 0)) != (rise ? 0 : 4)) return false;
@@ -112,6 +119,32 @@ internal sealed partial class X3StageTaskClock
                 movement += 318 + 500 + 204 + 62 + 42 + 46 + 354 + 40 + 168 + 62 + 42;
                 display += X3AnimationStart.BaseCycles;
             }
+            if (preWalk)
+            {
+                // $04:8379 seeds one-pixel velocity on entry. At
+                // $83D2 the last decrement of +4E selects walking
+                // without advancing the position or strip.
+                bool startStrip = old.Image != 81;
+                bool armReturn = old.Image == 50;
+                movement += walking ? 828 : 1062;
+                if (now.Right) movement += 54;
+                if (startStrip)
+                {
+                    rebindArmor = true;
+                    movement += 1542 - (now.Right ? 32 : 0);
+                    display += X3AnimationStart.BaseCycles;
+                }
+                // $04:A619 restores the strip after the last firing
+                // tick. This second installation leaves all eight ticks.
+                if (armReturn)
+                {
+                    movement += 194;
+                    display += X3AnimationStart.BaseCycles;
+                }
+                else if (!walking) Tick(PlayerPage, old, now, startStrip);
+                return DisplayPlayer(old, now);
+            }
+
             bool enterWalk = !rise && !dash && before.Movement == PlayerState.WALK &&
                 now.Image == 3 && old.Image is < 3 or > 12;
             if (enterWalk)
@@ -220,7 +253,7 @@ internal sealed partial class X3StageTaskClock
         26 => [16, 16, 3],
         43 => [16, 16, 4],
         4 => [15, 13],
-        5 or 6 or 12 => [16, 15],
+        5 or 6 or 12 or 81 => [16, 15],
         7 => [15, 14],
         8 => [15, 10],
         9 => [15, 12],
