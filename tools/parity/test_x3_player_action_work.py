@@ -323,3 +323,36 @@ class PlayerActionChecks(unittest.TestCase):
                 tick = trace.index(0x04B94A)
                 self.assertEqual(work, sum(clocks[tick:trace.index(0x04B8FF, tick)]))
                 self.assertEqual((image, remaining), (trace.cpu.byte(0x09EF), trace.cpu.byte(0x09EB)))
+
+    def test_protection_blinks_before_the_last_decrement_even_with_a_live_parent(self):
+        for protection in (0, 1, 2, 3, 37, 38, 42, 60):
+            for held in (False, True):
+                with self.subTest(protection=protection, held=held):
+                    fields = {0x6B: protection, 0x30: int(protection > 0), 0x0E: 1, 0x7D: 1,
+                              0x58: 0, 0x57: 201, 0x37: 65 if held else 1}
+                    trace, clocks, _ = self.visit(fields)
+                    start, end, arm, resume = (trace.index(pc) for pc in
+                                               (0x048054, 0x048241, 0x04AF13, 0x04AB6A))
+                    extra = 268 if protection == 1 else 198 if protection else 0
+                    self.assertEqual(2498 + extra, sum(clocks[start:arm]) + sum(clocks[resume:end+1]))
+                    self.assertEqual((max(0, protection-1), int(not protection or protection & 1),
+                                      int(protection > 1)),
+                                     tuple(trace.cpu.byte(0x09D8+i) for i in (0x6B, 0x0E, 0x30)))
+
+    def test_protected_contact_skips_the_pair_at_the_sampled_gate(self):
+        body = 0x0DD8
+        for gate in (0, 1, 2, 8, 11):
+            with self.subTest(gate=gate):
+                p = Probe(self.image, d=body, db=6)
+                for a, v in ((body+5, 142), (body+8, 84), (body+32, 0xBDC3),
+                             (0x09DD, 16), (0x09E0, 64), (0x09F8, 0xB404)):
+                    p.put(a, v, 2)
+                for a, v in ((body, 1), (body+1, 2), (body+14, 129), (body+17, 45), (body+39, 12),
+                             (0x0A62, gate), (0x09D8, 1), (0x09D9, 2), (0x09E6, 1), (0x09FF, 22)):
+                    p.put(a, v)
+                p.trace = trace = CameraTrace(p)
+                p.run(0x04CB31, limit=990)
+                clocks = [cost(*op, pc) for op, pc in zip(trace.operations, trace[1:] + [p.pc])]
+                pair = sum(sum(clocks[a:b]) for a, b, *_ in trace.collisions.calls)
+                self.assertEqual(int(gate == 0), len(trace.collisions.calls))
+                self.assertEqual(358 if gate else 454, sum(clocks)-pair)

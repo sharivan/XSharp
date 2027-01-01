@@ -121,7 +121,9 @@ public sealed class X3StageClockEvidenceTests
             3168, 3169, 3172, 3173, 3174, 3175, 3176, 3177, 3178, 5012, // Detached ice.
             4138, // Cancellation without the timeout lock.
             2436, 2437, 2438, 2439, 2440, 2441, // Armed walk, timer expiry and ordinary cell.
-            2844, 2876, 2877, 2878, 2879, 3158, 3979, 4002, 4015, 4075 // Both directions and entries.
+            2844, 2876, 2877, 2878, 2879, 3158, 3979, 4002, 4015, 4075, // Both directions and entries.
+            1100, 1803, 3610, 3614, 3615, // Stride starts and protected contacts.
+            4220, 4221, 4222, 4225, 4229, 4233, 4234, 4238, 4239, 4242, 4243, 4248 // Intact patrol.
         ];
         foreach (int task in exact) Assert.Contains(task, measured.Keys);
         Assert.Contains(2910, measured.Keys);
@@ -163,8 +165,8 @@ public sealed class X3StageClockEvidenceTests
         Assert.Empty(measured);
         Assert.True(commandVisits >= 5481, $"Only {commandVisits} player command visits compared.");
         // Future projections can still have conservative estimates.
-        Assert.True(exactCpu >= 2909, $"Only {exactCpu} supported sweeps matched the CPU budget.");
-        Assert.True(exactDevice >= 2913, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
+        Assert.True(exactCpu >= 3434, $"Only {exactCpu} supported sweeps matched the CPU budget.");
+        Assert.True(exactDevice >= 3440, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
     }
 
     private static ushort Word(byte[] ram, int at) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(at));

@@ -67,6 +67,19 @@ internal sealed partial class X3StageTaskClock
         private X3ActorCollider target;
         private static X3ActorCollider Box(Actor actor, byte flags, ushort descriptor) => new(actor.X, actor.Y, flags, descriptor);
 
+        private bool protectedContact;
+
+        private bool TouchesPlayer(ushort page, X3ActorCollider first)
+        {
+            // $04:CB46 sees the gate sampled before the decrement,
+            // even when the last tick cleared +$30. The hostile actor
+            // costs include 454 outside the pair. $CB59 takes 358.
+            // Pickups and the gravity platform call Pair directly.
+            if (!protectedContact) return Pair(page, first).Hit;
+            bodies -= 454 - 358;
+            return false;
+        }
+
         private X3PairResult Pair(ushort page, X3ActorCollider first)
         {
             var hit = new X3ActorPairClock(page, first, target).Advance(Boxes, out int cost);

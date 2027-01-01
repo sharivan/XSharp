@@ -29,7 +29,7 @@ internal sealed partial class X3StageTaskClock
             // scripts advance immediately after being installed.
             Tick(page, old, now, arc.Volley == 1 && next == 0);
             var box = arc.Stage == 0x80 ? Box(now, side, 0xD15F) : Box(now, (byte)(side | 128), 0xD173);
-            if (old.Visible && Pair(page, box).Hit || !Draw(page, now, now)) return false;
+            if (old.Visible && TouchesPlayer(page, box) || !Draw(page, now, now)) return false;
             bodies += step.CpuMasterCycles;
             return true;
         }
@@ -61,7 +61,7 @@ internal sealed partial class X3StageTaskClock
             else if (rotor is not (2 or 4) || (rotor == 4) != (now.Enemy.Phase == 4)) return false;
             var box = Box(now, side, 0xBCD3);
             ushort winner = Winner(page, old, box);
-            if (winner == 0 && old.Visible && Pair(page, box).Hit) return false;
+            if (winner == 0 && old.Visible && TouchesPlayer(page, box)) return false;
             // Losing the rotor installs $3F:85F7 before the tick.
             // The new six-tick image counts down without advancing.
             Tick(page, old, now, rotor == 4);

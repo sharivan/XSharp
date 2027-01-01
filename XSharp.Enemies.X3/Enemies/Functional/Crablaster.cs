@@ -18,6 +18,7 @@ public sealed class Crablaster : OriginalAnimatedEnemy, IX3WeaponTarget, IMovieA
     X3TaskActor IX3TaskActor.Visit => new(0x11, (byte)(pendingDeath ? 4 : 2),
         phase == Phase.Volley ? timer : 0, Stage: dropRow)
     {
+        PatrolShifted = shifted,
         PatrolPause = pendingDeath || retiring || ShellBroken || DrillTicks != 0 ? null :
             phase == Phase.Rest ? (byte)rest : phase == Phase.Walk ? (byte)0 : null
     };

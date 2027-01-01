@@ -274,6 +274,7 @@ internal sealed partial class X3StageTaskClock
         public SnesBusterChargeControl.State Charge;
         public byte FirstReserve;
         public bool WalkingResume;
+        public int Protection;
         public PlayerState Movement;
 
         public bool Read(BaseEngine game, bool opening, Scene previous = null)
@@ -286,6 +287,7 @@ internal sealed partial class X3StageTaskClock
             Left = camera.Left.Floor();
             Top = camera.Top.Floor();
             WalkingResume = player.WalkingResumeUpdatesRemaining != 0;
+            Protection = player.RemainingInvincibilityFrames;
             // $01:D809 starts with the first imported tank. Do not
             // substitute the free space from any later slot.
             FirstReserve = 0;

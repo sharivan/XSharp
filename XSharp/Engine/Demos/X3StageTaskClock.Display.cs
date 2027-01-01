@@ -56,7 +56,7 @@ internal sealed partial class X3StageTaskClock
         },
         0x9E => pose switch { 2 => 7, 3 => 10, 4 => 8, >= 12 and <= 15 => 1, _ => 0 },
         0x3A when pose is 7 or 8 => 1,
-        0x20 => pose switch { 0 => 22, >= 17 and <= 20 => 2, 11 or 12 or 33 => 1, _ => 0 },
+        0x20 => pose switch { 0 or (>= 2 and <= 9) => 22, >= 17 and <= 20 => 2, 11 or 12 or 33 => 1, _ => 0 },
         0x41 when pose == 1 => 4,
         0x2A when pose == 1 => 20,
         0x2A when pose is 19 or 20 => 3,
@@ -187,6 +187,21 @@ internal sealed partial class X3StageTaskClock
                 + Row(-7, 2) + Row(-5, 2) + Row(-1, 2),
             (0x10, 39 or 40) => Row(-19) + Row(-13, 1, 16) + Row(-9, 1, 16)
                 + Row(-6, 2) + Row(-1, 2) + (pose == 39 ? Row(-13, 2) + Row(-5, 2) : 0),
+            (0x20, 0) => Row(-18, 2) + Row(-10, 6) + Row(-2, 2, 16) + Row(1, 4) + Row(4, 4) + Row(8, 4),
+            (0x20, 2) => Row(-18, 2) + Row(-10, 6) + Row(-2, 2, 16)
+                + Row(-1) + Row(1, 4) + Row(4, 3) + Row(5, 2) + Row(8, 2),
+            (0x20, 3) => Row(-18, 2) + Row(-10, 6) + Row(-2, 2, 16)
+                + Row(0, 2) + Row(1, 2) + Row(2) + Row(4, 5) + Row(8, 2),
+            (0x20, 4) => Row(-18, 2) + Row(-10, 6) + Row(-2, 2, 16)
+                + Row(1, 2) + Row(2, 2) + Row(3) + Row(4, 2) + Row(5) + Row(6, 2) + Row(8, 2),
+            (0x20, 5 or 7) => Row(-19, 2) + Row(-11, 6) + Row(-3, 2, 16)
+                + Row(1, 2) + Row(2, 2) + Row(4, 4) + Row(8, 4),
+            (0x20, 6) => Row(-20, 2) + Row(-12, 6) + Row(-4, 2, 16)
+                + Row(1, 2) + Row(2, 2) + Row(3, 2) + Row(4, 2) + Row(8, 4),
+            (0x20, 8) => Row(-18, 2) + Row(-10, 6) + Row(-2, 2, 16)
+                + Row(0) + Row(1, 2) + Row(2, 2) + Row(4, 3) + Row(6, 2) + Row(8, 2),
+            (0x20, 9) => Row(-17, 2) + Row(-9, 6) + Row(-1, 2, 16)
+                + Row(-1) + Row(0) + Row(1, 3) + Row(4, 5) + Row(8, 2),
             (0x20, 17) => Row(-3, 2),
             (9, 9 or 11) => Row(-7, 1, 16),
             (9, 10 or 12) => Row(-8, 1, 16),

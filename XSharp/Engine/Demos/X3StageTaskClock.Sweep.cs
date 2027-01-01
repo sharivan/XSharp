@@ -557,7 +557,7 @@ internal sealed partial class X3StageTaskClock
                 parent.Enemy.Family != 6 || !parent.Visible ||
                 !Check(page, now, X3WindowKind.Lifetime)) return false;
             Tick(page, old, now);
-            if (old.Visible && Pair(page, Box(now, side, 0xD17D)).Hit) return false;
+            if (old.Visible && TouchesPlayer(page, Box(now, side, 0xD17D))) return false;
             bool draw = Draw(page, now, now);
             var motion = parent.Motion;
             var anchor = new X3ArcParent(2, parent.Enemy.Phase, 1, motion.X, motion.Y, motion.Vx, motion.Vy, false);

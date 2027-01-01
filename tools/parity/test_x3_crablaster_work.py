@@ -127,3 +127,35 @@ class CrablasterWork(unittest.TestCase):
         for n, work in ((243, 1396), (290, 4260)):
             clocks, _, call = self.visit(n, lambda p: p.put(p.d+55, 257, 2))
             self.assertEqual((clocks, call["Spawns"], call["Commands"]), (work, [], []))
+
+    def test_intact_patrol_shifts_only_once_per_marked_cell(self):
+        body = 0x0DD8
+        for right in (False, True):
+            for inverted in (False, True):
+                step, movement = (-2, 1798) if right else (2, 1744)
+                for pose, ticks, latch, work, after, shifted, dx in (
+                        (2, 4, 0, 1386, 2, 0, 0), (4, 1, 0, 1386, 5, 0, 0),
+                        (5, 1, 0, movement, 6, 1, step), (6, 5, 1, 1390, 6, 1, 0),
+                        (6, 2, 1, 1414, 6, 0, 0), (6, 1, 0, movement, 7, 1, step),
+                        (7, 2, 1, 1414, 7, 0, 0), (7, 1, 0, 1386, 8, 0, 0),
+                        (9, 1, 0, 2714, 0, 0, 0)):
+                    with self.subTest(right=right, inverted=inverted, pose=pose, ticks=ticks):
+                        p = Probe(self.image, d=body, db=6)
+                        flags = 45 + (64 if right else 0) + (128 if inverted else 0)
+                        for offset, value in ((0, 1), (1, 2), (5, 128), (8, 96), (10, 17), (14, 129),
+                                              (15, 2 if pose in (6, 7) else 0), (16, flags), (17, flags), (18, 6),
+                                              (19, ticks), (22, 32), (23, pose | 128), (24, 128), (39, 12),
+                                              (53, latch), (57, 1)):
+                            p.put(body+offset, value)
+                        for address, value in ((body+20, 0x90FD+3*(pose-2)), (body+32, 0xBDC3),
+                                               (0x09DD, 16), (0x09E0, 64), (0x09F8, 0xB404)):
+                            p.put(address, value, 2)
+                        p.trace = trace = CameraTrace(p)
+                        p.run(0x07B68F, limit=4500)
+                        clocks = [cost(*op, pc) for op, pc in zip(trace.operations, trace[1:] + [p.pc])]
+                        services = trace.display.calls, trace.visibility.calls, trace.collisions.calls
+                        self.assertEqual((1, 1, 2), tuple(map(len, services)))
+                        nested = sum(sum(clocks[a:b]) for calls in services for a, b, *_ in calls)
+                        self.assertEqual(work, sum(clocks)-nested)
+                        self.assertEqual((after, shifted, 128 + dx, 9 if after == 0 else 0),
+                                         (p.byte(body+23) & 127, p.byte(body+53), p.word(body+5), p.byte(body+54)))

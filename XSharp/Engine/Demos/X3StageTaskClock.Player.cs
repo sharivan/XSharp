@@ -107,6 +107,14 @@ internal sealed partial class X3StageTaskClock
             X3SweepServiceClock.FinishPlayer(0, now.Y, Word(state, 0x1E6A), out post);
 
             movement = X3PlayerActionClock.Cleanup(0, out _);
+            // $04:81EC samples the old timer for +$0E. The last
+            // decrement also restores visibility and clears +$30.
+            if (before.Protection > 0)
+            {
+                if (after.Protection != before.Protection - 1) return false;
+                movement += before.Protection == 1 ? 268 : 198;
+                protectedContact = true;
+            }
             bool fire = (input.Held & 0x4000) != 0;
             // A full charge can keep its previous counter when $AB6A
             // returns early for a charged weapon or the $12 selection.
@@ -127,7 +135,8 @@ internal sealed partial class X3StageTaskClock
                     next.Window == after.Command.Remaining)
                     movement += setup;
             }
-            else if ((input.Pressed & 0x4B00) == 0 && (fire ? charge.Phase is 4 or 6 or 8 || full : charge.Phase == 0) &&
+            else if ((input.Pressed & 0x4B00) == 0 &&
+                (fire ? charge.Phase is 4 or 6 or 8 || full || carried && charge.Phase == 0 : charge.Phase == 0) &&
                 ((input.Pressed & 0x80) == 0 || start))
             {
                 int setup = X3PlayerActionClock.Prepare(charge.Phase, charge.Counter, out byte phase, out byte counter, start);
@@ -138,7 +147,9 @@ internal sealed partial class X3StageTaskClock
                 // $04:C9ED uses the incoming facing, before the dash
                 // selects its direction at $AF79.
                 if (start && !old.Right) movement += 24;
-                if ((carried || airDash) && !fire && charge.Phase == 0 && after.Charge.Phase == 0)
+                // +$7D returns before reading held fire while the parent
+                // still owns its slot, even during the fragment wait.
+                if ((carried || airDash && !fire) && charge.Phase == 0 && after.Charge.Phase == 0)
                     movement += X3PlayerActionClock.PrepareCarried(start);
                 else if (!carried && phase == after.Charge.Phase && counter == after.Charge.Counter)
                     movement += setup;
@@ -314,7 +325,8 @@ internal sealed partial class X3StageTaskClock
                 // $04:BC95 producer only. DMA belongs to the next post.
                 if (packets != 0) display += 1100 * packets - 18;
             }
-            Submit(0, now.Image, now.Y, now.Right, false);
+            if (before.Protection == 0 || (before.Protection & 1) != 0)
+                Submit(0, now.Image, now.Y, now.Right, false);
             return true;
         }
 

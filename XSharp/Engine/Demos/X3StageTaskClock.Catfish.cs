@@ -209,7 +209,7 @@ internal sealed partial class X3StageTaskClock
                 Move(page, old.Motion, X3MotionKind.SubtractBoth) != now.Motion) return false;
             bodies += cost;
             Direct(0, 0);
-            if (entry.Submitted && Pair(page, Box(now, Facing(now), 0xD1F9)).Hit) return false;
+            if (entry.Submitted && TouchesPlayer(page, Box(now, Facing(now), 0xD1F9))) return false;
             Tick(page, old, now);
             if (Check(page, now, X3WindowKind.Ordinary) != now.Visible) return false;
             if (now.Visible) Submit(0x20, now.Image, now.Y, now.Right, now.Owner is Sprite { UpsideDown: true });
@@ -222,8 +222,10 @@ internal sealed partial class X3StageTaskClock
 
         private bool IntactCrab(ushort page, Actor old, Actor now)
         {
-            if (old.Enemy.Phase != 2 || now.Motion != old.Motion || now.Health != 12 || now.Health != old.Health ||
+            if (old.Enemy.Phase != 2 || now.Health != 12 || now.Health != old.Health ||
                 !CrabReady(old) || !now.Visible || !Check(page, old, X3WindowKind.Ordinary)) return false;
+            var destination = old.Motion;
+            bool start = false;
             // $07:B817 exits the second volley before the walk
             // marker at $B766. $B786 checks terrain only on expiry.
             int countdown;
@@ -235,6 +237,34 @@ internal sealed partial class X3StageTaskClock
                 case (null, 0) when old.Enemy.Volley == 1:
                     countdown = 330 + 106;
                     break;
+                case (1, 0) when now.Image == 2 && now.Right == old.Right:
+                    // $07:B8F6 tests clearance, then support, before
+                    // binding the first stride after the ordinary tick.
+                    if (now.Owner is Sprite { UpsideDown: true }) return false;
+                    sbyte x = (sbyte)(old.Right ? -24 : 24);
+                    if ((Material(old.X + x, old.Y + 9) & 3) != 0 ||
+                        (Material(old.X + x, old.Y + 17) & 7) == 0) return false;
+                    Direct(x, 9);
+                    Direct(x, 17);
+                    countdown = 1582 + (old.Right ? 10 : 0);
+                    display += X3AnimationStart.BaseCycles;
+                    start = true;
+                    break;
+                case (0, 0) when now.Image is >= 2 and <= 9 && now.Right == old.Right:
+                    // $07:B8C4 reads +$35 after the animation tick.
+                    // The two marked cells each move once. On their
+                    // penultimate tick $B8EE clears the latch again.
+                    if (old.Enemy.PatrolShifted)
+                        countdown = now.Enemy.PatrolShifted ? 430 : 454;
+                    else if (now.Enemy.PatrolShifted)
+                    {
+                        if (now.Image is not (6 or 7)) return false;
+                        int dx = old.Right ? -2 : 2;
+                        destination = destination with { X = (destination.X + dx * 256) & 0xFFFFFF };
+                        countdown = 784 + (old.Right ? 54 : 0);
+                    }
+                    else countdown = 426;
+                    break;
                 case (0, 9) when now.Image == 0:
                     countdown = 576;
                     display += X3AnimationStart.BaseCycles;
@@ -245,9 +275,10 @@ internal sealed partial class X3StageTaskClock
                 default:
                     return false;
             }
+            if (now.Motion != destination) return false;
             var box = Box(now, Facing(now), 0xBDC3);
-            if (!Scan(page, now, box) || Pair(page, box).Hit) return false;
-            Tick(page, old, now);
+            if (!Scan(page, now, box) || TouchesPlayer(page, box)) return false;
+            Tick(page, old, now, start);
             bodies += 228 + 108 + countdown + 434 + 190;
             Submit(0x20, now.Image, now.Y, now.Right, now.Owner is Sprite { UpsideDown: true });
             return true;
@@ -331,7 +362,7 @@ internal sealed partial class X3StageTaskClock
                 !Check(page, now, X3WindowKind.Lifetime)) return false;
             var box = Box(now, (byte)(now.Right ? 0x6B : 0x2B), 0xC0A9);
             if (!Scan(page, now, box with { Descriptor = 0xC095 }) || !Scan(page, now, box) ||
-                now.Visible && Pair(page, box).Hit) return false;
+                now.Visible && TouchesPlayer(page, box)) return false;
             // $04:CB3C skips the player pair after leaving the window.
             bodies += cost - (now.Visible ? 0 : 246);
             Tick(page, old, now);
