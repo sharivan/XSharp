@@ -20,7 +20,12 @@ internal sealed partial class X3StageTaskClock
             bool rise = after.Movement is PlayerState.JUMP or PlayerState.GOING_UP;
             bool airDash = before.HorizontalAirDash;
             bool dashExpiry = airDash && x.ArmorAirDashAction == 0x56;
-            bool fall = !airDash && before.Movement == PlayerState.FALL;
+            bool airRecovery = before.AirRecovery.HasValue;
+            bool firstRecovery = before.AirRecovery == 8;
+            bool expired = before.AirRecovery == 1;
+            bool steering = (input.Held & 0x300) != 0;
+            bool exitRecovery = airRecovery && (expired || steering);
+            bool fall = !airDash && !airRecovery && before.Movement == PlayerState.FALL;
             bool carried = before.Actors.Values.Any(a => a.Carried);
             bool freeArm = old.Image is >= 23 and <= 25 && before.Actors.Values.Any(a => a.Carried && a.WaitingForIce);
             bool idle = before.Movement == PlayerState.STAND;
@@ -42,7 +47,14 @@ internal sealed partial class X3StageTaskClock
                 old.Motion.Vy <= -1408 || now.Motion.Vy != old.Motion.Vy - 64 || old.Image is < 51 or > 53 ||
                 before.Ticks is not > 0 || !carried || charge.Phase != 0 || after.Charge.Phase != 0))
                 return false;
-            bool airborne = rise || cancel || fall || airDash || hurt;
+            bool airborne = rise || cancel || fall || airDash || airRecovery || hurt;
+            if (airRecovery && (before.Movement != PlayerState.FALL || after.Movement != PlayerState.FALL ||
+                !carried || old.Right != now.Right || now.Motion.Vx != 0 ||
+                old.Image != (firstRecovery ? 59 : 57) || now.Image != 57 ||
+                (input.Held & 0x4880) != 0x80 || before.AirRecovery is < 1 or > 8 ||
+                (exitRecovery ? after.AirRecovery.HasValue : after.AirRecovery != before.AirRecovery - 1) ||
+                now.Motion.Vy != (firstRecovery ? 0 : old.Motion.Vy) - (exitRecovery ? 0 : 64)))
+                return false;
             if (airDash && (before.Movement != PlayerState.FALL || after.Movement != PlayerState.FALL ||
                 !after.HorizontalAirDash && !dashExpiry || old.Right != now.Right || old.Motion.Vx != now.Motion.Vx ||
                 old.Motion.Vy != now.Motion.Vy || old.Image is < 57 or > 59 || now.Image is < 57 or > 59 ||
@@ -50,7 +62,7 @@ internal sealed partial class X3StageTaskClock
                 !before.Actors.Values.Any(a => a.Owner is X3FrostShieldWeapon) ||
                 charge.Phase != 0 || after.Charge.Phase != 0 || dashExpiry != (x.ArmorAirDashState.Timer == 255)))
                 return false;
-            bool coast = fall && now.Motion.Vx == 0 && (input.Held & 0x300) == 0;
+            bool coast = (fall || airRecovery) && now.Motion.Vx == 0 && !steering;
             bool neutralFall = fall && old.Image is >= 25 and <= 27 && now.Image is >= 25 and <= 27;
             bool resumeFall = fall && old.Image == 57 && now.Image == 27 && old.Motion.Vx == 0;
             if (fall)
@@ -98,7 +110,7 @@ internal sealed partial class X3StageTaskClock
                 return false;
             bool dash = release || !idle && !airborne && !recover && x.Dashing;
             bool start = dash && before.Movement == PlayerState.WALK;
-            byte action = (byte)(hurt ? 0x0E : airDash ? 0x54 : idle ? 0 : fall || cancel ? 8 : rise ? 6 : release ? 0x20 : dash ? 0x14 : preWalk && !walking ? 2 : 4);
+            byte action = (byte)(hurt ? 0x0E : airDash ? 0x54 : airRecovery ? exitRecovery ? 8 : 0x56 : idle ? 0 : fall || cancel ? 8 : rise ? 6 : release ? 0x20 : dash ? 0x14 : preWalk && !walking ? 2 : 4);
             byte facing = (byte)(now.Right ? 0x62 : 0x22);
             ushort box = (ushort)(dash || airDash ? 0xB418 : 0xB404);
             if (x.PlayingX3Zero || x.MountedVehicle != null || x.Underwater || x.InputLocked ||
@@ -106,8 +118,8 @@ internal sealed partial class X3StageTaskClock
                 !idle && !coast && !airDash && !hurt && (input.Held & 0x300) != (now.Right ? 0x100 : 0x200) || (input.Pressed & 0xC030) != 0)
                 return false;
             target = Box(now, facing, box);
-            var startMotion = old.Motion with { Vx = now.Motion.Vx, Vy = cancel ? (short)0 : old.Motion.Vy };
-            var step = idle || release || recover || walking ? old.Motion : Move(PlayerPage, startMotion,
+            var startMotion = old.Motion with { Vx = now.Motion.Vx, Vy = cancel || firstRecovery ? (short)0 : old.Motion.Vy };
+            var step = idle || release || recover || walking || exitRecovery ? old.Motion : Move(PlayerPage, startMotion,
                 airborne && !airDash ? X3MotionKind.SubtractBoth : X3MotionKind.HorizontalOnly, ay: (byte)(airborne ? 64 : 0));
             if (step.X != now.Motion.X || airborne && step.Y != now.Motion.Y ||
                 Terrain(PlayerPage, old, now, box, (byte)(airborne ? 8 : 0)) != (airborne ? 0 : 4)) return false;
@@ -126,7 +138,7 @@ internal sealed partial class X3StageTaskClock
                 (byte)(airborne ? 64 : 0), 0, 0, 0, input.Held, input.Pressed, 0, 0), out var entry);
             byte active = (byte)before.Actors.Keys.Count(p => p is >= 0x10D8 and < 0x1318);
             byte shards = (byte)before.Actors.Values.Count(a => a.Owner is X3FrostFragment);
-            var guard = new X3PlayerShoulderClock(cancel ? (byte)6 : action, after.Selection, active, (byte)(input.Held >> 8),
+            var guard = new X3PlayerShoulderClock(exitRecovery ? (byte)0x56 : cancel ? (byte)6 : action, after.Selection, active, (byte)(input.Held >> 8),
                 (byte)input.Pressed, charge.Phase, charge.PaletteLevel, 0, 0, shards, 0, 0, 0, 0, 0, 0, 0, 0, 0);
             shoulders = guard.Selection(out _) + guard.Cursor() + guard.Fang();
             var finish = new X3PlayerTailClock(action, 0, entry.Index65, facing, 0, 0x20, 64, (byte)now.Image, 0x45);
@@ -239,6 +251,18 @@ internal sealed partial class X3StageTaskClock
                     movement += X3MovementSparkClock.GroundRequest(slot, null);
                 }
                 display += X3AnimationTick.MinimumCycles(PlayerPage, before.Ticks == 1);
+                return DisplayPlayer(old, now);
+            }
+            if (airRecovery)
+            {
+                movement += X3PlayerActionClock.HorizontalRecovery(firstRecovery, expired, steering, before.Shooting);
+                if (firstRecovery)
+                {
+                    display += X3AnimationStart.BaseCycles;
+                    rebindArmor = true;
+                }
+                if (!exitRecovery)
+                    display += X3AnimationTick.MinimumCycles(PlayerPage, before.AirRecovery == 7);
                 return DisplayPlayer(old, now);
             }
             if (firstRise)

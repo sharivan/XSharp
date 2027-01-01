@@ -271,7 +271,7 @@ internal sealed partial class X3StageTaskClock
         public byte ArmWeapons => (byte)(Orbs + FullShots);
         public bool ChargingAfterDash => InterruptedDash && Movement == PlayerState.GOING_UP &&
             Selection == 0 && ArmWeapons == 0 && Charge.Phase == 2 && Charge.Counter < 19;
-        public byte? DashTicks, Ticks;
+        public byte? DashTicks, Ticks, AirRecovery;
         public CommandDashControl.State Command;
         public SnesBusterChargeControl.State Charge;
         public byte FirstReserve;
@@ -312,6 +312,9 @@ internal sealed partial class X3StageTaskClock
             // dash. If an airborne arm shot interrupts it, the slide and
             // kick inherit that shape without calling $04:B653.
             HorizontalAirDash = player.ArmorAirDashAction == 0x54;
+            AirRecovery = player.ArmorAirDashAction == 0x56
+                ? player.ArmorAirDashState.Initialized ? player.ArmorAirDashState.RecoveryRemaining : (byte)8
+                : null;
             InterruptedDash = previous != null && (previous.HorizontalAirDash &&
                 player.NativeArmFiringState is { Active: true, Air: true, UpwardDash: false } ||
                 previous.InterruptedDash && Movement is PlayerState.FALL or PlayerState.WALL_SLIDE

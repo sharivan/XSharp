@@ -430,3 +430,37 @@ class PlayerActionChecks(unittest.TestCase):
                     self.assertEqual([914 if ticks == 1 else 232], ticks_paid)
                     self.assertEqual(1596 + steer + (60 if timer < 128 else 0) + (2202 if resume else 0),
                                      sum(clocks[start+1:end]) - moves[0] - ticks_paid[0])
+
+    def test_horizontal_recovery_prioritizes_timeout_over_steering_and_the_arm_tick(self):
+        for direction in (0, 1, 2):
+            for remaining in (8, 7, 6, 1):
+                for arm in (33, 255):
+                    with self.subTest(direction=direction, remaining=remaining, arm=arm):
+                        first = remaining == 8
+                        vx = (885 if direction == 1 else -885) if first else 0
+                        vy = -64 * (8 - remaining)
+                        fields = {2: 0x56, 3: int(not first), 5: 20, 8: 40, 0x0F: 0x83 if first else 0,
+                                  0x11: 0x62 if direction == 1 else 0x22,
+                                  0x13: 2 if first else 1 if remaining == 7 else remaining,
+                                  0x14: 0x77 if first else 0x96 if remaining == 7 else 0x99,
+                                  0x15: 0xD0, 0x17: 59 if first else 57, 0x1A: vx & 255, 0x1B: vx >> 8 & 255,
+                                  0x1C: vy & 255, 0x1D: vy >> 8 & 255, 0x1E: 64, 0x20: 0x18 if first else 4,
+                                  0x21: 0xB4, 0x2E: 0, 0x2F: 8, 0x36: 128, 0x37: direction,
+                                  0x4E: 3 if first else remaining, 0x50: arm, 0x52: 255, 0x55: 64,
+                                  0x57: 0, 0x58: 0, 0x5C: 0x75, 0x5D: 3, 0x5E: 0, 0x5F: 128, 0x60: 250,
+                                  0x69: 64 if direction == 1 else 0, 0x75: 1, 0x7D: 1, 0x9CC: 3, 0x1F35: 1}
+                        trace, clocks, _ = self.visit(fields)
+                        p = trace.cpu
+                        exited = remaining == 1 or direction != 0
+                        self.assertEqual((8 if exited else 0x56, remaining - 1, 4 if exited else 0),
+                                         (p.byte(0x09DA), p.byte(0x0A26), p.byte(0x0A5F)))
+                        self.assertEqual((0, (vy if exited else vy - 64) & 65535, 57),
+                                         (p.word(0x09F2), p.word(0x09F4), p.byte(0x09EF) & 127))
+                        self.assertEqual((int(first), int(not exited)),
+                                         (trace.count(0x04B967), trace.count(0x04B94A)))
+                        start, end = (trace.index(pc) for pc in (0x048241, 0x048244))
+                        services = [sum(clocks[i:j]) for group in (trace.motion, trace.display)
+                                    for i, j, *_ in group.calls if start <= i < end]
+                        self.assertEqual(0 if exited else 2, len(services))
+                        work = 614 if remaining == 1 else 688 if direction else 724 if arm < 128 else 664
+                        self.assertEqual(work + (2576 if first else 0), sum(clocks[start+1:end]) - sum(services))

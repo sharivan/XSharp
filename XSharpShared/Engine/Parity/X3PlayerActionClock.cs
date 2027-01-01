@@ -106,6 +106,17 @@ internal static class X3PlayerActionClock
         return move + 152 + (firing ? 144 : 84) + 24 + 104;
     }
 
+    // $04:8B7A. Bind the recovery strip once. Timer expiry at $8BB3
+    // precedes the direction test. Either exit skips motion and tick.
+    internal static int HorizontalRecovery(bool first, bool expired, bool steering, bool firing)
+    {
+        int setup = first ? 234 + 200 + 190 + 74 + 512 + 106 + 92 + 42 : 52;
+        const int exit = 84 + 102 + 88;
+        if (expired) return setup + 288 + exit;
+        if (steering) return setup + 180 + 68 + 114 + exit;
+        return setup + 180 + 108 + 104 + 40 + (firing ? 136 : 76) + 104;
+    }
+
     // $04:8A5D calls $B42F before testing release. On the short
     // $A7A8 exit there is no movement or script tick.
     internal static int DashRelease(byte budget, byte logic, int? firstFree) =>
