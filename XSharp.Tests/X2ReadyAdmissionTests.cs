@@ -132,6 +132,7 @@ public sealed class X2ReadyAdmissionTests
     [InlineData(0x0D, 0x12)]
     [InlineData(0x11, 0)]
     [InlineData(0x7D, 0)]
+    [InlineData(0x7D, 2)]
     [InlineData(0x7D, 3)]
     [InlineData(0x7D, 8)]
     [InlineData(0x7D, 9)]
@@ -155,7 +156,9 @@ public sealed class X2ReadyAdmissionTests
     [InlineData(0x11, 1)]
     [InlineData(0x11, 2)]
     [InlineData(0x7D, 4)]
-    public void ExtraLifeAndHopAccountForRowsCrossingEitherEdge(byte group, byte frame)
+    [InlineData(0x7D, 14)]
+    [InlineData(0x7D, 21)]
+    public void ExtraLifeAndDiskBoyAccountForRowsCrossingEitherEdge(byte group, byte frame)
     {
         var image = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
         for (int y = -48; y <= 256; ++y)

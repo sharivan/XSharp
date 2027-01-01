@@ -111,8 +111,11 @@ internal sealed class X2EntryReploid(X2PendingEnemy placement, byte fractionX, b
         {
             var receiver = new XSharp.Math.Fixed.Geometry.Box(hit.X - hit.HalfWidth,
                 hit.Y + hit.OffsetY - hit.HalfHeight, hit.HalfWidth * 2, hit.HalfHeight * 2);
-            if (arm == null || !arm.ConfirmPrimaryDepletion(receiver))
-                throw new NotSupportedException("Expected the primary X2 arm contact.");
+            // $08:DB28 also accepts a draining satellite even after its
+            // core has left the pool. The sweep keeps the incoming record.
+            if (arm == null || !arm.ConfirmPrimaryDepletion(receiver) &&
+                !(work.ReleasedBody && arm.ConfirmSatelliteDepletion(receiver, out _, out _)))
+                throw new NotSupportedException("Expected a live X2 arm contact.");
             if (!work.ReleasedBody)
             {
                 Exploding = true;

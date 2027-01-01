@@ -10,7 +10,6 @@ namespace XSharp.Gameplay.X2;
 internal sealed class X2TeleportAdmission : IX2StageAdmission
 {
     private readonly X2TeleportPlayer player;
-    private readonly X2ChargeParticleTask particle;
     private readonly X2CameraBoundsControl bounds = new();
     private readonly Func<ushort, ushort, byte> tile;
     private readonly byte stage, capacity, equipment;
@@ -18,6 +17,7 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
     private readonly BaseEngine engine;
     private readonly X2EntryMovement movement;
     internal X2EntryActors Actors => movement.Actors;
+    internal X2ChargeParticleTask Particle => movement.Particle;
     internal ReadOnlySpan<byte> Items => movement.Items;
     internal X2ArmFlightWork? Flight => movement.Flight;
     internal ReadOnlySpan<byte> SmallFractions => movement.SmallFractions;
@@ -61,7 +61,6 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
                 throw new NotSupportedException("Stale X2 small-object headers require a duplicate scan.");
         movement = new(ram);
         player = new(spawn, inventory, (ushort)(start.PlayerX256 >> 8), start.PlayerY256, ram[0xA3C]);
-        particle = movement.Arm.CreateChargeParticle();
         // READY installed normal tracking speed and targets after the
         // saved transfer. Only the two rectangles precede installation.
         bounds.Initialize(X2SceneMemory.DecodeCameraLimits(ram), X2SceneMemory.DecodeRequestedCameraLimits(ram));
@@ -97,11 +96,11 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
             PendingEnemy = null;
             if (player.Action != 0x22)
             {
-                audio = movement.Dispatch(Clock, player, particle, tile, capacity, (equipment & 2) != 0);
+                audio = movement.Dispatch(Clock, player, tile, capacity, (equipment & 2) != 0);
                 return Finish();
             }
             byte step = player.Step, phase = player.Charge.Phase;
-            Clock.DispatchTeleport(player, [], tile, particle, capacity, equipment);
+            Clock.DispatchTeleport(player, [], tile, Particle, capacity, equipment);
             // Only pending port work affects the following interrupt.
             audio = step == 0 ? new(true, true, 0x10)
                 : phase == 2 && player.Charge.Phase == 4 ? new(true, true, 2)
@@ -168,7 +167,7 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
         // charge and Disk Boy before small-pool sparks.
         int front = count - sparks;
         var guard = Actors.Disk?.Body;
-        int extra = counts[2] + fragments + (particle.Submitted ? 1 : 0) + (guard.HasValue ? 1 : 0);
+        int extra = counts[2] + fragments + (Particle.Submitted ? 1 : 0) + (guard.HasValue ? 1 : 0);
         sprites.Slice(front, sparks).CopyTo(sprites[(front + extra)..]);
         count = front;
         if (Flight is { } shot)
@@ -176,7 +175,7 @@ internal sealed class X2TeleportAdmission : IX2StageAdmission
             shot.BeforePlayer[counts[1]..].CopyTo(sprites[count..]);
             count += counts[2];
         }
-        if (particle.Submitted) sprites[count++] = particle.Sprite;
+        if (Particle.Submitted) sprites[count++] = Particle.Sprite;
         if (guard.HasValue) sprites[count++] = guard.Value;
         chips[..fragments].CopyTo(sprites[count..]);
         count += fragments + sparks;

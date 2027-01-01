@@ -23,10 +23,13 @@ internal static class X2EntrySpriteCounts
         _ => throw new NotSupportedException("Unknown X2 Reploid frame.")
     };
 
-    internal static ReadOnlySpan<sbyte> Hop =>
-    [
-        -24, -18, -16, -14, -12, -11, -11, -10, -10, -9, -8, -8, -7, -7, -4, -3, -2, -2, -2, 0, 4, 5, 7
-    ];
+    internal static ReadOnlySpan<sbyte> DiskBoy(int frame) => frame switch
+    {
+        4 => [-24, -18, -16, -14, -12, -11, -11, -10, -10, -9, -8, -8, -7, -7, -4, -3, -2, -2, -2, 0, 4, 5, 7],
+        14 => [-20, -9, -9, -7, -7, -4, -4, -3, -3, -3, -3, 0, 2, 2, 2, 2, 4, 10, 10],
+        21 => [-15, 1],
+        _ => throw new NotSupportedException("Unknown X2 Disk Boy frame.")
+    };
 
     internal static int Visible(byte group, int frame, int origin)
     {

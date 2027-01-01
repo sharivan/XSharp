@@ -12,11 +12,12 @@ internal sealed class X2EntryMovement
     private X2BusterChargeControl? charge;
     private readonly Queue<byte> commands = new();
     private bool released;
-    private byte lives;
+    private byte lives, floorState;
     internal byte[] Items { get; }
     internal X2Cx4SpriteRecord? Pickup { get; private set; }
 
     internal X2AirborneBusterTask Arm { get; }
+    internal X2ChargeParticleTask Particle { get; private set; }
     internal X2ArmFlightWork? Flight { get; private set; }
 
     internal ulong Occupied;
@@ -38,10 +39,11 @@ internal sealed class X2EntryMovement
                 throw new NotSupportedException("The X2 entrance needs an empty item pool.");
         Actors = new(ram);
         Arm = new(ram);
+        Particle = Arm.CreateChargeParticle();
     }
 
     internal X2NmiAudioState Dispatch(X2NormalGameplayClock clock, X2TeleportPlayer teleport,
-        X2ChargeParticleTask particle, Func<ushort, ushort, byte> tile, byte health, bool arms)
+        Func<ushort, ushort, byte> tile, byte health, bool arms)
     {
         if (charge == null)
         {
@@ -71,10 +73,10 @@ internal sealed class X2EntryMovement
             commands.Enqueue(8);
         else if (prior is { Mode: 8, Contacts2B: 4 }) commands.Enqueue(9);
 
-        byte floor = clock.Player.Mode is 6 or 8 or 0x4E or 0x54 or 0x5E or 0x56 ? (byte)8 : (byte)0;
+        floorState = clock.Player.Mode is 6 or 8 or 0x4E or 0x54 or 0x5E or 0x56 ? (byte)8 : (byte)0;
         Span<int> enemies = stackalloc int[15];
-        int count = Actors.Visit(clock, tile, ref Occupied, enemies, commands, floor);
-        clock.ResolveChargingPlayer(floor, 0, tile, particle, charge.Snapshot, health, arms, enemies[..count]);
+        int count = Actors.Visit(clock, tile, ref Occupied, enemies, commands, floorState);
+        clock.ResolveChargingPlayer(floorState, 0, tile, Particle, charge.Snapshot, health, arms, enemies[..count]);
         return PendingCommand();
     }
 
@@ -88,14 +90,40 @@ internal sealed class X2EntryMovement
         if (Flight.Launch is { } launch) commands.Enqueue(launch.Sound);
         if (Flight.Display.NotifyStoredShot) commands.Enqueue(7);
         if (dispatch.RefreshArmor && dispatch.Player.Mode == 0x54) commands.Enqueue(10);
+        // $08:9BB5 and $08:9AA3 post once on the initial wall action.
+        if (prior is { Mode: 0x12, Substate: 0 }) commands.Enqueue(0x12);
+        if (prior is { Mode: 6 or 0x10, Substate: 0 }) commands.Enqueue(8);
+        if (prior.Mode == 8 && dispatch.Player.Mode is 4 or 10) commands.Enqueue(9);
+        if (prior.Mode != 0x14 && dispatch.Player.Mode == 0x14 ||
+            prior.Mode == 0 && dispatch.Player.Mode == 0x20) commands.Enqueue(10);
 
         Span<int> pickups = stackalloc int[1];
         int collected = VisitPickup(clock, tile, health, pickups);
+        if (dispatch.ChargeParticleRequested)
+        {
+            // $08:BC54 reuses the actual $0B48 pool after the last trail.
+            Particle = Arm.BeginChargeParticle(dispatch);
+            commands.Enqueue(2);
+        }
         Span<int> enemies = stackalloc int[15];
-        int count = Actors.Visit(clock, tile, ref Occupied, enemies, commands, 8, Arm,
+        int count = Actors.Visit(clock, tile, ref Occupied, enemies, commands, floorState, Arm,
             Arm.WeaponMask == 0 ? [] : Flight.Weapons, Flight.Launch?.Posted1F1E ?? 0);
-        clock.ResolvePlayer(8, 0, tile, Flight.WeaponHandlers, Flight.EffectHandlers,
-            pool1518: pickups[..collected], pool0D18: enemies[..count]);
+        // $BA5B and $BA31 reset +2F for sliding and landing. Kicking
+        // directly from a fall preserves the previous reach instead.
+        if (dispatch.Player.Mode == 0x12 || prior.Mode == 8 && dispatch.Player.Mode is 4 or 10)
+            floorState = 0;
+        else if (dispatch.Player.Mode == 8 && prior.Mode != 8)
+            floorState = 8;
+        if (Particle.Active)
+        {
+            if (!Flight.EffectHandlers.IsEmpty)
+                throw new NotSupportedException("The X2 arm trails still own the charge pool.");
+            clock.ResolveChargingPlayer(floorState, 0, tile, Particle, Flight.Player.ArmCharge, health,
+                true, enemies[..count], Flight.WeaponHandlers, pickups[..collected]);
+        }
+        else
+            clock.ResolvePlayer(floorState, 0, tile, Flight.WeaponHandlers, Flight.EffectHandlers,
+                pool1518: pickups[..collected], pool0D18: enemies[..count]);
         return PendingCommand();
     }
 
