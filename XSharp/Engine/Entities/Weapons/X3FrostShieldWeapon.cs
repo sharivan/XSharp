@@ -31,7 +31,8 @@ public sealed class X3FrostShieldWeapon : X3SpecialWeapon, INativeWeaponAttack, 
     // $01:BC0F sets +$30 before trying to allocate the child.
     // Cancelling an already formed shield leaves it unchanged.
     internal byte? DryReceiverLock => !Charged || Detached ? null :
-        charge.ChildRequested ? (byte)charge.Timer : charge.Phase == 4 ? (byte)0 : null;
+        charge.ChildRequested ? (byte)charge.Timer :
+        charge.Phase == 4 && charge.InterceptionRequested ? (byte)0 : null;
     internal (byte Flags, bool Queued) AnimationCue => (normal.AnimationCueFlags, normal.SoundRequested.HasValue);
     internal byte? GraphicsRequest => !Charged && normal.Alive ? normal.GraphicsRequested : null;
 

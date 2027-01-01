@@ -66,7 +66,9 @@ internal sealed partial class X3StageTaskClock
                 if (actor.Owner is X3FrostFragment) iceCount++;
                 if (actor.Carried)
                 {
-                    if (actor.Support <= 1 && !actor.WaitingForIce) return false;
+                    // The first late dispatch still inherits +$30.
+                    if (!actor.WaitingForIce && (actor.Support <= 1 || actor.DryReceiverLock == null))
+                        return false;
                     shots[(page - 0x10D8) / 64] = new(0x16, state[page + 0x30],
                         Box(actor, (byte)(actor.Right ? 0x66 : 0x26), 0xBACA));
                 }
@@ -394,7 +396,10 @@ internal sealed partial class X3StageTaskClock
                 visited++;
             }
             if (winner >= 0 && !clear.HasValue) return false;
-            bodies += 624 + 162 + (clear ?? 1830 + 110 * visited);
+            // $01:BCFE restores dry phase four without clearing routine
+            // six. A receiver can set it just before this late dispatch.
+            bool feedback = now.Owner is X3FrostShieldWeapon { TraceController: { Routine: 6 } };
+            bodies += 370 + (feedback ? 254 : 0) + 162 + (clear ?? 1830 + 110 * visited);
             // $01:8C24 sign-extends each gun offset before mirroring
             // the horizontal coordinate. Use the unmirrored pair.
             byte image = (byte)after.Actors[PlayerPage].Image;

@@ -141,3 +141,21 @@ class IcePass(unittest.TestCase):
                     self.assertEqual(4, trace.count(0x02D9A8))
                     self.assertEqual(count, p.byte(0x0A82))
                     self.assertEqual(work if page == ICE else work - 42 - 30*(count - 4), sum(clocks))
+
+    def test_dry_parent_reenters_feedback_only_after_a_hit(self):
+        for routine in (2, 6):
+            for side in (0, 64):
+                with self.subTest(routine=routine, side=side):
+                    p = deepcopy(self.ready)
+                    p.put(ARM + 1, routine)
+                    p.put(0x09E9, 0x22 | side)
+                    for image, remaining in ((36, 358), (57, 357)):
+                        p.put(0x09EF, image)
+                        trace, clocks = measured(p, ARM, 0x01BAC8)
+                        draw = trace.index(0x02D636)
+                        self.assertEqual((routine, 4, remaining),
+                                         (p.byte(ARM+1), p.byte(ARM+2), p.word(ARM+58)))
+                        self.assertEqual((int(routine == 6), 1, 1), tuple(trace.count(pc)
+                                         for pc in (0x01BCFE, 0x04CC0E, 0x018C24)))
+                        self.assertEqual(3324 + (32 if side else 0) + (254 if routine == 6 else 0),
+                                         sum(clocks[:draw]))

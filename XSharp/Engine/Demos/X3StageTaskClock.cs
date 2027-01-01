@@ -249,7 +249,7 @@ internal sealed partial class X3StageTaskClock
                 (entity as IX3TaskActor)?.Visit ?? default, (entity as X3FrostShieldWeapon)?.Flight ?? default,
                 entity is Item item ? item.DurationFrameCounter : entity is PaletteAnimation program ? program.Remaining :
                 entity is X3FrostShieldWeapon { Charged: true, Detached: false,
-                    TraceController: { Routine: 6, Phase: 4 } carried } ? carried.Timer :
+                    TraceController: { Routine: 2 or 6, Phase: 4 } carried } ? carried.Timer :
                 entity is X3FrostShieldWeapon { Charged: true, Detached: true,
                     TraceController: { Routine: 2, Phase: 12 } ice } ? ice.Timer : 0,
                 limit, (entity as Item)?.X3HealthClock ?? default)
