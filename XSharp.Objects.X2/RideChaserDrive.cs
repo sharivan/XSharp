@@ -9,6 +9,14 @@ namespace XSharp.Objects.X2;
 /// and Road Rider. Signed speeds use subpixels per update, upward positive.</summary>
 public static class RideChaserDrive
 {
+    // $02:A810 reloads the inner counter before decrementing the period.
+    public static bool AdvanceWarning(ref int tick, ref int period)
+    {
+        if (tick == 0 || --tick != 0) return false;
+        tick = period;
+        return --period == 0;
+    }
+
     public static Vector Advance(Vector origin, int grade, Direction facing, bool boost,
         ref int horizontal, int upward, out bool uphill)
     {

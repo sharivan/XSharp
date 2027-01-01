@@ -3,6 +3,7 @@ using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Levels;
 using XSharp.Math.Fixed;
@@ -24,6 +25,9 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
     private enum Phase { Setup, Idle, Start, Drive, Rise, Fall, Turn, Terminal }
     private Phase phase;
     private int age, horizontal, upward, grade, previousGrade, shotTimer, pitch, pitchAge;
+    [NamedSnapshotOnly] private int damageTimer;
+    [NamedSnapshotOnly] private int warningTick;
+    [NamedSnapshotOnly] private int warningPeriod;
     private bool floor, side, ceiling, extraSide, airborne, uphill, tilt;
     private Keys held, pressed;
     private EntityReference<Player> rider;
@@ -44,7 +48,7 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
         {
             phase = phase.ToString(), age, mounted = Rider != null, horizontal, upward, grade, previousGrade,
             floor, side, extraSide, ceiling, airborne, uphill, Boosted, pitch, pitchAge, shotTimer,
-            shakeRemaining = shake.Remaining
+            damageTimer, warningTick, warningPeriod, shakeRemaining = shake.Remaining
         }
     };
     protected override bool AutomaticallyRetireOffscreen => false;
@@ -82,6 +86,7 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         Direction = Direction.RIGHT;
         Health = 10;
+        damageTimer = warningTick = warningPeriod = 0;
         phase = Phase.Setup;
         age = horizontal = upward = shotTimer = pitch = 0;
         pitchAge = 16;
@@ -161,6 +166,17 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
             return;
         }
 
+        // $02:A083 acknowledges the hit on the following vehicle visit.
+        if (damageTimer == 121)
+        {
+            Cue(0x0D);
+            if (Health == 0)
+            {
+                damageTimer = 0;
+                warningPeriod = warningTick = 30;
+            }
+        }
+
         // $02:A074 saves the previous union, including contacts added
         // by actors in the later enemy scan.
         bool hitWall = side || extraSide;
@@ -197,13 +213,54 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
         previousGrade = grade;
         Resolve(before);
         SynchronizeRider();
-        if (hitWall) Enter(Phase.Terminal);
+        if (damageTimer > 0) damageTimer--;
+        if (hitWall || RideChaserDrive.AdvanceWarning(ref warningTick, ref warningPeriod)) Enter(Phase.Terminal);
         ClampHull();
         IntegerDisplacement = PixelOrigin - before.RoundToFloor();
         Velocity = (FixedSingle.FromSubpixels(horizontal), FixedSingle.FromSubpixels(-upward));
         AdvancePilot();
         Show(advanceHull);
+        CheckBodyContacts();
     }
+
+    // $02:A166 opens the receiver on the transition from startup to driving.
+    private bool AcceptsContact => Rider is { Alive: true } && damageTimer == 0 && Health > 0 &&
+        phase is Phase.Drive or Phase.Turn or Phase.Rise or Phase.Fall;
+
+    private void CheckBodyContacts()
+    {
+        if (!AcceptsContact) return;
+        var box = Hitbox.RoundOriginToFloor();
+        foreach (var enemy in Engine.Entities.OfType<Enemy>())
+        {
+            if (!enemy.Alive || enemy.MarkedToRemove || enemy.OwnsPlayerCollisionPass ||
+                enemy.ContactDamage <= 0 || enemy.ContactDamage >= 128) continue;
+            for (int i = 0; i < enemy.HitboxPartCount; i++)
+            {
+                var part = enemy.GetHitboxPart(i).RoundOriginToFloor();
+                if (part.Width <= 0 || part.Height <= 0 || !Overlap(box, part)) continue;
+                enemy.Hurt(this, enemy.ContactDamage);
+                if (!AcceptsContact) return;
+                break;
+            }
+        }
+    }
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
+    {
+        if (!AcceptsContact || damage <= 0 || damage >= 128 || !base.OnTakeDamage(attacker, ref damage))
+            return false;
+        damage = damage.Ceil();
+        return true;
+    }
+
+    protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)
+    {
+        damageTimer = 121; // $08:DA72, alternate receiver without the Rabbit impulse.
+        base.OnTakeDamagePost(attacker, damage);
+    }
+
+    protected override bool OnBreak() => false;
 
     private void Enter(Phase next)
     {
@@ -402,10 +459,10 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
         {
             // Legacy packages can still provide only a combined stock rider.
             combined = GetPlayerPose(player) == null;
-            player.Visible = !combined && InsideDrawWindow(player);
+            player.Visible = (damageTimer & 1) == 0 && !combined && InsideDrawWindow(player);
         }
         SetCurrentAnimationByName("Original", RideChaserVisuals.Image(pose, combined));
-        Visible = InsideDrawWindow(this);
+        Visible = (damageTimer & 1) == 0 && InsideDrawWindow(this);
     }
 
     internal static bool InsideDrawWindow(Entity actor) =>

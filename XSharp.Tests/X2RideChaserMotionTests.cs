@@ -54,7 +54,7 @@ public sealed partial class LadderGapPhysicsTests
         var actions = Field<Dictionary<string, PrecacheAction>>("precacheActions");
         foreach (var type in new[] { typeof(CameraEventSpawner), typeof(SnesObjectPoolController), typeof(Weapon),
             typeof(RideChaserRequest), typeof(RideChaser), typeof(RideChaserAttack),
-            typeof(Enemy), typeof(OstrichRamp), typeof(X2SandMachine), typeof(X2ActorDispatcher), typeof(X2EnemyDebris) })
+            typeof(Enemy), typeof(RabbitTarget), typeof(OstrichRamp), typeof(X2SandMachine), typeof(X2ActorDispatcher), typeof(X2EnemyDebris) })
             actions[type.AssemblyQualifiedName!] = new(type) { Called = true };
         var player = engine.Entities.Create<Probe>(new { Origin = origin }).Target;
         player.Prepare(PlayerPhysicsProfile.MegaManX2);
@@ -82,6 +82,83 @@ public sealed partial class LadderGapPhysicsTests
         if (player.MountedVehicle == vehicle) ((IPlayerVehicle)vehicle).ReadRiderInput(player, held, pressed);
         vehicle.DoFrame();
         vehicle.PostThink();
+    }
+
+    [Theory]
+    [InlineData(15)]
+    [InlineData(68)]
+    public void X2RideChaserHullTakesTheHitOnlyAfterStartupAndBlinksAfterTheNextVisit(int placement)
+    {
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        var (player, vehicle) = ChaserArena(placement);
+        var enemy = engine.Entities.Create<RabbitTarget>().Target;
+        enemy.Alive = true;
+        enemy.ContactDamage = 2;
+        var hp = player.Health;
+        for (int tick = 0; tick <= 20; tick++)
+        {
+            enemy.Origin = vehicle.Origin;
+            VisitChaser(vehicle, player, tick);
+            Assert.Equal(tick == 20 ? 8 : 10, vehicle.Health.Floor());
+            Assert.Equal(hp, player.Health);
+        }
+        Assert.Same(vehicle, player.MountedVehicle);
+        Assert.Equal(new byte[] { 0x75, 3 }, cues.Select(c => c.Command).ToArray());
+        for (int tick = 21; tick <= 25; tick++)
+        {
+            enemy.Origin = vehicle.Origin;
+            VisitChaser(vehicle, player, tick);
+            Assert.Equal(8, vehicle.Health.Floor());
+            Assert.Equal((tick & 1) == 1, vehicle.Visible);
+        }
+        Assert.Single(cues, c => c.Command == 0x0D);
+    }
+
+    [Fact]
+    public void X2RideChaserWarningReloadsBeforeDescendingAndOnlyExpiresOnce()
+    {
+        int tick = 30, period = 30;
+        for (int t = 1; t <= 494; t++)
+        {
+            Assert.Equal(t == 494, RideChaserDrive.AdvanceWarning(ref tick, ref period));
+            if (t == 30) Assert.Equal((30, 29), (tick, period));
+        }
+        Assert.Equal((1, 0), (tick, period));
+    }
+
+    [Fact]
+    public void X2RideChaserBoardingAndTurningHaveDifferentSoundSequences()
+    {
+        var (player, vehicle) = ChaserArena();
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        for (int t = 0; t < 24; t++)
+        {
+            cues.Clear();
+            VisitChaser(vehicle, player, t, t >= 21 ? Keys.LEFT : Keys.NONE, t == 21 ? Keys.LEFT : Keys.NONE);
+            byte[] expected = t switch { 2 => [0x75, 3], 23 => [0x75], _ => [] };
+            Assert.Equal(expected, cues.Select(c => c.Command).ToArray());
+            foreach (var cue in cues) Assert.Equal(cue.Command == 3 ? "Common" : "Song-17", cue.Context);
+        }
+    }
+
+    [Fact]
+    public void X2RideChaserLethalDamageLeavesTimeToJumpOff()
+    {
+        var (player, vehicle) = ChaserArena();
+        for (int tick = 0; tick <= 20; tick++) VisitChaser(vehicle, player, tick);
+        var enemy = engine.Entities.Create<RabbitTarget>().Target;
+        enemy.Alive = true;
+        enemy.Origin = vehicle.Origin;
+        enemy.Hurt(vehicle, 12);
+        Assert.Equal(0, vehicle.Health.Floor());
+        VisitChaser(vehicle, player, 21);
+        Assert.Same(vehicle, player.MountedVehicle);
+        Assert.False(vehicle.MarkedToRemove);
+        VisitChaser(vehicle, player, 22, Keys.UP, Keys.JUMP);
+        Assert.Null(player.MountedVehicle);
+        Assert.True(player.Visible);
     }
 
     [Theory]
