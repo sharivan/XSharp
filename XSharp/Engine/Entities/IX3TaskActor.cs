@@ -23,6 +23,7 @@ public readonly record struct X3TaskActor(byte Family, byte Phase = 0, int Volle
     // Crablaster patrol. Zero denotes a stride, 1..9 the
     // stationary countdown and null a different dispatch.
     public byte? PatrolPause { get; init; }
+    public byte PatrolSteps { get; init; }
     // +$35 prevents a second displacement in the same patrol cell.
     public bool PatrolShifted { get; init; }
 }

@@ -60,6 +60,9 @@ internal sealed partial class X3StageTaskClock
         edge = cycles;
         var ram = start.LowRam.Span;
         armMeter = ram[0x1F23];
+        // Ownership flags for the downward shoulder scan, including the
+        // two high candidates that are absent from the ordinary inventory.
+        for (int i = 0x1FC8; i <= 0x1FCE; i += 2) state[i] = ram[i];
         previousX = Word(ram, 0x9DD);
         previousY = Word(ram, 0x9E0);
         ram[0x1E58..0x1ED8].CopyTo(state.AsSpan(0x1E58));
@@ -252,7 +255,8 @@ internal sealed partial class X3StageTaskClock
         public bool Fragment => Owner is X3FrostFragment || Enemy.Family == 0x2B;
         public byte? GraphicsRequest { get; init; }
         public byte? FormationPhase { get; init; }
-        public bool WaitingForIce { get; init; }
+        public byte? IceWaitPhase { get; init; }
+        public bool WaitingForIce => IceWaitPhase == 0;
         public SplitterTriggerDirection? MarkerSide { get; init; }
         public byte? RingStage { get; init; }
         public byte? DryReceiverLock { get; init; }
@@ -288,8 +292,8 @@ internal sealed partial class X3StageTaskClock
                 FormationPhase = entity is X3FrostShieldWeapon { Charged: true, Detached: false,
                     TraceController: { Routine: 2, Phase: 0 or 2 } forming } ? forming.Phase : null,
                 DryReceiverLock = (entity as X3FrostShieldWeapon)?.DryReceiverLock,
-                WaitingForIce = entity is X3FrostShieldWeapon { Charged: true,
-                    TraceController: { Routine: 10, Phase: 0 } }
+                IceWaitPhase = entity is X3FrostShieldWeapon { Charged: true,
+                    TraceController: { Routine: 10, Phase: 0 or 1 } wait } ? wait.Phase : null
             };
         }
     }
@@ -439,7 +443,7 @@ internal sealed partial class X3StageTaskClock
             (PlayerState.POST_DASH, PlayerState.WALK or PlayerState.POST_DASH or PlayerState.STAND);
         bool walkEntry = before.Movement == PlayerState.PRE_WALK &&
             after.Movement is PlayerState.PRE_WALK or PlayerState.WALK;
-        if (before.Frozen || before.Selection != after.Selection || game.Player.X3Followers == null ||
+        if (before.Frozen || game.Player.X3Followers == null ||
             !before.Actors.TryGetValue(PlayerPage, out var old) || !after.Actors.TryGetValue(PlayerPage, out var now)) return false;
         bool landing = (before.Movement, after.Movement) is
             (PlayerState.FALL, PlayerState.LAND or PlayerState.WALK) or
@@ -453,7 +457,7 @@ internal sealed partial class X3StageTaskClock
         foreach (var (slot, actor) in after.Actors)
         {
             if (actor.Owner is X3FrostShieldWeapon { Charged: true } &&
-                actor.Support <= 0 && !actor.WaitingForIce ||
+                actor.Support <= 0 && !actor.IceWaitPhase.HasValue ||
                 slot is >= 0x10D8 and < 0x1318 &&
                     (before.IdleOrbit || before.StartsOrbit(after) ? actor.Owner is not X3ArmOrbWeapon : actor.Owner is not X3FrostShieldWeapon) ||
                 before.Actors.TryGetValue(slot, out var prior) && actor.Owner != prior.Owner &&

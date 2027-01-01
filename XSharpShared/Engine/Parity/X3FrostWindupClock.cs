@@ -19,6 +19,16 @@ internal readonly record struct X3FrostWindupClock(ushort Page, byte Resident, b
     internal static int FireCycles(bool recovering) =>
         5728 + (recovering ? 56 + 94 : 100);
 
+    // $04:A32F to the return from $A3ED. Dispatch already owns
+    // the indexed call at $8241.
+    internal const int ChargedFire = 624 + 180 + 68 + 2274 + 444 + 114 +
+        364 + 466 + 100 + 1002 + 92 + X3AnimationStart.BaseCycles + 42 + 368;
+
+    // $01:BAC8 to $BB21. The first pose queues two graphics transfers.
+    internal static int ChargedStart(bool right, bool negativeX, bool negativeY) =>
+        520 + 1404 + (negativeX ? 18 : 0) + (negativeY ? 18 : 0) + (right ? 32 : 0) +
+        44 + 416 + X3AnimationStart.BaseCycles + 62 + 1938 + 1188 + 32;
+
     internal const int InitialUploadCycles = 1852;
 
     private static int Start(bool right) => 2988 + (right ? 64 : 0);

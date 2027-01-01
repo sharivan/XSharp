@@ -5,6 +5,24 @@ namespace XSharp.Tests;
 
 public sealed class X3HorizontalAirDashClockTests
 {
+    [Theory]
+    [InlineData(true, 23484, 5114)]
+    [InlineData(false, 23572, 5158)]
+    public void DashChecksBothSidesThenInstallsTheFiringStrip(bool right, int gate, int action)
+    {
+        int reads = 0;
+        foreach (sbyte side in new sbyte[] { 14, -14 })
+            foreach (sbyte height in new sbyte[] { 8, -1, -18 })
+                reads += new X3TerrainLookupClock(true, true, side, height).CpuMasterCycles;
+        sbyte corner = (sbyte)(right ? 7 : -7);
+        reads += new X3TerrainLookupClock(true, true, corner, 8).CpuMasterCycles;
+        reads += new X3TerrainLookupClock(true, true, corner, -10).CpuMasterCycles;
+        Assert.Equal(gate, 158 + X3PlayerActionClock.BeginAirDash(right) + reads);
+        Assert.Equal(action, X3PlayerActionClock.HorizontalAirDash(right, false, true) +
+            X3PlayerActionClock.AirDashStrip(right) + X3AnimationStart.BaseCycles +
+            X3AnimationTick.MinimumCycles(0x9D8, false) + (right ? 374 : 380));
+    }
+
     [Fact]
     public void RecoveryStopsBeforeTheTickOnEitherExit()
     {

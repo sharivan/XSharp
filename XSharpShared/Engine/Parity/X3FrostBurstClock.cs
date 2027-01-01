@@ -16,6 +16,15 @@ internal readonly record struct X3FrostBurstClock(ushort Page, ulong Occupied, b
         return Allocate(extra, ref clocks);
     }
 
+    // $01:A672, phase $0A with the timer already zero. The four
+    // searches run before any terrain scan or visibility callback.
+    public (ulong Occupied, byte Count) GroundTimeout(out int clocks)
+    {
+        int extra = (Page & 255) == 0 ? 0 : 6;
+        clocks = 3202 + 7 * extra;
+        return Allocate(extra, ref clocks);
+    }
+
     // $01:BCFE calls $BD9E directly for family $21. Each of the
     // four $02:D9A8 calls pays its entry even when the pool is full.
     public (ulong Occupied, byte Count) DetachedImpact(out int clocks)
@@ -32,6 +41,25 @@ internal readonly record struct X3FrostBurstClock(ushort Page, ulong Occupied, b
         int extra = (Page & 255) == 0 ? 0 : 6;
         clocks = 1804 + 6 * extra + 4 * 438;
         return Allocate(extra, ref clocks);
+    }
+
+    // $01:BC07 expires on the last decrement, before the receiver
+    // scan. $BD43 reserves the second weapon slot after the fragments.
+    public (ulong Occupied, byte Count) Detach(byte routine, out int clocks)
+    {
+        if (Page != 0x10D8 || routine is not (2 or 6)) throw new NotSupportedException();
+        clocks = 76 + (routine == 6 ? 254 : 0) + 76 + 350;
+        clocks += 542 + 4 * 438 + 466 + 70;
+        clocks += 46 + 846 + 44;
+        return Allocate(6, ref clocks);
+    }
+
+    // $01:BAD9, detached $21 with a valid gun. Animation setup and
+    // the ordinary window check remain with the shared services.
+    internal static int StartIce(bool right, bool negativeX, bool negativeY)
+    {
+        int origin = 1448 + (negativeX ? 18 : 0) + (negativeY ? 18 : 0) + (right ? 32 : 0);
+        return 76 + 444 + origin + 328 + (right ? 208 : 176) + 522 + 32;
     }
 
     private (ulong Occupied, byte Count) Allocate(int extra, ref int clocks)

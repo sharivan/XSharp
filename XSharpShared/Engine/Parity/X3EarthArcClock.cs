@@ -52,6 +52,14 @@ internal readonly record struct X3EarthArcClock(ushort Page, byte Routine, byte 
         return new(1, 2, Timer == 1 ? (byte)6 : (byte)(Timer - 1), work);
     }
 
+    // $04:EC85 takes the routine-four exit before testing the
+    // visibility byte, even when the body still owns its slot.
+    public X3ArcStep RetiringOwner(bool turned, short vx, short vy)
+    {
+        var step = LostOwner(turned, vx, vy);
+        return step with { CpuMasterCycles = step.CpuMasterCycles - 54 };
+    }
+
     // $04:ECC3 updates the cached direction before the projection.
     // $04:EC85 sees the cleared owner only after both signed adds.
     public X3ArcStep LostOwner(bool turned, short vx, short vy)

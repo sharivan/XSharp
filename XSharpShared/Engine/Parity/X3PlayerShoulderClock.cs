@@ -34,6 +34,29 @@ internal readonly record struct X3PlayerShoulderClock(
         return 748;
     }
 
+    // $04:AFBF. The caller supplies the old selector, while Cursor and Fang
+    // read the one installed at $804E. Only the reviewed sparse scans can
+    // skip $14 and $12. Neither the list nor its later DMA is a pose upload.
+    public int Change(byte old, byte held, bool arms)
+    {
+        if ((this with { Pressed3A = 0 }).Selection(out _) != 748)
+            throw new NotSupportedException("A vetoed selector cannot install a new weapon.");
+
+        const int call = 46;
+        const int reset = 138 + 680 + 5576 + 120; // $B045, $AD76 and the first palette.
+        const int loadFang = 168 + 6194 + 94;     // $B058 calls $00:872F.
+        const int loadShield = 168 + 2810 + 94;
+        const int confirm = 46 + 176 + 42 + 5312 + 68 + 5750; // $B06E through the final palette.
+        return (old, Weapon, held & 0x30, Pressed3A & 0x30, Charge, Blink) switch
+        {
+            (0, 16, 32, 32, 0, _) => call + 734 + 110 + 220 + 266 + 250 + reset + loadFang + confirm,
+            (16, 14, 32, 32, 0, _) => call + 734 + 110 + 250 + reset + loadShield + confirm,
+            (14, 16, 16, 16, 10, 1) => call + 694 + 78 + 110 + 228 + 98 + loadFang + confirm,
+            (16, 0, 48, 32, 10, 1) => call + 632 + 46 + 110 + 100 + confirm + 102 + (arms ? 62 : 0) + 54,
+            _ => throw new NotSupportedException("Unreviewed shoulder scan or charge cleanup.")
+        };
+    }
+
     // The cursor reads the absolute action byte. Fang uses direct
     // page and checks the active projectile count before +$58.
     public int Cursor()

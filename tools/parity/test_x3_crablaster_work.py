@@ -73,6 +73,23 @@ class CrablasterWork(unittest.TestCase):
                 else:
                     self.assertNotIn("Weapon", first)
 
+    def test_window_exit_precedes_the_patrol_countdown(self):
+        for x in (305, 0xFFDF):
+            body = 0x0D58
+            p = Probe(self.image, d=body, db=6)
+            for offset, value in ((0, 1), (1, 2), (2, 2), (10, 17), (14, 129), (17, 45),
+                                  (23, 128), (39, 12), (54, 5)):
+                p.put(body+offset, value)
+            p.put(body+5, x, 2)
+            p.put(body+8, 96, 2)
+            p.trace = trace = CameraTrace(p)
+            p.run(0x07B68F, limit=1200)
+            clocks = [cost(*op, pc) for op, pc in zip(trace.operations, trace[1:] + [p.pc])]
+            (start, stop, _), = trace.visibility.calls
+            self.assertEqual((752, 294), (sum(clocks), sum(clocks[start:stop])))
+            self.assertEqual([4, 2, 0, 5], [p.byte(body+offset) for offset in (1, 2, 14, 54)])
+            self.assertNotIn(0x04B94A, trace)
+
     def test_intact_patrol_countdown_keeps_the_window_and_both_comparisons(self):
         for action, pause, volley, following, left, work in (
                 (4, 0, 1, 0, 0, 1396), (0, 0, 0, 2, 9, 2714),

@@ -67,8 +67,9 @@ class MotionCPU(unittest.TestCase):
 
 @unittest.skipUnless(ROOT and MOVIES, 'Requires private X3 captures and movies')
 class ObservedMovement(unittest.TestCase):
-    def check_scene(self, name, active, raw, saved):
-        report = compare(Path(MOVIES) / (name + '.bk2'), Path(TRACES[name]), None, [Path(ROOT)])
+    def check_scene(self, name, active, raw, saved, *, observer=None):
+        report = compare(Path(MOVIES) / (name + '.bk2'), Path(TRACES[name]), None, [Path(ROOT)],
+                         observer=observer)
         total = report['comparedStates']
         self.assertEqual(SCENES[name], (total, report['sceneSha256'], report['movieSha256']))
         self.assertFalse(report['wholeSceneParity'])
@@ -88,4 +89,40 @@ class ObservedMovement(unittest.TestCase):
 
     @unittest.skipUnless(TRACES[FROST], 'Requires a Frost Shield trace')
     def test_health(self):
-        self.check_scene(FROST, 5516, 5422, 37)
+        scene = load_scene(ROOT, FROST)
+        checked = 0
+        # The damaging contact, the impulse and the protected exit are
+        # different dispatches. The second contact leaves the arm active.
+        boundaries = {
+            3182: ('GOING_UP', False, None), 3183: ('TAKING_DAMAGE', False, 0),
+            3212: ('TAKING_DAMAGE', False, 26), 3213: ('STAND', False, None),
+            3214: ('STAND', False, None), 3215: ('PRE_WALK', False, None),
+            3560: ('FALL', True, None), 3561: ('TAKING_DAMAGE', True, 0),
+            3590: ('TAKING_DAMAGE', True, 26), 3591: ('FALL', True, None),
+            3608: ('PRE_WALK', False, None), 3609: ('PRE_DASH', False, None),
+        }
+
+        def player(frame, row):
+            nonlocal checked
+            self.assertEqual(checked, frame)
+            ram = scene.sample(frame)
+            x = row['player']
+            # Expand native 16.8 positions and signed 8.8 speeds to the
+            # engine's 16.16 units. Do not discard managed subpixels.
+            position = [int.from_bytes(ram[a:a+3], 'little') << 8 for a in (0x09DC, 0x09DF)]
+            vx, vy = (int.from_bytes(ram[a:a+2], 'little', signed=True) for a in (0x09F2, 0x09F4))
+            self.assertEqual(position, x['position'], frame)
+            self.assertEqual([vx << 8, -vy << 8], x['velocity'], frame)
+            self.assertEqual(ram[0x09FF] << 16, x['health'], frame)
+            self.assertEqual(ram[0x0A43], x['timers']['invincibility'], frame)
+            if frame in boundaries:
+                state = x['state']['player']
+                recoil = state['x3Recoil']
+                index = None if recoil is None else recoil['index']
+                self.assertEqual(boundaries[frame], (state['controllerName'], state['shooting'], index), frame)
+                if recoil is not None:
+                    self.assertEqual((ram[0x09EF] & 127, ram[0x09EB]), (recoil['image'], recoil['ticks']), frame)
+            checked += 1
+
+        self.check_scene(FROST, 5516, 5422, 37, observer=player)
+        self.assertEqual(len(scene), checked)

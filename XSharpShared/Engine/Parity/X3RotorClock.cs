@@ -10,12 +10,13 @@ internal readonly record struct X3CommanderBreakClock(bool Rotor, ushort X, usho
 {
     public static int ReleaseBody(bool linked) => linked ? 784 : 636;
 
-    public (ulong Pieces, ulong Explosion) Advance(ulong occupied, out int clocks)
+    public (ulong Pieces, ulong Explosion) Advance(ulong occupied, out int clocks, bool blastOnly = false)
     {
         if (occupied >> 40 != 0) throw new ArgumentOutOfRangeException(nameof(occupied));
-        clocks = Rotor ? 564 : 770;
+        if (blastOnly && Rotor) throw new ArgumentException("Only a running body can expire.");
+        clocks = blastOnly ? 368 : Rotor ? 564 : 770;
         ulong pieces = 0;
-        for (int i = 0; i < (Rotor ? 2 : 4); ++i)
+        for (int i = 0; i < (blastOnly ? 0 : Rotor ? 2 : 4); ++i)
         {
             int index = System.Numerics.BitOperations.TrailingZeroCount(~(occupied | pieces));
             // Each $02:D9C0 starts at the beginning of the pool and

@@ -109,6 +109,18 @@ public sealed class X3StageClockEvidenceTests
             2825, 2834, 2972, 3027, 3086, 3135, 3921, // Late projectile reservations retain the previous descriptor.
             3978, 3981, 4647, 4654, 4726, 4740, 4912,
             4985, 4986, 4987, 4988, 4989, // Detached ice brushes the ceiling without cancelling its rise.
+            3275, 3276, 3643, 3644, 4192, 4193, 5056, 5057, 5462, 5463, // Last fragment, then separate release of each ice slot.
+            80, 3535, 3536, 4089, 4094, 5340, // Dash and jump together, then vertical rise and steering.
+            1394, 2097, 3694, 4758, // Seventh patrol step and offscreen release before the patrol tick.
+            1843, 2033, 2058, 2059, 4465, 4466, 4486, // Arc reuse, lethal impacts and timed detonation.
+            4045, 3212, 3137, 2974, // Resume in the air, recoil on the floor and two shield interceptions.
+            2760, 3508, 3819, 4573, 5294, // Charged releases during a jump, dash and walk.
+            4099, 5360, // A firing fall enters the horizontal dash with or without steering.
+            3265, 3611, // Firing during a dash while one or both slots wait for fragments.
+            1928, 2417, 2612, // Grounded shield timeout before visibility and terrain.
+            90, 112, 996, 997, 1219, 1255, // Buster, Fang and shield changes on the shoulder buttons.
+            847, 3167, 4151, // Immediate reserve credit and the return to the unarmed dash or fall.
+            3166, 4976, // Timer expiry reserves the detached body in the same weapon pass.
             5024, 5025, 5026, 5027, 5028, 5029, 5030, 5031, // Detached ice slides, emits a trail and retires its marker.
             5032, 5033, // The shell separates one visit after the ice hit.
             5034, 5035, 5036, 5037, 5038, 5039, // Impact tick, final marker and slot release.
@@ -249,11 +261,11 @@ public sealed class X3StageClockEvidenceTests
                 $"Task {task}, projected device {work.Device} exceeds {device.DeviceCycles}.");
         }
         Assert.Empty(measured);
-        Assert.True(transfers >= 5397, $"Only {transfers} consecutive upload budgets compared.");
+        Assert.True(transfers >= 5451, $"Only {transfers} consecutive upload budgets compared.");
         Assert.True(commandVisits >= 5481, $"Only {commandVisits} player command visits compared.");
         // Future projections can still have conservative estimates.
-        Assert.True(exactCpu >= 5419, $"Only {exactCpu} supported sweeps matched the CPU budget.");
-        Assert.True(exactDevice >= 5419, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
+        Assert.True(exactCpu >= 5473, $"Only {exactCpu} supported sweeps matched the CPU budget.");
+        Assert.True(exactDevice >= 5473, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
     }
 
     private static ushort Word(byte[] ram, int at) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(at));

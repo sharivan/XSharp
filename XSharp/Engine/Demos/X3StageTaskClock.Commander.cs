@@ -5,10 +5,10 @@ namespace XSharp.Engine.Demos;
 
 internal sealed partial class X3StageTaskClock
 {
-    // The previous occupant ran $04:ECD5. The new arc belongs
+    // The previous occupant ran $04:ECD5 or $04:F207. The new arc belongs
     // to a later enemy visit and cannot run on this projectile pass.
     private static bool ArcTransfer(ushort slot, Actor old, Actor now, Scene scene) =>
-        slot is >= 0x1318 and < 0x1518 && old.Enemy is { Family: 4, Phase: 4 } &&
+        slot is >= 0x1318 and < 0x1518 && (old.Enemy is { Family: 4, Phase: 4 } or { Family: 9, Phase: 4, Stage: < 4 }) &&
         now.Enemy is { Family: 4, Phase: 0 or 6, Volley: 0 } && now.Age == 0 &&
         scene.Actors.TryGetValue(now.Enemy.Parent, out var body) && body.Enemy.Family == 6;
 
@@ -59,12 +59,12 @@ internal sealed partial class X3StageTaskClock
             return true;
         }
 
-        private bool Shatter(Actor old, Actor now, bool rotor)
+        private bool Shatter(Actor old, Actor now, bool rotor, bool blastOnly = false)
         {
-            if (old.Health != 0 || now.Health != 0 || now.Visible || old.X != now.X || old.Y != now.Y)
+            if (old.Health != (blastOnly ? 5 : 0) || now.Health != old.Health || now.Visible || old.X != now.X || old.Y != now.Y)
                 return false;
             var clock = new X3CommanderBreakClock(rotor, old.X, after.Actors[PlayerPage].X);
-            var (pieces, blast) = clock.Advance(small, out int work);
+            var (pieces, blast) = clock.Advance(small, out int work, blastOnly);
             for (int i = 0; i < 40; ++i)
             {
                 ulong bit = 1UL << i;
@@ -81,6 +81,9 @@ internal sealed partial class X3StageTaskClock
 
         private bool Commander(ushort page, Actor old, Actor now, byte side)
         {
+            if (old.Enemy is { Phase: 6, Flight.Wait: 0, CommanderReleasing: false } &&
+                old.Health == 5 && now.Enemy.CommanderReleasing)
+                return Shatter(old, now, rotor: false, blastOnly: true);
             if (old.Age >= 2 && old.Health == 0) return Shatter(old, now, rotor: false);
             if (old.Age == 0 && now.Age == 1)
                 return CommanderSetup(page, old, now);
@@ -88,7 +91,13 @@ internal sealed partial class X3StageTaskClock
             byte occupied = ProjectileSlots(page, out byte rotor, out byte reused);
             bool ground = old.Enemy.Phase is 4 or 6;
             byte? first = null, last = null;
-            if (ground)
+            bool timeout = old.Enemy is { Phase: 6, Flight.Wait: 1 };
+            if (timeout)
+            {
+                if (rotor != 0 || old.Motion != now.Motion || now.Enemy.Flight.Wait != 0 ||
+                    old.Enemy.Volley == 0 || old.Health != 5 || now.Health != 5) return false;
+            }
+            else if (ground)
             {
                 // $07:9BA8 probes both sides of the integration. Running
                 // accelerates before the first check. A landing installs
@@ -132,7 +141,15 @@ internal sealed partial class X3StageTaskClock
                 var pair = new X3ActorPairClock(page, box, shield.Collider);
                 var impact = pair.Advance(Boxes, out int repeated);
                 collisions += repeated;
-                if (ground && arm.Carried && shield.Family == 0x16)
+                if (shield is { Family: 0x0D, Collider.Descriptor: 0xB9F4 } &&
+                    after.Actors.TryGetValue(winner, out var shot) && shot.Flight is { Routine: 6, Phase: 2 } &&
+                    shot.Motion.Vx > 0 && shield.Collider.X < box.X)
+                {
+                    step = ground
+                        ? clock.ShieldDefeat(start, service, impact, shot.Motion.Vx, now.Right, projectile: true)
+                        : clock.IceDefeat(start, service, impact, shot.Motion.Vx, now.Right, projectile: true);
+                }
+                else if (ground && arm.Carried && shield.Family == 0x16)
                     step = clock.ShieldDefeat(start, service, impact, arm.Motion.Vx, now.Right,
                         shield.Collider.X >= box.X);
                 else if (!ground && !iceHit && winner == breakingIce && shield.Family == 0x21)
@@ -144,7 +161,12 @@ internal sealed partial class X3StageTaskClock
                 else return false;
             }
             if ((step.Allocated & reused) != reused) return false;
-            if (ground)
+            if (timeout)
+            {
+                if (step.Move != null || step.State is not { Routine: 4, Phase: 2 } ||
+                    step.State.Volley != now.Enemy.Volley) return false;
+            }
+            else if (ground)
             {
                 if (step.Move != X3MotionKind.SubtractBoth || winner == 0 && step.State.Phase != now.Enemy.Phase ||
                     step.State.Vx != now.Motion.Vx || step.State.Vy != now.Motion.Vy ||

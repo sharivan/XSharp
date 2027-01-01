@@ -13,6 +13,45 @@ class PlayerActionChecks(unittest.TestCase):
     def setUpClass(cls):
         cls.image = asm.load_game("X3")
 
+    def test_sparse_shoulder_lists_and_return_with_both_buttons(self):
+        for old, held, edge, full, arms, new, scan, guards in (
+            (0, 32, 32, 0, 2, 16, 25990, 530),
+            (16, 32, 32, 0, 2, 14, 22120, 438),
+            (14, 16, 16, 1, 2, 16, 19104, 848),
+            (16, 48, 32, 1, 2, 0, 12546, 438),
+            (16, 48, 32, 1, 0, 0, 12484, 438),
+        ):
+            p = Probe(self.image, d=0x9D8, db=6, s=0x130)
+            for offset, value in ((0x33, old), (0x36, held), (0x37, 64*full), (0x3A, edge),
+                                  (0x57, 201*full), (0x58, 10*full), (0x5B, 1), (0x7E, 64),
+                                  (0x8E, 2*full), (0x8F, 2)):
+                p.put(p.d + offset, value)
+            p.put(0x1FC8, 0x59)
+            p.put(0x1FCA, 0x40)
+            p.put(0x1FD1, arms)
+            p.trace = trace = CameraTrace(p)
+            p.run(0x04804B, stop=(0x048054,), limit=6000)
+            costs = [cost(*op, dest) for op, dest in zip(trace.operations, trace[1:] + [p.pc])]
+            split = trace.index(0x04804E)
+            self.assertEqual((p.byte(p.d+0x33), p.byte(p.d+0x5B), trace.count(0x00872F)),
+                             (new, full, int(new != 0)))
+            self.assertEqual((sum(costs[:split]), sum(costs[split:])), (scan, guards))
+
+    def test_dash_reaches_the_charge_lock_only_below_the_shot_limit(self):
+        for slots in (1, 2):
+            for pressed in (0, 64):
+                p = Probe(self.image, d=0x9D8, db=6, s=0x130)
+                for offset, value in ((2, 20), (3, 1), (0x33, 14), (0x35, slots), (0x37, pressed | 1),
+                                      (0x3B, pressed), (0x50, 255), (0x67, 2), (0x7D, slots), (0x7E, 64)):
+                    p.put(p.d + offset, value)
+                p.put(0x1FC8, 0x59)
+                p.trace = trace = CameraTrace(p)
+                p.run(0x048A60, stop=(0x048A6F,), limit=1000)
+                work = sum(cost(*op, dest) for op, dest in zip(trace.operations, trace[1:] + [p.pc]))
+                self.assertEqual(114 if not pressed else 530 if slots == 2 else 764, work)
+                self.assertEqual(bool(pressed and slots == 1), 0x04A361 in trace)
+                self.assertEqual(slots, p.byte(p.d+0x35))
+
     def visit(self, fields):
         p = Probe(self.image, d=0x9D8, db=6, s=0x130)
         # Ground walk, held fire, ordinary arms, no script transition.
@@ -29,6 +68,16 @@ class PlayerActionChecks(unittest.TestCase):
         trace.append(p.pc)
         clocks = [cost(*op, pc) for op, pc in zip(trace.operations, trace[1:] + [0x04B180])]
         return trace, clocks, trace.services(clocks, [(0, len(trace)-1)], [])
+
+    def test_dash_jump_starts_the_dash_cell_but_preserves_the_first_vertical_impulse(self):
+        for action, gate in ((0, 52), (4, 116)):
+            t, clocks, _ = self.visit({2: action, 0x11: 98, 0x1A: 0, 0x1B: 0, 0x2B: 4, 0x36: 128,
+                                       0x37: 129, 0x3A: 128, 0x3B: 128, 0x57: 0, 0x58: 0,
+                                       0x5E: 4, 0x6F: 80, 0x9CC: 93, 0x9DD: 100, 0x9E0: 100})
+            self.assertEqual(gate, sum(clocks[t.index(0x04A93F):t.index(0x04A952)]))
+            self.assertEqual(3750, sum(clocks[t.index(0x048A29):t.index(0x048A5D)]))
+            self.assertEqual((54, 6, 1363), (t.cpu.byte(0x09EF) & 127, t.cpu.word(0x09DA), t.cpu.word(0x09F4)))
+            self.assertNotIn(0x04B862, t)
 
     def test_dash_leaves_the_ledge_before_starting_the_fall(self):
         for budget, expected in ((4, 1206), (6, 1142)):
@@ -90,6 +139,27 @@ class PlayerActionChecks(unittest.TestCase):
         released, _, _ = self.visit({0x58: 10, 0x57: 200, 0x37: 1})
         self.assertNotIn(0x04AD32, released)
         self.assertEqual(0, released.cpu.byte(0x0A30))
+
+    def test_charged_shield_is_submitted_on_both_weapon_passes(self):
+        for phase, stock, release in ((8, 1, 7764), (10, 2, 7816)):
+            for right in (0, 64):
+                t, costs, _ = self.visit({5: 100, 8: 100, 0x11: right | 0x22, 0x17: 7, 0x14: 0x12,
+                                          0x15: 0xCF, 0x31: 0x45, 0x32: 0xCE, 0x37: 1 if right else 2,
+                                          0x57: 173 if stock == 1 else 201, 0x58: phase, 0x5B: 1,
+                                          0x69: right, 0x67: 2, 0x8E: stock, 0x8F: stock, 0x1FC8: 0x59})
+                self.assertEqual(release, sum(costs[t.index(0x04AB6A):t.index(0x04820A)]))
+                self.assertEqual(7316, sum(costs[t.index(0x04A32F):t.index(0x048410)]))
+                p = t.cpu
+                self.assertEqual((0, 0, 0, 22), tuple(p.byte(a) for a in (0xA30, 0xA66, 0xA67, 0x10E2)))
+                p.d = 0x10D8
+                for ticks, entry, left in ((3, 0x01BB21, 7660), (2, 0x01BBDB, 2742)):
+                    p.trace = trace = CameraTrace(p)
+                    p.run(0x01BAC8, limit=4500)
+                    clocks = sum(cost(*op, dest) for op, dest in zip(trace.operations, trace[1:] + [p.pc]))
+                    self.assertEqual(left + (32 if right else 0), clocks)
+                    self.assertIn(entry, trace)
+                    self.assertEqual(1, trace.count(0x02D636))
+                    self.assertEqual((1, 41, ticks), (p.byte(0x1F35), p.byte(0x10EF), p.byte(0x10EB)))
 
     def test_releasing_full_stock_binds_the_ground_arm_before_the_first_tick(self):
         for right in (0, 64):
@@ -505,6 +575,52 @@ class PlayerActionChecks(unittest.TestCase):
                 self.assertEqual(int(gate == 0), len(trace.collisions.calls))
                 self.assertEqual(358 if gate else 454, sum(clocks)-pair)
 
+    def test_recoil_clears_the_vertical_velocity_before_applying_gravity_on_the_floor(self):
+        for floor in (0, 4):
+            p = Probe(self.image, d=0x09D8, db=6)
+            p.put(p.d + 0x5E, floor)
+            p.put(p.d + 0x2F, 8)
+            p.put(p.d + 0x1C, 0xFB00, 2)
+            p.put(p.d + 0x1E, 64)
+            p.trace = trace = CameraTrace(p)
+            p.run(0x0486CD, stop=(0x0486DC,))
+            costs = [cost(*op, dest) for op, dest in zip(trace.operations, trace[1:] + [p.pc])]
+            self.assertEqual(152 if floor else 68, sum(costs[:trace.index(0x0486D9)]))
+            self.assertEqual((0, 0xFFC0) if floor else (8, 0xFAC0), (p.byte(p.d+0x2F), p.word(p.d+0x1C)))
+
+    def test_pending_hit_replaces_rise_and_fall_before_the_first_recoil_step(self):
+        for action, hp, image, vy, timer in ((6, 20, 0x99, 595, 255), (8, 17, 0xA2, -192, 18)):
+            with self.subTest(action=action):
+                trace, clocks, _ = self.visit({
+                    2: action, 3: 2, 15: 0x82 if action == 6 else 0, 17: 98, 23: image,
+                    26: 0, 27: 0, 28: vy & 255, 29: vy >> 8 & 255, 30: 64, 39: hp,
+                    0x2E: 0, 0x30: 1, 0x37: 128, 0x50: timer, 0x55: 16, 0x57: 0,
+                    0x58: 0, 0x5E: 0, 0x7D: 2, 0x8A: 1, 0xA3: 0x8E})
+                load, ready, start, end = (trace.index(pc) for pc in (0x048215, 0x04823C, 0x048241, 0x048244))
+                self.assertEqual((564, 3850), (sum(clocks[load:ready]), sum(clocks[start:end])))
+                p = trace.cpu
+                self.assertEqual((0x020E, 0xFF76, 512), (p.word(0x09DA), p.word(0x09F2), p.word(0x09F4)))
+                self.assertEqual((4, 0xB3, hp, 8, 0, 0),
+                                 tuple(p.byte(0x09D8 + off) for off in (19, 23, 39, 0x30, 0x50, 0xA3)))
+
+    def test_recoil_exit_arms_protection_without_an_extra_step_on_ground_or_in_air(self):
+        for floor in (0, 4):
+            for facing in (34, 98):
+                with self.subTest(floor=floor, facing=facing):
+                    trace, clocks, _ = self.visit({
+                        2: 14, 3: 2, 15: 128, 17: facing, 20: 0xCE, 21: 0xCF, 23: 51,
+                        26: 0x76, 27: 255, 28: 0xC0, 29: 255 if floor else 250, 30: 64,
+                        0x2B: floor, 0x30: 8, 0x37: 2 if floor else 0, 0x50: 0 if floor else 1,
+                        0x55: 16, 0x57: 0, 0x58: 0, 0x5E: floor, 0x7D: 2})
+                    start, exit_pc, end = (trace.index(pc) for pc in (0x048241, 0x04868D, 0x048244))
+                    self.assertEqual(1384 if floor else 2356, sum(clocks[start:end]))
+                    self.assertEqual(1118 if floor else 2090, sum(clocks[exit_pc:end]))
+                    self.assertNotIn(0x04B86C, trace[start:end])
+                    p = trace.cpu
+                    self.assertEqual((60, 8, 0xFF76), (p.byte(0x0A43), p.byte(0x0A08), p.word(0x09F2)))
+                    self.assertEqual((0, 51, 0, 0xFFC0) if floor else (0x208, 153, 16, 0xFAC0),
+                                     (p.word(0x09DA), p.byte(0x09EF), p.byte(0x0A2D), p.word(0x09F4)))
+
     def test_recoil_uses_the_new_marker_before_requesting_the_short_slot(self):
         for pose, flags, cursor, timer, after, ticks, work in (
                 (51, 0, 0xCFB3, 2, 51, 1, 928), (51, 0, 0xCFB3, 1, 52, 1, 928),
@@ -636,8 +752,21 @@ class PlayerActionChecks(unittest.TestCase):
                     self.assertEqual(1286 + 20 * left - 24 * opposite, sum(clocks[start+1:end]))
                     self.assertEqual(0x20, trace.cpu.word(0x9DA))
 
+    def test_resumed_jump_installs_both_strips_if_jump_was_released_during_the_refill(self):
+        for refill in (False, True):
+            trace, costs, _ = self.visit({
+                2: 0x18 if refill else 6, 3: 0 if refill else 2, 0x11: 98, 0x17: 33,
+                0x1A: 117, 0x1B: 3, 0x1C: 19, 0x1D: 4, 0x1E: 64, 0x37: 1,
+                0x57: 0, 0x58: 0, 0x5E: 0, 0x7D: 1, 0xA3: 0x86 if refill else 0})
+            start, end = (trace.index(pc) for pc in (0x048241, 0x048244))
+            self.assertEqual(10944 if refill else 7736, sum(costs[start:end]))
+            self.assertEqual(2 if refill else 1, trace.count(0x04A680))
+            self.assertEqual((34, 0xFFC0), (trace.cpu.byte(0x09EF) & 127, trace.cpu.word(0x09F4)))
+            if refill:
+                self.assertEqual(3208, sum(costs[trace.index(0x048467):trace.index(0x04847F)]))
+
     def test_refill_restores_dash_substate_but_restarts_walk(self):
-        for action, clocks, phase in ((4, 564, 0), (0x14, 678, 1)):
+        for action, clocks, phase in ((4, 564, 0), (6, 564, 0), (0x14, 678, 1)):
             with self.subTest(action=action):
                 trace, costs, _ = self.visit({2: 0x18, 3: 0, 0x37: 1, 0x57: 0, 0x58: 0,
                                               0xA3: 128 | action, 0xA5: 128 * phase, 0xA6: 1})
@@ -683,6 +812,20 @@ class PlayerActionChecks(unittest.TestCase):
                             body = sum(clocks[start+1:end]) - sum(moves + ticks)
                             expected = 3516 * touch + 60 * armed + 1614 * (timer == 0)
                             self.assertEqual(expected + (5582 + 20 * left if walk else 644), body)
+
+    def test_air_dash_enters_from_a_firing_fall_even_without_steering(self):
+        for right in (False, True):
+            for dpad in (0, 1 if right else 2):
+                fields = {2: 8, 3: 2, 5: 100, 8: 100, 0x11: 98 if right else 34, 0x17: 35,
+                          0x1A: 0, 0x1B: 0, 0x1C: 192, 0x1D: 255, 0x20: 4, 0x21: 180, 0x2E: 0,
+                          0x35: 1, 0x36: 128, 0x37: dpad, 0x3A: 128, 0x50: 31, 0x57: 0, 0x58: 0,
+                          0x5E: 0, 0x5F: 128, 0x69: 64 if right else 0, 0x7D: 1, 0x1F35: 1}
+                trace, clocks, _ = self.visit(fields)
+                p = trace.cpu
+                self.assertEqual((84, 57, 885 if right else 65536-885, 65472),
+                                 (p.byte(0x9DA), p.byte(0x9EF) & 127, p.word(0x9F2), p.word(0x9F4)))
+                self.assertEqual(23484 if right else 23572, sum(clocks[trace.index(0x04A994):trace.index(0x048210)]))
+                self.assertEqual(5114 if right else 5158, sum(clocks[trace.index(0x048AB6):trace.index(0x048244)]))
 
     def test_unarmed_fall_counts_a_live_timer_and_ticks_the_last_cell_once(self):
         for direction, speed, steer in ((0, 0, 330), (1, 885, 522), (2, -885, 500)):

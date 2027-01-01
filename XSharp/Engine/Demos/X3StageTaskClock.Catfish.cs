@@ -411,6 +411,14 @@ internal sealed partial class X3StageTaskClock
         {
             bool defeated = now.Enemy.Phase == 4;
             bool cracking = !defeated && now.Health == 3 && breakingIce != 0;
+            if (defeated && !now.Visible && old.Health == 12 && now.Health == 12 &&
+                old.Visible && old.Motion == now.Motion && old.Image == now.Image)
+            {
+                // $07:B71E branches directly to $B753 on a window exit.
+                if (Check(page, old, X3WindowKind.Ordinary)) return false;
+                bodies += 228 + 52 + 134 + 44;
+                return true;
+            }
             if (old.Enemy.Phase != 2 || old.Health != 12 || !cracking && now.Health != (defeated ? 0 : 12) ||
                 !CrabReady(old) || !now.Visible || !Check(page, old, X3WindowKind.Ordinary)) return false;
             var destination = old.Motion;
@@ -430,6 +438,12 @@ internal sealed partial class X3StageTaskClock
                     break;
                 case (null, 0) when old.Enemy is { Volley: 1, Stage: 1 }:
                     countdown = 330 + 106;
+                    break;
+                case (1, null) when old.Enemy.PatrolSteps == 7 && now.Enemy.PatrolSteps == 0 &&
+                    now.Enemy.Volley == 1 && old.Right != now.Right && now.Image == 0:
+                    // $07:B924 returns before either terrain read. The
+                    // next volley is primed without changing the anchor.
+                    countdown = 770;
                     break;
                 case (1, 0) when now.Image == 2 && now.Right == old.Right:
                     // $07:B8F6 tests clearance, then support, before

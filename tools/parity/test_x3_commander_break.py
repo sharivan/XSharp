@@ -30,7 +30,7 @@ class CommanderBreak(unittest.TestCase):
         clocks = sum(cost(*op, pc) for op, pc in zip(trace.operations, trace[1:] + [p.pc]))
         slots = [(p.byte(a + 10), p.byte(a + 11))
                  for a in range(0x1818 + 32*used, 0x1D18, 32) if p.byte(a)]
-        self.assertEqual(0 if phase else 1 if rotor else 4, p.byte(page + 2))
+        self.assertEqual(0 if phase and (rotor or phase != 2) else 1 if rotor else 4, p.byte(page + 2))
         return clocks, slots
 
     def test_fragments_precede_the_explosion_even_when_slots_run_out(self):
@@ -41,6 +41,11 @@ class CommanderBreak(unittest.TestCase):
                 with self.subTest(used=used, rotor=rotor):
                     pieces = [(0x2B, i) for i in ((8, 9) if rotor else (8, 8, 9, 9))]
                     self.assertEqual((work, (pieces + [(2, 5)])[:40-used]), self.run_break(rotor, used, 20))
+
+    def test_running_timeout_only_allocates_the_explosion(self):
+        for used, work in ((0, 2394), (2, 2742), (40, 8824)):
+            with self.subTest(used=used):
+                self.assertEqual((work, [(2, 5)] if used < 40 else []), self.run_break(False, used, 20, 2))
 
     def test_position_is_sampled_even_when_no_effect_fits(self):
         for rotor, full in ((True, 23816), (False, 38818)):

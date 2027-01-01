@@ -115,8 +115,12 @@ lógica com as chamadas da CPU, sem deslocar o filme. Preserve a
    incluem as dez visitas de 5024 a 5033. As [trocas de projéteis](p02-x3-ice-floor.md#trocas-de-projéteis)
    cobrem mais 14. A [preparação do braço e o lançamento](p02-x3-ice-floor.md#preparação-e-disparo-do-braço)
    cobrem 1120 a 1127. O [início da queda](p02-x3-ice-floor.md#início-da-queda)
-   e a retirada dos arcos acrescentam 20. Restam 62 de 5.481 visitas
-   ordinárias. Comece pelo suporte dos projéteis em 3166 e 3276. Ainda falta a
+   e a retirada dos arcos acrescentam 20. A [separação do gelo, o
+   subtanque e o salto com dash](p02-x3-ice-release.md) acrescentam 21.
+   O [fim da patrulha, a seleção e a quebra do gelo](p02-x3-ice-release.md#fim-da-patrulha-de-crablaster)
+   acrescentam mais 15. O [dash aéreo, a criação do escudo e os contatos](p02-x3-ice-release.md#início-do-dash-aéreo)
+   acrescentam 18. Restam [oito visitas de 5.481](p02-x3-ice-release.md#próximas-medições).
+   Comece pelas saídas do recuo em 3213 e 3591. Ainda falta a
    verificação do desenho duplo do escudo carregado.
    O [mapa de rotinas](p02-x3-live-actors.md#final-sweeps-before-the-first-hold)
    e o [limite em 734](p02-x3-phase-margin.md) registram os ensaios anteriores.
@@ -399,11 +403,14 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   acrescentam 167. O [disparo comum e o anel do Crablaster](p02-x3-frost-ring.md)
   acrescentam 6 e 79. Com [os pousos e os marcadores](p02-x3-landing.md),
   as [saídas do dash](p02-x3-dash-expiry.md), as [pausas de vida](p02-x3-health-pause.md),
-  o [impacto no Crablaster, as trocas e o disparo do braço](p02-x3-ice-floor.md),
-  conferem 5.419 das 5.481 e há 62 sem estimativa.
-  Os bytes de DMA conferem nas 5.397 visitas com
+  o [impacto no Crablaster, as trocas e o disparo do braço](p02-x3-ice-floor.md)
+  e a [separação do gelo e os saltos](p02-x3-ice-release.md),
+  conferem 5.473 das 5.481 e há 8 sem estimativa.
+  Os bytes de DMA conferem nas 5.451 visitas com
   cálculo e com a visita anterior disponível na exportação.
   A direção e o temporizador coincidem nas 5.481 visitas disponíveis.
+  Na [reprodução sem assistência](p02-x3-ice-release.md#validação-do-lote-de-0101-às-15h-utc),
+  posição, velocidade, vida e invencibilidade de X coincidem nos 5.516 estados.
   Com o [recorte dos fragmentos](p02-x3-fragment-clipping.md),
   o custo de CX4 coincide nas 398 tarefas. Os 11.032 pedidos do braço coincidem.
   Após corrigir as [trilhas](p02-x3-frost-trail-order.md), a [ordem de desenho](p02-x3-frost-live-order.md)

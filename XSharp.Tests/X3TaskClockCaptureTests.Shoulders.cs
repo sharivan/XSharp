@@ -60,6 +60,25 @@ public sealed partial class X3TaskClockCaptureTests
         }
     }
 
+    [Theory]
+    [InlineData(0, 16, 32, 32, 0, true, 25990, 530)]
+    [InlineData(16, 14, 32, 32, 0, true, 22120, 438)]
+    [InlineData(14, 16, 16, 16, 10, true, 19104, 848)]
+    [InlineData(16, 0, 48, 32, 10, true, 12546, 438)]
+    [InlineData(16, 0, 48, 32, 10, false, 12484, 438)]
+    public void SparseScanChargesTheListOnlyForASpecialWeapon(byte old, byte selected, byte held,
+        byte pressed, byte charge, bool arms, int scan, int checks)
+    {
+        X3PlayerShoulderClock entry = new()
+        {
+            Weapon = selected, Pressed3A = pressed, Charge = charge, Blink = (byte)(charge == 0 ? 0 : 1)
+        };
+        Assert.Equal(scan, entry.Change(old, held, arms));
+        Assert.Equal(checks, entry.Cursor() + entry.Fang());
+        Assert.Throws<NotSupportedException>(() => (entry with { Active = 1 }).Change(old, held, arms));
+        Assert.Throws<NotSupportedException>(() => entry.Change(old, 0, arms));
+    }
+
     [Fact]
     public void TheNewSelectionControlsBothGuardsAndTheListLoaderIsNotCountedTwice()
     {

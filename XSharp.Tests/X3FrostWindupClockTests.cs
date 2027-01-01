@@ -7,6 +7,25 @@ namespace XSharp.Tests;
 
 public sealed class X3FrostWindupClockTests
 {
+    [Theory]
+    [InlineData(8, 10168)]
+    [InlineData(10, 10220)]
+    public void ChargedReleasePaysTheIndexedDispatchOnce(byte phase, int prepare)
+    {
+        Assert.Equal(prepare, X3PlayerActionClock.ReleaseFrost(phase));
+        Assert.Equal(7316, X3FrostWindupClock.ChargedFire);
+        Assert.Throws<NotSupportedException>(() => X3PlayerActionClock.ReleaseFrost(4));
+    }
+
+    [Theory]
+    [InlineData(false, true, 7660)]
+    [InlineData(true, true, 7692)]
+    [InlineData(true, false, 7674)]
+    public void FirstChargePassUsesTheNewMuzzleAndQueuesBothTransfers(bool right, bool above, int total)
+    {
+        Assert.Equal(total, X3FrostWindupClock.ChargedStart(right, true, above) + 842);
+    }
+
     private const ushort Page = 0x10D8;
     private readonly byte[] bank06 = new byte[0x8000], bank39 = new byte[0x8000], bank3F = new byte[0x8000];
     private readonly byte[] slot = new byte[64];

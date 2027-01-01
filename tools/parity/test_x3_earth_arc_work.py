@@ -40,6 +40,15 @@ class EarthArcWork(unittest.TestCase):
         clocks = [cost(*op, pc) for op, pc in zip(trace.operations, trace[1:] + [0xDAC0])]
         return p, trace, clocks, trace.services(clocks, [(0, len(trace))], [])
 
+    def test_rotating_arcs_leave_as_soon_as_the_owner_starts_to_break(self):
+        for variant in (128, 129):
+            for phase in (0, 2):
+                with self.subTest(variant=variant, phase=phase):
+                    p, _, clocks, _ = self.visit(owner=4, phase=phase, timer=3, variant=variant,
+                                                 cached=43, vx=-512, vy=0, visible=129, submitted=129)
+                    self.assertEqual(1780, sum(clocks))
+                    self.assertEqual(4, p.byte(0x1359))
+
     def test_initialization_through_retirement_excludes_existing_services(self):
         for args, expected in ((dict(routine=0), 2176), (dict(), 2232),
                                (dict(submitted=1), 2478), (dict(submitted=1, timer=1), 2518),

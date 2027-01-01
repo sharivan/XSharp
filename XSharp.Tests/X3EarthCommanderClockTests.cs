@@ -10,6 +10,18 @@ public sealed class X3EarthCommanderClockTests
     private static readonly X3CommanderServices InFlight = new(130, 120, 18, 137, 1, 2, true, false, 0, true);
 
     [Fact]
+    public void RunningTimeoutRetiresBothArcsAndOnlyRequestsAnExplosion()
+    {
+        var arc = new X3EarthArcClock(0x1318, 2, 3, true);
+        Assert.Equal(new X3ArcStep(1, 4, 2, 1780), arc.RetiringOwner(false, -512, 0));
+        var body = new X3CommanderBreakClock(false, 1020, 1000);
+        Assert.Equal((0UL, 4UL), body.Advance(3, out int work, blastOnly: true));
+        Assert.Equal(2742, work);
+        Assert.Equal((0UL, 0UL), body.Advance((1UL << 40) - 1, out work, blastOnly: true));
+        Assert.Equal(8824, work);
+    }
+
+    [Fact]
     public void RotatingPairLosesItsOwnerBeforeTheNextVolleyReusesAFreedSlot()
     {
         var spawn = new X3EarthArcClock(0x1418, 0, 0, false);

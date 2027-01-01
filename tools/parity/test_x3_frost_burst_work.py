@@ -8,11 +8,13 @@ from test_x3_task_resume import asm
 from x3_task_work import CameraTrace
 
 
-def impact(image, page, routine, mask):
+def impact(image, page, routine, mask, *, timeout=False):
     p = Probe(image, d=page, db=6)
-    for offset, value in ((0, 1), (1, routine), (2, 2), (5, 88), (8, 81),
+    for offset, value in ((0, 1), (1, routine), (2, 10 if timeout else 2), (5, 88), (8, 81),
                           (10, 13), (14, 1), (16, 255), (17, 0x66), (22, 16), (27, 4), (56, 255)):
         p.put(page + offset, value)
+    if timeout:
+        p.put(page + 59, 2)
     p.put(0xA82, 255)
     p.put(0x9D6, 0xFF55, 2)
     for slot in range(40):
@@ -20,7 +22,11 @@ def impact(image, page, routine, mask):
     p.trace = CameraTrace(p)
     p.run(0x01A672, limit=3000)
     clocks = [cost(*op, dest) for op, dest in zip(p.trace.operations, p.trace[1:] + [p.pc])]
-    (start, stop, _), = p.trace.visibility.calls
+    if timeout:
+        assert not p.trace.visibility.calls and 0x04C0F7 not in p.trace
+        start = stop = 0
+    else:
+        (start, stop, _), = p.trace.visibility.calls
     used = tuple(i for i in range(40) if p.byte(0x1818 + 32 * i) and not (mask >> i) & 1)
     return (p.trace.count(0x02D859), used, p.byte(0xA82), p.word(0x9D6),
             p.byte(page + 1), p.byte(page + 2), sum(clocks) - sum(clocks[start:stop]))
@@ -28,6 +34,15 @@ def impact(image, page, routine, mask):
 
 @unittest.skipUnless(os.path.isfile(os.environ.get("XSHARP_TEST_ROM_X3", "")), "Requires X3 USA")
 class X3FrostBurstWork(unittest.TestCase):
+    def test_ground_timeout_bypasses_visibility_and_floor_checks(self):
+        image = asm.load_game("X3")
+        for used, ordinary, aligned in ((0, 8128, 7966), (2, 9520, 9358),
+                                        (37, 32920, 32788), (40, 31084, 31042)):
+            slots = tuple(range(used, min(40, used+4)))
+            for page, cycles in ((0x1118, ordinary), (0x1100, aligned)):
+                self.assertEqual((4, slots, (255 + len(slots)) & 255, 0xFF55, 10, 10, cycles),
+                                 impact(image, page, 2, (1 << used) - 1, timeout=True))
+
     def test_charged_parent_waits_for_fragments_before_releasing_the_arm(self):
         image = asm.load_game("X3")
         for page in (0x10D8, 0x1100, 0x1118):
@@ -45,6 +60,48 @@ class X3FrostBurstWork(unittest.TestCase):
                     self.assertEqual(unaligned if page & 255 else aligned, cycles)
                     self.assertEqual((10, phase, 1), (p.byte(page+1), p.byte(page+2), p.byte(0x1F35)))
                     self.assertNotIn(0x04CC0E, trace)
+
+    def test_charged_ice_releases_each_slot_after_phase_zero(self):
+        image = asm.load_game("X3")
+        for page, family in ((0x10D8, 22), (0x1118, 33)):
+            p = Probe(image, d=page, db=6)
+            for offset, value in ((0, 1), (1, 10), (2, 1), (10, family), (14, 1), (17, 38)):
+                p.put(page+offset, value)
+            p.put(0x1F35, 2)
+            p.put(0xA55, 2)
+            p.trace = trace = CameraTrace(p)
+            p.run(0x01BAC8, limit=1200)
+            clocks = sum(cost(*op, pc) for op, pc in zip(trace.operations, trace[1:] + [p.pc]))
+            self.assertEqual((538, 0, 1, 1), (clocks, p.byte(page), p.byte(0x1F35), p.byte(0xA55)))
+
+    def test_expiry_reserves_four_fragments_before_the_detached_gun_lookup(self):
+        image = asm.load_game("X3")
+        for routine, used, pose, right, parent, child, x, y in (
+                (2, 2, 50, True, 10544, 5146, 114, 86), (6, 9, 59, False, 15670, 5064, 67, 91),
+                (2, 2, 59, True, 10544, 5128, 133, 91), (2, 2, 50, False, 10544, 5082, 86, 86)):
+            p = Probe(image, d=0x10D8, db=6)
+            for offset, value in ((0, 1), (1, routine), (2, 4), (5, 110), (8, 89), (10, 22),
+                                  (14, 129), (17, 102 if right else 38), (23, 53), (58, 1)):
+                p.put(0x10D8+offset, value)
+            for address, value in ((0x1F35, 1), (0xA55, 1), (0x9E9, 98 if right else 34),
+                                   (0x9EF, pose), (0x9DD, 100), (0x9E0, 90), (0x9D6, 255), (0x9D7, 255)):
+                p.put(address, value)
+            for i in range(used):
+                p.put(0x1818 + 32*i, 1)
+            for page, expected in ((0x10D8, parent), (0x1118, child)):
+                p.d = page
+                p.p |= 0x10  # The actor dispatcher enters with 8-bit indexes.
+                p.trace = trace = CameraTrace(p)
+                p.run(0x01BAC8, limit=12000)
+                clocks = sum(cost(*op, pc) for op, pc in zip(trace.operations, trace[1:] + [p.pc]))
+                self.assertEqual(expected, clocks)
+                if page == 0x10D8:
+                    self.assertEqual(4, trace.count(0x02D859))
+                    self.assertLess(trace.index(0x01BD9E), trace.index(0x01BD43))
+                    self.assertNotIn(0x04CC0E, trace)
+                    self.assertEqual((4, 1, 1), (p.byte(0xA82), p.byte(0x1F35), p.byte(0xA55)))
+            self.assertEqual((2, 2, 33, 12, x, y), (p.byte(0x1F35), p.byte(0xA55), p.byte(0x1122),
+                                                    p.byte(0x111A), p.byte(0x111D), p.byte(0x1120)))
 
     def test_sliding_ice_only_allocates_and_accelerates_on_the_eighth_tick(self):
         image = asm.load_game("X3")

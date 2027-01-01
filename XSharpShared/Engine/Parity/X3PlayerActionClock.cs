@@ -24,6 +24,14 @@ internal static class X3PlayerActionClock
     // without changing the charge counter or checking held fire.
     internal static int PrepareCarried(bool startingDash) => Dispatch(startingDash) + 30 + 22 + 42;
 
+    // $AD28 enters the same stored-shot cleanup as $AD07.
+    internal static int ReleaseFrost(byte phase) => Dispatch(false) + (phase switch
+    {
+        8 => 7764,
+        10 => 7816,
+        _ => throw new NotSupportedException("Expected the charged shield release.")
+    });
+
     // $04:AB6A..AD6E. Both arm stocks are ready. The saber is
     // absent, so $AD85 restores the Buster palette via $B6D6.
     internal static int ReleaseGroundArm() => Dispatch(false) + 1396 + 5630 + 728;
@@ -99,6 +107,21 @@ internal static class X3PlayerActionClock
 
         return (startup ? 4996 : 1298) + Dust(budget, logic, blocked, ceiling, firstFree, out nextBudget);
     }
+
+    // $A994 replaces the short dash gate. $CA52 probes both sides
+    // and $C9E3 checks the forward corners. All eight terrain lookups
+    // are charged by the caller. No steering reversal or upper dash.
+    internal static int BeginAirDash(bool right)
+    {
+        const int sides = 318 + 550 + 276 + 296 + 134 + 574 + 276 + 296 + 134 + 66;
+        const int gate = 68 + 200 + 68 + 400 + 474 + 336 + 114 + 74 + 162 + 62 + 102;
+        return sides + gate - (right ? 24 : 0) - 158;
+    }
+
+    // $8AB6 installs the firing strip, queues the sound and sets
+    // horizontal speed before the ordinary $8AF0 control path.
+    internal static int AirDashStrip(bool right) =>
+        244 + 466 + 46 + 586 + 106 + 92 + 42 + 338 + 200 + 22 - 52 - (right ? 18 : 0);
 
     // $04:8AB6..8B2D, after setup with Dash held. $B862 owns the
     // motion wrapper only. $8B1E underflow selects recovery after

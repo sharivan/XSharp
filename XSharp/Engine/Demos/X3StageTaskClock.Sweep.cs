@@ -50,7 +50,7 @@ internal sealed partial class X3StageTaskClock
         private ushort breakingIce;
         private bool iceHit;
         private ushort iceImpact;
-        private bool rebindArmor;
+        private bool rebindArmor, createShield;
         private int pools, wrappers, display, motion, visibility, collisions, terrain, bodies;
         private int prepass, shoulders, movement, tail, post, services;
         public int Front => decode + camera + pools + wrappers + display + motion + visibility + collisions + terrain +
@@ -81,6 +81,17 @@ internal sealed partial class X3StageTaskClock
                 var (first, stride, count) = Pools[pool];
                 // $1F35 defers the weapon until after the receiver
                 // scans. A late impact must be claimed exactly once.
+                if (first == 0x1818 && createShield)
+                {
+                    // $BB0F raised $1F35 during the first pass. $D9DB
+                    // repeats both lists after the enemies. The spent
+                    // charge is gone. The shield ticks and submits again.
+                    if (after.Actors.Keys.Any(slot => slot is >= 0x0B48 and < 0x0CC8 or > 0x10D8 and < 0x1318))
+                        return false;
+                    var shield = after.Actors[0x10D8];
+                    if (!FormShield(0x10D8, shield, shield)) return false;
+                    wrappers += new X3ActorWrapperClock(0, 0).ActiveCpuMasterCycles;
+                }
                 if (first == 0x1818 && breakingIce != 0)
                 {
                     if (!iceHit) return false;
@@ -108,7 +119,9 @@ internal sealed partial class X3StageTaskClock
             }
 
             if (!Followers(out visits[7])) return false;
-            pools = X3ActorSweepClock.CpuMasterCycles(visits);
+            pools = createShield
+                ? X3ActorSweepClock.CpuMasterCycles(visits, [1, 0])
+                : X3ActorSweepClock.CpuMasterCycles(visits);
             return true;
         }
 
@@ -120,7 +133,7 @@ internal sealed partial class X3StageTaskClock
                 if (actor.Owner is X3FrostFragment) iceCount++;
                 if (actor.Carried)
                 {
-                    if (actor.Support <= 1 && !actor.WaitingForIce) return false;
+                    if (actor.Support <= 0 && !actor.IceWaitPhase.HasValue) return false;
                     shots[(page - 0x10D8) / 64] = new(0x16, state[page + 0x30],
                         Box(actor, (byte)(actor.Right ? 0x66 : 0x26), 0xBACA));
                 }
@@ -204,9 +217,9 @@ internal sealed partial class X3StageTaskClock
                 case X3FrostShieldWeapon shot:
                     if (had && old.WaitingForIce) return WaitForIce(page, old, now);
                     if (now.Carried)
-                        return had && Carry(page, old, now);
+                        return had ? Carry(page, old, now) : StartShield(page, now);
                     if (shot.Charged)
-                        return had && DetachedIce(page, old, now);
+                        return had ? DetachedIce(page, old, now) : StartIce(page, now);
                     shots[(page - 0x10D8) / 64] = new(shot.NativeWeaponIndex, now.Flight.Disabled,
                         Box(now, (byte)(now.Right ? 0x66 : 0x26), shot.FlightBox));
                     return had ? Shield(page, old, now, shot.AnimationCue) : LaunchShield(page, now);
@@ -368,7 +381,34 @@ internal sealed partial class X3StageTaskClock
             return true;
         }
 
-        private ushort clearedArc;
+        private ushort clearedArc, clearedProjectile;
+
+        // $04:CC0E can clear an actor after its own visit. The final
+        // projection survives Kill, while the animation has already
+        // been reset. Only reconstruct a spark on its first moving tick.
+        private bool ClearedProjectile(ushort weapon, X3ActorCollider shield, ushort page, Actor old)
+        {
+            var now = Actor.Read(old.Owner);
+            byte flags;
+            if (old.Enemy is { Family: 9, Stage: < 4, Volley: 96 } && old.Age == 1 && old.Image == 11)
+            {
+                now = now with { Image = old.Image };
+                if (!now.Visible || !Spark(page, old, now)) return false;
+                flags = Facing(now);
+            }
+            else if (old.Enemy is { Family: 4, Phase: 6, Stage: 0x80 or 0x81 } &&
+                now.Enemy.Phase == 4 && !now.Visible)
+            {
+                flags = (byte)((now.Right ? 0x6B : 0x2B) | (old.Enemy.Stage == 0x81 ? 128 : 0));
+                if (!Arc(page, old, now, flags)) return false;
+            }
+            else return false;
+            var pair = new X3ActorPairClock(weapon, shield, Box(now, flags, ProjectileBox(old)));
+            if (!pair.Advance(Boxes, out int work).Hit) return false;
+            collisions += work;
+            clearedProjectile = page;
+            return true;
+        }
 
         // On its first visit a rotating arc uses the original spawn
         // point, even when its owner has moved or died later in the
@@ -393,7 +433,7 @@ internal sealed partial class X3StageTaskClock
         {
             // $01:BD2A samples the shared count before the effect pass.
             // Each occupied slot returns separately without another tick.
-            if (!now.WaitingForIce || iceCount == 0 || old.Visible || now.Visible ||
+            if (now.IceWaitPhase != (iceCount == 0 ? 1 : 0) || old.Visible || now.Visible ||
                 old.Motion != now.Motion || old.Right != now.Right || old.Carried != now.Carried)
                 return false;
             // A dry child reaches this branch with +$30 nonzero through
@@ -401,8 +441,23 @@ internal sealed partial class X3StageTaskClock
             // nonzero and never reads its collider. Keep the parent lock.
             if (!old.Carried)
                 shots[(page - 0x10D8) / 64] = new(0x21, 1, default);
-            bodies += 208 + 2 * 6;
+            // The first visit with no remaining fragments advances +02.
+            // Both the parent and child retain their slots until $BD36.
+            bodies += iceCount == 0 ? 258 : 220;
             return true;
+        }
+
+        private bool StartShield(ushort page, Actor now)
+        {
+            var player = after.Actors[PlayerPage];
+            if (!createShield || page != 0x10D8 || now.Support != 360 || now.FormationPhase != 0 || now.Image != 41 ||
+                now.Right != player.Right || now.DryReceiverLock is null or 0 ||
+                !X3BusterControl.TryGunOrigin(default, (byte)player.Image, false, out var gun) ||
+                now.X != player.X + (now.Right ? -gun.X : gun.X) || now.Y != player.Y + gun.Y)
+                return false;
+            shots[0] = new(0x16, now.DryReceiverLock.Value, Box(now, (byte)(now.Right ? 0x66 : 0x26), 0xBACA));
+            bodies += X3FrostWindupClock.ChargedStart(now.Right, gun.X < 0, gun.Y < 0);
+            return Draw(page, now, now);
         }
 
         private bool FormShield(ushort page, Actor old, Actor now)
@@ -463,6 +518,15 @@ internal sealed partial class X3StageTaskClock
                 parent.TraceController is not { Timer: int timer } ||
                 shots[(page - 0x10D8) / 64] is not { } shot) return false;
             if (old.FormationPhase.HasValue) return FormShield(page, old, now);
+            if (old.Support == 1)
+            {
+                if (page != 0x10D8 || !now.WaitingForIce || !old.Visible || now.Visible ||
+                    timer != 180 || old.Motion != now.Motion || before.Actors.ContainsKey(0x1118) ||
+                    !after.Actors.TryGetValue(0x1118, out var ice) ||
+                    ice.Owner is not X3FrostShieldWeapon { Charged: true, Detached: true }) return false;
+                var expiry = new X3FrostBurstClock(page, small, iceCount);
+                return Fragments(expiry.Detach(parent.DispatchRoutine, out int work), work);
+            }
             if (timer != old.Support - 1) return false;
             int visited = 0;
             int winner = parent.InterceptedSlot;
@@ -476,8 +540,11 @@ internal sealed partial class X3StageTaskClock
                     {
                         if (!ClearRotor(page, shot.Collider, address, candidate)) return false;
                     }
-                    else if (candidate.Enemy is not { Family: 4, Phase: 6 } ||
-                        !ClearedArc(page, shot.Collider, address, candidate)) return false;
+                    else if (candidate.Enemy is { Family: 4, Phase: 6 } && candidate.Age == 0)
+                    {
+                        if (!ClearedArc(page, shot.Collider, address, candidate)) return false;
+                    }
+                    else if (!ClearedProjectile(page, shot.Collider, address, candidate)) return false;
                     clear = new X3EarthArcClock(address, 0, 0, false).ShieldClear(visited);
                     break;
                 }
@@ -576,6 +643,20 @@ internal sealed partial class X3StageTaskClock
                 cue.Flags, s.PreviousFlags, cue.Queued);
             if (!Draw(page, now, now)) bodies += 40;
             return true;
+        }
+
+        private bool StartIce(ushort page, Actor now)
+        {
+            // $BD43 reserved this slot after the receivers ran. The
+            // new body cannot hit anything until the next sweep.
+            var player = after.Actors[PlayerPage];
+            if (page != 0x1118 || now.Support != 180 || now.Image != 23 || now.Right != player.Right ||
+                !before.Actors.TryGetValue(0x10D8, out var parent) || !parent.Carried || parent.Support != 1 ||
+                !X3BusterControl.TryGunOrigin(default, (byte)player.Image, false, out var gun) ||
+                now.X != player.X + (now.Right ? -gun.X : gun.X) || now.Y != player.Y + gun.Y) return false;
+            bodies += X3FrostBurstClock.StartIce(now.Right, gun.X < 0, gun.Y < 0);
+            display += X3AnimationStart.BaseCycles;
+            return Draw(page, now, now);
         }
 
         private bool DetachedIce(ushort page, Actor old, Actor now)
@@ -706,6 +787,13 @@ internal sealed partial class X3StageTaskClock
             }
             if (s.Routine != 2 || s.Phase is not (2 or 4 or 6 or 8 or 10))
                 return false;
+            if (s.Phase == 10 && s.Timer == 0)
+            {
+                if (!old.Visible || now.Visible || old.Motion != now.Motion || s.Disabled != 0 ||
+                    s.Fragments != 2 || now.Flight is not { Routine: 10, Phase: 10 }) return false;
+                var burst = new X3FrostBurstClock(page, small, iceCount);
+                return Fragments(burst.GroundTimeout(out int cost), cost);
+            }
             bool flight = s.Phase == 2;
             if (flight)
             {
@@ -778,8 +866,7 @@ internal sealed partial class X3StageTaskClock
             ushort box = (ushort)(small ? 0xD4CB : 0xD4D5);
             byte flags = Terrain(page, old, now, box, (byte)(old.Support == 0 ? 0x24 : 0), old.Support < 2);
             bool collect = Pair(page, Box(now, 0x24, box)).Hit;
-            if (collect && (!launched || !after.Frozen && (small || meter.Health != meter.Capacity || now.Support != -4)))
-                return false;
+            if (collect && (!launched || !after.Frozen && meter.Health != meter.Capacity)) return false;
             var phase = (byte)(old.Support >= 2 ? 4 : old.Motion.Vy > 0 ? 0 : 2);
             // The support counter saturates at three. $01:D7F2
             // tests the separate lifetime and flips blink parity before
@@ -794,8 +881,19 @@ internal sealed partial class X3StageTaskClock
             {
                 if (step.Request != 0x98) return false;
             }
-            else if (collect && (step.State is not { Phase: 6, Mode: 6, Timer: 4 } ||
-                step.ReserveGain != 2 || after.FirstReserve != meter.Reserve + step.ReserveGain)) return false;
+            else if (collect)
+            {
+                // $D87E also retires a small pickup or the last unit
+                // of a large pickup immediately. Only a two-unit grant
+                // holds the item through the four-visit delay.
+                if (after.FirstReserve != meter.Reserve + step.ReserveGain) return false;
+                if (step.ReserveGain == 1)
+                {
+                    if (step.State is not { Routine: 4, Phase: 6, Mode: 0 } || now.Support < 0) return false;
+                }
+                else if (step.ReserveGain != 2 || step.State is not { Phase: 6, Mode: 6, Timer: 4 } ||
+                    now.Support != -4) return false;
+            }
             if (step.Draw ? !Draw(page, provisional, now) : now.Visible) return false;
             bodies += step.CpuMasterCycles;
             if (step.Tick)
@@ -831,10 +929,31 @@ internal sealed partial class X3StageTaskClock
                 bodies += rotating.LostOwner(old.Right != now.Right, velocity.Vx, velocity.Vy).CpuMasterCycles;
                 return true;
             }
+            if (now.Enemy.Phase == 4 && !now.Visible && old.Enemy.Volley >= 2 &&
+                now.Enemy.Volley == old.Enemy.Volley - 1 &&
+                before.Actors.TryGetValue(old.Enemy.Parent, out var retiring) &&
+                retiring.Enemy is { Family: 6, CommanderReleasing: false } &&
+                (retiring.Enemy.Phase == 6 && (retiring.Health == 0 || retiring.Enemy.Flight.Wait == 0) ||
+                 retiring.Enemy.Phase == 4 && retiring.Health == 0) &&
+                after.Actors.TryGetValue(old.Enemy.Parent, out var released) && released.Enemy.CommanderReleasing)
+            {
+                var owner = retiring.Motion;
+                var ending = new X3EarthArcClock(page, 2, (byte)old.Enemy.Volley, old.Visible);
+                if (old.Enemy.Phase == 6)
+                    bodies += ending.RetiringOwner(old.Right != now.Right, owner.Vx, owner.Vy).CpuMasterCycles;
+                else if (old.Enemy.Phase == 2)
+                {
+                    var last = new X3ArcParent(4, (byte)(retiring.Health == 0 ? 0 : 2), 0,
+                        owner.X, owner.Y, owner.Vx, owner.Vy, false);
+                    bodies += ending.Advance(last, null, null, null).CpuMasterCycles;
+                }
+                else return false;
+                return true;
+            }
             if (old.Enemy.Phase == 6) return RotateArc(page, old, now, side);
             // $ED4F still reads the last velocity while the owner
             // is retiring (04/04). No animation tick or drawing follows.
-            if (old.Enemy is { Phase: 2, Volley: >= 2 and <= 7 } && !old.Visible && !now.Visible &&
+            if (old.Enemy is { Phase: 2, Volley: >= 1 and <= 7 } && !old.Visible && !now.Visible &&
                 now.Enemy.Phase == 4 && now.Enemy.Volley == old.Enemy.Volley - 1 &&
                 before.Actors.TryGetValue(old.Enemy.Parent, out var gone) && !gone.Visible &&
                 gone.Enemy is { Family: 6, CommanderReleasing: true } && !after.Actors.ContainsKey(old.Enemy.Parent))

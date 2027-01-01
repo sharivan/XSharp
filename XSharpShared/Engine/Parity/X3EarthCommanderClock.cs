@@ -24,38 +24,46 @@ internal readonly record struct X3EarthCommanderClock(ushort Page)
     // dispatches $04:CEDC instead of comparing the player and
     // testing the display window. Exclude the repeated pair at $D784.
     public X3CommanderStep ShieldDefeat(X3CommanderState s, X3CommanderServices call,
-        X3PairResult impact, short shieldVx, bool right, bool weaponAtOrRight = false)
+        X3PairResult impact, short shieldVx, bool right, bool weaponAtOrRight = false, bool projectile = false)
     {
         if (Page is < 0x0D18 or >= 0x10D8 || (Page - 0x0D18) % 64 != 0)
             throw new ArgumentOutOfRangeException(nameof(Page));
         if (s is not { Active: 1, Routine: 2, Phase: 4 or 6, Side: <= 1, Volley: > 0 and <= 23 } ||
             call is not { Submitted: true, Draw: null, Rotor: null, Pair: null, Weapon: ushort slot } ||
             slot is < 0x10D8 or >= 0x1318 || (slot - 0x10D8) % 64 != 0 ||
-            impact is not { Hit: true, OverlapX: >= -10 and < 0, OverlapY: short dy } ||
-            System.Math.Abs((int)dy) <= 17) throw Unsupported();
+            (projectile ? !FlightContact(impact) :
+                impact is not { Hit: true, OverlapX: >= -10 and < 0, OverlapY: short dy } ||
+                System.Math.Abs((int)dy) <= 17)) throw Unsupported();
 
         int work = Ground(ref s, call, unchecked((short)(call.Player - call.X)),
             (short)(call.Home - call.Y), out var move);
         if (move == null) throw Unsupported();
-        work += DefeatAdjustment(new X3DefeatFeedbackClock(shieldVx, right, weaponAtOrRight).Cycles(impact, 10, 17));
+        var feedback = new X3DefeatFeedbackClock(shieldVx, right, weaponAtOrRight);
+        work += DefeatAdjustment(projectile ? feedback.Cycles(impact, 14, 7) : feedback.Cycles(impact, 10, 17));
         return new(s with { Routine = 4, Phase = 0, Side = 0, Volley = (byte)(s.Volley - 1) }, move, 0, work);
     }
 
     public X3CommanderStep IceDefeat(X3CommanderState s, X3CommanderServices call,
-        X3PairResult impact, short iceVx, bool right, bool weaponAtOrRight = false)
+        X3PairResult impact, short iceVx, bool right, bool weaponAtOrRight = false, bool projectile = false)
     {
         if (Page is < 0x0D18 or >= 0x10D8 || (Page - 0x0D18) % 64 != 0)
             throw new ArgumentOutOfRangeException(nameof(Page));
         if (s is not { Active: 1, Routine: 2, Phase: 0 or 2, Side: <= 1, Volley: > 0 and <= 23 } ||
             call is not { Submitted: true, Draw: null, Rotor: 2, Pair: null, Weapon: ushort slot, First: null, Last: null } ||
             slot is < 0x10D8 or >= 0x1318 || (slot - 0x10D8) % 64 != 0 ||
-            impact is not { Hit: true, OverlapX: short x, OverlapY: short y } ||
-            x is < -20 or 0 or > 20 || y is < -16 or 0 or > 16) throw Unsupported();
+            (projectile ? !FlightContact(impact) :
+                impact is not { Hit: true, OverlapX: short x, OverlapY: short y } ||
+                x is < -20 or 0 or > 20 || y is < -16 or 0 or > 16)) throw Unsupported();
 
         int work = Fly(ref s, unchecked((short)(call.Player - call.X)), (short)(call.Home - call.Y), out var move);
-        work += DefeatAdjustment(new X3DefeatFeedbackClock(iceVx, right, weaponAtOrRight).Cycles(impact, 11, 7));
+        work += DefeatAdjustment(new X3DefeatFeedbackClock(iceVx, right, weaponAtOrRight).Cycles(impact, projectile ? 14 : 11, 7));
         return new(s with { Routine = 4, Phase = 0, Volley = (byte)(s.Volley - 1) }, move, 0, work);
     }
+
+    // $06:B9F4 is the flying ordinary shield. Its radii differ
+    // from both the attached shield and the detached ice.
+    private static bool FlightContact(X3PairResult impact) =>
+        impact is { Hit: true, OverlapX: >= -22 and < 0, OverlapY: >= -15 and <= 15 and not 0 };
 
     private static int DefeatAdjustment(int feedback)
     {
