@@ -2277,6 +2277,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         nativeArmMotionPrepared = false;
         armorAirDashMotionPrepared = false;
         armMotionIntegrated = false;
+        x2CrystalCorrection = default;
         skipWalkingTransitionMotion = false;
         skipIdleTransitionMotion = false;
         allowLadderMountAfterMotion = false;

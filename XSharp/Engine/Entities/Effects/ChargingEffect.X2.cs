@@ -12,7 +12,7 @@ public partial class ChargingEffect
     internal bool HasX2ParticleSlot => x2ParticleSlot.Address != 0;
 
     private Vector X2ParticleOrigin => x2ParticleSlot.ApplyFractions(
-        Engine.Freezing || Engine.IsPlayerUpdateHeld(Charger) ? Charger.Origin : Charger.ArmAttachmentOrigin);
+        Engine.Freezing || Engine.IsPlayerUpdateHeld(Charger) ? Charger.Origin : Charger.X2ChargeParticleOrigin);
 
     // $80:D12C admits negative-status effects during the $1F25 pass.
     // The particle owns this update even when the player cannot move.

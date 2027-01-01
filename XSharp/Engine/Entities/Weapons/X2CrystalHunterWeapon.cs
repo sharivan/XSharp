@@ -102,7 +102,7 @@ public sealed class X2CrystalHunterWeapon : X2SpecialWeapon,INativeWeaponAttack,
                 player.Origin.Y.Floor() - Origin.Y.Floor(), player.Dashing, out wall);
             contact = hit.Side;
             if (hit.X != 0 || hit.Y != 0)
-                player.Origin += new Vector(hit.X, hit.Y);
+                player.ApplyX2CrystalContact(new Vector(hit.X, hit.Y));
         }
     }
 

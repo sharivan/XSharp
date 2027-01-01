@@ -1,10 +1,26 @@
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Effects;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities;
 
 public partial class Player
 {
+    // $01:8F8E moves X after the gun request. $2A:C1C5 sees that
+    // correction before terrain pushout, even with early player physics.
+    [XSharp.Serialization.NotSerializable]
+    private Vector x2CrystalCorrection;
+
+    internal Vector X2ChargeParticleOrigin =>
+        armMotionIntegrated && !NoClip ? RequestedPhysicsOrigin + x2CrystalCorrection : Origin;
+
+    internal void ApplyX2CrystalContact(Vector correction)
+    {
+        Origin += correction;
+        if (armMotionIntegrated)
+            x2CrystalCorrection += correction;
+    }
+
     private bool UsesX2ChargeSlots => Engine.UseOriginalObjectSlots &&
         Engine.CurrentGame == OriginalGame.X2 && NativeChargeSoundGame == OriginalGame.X2;
 
