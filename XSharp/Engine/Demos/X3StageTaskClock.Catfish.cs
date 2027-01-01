@@ -152,9 +152,7 @@ internal sealed partial class X3StageTaskClock
                 }
             }
             movement = body + prepare + X3PlayerActionClock.Cleanup(0, out _);
-            if (jump && before.Ticks == 1 && after.Ticks == 4 && old.Image == 25 && now.Image == 25)
-                display += X3AnimationTick.MinimumCycles(PlayerPage, true) + X3AnimationTick.LoopCycles(PlayerPage);
-            else Tick(PlayerPage, old, now);
+            Tick(PlayerPage, old, now);
             return DisplayPlayer(old, now);
         }
 
