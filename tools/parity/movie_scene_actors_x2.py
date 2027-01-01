@@ -317,7 +317,7 @@ def linked_controller(actor, slot, details, control):
     fields = dict(position=position(actor, slot))
     if kind in (ROBOT, HANGING, SHIELD):
         fields['routine'] = (slot[1], control.get('mode'))
-    if kind == SHIELD:
+    if kind == SHIELD or (kind in (DISK_BOY, HANGING, ROBOT) and slot[1] in (2, 6)):
         fields['drawRequested'] = (bool(slot[14] & 128), actor['visible'])
     if kind == DISK:
         # $05:8E65 copies the facing and +37 at reservation. The disk
@@ -330,7 +330,8 @@ def linked_controller(actor, slot, details, control):
         assembly = 0x7D if type(table) is int and table == 0x2FF2BC else None
         fields.update(routine=(slot[1], routine), owner=(word(slot, 0x37), control.get('owner')),
                       assembly=(slot[22], assembly), drawRequested=(bool(slot[14] & 128), actor['visible']))
-    if slot[1] != 2:
+    # $05:8E57 still selects a pose and tests the draw window in mode 06.
+    if slot[1] != 2 and not (kind == DISK_BOY and slot[1] == 6):
         if kind == DISK:
             fields['facingRight'] = (bool(slot[17] & 64), details.get('facingRight'))
         if kind in (SHIELD, PIECE) and not slot[1]:

@@ -91,6 +91,7 @@ public sealed class GarakutaRobot : ContentEnemy
             Visible = CheckTouchingEntities = false;
             return;
         }
+        bool initializing = motion.Mode == 0;
         byte before = motion.Health;
         var dispatcher = X2EnemyFactories.EnsureDispatcher(Engine);
         motion.Advance(Engine.Player?.PixelOrigin.X.Floor() ?? Origin.X.Floor(), dispatcher.CurrentLogicCounter,
@@ -102,7 +103,11 @@ public sealed class GarakutaRobot : ContentEnemy
         if (motion.Health != before)
             Health = motion.Health;
         Invincible = motion.Hidden;
-        Visible = !motion.Hidden || (dispatcher.CurrentLogicCounter & 1) == 0;
+        // $07:A42C returns before drawing. Active visits check the
+        // flicker phase before the narrow camera test at $07:A476.
+        Visible = !initializing && (!motion.Hidden || (dispatcher.CurrentLogicCounter & 1) == 0) &&
+            X2ActorCulling.IsInsideDrawWindow(Origin.X.Floor(), Origin.Y.Floor(),
+                Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
         SetCurrentAnimationByName("Original", motion.Animation.Frame);
         Animating = false;
     }

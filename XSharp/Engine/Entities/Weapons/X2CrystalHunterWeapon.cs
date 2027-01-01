@@ -7,6 +7,12 @@ using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Engine.Entities.Weapons;
 
+/// <summary>Presentation on an attached enemy's mode 06 visit.</summary>
+public interface IX2CrystalHunterCaptive
+{
+    void RefreshCrystalPose();
+}
+
 [NativeSoundGame(OriginalGame.X2)]
 public sealed class X2CrystalHunterWeapon : X2SpecialWeapon,INativeWeaponAttack,IX2CrystalHunterTerrain,IPlayerUpdateObserver,IPlayerSolidContactSource
 {
@@ -104,6 +110,8 @@ public sealed class X2CrystalHunterWeapon : X2SpecialWeapon,INativeWeaponAttack,
         if (previousPhase is CrystalHunterPhase.Falling or CrystalHunterPhase.Bounce &&
             control.Phase == previousPhase && captured?.Target is { } body)
             body.Origin = Origin.RoundToFloor() + (body.Origin - body.Origin.RoundToFloor());
+        if (control.CaptureStarted && captured?.Target is IX2CrystalHunterCaptive captive)
+            captive.RefreshCrystalPose();
         if (wasSolid && control.Solid && UsesCrystalContact(PlayerOwner))
         {
             var player = PlayerOwner;

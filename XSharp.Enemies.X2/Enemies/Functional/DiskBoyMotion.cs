@@ -56,6 +56,13 @@ internal sealed class DiskBoyMotion
         Set(0);
     }
 
+    internal void HoldCrystalPose()
+    {
+        // $01:8E4C clears +02 while selecting mode 06. +03 is retained.
+        State = 0;
+        Set(4);
+    }
+
     internal byte Advance(int playerX, byte context1F1E, byte contextA07, Func<ushort> random,
         Func<Vector, CollisionData> collisionAt, Func<bool>? allocateDisk = null)
     {

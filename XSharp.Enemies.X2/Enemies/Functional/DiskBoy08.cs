@@ -14,7 +14,7 @@ public readonly record struct DiskBoyOriginalState(byte State, byte Step, byte T
     bool ShieldVisible, bool DiskOutstanding);
 
 /// <summary>ROM-derived stationary body, separate recoverable shield and aimed disk.</summary>
-public sealed class DiskBoy08 : ContentEnemy
+public sealed class DiskBoy08 : ContentEnemy, IX2CrystalHunterCaptive
 {
     public static EnemyDefinition Data
     {
@@ -87,7 +87,11 @@ public sealed class DiskBoy08 : ContentEnemy
     protected override void UpdateController()
     {
         if (FrameCounter == 0 || EnsureControl() is not { Motion: { } m } owner)
+        {
+            // $05:8C78 finishes initialization without a submission.
+            Visible = false;
             return;
+        }
         if (owner.Retiring)
         {
             RetireForProximity();
@@ -109,6 +113,7 @@ public sealed class DiskBoy08 : ContentEnemy
         byte cue = m.Advance(Engine.Player?.PixelOrigin.X.Floor() ?? Origin.X.Floor() + 256, fired, airborne,
             Engine.RNG.NextValue, p => Engine.World.ForegroundLayout.GetMapFrom(p + Consts.WORLD_OFFSET)?.CollisionData ?? 0, ThrowDisk);
         Sync();
+        Visible = InsideDrawWindow();
         if (cue == 9)
             OnLanded();
         checkingWeapons = true;
@@ -123,6 +128,21 @@ public sealed class DiskBoy08 : ContentEnemy
         }
         finally { checkingWeapons = false; }
     }
+    // Both $05:8C9C and the captive's $05:8E61 end at $00:D859.
+    private bool InsideDrawWindow() => X2ActorCulling.IsInsideDrawWindow(
+        Origin.X.Floor(), Origin.Y.Floor(), Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
+
+    void IX2CrystalHunterCaptive.RefreshCrystalPose()
+    {
+        if (Control?.Motion is not { } motion)
+            return;
+        motion.HoldCrystalPose();
+        // The weapon may already have moved the captive. Keep its XY.
+        SetCurrentAnimationByName("Original", motion.Animation.Frame);
+        Animating = false;
+        Visible = InsideDrawWindow();
+    }
+
     private void Sync()
     {
         var m = Control!.Motion;

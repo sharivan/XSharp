@@ -93,6 +93,7 @@ public sealed class HangedReploid : ContentEnemy
         if (FrameCounter == 0)
         {
             X2EnemyFactories.EnsureDispatcher(Engine).InitializeReploidAttributes(this);
+            Visible = false;
             return;
         }
         var owner = EnsureControl();
@@ -138,6 +139,9 @@ public sealed class HangedReploid : ContentEnemy
             InitializeHealth(motion.Health);
         SetCurrentAnimationByName("Original", motion.Animation.Frame);
         Animating = false;
+        // $01:BE37 tests the narrow window after the action and animation.
+        Visible = X2ActorCulling.IsInsideDrawWindow(Origin.X.Floor(), Origin.Y.Floor(),
+            Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
         if (Released && motion.Step != 0)
             CheckStoredShots();
         if (cue != 0)
