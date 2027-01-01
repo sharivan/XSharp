@@ -225,6 +225,13 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   [transferências bloqueadas](p01-x2-moth-transfer-arrivals.md) e
   a [velocidade guardada](p01-x2-moth-burner-magnitude.md) nas duas
   ativações de Burner, inclusive durante a coleta.
+  A [velocidade horizontal](p01-x2-moth-control-speed.md) confere em
+  1.907 amostras e o [contato com o terreno](p01-x2-moth-horizontal.md)
+  em 1.869, com 38 sem leitura durante os teleportes. Corrigimos o
+  [controle em repouso](p01-x2-moth-idle-control.md) após a cápsula
+  e junto às paredes de Gator. A tela de Neons em 484 repete 483 nos
+  dois motores. Na imagem produzida pelo XSharp, os dois quadros ainda
+  divergem em 21.926 pixels cada nesta medição.
   O [controle de Slope](p01-x2-moth-progress-schemas.md) separa as 318
   rotinas históricas das 179 medições adicionais de SHIELD.
 * **X2, CF-0.** A [medição das duas entradas](x2-mechaniloid.md#the-transfer-boundary)
@@ -250,15 +257,15 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   até a câmera, coincidem as cinco marcações e a memória fora da pilha.
   Com [`--approach`](x2-mechaniloid-ports.md#the-entire-stationary-wait), os
   580 estados de tela conferem com a memória independente. As
-  [203 visitas em movimento](x2-mechaniloid-ports.md#moving-hatch-before-the-stationary-wait)
-  e as 162 esperas conferem desde a primeira passagem em movimento
-  em cada percurso. A [descida](x2-mechaniloid-ports.md#downward-scroll-and-first-enemy-reservation)
+  [104 visitas de abertura](x2-mechaniloid-ports.md#opening-script-before-motion),
+  as [203 em movimento](x2-mechaniloid-ports.md#moving-hatch-before-the-stationary-wait)
+  e as 162 esperas conferem a partir de 5156 e 6603. A [descida](x2-mechaniloid-ports.md#downward-scroll-and-first-enemy-reservation)
   gera 54 filas de mapa e reserva o inimigo em 5225 e 6673.
   No [retorno jogável](x2-mechaniloid-ports.md#returning-control-to-the-live-stage),
   o contato com o chão ocorre na visita 77. Altura, velocidade e câmera
   conferem em 83 visitas. Com arte pré-carregada, o chefe antecipa
   três trocas de fase em duas visitas cada no retorno.
-  Falta derivar a abertura, obter as respostas do receptor a partir
+  Falta derivar o contato inicial, obter as respostas do receptor a partir
   do tempo e validar a integração comum e as imagens.
 * **P02, X3.** A partir do primeiro estado de Frost Shield, as 21 esperas
   mantêm a posição, a velocidade, a câmera, a vida, o RNG e os contadores
@@ -300,8 +307,10 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   [poses de tiro parado](p02-x3-armed-idle.md), as
   [faíscas](p02-x3-spark-stop.md), a [reação ao dano](p02-x3-recoil-sweep.md)
   e as [esperas do gelo](p02-x3-two-ice-waits.md) ampliam a cobertura para
-  3.702 coincidências em CPU, CX4 e registros. Há 1.779 visitas sem
-  estimativa.
+  3.702 coincidências em CPU, CX4 e registros. O [impacto do gelo](p02-x3-ice-commander-hit.md),
+  a [destruição do Earth Commander](p02-x3-commander-breakup.md) e o
+  [contato com a hélice](p02-x3-rotor-contact.md) elevam o total para
+  3.716. Há 1.765 visitas sem estimativa.
   A direção e o temporizador coincidem nas 5.481 visitas disponíveis.
   Com o [recorte dos fragmentos](p02-x3-fragment-clipping.md),
   o custo de CX4 coincide nas 398 tarefas. Os 11.032 pedidos do braço coincidem.
@@ -373,6 +382,8 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   estado de coleta. Os [vínculos de câmera](p04-x3-camera-owners.md)
   vêm dos atores ativos. Nos [dois planos](p04-x3-camera-planes.md),
   conferem 2.537 visitas, 49.714.194 ciclos e 135.936 bytes de fila.
+  Os [medidores](p04-x3-camera-meters.md) conferem nas mesmas 2.537
+  visitas, com 24.998.708 ciclos.
   Na [apresentação](p04-x3-capsule-window-display.md), acertamos o
   atraso da máscara e do texto. As 305 texturas enviadas conferem em
   17.604.608 posições. O teste de restauração cobre a
