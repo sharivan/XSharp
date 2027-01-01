@@ -69,8 +69,8 @@ também produz a espera em 491. O contador fica em 188 e chega a 189 em 492.
 A [partícula de carga em Burner](p01-x2-moth-crystal-particle.md) coincide nas
 359 posições comparáveis. Preserve o [escudo do Disk Boy](p01-x2-moth-shield-release.md),
 a [sucata magnética](p01-x2-moth-scrap-window.md) e os controles de Neons
-e Slope Jumps. Confira as submissões nas bordas da câmera e o pouso do
-Disk Boy em Neons.
+e Slope Jumps. Após as [janelas de desenho](p01-x2-moth-enemy-window.md),
+prossiga pelo pouso do Disk Boy em Neons.
 O [diagnóstico por entrada](p01-x2-moth-dispatch.md) cruza o contador da
 lógica com as chamadas da CPU, sem deslocar o filme. Preserve a
 [ordem de explosão, tiro e item](p01-x2-moth-submissions.md), os
@@ -96,8 +96,8 @@ lógica com as chamadas da CPU, sem deslocar o filme. Preserve a
    Preserve os [sete intervalos da abertura](p04-x3-catfish-wall-kicks.md)
    e o avanço normal em 833. Na [subida](p04-x3-catfish-climb-orbit.md),
    preserve as interrupções em 155, 161 e 192. O [contato do disparo](p04-x3-catfish-climb-kick.md)
-   corrige o desvio de movimento em 237. Examine a cópia do efeito em
-   269 e a ordem das cargas a partir de 295.
+   corrige o desvio de movimento em 237. Preserve a [cópia em 269 e as
+   cargas em 295](p04-x3-catfish-climb-charges.md). Examine a entrada no holograma.
 4. Para os relatos visuais, repita as rotas do índice na máquina de teste.
    Use o [roteiro de evidência](windows-evidence-2026-12-31.md) para os
    três casos bloqueados pelo ambiente. Preserve as falhas e os dados
@@ -178,6 +178,8 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   Com a [aura](p01-x2-moth-aura-origin.md) e as [vagas de Crystal Hunter](p01-x2-moth-weapon-queue.md),
   os três percursos identificam 7.690, 6.380 e 5.767 ocupações. Em Burner,
   os 225 registros de armas e os 2.593 pares de ordem diretos conferem.
+  Após retirar 319 pedidos de desenho indevidos, os filmes têm 63.356,
+  50.253 e 56.941 campos de ator iguais, com 653, 673 e 199 sem leitura.
   As primeiras 189 imagens do jogador em cada filme estão indisponíveis.
 * **X2, CF-0.** A [medição das duas entradas](x2-mechaniloid.md#the-transfer-boundary)
   mostra a admissão em +46 na entrada e +47 no retorno. `75eacd768`
@@ -196,7 +198,8 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   coincidiu em 213 após a [carga](p02-x3-full-charge-cost.md) e a
   [recuperação](p02-x3-recovery-ticks.md). Passou a 287 com [comandos e origem do disparo](p02-x3-command-and-muzzle.md)
   e a [remoção dos fragmentos](p02-x3-retirement.md). A paleta e o [voo do Earth Commander](p02-x3-commander-flight.md)
-  elevam o total a 349. Com o [recorte dos fragmentos](p02-x3-fragment-clipping.md),
+  elevam o total a 349. A [releitura da armadura](p02-x3-armor-reload.md) leva o total a 357.
+  Com o [recorte dos fragmentos](p02-x3-fragment-clipping.md),
   o custo de CX4 coincide nas 398 tarefas. Os 11.032 pedidos do braço coincidem.
   Após corrigir as [trilhas](p02-x3-frost-trail-order.md), a [ordem de desenho](p02-x3-frost-live-order.md)
   coincide nos 88.227 pares comparáveis, com 35.202 sem referência. A
@@ -226,6 +229,8 @@ o estado integral desde o quadro zero, sem saltos nem correções externas.
   do braço](p04-x3-arm-repeat-pose.md) e 44.492 campos de atores coincidem.
   Ainda há 3.244 campos sem comparação. Na [subida de Catfish](p04-x3-catfish-climb-actor-slots.md)
   até 249, [4.174 registros e 6.482 pares ativos](p04-x3-catfish-climb-kick.md) coincidem.
+  Até 320, são [5.072 registros e 7.471 pares ativos](p04-x3-catfish-climb-charges.md).
+  No total, os 8.111 pares disponíveis na memória salva conferem.
   No percurso completo, conferem 1.364 posições e as oito esperas. Restam
   uma velocidade e 16 amostras de câmera a partir de 1.313, além de
   divergências de imagem e de atores.
