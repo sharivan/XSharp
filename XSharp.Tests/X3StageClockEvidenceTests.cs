@@ -70,7 +70,7 @@ public sealed class X3StageClockEvidenceTests
             273, 378, 746, 777, 1649,        // Volley with several projectile layouts.
             4327, 4352,
             809, 838, 2891, 2914, 3988, 4356, // Counterclockwise turn.
-            839,                            // Rotor loss starts the rotating pair.
+            839, 841,                       // Rotor loss, released owner and an arc slot reclaimed by a later volley.
             842, 849, 856, 884, 898,         // Hover reversal and clockwise turns.
             1626, 4360,                     // Braking reaches the wait state.
             332, 756, 827, 889, 2670, 2704, // Ground dash entry reloads active armor.
@@ -136,8 +136,8 @@ public sealed class X3StageClockEvidenceTests
         Assert.Empty(measured);
         Assert.True(commandVisits >= 5481, $"Only {commandVisits} player command visits compared.");
         // Future projections can still have conservative estimates.
-        Assert.True(exactCpu >= 725, $"Only {exactCpu} supported sweeps matched the CPU budget.");
-        Assert.True(exactDevice >= 727, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
+        Assert.True(exactCpu >= 726, $"Only {exactCpu} supported sweeps matched the CPU budget.");
+        Assert.True(exactDevice >= 728, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
     }
 
     private static ushort Word(byte[] ram, int at) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(at));

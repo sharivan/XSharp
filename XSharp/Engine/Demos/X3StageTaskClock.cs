@@ -330,7 +330,8 @@ internal sealed partial class X3StageTaskClock
         {
             if (actor.Owner is X3FrostShieldWeapon { Charged: true } && (!actor.Carried || actor.Support <= 0) ||
                 slot is >= 0x10D8 and < 0x1318 && actor.Owner is not X3FrostShieldWeapon ||
-                before.Actors.TryGetValue(slot, out var prior) && actor.Owner != prior.Owner)
+                before.Actors.TryGetValue(slot, out var prior) && actor.Owner != prior.Owner &&
+                !ArcTransfer(slot, prior, actor, after))
                 return false;
         }
         return true;

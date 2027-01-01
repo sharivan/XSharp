@@ -13,12 +13,12 @@ class EarthArcWork(unittest.TestCase):
         cls.image = asm.load_game("X3")
 
     def visit(self, *, routine=2, timer=7, owner=2, phase=0, visible=129, vx=0, vy=208,
-              submitted=0, carry=0, x=2000, protected=0, variant=0):
+              submitted=0, carry=0, x=2000, protected=0, variant=0, facing=43, cached=None):
         arc, body = 0x1358, 0x0D18
         p = Probe(self.image, d=arc, db=6)
         for address, value in ((arc, 1), (arc+10, 4), (arc+11, variant), (arc+17, 107), (arc+22, 9),
                                (body, 1), (body+1, owner), (body+2, phase), (body+10, 6),
-                               (body+14, visible), (body+17, 43), (body+4, 107), (body+7, 249),
+                               (body+14, visible), (body+17, facing), (body+4, 107), (body+7, 249),
                                (0x0A62, protected)):
             p.put(address, value)
         for address, value in ((arc+62, body), (body+5, x), (body+8, 1095), (body+26, vx & 65535),
@@ -30,6 +30,8 @@ class EarthArcWork(unittest.TestCase):
             p.put(arc+1, routine)
             p.put(arc+57, timer)
             p.put(arc+14, submitted)
+        if cached is not None:
+            p.put(arc+56, cached)
         p.p = p.p & ~1 | carry
         p.trace = trace = CameraTrace(p)
         p.run(0x04EC0A, limit=5000)
@@ -56,6 +58,25 @@ class EarthArcWork(unittest.TestCase):
                 rest = row.get("Collisions", row.get("Visibility", row))
                 self.assertEqual(clocks+48, rest.get("Other", row["Measured"]))
                 self.assertEqual((4, 108, 249), (p.byte(0x1359), p.byte(0x135C), p.byte(0x135F)))
+
+    def test_rotating_pair_starts_before_the_released_owner_is_read(self):
+        for variant, cost in ((0x80, 4146), (0x81, 4216)):
+            for facing in (43, 107):
+                args = dict(owner=0, visible=0, variant=variant, facing=facing)
+                cpu, trace, clocks, _ = self.visit(routine=0, **args)
+                self.assertEqual(cost, sum(clocks))
+                self.assertEqual((2, facing ^ 64, 5, 2),
+                                 tuple(cpu.byte(0x1358 + i) for i in (1, 56, 57, 58)))
+                self.assertNotIn(0x04EC85, trace)
+                for cached in (43, 107):
+                    for vx, vy, extra in ((0, 0, 0), (-256, 0, 8), (0, -501, 40), (-256, -501, 48)):
+                        with self.subTest(variant=variant, facing=facing, cached=cached, vx=vx, vy=vy):
+                            cpu, trace, clocks, _ = self.visit(timer=5, cached=cached, vx=vx, vy=vy, **args)
+                            self.assertEqual(1826 + (cached != facing) * 100 + extra, sum(clocks))
+                            self.assertEqual((4, facing, 4, 2),
+                                             tuple(cpu.byte(0x1358 + i) for i in (1, 56, 57, 58)))
+                            self.assertLess(trace.index(0x04ED55), trace.index(0x04EC85))
+                            self.assertNotIn(0x04B94A, trace)
 
     def test_rotating_protected_and_truncated_calls_remain_measured(self):
         self.assertNotIn("Arcs", self.visit(variant=128)[3])

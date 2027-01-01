@@ -9,6 +9,24 @@ public sealed class X3EarthCommanderClockTests
     private static readonly X3CommanderState Hover = new(1, 2, 0, 0, 0, 0, 0, 0, 12, 0, 208);
     private static readonly X3CommanderServices InFlight = new(130, 120, 18, 137, 1, 2, true, false, 0, true);
 
+    [Fact]
+    public void RotatingPairLosesItsOwnerBeforeTheNextVolleyReusesAFreedSlot()
+    {
+        var spawn = new X3EarthArcClock(0x1418, 0, 0, false);
+        Assert.Equal(new X3ArcStep(1, 2, 5, 4146), spawn.StartRotation(false));
+        Assert.Equal(new X3ArcStep(1, 2, 5, 4216), spawn.StartRotation(true));
+        var arc = spawn with { Routine = 2, Timer = 5 };
+        Assert.Equal(new X3ArcStep(1, 4, 4, 1974), arc.LostOwner(true, -256, -501));
+        Assert.Equal(new X3ArcStep(1, 4, 4, 1826), arc.LostOwner(false, 0, 0));
+        Assert.Throws<NotSupportedException>(() => (arc with { Timer = 1 }).LostOwner(true, 0, 0));
+
+        // A rotor and two rotating arcs survive. Two ordinary arcs
+        // have released slots 2 and 3 before the commander's search.
+        var clock = new X3EarthCommanderClock(0x0D58);
+        var step = clock.Advance(Hover with { Volley = 0 }, InFlight with { Occupied = 0x32 });
+        Assert.Equal(0x05, step.Allocated);
+    }
+
     [Theory]
     [InlineData(0x0D18, 1, 0x06, 6750)]
     [InlineData(0x0D58, 3, 0x0C, 7098)]

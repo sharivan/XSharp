@@ -11,6 +11,8 @@ public readonly record struct X3TaskActor(byte Family, byte Phase = 0, int Volle
     ushort Parent = 0, byte Stage = 0)
 {
     public X3CommanderFlight Flight { get; init; }
+    // A rotating arc can outlive the commander's slot by one pass.
+    public (short Vx, short Vy)? ReleasedArcVelocity { get; init; }
 }
 
 /// <summary>Controller fields needed before the Earth Commander flies.

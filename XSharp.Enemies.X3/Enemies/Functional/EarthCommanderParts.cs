@@ -265,8 +265,20 @@ public sealed class EarthCommanderRotor : EarthCommanderReceiver, INativeProject
 /// at $04:ED4F but use different lifetimes, collision boxes and poses.</summary>
 public sealed class EarthCommanderArc : EarthCommanderSprite, INativeProjectileContact, IX3TaskActor
 {
-    X3TaskActor IX3TaskActor.Visit => new(NativeProjectileId,
-        (byte)(retiring ? 4 : Rotating ? 6 : remaining == 0 ? 0 : 2), remaining, Owner?.Target?.BodyPage ?? 0);
+    X3TaskActor IX3TaskActor.Visit
+    {
+        get
+        {
+            var owner = Owner?.Target;
+            byte variant = (byte)(Rotating ? Mirrored ? 0x80 : 0x81 : 0);
+            return new(NativeProjectileId, (byte)(retiring ? 4 : Rotating ? 6 : remaining == 0 ? 0 : 2),
+                remaining, owner?.BodyPage ?? 0, variant)
+            {
+                ReleasedArcVelocity = Rotating && owner is { Dead: true, KilledOnOffscreen: true, SpawnOnNear: true }
+                    ? ((short)(owner.Velocity.X.RawValue >> 8), (short)-(owner.Velocity.Y.RawValue >> 8)) : null
+            };
+        }
+    }
 
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 4;

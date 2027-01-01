@@ -11,14 +11,41 @@ internal readonly record struct X3ArcStep(byte Active, byte Routine, byte Timer,
 /// <summary>
 /// X3 USA $04:EC0A. The paired flight arcs retain the previous submission
 /// for contact. Their tick, window checks and collision pair are charged
-/// separately. Rotating arcs and positive contacts need their own paths.
+/// separately. A rotating arc can start or lose its owner without
+/// reaching the drawing path.
 /// </summary>
 internal readonly record struct X3EarthArcClock(ushort Page, byte Routine, byte Timer, bool Submitted)
 {
-    public X3ArcStep Advance(X3ArcParent? parent, bool? inRange, bool? hit, bool? visible)
+    private void CheckPage()
     {
         if (Page is < 0x1318 or >= 0x1518 || (Page - 0x1318) % 64 != 0)
             throw new ArgumentOutOfRangeException(nameof(Page));
+    }
+
+    // $04:ECDA seeds the opposite facing and binds segment two.
+    // Variant $81 sets the vertical flip in a second branch.
+    public X3ArcStep StartRotation(bool flipped)
+    {
+        CheckPage();
+        if (Routine != 0 || Submitted) throw new NotSupportedException();
+        return new(1, 2, 5, flipped ? 4216 : 4146);
+    }
+
+    // $04:ECC3 updates the cached direction before the projection.
+    // $04:EC85 sees the cleared owner only after both signed adds.
+    public X3ArcStep LostOwner(bool turned, short vx, short vy)
+    {
+        CheckPage();
+        if (Routine != 2 || Timer is < 2 or > 6) throw new NotSupportedException();
+        int work = 1826 + (turned ? 100 : 0) + Projection(vx, vy);
+        return new(1, 4, (byte)(Timer - 1), work);
+    }
+
+    private static int Projection(short vx, short vy) => (vx < 0 ? 8 : 0) + (vy < 0 ? 40 : 0);
+
+    public X3ArcStep Advance(X3ArcParent? parent, bool? inRange, bool? hit, bool? visible)
+    {
+        CheckPage();
         bool noChecks = inRange == null && hit == null && visible == null;
         if (noChecks && Routine == 0)
             return new(1, 2, 7, 2176);
@@ -34,7 +61,7 @@ internal readonly record struct X3EarthArcClock(ushort Page, byte Routine, byte 
         int x = (body.X + body.Vx + (body.Carry ? 1 : 0)) & 0xFFFFFF;
         int y = (body.Y - body.Vy) & 0xFFFFFF;
         int extra = (body.Phase >= 4 ? 40 : 0) + (left == 0 ? 40 : 0)
-            + (body.Vx < 0 ? 8 : 0) + (body.Vy < 0 ? 40 : 0);
+            + Projection(body.Vx, body.Vy);
 
         if (body.Routine == 4 || body.Visible == 0)
         {

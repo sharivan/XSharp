@@ -69,6 +69,7 @@ internal sealed partial class X3StageTaskClock
                     ushort page = (ushort)(first + stride * i);
                     bool had = before.Actors.TryGetValue(page, out var old);
                     bool has = after.Actors.TryGetValue(page, out var now);
+                    if (had && has && old.Owner != now.Owner && ArcTransfer(page, old, now, after)) has = false;
                     // Player allocations precede weapons and charge.
                     // Early actors can allocate effects before their pass.
                     // A reflected capsule spark ahead of the projectile
@@ -424,8 +425,20 @@ internal sealed partial class X3StageTaskClock
         {
             if (now.Age == 1)
             {
-                if (now.Enemy.Phase != 2 || now.Enemy.Volley != 7 || now.Visible) return false;
-                bodies += new X3EarthArcClock(page, 0, 0, false).Advance(null, null, null, null).CpuMasterCycles;
+                if (now.Visible) return false;
+                var init = new X3EarthArcClock(page, 0, 0, false);
+                if (now.Enemy is { Phase: 6, Stage: 0x80 or 0x81, Volley: 5 })
+                    bodies += init.StartRotation(now.Enemy.Stage == 0x81).CpuMasterCycles;
+                else if (now.Enemy is { Phase: 2, Volley: 7 })
+                    bodies += init.Advance(null, null, null, null).CpuMasterCycles;
+                else return false;
+                return true;
+            }
+            if (old.Enemy is { Phase: 6, Parent: 0, Volley: >= 2 and <= 6, ReleasedArcVelocity: { } velocity })
+            {
+                if (now.Enemy.Phase != 4 || now.Visible || now.Enemy.Volley != old.Enemy.Volley - 1) return false;
+                var rotating = new X3EarthArcClock(page, 2, (byte)old.Enemy.Volley, old.Visible);
+                bodies += rotating.LostOwner(old.Right != now.Right, velocity.Vx, velocity.Vy).CpuMasterCycles;
                 return true;
             }
             if (old.Enemy.Phase != 2 || old.Enemy.Volley is < 1 or > 7 ||
