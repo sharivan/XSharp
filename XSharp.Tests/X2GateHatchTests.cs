@@ -13,6 +13,31 @@ public sealed class X2GateHatchTests
     private static void Put(Span<byte> data, int offset, int value) =>
         BinaryPrimitives.WriteUInt16LittleEndian(data[offset..], (ushort) value);
 
+    [Theory]
+    [InlineData(0x1F29, 0)] // Normal small pool.
+    [InlineData(0x1F2A, 0)] // Normal trigger pool.
+    [InlineData(0x1F42, 1)] // Background adjustment.
+    [InlineData(0xEC, 1)]   // An actor after the hatch.
+    [InlineData(0x7C0, 0x19)] // Interior of a slot.
+    [InlineData(0x40, 1)]   // Slot one owns work.
+    [InlineData(0x80, 1)]
+    [InlineData(0xAE8, 1)]  // Active armor.
+    [InlineData(0x1D18, 0x81)] // Trigger still running.
+    public void UnsupportedHatchDisplaysDoNotConsumeTime(int address, byte value)
+    {
+        var (ram, image) = Before(0);
+        ram[0x1F29] = ram[0x1F2A] = ram[0xEB] = 1;
+        Put(ram, 0x1E58, 0x0201);
+        Put(ram, 0x1E98, 0x0201);
+        Put(ram, 0x7C0, Slot);
+        ram[0x1F23] = 4;
+        ram[0x9FF] = ram[0x1FD1] = 16;
+        ram[address] = value;
+        var clock = new SnesNtscCpuClock();
+        Assert.Throws<NotSupportedException>(() => X2LockedFallStageTasks.FinishGateWait(clock, ram, image));
+        Assert.Equal(0, clock.MasterCycles);
+    }
+
     private static (byte[] Memory, byte[] Image) Before(int item)
     {
         var memory = new byte[0x20000];

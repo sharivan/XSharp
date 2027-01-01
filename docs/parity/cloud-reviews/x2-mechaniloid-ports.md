@@ -77,8 +77,42 @@ with the planner outside the stack at `$00:CF26`. The five clock
 boundaries from `$00:CEE4` through `$00:CF26` agree with live
 measurements. The four visits that also have a preceding
 `$00:812B` capture check the player and the outstanding owner
-against the following post. The camera and the following display
-work remain separate checks.
+against the following post.
+
+## Three uninterrupted hatch waits
+
+The [held display](../../../XSharp.Gameplay.X2/X2LockedFallStageTasks.HatchDisplay.cs)
+continues the first item sweep through the next three acknowledgements
+without restoring a post, reading the later actor list or resetting
+the CPU clock. Only the first work area, its absolute clock, the
+headerless image and the subsequent controller words feed the check.
+
+The foreground, adjustment check and half-speed background take 5,704,
+194 and 3,244 CPU cycles. Camera position stays fixed. The palette
+actors continue running even with ordinary triggers held. An active
+animation counts down while the gated routine can stay on its first
+visit. When a row is uploaded, the palette buffer and $A1 change and
+$08:C9AA leaves the color count at zero. A quiet pass retains the
+earlier terrain byte. Clearing it unconditionally first failed at
+the second post of the initial approach.
+
+| Display | Palette and trigger CPU cycles | Elapsed from $CF26 to $812B | CX4 components | Command reads |
+| ---: | ---: | ---: | ---: | ---: |
+| 5388 | 16,530 | 51,418 | 22 | 50 |
+| 5389 | 15,168 | 49,586 | 22 | 51 |
+| 5390 | 15,168 | 50,016 | 22 | 50 |
+| 6834 | 16,688 | 53,750 | 22 | 51 |
+| 6835 | 15,092 | 52,114 | 20 | 50 |
+| 6836 | 16,454 | 53,672 | 20 | 50 |
+
+The normal task-zero path prices the HUD, priority queues, command
+and yield after the held trigger pass. The inactive slot scan then
+reaches $812B. All six posts and all six following item sweeps agree
+outside the stack. Checks also cover $CF2F, $CF49, $CF4E, $DC50,
+$D25A, $D36D and the first slot-one test after packing. Later
+observations are assertions only. The measured cases require
+stationary bounds, resident command pages, no intervening transfer
+slot or blocked NMI, and the hatch as the final submission.
 
 ## Closing the hatch
 
@@ -218,10 +252,11 @@ samples matched the original observer byte for byte. The additional
 independent normal run. There were two X11 BadMatch warnings and no
 Waterbox hash mismatch.
 
-With these samples the test initializes the work area at the previous
-$00:812B and carries it through $00:CED7. It checks three intermediate
-hatch clocks and compares memory outside the CPU stack and the clock
-at $01:DDCF. The older trace starts at $01:DDCF.
+With these samples the test initializes the work area at $00:CED7
+on display 5388 or 6834 and carries it through the next three
+acknowledgements. It checks the intermediate hatch clocks on the
+opening and compares both memory outside the CPU stack and time at
+$01:DDCF. The older trace starts at $01:DDCF.
 In either case the test uses the same work area to check the clock
 at $00:CEE4 and the clock and memory outside the CPU stack at $07:934F.
 The same work area carries the actor request to the wrapper check.

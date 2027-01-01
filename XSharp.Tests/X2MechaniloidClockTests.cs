@@ -80,6 +80,55 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(ram.AsSpan(0x1518, 48).SequenceEqual(post.AsSpan(0x1518, 48)));
     }
 
+    // One reference at the initial item sweep. The three following
+    // acknowledgements and item sweeps are comparisons, never inputs.
+    private static (byte[] Ram, SnesNtscCpuClock Clock) RunWaitingHatchPasses(
+        byte[] image, string root, int first, int release)
+    {
+        var log = File.ReadLines(Path.Combine(root, "interrupts.csv")).Skip(1).Select(l => l.Split(','))
+            .Select(r => (Field: int.Parse(r[0]), Pc: int.Parse(r[1]), Cycle: long.Parse(r[2])))
+            .Where(r => r.Field >= first && r.Field <= release).ToArray();
+        long At(int field, int pc) => Assert.Single(log.Where(r => r.Field == field && r.Pc == pc)).Cycle;
+        var ram = File.ReadAllBytes(Path.Combine(root, $"hatch_{first}_{0xCED7}-WRAM.bin"));
+        var clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(At(first, 0xCED7));
+        void Check(string name)
+        {
+            var target = File.ReadAllBytes(Path.Combine(root, name + "-WRAM.bin"));
+            Assert.True(ram.AsSpan(0, 256).SequenceEqual(target.AsSpan(0, 256)), name);
+            Assert.True(ram.AsSpan(512).SequenceEqual(target.AsSpan(512)), name);
+        }
+        for (int field = first; field <= release; field++)
+        {
+            if (field > first)
+            {
+                X2LockedFallStageTasks.AdmitGateDisplay(clock, ram, GatePad(root, field));
+                Assert.Equal(At(field, 0xCE75), clock.MasterCycles);
+                X2LockedFallStageTasks.HoldGatePlayer(clock, ram, image);
+                Assert.Equal(At(field, 0xCED7), clock.MasterCycles);
+                Check($"hatch_{field}_{0xCED7}");
+            }
+            if (field == release)
+                return (ram, clock);
+            var visit = X2LockedFallStageTasks.AdvanceGateHatch(clock, ram, image, 0);
+            Assert.False(visit.Action.HasValue);
+            X2LockedFallStageTasks.WaitForHatch(clock, ram, image, 0);
+            Assert.Equal(At(field, 0xCF26), clock.MasterCycles);
+            var display = X2LockedFallStageTasks.FinishGateWait(clock, ram, image);
+            Assert.Equal(At(field, 0xCF2F), display.AfterCamera);
+            Assert.Equal(At(field, 0xCF49), display.AfterTriggers);
+            var task = display.Task;
+            Assert.Equal(At(field, 0xCF4E), task.Preparation.PostMainEntry);
+            Assert.Equal(At(field, 0xDC50), task.Preparation.EventScanEntry);
+            Assert.Equal(At(field, 0xD25A), task.Preparation.HudEntry);
+            Assert.Equal(At(field, 0xD36D), task.Preparation.ListsEntry);
+            Assert.Equal(log.First(r => r.Field == field && r.Pc == 0x810A &&
+                r.Cycle > task.Preparation.ListsEntry).Cycle, task.SlotOneEntry);
+            Assert.Equal(At(field, 0x812B), clock.MasterCycles);
+            Check($"{field}-{0x812B}");
+        }
+        throw new InvalidDataException("No hatch release in the capture interval.");
+    }
+
     private static ushort GatePad(string root, int field) =>
         File.ReadLines(Path.Combine(root, "pad.tsv")).ElementAt(field - 1).Split('\t')[1] switch
         {
@@ -95,8 +144,7 @@ public partial class CommonEnemyIntegrationTests
         byte[] Sample(int field, int pc) => File.ReadAllBytes(Path.Combine(root, $"{field}-{pc}-WRAM.bin"));
         var sites = File.ReadLines(Path.Combine(root, "interrupts.csv")).Skip(1).Select(l => l.Split(','))
             .Select(r => (Field: int.Parse(r[0]), Pc: int.Parse(r[1]), Cycle: long.Parse(r[2])))
-            .Where(r => r.Field >= request && r.Field <= palette ||
-                r.Field == request - 1 && r.Pc == 0x812B).ToArray();
+            .Where(r => r.Field >= request && r.Field <= palette).ToArray();
         long Arrival(int pc) => Assert.Single(sites.Where(r => r.Pc == pc)).Cycle;
 
         byte[] initial;
@@ -104,15 +152,10 @@ public partial class CommonEnemyIntegrationTests
         string hatch = Path.Combine(root, "hatch.csv");
         if (File.Exists(hatch))
         {
-            // Carry the previous acknowledgement through NMI, the locked player
-            // and the item pass. Later samples are assertions only.
+            // Keep the original state through the three held displays and the opening.
             var marks = File.ReadLines(hatch).Skip(1).Select(l => l.Split(','))
                 .Where(r => int.Parse(r[0]) == request).ToDictionary(r => int.Parse(r[1]), r => long.Parse(r[2]));
-            initial = Sample(request - 1, 0x812B);
-            long start = Assert.Single(sites.Where(r => r.Field == request - 1 && r.Pc == 0x812B)).Cycle;
-            clock = SnesNtscCpuClock.FromNonInterlacedPowerOn(start);
-            X2LockedFallStageTasks.AdmitGateDisplay(clock, initial, GatePad(root, request));
-            X2LockedFallStageTasks.HoldGatePlayer(clock, initial, image);
+            (initial, clock) = RunWaitingHatchPasses(image, root, request - 3, request);
             Assert.Equal(marks[0x00CED7], clock.MasterCycles);
             var pass = X2LockedFallStageTasks.AdvanceGateHatch(clock, initial, image, 0);
             Assert.Equal(marks[0x01DDBB], pass.Script);

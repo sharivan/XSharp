@@ -27,10 +27,17 @@ public static partial class X2SpriteCommandClock
     /// </summary>
     public static X2PostedSpriteTaskResult FinishPostedTask(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory,
         ReadOnlySpan<byte> image, bool previousResident, bool commandResident,
-        X2TriggerPlacementBuffer? placements = null)
+        X2TriggerPlacementBuffer? placements = null) =>
+        FinishTriggerReturn(clock, memory, image, previousResident, commandResident, placements, held: false);
+
+    // The held path has already counted its trigger headers. From $CF49
+    // it shares HUD, priority lists and the command return with normal play.
+    internal static X2PostedSpriteTaskResult FinishTriggerReturn(SnesNtscCpuClock clock, ReadOnlySpan<byte> memory,
+        ReadOnlySpan<byte> image, bool previousResident, bool commandResident,
+        X2TriggerPlacementBuffer? placements, bool held)
     {
         ArgumentNullException.ThrowIfNull(clock);
-        ValidateTriggerReturn(memory);
+        ValidateTriggerReturn(memory, held);
         if (memory[0x30] != 3 || memory[0xA0] != 0 || memory[0xC3] != 0xB1 || memory[0xC4] != 0 ||
             memory[0xD0] != 2 || memory[0xD1] != 4 || memory[0xD2] != 4 || memory[0x1F36] != 0 ||
             memory[0x1F69] != 0 || memory[0x1F6A] != 0 || memory[0x1F6C] != 0)

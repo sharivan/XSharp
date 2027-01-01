@@ -93,12 +93,12 @@ public static partial class X2SpriteCommandClock
         return Prepare(clock, memory, memory.Slice(0xE8, 6), bank29, X2SpriteHdma.Origin.PostTriggers);
     }
 
-    private static void ValidateTriggerReturn(ReadOnlySpan<byte> memory)
+    private static void ValidateTriggerReturn(ReadOnlySpan<byte> memory, bool held = false)
     {
         if (memory.Length != X2SceneMemory.BytesPerFrame)
             throw new ArgumentException("Expected X2 low WRAM at the trigger return.", nameof(memory));
-        if (memory[0x9CE] == 0 || memory[0x1F2A] != 0)
-            throw new NotSupportedException("Expected the ordinary X2 trigger return with a posted display.");
+        if (memory[0x9CE] == 0 || (memory[0x1F2A] != 0) != held)
+            throw new NotSupportedException("Expected the selected X2 trigger return with a posted display.");
     }
 
     /// <summary>

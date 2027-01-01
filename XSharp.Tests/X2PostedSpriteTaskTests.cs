@@ -185,6 +185,7 @@ public sealed class X2PostedSpriteTaskTests
     [InlineData(0xE8, 1)] // Missing actor pointer.
     [InlineData(0x9CE, 0)]
     [InlineData(0xA13, 0x10)]
+    [InlineData(0x1F2A, 1)] // Ordinary calls cannot skip held triggers.
     [InlineData(0x1F36, 1)]
     [InlineData(0x1F69, 1)]
     [InlineData(0x1F6A, 1)]
