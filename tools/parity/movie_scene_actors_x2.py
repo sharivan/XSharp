@@ -251,23 +251,36 @@ def related_measurements(pool, actor, address, memory, links):
         return dict(solarStem=(word(memory, address+0x33), solar_link(actor, links, False)),
                     solarCharge=(word(memory, address+0x35), solar_link(actor, links, True)))
     if actor['type'] in (PURPLE, ARM_TRAIL) and memory[address+1]:
-        satellite = actor['type'] == ARM_TRAIL
-        # Body +$0C is only a live core reference while the satellite
-        # is attached. A reader references a satellite, never the core.
-        if not satellite and (memory[address+11] == 0 or memory[address+2] != 0):
-            return {}
+        trail = actor['type'] == ARM_TRAIL
         details = actor['nativeActor']
-        index = details.get('producer' if satellite else 'coreIndex')
+        native = word(memory, address + 12)
+        fields = {}
+        if not trail:
+            if memory[address+11] == 0:
+                return {}
+            # A satellite retains the slot it received at launch. Routine
+            # $0A can clear +02 to begin draining after the core has gone.
+            # A still-resident core must also resolve to a unique live owner.
+            launch = details.get('launchCoreAddress')
+            fields['launchCoreAddress'] = (native, launch if type(launch) is int and launch in WEAPONS else None)
+            if memory[address+2] != 0:
+                return fields
+            if memory[address+1] == 10 and native in WEAPONS:
+                resident = bool(memory[native] and memory[native+10] == 0x1D and memory[native+11] == 0)
+                reference = details['coreIndex'] is not None if 'coreIndex' in details else None
+                fields['coreResident'] = resident, reference
+                if not resident:
+                    return fields
+        index = details.get('producer' if trail else 'coreIndex')
         managed = linked_slot(links, index, WEAPONS, (PURPLE,))
         if managed is not None:
             owner = links[managed][0][1]
             variant = ((owner.get('nativeActor') or {}).get('controller') or {}).get('variant')
             if (dispatch('weapon', owner) != 0x1D or type(variant) is not int or
-                    variant not in ((1, 2) if satellite else (0,))):
+                    variant not in ((1, 2) if trail else (0,))):
                 managed = None
-        native = word(memory, address + 12)
-        fields = {'satellite' if satellite else 'core': (native, managed)}
-        if satellite:
+        fields['satellite' if trail else 'core'] = (native, managed)
+        if trail:
             valid = (native in WEAPONS and memory[native] and memory[native + 10] == 0x1D
                      and memory[native + 11] in (1, 2))
             fields['cursor'] = (memory[native + 61] if valid else None, details.get('cursor'))

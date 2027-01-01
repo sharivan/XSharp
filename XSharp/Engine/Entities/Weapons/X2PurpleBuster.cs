@@ -25,6 +25,20 @@ public sealed class X2PurpleBuster : BusterWeapon
     {
         get => core; set => core = Engine.Entities.GetReferenceTo(value);
     }
+    // +$0C survives the core and even a later reuse of its slot. Keep
+    // this launch address separate from the live entity reference.
+    [field: XSharp.Serialization.NamedSnapshotOnly]
+    internal ushort? LaunchCoreAddress { get; private set; }
+
+    public override void Spawn()
+    {
+        LaunchCoreAddress = Variant is 1 or 2 && Core is { Variant: 0 } parent &&
+            SnesObjectPoolController.HasX2PlayerWeaponSlot(this) &&
+            SnesObjectPoolController.FindX2PlayerWeapons(Engine)?.Pool.TryGetOwnedSlot(parent.Index, out var slot) == true
+            ? slot.Address : null;
+        base.Spawn();
+    }
+
     public byte PoseIndex { get; set; }
     public byte Variant
     {

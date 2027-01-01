@@ -156,7 +156,8 @@ internal static partial class MovieSceneActors
         X2PurpleBuster { HasArmState: true } arm => new
         {
             dispatch = arm.NativeWeaponIndex, facingRight = arm.Direction == Direction.RIGHT,
-            coreIndex = arm.Core?.Index, arm.PoseIndex, controller = arm.OriginalState
+            coreIndex = arm.Core?.Index, launchCoreAddress = arm.LaunchCoreAddress,
+            arm.PoseIndex, controller = arm.OriginalState
         },
         X2WaterBand when BaseEngine.Engine?.Player is { X2WaterActive: true } water =>
             new { dispatch = 0x20, water.WaterReference },

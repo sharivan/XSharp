@@ -42,6 +42,8 @@ class ArmShotTests(unittest.TestCase):
             else:
                 slot[60] = 132
             part = actor(BODY, index, address, dispatch=29, controller=state, poseIndex=132, coreIndex=41)
+            if variant:
+                part["nativeActor"]["launchCoreAddress"] = 0x10D8
             part["velocity"] = [2 << 16, 1 << 16]
             self.actors.append(part)
         reader = self.record(0xB88, 32, 5, 1, 0)
@@ -80,6 +82,39 @@ class ArmShotTests(unittest.TestCase):
         for fields in (body, trail):
             for value in fields.values():
                 self.assertEqual((value["unavailable"], value["different"]), (0, 0))
+
+    def test_draining_satellite_keeps_the_launch_slot_without_a_live_core(self):
+        self.ram[0x1118 + 1] = 10
+        self.ram[0x10D8] = 0
+        self.actors.pop(0)
+        satellite = self.actors[0]["nativeActor"]
+        satellite["controller"]["routine"] = 10
+        satellite["coreIndex"] = None
+        fields = self.report()["weapon"]["metrics"]
+        self.assertEqual(1, fields["launchCoreAddress"]["equal"])
+        self.assertNotIn("core", fields)
+        self.assertEqual(1, fields["coreResident"]["equal"])
+        satellite["coreIndex"] = 71
+        self.assertEqual(1, self.report()["weapon"]["metrics"]["coreResident"]["different"])
+        del satellite["coreIndex"]
+        self.assertEqual(1, self.report()["weapon"]["metrics"]["coreResident"]["unavailable"])
+        satellite["launchCoreAddress"] = 0x1158
+        self.assertEqual(1, self.report()["weapon"]["metrics"]["launchCoreAddress"]["different"])
+        del satellite["launchCoreAddress"]
+        self.assertEqual(1, self.report()["weapon"]["metrics"]["launchCoreAddress"]["unavailable"])
+
+    def test_retiring_satellite_still_checks_a_resident_core(self):
+        self.ram[0x1118 + 1] = 10
+        self.actors[1]["nativeActor"]["controller"]["routine"] = 10
+        fields = self.report()["weapon"]["metrics"]
+        self.assertEqual(1, fields["launchCoreAddress"]["equal"])
+        self.assertEqual(1, fields["core"]["equal"])
+
+    def test_launch_slot_does_not_replace_an_ambiguous_live_reference(self):
+        self.actors[1]["nativeActor"]["coreIndex"] = None
+        fields = self.report()["weapon"]["metrics"]
+        self.assertEqual(1, fields["launchCoreAddress"]["equal"])
+        self.assertEqual(1, fields["core"]["unavailable"])
 
     def test_hidden_reader_still_compares_cursor_selector_and_fraction(self):
         self.actors[2].update(visible=False, position=[95 << 16, (60 << 16) + 0x4001])

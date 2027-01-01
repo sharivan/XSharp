@@ -1,6 +1,8 @@
 using System.Reflection;
+using System.Text.Json;
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Games;
@@ -179,6 +181,33 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(new Vector(2, 0), next.Velocity);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X2ArmSlotSatelliteRetainsTheReservationAfterCoreReuse(bool shifted)
+    {
+        var owner = PrepareX2ArmSlotHost();
+        var slots = engine.X2WeaponPool().Pool;
+        if (shifted) Assert.True(slots.TryAllocate(700, out _));
+        Assert.True(engine.FireX2StoredArmShot(owner, true, 2, 132));
+        var parts = engine.Entities.OfType<X2PurpleBuster>().ToArray();
+        Assert.Equal(3, parts.Length);
+        foreach (var part in parts) StartArmWeapon(part);
+        Assert.True(slots.TryGetOwnedSlot(parts[0].Index, out var root));
+        Assert.Equal(shifted ? 0x1118 : 0x10D8, root.Address);
+        parts[0].Kill();
+        Assert.True(slots.TryAllocate(701, out var reused));
+        Assert.Equal(root.Address, reused.Address);
+        foreach (var part in parts.Skip(1))
+        {
+            part.Core = null!;
+            var trace = JsonSerializer.SerializeToElement(MovieSceneActors.Describe(OriginalGame.X2, part));
+            Assert.Equal(JsonValueKind.Null, trace.GetProperty("coreIndex").ValueKind);
+            Assert.True(trace.TryGetProperty("launchCoreAddress", out var address));
+            Assert.Equal(root.Address, address.GetUInt16());
+        }
+    }
+
     [Fact]
     public void X2ArmSlotSharesTheNinthRecordWithTheNativeAdapterAndBasicCharge()
     {
@@ -272,6 +301,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(new Vector(6, 0), first.Velocity);
         Assert.True(engine.FireX2StoredArmShot(owner, true, 2, 132));
         Assert.Equal(3, engine.Entities.OfType<X2PurpleBuster>().Count());
+        Assert.All(engine.Entities.OfType<X2PurpleBuster>(), part => Assert.Null(part.LaunchCoreAddress));
         Assert.Empty(engine.Entities.OfType<SnesObjectPoolController>());
     }
 }
