@@ -35,6 +35,7 @@ internal sealed partial class X3StageTaskClock
             bool takeoff = fromDash || fromIdle || fromWalk;
             bool idle = before.Movement == PlayerState.STAND && !fromIdle;
             bool walkRequest = idle && after.Movement == PlayerState.PRE_WALK;
+            bool armRecovery = before.IdleOrbit && old.Image is 84 or 85;
             bool armedIdle = idle && old.Image is 49 or 50;
             if (idle)
             {
@@ -47,8 +48,8 @@ internal sealed partial class X3StageTaskClock
                 }
                 // +$7D can still hold one or two slots after +$50 expires.
                 // $AB6A skips charging, but $A617 ticks the neutral strip.
-                else if (old.Image is < 0 or > 2 || now.Image is < 0 or > 2 ||
-                    !walkRequest && carried && !before.Actors.Values.Any(a => a.Carried && a.WaitingForIce)) return false;
+                else if (!armRecovery && (old.Image is < 0 or > 2 || now.Image is < 0 or > 2 ||
+                    !walkRequest && carried && !before.Actors.Values.Any(a => a.Carried && a.WaitingForIce))) return false;
             }
             bool cancel = before.Movement == PlayerState.JUMP && after.Movement == PlayerState.FALL;
             bool hurt = before.Movement == PlayerState.TAKING_DAMAGE;
@@ -139,7 +140,7 @@ internal sealed partial class X3StageTaskClock
             if (x.PlayingX3Zero || x.MountedVehicle != null || x.Underwater || x.InputLocked ||
                 (!airborne || firstRise || takeoff) && Material(old.X, old.Y + 17) != 0x3B ||
                 !idle && !fromIdle && !coast && !airDash && !hurt && (input.Held & 0x300) != (now.Right ? 0x100 : 0x200) ||
-                (input.Pressed & 0xC030) != (takeoff ? 0x8000 : 0))
+                (input.Pressed & (before.IdleOrbit ? 0xC000 : 0xC030)) != (takeoff ? 0x8000 : 0))
                 return false;
             target = Box(now, facing, box);
             var startMotion = old.Motion with { Vx = now.Motion.Vx, Vy = fromWalk ? (short)jumpSpeed : cancel || firstRecovery ? (short)0 : old.Motion.Vy };
@@ -220,7 +221,7 @@ internal sealed partial class X3StageTaskClock
                     movement += setup;
             }
             else if (((input.Pressed & 0x4B00) == 0 || firstTap) &&
-                (fire ? charge.Phase is 4 or 6 or 8 || full || carried && charge.Phase == 0 : charge.Phase == 0) &&
+                (fire ? charge.Phase is 4 or 6 or 8 || full || (before.IdleOrbit || carried) && charge.Phase == 0 : charge.Phase == 0) &&
                 ((input.Pressed & 0x80) == 0 || start))
             {
                 int setup = X3PlayerActionClock.Prepare(charge.Phase, charge.Counter, out byte phase, out byte counter, start);
@@ -235,7 +236,7 @@ internal sealed partial class X3StageTaskClock
                 if (start && !old.Right) movement += 24;
                 // +$7D returns before reading held fire while the parent
                 // still owns its slot, even during the fragment wait.
-                if ((carried || airDash && !fire) && charge.Phase == 0 && after.Charge.Phase == 0)
+                if ((before.IdleOrbit || carried || airDash && !fire) && charge.Phase == 0 && after.Charge.Phase == 0)
                     movement += X3PlayerActionClock.PrepareCarried(start);
                 else if (!carried && phase == after.Charge.Phase && counter == after.Charge.Counter)
                     movement += setup;
@@ -256,6 +257,7 @@ internal sealed partial class X3StageTaskClock
             }
             if (idle)
             {
+                if (armRecovery) return RecoverArm(old, now);
                 bool expiry = now.Image == 0 && (armedIdle || walkRequest && x.X3IdleRestart(after.Ticks));
                 movement += walkRequest
                     ? X3PlayerIdleClock.WalkRequest(old.Right, now.Right, armedIdle, expiry)
@@ -470,6 +472,39 @@ internal sealed partial class X3StageTaskClock
             return DisplayPlayer(old, now);
         }
 
+        private bool RecoverArm(Actor old, Actor now)
+        {
+            if (!before.Arm.Active)
+            {
+                // $04:82D0 installs the idle strip one visit after
+                // the arm action ends. $A63C restarts the followers.
+                if (after.Arm.Active || old.Image != 85 || now.Image != 0) return false;
+                rebindArmor = true;
+                movement += X3PlayerIdleClock.Setup(old.Right);
+                display += X3AnimationStart.BaseCycles;
+                return DisplayPlayer(old, now);
+            }
+
+            // $04:93FC after the first ground shot, with no buffered shot.
+            if (before.Arm is not { Selector: 48, Emitted: true, Buffered: false, Air: false, Remaining: > 0 } ||
+                before.Ticks != before.Arm.Remaining || now.Image != 85) return false;
+            if (!after.Arm.Active)
+            {
+                if (old.Image != 85 || before.Ticks != after.Ticks) return false;
+                movement += 926;
+            }
+            else
+            {
+                // The two final cells have the same pose. The tick
+                // enters both, but DMA only sees the change of image.
+                if (after.Arm.Selector != before.Arm.Selector || after.Arm.Buffered ||
+                    after.Ticks != (before.Ticks == 1 ? 7 : before.Ticks - 1)) return false;
+                movement += 642;
+                display += X3AnimationTick.MinimumCycles(PlayerPage, before.Ticks == 1);
+            }
+            return DisplayPlayer(old, now);
+        }
+
         private bool Headroom(Actor old)
         {
             if (Material(old.X, old.Y - 20) >= 0x33 || Material(old.X + 6, old.Y - 20) >= 0x33 ||
@@ -527,7 +562,8 @@ internal sealed partial class X3StageTaskClock
         7 or 13 => [15, 14],
         8 => [15, 10],
         9 => [15, 12],
-        10 or 14 => [16, 16],
+        84 => [16, 11],
+        10 or 14 or 85 => [16, 16],
         0 or 1 or 11 or 15 or 16 or 22 or 23 or 32 or 49 or 50 => [16, 16, 1],
         24 or 27 or 33 or 36 or 51 => [16, 16, 5],
         54 or 55 or 56 or 57 or 58 => [16, 16, 7],

@@ -104,6 +104,10 @@ public sealed class X3StageClockEvidenceTests
             1385, 1386, 1393, 1793, 1794, 1795, 1801, 1802, 4314, 4315, // Crablaster patrol pauses.
             2861, 2862, 2918, 2919, 2922, 3102, 3107, 4032, 4033, 4034, // Rising with the shield.
             4138, 4139, 4140, 4141, 4142, // Fragments still active as jump is released.
+            1128, 1129, 1134, 1135, 1136, 1137, // Stored arm shot recovery and return to idle.
+            1138, 1139, 1142, 1143, 1144, 1153, 1158, 1159, 1160, // Rightward orbit and the acceleration latch.
+            1171, 1172, 1173, 1174, 1175, 1176, 1177, 1178, 1179, // Window exits, sentinels and readers.
+            1180, 1198, 1203, 1204, 1205, 1206, // Pending slots block selection until the last release.
             1490, 1491, 1660, 1661, 1662, 1663, 2499, 2500, 2501, 2502, 2864, // Reserve delay and release.
             1489, 1659, 2498,              // Visible pickup before the reserve delay.
             4430, 4435, 4436, 4440, 4446, 4452, 4458, // Rotating arcs and ground acceleration.
@@ -209,11 +213,11 @@ public sealed class X3StageClockEvidenceTests
                 $"Task {task}, projected device {work.Device} exceeds {device.DeviceCycles}.");
         }
         Assert.Empty(measured);
-        Assert.True(transfers >= 4840, $"Only {transfers} consecutive upload budgets compared.");
+        Assert.True(transfers >= 4918, $"Only {transfers} consecutive upload budgets compared.");
         Assert.True(commandVisits >= 5481, $"Only {commandVisits} player command visits compared.");
         // Future projections can still have conservative estimates.
-        Assert.True(exactCpu >= 4860, $"Only {exactCpu} supported sweeps matched the CPU budget.");
-        Assert.True(exactDevice >= 4860, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
+        Assert.True(exactCpu >= 4938, $"Only {exactCpu} supported sweeps matched the CPU budget.");
+        Assert.True(exactDevice >= 4938, $"Only {exactDevice} supported sweeps matched the CX4 budget.");
     }
 
     private static ushort Word(byte[] ram, int at) => BinaryPrimitives.ReadUInt16LittleEndian(ram.AsSpan(at));

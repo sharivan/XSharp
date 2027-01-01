@@ -151,7 +151,7 @@ internal sealed partial class X3StageTaskClock
         Set(state, 0x9FA, previousX);
         Set(state, 0x9FC, previousY);
         (previousX, previousY) = (body.X, body.Y);
-        bool armed = before.ArmWeapons != 0 || before.ChargingAfterDash;
+        bool armed = before.AirWeapon;
         if (opening && !EligibleAir(armed)) return false;
         int camera;
         try
@@ -186,6 +186,7 @@ internal sealed partial class X3StageTaskClock
         Append(RequestUploads(before.SelectionRequest));
         Append(PoseUploads(before.Upload));
         Append(BusterUploads(before.BusterUpload));
+        Append(OrbUploads(before.OrbUpload));
         Append(FrostUploads(before.FrostUpload));
         foreach (var actor in before.Actors.Values)
             if (actor.GraphicsRequest is byte request)
@@ -291,10 +292,13 @@ internal sealed partial class X3StageTaskClock
     {
         public readonly Dictionary<ushort, Actor> Actors = [];
         public bool Frozen, HorizontalAirDash, InterruptedDash;
-        public int Left, Top, Upload, BusterUpload, FrostUpload, SelectionRequest;
+        public int Left, Top, Upload, BusterUpload, OrbUpload, FrostUpload, SelectionRequest;
         public X2CameraLimits Effective, Requested;
         public byte Selection, DashDust, Orbs, FullShots, ArmTrails;
         public byte ArmWeapons => (byte)(Orbs + FullShots);
+        public SnesArmFiringControl.State Arm;
+        public bool IdleOrbit => Movement == PlayerState.STAND && Selection == 0 && Orbs != 0 && FullShots == 0;
+        public bool AirWeapon => ArmWeapons != 0 && !IdleOrbit || ChargingAfterDash;
         public bool ChargingAfterDash => InterruptedDash && Movement == PlayerState.GOING_UP &&
             Selection == 0 && ArmWeapons == 0 && Charge.Phase == 2 && Charge.Counter < 19;
         public byte? DashTicks, Ticks, AirRecovery;
@@ -309,7 +313,7 @@ internal sealed partial class X3StageTaskClock
         {
             Actors.Clear();
             Orbs = FullShots = ArmTrails = 0;
-            Upload = BusterUpload = FrostUpload = -1;
+            Upload = BusterUpload = OrbUpload = FrostUpload = -1;
             if (game.Player is not { } player || game.Camera is not { } camera) return false;
             Frozen = game.Freezing;
             Left = camera.Left.Floor();
@@ -336,6 +340,7 @@ internal sealed partial class X3StageTaskClock
             DashDust = player.X3DashDustBudget;
             DashTicks = player.HorizontalDashPresentation?.Ticks;
             Charge = player.NativeBusterChargeState;
+            Arm = player.NativeArmFiringState;
             Movement = player.State;
             // $04:B666 selects the compact contact shape on a horizontal
             // dash. If an airborne arm shot interrupts it, the slide and
@@ -366,7 +371,11 @@ internal sealed partial class X3StageTaskClock
                     if (entity is X3ArmOrbWeapon orb)
                     {
                         Orbs++;
-                        actor = actor with { Orb = orb.OriginalState };
+                        // Only the new variant 1 calls $04:BCA2 at $01:C2ED.
+                        if (orb.Variant == 1 && previous != null &&
+                            (!previous.Actors.TryGetValue(slot, out var priorOrb) || priorOrb.Owner != entity))
+                            OrbUpload = orb.OriginalState.AnimationFrame;
+                        actor = actor with { Orb = orb.OriginalState, Visible = orb.InDisplayWindow };
                     }
                     if (entity is NativeX3Buster { UsesZeroBuster: false, OriginalState: { Id: 3 } shot })
                     {
@@ -396,6 +405,8 @@ internal sealed partial class X3StageTaskClock
     {
         static bool Ground(PlayerState state) => state is PlayerState.WALK or PlayerState.PRE_DASH or PlayerState.DASH;
         bool idle = before.Movement == PlayerState.STAND && after.Movement is PlayerState.STAND or PlayerState.PRE_WALK;
+        if (before.IdleOrbit && (after.Movement != PlayerState.STAND || after.FullShots != 0 ||
+            before.Charge.Phase != 0 || after.Charge.Phase != 0)) return false;
         bool airborne = (before.Movement, after.Movement) is
             (PlayerState.PRE_DASH or PlayerState.DASH or PlayerState.STAND or PlayerState.WALK, PlayerState.JUMP) or
             (PlayerState.JUMP, PlayerState.JUMP or PlayerState.GOING_UP or PlayerState.FALL) or
@@ -415,7 +426,8 @@ internal sealed partial class X3StageTaskClock
         {
             if (actor.Owner is X3FrostShieldWeapon { Charged: true } &&
                 actor.Support <= 0 && !actor.WaitingForIce ||
-                slot is >= 0x10D8 and < 0x1318 && actor.Owner is not X3FrostShieldWeapon ||
+                slot is >= 0x10D8 and < 0x1318 &&
+                    (before.IdleOrbit ? actor.Owner is not X3ArmOrbWeapon : actor.Owner is not X3FrostShieldWeapon) ||
                 before.Actors.TryGetValue(slot, out var prior) && actor.Owner != prior.Owner &&
                 !ArcTransfer(slot, prior, actor, after))
                 return false;

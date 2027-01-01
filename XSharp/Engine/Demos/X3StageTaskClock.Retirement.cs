@@ -15,6 +15,16 @@ internal sealed partial class X3StageTaskClock
         {
             switch (old.Owner)
             {
+                case X3ArmOrbWeapon when old.Orb is { Routine: 10, Variant: 0 }:
+                    bodies += 492;
+                    return true;
+                case X3ArmOrbWeapon when old.Orb is { Routine: 10, Variant: not 0, State: 1, PatternTimer: 1 }:
+                    bodies += 712;
+                    return true;
+                case X3ArmOrbTrail { Producer.OriginalState.Routine: 10 } when old.Age >= 2:
+                    // $01:8756 releases a reader on the history sentinel.
+                    bodies += 898;
+                    return true;
                 case X3FrostShieldWeapon { Charged: false } when old.Flight.Routine == 10:
                     bodies += X3FrostBodyClock.Release(page);
                     return true;

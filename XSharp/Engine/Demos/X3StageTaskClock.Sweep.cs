@@ -69,7 +69,7 @@ internal sealed partial class X3StageTaskClock
 
         public bool Measure()
         {
-            if (!(opening || before.ArmWeapons != 0 || before.ChargingAfterDash ? Air() : Player())) return false;
+            if (!(opening || before.AirWeapon ? Air() : Player())) return false;
             services = X3SweepServiceClock.EmptyVehicle(0) + X3SweepServiceClock.ApplyScrollAnchor(state);
             foreach (var (page, actor) in before.Actors)
             {

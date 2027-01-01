@@ -19,8 +19,7 @@ internal readonly record struct X3PlayerIdleClock(byte Phase, byte Resume, byte 
                 throw new NotSupportedException("Expected the neutral X selector on idle setup.");
             // $82D0..82F7 calls $B645, $AF67, $B905 and $A63C. The
             // negation at $AF7B runs for left-facing X even at zero speed.
-            clocks = 286 + 246 + 546 + 216 + 632 + 242 + 84;
-            if ((facing & 0x40) == 0) clocks += 32;
+            clocks = Setup((facing & 0x40) != 0);
             return this with { Phase = 2, Velocity = 0, Selector = 0x50, Frame = StartIdle(bank3F, ref clocks) };
         }
 
@@ -46,6 +45,8 @@ internal readonly record struct X3PlayerIdleClock(byte Phase, byte Resume, byte 
         clocks = Continuing(Resume != 0, Fire < 128);
         return this with { Resume = resume, Fire = Fire >= 128 ? Fire : (byte)(Fire - 1), Frame = next };
     }
+
+    internal static int Setup(bool right) => 286 + 246 + 546 + 216 + 632 + 242 + 84 + (right ? 0 : 32);
 
     private static int BeforeFire(bool resuming) => 326 + (resuming ? 90 : 52) + 216 + 136 + 84;
 

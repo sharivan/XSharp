@@ -87,6 +87,8 @@ public sealed class X3ArmOrbWeapon : X3BusterWeapon
     // Each initializes during the same pass, then moves on the next tick.
     public override bool InitializeInCurrentUpdate => Variant != 0;
     public override WeaponAttackIdentity AttackIdentity=>new("buster","super_charged");
+    // +$0E drives the next dispatch even for a core with no visible art.
+    internal bool InDisplayWindow => control.InDisplayWindow;
     public X3ArmOrbState OriginalState => control.OriginalState;
     // $01:C119 gives the logical carrier selector $0C. $01:C3D2
     // alternates each moving part above and below the player.

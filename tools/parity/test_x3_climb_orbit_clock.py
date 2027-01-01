@@ -1,10 +1,12 @@
-"""P04. Active arm orbit, jump release and the suspended capsule shot."""
+"""P02 and P04. Active arm orbit, jump release and the suspended capsule shot."""
 from collections import Counter
+from copy import deepcopy
 import os
 import unittest
 
 from native_x3_catfish_replay import vectors
-from native_x3_catfish_scenes import CLIMB, load_scene, word
+from native_x3_catfish_scenes import CLIMB, FROST, load_scene, word
+from native_x3_frost_schedule import FROST_VECTORS
 from native_x3_catfish_scheduler import TaskProbe, replay_tasks
 from x3_task_work import CameraTrace, asm, cost
 
@@ -21,9 +23,11 @@ def cycles(trace):
 
 
 class FlightProbe(TaskProbe):
+    samples = FRONTS
+
     def step(self, pc, vector):
         self.sample += 1
-        if self.sample in FRONTS:
+        if self.sample in self.samples:
             self.run(pc, stop=(0x9987,), limit=20000)
             self.trace = self.flight = CameraTrace(self)
             self.run(0x9987, stop=(0x9C54,), limit=45000)
@@ -72,12 +76,88 @@ class ClimbOrbitClock(unittest.TestCase):
             self.assertEqual(n == 160, 0x04A680 in t)
         self.assertEqual(FRONTS, measured)
 
+    def test_rightward_core_exits_before_history_readers_and_disabled_orbiters(self):
+        scene = load_scene(ROOT, FROST)
+        expected = {
+            1128: ((4884, 4094, 4134, 4134), (1246,) * 6),
+            1171: ((4856, 4134, 3716, 4094), (1794,) * 6),
+            1172: ((4856, 4134, 312, 3546), (1794,) * 6),
+            1173: ((4550, 3586, 580, 312), (1794,) * 6),
+            1174: ((2868, 312, 398, 580), (1794, 1794, 1794, 1246, 1794, 1794)),
+            1175: ((492, 580, 398, 398), (1794, 1794, 1246, 898, 1794, 1246)),
+            1176: ((398,) * 3, (1794, 1246, 898, 1246, 898)),
+            1177: ((398,) * 3, (1246, 898, 898)),
+            1178: ((398,) * 3, (898,)),
+            1179: ((398,) * 3, ()),
+            1203: ((398, 712, 398), ()),
+            1205: ((712,), ()),
+            1206: ((), ()),
+        }
+
+        # $04:93FC after emission. The last two cells have the same
+        # image, but only the first transition enqueues a pose upload.
+        actions = {
+            1128: (1448, 85, 7, 16),
+            1129: (874, 85, 6, 0),
+            1135: (1448, 85, 7, 0),
+            1136: (926, 85, 7, 0),
+            1137: (3430, 0, 80, 24),
+        }
+
+        def start(*args):
+            probe = FlightProbe(*args)
+            probe.sample = 1126
+            probe.samples = expected.keys() | actions.keys()
+            return probe
+
+        def bodies(probe, entry):
+            t = probe.flight
+            return tuple(sum(probe.clocks[j:t.index(t[j-1]+4, j)])
+                         for j, pc in enumerate(t) if pc == entry)
+
+        measured = {}
+        # Start at launch, preserving the high WRAM ring across interrupts.
+        for n, p in replay_tasks(self.image, scene, 1127, 1206, FROST_VECTORS, prepare=start):
+            if n in actions:
+                t = p.flight
+                j = t.index(0x048241) + 1
+                self.assertEqual(0x0482C7 if n == 1137 else 0x0493FC, t[j])
+                self.assertEqual(actions[n], (sum(p.clocks[j:t.index(0x048244, j)]),
+                                               p.byte(0x9EF) & 127, p.byte(0x9EB), p.byte(0xA4)))
+            if n in expected:
+                measured[n] = bodies(p, 0x01C0E8), bodies(p, 0x018756)
+        self.assertEqual(expected, measured)
+
     def begin(self, n, stop):
         p = TaskProbe(self.image, self.scene.sample(n - 1))
         pc = p.admit(self.scene.pad(n), word(self.scene.sample(n), 0x02FD))
         p.run(pc, stop=(stop,), limit=45000)
         p.trace = CameraTrace(p)
         return p
+
+    def test_acceleration_changes_before_displacement_and_only_velocity_is_capped(self):
+        base = self.begin(154, 0x01C1C5)
+        for direction in (-1, 1):
+            for timer, vx, setup in ((2, 128, 112), (1, 248, 152), (0, 1216, 52),
+                                     (0, 1272, 52), (0, 1280, 52)):
+                with self.subTest(direction=direction, timer=timer, vx=vx):
+                    p = deepcopy(base)
+                    p.trace = CameraTrace(p)
+                    p.put(p.d+0x11, 0x66 if direction > 0 else 0x26)
+                    p.put(p.d+0x1A, direction * vx & 65535, 2)
+                    p.put(p.d+0x38, timer)
+                    p.put(p.d+0x1F, 8 if timer else 64)
+                    start = p.word(p.d+4)
+                    p.run(0x01C1C5, stop=(0x02D636,))
+                    step = vx + (8 if timer > 1 else 64)
+                    self.assertEqual((start + direction * step) & 65535, p.word(p.d+4))
+                    self.assertEqual(direction * min(1280, step) & 65535, p.word(p.d+0x1A))
+                    self.assertEqual(max(0, timer-1), p.byte(p.d+0x38))
+                    if direction > 0:
+                        work = 114 + 1114 + (192 if step > 1280 else 160)
+                    else:
+                        work = 108 + 1160 + (214 if step >= 1280 else 160)
+                    self.assertEqual(setup + work, sum(cycles(p.trace)))
 
     def test_pattern_wrap_reads_the_first_cell_after_clearing_the_index(self):
         for index, expected, elapsed in ((0, 6, 526), (42, 48, 526), (96, 6, 656)):

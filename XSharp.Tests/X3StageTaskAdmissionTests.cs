@@ -69,6 +69,9 @@ public sealed class X3StageTaskAdmissionTests
             Assert.Equal(queue.Sizes.Count, lengths.Length);
             for (int i = 0; i < lengths.Length; i++) Assert.Equal(queue.Sizes[i], 32 * lengths[i]);
         }
+        var orbit = new X3ObjectUploadQueue();
+        orbit.AppendPose(source.AsSpan(5 * 0x8000, 0x8000), 0xDCF0, 7);
+        Assert.Equal(orbit.Sizes, X3StageTaskClock.OrbUploads(7).ToArray().Select(units => (ushort)(units * 32)));
         foreach (byte offset in new byte[] { 0x4C, 0x4E, 0x62, 0x64, 0x66 })
         {
             var queue = new X3ObjectUploadQueue();
