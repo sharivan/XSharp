@@ -2579,3 +2579,28 @@ agora confirma os dois movimentos, a ausência de som antecipado e os dois
 pedidos na remoção. O disco carregado tem outra rotina. Os 75 testes de
 CPU das armas, com e sem alvos, passaram. O ensaio com o driver confirmou
 que $39 também produz áudio ao ser enviado depois de $3F.
+
+## B243 · recuperação após a segunda colisão
+
+Ampliei o par de execuções de `--chaser-reverse` até o quadro 3510
+no BizHawk 2.11 com BSNESv115+. O [teste de CPU](../../../tools/parity/test_x2_chaser_contact.py)
+compara as duas séries de imagens e a OAM das 443 visitas após a
+inversão, incluindo a posição de X com frações, câmera, HP e RNG.
+A captura completa de WRAM, VRAM, CGRAM, OAM e APURAM vai até 3176
+neste trecho. Para repetir, gere um par novo com o roteiro acima.
+
+* O despacho $00:CE73 sobre a WRAM de 3110 a 3170 confirmou que
+  $08:95E7 usa a paridade anterior à subtração. A saída do recuo grava
+  60 depois da leitura, preservando a imagem $33 visível por uma visita.
+  O XSharp começava escondendo X. A visita seguinte recebe 60, esconde X
+  e deixa 59. Com um restante, $08:95F7 limpa o bloqueio e X reaparece.
+* O motor agora usa o pivô da última imagem de recuo também no chão.
+  As dez imagens da caminhada e as 21 peças da imagem $03 do Crash Roader
+  passaram a contar no limite por linha. Os testes conferem a ordem das
+  peças antes e depois da troca para a imagem $00, mesmo quando X pisca.
+* Passaram 68 testes de CPU e 106 gerenciados. O [teste de fase](../../../XSharp.Tests/X2RideChaserStageTests.cs)
+  compara 105 imagens consecutivas até 3172 e o estado nas 443 visitas.
+  Na comparação adicional das 443 telas, as divergências caíram de 79
+  para 19. Restam 21 pixels perto do veículo em 3173, quando a OAM
+  chega ao último espaço, e 18 telas a partir de 3359 na postura de
+  poucos HP. A apresentação no Windows continua em aberto.
