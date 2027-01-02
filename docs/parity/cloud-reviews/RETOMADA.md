@@ -6,13 +6,18 @@ jogo e medir a paridade de X1, X2 e X3 no motor. HunterBaseStudio guarda o
 espelho da pesquisa. Esta página e as notas vinculadas substituem a necessidade
 do ZIP de transferência e do histórico da conversa anterior.
 
+**Retomada de 02/01/2027.** Ler o [suplemento em ordem de envio](prioridades-2027-01-02.md).
+O suplemento descreve o atordoamento em X1, o elevador e a fuga de Vile,
+Press Disposer, Volt Kurageil, Goliath, Doctor Doppler, o Splash Jump e as duas chamas no poço de Serges.
+A meta segue ativa com publicação de hora em hora no início da hora UTC.
+
 Consulte também o [relatório de correções e pendências de 01/01](balanco-2027-01-01.md)
 e o [índice dos 484 IDs](indice-2027-01-01.md). As [prioridades de 01/01](prioridades-2027-01-01.md)
 são B321–B323 e B238–B243. Todas as nove têm alterações e testes.
 A [ponte, o declive, o menu, o som e o dano ao veículo](prioridades-2027-01-01.md#cristais-e-veículos)
 têm verificações adicionais. Conferir os limites descritos por ID antes
 de declarar encerramento, especialmente o vídeo e o áudio no dispositivo.
-A ordem atual favorece os defeitos de jogo de correção rápida. As comparações
+Seguir a ordem de envio dos relatos, salvo prioridade expressa. As comparações
 com demos ficam por último. Ver o [lote das 21h UTC](prioridades-2027-01-01.md)
 para a mira de Centipede (B234), as colunas, o casco e o dragão de Octopus
 (B293–B296 e B299–B300), o embarque de Eagle (B314–B317) e o canhão da torre (B325).
@@ -49,13 +54,10 @@ arquivos foram conferidos. Publicação confirmada em `07ac1c949` e
 Virada para 02/01 UTC. [B62 e B205](prioridades-2027-01-01.md)
 agora usam o alvo nativo no SDL para o alarme de Centipede e os três
 climas de Sponge. Medir em Windows na GTX 770M, Direct3D 11, VSync
-desligado. A prioridade seguinte é a ação $36 de X1, solicitada
-pelo soco na parede de Mandrill, pelo pouso de Mammoth e pela base
-de D-Rex. Conferir [a rotina do jogador](../native-code/x1/x1-shared-81923f.md)
-e repetir `test_x1_player_stagger.py`. Os 24 controles de CPU e pesquisa
-passaram. Os emissores consultam contatos diferentes. O jogador precisa
-integrar o impulso e o quique antes da espera. Para B66 continuar na
-visita 702. Em seguida rever B289 e as demais lacunas de jogo.
+desligado. A ação $36 de X1 já integra o impulso e o quique de X.
+Conferir [a rotina do jogador](../native-code/x1/x1-shared-81923f.md)
+e repetir `test_x1_player_stagger.py` ao alterar a pose de recuo.
+Para B66, o ponto de retomada é a visita 702.
 O [balanço](balanco-2027-01-01.md) descreve os ajustes nos testes
 de áudio de X2 e na paleta da fábrica de X1.
 
@@ -166,9 +168,10 @@ preserve envios concorrentes e evite commits vazios.
 
 ## Primeira tarefa
 
-**Ordem atual do usuário em 01/01.** Comece pelas falhas de jogo que
-bloqueiam o jogador e pelas correções rápidas, mantendo B321–B323 e
-B238–B243 em foco. Confira o [balanço](balanco-2027-01-01.md) e a
+**Ordem atual do usuário em 02/01.** Trate os relatos na ordem de envio.
+Só antecipe um caso por pedido explícito de prioridade. Documente bloqueios
+e siga para o próximo caso viável. Preserve os testes de B321–B323 e
+B238–B243. Confira o [balanço](balanco-2027-01-01.md) e a
 [lista por ID](indice-2027-01-01.md) antes de escolher o próximo caso.
 Deixe a paridade derivada da análise das 39 gravações para a última etapa.
 Preserve os testes existentes durante as correções. O trabalho continua
