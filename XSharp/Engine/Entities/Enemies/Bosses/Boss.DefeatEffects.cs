@@ -72,7 +72,7 @@ public abstract partial class Boss
                 Engine.GetSoundChannelByIndex(3)?.Stream.Source?.Names is not { } names)
                 return false;
             if (SoundGame == OriginalGame.X1)
-                return names.Contains("Sigma Boss Battle");
+                return names.Contains("Sigma Boss Battle") || names.Contains("Native/X1/Music/24");
             return SoundGame == OriginalGame.X2 ?
                 names.Contains("Native/X2/Music/1A") || names.Contains("Native/X2/Music/1B") ||
                 names.Contains("Native/X2/Music/2D") || names.Contains("Native/X2/Music/2E") :

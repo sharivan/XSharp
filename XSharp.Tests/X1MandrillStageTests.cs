@@ -102,11 +102,18 @@ public sealed class X1MandrillStageTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void LethalHitAdvancesTheBodyDuringTheHoldAndStopsDrawingAtTheLastScatter(bool strict)
+    [InlineData("x1")]
+    [InlineData("x1-strict")]
+    [InlineData("x2")]
+    [InlineData("x3")]
+    public void LethalHitAdvancesTheBodyDuringTheHoldAndStopsDrawingAtTheLastScatter(string profile)
     {
-        using var stage = new PackagedStage(strict) { ProfileOverride = strict ? PlayerProfile.X1Strict : PlayerProfile.X1 };
+        bool strict = profile == "x1-strict";
+        using var stage = new PackagedStage(strict) { ProfileOverride = profile switch
+        {
+            "x2" => PlayerProfile.X2, "x3" => PlayerProfile.X3,
+            _ => strict ? PlayerProfile.X1Strict : PlayerProfile.X1
+        } };
         var boss = Enter(stage);
         for (int i = 0; i < 600 && boss.Control.State <= Phase.Ready; i++) stage.Tick();
         Assert.True(boss.Control.State > Phase.Ready);
@@ -193,6 +200,7 @@ public sealed class X1MandrillStageTests
             int expected = u switch { < 2 => 3, < 4 => 4, < 16 when u % 4 >= 2 => 6, _ => 5 };
             Assert.True(boss.Pose == expected, $"u{u} pose {boss.Pose}, expected {expected}");
             Assert.Equal(u < 374, boss.Visible);
+            if (boss.Visible) Assert.Equal(expected, boss.CurrentAnimation.CurrentFrame);
         }
     }
 

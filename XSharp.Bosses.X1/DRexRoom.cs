@@ -276,6 +276,8 @@ public sealed class DRexRoom : DRex, IBackgroundScrollSource, ICameraShakeSource
         if (upper.Phase != DRexPhase.Ending || finished) return;
         var player = Engine.Player;
         player.InputLocked = player.Invincible = true;
+        // $88:BBD0 sends F6/02 once, after the 40-frame hold.
+        if (previousEndStep == 0 && upper.EndStep == 2) BeginDefeatMusicFade(2);
         if (previousEndStep == 2) Burst(upper.Position, 3);
         if (upper.EndStep == 6)
         {
@@ -291,6 +293,7 @@ public sealed class DRexRoom : DRex, IBackgroundScrollSource, ICameraShakeSource
         }
         if (!upper.EndLevel) return;
         finished = true;
+        StopDefeatMusic();
         light = null;
         NotifyDefeated();
         KillOnNextFrame();

@@ -59,6 +59,31 @@ public sealed class X1DRexStageTests
     }
 
     [Fact]
+    public void DefeatFadesTheFortressTrackAfterTheHoldAndStopsItBeforeLeaving()
+    {
+        using var stage = new PackagedStage(true);
+        var room = Enter(stage);
+        var game = stage.Game;
+        for (int t = 1; t <= 245; t++) stage.Tick();
+        var head = Assert.IsType<DRexHead>(room.Head);
+        var music = game.GetSoundChannelByIndex(3);
+        game.PlayerGodMode = true;
+        game.Player.Hurt(head, 32);
+        for (int t = 1; t <= 41; t++)
+        {
+            stage.Tick();
+            Assert.Equal(1, room.StageMusicGain);
+        }
+        for (int i = 0; i < 12; i++) stage.Tick();
+        Assert.InRange(room.StageMusicGain, 0.01f, 0.999f);
+        for (int i = 0; i < 240; i++) stage.Tick();
+        Assert.Equal(0, room.StageMusicGain);
+        for (int i = 0; i < 400 && room.Alive && !room.MarkedToRemove; i++) stage.Tick();
+        Assert.True(!room.Alive || room.MarkedToRemove);
+        Assert.False(music.Playing);
+    }
+
+    [Fact]
     public void JawAppearsAfterSetupAndCoversLowTerrainAtRest()
     {
         using var stage = new PackagedStage(true, keepFrames: true);

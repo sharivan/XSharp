@@ -27,7 +27,7 @@ public sealed class Mandrill : Boss, IMandrillFrame, ICameraShakeSource
     public override bool ControlsDoorIntroduction => true;
     public override bool OwnsWeaponCollisionPass => true;
     protected override bool IsX1Maverick => true;
-    protected override bool UsesX1DefeatBody => Engine.Player?.Physics is MegaManXPhysicsProfile;
+    protected override bool UsesX1DefeatBody => true;
 
     public override bool IsDoorRematchAt(Vector cameraLeftTop) => Fortress && Control.State == Phase.Admission &&
         cameraLeftTop == Origin - new Vector(208, 72);

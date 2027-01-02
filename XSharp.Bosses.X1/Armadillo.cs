@@ -296,7 +296,11 @@ public sealed class Armadillo : Boss, IArmadilloFrame, ICameraShakeSource
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
         if (Exploding || IgnoreShots || Control.State < Phase.Jump || pending != Attack.None) return false;
-        var kind = Classify(Column(attacker));
+        // A charged buster from another profile has no X1 damage
+        // column. Only translate the guard response, not exposed damage.
+        var kind = Control.Deflects && attacker is BusterWeapon
+            { BusterKind: PlayerWeaponKind.SemiCharged or PlayerWeaponKind.Charged }
+            ? Attack.Buster : Classify(Column(attacker));
         if (Control.Deflects && kind != Attack.Piercing)
         {
             pending = kind;

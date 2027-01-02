@@ -19,7 +19,10 @@ public abstract partial class BaseEngine
     internal T CreateSmallPoolEffect<T>(Vector point, Weapon source = null) where T : Entity, new()
     {
         if (Entities.Count >= Consts.MAX_ENTITIES) return null;
-        var slots = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x1818, 32, 40) : null;
+        // A foreign buster trail must coexist with the X1 stage objects
+        // at $1628..$1927. Keep ordinary stage and effect pool checks intact.
+        OriginalGame? space = CurrentGame == OriginalGame.X1 && source is NativeX3Buster ? OriginalGame.X3 : null;
+        var slots = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x1818, 32, 40, space) : null;
         if (slots is { Pool.HasFree: false } || Entities.Count >= Consts.MAX_ENTITIES) return null;
         var effect = Entities.Create<T>().Target;
         if (slots != null)
