@@ -48,11 +48,15 @@ public abstract partial class BaseEngine
 
     private bool FireTornadoFang(Player player,bool charged)
     {
-        if(player==null || player.Dying || player.NoClip || player.IsCaptured || player.MountedVehicle!=null || !CanAllocateSpinPart(player))return false;
+        if(player==null || player.Dying || player.NoClip || player.IsCaptured || player.MountedVehicle!=null)return false;
         var active = ActivePlayerWeapons(player).OfType<X3TornadoFangWeapon>().ToArray();
         // Source A4CA admits three regular slots. The split's second allocation
         // may fail independently; do not charge twice or turn it into a new first shot.
         if(active.Length>=3 || charged && active.Length!=0 || active.Any(w=>w.Charged))return false;
+        // $04:B821 joins both allocation outcomes at $04:A7D0. The
+        // drill itself requests $44 only if a slot was available.
+        if (charged)
+            EndX3WeaponChargeSound("Tornado Fang activation");
         bool split=!charged && active.Any(w=>w.AdmissionMarker);
         var muzzle = X3WeaponMuzzle(player, charged, out var direction);
         var pool = X3WeaponPool();

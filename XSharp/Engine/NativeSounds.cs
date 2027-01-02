@@ -42,6 +42,14 @@ public abstract partial class BaseEngine
         NativeSoundRequested?.Invoke(new NativeSoundRequest(game, command, action, context, source, FrameCounter)
             { SupersededBy = replacement });
 
+    // The common X3 driver consumes $03 without producing an independent
+    // effect. Report the queue entry and end the player's charge voice.
+    private void EndX3WeaponChargeSound(string action)
+    {
+        NativeSoundRequested?.Invoke(new NativeSoundRequest(OriginalGame.X3, 0x03, action, "Common", "Player", FrameCounter));
+        StopNativeChargeSound(OriginalGame.X3);
+    }
+
     public bool HasNativeSoundAssets(OriginalGame game, string context = "Common")
     {
         return nativeSoundPlayback?.HasContext(game, context) == true;

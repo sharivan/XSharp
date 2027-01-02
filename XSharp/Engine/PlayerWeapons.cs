@@ -221,10 +221,31 @@ public abstract partial class BaseEngine
         if (energy < (weapon.MinimumShotEnergy ?? cost)) return false;
         var preceding = ActivePlayerWeapons(player).ToHashSet();
         if (!fire(player)) return false;
+        if (weapon.SourceGame == OriginalGame.X3)
+            PlayX3WeaponLaunch(weapon.Id, charged);
         foreach (var emitted in ActivePlayerWeapons(player).Where(emitted => !preceding.Contains(emitted)))
             emitted.InventoryFamily = weapon.Id;
         session.WeaponEnergy[weapon.Id] = System.Math.Max(0,energy-cost);
         return true;
+    }
+
+    // $04:B829 indexes $06:B3C4 with selection + (request == 4).
+    // Negative entries leave sound to the weapon actors. Held bombs and
+    // drills bypass this table and issue one command per admission.
+    private void PlayX3WeaponLaunch(string id, bool charged)
+    {
+        byte? command = (id, charged) switch
+        {
+            (AcidBurstWeaponId, false) => 0x42,
+            (AcidBurstWeaponId or RaySplasherWeaponId, true) => 0x01,
+            (ParasiticBombWeaponId or GravityWellWeaponId or TornadoFangWeaponId, false) => 0x01,
+            (SpinningBladeWeaponId, true) => 0x4F,
+            (GravityWellWeaponId, true) => 0x47,
+            (FrostShieldWeaponId, true) => 0x54,
+            _ => null
+        };
+        if (command is byte cue)
+            PlayNativeSound(OriginalGame.X3, cue, id, "Player");
     }
 
     internal int GetNativeWeaponEnergyCost(OriginalGame game, int basic, int extra = 0, bool charged = false) =>

@@ -63,6 +63,27 @@ public sealed partial class LadderGapPhysicsTests
         return parts;
     }
 
+    [Fact]
+    public void OrdinaryBladeExitQueuesOneClosingSoundPerSlotAfterTheLastMovement()
+    {
+        var parts = StartCatfishBlade(false);
+        var sounds = new List<byte>();
+        engine.NativeSoundRequested += cue => sounds.Add(cue.Command);
+        engine.Camera.LeftTop = (512, 0);
+        var before = parts[0].Origin;
+        AdvanceDepartureParts(parts);
+        Assert.NotEqual(before, parts[0].Origin);
+        Assert.All(parts, part => Assert.False(part.Visible));
+        var hidden = parts[0].Origin;
+        AdvanceDepartureParts(parts);
+        Assert.NotEqual(hidden, parts[0].Origin);
+        Assert.All(parts, part => Assert.False(part.MarkedToRemove));
+        Assert.Empty(sounds);
+        AdvanceDepartureParts(parts);
+        Assert.All(parts, part => Assert.True(part.MarkedToRemove));
+        Assert.Equal(new byte[] { 0x39, 0x39 }, sounds);
+    }
+
     [Theory]
     [InlineData(12, 12, 3, 3, 3, 3)]
     [InlineData(1, 12, 0, 3, 0, 0)]

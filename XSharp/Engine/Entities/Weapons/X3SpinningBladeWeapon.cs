@@ -81,6 +81,17 @@ public sealed partial class X3SpinningBladeWeapon : X3SpecialWeapon, INativeWeap
         var sample = Sample(age, Direction == Direction.RIGHT, Upper);
         Origin = launch + sample.Offset;
         Velocity = sample.Speed;
+        // $01:A13F consumes the previous submission flag after integration.
+        // The first missed draw still leaves one movement before cleanup.
+        if (age != 0 && !Visible)
+        {
+            response = Response.Cleanup;
+            return;
+        }
+        var camera = Engine.Camera;
+        var relative = Origin.RoundToFloor() - camera.LeftTop.RoundToFloor();
+        Visible = relative.X >= -32 && relative.Y >= -32 &&
+            relative.X < camera.Width + 32 && relative.Y < camera.Height + 32;
         SetCurrentAnimationByName("Original", sample.Image);
         CurrentAnimation.Flipped = Upper;
         Animating = false;
@@ -92,6 +103,9 @@ public sealed partial class X3SpinningBladeWeapon : X3SpecialWeapon, INativeWeap
         if (initializedFrame == Engine.FrameCounter) return;
         if (response == Response.Cleanup)
         {
+            // Only ordinary blades dispatch $01:A17C, once per slot.
+            if (!Charged)
+                Engine.PlayNativeSound(OriginalGame.X3, 0x39, "Spinning Blade return", GetType().FullName);
             Kill();
             return;
         }
@@ -108,10 +122,7 @@ public sealed partial class X3SpinningBladeWeapon : X3SpecialWeapon, INativeWeap
             StepCharge();
             return;
         }
-        var camera = Engine.Camera;
-        var relative = Origin.RoundToFloor() - camera.LeftTop.RoundToFloor();
-        if (PlayerOwner is not { Alive: true, Dying: false } || relative.X < -32 || relative.Y < -32 ||
-            relative.X >= camera.Width + 32 || relative.Y >= camera.Height + 32)
+        if (PlayerOwner is not { Alive: true, Dying: false })
         {
             Kill();
             return;

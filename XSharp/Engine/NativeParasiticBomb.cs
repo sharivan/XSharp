@@ -40,6 +40,8 @@ public abstract partial class BaseEngine
             ActivePlayerWeapons(player).Any(w => w is X3ParasiticBombWeapon)) return;
         for (int cursor = 0; cursor < 4; cursor++)
             if (!TryFireSelectedWeapon(player, true)) break;
+        // $04:B7AF is shared by a completed batch and an exhausted pool.
+        EndX3WeaponChargeSound("Parasitic Bomb targeting");
     }
 
     private bool FireBomb(Player player, bool charged)
