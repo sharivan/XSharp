@@ -1231,3 +1231,161 @@ Essa passagem não faz parte das 79 telas aprovadas.
 * A retomada dos 484 IDs passou nos três testes. Foram verificados
   os índices das rotinas e o catálogo. Passaram os 11 controles do
   espelho e de contato. A sincronização abrange 5.202 arquivos.
+
+## B242 e B243 · impulso e segundo Crash Roader
+
+A terceira opção do [roteiro de X2](../../../tools/parity/linux_x2_snail_east.py),
+`--chaser-boost`, mantém direita e segura A de 1952 a 2050.
+Passe a pasta com `normal` e `paused` em `XSHARP_TEST_X2_CHASER_BOOST`.
+O [controle de CPU e vídeo](../../../tools/parity/test_x2_chaser_contact.py)
+e o [percurso em Release](../../../XSharp.Tests/X2RideChaserStageTests.cs)
+comparam as 917 atualizações até 2430, incluindo a semente, a vida,
+a câmera e as coordenadas. A amostra em 576 mostra X fora da moto
+em (2416, 4960). As 102 imagens completas cobrem o contato, o impulso,
+a rampa e a quebra. Somadas às duas outras rotas, são 181 telas
+de 256 × 224 iguais ao BSNESv115+, excluídos os campos repetidos.
+
+* **B242.** A primeira nuvem do impacto usa os atributos sem espelhar.
+  O jogo aplica a direção às seguintes após o movimento. As duas
+  coordenadas sorteadas agora sobrevivem à inicialização do efeito.
+  O rastro reforçado conserva o vínculo em $0C ao liberar a vaga.
+  Quando um destroço reutiliza essa vaga, a reflexão no piso lê a
+  palavra conservada. A mistura de som continua separada deste teste.
+* **B243.** A sonda em $2A:DEE5 confirma as quatro posições do
+  escapamento e do choque contra a parede. O efeito $10/$2B usa
+  as imagens 27 a 30 da folha $17, já disponível no Cannon Driver.
+  O Crash Roader aparece atrás da moto. Na passagem para a base da
+  rampa, $08:D432 consulta a inclinação da célula acima. O erro
+  vertical de até três pixels afetava também a origem da fumaça.
+* Passaram os 18 controles de referência e os 53 testes direcionados
+  da moto e dos inimigos. Continuam fora desta amostra a segunda
+  moto em percurso contínuo e a combinação com outras armas.
+
+## B323 · tela completa do golpe final na usina
+
+O [roteiro do Snes9x](../../../tools/parity/linux_x1_boss_entry.py)
+com `--mandrill-defeat` agora registra também a semente, a cópia
+da tabela de objetos em $0700 e as 31 vagas pequenas. A tabela é
+a de trabalho da CPU. O núcleo não expõe diretamente a OAM da PPU.
+As 518 telas do par normal e pausado concordam entre si e com as
+capturas anteriores.
+
+* A [regressão de fase](../../../XSharp.Tests/X1MandrillStageTests.cs)
+  ajusta $0B9C a 46 e $0BA6 a 59876 na atualização anterior ao
+  acerto. Confere a sequência inteira de sorteios e os cinco bits
+  significativos de cada canal nos 28.958.720 pixels das 505 telas,
+  incluindo o desaparecimento e a remoção do chefe. Os treze campos
+  adicionais incluem o início da amostra e as repetições de vídeo.
+* O tiro aparece no acerto e some durante a espera de 60 atualizações.
+  A cor de fundo da sala agora recebe a mesma soma de vermelho e a mesma
+  recuperação de brilho dos mapas. O renderizador de teste aplica a
+  cor global na apresentação e confere os três clarões de dois quadros.
+* O módulo de X1 reutiliza a folha de explosão do Armor Soldier,
+  com contorno cinza completo e pivôs individuais. A primeira explosão
+  ocupa a vaga 2 de 61 a 82. Em 83 ela libera a vaga e ainda apresenta
+  a última imagem.
+* Em 115, 122, 123, 130 e 131, 28 linhas excedem o limite de
+  34 colunas de oito pixels, com máximo de 39. O recorte usa
+  as ocupações do corpo na pose 5, das explosões e da fumaça na
+  ordem de envio. Corrigidos os 116 pixels restantes. Este teste
+  cobre a composição dessa derrota em memória. A saturação genérica
+  de 32 objetos por linha, outras poses e o dispositivo Windows
+  precisam de controles próprios.
+
+## B321 · revanche de Mandrill desde o segundo checkpoint
+
+O novo percurso do [Snes9x](../../../tools/parity/linux_x1_boss_entry.py)
+usa `--mandrill-rematch`. Escolhe a fase 11 em 708 e o checkpoint 2 em
+730, antes de a câmera ler o par inicial. Segue para a direita de 1000 a
+1042, para a esquerda de 1050 a 1125 e para a direita de 1139 a 1399.
+As duas execuções de 2.230 quadros concordam na memória e nas 619 telas.
+O [teste no pacote](../../../XSharp.Tests/X1MandrillStageTests.cs)
+usa o perfil estrito e as vagas originais. Desde o checkpoint até a
+apresentação não há reposicionamento, invencibilidade forçada nem ajuste
+da semente. Os dois impactos deixam X com 11 HP.
+
+* **Porta.** O [controle de CPU](../../../tools/parity/test_x1_door_player.py)
+  varia um eixo por vez na chamada $81:E70C. Com X andando, a porta admite
+  distâncias inteiras de −19 a 19 em X e de −25 a 27 em Y. A caixa anterior
+  perdia um pixel de cada lado. A abertura agora começa em 1353 com
+  X em 1253 + 124/256. As 255 posições de X e da câmera e o HP até
+  1607 coincidem, incluindo o passo adicional no limite da câmera.
+* **Sala.** Dig Labour não integra gravidade. A física genérica movia
+  o primeiro mineiro de 604 para 606,5 e a vaga reutilizada por
+  Mandrill preservava meio pixel na vertical. A comparação exata recusava
+  a revanche e acionava D-Rex, movendo a câmera de 1280 para 4352.
+  Agora os dois mineiros permanecem em (1194, 604) e (1232, 684).
+  A seleção da sala lê a parte inteira e
+  preserva a fração no ator. A [regressão das cinco salas](../../../XSharp.Tests/X1FortressDoorTests.cs)
+  cobre também Armadillo, Octopus, Chameleon e Mammoth com frações nos
+  dois eixos. Uma diferença de um pixel inteiro ainda impede a entrada.
+  A travessia por controle até a luta foi medida aqui só para Mandrill.
+* **Imagem.** A espera após a porta conserva o último quadro dos olhos
+  de X até a próxima atualização do jogador. A diferença de quatro pixels
+  na primeira tela desapareceu. As 212 imagens completas, de 1612 a
+  1824 sem a repetição em 1620, coincidem nos cinco bits por canal.
+  A imagem 14 aparece em três pulsos e a 15 não acrescenta pixels.
+
+## B321 e B322 · do rugido ao teto da revanche
+
+A entrada de Mandrill ocorre na atualização em que a última porta
+fecha. As duas rotas de combate anteriormente iniciadas junto à porta
+esperam um passo adicional antes da aproximação para preservar os golpes
+finais no impacto e na subida. A nova rota desde o checkpoint 2 segue
+as entradas do controle até o fim da apresentação. A regressão importa
+a semente inicial de jogo 63635 em n953, antes de X aterrissar. Não
+há outro ajuste. A semente chega a 62291 na visita 212. As 866 amostras
+de relógio e semente incluem o avanço extra em n1405 e descontam
+quatro campos de carregamento e a repetição em n1619. A seleção da
+fase anterior a n953 permanece fora deste controle.
+
+Ainda há dois contatos tardios na aproximação. A vida cai de 16 para
+14 em n1178 e para 11 em n1284, dois passos depois do Snes9x nos
+dois casos. A posição inteira de X volta a coincidir em n1215 e n1321,
+respectivamente. A travessia da porta continua coberta desde n1353.
+
+* **B321.** A atribuição de $1F0E em $88:9CFA mostra a barra vazia na
+  visita 251. O primeiro ponto entra em 336 e o último em 398.
+  O serviço $88:9D15 lê os bits do relógio de jogo de X1, inclusive
+  quando o perfil é restaurado de um ponto de retomada.
+* **B322.** A decisão em 428 seleciona a descarga. Em 439 a 442 a imagem
+  20 usa as cores de OBJ 7, depois retorna a OBJ 4 mesmo mantendo a
+  imagem 20. O marcador do roteiro controla a troca. OBJ 6 permanece
+  nos dois arcos. O impacto na visita 477 reduz a vida de X de 11 a 7.
+* Em 213 a 612 coincidiram 400 amostras de semente, relógio, coordenadas
+  de X e vida de ambos. Das 612 telas desde o início da apresentação,
+  581 coincidem integralmente na composição em memória. Nas 31 telas de
+  478 a 508 restam 10.149 pixels diferentes, todos no recuo de X.
+  O teste de fase compara o restante dessas telas fora de [0,48) ×
+  [140,207). O verificador do Snes9x conserva também a assinatura de
+  todas as 31 telas sem recorte. O próximo controle deve separar o
+  pivô das imagens $33 a $35 da faísca sobreposta. A posição de X
+  coincide em 1/256 de pixel durante todo o recuo.
+
+## Controles de B321–B323 e B242–B243 às 10h UTC
+
+* O Snes9x repetiu os cinco percursos com a pausa por quadro. A referência
+  do checkpoint 2 cobre 1.266 amostras de semente e relógio, incluindo
+  a inicial. Nos 14 cenários de contato de X1 as medições permaneceram
+  iguais depois de acrescentar a aproximação a pé à prova da porta.
+  Mudou apenas a assinatura do teste. Passaram os 40 controles de CPU
+  de X1 e os 23 de X2. Os nove controles anteriores da moto que usam
+  o executável gerenciado passaram na execução separada.
+* Na primeira rodada de Release, três casos de Crash Roader precisaram
+  carregar na arena a mesma folha de fumaça já disponível na fase.
+  As duas arenas de áudio de X1 precisaram da coleção de entidades
+  para a visita que oculta o tiro. O caso de Penguin passa a conferir
+  a imagem enviada no último quadro com a vaga já livre e sua retirada
+  no quadro seguinte. Passaram os 87 testes focais, incluindo a nova
+  amostragem desde o checkpoint.
+* Com a repetição integral do grupo afetado, passaram 27.912 testes
+  em Release. São 4.731 do grupo X2, 5.373 de X1 e X3, 4.951 de escadas
+  e 12.857 dos demais casos. Os seis opcionais sem insumos continuam
+  sendo três de Penguin, um da rodovia, um do feixe do BSNES e um de
+  memória baixa do Snes9x. O controle existente de Frost Shield manteve
+  a saída idêntica byte a byte. As 39 análises de demos ficam para o fim.
+* XSharpDX9 e XSharp.Render.Tests compilaram para Windows sem avisos
+  nem erros. A execução no dispositivo segue pendente. A retomada
+  verifica os 484 IDs. O catálogo e os três índices foram conferidos.
+  Passaram os 11 testes do espelho e do acompanhamento de contatos.
+  O espelho abrange 5.202 arquivos de pesquisa.

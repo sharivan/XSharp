@@ -31,10 +31,16 @@ Faltam a câmera na aproximação das bordas e a conferência dos shaders no dis
 A [captura de Mandrill em B321 a B323](prioridades-2027-01-02.md#b321-a-b323--sala-de-mandrill-no-snes9x)
 confere a entrada da fase 6 em tela inteira. A [segunda medição](prioridades-2027-01-02.md#b322-e-b323--descarga-e-derrota-na-fase-6)
 cobre a sobreposição dos arcos com as barras e a referência contínua da
-derrota. Faltam a composição de todas as explosões e a imagem da revanche.
+derrota. A [composição da derrota na usina](prioridades-2027-01-02.md#b323--tela-completa-do-golpe-final-na-usina)
+confere as 505 telas, incluindo as explosões. A [revanche desde o
+checkpoint](prioridades-2027-01-02.md#b321--revanche-de-mandrill-desde-o-segundo-checkpoint)
+cobre a porta e a apresentação. A [descarga da revanche](prioridades-2027-01-02.md#b321-e-b322--do-rugido-ao-teto-da-revanche)
+inclui o impacto em X e o relógio desde o checkpoint. Retomar pelos dois
+impactos antes da porta e pelas 31 telas de recuo.
 As [duas passagens da moto](prioridades-2027-01-02.md#b243--duas-passagens-completas-pela-rampa)
-comparam 79 telas, com e sem o tiro na rampa. Retomar pelo impulso,
-pelos demais comandos e pela mistura sonora de B242.
+comparam 79 telas, com e sem o tiro na rampa. A [passagem com impulso](prioridades-2027-01-02.md#b242-e-b243--impulso-e-segundo-crash-roader)
+acrescenta 102 telas. Retomar pela segunda moto, pelos demais comandos
+e pela mistura sonora de B242.
 Seguir a ordem de envio nos demais casos, antes das demos.
 A meta segue ativa com publicação de hora em hora no início da hora UTC.
 
