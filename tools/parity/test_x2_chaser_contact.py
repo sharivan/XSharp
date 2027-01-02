@@ -70,6 +70,59 @@ class ChaserContact(unittest.TestCase):
         dispatch(p, 22)
         self.assertEqual(p.byte(V+17), 0x7E)
 
+    def test_aclanda_damage_uses_the_projectile_dispatch_and_moved_box(self):
+        slot = 0x1318
+        for index in (15, 68):
+            initial = self.stage.start(index, 0)
+            for t in range(21):
+                dispatch(initial, t)
+                if t >= 2:
+                    initial.d = 0
+                    initial.run(0xCE9F, stop={0xCEAB}, limit=15000)
+                    initial.d = 0
+                    initial.run(0xCF80, limit=4000)
+                    initial.d = 0
+            self.assertEqual(initial.byte(0xA62), 0x80)
+            for kind, first, damage, rx, ry in ((0, 39, 3, 16, 12), (2, 35, 3, 29, 27), (4, 2, 2, 14, 12)):
+                with self.subTest(index=index, kind=kind):
+                    p = n.fork(initial)
+                    p.d = slot
+                    p.put(slot, 1)
+                    p.put(slot + 10, 0x29)
+                    p.put(slot + 11, kind)
+                    p.put(slot + 0x38, 0xD18, 2)
+                    p.put(0xD18 + 0x27, 8)  # live parent during the charge
+                    for visit in range(1, first + 1):
+                        # Isolate the receiver by supplying the same overlap
+                        # before each projectile visit, without altering its script.
+                        for off in (5, 8):
+                            p.put(slot + off, p.word(V + off), 2)
+                        before = n.fork(p)
+                        p.run(0xD1AA, limit=10000)
+                        self.assertIn(0x29CA69, p.trace)
+                        self.assertEqual(0x08D752 in p.trace, kind == 4 or visit == first)
+                        self.assertEqual(0x08DA72 in p.trace, visit == first)
+                        self.assertEqual(p.byte(V + 39), (10 - damage) | 128 if visit == first else 10)
+                        self.assertEqual(p.byte(0x9FF), 16)
+                    # One visit between the draw and retirement bounds,
+                    # then two over the hull. The previous draw controls D752.
+                    back = n.fork(before)
+                    for t in range(3):
+                        back.put(slot + 5, back.word(V + 5), 2)
+                        back.put(slot + 8, back.word(0x1E60) - 32 if t == 0 else back.word(V + 8), 2)
+                        back.run(0xD1AA, limit=10000)
+                        self.assertIn(0x08D752, back.trace)
+                        self.assertEqual(0x08DA72 in back.trace, t == 2)
+                        self.assertEqual(back.byte(V + 39), (10 - damage) | 128 if t == 2 else 10)
+                    for off, radius in ((5, rx), (8, ry)):
+                        delta = p.word(slot + off) - p.word(V + off)
+                        for sign in (-1, 1):
+                            for outside in (0, 1):
+                                edge = n.fork(before)
+                                edge.put(slot + off, edge.word(V + off) + sign * (radius + outside) - delta, 2)
+                                edge.run(0xD1AA, limit=10000)
+                                self.assertEqual(0x08DA72 in edge.trace, not outside)
+
     def test_motor_starts_on_the_next_ground_clock_after_startup(self):
         for index in (15, 68):
             for held, motor in ((0, 0x76), (0x80, 0x77)):

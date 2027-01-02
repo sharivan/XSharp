@@ -4,10 +4,12 @@ using XSharp.Enemies.X2;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
 using XSharp.Graphics;
+using XSharp.Math.Fixed.Geometry;
 using XSharp.Objects.X2;
 using Xunit;
 
@@ -68,6 +70,51 @@ public sealed class X2RideChaserStageTests
         int floor = player.PixelOrigin.Y.Floor();
         for (int i = 0; i < 8; i++) stage.Tick(Keys.JUMP);
         Assert.True(player.Origin.Y < floor - 10);
+    }
+
+    [Theory]
+    [InlineData(AclandaProjectileKind.NarrowBody, 39, 3, false)]
+    [InlineData(AclandaProjectileKind.WideBody, 35, 3, false)]
+    [InlineData(AclandaProjectileKind.BallisticHead, 2, 2, false)]
+    [InlineData(AclandaProjectileKind.NarrowBody, 39, 3, true)]
+    [InlineData(AclandaProjectileKind.WideBody, 35, 3, true)]
+    [InlineData(AclandaProjectileKind.BallisticHead, 2, 2, true)]
+    public void AclandaCanOnlyDamageTheHullOnItsOwnContactPass(
+        AclandaProjectileKind kind, int firstContact, int damage, bool leaveDrawWindow)
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        stage.LoadX2(7, 1);
+        var game = stage.Game;
+        for (int i = 0; i < 720 && game.Player?.MountedVehicle == null; i++) stage.Tick(Keys.RIGHT);
+        var rider = game.Player;
+        var machine = Assert.IsType<RideChaser>(rider.MountedVehicle);
+        for (int i = 0; i < 20; i++) stage.Tick(Keys.RIGHT);
+        var owner = game.Entities.Create<Aclanda>(new { Origin = machine.Origin + (104, -64) }).Target;
+        owner.Spawn();
+        stage.Tick();
+        Assert.True(owner.Alive);
+        var dispatcher = Assert.Single(game.Entities.OfType<X2ActorDispatcher>());
+        Assert.True(dispatcher.SpawnAclandaProjectile(owner, kind, machine.Origin, (3, 0)));
+        game.CompleteGameplaySpawns();
+        var shot = Assert.Single(game.Entities.OfType<AclandaProjectile>());
+        var hp = rider.Health;
+        int firstHit = firstContact + (leaveDrawWindow ? 2 : 0);
+        for (int visit = 1; visit <= firstHit; visit++)
+        {
+            // Keep the charging projectile over the moving hull, as in the CPU probe.
+            var position = leaveDrawWindow && visit == firstContact
+                ? new Vector(machine.Origin.X, game.Camera.Top - 32) : machine.Origin;
+            shot.OnWeaponDisplacement(position - shot.Origin);
+            stage.Tick();
+            Assert.Same(machine, rider.MountedVehicle);
+            Assert.Equal(hp, rider.Health);
+            int expected = visit == firstHit ? 10 - damage : 10;
+            Assert.True(machine.Health == expected,
+                $"{kind} visit {visit}, routine {shot.OriginalState.Routine}, hull HP {machine.Health}, expected {expected}");
+        }
+        stage.Tick();
+        Assert.Equal(10 - damage, machine.Health.Floor());
+        Assert.Equal(hp, rider.Health);
     }
 
     [Fact]

@@ -22,6 +22,8 @@ public sealed class AclandaProjectile : Enemy, INativeProjectileContact
     public void OnWeaponDisplacement(Vector delta) => control?.Displace(delta);
     public OriginalGame ProjectileGame => OriginalGame.X2;
     public byte NativeProjectileId => 0x29;
+    public override bool OwnsPlayerCollisionPass => true;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool submitted;
     private AclandaProjectileControl control = new();
     private SnesObjectSlot nativeSlot;
     private EntityReference<Aclanda> owner;
@@ -75,6 +77,7 @@ public sealed class AclandaProjectile : Enemy, INativeProjectileContact
         CheckCollisionWithSolidSprites = false;
         CheckTouchingEntities = false;
         KillOnOffscreen = false;
+        submitted = false;
         control.Initialize(Kind, nativeSlot.ApplyFractions(Origin), FacingRight, LaunchVelocity);
         SyncMotion(true);
     }
@@ -94,9 +97,19 @@ public sealed class AclandaProjectile : Enemy, INativeProjectileContact
         if (action.SoundCommand is { } command)
             PlayNativeSound(command, "Aclanda body projectile release");
         SyncMotion(action.Visible);
-        if (action.CheckPlayerContact && Engine.Player is { Alive: true } player &&
-            Hitbox.RoundOriginToFloor().IsOverlaping(player.Hitbox.RoundOriginToFloor()))
-            Hurt(player, ContactDamage);
+        // $29:CB2E/CC29/CC43/CCC0 call $08:D752 after moving. Charging
+        // and the first expansion have a hitbox but never call the receiver.
+        if (action.CheckPlayerContact && submitted && Engine.Player is { Alive: true, Dying: false, NoClip: false } player)
+        {
+            Sprite target = player.MountedVehicle ?? player;
+            if (Hitbox.RoundOriginToFloor().IsOverlaping(target.Hitbox.RoundOriginToFloor(), BoxSide.BORDERS, BoxSide.BORDERS))
+                Hurt(target, ContactDamage);
+        }
+        // $80:D1B8 clears only bit 7. Skipping $00:D859 during a flash
+        // preserves the low bit indicating the last successful submission.
+        if (action.Visible)
+            submitted = X2ActorCulling.IsInsideDrawWindow(PixelOrigin.X.Floor(), PixelOrigin.Y.Floor(),
+                Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
         if (!action.Alive)
             Kill();
     }
