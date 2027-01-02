@@ -6,7 +6,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X2;
 
 /// <summary>
-/// Stage 04 scenery animation. $01:ACB9 uses an enemy slot for timed
+/// Stage 04 lava and stage 07 whirlwind. $01:ACB9 uses an enemy slot for timed
 /// transfers, with no enemy body, contact, damage or sprite requests.
 /// </summary>
 public sealed class X2VolcanoTransfer : X2VolcanoAnimation, ICameraEnemyMarker
@@ -19,6 +19,9 @@ public sealed class X2VolcanoTransfer : X2VolcanoAnimation, ICameraEnemyMarker
 public class X2VolcanoAnimation : Entity
 {
     internal enum TransferPhase { Pending, Cycling, Releasing }
+
+    private bool IsWind => Engine.CurrentStage == 7;
+    private int Period => IsWind ? 3 : 8;
 
     protected ushort nativeSlot;
     internal TransferPhase Phase { get; private set; }
@@ -87,14 +90,14 @@ public class X2VolcanoAnimation : Entity
         if (Phase == TransferPhase.Pending)
         {
             // $01:ACC4 compares the full identity, including pending and
-            // releasing owners. Both reviewed markers use this same program.
+            // releasing owners. Each stage admits only its own subtype.
             if (Engine.Entities.OfType<X2VolcanoAnimation>().Any(other => other != this &&
                 (other.nativeSlot != 0 || other.Alive || other.Spawning) && !other.MarkedToRemove))
             {
                 RetireForProximity();
                 return;
             }
-            Restore(TransferPhase.Cycling, 0, 8, true);
+            Restore(TransferPhase.Cycling, 0, Period, true);
             return;
         }
         if (Phase == TransferPhase.Releasing)
@@ -106,23 +109,24 @@ public class X2VolcanoAnimation : Entity
         // $01:AD17 reads the published scroll during the enemy pass, before
         // the camera moves. Y and distance from the marker are irrelevant.
         ushort x = unchecked((ushort)Engine.Camera.EventScroll.X.Floor());
-        if (x is < 1072 or >= 2688)
+        if (IsWind ? x is < 3872 or >= 4256 : x is < 1072 or >= 2688)
         {
             Phase = TransferPhase.Releasing;
             return;
         }
-        // $08:C673 advances the clock first. The three pages of the stage
-        // program at $D6B8 each last eight visits. Setup queues page zero.
+        // $08:C673 advances the clock before consuming the pending request.
+        // Setup queues page zero, so the first page lasts one visit less.
         if (--Remaining == 0)
         {
-            Remaining = 8;
+            Remaining = Period;
             Page = (Page + 1) % 3;
             RequestPending = true;
         }
         if (RequestPending)
         {
             RequestPending = false;
-            Engine.UpdateX2VolcanoTiles(Page, rising: false);
+            if (IsWind) Engine.UpdateX2WindTiles(Page);
+            else Engine.UpdateX2VolcanoTiles(Page, rising: false);
             TransferRequested?.Invoke(Page);
         }
     }

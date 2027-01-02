@@ -37,8 +37,11 @@ for modified or incomplete maps. No capture or tile data is stored here.
 The arena changes the object order as well as the scroll. On admission
 $08:E7F1 selects mode two in the register shadow. The rear runner's OBJ
 priority zero falls between the low parts of BG2 and BG1. Retaining
-mode one hides the runner behind the opaque BG2 map. The rematch has its
-own background setup.
+mode one hides the runner behind the opaque BG2 map. The rematch keeps its
+own background scroll, but switches to mode two as well. The two projections
+in slots $0D58 and $0D98 have priority zero. After their exit the full-size
+body returns to the ordinary sprite plane. See `test_x2_ostrich_rematch.py`
+and `X2RematchPauseRoomsTests.cs` for the handoff.
 
 `test_x2_ostrich_bands.py` checks the original duplicate guard, both
 buffer halves and the list entries. `X2OstrichBandTests.cs` checks the

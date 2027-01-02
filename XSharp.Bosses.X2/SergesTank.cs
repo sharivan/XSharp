@@ -268,7 +268,7 @@ public sealed class SergesTank : Boss, IBackgroundScrollSource, ICameraShakeSour
         ContactDamage = 4;
         HitResponse = HitResponse.ACCEPT;
         if (IntersectsHitboxes(player)) Hurt(player, ContactDamage);
-        CheckOriginalWeapons();
+        SnesObjectPoolController.FirstX2PlayerWeapon(this, includeOtherWeapons: true)?.Hit(this);
         if (Control.Health > Health) PlayCue(0x21);
         Control.FinishPilotVisit(Health.Floor());
         if (Control.Phase == Phase.Defeat)

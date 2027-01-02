@@ -12,6 +12,9 @@ public partial class Player
         var stored = Velocity.YVector;
         Direction = facing;
         Velocity = Vector.NULL_VECTOR;
+        // The scripted wait replaces the firing row. Static movement
+        // suspends the normal weapon clock, so it cannot expire the pose.
+        EndFiringPose();
         WasLanded = true;
         OnLanded();
         Velocity = stored;

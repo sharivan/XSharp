@@ -96,6 +96,40 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(slots ? expected + slot : expected, player.X2WeaponLaunchOrigin(slot, direction, 14));
     }
 
+    [Theory]
+    [InlineData(Direction.LEFT, -1)]
+    [InlineData(Direction.RIGHT, 1)]
+    public void SpeedBurnerStandingShotAndFloorFlameFollowTheRaiderRoom(Direction facing, int sign)
+    {
+        var player = PrepareX2Launch(BaseEngine.SpeedBurnerWeaponId);
+        for (int x = 32; x < 240; x += 16)
+            engine.World.ForegroundLayout.AddMap((x, 128), XSharp.Engine.Collision.CollisionData.SOLID);
+        player.Origin = (128, 111);
+        player.SetFiringPose(PlayerState.STAND, facing, 0);
+        Assert.True(engine.TryFireSelectedWeapon(player, false));
+        var shot = Assert.Single(engine.Entities.OfType<X2SpeedBurnerWeapon>());
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        Assert.Equal(new Vector(128 + sign * 16, 108), shot.Origin);
+        for (int tick = 1; tick <= 4; tick++) AdvanceSpecialSlot(shot);
+        Assert.Equal(new Vector(128 + sign * 36, 108), shot.Origin);
+        var flame = Assert.Single(engine.Entities.OfType<X2SpeedBurnerWeapon>(), w => w.GroundFlame);
+        flame.NotifySpawn();
+        flame.PostSpawn();
+        for (int age = 0; age <= 14; age++)
+        {
+            if (age > 0) AdvanceSpecialSlot(flame);
+            int dx = age <= 4 ? age : 4 + (age - 4) * 2;
+            int y = age < 4 ? 108 + age * 4 : 123;
+            Assert.Equal(new Vector(128 + sign * (31 + dx), y), flame.Origin);
+            Assert.Equal(age < 5 ? 0 : 2, flame.OrdinaryState.Phase);
+            Assert.Equal(-1024, flame.OrdinaryState.NativeVy);
+            Assert.Equal(age >= 6, flame.Visible);
+            Assert.Equal(4, (flame.CollisionBox.Bottom - flame.Origin.Y).Floor());
+            Assert.Equal(6, (flame.Hitbox.Bottom - flame.Origin.Y).Floor());
+        }
+    }
+
     [Fact]
     public void X2WalkingSpecialWeaponUsesAllTenMuzzleHeightsInBothDirections()
     {

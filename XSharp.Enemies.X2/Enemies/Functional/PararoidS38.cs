@@ -7,6 +7,7 @@ using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.World;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Serialization;
 
@@ -50,6 +51,9 @@ public sealed class PararoidS38 : ContentEnemy, IX2LegacyPlacement
         Gravity = 0.1875,
         Grab = false
     };
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        X2CommonDamage.Resolve(X2CommonDamage.ClassTwo, attacker, damage) ?? base.GetWeaponDamage(attacker, damage);
 
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;

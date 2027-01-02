@@ -6,7 +6,7 @@ namespace XSharp.Engine.IO;
 
 internal sealed partial class JsonLevelLoader
 {
-    private AtlasTransfer surfaceTiles, risingTiles, propellerTiles;
+    private AtlasTransfer surfaceTiles, risingTiles, windTiles, propellerTiles;
     private AtlasTransfer dopplerFloorTiles, dopplerBackgroundTiles;
     internal int DopplerFloorPage => dopplerFloorTiles?.Selected ?? -1;
     private byte[] transferBuffer;
@@ -122,6 +122,15 @@ internal sealed partial class JsonLevelLoader
         surfaceTiles ??= AtlasTransfer.Read(engine, "Objects/X2/StagLavaSurface.bin", 6, 0x300, 480, 3);
         risingTiles ??= AtlasTransfer.Read(engine, "Objects/X2/StagLavaRise.bin", 27, 0x310, 1024, 3, background: true);
     }
+
+    private void PrepareWindTransfer(BaseEngine engine)
+    {
+        if (!package.NativeControllersEnabled || windTiles != null) return;
+        windTiles = AtlasTransfer.Read(engine, "Objects/X2/OstrichWind.bin", 10, 0x3EE, 576, 4, sparse: true);
+        SelectTransfer(engine, windTiles, 3);
+    }
+
+    internal void UpdateWindTiles(BaseEngine engine, int page) => SelectTransfer(engine, windTiles, page);
 
     private void PreparePropellerTransfers(BaseEngine engine)
     {

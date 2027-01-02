@@ -251,7 +251,10 @@ public abstract partial class BaseEngine
     internal void RenderLowerWorld(bool background, bool terrain, bool highBackground, bool actors,
         IBackgroundScrollSource scroll, Color backdrop, bool colorMath = false, bool worldOnly = true)
     {
-        bool middle = highBackground && scroll?.UpperBackgroundOverTerrain == true;
+        // $08:E7F1 switches both arenas to mode 2. The rematch has no
+        // desert scroll source, but the same OBJ0 runner passes behind BG1.
+        bool interleaved = scroll?.UpperBackgroundOverTerrain == true || Boss is IX2OstrichArena { InterleaveMaps: true };
+        bool middle = highBackground && interleaved;
         // Sun uses independent scrolls. Crystal Snail adds color only
         // to BG1, even when no sprites separate the two backgrounds.
         if (colorMath && (sunlight.HasValue || ForegroundAddition))
@@ -281,7 +284,7 @@ public abstract partial class BaseEngine
             Maps(background, terrain, highBackground, middle, SnesColorLayer.Bg1);
             return;
         }
-        foreach (var pass in LowerPasses(scroll?.UpperBackgroundOverTerrain == true))
+        foreach (var pass in LowerPasses(interleaved))
         {
             switch (pass)
             {

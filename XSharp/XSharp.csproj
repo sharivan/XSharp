@@ -126,6 +126,7 @@
     <EmbeddedResource Include="Assets\Sprites\Enemies\Bosses\X1\Sigma.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
+    <EmbeddedResource Include="Assets\Sprites\Enemies\Bosses\X1\Velguarder.png" />
     <EmbeddedResource Include="Assets\Sprites\Enemies\Bosses\X1\Wolf Sigma.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>

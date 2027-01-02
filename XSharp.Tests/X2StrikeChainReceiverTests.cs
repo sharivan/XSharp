@@ -69,6 +69,37 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void X2PenetrationAtLaunchCanStrikeTheSameRoaderOnConsecutiveVisits(bool charged, bool limited)
+    {
+        var body = PrepareChainTarget(typeof(CrashRoader), 7, 3, 560, 5262, 25, 8, 1, limited);
+        var player = engine.Player;
+        player.Origin = body.Origin + new Vector(25, 8);
+        var hook = new X2StrikeChainWeapon { Alive = true, Charged = charged, Origin = body.Origin };
+        var input = new HookApproach(hook, player, false);
+        hook.Control.Begin(hook.Origin, false, charged);
+        Assert.Equal(7, body.Health.Floor());
+        foreach (int hp in charged ? new[] { 2, 0 } : new[] { 0 })
+        {
+            hook.Origin = hook.Control.Origin;
+            hook.Damage = hook.BaseDamage;
+            Assert.True(hook.CanHit(body));
+            hook.Hit(body);
+            Assert.Equal(hp, body.Health.Floor());
+            Assert.Equal(hp == 0 ? 6 : 8, hook.Control.Snapshot.Routine);
+            Assert.Equal(hp == 0, hook.Control.CanDamage);
+            hook.Control.Step(input);
+            Assert.Equal(2, hook.Control.Snapshot.Routine);
+            Assert.True(hook.Control.CanDamage);
+            Assert.Equal(charged ? 16 : 128, hook.Control.EnergyDebit);
+        }
+        Assert.Equal(charged ? 1 : 0, input.Drops);
+    }
+
+    [Theory]
     [InlineData(49, 1006, 1594, 56, false, false)]
     [InlineData(49, 1006, 1594, 56, false, true)]
     [InlineData(49, 1006, 1594, 56, true, false)]

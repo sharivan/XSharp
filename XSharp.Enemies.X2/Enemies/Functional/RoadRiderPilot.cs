@@ -43,6 +43,9 @@ internal sealed class RoadRiderPilot : Sprite
         var pilot = reference.Target;
         if (!pool.TryReserveUntilDeath(pilot, out pilot.slot))
             throw new InvalidOperationException("The checked Road Rider pilot slot became unavailable.");
+        // $02:AA2B stores the parent's direct page, just like its exhaust.
+        if (pilot.slot.Address != 0)
+            pool.Pool.WriteRetainedWord(pilot.Index, 0x0C, machine.BodyAddress);
         pilot.body = Engine.Entities.GetReferenceTo(machine);
         pilot.Origin = pilot.slot.ApplyFractions(machine.Origin + (0, -12));
         pilot.Spawn();

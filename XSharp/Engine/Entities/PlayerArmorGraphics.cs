@@ -314,8 +314,14 @@ public partial class Player
                 Engine.RenderHorizontalDash(animation, target, horizontal.Game, horizontal.Image, row[0]);
                 return;
             }
-            if (X1RecoilPresentation is { Sequence: "TakingDamage" } hit && SeparateX1Recoil)
+            if (NativeRecoilPresentation is { Sequence: "TakingDamage" } hit &&
+                (SeparateX1Recoil || SeparateX2Recoil))
             {
+                if (hit.Image is >= 0x4D and <= 0x4F)
+                {
+                    Engine.RenderX1BodyRecoil(animation, target, hit.Image - 0x4D, X1RecoilFacing);
+                    return;
+                }
                 if (hit.Image == 0x35)
                 {
                     var parts = animation.SpriteSheet.GetFrameSequence("X1BrightRecoil");
@@ -344,6 +350,11 @@ public partial class Player
                 X1PreWalkFiringPresentation) is { } held &&
                 RenderX1Cell(animation, target, held.Sequence, held.Index, presentationOrigin: anchor))
                 return;
+            if ((MovementRequestPresentation ?? WallSlidePresentation) is { Image: 0x4D, Sequence: "TakingDamage" } last && SeparateX1Recoil)
+            {
+                Engine.RenderX1BodyRecoil(animation, target, 0, WallAtlasDirection(last));
+                return;
+            }
             if ((MovementRequestPresentation ?? WallSlidePresentation) is { } request &&
                 RenderX1Cell(animation, target, request.Sequence, request.Index, WallAtlasDirection(request),
                     request is { Image: 0x33, Sequence: "TakingDamage" } && SeparateX1Recoil
@@ -370,8 +381,17 @@ public partial class Player
             base.RenderAnimation(target, animation);
     }
 
+    internal bool SeparateX2Recoil => TakingDamage && Physics is MegaManX2PhysicsProfile &&
+        UsesX23RecoilClock && Engine.CurrentGame == OriginalGame.X2 &&
+        Engine.PlayerArmorEquipment.Parts == XSharp.Engine.Games.ArmorParts.None &&
+        SpriteSheet?.GetFrameSequence("X1BrightRecoil") is { Count: 2 };
+
     internal bool SeparateX1Recoil => UsesX1RecoilScript && Engine.CurrentGame == OriginalGame.X1 &&
-        Engine.PlayerArmorEquipment.Parts == Games.ArmorParts.None &&
+        Engine.PlayerArmorEquipment is
+        {
+            Helmet: null or { Game: OriginalGame.X1 }, Arms: null or { Game: OriginalGame.X1 },
+            Body: null or { Game: OriginalGame.X1 }, Legs: null or { Game: OriginalGame.X1 }
+        } &&
         SpriteSheet?.GetFrameSequence("X1BrightRecoil") is { Count: 2 };
 
     private bool RenderX1Cell(Animation animation, IRenderTarget target, string sequence, int index,

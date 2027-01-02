@@ -71,7 +71,7 @@ public static class FlameStagContact
         return receiver switch
         {
             14 => Ordinary[column],
-            5 => column switch { 4 => 8, 7 => Reflect, 0x1D => 1, _ => 0 },
+            5 => X2BossResistance.DuringFlash(column),
             _ => 0
         };
     }

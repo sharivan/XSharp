@@ -13,6 +13,8 @@ namespace XSharp.Enemies.X1;
 /// <summary>Native small-effect17 with its own group2B graphics and silent water lifetime.</summary>
 public sealed class GulpferBubble : SpriteEffect, IX1SmallPoolEffect
 {
+    public override int ControllerPriority => 200 + NativeSlot;
+    public override byte? OriginalObjectPalette => 2;
     public bool Rising { get; set; }
     public int NativeSlot { get; set; }
     public EntityReference<Gulpfer> Owner { get; set; }
@@ -23,6 +25,7 @@ public sealed class GulpferBubble : SpriteEffect, IX1SmallPoolEffect
     [Precache]
     internal static void Precache()
     {
+        Engine.PrecacheEntityAssets<ArmorSoldierExplosion>();
         var assembly=typeof(GulpferBubble).Assembly;
         using var stream=assembly.GetManifestResourceStream("XSharp.Enemies.X1.Assets.Enemies.GulpferBubble.json")!;
         var art=JsonSerializer.Deserialize<EnemyArt>(stream)!;
@@ -35,7 +38,12 @@ public sealed class GulpferBubble : SpriteEffect, IX1SmallPoolEffect
     }
     protected override void OnCreate()
     {
-        base.OnCreate();DefaultDirection=Direction.LEFT;PaletteName=SpriteSheetName="GulpferBubble";
+        base.OnCreate();
+        DefaultDirection=Direction.LEFT;
+        SpriteSheetName="GulpferBubble";
+        // The PNG uses the fish palette for indexing, but the small
+        // effect submits OBJ $65 (common palette 2), not the body's $6B.
+        PaletteName=ArmorSoldierExplosion.Data.Key;
         SetAnimationNames("Original");InitialAnimationName="Original";
     }
     protected override Box GetHitbox()=>Box.EMPTY_BOX;

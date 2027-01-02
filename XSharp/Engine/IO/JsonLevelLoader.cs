@@ -778,6 +778,7 @@ internal sealed partial class JsonLevelLoader
         {
             if (graphics.Keys.Any(state => state.ObjectTile == 11))
                 engine.PrepareOstrichSky();
+            PrepareWindTransfer(engine);
             engine.PrepareOstrichSand();
             engine.PrepareOstrichBands();
         }
@@ -979,6 +980,7 @@ internal sealed partial class JsonLevelLoader
         activeGraphics = layers;
         // A resource selection can replace an atlas while a timed page
         // is live. Reapply just the two independent character ranges.
+        UploadTransfer(engine, windTiles);
         UploadTransfer(engine, surfaceTiles);
         UploadTransfer(engine, magneticTiles);
         UploadTransfer(engine, risingTiles);

@@ -175,10 +175,14 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
 
     // $80:D1C1 scans the main pool by ascending address. Keep the slot pool
     // authoritative across save/load, including actors in recycled low slots.
-    internal int LinkedEnemyPriority(Sprite actor) =>
-        enemySlots != null && enemySlots.TryGetOwnedSlot(actor.Index, out var slot)
-            ? 100 + (slot.Address - 0x0D18) / 0x40
-            : 0;
+    internal ushort LinkedEnemyAddress(Sprite actor) =>
+        enemySlots != null && enemySlots.TryGetOwnedSlot(actor.Index, out var slot) ? slot.Address : (ushort)0;
+
+    internal int LinkedEnemyPriority(Sprite actor)
+    {
+        ushort address = LinkedEnemyAddress(actor);
+        return address == 0 ? 0 : 100 + (address - 0x0D18) / 0x40;
+    }
 
     // Camera placement reserves the record before OnSpawn can bind the
     // controller. Query the owning pool again when a layer changes or a

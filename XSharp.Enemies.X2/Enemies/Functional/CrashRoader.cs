@@ -15,8 +15,11 @@ namespace XSharp.Enemies.X2;
 public sealed class CrashRoader : ContentEnemy, INativeRecoilContact
 {
     public static EnemyDefinition Data { get; } = new(typeof(CrashRoader),
-        new(EnemyMotion.Charge, EnemyAttack.None, EnemyDefense.Normal, Health: 4, Damage: 2,
+        new(EnemyMotion.Charge, EnemyAttack.None, EnemyDefense.Normal, Health: 7, Damage: 2,
             Speed: 2.5, Gravity: 0.25, JumpSpeed: 4), nativeAnimation: true);
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        X2CommonDamage.Resolve(X2CommonDamage.ClassOne, attacker, damage) ?? base.GetWeaponDamage(attacker, damage);
+
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
     OriginalGame INativeRecoilContact.RecoilGame => OriginalGame.X2;

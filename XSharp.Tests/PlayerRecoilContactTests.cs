@@ -4,6 +4,7 @@ using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Games;
 using XSharp.Engine.Levels;
 using XSharp.Engine.Players;
@@ -35,6 +36,47 @@ public sealed partial class LadderGapPhysicsTests
         player.Origin = (192, 208);
         player.DoHurtAnimation(Direction.RIGHT);
         return player;
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public void X2RecoilAllocatesOneSmallEffectOnlyWithoutBodyAndWithSpace(bool body, bool full)
+    {
+        var player = RecoilAgainstWall(OriginalGame.X2, body);
+        SelectSparkStage(OriginalGame.X2);
+        engine.UseOriginalObjectSlots = true;
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        if (full)
+            for (int i = 0; i < 40; i++) Assert.True(pool.TryAllocate(i + 1000, out _));
+        for (int i = 1; i <= 4; i++)
+        {
+            player.Tick(Keys.NONE, true);
+            Assert.Empty(engine.Entities.OfType<X2RecoilSpark>());
+        }
+        player.Tick(Keys.NONE, true);
+        if (body || full)
+        {
+            Assert.Empty(engine.Entities.OfType<X2RecoilSpark>());
+            return;
+        }
+        var spark = Assert.Single(engine.Entities.OfType<X2RecoilSpark>());
+        Assert.True(pool.TryGetOwnedSlot(spark.Index, out var slot));
+        Assert.Equal(0x1818, slot.Address);
+        spark.NotifySpawn();
+        spark.PostSpawn();
+        Assert.False(spark.Visible);
+        for (int age = 0; age <= 16; age++)
+        {
+            Assert.False(spark.MarkedToRemove);
+            Assert.Equal(player.PixelOrigin, spark.PixelOrigin);
+            player.Tick(Keys.NONE, true);
+            spark.PreThink();
+            spark.DoFrame();
+            spark.PostThink();
+        }
+        Assert.True(spark.MarkedToRemove);
     }
 
     private void PrepareHurtSound()

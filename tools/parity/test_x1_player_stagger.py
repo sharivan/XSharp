@@ -180,7 +180,7 @@ class PlayerStagger(unittest.TestCase):
         for prior, current, mandrill, rex in ((1, 0, 32, 0), (0, 2, 0, 30), (5, 5, 32, 0),
                                               (0, 4, 0, 0), (3, 3, 32, 30)):
             for source, expected in ((0x88A146, mandrill), (0x88C1AC, rex)):
-                for lock, bit in ((0, 0), (1, 0), (0, 0x80)):
+                for lock, bit in ((0, 0), (1, 0), (8, 0), (0, 0x80)):
                     p = player_probe(self.image)
                     p.put(P + 0x5E, prior)
                     p.put(P + 0x2B, current)

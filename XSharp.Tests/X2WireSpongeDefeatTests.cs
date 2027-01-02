@@ -2,6 +2,9 @@ using System.Reflection;
 using Moq;
 using XSharp.Bosses.X2;
 using XSharp.Engine;
+using XSharp.Engine.Entities;
+using XSharp.Gameplay.X2;
+using XSharp.Math.Fixed.Geometry;
 using XSharp.Enemies.X2;
 using XSharp.Engine.Sound;
 using XSharp.Engine.Entities.Weapons;
@@ -29,6 +32,112 @@ public sealed class X2WireSpongeDefeatTests
         Assert.Equal(Phase.Choose, boss.Control.State);
         game.Player.Invincible = true;
         return boss;
+    }
+
+    // Same initial geometry and retained slot fractions as test_x2_double_buster.
+    [Theory]
+    [InlineData(71, 0, 0, "10/1/30 11/0/29 16/2/28")]
+    [InlineData(71, -55, 0, "")]
+    [InlineData(71, 54, 0, "14/2/30")]
+    [InlineData(71, 0, 10, "10/1/30 11/0/29 16/2/28")]
+    [InlineData(71, 0, 11, "10/1/31 11/0/30 16/2/29")]
+    [InlineData(71, -30, 59, "10/1/31 11/0/30")]
+    [InlineData(26, 0, 0, "0/0/30 1/1/29 3/2/28")]
+    public void DoubleBusterVisitsOnePartPerBossScan(int dx, int dy, int cooldown, string expected)
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        var boss = EnterRoom(stage);
+        var game = stage.Game;
+        var player = game.Player;
+        player.NoClip = true;
+        player.Direction = Direction.RIGHT;
+        typeof(WireSpongeControl).GetProperty(nameof(WireSpongeControl.State))!.SetValue(boss.Control, Phase.Guard);
+        typeof(WireSpongeControl).GetProperty(nameof(WireSpongeControl.HitTime))!.SetValue(boss.Control, (byte)cooldown);
+        var slots = game.X2WeaponPool().Pool;
+        var memory = new byte[8192];
+        for (int i = 0; i < 9; i++)
+        {
+            memory[0x10D8 + i * 64 + 4] = (byte)(128 + i * 2);
+            memory[0x10D8 + i * 64 + 7] = (byte)(64 + i);
+        }
+        slots.ImportInitialState(memory);
+        var muzzle = boss.Origin.RoundToFloor() - (dx, dy);
+        player.Origin = muzzle - X2ArmBusterControl.GunOrigin(Vector.NULL_VECTOR, 132, true);
+        typeof(Sprite).GetProperty(nameof(Sprite.RequestedPhysicsOrigin))!.SetValue(player, player.Origin);
+        Assert.True(game.FireX2StoredArmShot(player, true, 2, 132));
+        var parts = game.Entities.OfType<X2PurpleBuster>().ToArray();
+        var hits = new List<string>();
+        int hp = 32;
+        for (int t = 0; t < 28; t++)
+        {
+            stage.Tick();
+            if (boss.Health == hp) continue;
+            hp = boss.Health.Floor();
+            var part = Assert.Single(parts, p => p.OriginalState.Routine == 8);
+            Assert.Equal(59, boss.Control.HitTime);
+            hits.Add($"{t}/{part.Variant}/{hp}");
+        }
+        Assert.Equal(expected, string.Join(" ", hits));
+    }
+
+    [Theory]
+    [InlineData(0, 31, 30)]
+    [InlineData(1, 32, 30)]
+    [InlineData(59, 32, 31)]
+    public void DoubleBusterBlockedFirstStockStillUsesTheBossScan(int cooldown, int firstHp, int nextHp)
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        var boss = EnterRoom(stage);
+        var game = stage.Game;
+        var player = game.Player;
+        player.NoClip = true;
+        player.Direction = Direction.RIGHT;
+        typeof(WireSpongeControl).GetProperty(nameof(WireSpongeControl.State))!.SetValue(boss.Control, Phase.Guard);
+        typeof(WireSpongeControl).GetProperty(nameof(WireSpongeControl.HitTime))!.SetValue(boss.Control, (byte)cooldown);
+        player.Origin = boss.Origin.RoundToFloor() - X2ArmBusterControl.GunOrigin(Vector.NULL_VECTOR, 120, true);
+        typeof(Sprite).GetProperty(nameof(Sprite.RequestedPhysicsOrigin))!.SetValue(player, player.Origin);
+        Assert.True(game.FireX2StoredArmShot(player, false, 1, 120));
+        Assert.True(game.FireX2StoredArmShot(player, true, 1, 132));
+        stage.Tick();
+        Assert.Equal(firstHp, boss.Health.Floor());
+        Assert.All(game.Entities.OfType<X2PurpleBuster>(), p => Assert.Equal(2, p.OriginalState.Routine));
+        stage.Tick();
+        Assert.Equal(nextHp, boss.Health.Floor());
+        Assert.Equal(59, boss.Control.HitTime);
+    }
+
+    // The native post-action fixture holds X and the standing boss still.
+    // Stock requests are separated by delay. The two flight times differ.
+    [Theory]
+    [InlineData(1, 62, 15, 31, 28)]
+    [InlineData(1, 63, 15, 31, 27)]
+    [InlineData(2, 59, 12, 30, 27)]
+    [InlineData(2, 60, 12, 30, 26)]
+    public void DoubleBusterUsesImpactInterval(byte stock, int delay, int firstTick, int firstHp, int finalHp)
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        var boss = EnterRoom(stage);
+        var game = stage.Game;
+        var player = game.Player;
+        player.NoClip = true;
+        player.Direction = Direction.RIGHT;
+        typeof(WireSpongeControl).GetProperty(nameof(WireSpongeControl.State))!.SetValue(boss.Control, Phase.Guard);
+        game.X2WeaponPool().Pool.ImportInitialState(new byte[8192]);
+        player.Origin = boss.Origin.RoundToFloor() + (-95, 3);
+        typeof(Sprite).GetProperty(nameof(Sprite.RequestedPhysicsOrigin))!.SetValue(player, player.Origin);
+        Assert.True(game.FireX2StoredArmShot(player, false, stock, 52));
+        var hits = new List<(int Visit, int Health)>();
+        int hp = 32;
+        for (int t = 0; t < delay + 24; t++)
+        {
+            if (t == delay) Assert.True(game.FireX2StoredArmShot(player, true, stock, 0));
+            stage.Tick();
+            if (boss.Health == hp) continue;
+            hp = boss.Health.Floor();
+            hits.Add((t, hp));
+        }
+        Assert.Equal(new[] { (firstTick, firstHp), (delay + 12, finalHp + 2),
+            (delay + 13, finalHp + 1), (delay + 17, finalHp) }, hits);
     }
 
     [Fact]

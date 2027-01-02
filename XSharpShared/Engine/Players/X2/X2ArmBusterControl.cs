@@ -19,6 +19,7 @@ public sealed class X2ArmBusterControl
     private short vx, vy;
     private int x, y, previousIntegerX;
     private bool right, visible;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool depleted;
     private NativeAnimation animation = new();
     public bool Alive
     {
@@ -28,7 +29,7 @@ public sealed class X2ArmBusterControl
     // $08:D7AC checks occupancy and +30, even for an offscreen trail.
     // $2A:C402 retains satellite slots for 30 updates without setting +30.
     public bool CanDamage => Alive && damageFlags == 0 &&
-        (routine == 2 || routine == 10 && variant != 0);
+        (routine == 2 || routine == 6 && depleted || routine == 10 && variant != 0);
     public Vector Origin => new(FixedSingle.FromSubpixels(x), FixedSingle.FromSubpixels(y));
     public Vector Velocity => new(FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(-vy));
     public X2ArmBusterState OriginalState => routine == 0 ? default : new(variant, routine, state, renderClass, patternIndex, patternTimer,
@@ -87,6 +88,7 @@ public sealed class X2ArmBusterControl
         variant = child;
         right = facingRight;
         Alive = true;
+        depleted = false;
         routine = 2;
         state = renderClass = patternIndex = patternTimer = trailIndex = damageFlags = 0;
         vx = vy = 0;
@@ -100,13 +102,23 @@ public sealed class X2ArmBusterControl
         if (!CanDamage)
             return;
         routine = lethal ? (byte) 6 : (byte) 8;
-        // $08:DB19 increments +30 only for a surviving target. Routine
-        // 06 itself suppresses a duplicate hit until dispatch resumes.
+        depleted = false;
+        // $08:DB19 increments +30 only for a surviving target.
         if (!lethal)
         {
             damageFlags = 1;
             state = 0;
         }
+    }
+
+    // The host notifies the projectile before subtracting HP. As with the
+    // first stock, wait for confirmation before another receiver can claim it.
+    public bool ConfirmDepletion()
+    {
+        if (!Alive || routine != 6 || depleted)
+            return false;
+        depleted = true;
+        return true;
     }
 
     public void Reflect()

@@ -33,6 +33,114 @@ public sealed class X2WeaponRecontactTests
         (int)(FixedSingle)receiver.GetType().GetMethod("GetWeaponDamage", Instance)!
             .Invoke(receiver, [shot, shot.BaseDamage])!;
 
+    private sealed class Floor : IX2SpeedBurnerTerrain
+    {
+        public bool IsWater(Vector origin) => false;
+        public byte MaterialBelow(Vector origin) => 0x33;
+        public X2SpeedBurnerContact ProbeGroundFlame(Vector origin, Vector velocity) =>
+            new(new Vector(origin.X, 443), 4);
+    }
+
+    [Fact]
+    public void X2PenetrationGroundChildFinishesTheExposedBodyWhileTheMainFlameIsInImpact()
+    {
+        var target = new PararoidS38 { Health = 36 };
+        var main = new X2SpeedBurnerWeapon { Damage = 2 };
+        var child = new X2SpeedBurnerWeapon { Damage = 2, GroundFlame = true };
+        var fire = Controller<X2SpeedBurnerControl>(main, "fire");
+        var flame = Controller<X2SpeedBurnerControl>(child, "fire");
+        var floor = new Floor();
+        fire.Begin((2928, 428), true);
+        flame.Begin((2926, 439), true, groundChild: true);
+        int points = Resolve(target, main);
+        main.NotifyHit(new Receiver { Health = target.Health }, points);
+        target.Health -= points;
+        Assert.Equal(11, target.Health.Floor());
+        for (int i = 1; i <= 5; i++)
+        {
+            fire.Step(floor, 2816, 256, i);
+            Assert.Equal(new Vector(2928, 428), fire.Origin);
+            Assert.Equal(8, fire.Snapshot.Routine);
+            Assert.False(fire.CanDamage);
+        }
+        flame.Step(floor, 2816, 256, 1);
+        Assert.False(flame.CanDamage);
+        flame.Step(floor, 2816, 256, 2);
+        Assert.True(flame.CanDamage);
+        Assert.Equal(new Vector(2929, 443), flame.Origin);
+        child.NotifyHit(new Receiver { Health = target.Health }, Resolve(target, child));
+        Assert.Equal(6, flame.Snapshot.Routine);
+        Assert.True(flame.CanDamage);
+        flame.Step(floor, 2816, 256, 3);
+        Assert.False(flame.Alive);
+        Assert.True(fire.Alive);
+    }
+
+    [Fact]
+    public void X2PenetrationChargedAuraContactsAclandaEveryOtherVisit()
+    {
+        var target = new Aclanda { Health = 48 };
+        var shot = new X2SpeedBurnerWeapon { Charged = true };
+        var aura = Controller<X2SpeedBurnerAuraControl>(shot, "aura");
+        aura.Begin(false);
+        for (int i = 0; i < 18; i++)
+        {
+            Assert.Equal(i % 2 == 0, aura.CanDamage);
+            if (aura.CanDamage)
+            {
+                shot.Damage = shot.BaseDamage;
+                int points = Resolve(target, shot);
+                shot.NotifyHit(new Receiver { Health = target.Health }, points);
+                Assert.Equal(0, shot.Damage);
+                target.Health -= points;
+            }
+            Assert.Equal(47 - i / 2, target.Health.Floor());
+            aura.Step(true, false, i);
+        }
+    }
+
+    [Fact]
+    public void X2PenetrationReflectedAndLethalWheelFragmentsKeepIndependentClocks()
+    {
+        var guard = new X2ChargedSpinWheelControl();
+        var shot = new X2SpinWheelWeapon { Charged = true, Damage = 2 };
+        var fragment = Controller<X2ChargedSpinWheelControl>(shot, "charge");
+        guard.BeginFragment(2, (2991, 428));
+        fragment.BeginFragment(3, (2991, 428));
+        guard.Step(2816, 256, 9);
+        fragment.Step(2816, 256, 9);
+        guard.Hit();
+        var armor = new PararoidS38Armor { Health = 30 };
+        shot.NotifyHit(new Receiver { Health = armor.Health }, Resolve(armor, shot));
+        Assert.Equal(4, guard.Snapshot.Routine);
+        Assert.False(guard.CanDamage);
+        Assert.Equal(6, fragment.Snapshot.Routine);
+        Assert.Equal(3003, fragment.Origin.X.Floor());
+        guard.Step(2816, 256, 9);
+        fragment.Step(2816, 256, 9);
+        Assert.False(guard.Alive);
+        Assert.True(fragment.CanDamage);
+        Assert.Equal(3007, fragment.Origin.X.Floor());
+    }
+
+    [Theory]
+    [InlineData(typeof(CrashRoader), 20, 5, 5, 1, 10)]
+    [InlineData(typeof(PararoidR5), 20, 5, 5, 1, 10)]
+    [InlineData(typeof(HangedReploid), 5, 2, 25, 1, 10)]
+    [InlineData(typeof(PararoidS38), 5, 2, 25, 1, 10)]
+    [InlineData(typeof(PararoidS38Armor), 5, 1, 5, 1, 50)]
+    [InlineData(typeof(Aclanda), 5, 1, 5, 1, 50)]
+    public void X2PenetrationDependsOnTheReceiverAndColumn(Type type, int hook, int chargedHook,
+        int burner, int dash, int fragment)
+    {
+        var target = (Enemy)Activator.CreateInstance(type)!;
+        Assert.Equal(hook, Resolve(target, new X2StrikeChainWeapon()));
+        Assert.Equal(chargedHook, Resolve(target, new X2StrikeChainWeapon { Charged = true }));
+        Assert.Equal(burner, Resolve(target, new X2SpeedBurnerWeapon()));
+        Assert.Equal(dash, Resolve(target, new X2SpeedBurnerWeapon { Charged = true }));
+        Assert.Equal(fragment, Resolve(target, new X2SpinWheelWeapon { Charged = true }));
+    }
+
     [Theory]
     [InlineData(false, 1975, 1969, 25)]
     [InlineData(true, 1964, 1965, 50)]

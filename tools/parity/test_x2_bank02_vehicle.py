@@ -80,6 +80,42 @@ class X2Bank02Vehicle(unittest.TestCase):
                 self.assertEqual(0x02A13E in p.trace, tick == 2)
             self.assertEqual((p.word(0x09F8), p.byte(v + 16)), (0xB2F8, 64))
 
+    def test_road_rider_pilot_retains_the_enemy_slot(self):
+        for owner in (0xD18, 0xD98):
+            p = Probe(self.image, db=6, d=owner)
+            p.run(0x02AA2B)
+            self.assertEqual((p.byte(REQUEST), p.byte(REQUEST+10), p.word(REQUEST+12)), (1, 48, owner))
+
+    def test_both_trail_scripts_retain_the_actual_owner(self):
+        for owner in (VEHICLE, 0xD18, 0xD98):
+            for entry, script in ((0x02A82B, 32), (0x02A832, 31)):
+                p = Probe(self.image, db=6, d=owner)
+                p.put(owner+5, 3267, 2)
+                p.put(owner+8, 4993, 2)
+                p.run(entry)
+                self.assertEqual((p.byte(REQUEST), p.byte(REQUEST+10), p.byte(REQUEST+11)), (1, 16, script))
+                self.assertEqual((p.word(REQUEST+5), p.word(REQUEST+8), p.word(REQUEST+12)), (3267, 4993, owner))
+
+    def test_second_chaser_restarts_pitch_even_on_the_last_tick_of_recovery(self):
+        (_, _), (_, p) = placed(self.image)
+        v = VEHICLE
+        p.put(v + 7, 22)
+        # Keep the real terrain of the second placement. The vehicle
+        # dispatch alone selects these rows, without an enemy or pilot.
+        changes = []
+        for i in range(121):
+            p.put(0x1E5D, p.word(v + 5) - 128, 2)
+            p.put(0x1E60, p.word(v + 8) - 112, 2)
+            previous = p.byte(v + 19)
+            dispatch(p, i, 0x100)
+            if 0x02A327 in p.trace or 0x02A315 in p.trace:
+                self.assertIn(0x08C6A9, p.trace)
+                changes.append((i, previous, p.byte(v + 23) & 127, p.byte(v + 19), p.word(v + 20)))
+        self.assertEqual(changes, [
+            (38, 15, 0, 7, 0xB4F2), (68, 2, 2, 7, 0xB4E7),
+            (83, 1, 0, 7, 0xB4F2), (97, 2, 2, 7, 0xB4E7),
+            (105, 8, 0, 7, 0xB4F2)])
+
     def test_reuse_while_recoiling_preserves_fractions_and_probes_up_until_start(self):
         (_, _), (event, p) = placed(self.image)
         v = VEHICLE

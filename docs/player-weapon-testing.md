@@ -16,9 +16,17 @@ XSHARP_WEAPON=boomerang_cutter
 
 | Game | Registered weapon IDs |
 | --- | --- |
-| X1 | `shotgun_ice`, `boomerang_cutter`, `rolling_shield`, `chameleon_sting` |
-| X2 | `crystal_hunter`, `bubble_splash`, `spin_wheel`, `strike_chain`, `speed_burner` |
+| X1 | `shotgun_ice`, `boomerang_cutter`, `rolling_shield`, `chameleon_sting`, `homing_torpedo`, `electric_spark`, `storm_tornado`, `fire_wave` |
+| X2 | `crystal_hunter`, `bubble_splash`, `spin_wheel`, `strike_chain`, `speed_burner`, `silk_shot`, `magnet_mine`, `sonic_slicer` |
 | X3 | `tornado_fang`, `frost_shield`, `gravity_well`, `triad_thunder`, `spinning_blade`, `parasitic_bomb`, `acid_burst`, `ray_splasher` |
+
+Each game has eight selectable Maverick weapons with ordinary and charged
+actions. The [launch tests](../XSharp.Tests/NativeSpecialWeaponLaunchTests.cs)
+exercise the four additional X1 weapons and three additional X2 weapons.
+To try Magnet Mine, select `magnet_mine`. Equip the X2 arm upgrade for
+the native charged launch. To try the [double buster](parity/cloud-reviews/prioridades-2027-01-02.md#item-34--buster-duplo-de-x2),
+keep the X2 arms, select Buster, charge both shots, release and press Shot again.
+For the measured X2 contact rules, see the [penetration tests](parity/cloud-reviews/prioridades-2027-01-02.md#item-32--penetração-das-armas-em-x2).
 
 For [Bubble Splash](parity/x2-bubble-splash/README.md), use these settings.
 

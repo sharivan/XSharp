@@ -1,6 +1,6 @@
 namespace XSharp.Engine.Players;
 
-/// <summary>Impact responses for Sonic Slicer, Magnet Mine and Silk Shot.
+/// <summary>X2 special weapon impact responses.
 /// The routine alone does not determine whether another target may be hit.</summary>
 internal readonly record struct X2WeaponResponse(byte Routine, bool Inhibit)
 {

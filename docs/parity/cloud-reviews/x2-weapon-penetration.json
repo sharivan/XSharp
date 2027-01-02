@@ -1,0 +1,492 @@
+[
+  {
+    "core": "BSNESv115+",
+    "inputs": 910,
+    "movie": "78E3FA54D6243868F86720EEB97D4D7950989F7AA94FB26FB2754886DADC6C76",
+    "domains": "39AB32CCC8B812BC329BB7082016D77A11C11EFCC7EA734BA7DADB1CBB7786E8",
+    "frames": "4755E99DFF9439C3109564914A87EBD7C4AC25E27ED9B917AF95B6426D2EDD22",
+    "slots": "5C57973655A2810EB557D2AF80021370CBCDB1720374BBA7A1A19D760E630455",
+    "contacts": [
+      {
+        "frame": 322,
+        "target": 21,
+        "part": 0,
+        "row": 0,
+        "weapon": 19,
+        "slot": 4632,
+        "response": 128,
+        "hp": [
+          127,
+          127
+        ],
+        "before": [
+          2,
+          2,
+          0
+        ],
+        "after": [
+          4,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 322,
+        "target": 20,
+        "part": 4,
+        "row": 3,
+        "weapon": 19,
+        "slot": 4696,
+        "response": 50,
+        "hp": [
+          30,
+          0
+        ],
+        "before": [
+          2,
+          2,
+          0
+        ],
+        "after": [
+          6,
+          2,
+          0
+        ]
+      },
+      {
+        "frame": 669,
+        "target": 18,
+        "part": 0,
+        "row": 2,
+        "weapon": 14,
+        "slot": 4312,
+        "response": 25,
+        "hp": [
+          36,
+          11
+        ],
+        "before": [
+          2,
+          0,
+          0
+        ],
+        "after": [
+          8,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 674,
+        "target": 18,
+        "part": 0,
+        "row": 2,
+        "weapon": 14,
+        "slot": 4440,
+        "response": 25,
+        "hp": [
+          11,
+          0
+        ],
+        "before": [
+          12,
+          2,
+          0
+        ],
+        "after": [
+          6,
+          2,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "core": "BSNESv115+",
+    "inputs": 532,
+    "movie": "711AB0D32D40CB84DD9AA9269BC75049567C1BB62AA9BB10186778149624303E",
+    "domains": "6BF7E037551DAC2896AA5DB2C542ADC416CF14B8B392303045B8EE21ECF47BFE",
+    "frames": "76B7240782DD63D077DEE92A1846548512A5AD1D3CF57727E856CFC6E21C766E",
+    "slots": "BCCDA86C83EF9E3BE552961374AEFA935A33920F886FBF70292129561336BFA3",
+    "contacts": [
+      {
+        "frame": 318,
+        "target": 11,
+        "part": 0,
+        "row": 1,
+        "weapon": 12,
+        "slot": 4312,
+        "response": 20,
+        "hp": [
+          5,
+          0
+        ],
+        "before": [
+          2,
+          2,
+          0
+        ],
+        "after": [
+          6,
+          2,
+          0
+        ]
+      },
+      {
+        "frame": 353,
+        "target": 17,
+        "part": 0,
+        "row": 2,
+        "weapon": 12,
+        "slot": 4312,
+        "response": 5,
+        "hp": [
+          1,
+          0
+        ],
+        "before": [
+          2,
+          2,
+          0
+        ],
+        "after": [
+          6,
+          2,
+          0
+        ]
+      },
+      {
+        "frame": 355,
+        "target": 17,
+        "part": 0,
+        "row": 2,
+        "weapon": 12,
+        "slot": 4312,
+        "response": 5,
+        "hp": [
+          1,
+          0
+        ],
+        "before": [
+          2,
+          2,
+          0
+        ],
+        "after": [
+          6,
+          2,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "core": "BSNESv115+",
+    "inputs": 1005,
+    "movie": "7A62579FADC0A440810DC010DB79282DC88BBA37FD8BCB0F397B4FC401C4792E",
+    "domains": "8436EF43F8CCEA66224281CED539AEE913A65B190E765ACAFEFBA6453447D01A",
+    "frames": "96A1B731DB5BDD487843A2B9E6E0FCA908DCC12DA80AD96D834A1BC01EBB28EE",
+    "slots": "3B237F328CC5E84A9B9AA049E70FCBCD080C857248B7D17FD9BA790D7EE7D78E",
+    "contacts": [
+      {
+        "frame": 200,
+        "target": 91,
+        "part": 0,
+        "row": 3,
+        "weapon": 23,
+        "slot": 4312,
+        "response": 1,
+        "hp": [
+          48,
+          47
+        ],
+        "before": [
+          2,
+          0,
+          0
+        ],
+        "after": [
+          8,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 202,
+        "target": 91,
+        "part": 0,
+        "row": 3,
+        "weapon": 23,
+        "slot": 4312,
+        "response": 1,
+        "hp": [
+          47,
+          46
+        ],
+        "before": [
+          2,
+          0,
+          0
+        ],
+        "after": [
+          8,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 204,
+        "target": 91,
+        "part": 0,
+        "row": 3,
+        "weapon": 23,
+        "slot": 4312,
+        "response": 1,
+        "hp": [
+          46,
+          45
+        ],
+        "before": [
+          2,
+          0,
+          0
+        ],
+        "after": [
+          8,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 206,
+        "target": 91,
+        "part": 0,
+        "row": 3,
+        "weapon": 23,
+        "slot": 4312,
+        "response": 1,
+        "hp": [
+          45,
+          44
+        ],
+        "before": [
+          2,
+          0,
+          0
+        ],
+        "after": [
+          8,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 208,
+        "target": 91,
+        "part": 0,
+        "row": 3,
+        "weapon": 23,
+        "slot": 4312,
+        "response": 1,
+        "hp": [
+          44,
+          43
+        ],
+        "before": [
+          2,
+          0,
+          0
+        ],
+        "after": [
+          8,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 210,
+        "target": 91,
+        "part": 0,
+        "row": 3,
+        "weapon": 23,
+        "slot": 4312,
+        "response": 1,
+        "hp": [
+          43,
+          42
+        ],
+        "before": [
+          2,
+          0,
+          0
+        ],
+        "after": [
+          8,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 212,
+        "target": 91,
+        "part": 0,
+        "row": 3,
+        "weapon": 23,
+        "slot": 4312,
+        "response": 1,
+        "hp": [
+          42,
+          41
+        ],
+        "before": [
+          2,
+          0,
+          0
+        ],
+        "after": [
+          8,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 214,
+        "target": 91,
+        "part": 0,
+        "row": 3,
+        "weapon": 23,
+        "slot": 4312,
+        "response": 1,
+        "hp": [
+          41,
+          40
+        ],
+        "before": [
+          2,
+          0,
+          0
+        ],
+        "after": [
+          8,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 216,
+        "target": 91,
+        "part": 0,
+        "row": 3,
+        "weapon": 23,
+        "slot": 4312,
+        "response": 1,
+        "hp": [
+          40,
+          39
+        ],
+        "before": [
+          2,
+          0,
+          0
+        ],
+        "after": [
+          8,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 428,
+        "target": 101,
+        "part": 0,
+        "row": 1,
+        "weapon": 12,
+        "slot": 4312,
+        "response": 20,
+        "hp": [
+          7,
+          0
+        ],
+        "before": [
+          2,
+          0,
+          0
+        ],
+        "after": [
+          6,
+          0,
+          0
+        ]
+      },
+      {
+        "frame": 513,
+        "target": 101,
+        "part": 0,
+        "row": 1,
+        "weapon": 12,
+        "slot": 4312,
+        "response": 20,
+        "hp": [
+          7,
+          0
+        ],
+        "before": [
+          2,
+          2,
+          0
+        ],
+        "after": [
+          6,
+          2,
+          0
+        ]
+      },
+      {
+        "frame": 830,
+        "target": 101,
+        "part": 0,
+        "row": 1,
+        "weapon": 21,
+        "slot": 4312,
+        "response": 5,
+        "hp": [
+          7,
+          2
+        ],
+        "before": [
+          2,
+          0,
+          0
+        ],
+        "after": [
+          8,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 831,
+        "target": 101,
+        "part": 0,
+        "row": 1,
+        "weapon": 21,
+        "slot": 4312,
+        "response": 5,
+        "hp": [
+          2,
+          0
+        ],
+        "before": [
+          2,
+          0,
+          0
+        ],
+        "after": [
+          6,
+          0,
+          0
+        ]
+      }
+    ]
+  }
+]

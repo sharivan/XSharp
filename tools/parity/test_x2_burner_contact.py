@@ -1,5 +1,7 @@
 """B167. Distinguish the ordinary impact, a fresh flame, water conversion and the carried attack."""
+import json
 import os
+from pathlib import Path
 import unittest
 
 from annotated_routines import load_game
@@ -39,6 +41,79 @@ class Burner(unittest.TestCase):
                 self.assertEqual((point(p, W), p.byte(W+48), p.byte(W+10)), ((911, 944), 1, SHOT))
             self.assertEqual(p.word(CHILD), 0)
         self.assertFalse(p.word(W))
+
+    def test_last_impact_cell_retains_the_previous_upper_row(self):
+        from PIL import Image
+        from annotated_routines import offset
+
+        p = fork(self.immediate)
+        image = p.image
+        def value(addr, count=2):
+            i = offset(addr)
+            return int.from_bytes(image[i:i+count], "little")
+
+        # Replay the actual six-byte transfers, including the no-op at pose 15.
+        table = 0x05A139
+        tiles = {}
+        for age, expected in enumerate((6, 12, 13, 13, 14, 14, 15, 15, 16, 16, 16, 16)):
+            _, visit = advance(p, age, run_player=False)
+            self.assertIn(0x08C9B8, visit.trace)
+            frame = p.byte(W+23) & 127
+            self.assertEqual(frame, expected)
+            row = table + value(table + 2*frame)
+            while value(row, 1):
+                src = offset(value(row+1, 3))
+                dest = value(row+4)
+                for j in range(value(row, 1)//2):
+                    tiles[((dest & 0x7FFF)-0x6000)//16+j] = (frame, image[src+32*j:src+32*j+32])
+                if dest & 0x8000:
+                    break
+                row += 6
+        assembly = value(0x8D8000+37*3, 3)
+        cell = value(assembly+16*3, 3)
+        self.assertEqual((value(cell, 1), value(cell+1, 4)), (1, 0x2BFCFD00))
+        owner, tile = tiles[0x2B]
+        self.assertEqual(owner, 14)
+        base = Path(__file__).resolve().parents[2] / "XSharp.Assets.X2/Weapons/SpeedBurnerX2"
+        atlas = json.loads(base.with_suffix(".json").read_text())
+        last = atlas["Frames"][16]
+        self.assertEqual((last["Origin"], last["Width"], last["Height"]), ([3, 4], 8, 8))
+        with Image.open(base.with_suffix(".png")) as sheet:
+            pixels = sheet.convert("RGBA")
+            for y in range(8):
+                for x in range(8):
+                    index = sum(((tile[2*y+k] >> (7-x)) & 1) << bit
+                                for bit, k in enumerate((0, 1, 16, 17)))
+                    actual = pixels.getpixel((last["Left"]+x, last["Top"]+y))
+                    if index:
+                        self.assertEqual(actual, tuple(atlas["Palette"][index]), (x, y))
+                    else:
+                        self.assertEqual(actual[3], 0, (x, y))
+
+    def test_standing_muzzle_and_ground_child_in_raider_room(self):
+        from native_x2_spin_contact import foreground, player
+        for right in (False, True):
+            p = foreground(self.immediate.image, 5)
+            p.run(0x00CE41, limit=1400)
+            for a, value in ((0x1E5D, 5632), (0x1E60, 1296), (0x09FF, 16), (0x09D6, 1)):
+                p.put(a, value, 2)
+            player(p, 5760, 1471)
+            p = fire(p, False, right=right)
+            p.put(W+60, 0)  # standing socket, independent of the airborne request fixture
+            sign = 1 if right else -1
+            for t in range(19):
+                step(p, 4+t)
+                self.assertEqual(point(p, W), (5760+sign*(16+5*t), 1468))
+                if t < 4:
+                    self.assertFalse(p.byte(CHILD))
+                    continue
+                age = t-4
+                dx = age if age <= 4 else 4+2*(age-4)
+                self.assertEqual(point(p, CHILD), (5760+sign*(31+dx), min(1483, 1468+4*age)))
+                self.assertEqual((p.byte(CHILD+2), p.word(CHILD+28)), (0 if age < 5 else 2, 0xFC00))
+                self.assertEqual(p.byte(CHILD+14), 0x81 if age >= 6 else 0)
+                self.assertEqual(p.byte(CHILD+43), 4 if age >= 4 else 0)
+                self.assertEqual(p.word(CHILD+32), 0xB7C4)
 
     def test_second_debit_is_the_ground_child_and_depends_on_the_request_tick(self):
         p = fire(approach(self.solar, 64), False)

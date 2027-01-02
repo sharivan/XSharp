@@ -26,7 +26,7 @@
     <StageEffectGame Include="StagLavaSurface;StagLavaRise" />
     <StageEffectGame Include="StagVent" />
     <StageEffectGame Include="OstrichPilot" />
-    <StageEffectGame Include="OstrichSand" />
+    <StageEffectGame Include="OstrichSand;OstrichWind" />
     <StageEffectGame Include="GatorOil" />
     <StageEffectGame Include="AgileBody;AgileBlade;SergesBody" />
     <StageEffectGame Include="X2FinalZero;X2FinalDebris;X2NeoSigma;X2FinalColors;X2ShaftColors;X2VirusHead;X2VirusJaw;X2VirusColors;X2VirusOrb;X2FinalDialogue" />

@@ -62,7 +62,7 @@ def rocket_whiten_samples(image, first_tick=1):
     return rows
 
 
-def rocket_player_samples(image, count=331, *, shoulder=None, descent_pad=None):
+def rocket_player_samples(image, count=331, *, shoulder=None, descent_pad=None, firing=False):
     """Stage 7 terrain and ordinary $00:CE73 calls after an isolated boarding visit.
 
     Start with no other level records. Player and camera bounds are fixture inputs.
@@ -84,6 +84,9 @@ def rocket_player_samples(image, count=331, *, shoulder=None, descent_pad=None):
     for address, value in ((0x09D8, 0x0201), (0x09DA, 0), (0x09DD, x), (0x09E0, y),
                            (0x09FA, x), (0x09FC, y), (0x09FF, 16), (0x09F8, hitbox)):
         p.put(address, value, 2)
+    if firing:
+        p.put(0xA28, 12)
+        p.put(0x9EF, 49)
     update(p, 35)
     for address, value in ((0x1E66, 7680), (0x1E68, 7680), (0x1E6C, 4864)):
         p.put(address, value, 2)
@@ -274,6 +277,12 @@ class X2Bank01Rocket(unittest.TestCase):
                              (4, 0xC0, 0x55, 0x35) if left == 1 else (2, 0x9E, 0xD5, 0x35))
             ordered = [0x01CBB7, 0x01CBBB, 0x08DD43, 0x08DD4A, 0x01CBC1, 0x01CBC8]
             self.assertEqual([pc for pc in p.trace if pc in ordered], ordered if left == 1 else [])
+
+    def test_wait_selects_idle_even_with_a_live_firing_timer(self):
+        for shoulder in (7781, 7835):
+            rows = list(rocket_player_samples(self.image, 120, shoulder=shoulder, firing=True))
+            self.assertEqual({row["poseTimer"] for row in rows}, {12})
+            self.assertEqual([row["image"] for row in rows], [0] * 80 + [1] * 4 + [2] * 8 + [1] * 4 + [0] * 24)
 
     def test_dd43_player_consumption_and_automatic_buster_requests(self):
         rows = {r["visit"]: r for r in rocket_player_samples(self.image)}

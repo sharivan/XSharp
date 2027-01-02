@@ -1,4 +1,7 @@
+using System.Reflection;
 using XSharp.Bosses.X1;
+using XSharp.Engine;
+using XSharp.Engine.Players;
 using XSharp.Engine.Entities.Enemies.Bosses;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -8,6 +11,33 @@ namespace XSharp.Tests;
 [Collection("Engine singleton")]
 public sealed class X1FortressDoorTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void PenguinRematchRestoresBeforeOpeningTheGate(bool originalSlots)
+    {
+        using var stage = new PackagedStage(originalSlots, nativeCameraBounds: true)
+            { ProfileOverride = PlayerProfile.X1Strict };
+        stage.LoadX1(10, 0, levelTest: true);
+        var game = stage.Game;
+        for (int f = 0; f < 520 && game.Player is not { Alive: true, Landed: true, PlayerSpawning: false, InputLocked: false }; f++)
+            stage.Tick();
+
+        // The snapshot includes delegates bound to the in-memory host.
+        Assembly? ResolveHost(object? _, ResolveEventArgs e) =>
+            e.Name == game.GetType().Assembly.FullName ? game.GetType().Assembly : null;
+        var keys = Keys.NONE;
+        AppDomain.CurrentDomain.AssemblyResolve += ResolveHost;
+        try
+        {
+            Assert.Equal(0, PenguinRematchSmoke.Run(game, input => keys = input, () => stage.Tick(keys)));
+        }
+        finally
+        {
+            AppDomain.CurrentDomain.AssemblyResolve -= ResolveHost;
+        }
+    }
+
     [Fact]
     public void RematchesUseThePlacementWordsEvenWhenBothFractionsSurvive()
     {

@@ -16,6 +16,8 @@ public abstract partial class BaseEngine
     /// <summary>Apply one of the independent $05:85A1 and $05:85B9 image requests.</summary>
     public void UpdateX2VolcanoTiles(int page, bool rising) => customLevel?.UpdateVolcanoTiles(this, page, rising);
 
+    public void UpdateX2WindTiles(int page) => customLevel?.UpdateWindTiles(this, page);
+
     // $00:9DFD changes BGMODE to 1. The direct staging service reads both
     // map descriptors from the same address, so a single 256x256 page wraps
     // horizontally and vertically. The 2bpp pixels index the live map palette.
@@ -61,15 +63,50 @@ public abstract partial class BaseEngine
     // sand pixel leaves the main screen untouched, including its backdrop.
     internal void DrawOstrichSand(Vector scroll)
     {
-        if (BackgroundPalette == null || !sceneryPlanes.ContainsKey((OstrichPlane, false))) return;
+        if (!drawBackground || !GameplayLayerVisible("background") || BackgroundPalette == null ||
+            !scenerySources.TryGetValue((OstrichPlane, false), out var page)) return;
+        int left = scroll.X.Floor(), top = scroll.Y.Floor() + 1; // Scanline one is the first displayed row.
+        if (snesPass != null)
+        {
+            Span<int> tones = stackalloc int[4];
+            tones[0] = 0;
+            for (int i = 1; i <= 3; i++)
+                tones[i] = FadingControl.Apply(BackgroundPalette.GetColor(i + 4), FadingControl).ToBgra();
+            ReadSnesColorPixels(stageTexture, snesPixels);
+            BlendOstrichSand(snesPixels, stageTexture.Width, stageTexture.Height,
+                (double)Camera.Width, (double)Camera.Height, page.Indices, tones, left, top);
+            UploadSnesPixels(snesUpload, snesPixels);
+            return;
+        }
+
+        // Hosts without a SNES composition pass can still draw the overlay.
         Color Tone(int index)
         {
             var color = BackgroundPalette.GetColor(index);
             color.A = 128;
             return color;
         }
-        DrawOverlay(OstrichPlane, scroll.X.Floor() & 255, scroll.Y.Floor() & 255,
+        DrawOverlay(OstrichPlane, left & 255, top & 255,
             new(default, Tone(5), Tone(6), Tone(7)), additive: false);
+    }
+
+    internal static void BlendOstrichSand(Span<int> screen, int width, int height, double viewWidth, double viewHeight,
+        ReadOnlySpan<byte> page, ReadOnlySpan<int> tones, int left, int top)
+    {
+        double dx = viewWidth / width, dy = viewHeight / height;
+        for (int y = 0; y < height; y++)
+        {
+            int row = ((top + (int)((y + 0.5) * dy)) & 255) * 256;
+            for (int x = 0; x < width; x++)
+            {
+                int slot = page[row + ((left + (int)((x + 0.5) * dx)) & 255)];
+                if (slot == 0) continue;
+                ref int pixel = ref screen[y * width + x];
+                uint sum = (((uint)pixel >> 3) & 0x1F1F1Fu) + (((uint)tones[slot] >> 3) & 0x1F1F1Fu);
+                uint half = (sum >> 1) & 0x1F1F1Fu;
+                pixel = unchecked((int)(0xFF000000u | (half << 3) | ((half >> 2) & 0x070707u)));
+            }
+        }
     }
 
     private void DrawStagScenery()

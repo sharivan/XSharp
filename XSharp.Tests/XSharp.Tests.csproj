@@ -97,6 +97,7 @@
     <Compile Include="../XSharp.LevelSandbox/SandboxContent.cs" Link="Sandbox/SandboxContent.cs" />
     <Compile Include="../XSharp.LevelSandbox/SandboxLevelCatalog.cs" Link="Sandbox/SandboxLevelCatalog.cs" />
     <Compile Include="../XSharp.LevelEditing/ProjectPng.Decode.cs" Link="Fixtures/ProjectPng.Decode.cs" />
+    <Compile Include="../tests/XSharp.LevelSmoke/PenguinRematchSmoke.cs" Link="LevelSmoke/PenguinRematchSmoke.cs" />
     <Compile Include="../tests/XSharp.LevelSmoke/WheelGatorSmoke.cs" Link="LevelSmoke/WheelGatorSmoke.cs" />
     <Compile Include="../tests/XSharp.LevelSmoke/X2BossOpening.cs" Link="LevelSmoke/X2BossOpening.cs" />
     <ProjectReference Include="../XSharp.Bosses.X1/XSharp.Bosses.X1.csproj" />
@@ -250,7 +251,7 @@
     <StageEffectGame Include="StagLavaSurface;StagLavaRise" />
     <StageEffectGame Include="StagVent" />
     <StageEffectGame Include="OstrichPilot" />
-    <StageEffectGame Include="OstrichSand" />
+    <StageEffectGame Include="OstrichSand;OstrichWind" />
     <StageEffectGame Include="GatorOil" />
     <StageEffectGame Include="AgileBody;AgileBlade;SergesBody" />
     <StageEffectGame Include="X2FinalZero;X2FinalDebris;X2NeoSigma;X2FinalColors;X2ShaftColors;X2VirusHead;X2VirusJaw;X2VirusColors;X2VirusOrb;X2FinalDialogue" />

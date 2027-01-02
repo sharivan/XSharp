@@ -239,7 +239,7 @@ public sealed class WireSponge : X2Maverick, XSharp.Serialization.ISerializableL
         if (pendingHit == null && Contact.CanScanWeapons(!outside, player.Dying || player.Health <= 0, Control.Health))
         {
             HitResponse = HitResponse.ACCEPT;
-            CheckOriginalWeapons();
+            SnesObjectPoolController.FirstX2PlayerWeapon(this, includeOtherWeapons: true)?.Hit(this);
         }
         var hit = pendingHit;
         pendingHit = null;

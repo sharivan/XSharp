@@ -202,7 +202,7 @@ public sealed class BubbleCrab : X2Maverick, Body.IHost, IDynamicWaterSource, IX
     Body.Hit? Body.IHost.ReceiveWeapon(Body.Receiver receiver)
     {
         if (receiver.Barrier) return Shield?.ReceiveWeapon();
-        if (pendingHit == null) CheckOriginalWeapons();
+        if (pendingHit == null) SnesObjectPoolController.FirstX2PlayerWeapon(this, includeOtherWeapons: true)?.Hit(this);
         var hit = pendingHit;
         pendingHit = null;
         return hit;

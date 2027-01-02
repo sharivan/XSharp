@@ -198,7 +198,10 @@ public sealed class OverdriveBladeControl
         horizontal = (Magnitude * Component(Angle + 128)) >> 16;
         // $08:FD30 negates the Cx4 result before the native subtract-upward integrator.
         downward = (Magnitude * Component(Angle)) >> 16;
-        Magnitude = Magnitude + 1 >= 0x0300 ? 0x0500 : Magnitude + 1;
+        // $08:FD3F branches on the sign of the 16-bit difference after INC.
+        // The first projection uses $0280, the next uses $0500, then $0501.
+        int next = unchecked((ushort)(Magnitude + 1));
+        Magnitude = unchecked((short)(next - 0x0300)) < 0 ? 0x0500 : next;
     }
 
     private void Select(int script)

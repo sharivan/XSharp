@@ -61,10 +61,10 @@ public sealed class X1MandrillAtlasTests
         Assert.Equal(rom.Read(0x86CF75, 31), MandrillContact.Shapes.ToArray());
         Assert.Equal(rom.Read(0x86CF94, 36), MandrillContact.Boxes.ToArray().Select(b => unchecked((byte)b)).ToArray());
         Assert.Equal(rom.Read(0x86F08B, 30), MandrillContact.Damage.ToArray());
-        Verify(0x86CFB8, MandrillContact.Collider(SparkMandrillState.ArrivalFall, 0));
+        Verify(0x86CFBD, MandrillContact.Collider(SparkMandrillState.ArrivalFall, 0));
         for (byte marker = 0; marker < 4; marker++)
-            Verify(0x86CFBD + marker * 5, MandrillContact.Collider(SparkMandrillState.Traverse, (byte)(128 | marker)));
-        Verify(0x86CFD1, MandrillContact.Collider(SparkMandrillState.DashRun, 0));
+            Verify(0x86CFC2 + marker * 5, MandrillContact.Collider(SparkMandrillState.Traverse, (byte)(128 | marker)));
+        Verify(0x86CFD6, MandrillContact.Collider(SparkMandrillState.DashRun, 0));
         Verify(0x86C3CE, MandrillContact.Spark);
 
         void Verify(int address, XSharp.Enemies.X1.X1TerrainCollider c) =>

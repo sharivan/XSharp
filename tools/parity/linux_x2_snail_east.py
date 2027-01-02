@@ -128,6 +128,18 @@ local function main()
    client.screenshot(out..n.."-slope.png")
    f:close()
   end
+  if transfer and n>=2783 and n<=3035 then
+   client.screenshot(out..n.."-sand.png")
+  end
+  if transfer and n>=3034 and n<=3099 then
+   local f=assert(io.open(out..n.."-effects.bin","wb"))
+   for j=0x1818,0x1d17,128 do
+    local t=memory.read_bytes_as_array(j,128,"WRAM")
+    local o=t[0]~=nil and 0 or 1
+    f:write(string.char(table.unpack(t,o,o+127)))
+   end
+   f:close()
+  end
   local landing=shaft and n>=2204 and n<=2314
   if landing or (not chaser and n>=3268 and n<=3569) then
    if not landing then client.screenshot(out..n..".png") end

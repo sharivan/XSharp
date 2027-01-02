@@ -88,6 +88,11 @@ public sealed class X2RematchPauseRoomsTests
             var actor = Assert.IsType<OverdriveOstrich>(game.Boss);
             Assert.True(game.Player.InputLocked);
             var run = actor.Runner;
+            if (visit >= 34 && actor.Visible)
+            {
+                Assert.True(((IX2OstrichArena)actor).InterleaveMaps);
+                Assert.Equal(visit < 205 ? -2 : 0, actor.ObjectPlane);
+            }
             if (visit == 32) Assert.Equal(OverdriveOstrichControl.State.AwaitRoom, actor.Control.Mode);
             if (visit == 33) Assert.Equal(OverdriveRunnerControl.Phase.Run, run.Mode);
             if (visit == 34) Assert.Equal(1546, actor.Origin.X.Floor());

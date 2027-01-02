@@ -17,11 +17,7 @@ internal sealed class X2WeatherOrb : X2RoomEnemy, IPlayerSolidContactSource
         [SheetName, SheetName + ".Heat", SheetName + ".Clear", SheetName + ".Cold", SheetName + ".Storm"];
 
     // $06:F40A, receiver one. Only eight columns also request weather.
-    internal static ReadOnlySpan<byte> Responses =>
-    [
-        3, 5, 10, 8, 48, 4, 5, 1, 2, 3, 5, 4, 20, 1, 5, 48, 3, 5, 6,
-        10, 1, 5, 1, 1, 3, 16, 32, 3, 1, 10, 3, 6, 6, 2, 6, 1, 7, 127
-    ];
+    internal static ReadOnlySpan<byte> Responses => X2CommonDamage.ClassOne;
     internal static byte? Climate(int column) => column switch
     {
         0x07 or 0x10 => 10,

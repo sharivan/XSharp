@@ -117,6 +117,91 @@ class ChaserPlanes(unittest.TestCase):
         self.assertEqual(visits, 2017)
         self.assertEqual(route.hexdigest().upper(), "77F9DDB6F2697711E80C6625ED51045E66761F256D70DA5AC4453A7D492FD44C")
 
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_CHASER_TRANSFER"), "Requires paired --chaser-transfer runs")
+    def test_sand_over_the_second_chaser(self):
+        from io import BytesIO
+        from PIL import Image
+        root = Path(os.environ["XSHARP_TEST_X2_CHASER_TRANSFER"])
+        screen = hashlib.sha256()
+        hull = hashlib.sha256()
+        recoil = hashlib.sha256()
+        for n in range(2783, 3009):
+            name = f"{n}-sand.png"
+            image = (root / "normal" / name).read_bytes()
+            self.assertEqual(image, (root / "paused" / name).read_bytes(), name)
+            with Image.open(BytesIO(image)) as frame:
+                self.assertEqual(frame.size, (256, 224))
+                rgb = frame.convert("RGB").tobytes()
+                if n <= 2843 or 2878 <= n <= 2903 or n >= 2988:
+                    screen.update(rgb)
+                if 2871 <= n <= 2976 or n >= 2980:
+                    hull.update(rgb)
+                if 2844 <= n <= 2870:
+                    recoil.update(rgb)
+        self.assertEqual(recoil.hexdigest().upper(), "A574D0C6AFC88AFDC51BB4651DA85E94A16E54B2E0B3B80DC2A1412DF07E82FA")
+        self.assertEqual(hull.hexdigest().upper(), "A08F9F4E0A668938F2AA849000F08C25DA8CB0F7502FD83C7145DA17EACD56F8")
+        self.assertEqual(screen.hexdigest().upper(), "5384037B128E70B42AAF4C2559F733C35C32870A344BF68BBBAEAE66E434CE5F")
+
+    def test_wind_transfer_scroll_and_clock(self):
+        image = load_game("X2")
+        slot = 0xD18
+        for scroll in (3871, 3872, 4255, 4256):
+            p = Probe(image, db=6, d=slot)
+            for address, value in ((slot, 1), (slot+10, 0x602), (slot+5, 4176), (slot+8, 4992),
+                                   (0x1FAD, 7), (0x1E5D, scroll), (0x1E60, 4864)):
+                p.put(address, value, 2)
+            actor_call(p, slot, 0xD1C1)
+            self.assertEqual((p.byte(slot+1), p.byte(slot+19), p.byte(slot+23)), (2, 3, 128))
+            if not 3872 <= scroll < 4256:
+                actor_call(p, slot, 0xD1C1)
+                self.assertEqual((p.byte(slot+1), p.byte(slot+23)), (4, 128))
+                continue
+            for tick in range(1, 10):
+                actor_call(p, slot, 0xD1C1)
+                self.assertEqual((p.byte(slot+19), p.byte(slot+23)), (3-tick%3, tick//3%3))
+
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_CHASER_TRANSFER"), "Requires paired --chaser-transfer runs")
+    def test_second_chaser_approaches_wind(self):
+        from io import BytesIO
+        from PIL import Image
+        root = Path(os.environ["XSHARP_TEST_X2_CHASER_TRANSFER"])
+        data = (root / "normal/probe.csv").read_bytes()
+        log = {r[0]: r for line in data.splitlines()[1:] if (r := tuple(map(int, line.split(b","))))}
+        wind = hashlib.sha256()
+        for n in range(3009, 3036):
+            name = f"{n}-sand.png"
+            image = (root / "normal" / name).read_bytes()
+            self.assertEqual(image, (root / "paused" / name).read_bytes(), name)
+            if log[n][22] != log[n-1][22]:
+                with Image.open(BytesIO(image)) as frame:
+                    self.assertEqual(frame.size, (256, 224))
+                    wind.update(frame.convert("RGB").tobytes())
+        self.assertEqual(wind.hexdigest().upper(), "C9044C0E9407D2FDD2A97FA6E52E2D4E27482E20A3FD196FAA0D8DC2EA5050FF")
+
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_CHASER_TRANSFER"), "Requires paired --chaser-transfer runs")
+    def test_effect_positions_after_the_second_crash(self):
+        root = Path(os.environ["XSHARP_TEST_X2_CHASER_TRANSFER"])
+        data = (root / "normal/probe.csv").read_bytes()
+        log = {r[0]: r for line in data.splitlines()[1:] if (r := tuple(map(int, line.split(b","))))}
+        effects = hashlib.sha256()
+        visits = count = 0
+        for n in range(3034, 3100):
+            name = f"{n}-effects.bin"
+            block = (root / "normal" / name).read_bytes()
+            self.assertEqual(block, (root / "paused" / name).read_bytes(), name)
+            self.assertEqual(len(block), 1280)
+            if log[n][22] == log[n+1][22]:
+                continue
+            for slot in range(40):
+                row = block[32*slot:32*slot+32]
+                if row[0]:
+                    count += 1
+                    effects.update(bytes([slot]) + row[5:7] + row[8:10])
+            effects.update(b"\xff")
+            visits += 1
+        self.assertEqual((visits, count), (63, 2064))
+        self.assertEqual(effects.hexdigest().upper(), "47E55951A06B0179C6A96E161D55DEDD3A9072270E40E35DBE88A77939D1A7FA")
+
     def test_direct_impact(self):
         self.check_planes("XSHARP_TEST_X2_CHASER_RUN", (947,
             "C45EC2772CF9785B7B7D448E0D4227534F58EC735CDBE843C34AFA22F13E4AEE"),
@@ -197,6 +282,8 @@ def surface(image, firmware, angle, x, y):
     p.put(actor+60, 13)
     for i in range(13):
         p.put(0x7FD400+2*i, 0x1818+32*i, 2)
+        p.put(0x1818+32*i+4, 1+i)
+        p.put(0x1818+32*i+7, 128-i)
     p.put(V, 0x0201, 2)
     p.put(V+5, x, 2)
     p.put(V+8, y, 2)
@@ -204,6 +291,9 @@ def surface(image, firmware, angle, x, y):
     with link.attach(p):
         p.run(0x058AD4, limit=12000)
         p.run(0x0589EC, limit=12000)
+    for i in range(13):
+        if (p.byte(0x1818+32*i+4), p.byte(0x1818+32*i+7)) != (1+i, 128-i):
+            raise AssertionError("Segment center replaced a retained small-slot fraction")
     parts = tuple(p.word(0x1818+32*i+offset) for i in range(13) for offset in (5, 8))
     return parts, p.word(V+8), p.byte(V+44), link.calls
 

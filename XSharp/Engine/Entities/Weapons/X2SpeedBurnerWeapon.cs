@@ -161,7 +161,10 @@ public sealed class X2SpeedBurnerWeapon : X2SpecialWeapon,INativeWeaponAttack,IX
     private void PlayCue(byte cue)=>Engine.PlayNativeSound(OriginalGame.X2,cue,"Speed Burner",GetType().FullName);
     protected override Box GetHitbox()=>Charged?new((0,4),(-20,-20),(20,20)):
         Direction==Direction.RIGHT?fire.Hitbox.Mirror(Vector.NULL_VECTOR):fire.Hitbox;
-    protected override Box GetCollisionBox()=>GetHitbox();
+    // $08:CD5E reads the terrain probes at $06:B7C4+5. Only enemy
+    // contact uses the wider 9x7 half-extents at the start of the record.
+    protected override Box GetCollisionBox() => GroundFlame
+        ? new Box((0, -1), (-4, -5), (4, 5)) : GetHitbox();
     public override bool CanHit(Enemy enemy)=>Damage>0&&X2BusterControl.Intersects(Hitbox,enemy.Hitbox);
     protected override void OnStartTouch(Entity entity){if(entity is Enemy enemy&&CanHit(enemy))Hit(enemy);}
     protected override void OnTouching(Entity entity){if(entity is Enemy enemy&&CanHit(enemy))Hit(enemy);}
@@ -170,9 +173,8 @@ public sealed class X2SpeedBurnerWeapon : X2SpecialWeapon,INativeWeaponAttack,IX
     protected override void OnHit(Enemy enemy, FixedSingle damage)
     {
         base.OnHit(enemy, damage);
-        bool lethal = !enemy.Invincible && damage > 0 && damage >= enemy.Health;
+        bool lethal = !RegisterHit(enemy, damage).Inhibit;
         if (!Charged) fire.Hit(lethal);
-        if (!lethal) Damage = 0;
     }
 
     public override void Reflect()

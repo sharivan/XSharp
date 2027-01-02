@@ -27,7 +27,7 @@
     <StageEffectGame Include="RaiderKiller;TargetingScanner;RaiderWave;CentipedeBlock" />
     <StageEffectGame Include="CrystalBlock;MagnaQuartz;IceBlock" />
     <StageEffectGame Include="CentipedeSpotlight;CentipedeFloor" />
-    <StageEffectGame Include="OstrichSlope;OstrichRamp;OstrichPilot;OstrichSand;CrashRoaderPalette;GatorOil" />
+    <StageEffectGame Include="OstrichSlope;OstrichRamp;OstrichPilot;OstrichSand;OstrichWind;CrashRoaderPalette;GatorOil" />
   </ItemGroup>
   <Import Project="../build/StageEffectResources.targets" Condition="Exists('../XSharp/Assets/ROMs/BestGame.mmx')" />
 </Project>

@@ -112,7 +112,7 @@ public sealed partial class LadderGapPhysicsTests
         CheckX2BusterHandoff(shot, 3, true);
     }
 
-    private static void CheckX2BusterHandoff(Weapon shot, int power, bool continues)
+    internal static void CheckX2BusterHandoff(Weapon shot, int power, bool continues)
     {
         var published = shot.Hitbox;
         var first = new X2HandoffTarget { Bounds = published, Health = power, Alive = true };

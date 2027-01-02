@@ -6,8 +6,10 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X2;
 
 /// <summary>$2A:DEE5. The stationary $10/$2B exhaust shares sheet $17 with Cannon Driver.</summary>
-internal sealed class CrashRoaderSmoke : Sprite
+internal sealed class CrashRoaderSmoke : Sprite, IX2CameraSlotExpiry
 {
+    private const int Lifetime = 8;
+    bool IX2CameraSlotExpiry.ExpiresOnNextVisit => age + 1 >= Lifetime;
     private SnesObjectSlot slot;
     private int age;
     public override bool InitializeInCurrentUpdate => true;
@@ -50,7 +52,7 @@ internal sealed class CrashRoaderSmoke : Sprite
     protected override void OnThink()
     {
         base.OnThink();
-        if (++age >= 8)
+        if (++age >= Lifetime)
         {
             Kill();
             return;

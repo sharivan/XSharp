@@ -106,10 +106,14 @@ public sealed class X2OverdriveBladeControlTests
         Assert.Equal(Blade.Steering.SeekColumn, blade.Turn);
         blade.Advance(blade.Origin.X.Floor() - 31, 0, 0, 0);
         Assert.Equal(Blade.Steering.Climb, blade.Turn);
-        Advance(blade, 16);
+        // Follow the shot, as in the steering probe. At full speed a
+        // fixed camera retires it before the last angle comparison.
+        void Track() => blade.Advance(128, 100, blade.Origin.X.Floor() - 128, 0);
+        for (int i = 0; i < 16; i++) Track();
+        Assert.True(blade.Active);
         Assert.Equal(afterTurn, blade.Angle);
         Assert.Equal(result, blade.Turn);
-        Advance(blade, 1);
+        Track();
         Assert.Equal(right ? 0xFFDE : 0x120, blade.Angle);
     }
 
@@ -122,12 +126,32 @@ public sealed class X2OverdriveBladeControlTests
         Advance(blade, 7);
         for (int i = 0; i < 132; i++)
         {
-            int speed = i < 128 ? 640 + i : 1280;
+            int speed = i == 0 ? 640 : 1280 + i - 1;
             Assert.Equal(speed, blade.Magnitude);
             var expected = X2Cx4Geometry.Velocity(right ? 48 : 208, speed);
             blade.Advance(0, 3000, blade.Origin.X.Floor() - 100, blade.Origin.Y.Floor() - 100);
             Assert.Equal(new Vector(expected.X, -expected.Y), blade.Velocity);
             Assert.Equal(Blade.Steering.SeekHeight, blade.Turn);
+        }
+    }
+
+    [Fact]
+    public void NeutralCheckpointSingleMatchesTheOriginalThroughRetirement()
+    {
+        // test_x2_ostrich_blades.py, CP3 t974..1011. The camera remains stationary.
+        var blade = Create((5940, 875), false);
+        for (int t = 975; t <= 1011; t++)
+        {
+            blade.Advance(5944, 939, 5880, 792);
+            Assert.Equal(t < 1011, blade.Active);
+            if (t < 982) continue;
+            Assert.Equal(1280 + t - 982, blade.Magnitude);
+            Assert.Equal(208 + 2 * System.Math.Max(t - 1006, 0), blade.Angle);
+            if (t is 982 or 983 or 1011)
+            {
+                var expected = t switch { 982 => (1520107, 224349), 983 => (1519042, 225047), _ => (1488642, 244385) };
+                Assert.Equal(expected, (blade.Origin.X.RawValue >> 8, blade.Origin.Y.RawValue >> 8));
+            }
         }
     }
 

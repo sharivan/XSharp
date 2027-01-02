@@ -13,6 +13,9 @@ public sealed class Rightod : ContentEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(Rightod),
         new(EnemyMotion.Leech, Health: 1, Damage: 0, Speed: 1.5), nativeAnimation: true);
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        X2CommonDamage.Resolve(X2CommonDamage.ClassTwo, attacker, damage) ?? base.GetWeaponDamage(attacker, damage);
+
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
     public override bool ReflectCrystalHunter => true; // $06:F4A2 row 2, Crystal Hunter column 7.

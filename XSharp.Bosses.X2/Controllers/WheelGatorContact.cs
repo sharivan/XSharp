@@ -52,7 +52,7 @@ public static class WheelGatorContact
         if ((uint)column >= ColumnCount) return 0;
         return row switch
         {
-            5 => column switch { 4 => 8, 7 => Reflect, 29 => 1, _ => 0 },
+            5 => X2BossResistance.DuringFlash(column),
             15 or 16 => column switch
             {
                 3 or 29 => 2,

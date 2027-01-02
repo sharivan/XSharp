@@ -23,6 +23,18 @@ class X2Bank00Checkpoint(unittest.TestCase):
     def probe(self, d=0, **registers):
         return Probe(self.image, db=6, d=d, **registers)
 
+    def test_desert_underground_tracks_after_load_while_the_arena_holds(self):
+        for point, mode, start in ((2, 2, (256, 256)), (3, 12, (0, 256))):
+            p = self.probe()
+            p.put(0x1FAD, 7)
+            p.put(0x1FB4, point)
+            p.run(0xE5E2)
+            self.assertEqual((p.byte(0x1E99), p.word(0x1E9D), p.word(0x1EA0)), (mode, *start))
+            for step in range(17):
+                p.run(0xDEDC)
+                target = (2600 + 16 * step, 2062 + 16 * step) if point == 2 else start
+                self.assertEqual((p.word(0x1E9D), p.word(0x1EA0)), target)
+
     def test_short_reload_uses_camera_y_for_current_and_requested_top(self):
         # Each record has an independent top word at +20. The hub and
         # cocoon rematch have space above the entry viewport.

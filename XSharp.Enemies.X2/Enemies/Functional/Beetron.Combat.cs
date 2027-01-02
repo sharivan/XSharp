@@ -91,11 +91,7 @@ public sealed partial class Beetron
 
     // $06:F4A2. The pre-spin row differs from row three for several
     // special weapons even though both rows agree on the buster.
-    private static ReadOnlySpan<byte> InitialResistance =>
-    [
-        3, 5, 10, 8, 48, 4, 5, 128, 10, 3, 5, 25, 5, 1, 25, 48, 3, 25, 6,
-        10, 5, 2, 1, 1, 3, 16, 32, 3, 1, 10, 3, 6, 6, 2, 6, 5, 7, 127
-    ];
+    private static ReadOnlySpan<byte> InitialResistance => X2CommonDamage.ClassTwo;
 
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {

@@ -22,8 +22,8 @@ public sealed class OverdriveOstrich : X2Maverick, IX2OstrichArena
     protected override byte? OriginalObjectQueue => 4;
     // $08:E7F1 selects mode two on admission. The approach passes
     // above BG2 and behind BG1 until the primary body takes over.
-    bool IX2OstrichArena.InterleaveMaps => !Rematch && Control.Mode >= Body.State.Approach;
-    public override byte? OriginalObjectPriority => !Rematch && Runner is { Active: true }
+    bool IX2OstrichArena.InterleaveMaps => Control.Mode >= Body.State.Approach;
+    public override byte? OriginalObjectPriority => Runner is { Active: true }
         ? (byte)0 : base.OriginalObjectPriority;
     private const string Overlay = "Overlay-5E";
 
@@ -297,13 +297,7 @@ public sealed class OverdriveOstrich : X2Maverick, IX2OstrichArena
             }
 
             if (player.Health <= 0 || player.Dying) return;
-            foreach (var actor in Engine.Entities)
-            {
-                if (actor is not Weapon { Alive: true, MarkedToRemove: false } shot ||
-                    shot.Shooter != player || !shot.CanHit(this)) continue;
-                shot.Hit(this);
-                break;
-            }
+            SnesObjectPoolController.FirstX2PlayerWeapon(this, includeOtherWeapons: true)?.Hit(this);
         }
         if (carryTicks > 0 && player.Health > 0 && !player.GodMode && !player.NoClip)
         {
@@ -325,7 +319,7 @@ public sealed class OverdriveOstrich : X2Maverick, IX2OstrichArena
     {
         // $06:F456, $06:F430, $06:F5F7. A reflected shot has its own response.
         if (row == 0) return 0x80;
-        if (row == 5) return index switch { 4 => 8, 7 => 0x80, 29 => 1, _ => 0 };
+        if (row == 5) return X2BossResistance.DuringFlash(index);
         ReadOnlySpan<byte> ordinary =
         [
             1, 1, 1, 2, 16, 2, 2, 3, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1,

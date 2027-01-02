@@ -44,6 +44,8 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
     public Vector CameraShakeOffset => new(shake.Offset, 0);
     public override byte? OriginalObjectPalette => PaletteName == RideChaserVisuals.Flash ? (byte)0 : (byte)7;
     protected override byte? OriginalObjectQueue => 4;
+    // $00:CE92 submits $0CC8 before the $0D18 enemy scan in the same queue.
+    protected override int? ObjectSubmissionIndex => 0x0CC8;
     object IMovieActorState.DescribeMovieActor() => new
     {
         pool = "vehicle", dispatch = 1, ownedSlots = new[] { 0x0CC8 }, facingRight = Direction == Direction.RIGHT,
@@ -203,7 +205,12 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
         bool hitWall = side || extraSide;
         extraSide = false;
         if (grade != previousGrade && phase is not (Phase.Turn or Phase.Rise))
+        {
+            // $02:A305 loads the complete $B4EF or $B4E4 row even
+            // when the previous hull transition still has a tick left.
             StartPitch(grade != 4);
+            pitchAge = 0;
+        }
         // Losing support at $02:A174 bypasses the hull countdown ($08:C673).
         // The mounted player's animation still advances on this visit.
         bool advanceHull = phase != Phase.Drive || floor;

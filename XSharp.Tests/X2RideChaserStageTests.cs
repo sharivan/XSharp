@@ -105,9 +105,21 @@ public sealed class X2RideChaserStageTests
     [Fact]
     public void TransferToSecondChaserDuringRecoilAndBreakTheSandMachine()
     {
-        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true);
+        Mock.Get(stage.Game).Protected().SetupGet<bool>("SupportsSnesColorComposition").Returns(true);
+        var raster = X2StageRaster.Attach(stage.Game);
         stage.LoadX2(7, 1);
         var game = stage.Game;
+        game.StageSize = (256, 224);
+        game.DrawScale = 1;
+        using var pass = new SnesPassCapture(game, 256, 224, logicalTarget: true);
+        raster.Connect(pass);
+        using var sand = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        using var hull = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        using var effects = new MemoryStream();
+        using var records = new BinaryWriter(effects);
+        using var wind = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        using var recoil = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         for (int tick = 0; tick < 700 && game.Player is not
             { Alive: true, State: PlayerState.STAND, InputLocked: false, Landed: true }; tick++)
             stage.Tick(Keys.NONE);
@@ -124,12 +136,81 @@ public sealed class X2RideChaserStageTests
             if (tick is >= 531 and <= 592 or >= 596 and <= 616) input |= Keys.DASH;
             if (tick is >= 596 and <= 634) input |= Keys.JUMP;
             stage.Tick(input);
+            // Full BG3 composition while walking, riding and approaching the machine.
+            if (tick is >= 1293 and <= 1353 or >= 1381 and <= 1486 or >= 1490 and <= 1518)
+            {
+                var rgb = raster.Present();
+                if (tick is <= 1353 or >= 1388 and <= 1413 or >= 1498)
+                    sand.AppendData(rgb);
+                if (tick >= 1381) hull.AppendData(rgb);
+            }
+
+            if (tick is >= 1519 and <= 1544) wind.AppendData(raster.Present());
+            if (tick is >= 1354 and <= 1380) recoil.AppendData(raster.Present());
 
             var player = game.Player;
             var body = game.Entities.OfType<RideChaser>().SingleOrDefault(v => v.Alive);
             if (tick is 697 or 960 or 1138 or 1353)
                 Assert.Equal(tick switch { 697 => 14, 960 => 12, 1138 => 10, _ => 8 }, player.Health.Floor());
+            if (tick is 1239 or 1437 or 1438 or 1439 or 1518 or 1519 or 1544 or 1545)
+            {
+                var slots = SnesObjectPoolController.GetOrCreate(game, 0x1818, 32, 40).Pool;
+                if (tick == 1239)
+                {
+                    Assert.True(slots.TryGetOwner(0x1818, out int pilot));
+                    Assert.Equal(0x0D98, slots.ReadRetainedWord(pilot, 12));
+                }
+                if (tick is 1518 or 1519)
+                {
+                    Assert.True(slots.TryGetOwner(0x1898, out int owner));
+                    var effect = game.Entities.Single(e => e.Index == owner);
+                    if (tick == 1518) Assert.IsType<CrashRoaderSmoke>(effect);
+                    else Assert.IsType<XSharp.Engine.Entities.Logical.ItemTracerTarget>(effect);
+                }
+                if (tick is 1239 or 1544)
+                {
+                    Assert.True(slots.TryGetOwner(0x18B8, out int owner));
+                    Assert.Equal(0x0D98, slots.ReadRetainedWord(owner, 12));
+                }
+                if (tick is 1437 or 1438 or 1439)
+                {
+                    Assert.True(slots.TryGetOwner(0x1818, out int owner));
+                    var effect = game.Entities.Single(e => e.Index == owner);
+                    if (tick == 1437) Assert.IsType<RideChaserTrail>(effect);
+                    else Assert.IsType<XSharp.Engine.Entities.Logical.PaletteAnimation>(effect);
+                }
+                if (tick is 1544 or 1545)
+                {
+                    Assert.Equal(tick == 1544, slots.TryGetOwner(0x1998, out _));
+                    Assert.Equal(tick == 1544, slots.TryGetOwner(0x18B8, out _));
+                    Assert.True(slots.TryGetOwner(0x18D8, out _));
+                }
+            }
+            if (tick is >= 1544 and <= 1606)
+            {
+                var slots = SnesObjectPoolController.GetOrCreate(game, 0x1818, 32, 40).Pool;
+                var actors = game.Entities.ToDictionary(e => e.Index);
+                for (byte slot = 0; slot < 40; slot++)
+                {
+                    if (!slots.TryGetOwner((ushort)(0x1818 + 32 * slot), out int owner)) continue;
+                    var point = actors[owner].PixelOrigin;
+                    records.Write(slot);
+                    records.Write(unchecked((ushort)point.X.Floor()));
+                    records.Write(unchecked((ushort)point.Y.Floor()));
+                }
+                records.Write(byte.MaxValue);
+            }
             if (tick == 1380) Assert.True(player.TakingDamage);
+            if (tick is 1461 or 1462 or 1469 or 1476 or 1484 or 1491 or 1499)
+            {
+                Assert.NotNull(body);
+                Assert.Equal(tick switch
+                {
+                    1462 or 1484 => 0,
+                    1476 or 1499 => 2,
+                    _ => 1
+                }, body.CurrentAnimation.CurrentFrame);
+            }
             if (tick is 1381 or 1382)
             {
                 Assert.NotNull(body);
@@ -150,6 +231,17 @@ public sealed class X2RideChaserStageTests
             output.Write((byte)player.Health.Floor());
             output.Write((ushort)game.RNG.Value);
         }
+        Assert.Equal("A574D0C6AFC88AFDC51BB4651DA85E94A16E54B2E0B3B80DC2A1412DF07E82FA",
+            Convert.ToHexString(recoil.GetHashAndReset()));
+        Assert.Equal("A08F9F4E0A668938F2AA849000F08C25DA8CB0F7502FD83C7145DA17EACD56F8",
+            Convert.ToHexString(hull.GetHashAndReset()));
+        Assert.Equal("5384037B128E70B42AAF4C2559F733C35C32870A344BF68BBBAEAE66E434CE5F",
+            Convert.ToHexString(sand.GetHashAndReset()));
+        Assert.Equal(63 + 2064 * 5, effects.Length);
+        Assert.Equal("47E55951A06B0179C6A96E161D55DEDD3A9072270E40E35DBE88A77939D1A7FA",
+            Convert.ToHexString(SHA256.HashData(effects.ToArray())));
+        Assert.Equal("C9044C0E9407D2FDD2A97FA6E52E2D4E27482E20A3FD196FAA0D8DC2EA5050FF",
+            Convert.ToHexString(wind.GetHashAndReset()));
         Assert.Equal("77F9DDB6F2697711E80C6625ED51045E66761F256D70DA5AC4453A7D492FD44C",
             Convert.ToHexString(SHA256.HashData(bytes.ToArray())));
     }

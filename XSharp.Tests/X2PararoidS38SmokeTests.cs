@@ -2,6 +2,7 @@ using XSharp.Enemies.X2;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -165,6 +166,8 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(motion.Origin.RoundToFloor(), feet.Origin);
         Assert.Equal(feet.Origin, Assert.Single(engine.Entities.OfType<PararoidS38CenterVisual>()).Origin);
         Assert.Equal(36, body.Health.Floor());
+        var burner = new X2SpeedBurnerWeapon();
+        Assert.Equal(25, body.ResolvePersistentWeaponDamage(burner, burner.BaseDamage).Floor());
     }
 
     [Theory]

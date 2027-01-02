@@ -2265,7 +2265,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     }
 
     private Entity[] CameraParticipants() => aliveEntities.Where(e =>
-        (e is ICameraUpdateObserver or ChangeDynamicPropertyTrigger or CameraLockTrigger { X1RegionIndex: not null }
+        (e is ICameraUpdateObserver or IX2CameraSlotExpiry or ChangeDynamicPropertyTrigger or CameraLockTrigger { X1RegionIndex: not null }
             or CameraLockTrigger { UsesNativeEventSlot: true } or XSharp.Engine.Entities.Logical.X1ForegroundEdit ||
             e is BackgroundScrollTrigger && UsesX3CameraMarker(e)) &&
         CanUpdateGameplayEntity(e)).ToArray();
@@ -2317,6 +2317,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         else if (UseOriginalObjectSlots && CurrentGame is
             XSharp.Engine.Content.OriginalGame.X2 or XSharp.Engine.Content.OriginalGame.X3)
         {
+            // $00:CF2F releases finished small effects before $00:DC50.
+            // The camera may immediately reuse their records, including +$0C.
+            if (CurrentGame == XSharp.Engine.Content.OriginalGame.X2 && !FreezingSprites)
+                foreach (var effect in participants)
+                    if (effect is IX2CameraSlotExpiry { ExpiresOnNextVisit: true })
+                        effect.Kill();
+
             // X2 $01:FD29 and $02:EB99 run before $00:DC59. In X3, $03:DDF3
             // runs before $00:DE3A. Both use the new scroll and can release
             // a slot that the entering band immediately claims again.
@@ -3940,10 +3947,16 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             renderingShakenWorld = false;
         }
 
+        ISceneOverlayEntity sand = null;
         if (!Editing)
             foreach (var entity in aliveEntities)
                 if (entity.Alive && !entity.MarkedToRemove && !IsInterfaceEntity(entity) && entity is ISceneOverlayEntity overlay)
-                    overlay.RenderSceneOverlay(this, foregroundForOverlays);
+                {
+                    if (entity is Entities.Logical.PaletteAnimation { IsOstrichSand: true })
+                        sand = overlay;
+                    else
+                        overlay.RenderSceneOverlay(this, foregroundForOverlays);
+                }
 
         foreach (var layer in huds)
         {
@@ -3969,6 +3982,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
         // The original life meter and ready banner are objects under BG3.
         // Application UI such as the pause menu is not part of that pass.
+        sand?.RenderSceneOverlay(this, foregroundForOverlays);
         if (drawWater) RenderWaterColors(foregroundForOverlays);
         Stage.RenderAdditionalGameplayLayers(this);
         SetRenderTarget(0, backBuffer);
@@ -7638,6 +7652,14 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
             DoDelayedAction(Boss.IntroSpawnDelay, Boss.Spawn);
         }
+    }
+
+    internal void SelectSigmaPhase(Boss phase)
+    {
+        Boss = phase;
+        BossIntroducing = true;
+        Player.InputLocked = true;
+        Player.Invincible = true;
     }
 
     internal void StartSigmaBossBattle()

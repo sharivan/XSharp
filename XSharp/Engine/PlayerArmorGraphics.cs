@@ -29,6 +29,7 @@ public abstract partial class BaseEngine
         armor.CurrentTexture = CreateImageTextureFromAsset("Sprites.X.ArmorAtlas.png");
         BuildPlayerArmorGraphics(source, armor);
         BuildNativePlayerArmorGraphics(armor);
+        BuildX1BodyRecoil(armor);
         armor.ReleaseCurrentTexture();
         foreach (var game in new[] { OriginalGame.X2, OriginalGame.X3 })
         {
@@ -125,6 +126,104 @@ public abstract partial class BaseEngine
             : armor.AddFrame(crop, hitbox);
         frame.SourceBox = crop;
         return frame;
+    }
+
+    private readonly SpriteSheet.Frame[] x1BodyRecoil = new SpriteSheet.Frame[4];
+    private readonly SpriteSheet.Frame[] x1BodyPulse = new SpriteSheet.Frame[5];
+
+    // The shared RGB panels omit a few edge indices where X1 swaps
+    // tiles. Work on the cropped layer, before the parts are composited.
+    private static void RestoreX1Contour(SpriteSheet.Frame frame, params (int X, int Y, byte Ink)[] changes)
+    {
+        if (frame.Texture is not { Format: XSharp.Graphics.Format.L8 } texture) return;
+        int left = frame.SourceBox.Mins.X.Floor(), top = frame.SourceBox.Mins.Y.Floor();
+        var pixels = texture.LockRectangle();
+        try
+        {
+            foreach (var (x, y, ink) in changes)
+            {
+                if ((uint)(x - left) >= texture.Width || (uint)(y - top) >= texture.Height)
+                    throw new InvalidDataException("Unexpected X1 armor layer bounds.");
+                System.Runtime.InteropServices.Marshal.WriteByte(pixels.DataPointer,
+                    (y - top) * pixels.Pitch + x - left, ink);
+            }
+        }
+        finally { texture.UnlockRectangle(); }
+    }
+
+    private void BuildX1BodyRecoil(SpriteSheet armor)
+    {
+        // The X1 chest selects its own recoil strip, $4D..4F.
+        void Add(int index, int x, int y, int width, int height, int dx, int dy)
+        {
+            Box crop = new(x + dx, y + dy, x, y, width, height);
+            var frame = armor.AddFrame(crop, Consts.HITBOX);
+            frame.SourceBox = crop;
+            x1BodyRecoil[index] = frame;
+            if (index >= 2) return;
+            var layers = new Dictionary<(ArmorParts, OriginalGame), SpriteSheet.Frame>();
+            foreach (var slot in new[] { ArmorParts.Helmet, ArmorParts.Arms, ArmorParts.Legs })
+                if (ArmorSpriteAtlas.TrySource(crop, slot, OriginalGame.X1, out var box, crop))
+                {
+                    var layer = armor.AddFrame(box, Consts.HITBOX);
+                    layer.SourceBox = box;
+                    layers[(slot, OriginalGame.X1)] = layer;
+                }
+            if (index == 0)
+            {
+                // $4D uses a different helmet seam and a shorter arm plate.
+                RestoreX1Contour(frame, (5, -6, 8), (7, -6, 1), (7, -4, 8));
+                RestoreX1Contour(layers[(ArmorParts.Helmet, OriginalGame.X1)],
+                    (7, -6, 1), (7, -4, 8), (-2, -6, 9), (-3, -5, 7), (-2, -5, 7), (-3, -4, 7));
+                RestoreX1Contour(layers[(ArmorParts.Arms, OriginalGame.X1)], (-7, -1, 0));
+            }
+            playerArmorFrames[frame] = layers;
+        }
+        Add(0, 480, 60, 22, 36, 9, 19);
+        Add(1, 760, 61, 25, 36, 10, 18);
+        // Keep the bright silhouette separate from the white discharge.
+        // The last seven rows of the first cut already contain spark ink.
+        Add(2, 542, 52, 32, 40, 15, 28);
+        RestoreX1Contour(x1BodyRecoil[2], (-1, -28, 2));
+        Add(3, 618, 92, 32, 8, 15, -12);
+
+        SpriteSheet.Frame Band(int cx, int x, int y, int width, int height) =>
+            armor.AddFrame(new Box(cx, 80, cx + x, 80 + y, width, height), Consts.HITBOX);
+
+        // In the bright cuts only the discharge uses ink 1. On the
+        // fourth visit tiles $0D and $0E move up independently. $0F
+        // contributes no visible ink when X wears the body part.
+        x1BodyPulse[0] = Band(557, -13, 10, 24, 11);
+        x1BodyPulse[1] = Band(633, -15, 2, 24, 11);
+        x1BodyPulse[2] = Band(706, -13, -6, 24, 9);
+        x1BodyPulse[3] = Band(706, -5, -5, 8, 8);
+        x1BodyPulse[4] = Band(706, 3, -5, 8, 8);
+    }
+
+    internal void RenderX1BodyRecoil(Animation animation, IRenderTarget target, int index, Direction? facing)
+    {
+        if (index == 2)
+        {
+            animation.Render(target, x1BodyRecoil[2], presentationDirection: facing);
+            animation.Render(target, x1BodyRecoil[3], presentationDirection: facing);
+            return;
+        }
+        var frame = x1BodyRecoil[index];
+        if (!RenderPlayerArmor(animation, target, frame, facing))
+            animation.Render(target, frame, presentationDirection: facing);
+    }
+
+    internal void RenderX1BodyPulse(IRenderTarget target, int image, Vector origin, Palette palette)
+    {
+        void Draw(int index, int shift) => Player.CurrentAnimation.Render(target,
+            x1BodyPulse[index], origin + (0, shift), Player.DefaultDirection, palette);
+        if (image < 3)
+            Draw(image, 0);
+        else if (image == 3)
+        {
+            Draw(3, -6);
+            Draw(4, -4);
+        }
     }
 
     internal void BuildNativePlayerArmorGraphics(SpriteSheet armor)
@@ -246,6 +345,7 @@ public abstract partial class BaseEngine
     internal void BuildPlayerArmorGraphics(SpriteSheet source, SpriteSheet armor)
     {
         var x2Colors = armor.CurrentTexture?.Format == XSharp.Graphics.Format.A8R8G8B8 ? PrepareX2AtlasColors() : null;
+        var x1Stand = source.GetFrameSequence("Stand");
         var walk = source.GetFrameSequence("Walking");
         var slide = source.GetFrameSequence("WallSliding");
         var kick = source.GetFrameSequence("WallJumping");
@@ -285,6 +385,15 @@ public abstract partial class BaseEngine
                         var layer = AddArmorAtlasLayer(armor, game, box, frame.Hitbox, x2Colors);
                         if (game == OriginalGame.X2 && x2Colors != null && image >= 0)
                             RestoreX2ArmorContours(layer, image, part);
+                        if (game == OriginalGame.X1 && part == ArmorParts.Body && x1Stand is { Count: > 84 } &&
+                            (frame == x1Stand[0] || frame == x1Stand[80] || frame == x1Stand[84]))
+                        {
+                            // The idle arm tile covers the inner edge of the chest.
+                            // With both upgrades, let the underlying arm show here.
+                            var joined = AddArmorAtlasLayer(armor, game, box, frame.Hitbox, x2Colors);
+                            RestoreX1Contour(joined, (-3, -4, 0), (-2, -4, 0), (-3, -3, 0), (-2, -2, 0));
+                            layers.Add((ArmorParts.Arms | ArmorParts.Body, game), joined);
+                        }
                         layers.Add((part, game), layer);
                     }
             if (layers.Count == 0)
@@ -349,7 +458,10 @@ public abstract partial class BaseEngine
             return false;
         SpriteSheet.Frame Layer(ArmorParts slot) => equipment.Get(slot) is { } part &&
             layers.TryGetValue((slot, part.Game), out var image) ? image : null;
-        result = new(Layer(ArmorParts.Helmet) ?? frame, Layer(ArmorParts.Arms), Layer(ArmorParts.Legs), Layer(ArmorParts.Body));
+        var body = equipment is { Arms.Game: OriginalGame.X1, Body.Game: OriginalGame.X1 } &&
+            layers.TryGetValue((ArmorParts.Arms | ArmorParts.Body, OriginalGame.X1), out var joined)
+                ? joined : Layer(ArmorParts.Body);
+        result = new(Layer(ArmorParts.Helmet) ?? frame, Layer(ArmorParts.Arms), Layer(ArmorParts.Legs), body);
         return true;
     }
 }

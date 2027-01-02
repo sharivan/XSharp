@@ -1527,3 +1527,492 @@ e dos pulsos do motor permanecem independentes.
   pendente. A retomada verificou os 484 IDs, o catálogo e os três
   índices. Passaram 11 testes do espelho e do acompanhamento de contatos.
   O espelho contém 5.202 arquivos de pesquisa.
+
+## B321–B323 · contato com a armadura de X1
+
+**B321.** O comando `--rematch-armor` de
+[linux_x1_boss_entry.py](../../../tools/parity/linux_x1_boss_entry.py)
+seleciona as peças em $1F99 na atualização de vídeo 731. Usa o mesmo
+segundo checkpoint e os comandos da aproximação sem armadura. O byte
+da ROM usa 2 para braços e 4 para o tronco. O enum do motor inverte
+esses dois valores. A captura parte do início do jogo. Para conferir
+um par local, passe `--verify --root PASTA --rematch-armor 15`, substituindo
+15 pelo valor da tabela. Em cada pasta ficam as execuções normal e pausada.
+Os arquivos privados continuam fora do repositório.
+
+O [teste da fase](../../../XSharp.Tests/X1MandrillStageTests.cs) usa os
+comandos de direção e a semente inicial de 953. Há uma atualização de
+vídeo sem visita do jogador em 1129 nos percursos 6 e 12. No percurso 15
+isso ocorre em 1129, 1133 e 1138. A tabela conta visitas a partir da
+primeira de FadeIn. Cada comparação começa em n2050 e usa o vídeo
+seguinte. As assinaturas incluem a semente, o relógio, a posição de X
+em subpixels, a posição inteira do chefe, as duas vidas e as telas RGB
+com cinco bits por canal.
+
+| $1F99 | Equipamento | Visitas | Telas |
+| --- | --- | --- | --- |
+| 1 | Capacete | 433–532 | 100 |
+| 2 | Braços | 434–533 | 100 |
+| 8 | Botas | 434–533 | 100 |
+| 4 | Tronco | 437–612 | 176 |
+| 5 | Tronco e capacete | 437–612 | 176 |
+| 6 | Tronco e braços | 437–612 | 176 |
+| 12 | Tronco e botas | 436–611 | 176 |
+| 15 | Completa | 436–612 | 177 |
+
+**B322.** A leitura de terreno em $84:91BE começa cinco bytes depois
+do endereço temporário. O salto lê $86:CFBD, o avanço no teto começa
+em $86:CFC2 e a investida usa $86:CFD6. Em $88:9FC7 o teste lateral
+ocorre mesmo quando a passada do teto é zero. Na rota 4 o impacto ocorre
+na visita 470 em X = 1344. Na 15 o salto alcança a borda de X em 1312
+na visita 504. O contato inclui a igualdade nas extremidades.
+
+* Na rota 4 o soco acerta X em n2078. Ele volta a ficar de pé em
+  n2108 com os bits de contato 6. O bloqueio em +$8A permanece em 8
+  até n2168 e zera em n2169. Oferecer o atordoamento enquanto o recuo
+  ainda protegia X gerava um salto extra entre as visitas 502 e 525.
+  A [sonda de atordoamento](../../../tools/parity/test_x1_player_stagger.py)
+  confere o valor 8 nos emissores de Mandrill e D-Rex. O atordoamento
+  por si só continua sem piscar, sem faíscas e sem conceder proteção.
+* As poses $4D–4F usam a faixa do tronco de X1. As imagens da descarga
+  branca usam a tinta 1 dos recortes brilhantes. No quarto passo as
+  peças $0D e $0E sobem separadamente. O último passo não deixa tinta
+  visível. A junção do braço e do tronco também muda quatro índices
+  durante a espera de X. O teste inclui o abrir e fechar dos olhos.
+
+**B323.** O teste de derrota conserva os comandos anteriores, que
+agora atingem o chefe em DashRun e Recovery. Variações no instante do
+disparo cobrem Impact e ClimbRise. Para verificar quais pixels foram
+desenhados pelo chefe durante as explosões, a segunda renderização
+oculta apenas a animação. Retirar o ator liberava espaço para outras
+peças na mesma linha de vídeo e alterava o resultado da medição.
+
+**Resultado do recorte.** Passaram os 185 testes focais e 70 verificações
+de CPU e comparação. As oito rotas somam 1.181 telas completas e o mesmo
+número de registros de estado. O comando novo reproduziu o par com a
+armadura completa desde a inicialização. Voltaram a passar os sete pares
+anteriores da usina, da fortaleza e de Mammoth. O teste de movimento
+parte da semente da fase e desconta as repetições de vídeo observadas.
+Este resultado não mede a duração física das transferências, outras
+combinações de peças, a mistura de áudio ou a apresentação na GPU.
+
+## B323 · da saída da revanche ao terceiro checkpoint
+
+O portão abria cada fileira uma atualização tarde. A saída agora troca
+o mapa nas visitas 60, 70 e 80 desde a primeira visita livre, contando
+essa visita como 1. A última troca registra o checkpoint 3. As explosões
+continuam uma visita depois de cada troca. A câmera é liberada com a
+última explosão. A ordem vale para as colocações antigas e as atuais.
+
+No BizHawk 2.11, executar `linux_x1_boss_entry.py` com `--rematch-exit`,
+`--root` apontando para uma pasta privada nova, `--rom` e `--emulator`.
+O roteiro segue o mesmo disparo de `--rematch-defeat` e a mesma alteração
+de HP do chefe antes do impacto. Mantém direita a partir de 2587. Para
+revisar um par existente, usar a mesma rota com `--root` e `--verify`.
+O par Snes9x confere o registro de memória e cada tela de 2587 a 3150.
+
+A regressão de fase avança do fim das explosões, sem reposicionar X.
+O contador permanece em 85 até 2593. A atualização seguinte inicia
+555 amostras de estado e tela, com outra repetição de vídeo em 2767.
+A referência de estado inclui semente, contador lógico, dois eixos de X
+em unidades de 1/256, dois eixos da câmera e vida. As visitas abaixo
+usam a numeração da entrada de Mandrill.
+
+| Visita | Verificação |
+| --- | --- |
+| 1016, 1026, 1036 | Trocas de mapa. Em 1036 o checkpoint já é 3. |
+| 1037 e 1038 | Câmera em 1280 e depois em 1284. |
+| 1233 | Ao pousar pressionando a parede, X pede repouso com a primeira imagem da caminhada, índice 3, e dois pulsos por consumir. O cursor observado é $A39E. |
+| 1435 | A sucção termina. A bolha lê o estado atualizado do peixe no mesmo passo. |
+| 1458–1461 | O segundo peixe perde apenas as peças cuja borda começa na última coluna. Em 1462 voltam a entrar pela coluna 254. |
+
+A bolha usa a paleta comum 2, conforme o atributo $65, e o corpo usa 5,
+conforme $6B. A preparação dos dois quadros de nado usa os limites de
+cada peça para respeitar o teste de $80:D76A. O teste de fonte compara
+os limites da montagem $2A. O roteiro de Penguin passou a entrar na coluna
+do evento $07. O teste de fase de X1/10 também salva, restaura, derrota
+Penguin e verifica a troca de checkpoint antes de liberar a câmera,
+com e sem a limitação de vagas.
+
+**Limite de cor.** A assinatura RGB de cinco bits do Snes9x começa por
+`8539FE9E`. A assinatura do XSharp começa por `83190CA2` e coincide com a
+de uma comparação adicional em BSNESv115+. A consulta adicional usou
+um núcleo diferente da orientação de X1 em AGENTS.md. O roteiro mantido
+no repositório usa Snes9x. Entre os dois núcleos, 16.463 pixels em
+295 telas apresentam um nível de verde a mais no Snes9x, exclusivamente
+em Y mundial 768 a 772. O XSharp mantém a média em cinco bits. As duas
+assinaturas são independentes. A comparação dos canais entre núcleos foi
+pontual e não integra a suíte. A assinatura de estado é igual nas três
+execuções. Ainda falta comparar a saída em outras condições de combate.
+
+## B243 · tempestade na segunda moto
+
+A areia de Ostrich cobre o cenário, os atores e o medidor. A interface
+da aplicação fica fora da mistura. A primeira linha visível usa o
+deslocamento vertical mais um. Cada dimensão da página se repete a
+cada 256 pixels. O índice zero conserva o fundo. Os índices 1 a 3 usam
+as cores 5 a 7 da paleta da fase, com a meia soma de $2131 = $44.
+Na composição SNES a divisão descarta o bit baixo de cada soma antes
+da expansão para oito bits. A alternativa para hospedeiros sem esse
+passe ainda usa transparência simples.
+
+O par BSNESv115+ de `linux_x2_snail_east.py --chaser-transfer` passou
+a guardar 108 telas adicionais. Recolher o par com o roteiro atualizado
+e indicar a pasta por `XSHARP_TEST_X2_CHASER_TRANSFER` para executar
+`test_x2_chaser_contact`. A assinatura `5384037B` cobre as visitas
+1293–1353 a pé, 1388–1413 na moto e 1498–1518 antes da máquina.
+O percurso mantém as 2.017 verificações de estado. Há testes específicos
+para a passagem pelo limite da página e as escalas 1 e 3.
+
+**Pendências.** O levantamento entre 1260 e 1606 ainda mostra diferenças
+na borda esquerda, no recuo e no embarque entre 1354 e 1387, em partes
+do trajeto entre 1414 e 1497 e na aproximação da máquina a partir de
+1519. Esses intervalos precisam de investigação dos atores e da ordem
+de desenho. Faltam ainda a medição de custo e a execução nas GPUs, a
+mistura sonora de B242 e as variantes de comando do segundo percurso.
+
+## Controles de 02/01 às 11h49 UTC
+
+* **B321 a B323.** Além do grupo de 185 casos, passaram os 57 testes
+  focais de fase, portão, checkpoint e inimigos e 78 verificações de
+  CPU e capturas. Três casos opcionais desse grupo ficaram de fora.
+  A nova coleta em Snes9x confirmou a assinatura `8539FE9E` na saída.
+  A repetição de `native_contact_followup.py --game X1 --write`
+  confirmou os mesmos 26 produtores e 26 retângulos. No registro de
+  contatos mudou apenas a assinatura de `test_x1_player_stagger.py`.
+* **B243.** Passaram 31 testes focais e 69 verificações de CPU e
+  comparação. Os recortes de tela acima não cobrem toda a partida.
+* **Cobertura compartilhada.** As quatro partes de XSharp.Tests em
+  Release somaram 27.928 aprovações e seis casos opcionais sem as
+  respectivas capturas. Os seis são dois de X1PenguinMainWork e um de
+  cada grupo X1HighwayColor, CommonEnemyIntegration, BsnesCx4Clock e
+  Snes9xMovieState. A saída comprimida do percurso sem assistência
+  permaneceu idêntica à anterior. XSharpDX9 e XSharp.Render.Tests
+  compilaram sem avisos ou erros no Linux. Não houve execução em GPU.
+* **Documentação.** Passaram os três testes de retomada dos 484 IDs
+  e os 11 testes de contato e sincronização. Os três índices nativos
+  e o catálogo conferem. O espelho contém 5.202 arquivos de pesquisa.
+
+## B243 · embarque e rampas consecutivas na segunda moto
+
+No X2, o veículo em $0CC8 entra na fila 4 antes do Crash Roader.
+A ordem é a dos controladores em $00:CE92 e $00:CEEE. Ela se mantém
+mesmo quando o inimigo aparece antes da moto. No contato com a rampa
+seguinte, $02:A305 escolhe o início da nova sequência. A animação
+de volta ao plano tinha um único passo restante. O teste de fase
+reproduziu o quadro 1 no lugar do 0 na visita 1462 antes da correção.
+O teste de CPU da segunda posição verifica a duração anterior, a
+leitura do novo roteiro e o quadro nas cinco mudanças de terreno.
+
+A posição inteira dos 13 segmentos de $05:8AD4 muda sem apagar as
+frações de X e Y dos objetos pequenos. A fumaça reutiliza essas frações.
+Na captura, o objeto em $1878 conservou $80 em Y até a primeira nuvem
+da batida na visita 1425. Isso explica o desvio de um pixel vertical
+muito depois de a rampa sair da tela. A sonda de CPU atribui valores
+distintos às duas frações de cada segmento e testa todos os ângulos.
+
+Recolher o par de `--chaser-transfer` com a nova faixa 2783–3008.
+As execuções normal e pausada em BSNESv115+ coincidiram nessas 226
+telas. A comparação automatizada do XSharp com o par mantém a assinatura
+anterior e acrescenta 135 telas em 1381–1486 e 1490–1518, com assinatura
+`A08F9F4E`. Passaram os 189 casos focais e 70 testes de CPU e referência.
+
+**Limite.** Na visita 1487, há 15 pixels diferentes na rampa e na
+1489, seis pixels. A conferência pontual de OAM contou 35 e 36 colunas
+de oito pixels nas linhas 120 e 121 do primeiro caso e 35 na linha 116
+do segundo. O limite é 34. Falta implementar e testar esse corte durante
+a composição dos objetos. Também seguem abertas as bordas da sala, o
+recuo a pé e a área da máquina de areia.
+
+## B243 · recuo a pé entre a queda e o embarque
+
+Na visita 1353 X ainda desenha a caminhada. Nas 27 seguintes seleciona
+as imagens de recuo $33–35. As duas primeiras ficam dois e um pixels
+acima dos recortes comuns. A terceira mantém o contorno luminoso.
+A quinta visita do recuo chega a $08:C232 sem a peça de corpo. Se
+houver uma vaga em $1818–1D17, $01:EB0D prepara a descarga sem a
+desenhar. A partir da visita seguinte ela segue os inteiros de X,
+com o branco $7BDE em OBJ 1. A última imagem marca o fim e na visita
+22 o controlador libera a vaga. O atordoamento não passa por esse
+caminho. A composição separada foi conferida com X sem peças.
+
+O par de `--chaser-transfer` de B243 agora inclui a assinatura
+`A574D0C6` de 1354 a 1380. Antes da correção o jogo produziu
+`2740D49B`. Os três conjuntos sobrepostos cobrem 223 das 226 telas
+coletadas. As visitas 1487–1489 continuam fora da comparação com o
+motor pelo limite de colunas. Passaram os 148 testes focais, inclusive
+a ausência de descarga com a peça de corpo e com o conjunto de vagas
+lotado, e as 79 verificações de CPU e referência, incluindo a
+[sonda de descarga](../../../tools/parity/test_x2_recoil_spark.py).
+
+## Controles de 02/01 após o recuo de B243
+
+As quatro partes em Release somaram 27.931 aprovações. Os mesmos seis
+casos opcionais ficaram sem capturas. O arquivo comprimido da execução
+sem assistência permaneceu idêntico ao anterior. XSharpDX9 e
+XSharp.Render.Tests compilaram sem erros nem avisos. A verificação foi
+no Linux, sem execução em GPU. Os três testes de retomada conferiram
+os 484 IDs e os 11 testes de sincronização e contato passaram.
+O catálogo e os três índices nativos estão em dia. O espelho local
+confere nos 5.202 arquivos de pesquisa.
+
+
+## B243 · redemoinho e choque com a máquina de areia
+
+O evento 72 da fase de Ostrich usa uma vaga de inimigo para o
+controlador $02/06. A rotina $01:ACB9 prepara a página zero e espera
+até a próxima visita para executar a transferência. A faixa horizontal
+lida por $01:AD17 vai de 3872 inclusive até 4256 exclusive. A cada
+três visitas muda a página, com a primeira troca após duas imagens
+visíveis. Antes da transferência, seis caracteres vêm do fim do bloco
+$1B e doze ficam vazios. A partir daí os três descritores de $05:85D1
+escrevem 576 bytes em $4EE0. Os dez mapas atingidos mantêm os
+quadrantes estáticos, inclusive nas bordas.
+
+Em BSNESv115+, três execuções de `--chaser-transfer`, uma delas com
+pausa entre quadros, coincidiram em 103 telas e nas leituras da VRAM,
+CGRAM e dos 15 registros de inimigos. A comparação de tela com o
+motor abrange as 26 visitas 1519 a 1544. Nesse trecho o campo 3034
+repete o relógio lógico. Antes, a assinatura era `ED89D7CD`, com 96
+pixels divergentes já na entrada. Após a correção, a assinatura
+`C9044C0E` e os pixels das 26 telas conferem. Passaram os 22 testes
+do percurso e dos dois controladores de cenário, incluindo os quatro
+limites verificados com o código do jogo.
+
+
+O teste de reuso agora segue a referência $0C do condutor e libera as
+vagas da fumaça e do rastro antes da varredura de câmera. Em 1239, $18B8
+guarda $0D98. Em 1438 e 1519 o próximo efeito usa $1818 e $1898,
+respectivamente. Em 1544 os fragmentos reutilizam $18B8 e $1998 e
+liberam as duas vagas na visita seguinte. A assinatura `47E55951`
+cobre 2.064 registros de posição inteira e ocupação em 63 visitas
+(1544 a 1606). As duas novas execuções passaram nos 121 controles.
+Na comparação visual após o choque ainda há diferenças na mão de X
+entre 1547 e 1551 e nos efeitos posteriores. O limite de colunas em
+1487 e 1489 continua aberto.
+
+## Itens 26 e 27 · impacto e altura do Speed Burner
+
+A sequência de impacto do tiro comum usa as imagens 6, 12, 13, 13,
+14, 14, 15, 15 e quatro vezes 16. A última usa o caractere $2B
+escrito pela imagem 14. A extração usava os dados da imagem 6.
+Ajustamos o extrator e a janela de 8 por 8 no atlas existente. Os 17
+quadros conferem pixel a pixel com a nova extração local. O teste de
+contato usa um receptor comum. Falta conferir o encontro com Ride Killer
+em tela inteira.
+
+No terreno da fase 5, com X parado em (5760,1471) e piso em 1488,
+o centro do tiro fica em 1468. Mantivemos a altura da arma. A chama
+secundária cai quatro pixels por visita até 1483 e passa a seguir o
+piso a dois pixels por visita. $08:CD5E consulta a caixa de terreno
+(0,−1,4,5), separada da caixa de dano. A chama aparecia dois pixels
+acima do esperado. O teste em ambos os sentidos passou com a nova
+caixa e a queda invisível. Ver [contato](../../../tools/parity/test_x2_burner_contact.py)
+e [lançamento](../../../XSharp.Tests/X2WeaponLaunchTests.cs).
+
+## Itens 28 a 31 · Ostrich
+
+28. No checkpoint 2 de X2/07 a página (256,256) é inicial. A execução
+de $00:E5E2 instala o modo 2. Em 17 visitas a $00:DEDC o fundo chega
+a (2856,2318) e acompanha a câmera pela metade. No BSNESv115+ com
+a câmera em (6035,4636) o fundo está em (3017,2318). A página
+fixa vinha da dedução do exportador. O pacote antigo usa a mesma
+correção sem reexportar. A entrada direta e a recarga passaram em
+[X2CheckpointReadyTests](../../../XSharp.Tests/X2CheckpointReadyTests.cs).
+O checkpoint 3 mantém o modo 12. A evidência limita a falha ao programa
+de fundo dessa fase.
+29. Na lâmina única, $08:FD3F testa o sinal do resultado de 16 bits
+após incrementar a magnitude. Corrigimos o ramo invertido. A primeira
+projeção usa 640, a segunda 1280 e a terceira 1281, em 1/256 de pixel.
+Na [referência de CP3](../../../tools/parity/test_x2_ostrich_blades.py)
+a câmera fica em (5880,792), por isso o deslocamento na tela e no
+mundo é o mesmo. O teste em C# acompanha as 37 visitas, 30 projeções,
+a curva e a saída. A salva de cinco lâminas tem movimento próprio.
+30. No foguete a espera $1E escolhe o quadro de repouso na primeira
+visita, mesmo com 12 no temporizador do tiro. O pouso controlado agora
+encerra a pose. A arma permanece selecionada até o comando de lançamento.
+O teste cobre os dois lados, Buster e Magnet Mine. As esperas de chefe
+e os controles de cena que reiniciam o movimento já encerravam a pose.
+31. Na revanche o original também escreve 2 em $CF. As projeções de
+$0D58 e $0D98 usam OBJ0 entre BG2 e BG1. A ordem independe da presença
+das faixas do deserto. Conferimos a transição para o corpo no motor e
+os registros no BSNESv115+. Ainda há diferenças de pixels na poeira e
+no salto. Os 109 testes focados passaram.
+
+## Relatos seguintes de 02/01
+
+32. [Penetração das armas em X2](#item-32--penetração-das-armas-em-x2).
+33. [Velguarder, Jedi Sigma e Wolf Sigma](#item-33--sala-final-de-x1) em B353.
+34. [Dano do buster duplo](#item-34--buster-duplo-de-x2).
+
+## Item 32 · Penetração das armas em X2
+
+Foram usadas as três gravações recebidas em 02/01. Cada filme entrou
+pelo próprio estado salvo em BizHawk 2.11, BSNESv115+, X2 USA.
+As duas passagens, contínua e com pausa antes da amostra, conferem
+desde o estado inicial até a última entrada. Os hashes de WRAM, VRAM,
+CGRAM, OAM e APURAM, os registros dos atores e os 20 contatos coincidem.
+O [observador](../../../tools/parity/linux_x2_weapon_penetration.py)
+grava o índice em $08:DAD4 e a resposta em $08:DB38. Os
+[registros](x2-weapon-penetration.json) usam números decimais e quadros
+a partir de zero. Os campos before e after representam +01, +02 e +30
+da arma. Trata-se de uma comparação parcial de lógica. Os filmes não
+entram na lista de paridade integral.
+
+| Filme em ordem de envio | Entradas | Resultado observado |
+|---|---:|---|
+| Charged Spin Wheel and Speed Burner penetrations | 910 | No quadro 322 o guarda reflete o fragmento $1218. O $1258 aplica 50 à blindagem com 30 HP e prossegue. Em 669 o Speed Burner aplica 25 aos 36 HP do corpo exposto. Em 674 a chama $1158 encerra os 11 HP restantes. |
+| Strike Chain penetration | 532 | Em 318 a corrente normal aplica 20 ao Pararoid R5. Em 353 e 355 o Hanged Reploid recebe 5 por contato. A corrente mantém a fase de extensão. |
+| Strike Chain penetration[2] | 1005 | A aura tira 1 HP de Aclanda em nove visitas alternadas de 200 a 216. Em 428 e 513 a corrente normal vence os 7 HP do Crash Roader. Em 830 e 831 a carregada tira 5 por visita, passando por 2 HP antes da derrota. |
+
+$08:DAB2 consulta $06:F3A4 pela resistência da parte atingida e
+pela coluna da arma. A subtração compara o dano com os sete bits
+baixos de HP. A reflexão seleciona 4. Na derrota, 6 preserva a fase
+e deixa o disparo disponível para o próximo alvo. Quando o alvo
+sobrevive, 8 bloqueia o contato. Cada controlador decide quando voltar
+a se mover, reabrir a colisão ou liberar o objeto. A corrente carregada
+pode retomar já na próxima visita. A aura alterna o contato. A chama de
+chão tem vida própria mesmo enquanto o projétil principal está parado.
+
+O XSharp usava valores genéricos em vários receptores. $2A:DD4B
+inicializa o Crash Roader com 7 HP. O corpo e a cabeça de Aclanda usam
+respectivamente as linhas 3 e 2. A linha 1 é compartilhada por Crash
+Roader, Pararoid R5, Pararoid V1 e Scriver. A linha 2 se aplica ao
+Hanged Reploid, ao corpo exposto de Pararoid S38, a Rightod e a
+Sabottein. As regras exclusivas de outros jogos, disparos personalizados
+e partes que refletem ou ignoram tiros continuam separadas.
+
+O [teste da ROM](../../../tools/parity/test_x2_weapon_penetration.py)
+confere as 114 entradas e as decisões gravadas. Os testes do motor
+cobrem o [contato da corrente](../../../XSharp.Tests/X2StrikeChainReceiverTests.cs)
+e os [tempos de vida independentes](../../../XSharp.Tests/X2WeaponRecontactTests.cs).
+
+## Item 33 · Sala final de X1
+
+O primeiro combate após a escotilha de Sigma IV agora é contra
+Velguarder. A derrota transfere o controle para Jedi Sigma. A segunda
+derrota inicia a conversão para Wolf Sigma. Somente a última forma
+segue para a rotina de vitória. A regressão anterior entrava direto
+em Jedi Sigma e encerrava a fase antes da conversão.
+
+O [teste da sala](../../../XSharp.Tests/X1SigmaHatchTests.cs) percorre a
+escotilha, a troca da barra de energia e os bloqueios de controle com
+e sem os limites de objetos. Força zero de HP para testar cada mudança.
+Também verifica o primeiro salto, a saída do golpe de espada, um
+ataque da última forma e o Rolling Shield antes, durante e depois da
+recuperação de 60 atualizações. Na última forma, $86:D79D recebe as
+armas em (128,39) e $86:D793 testa o contato com X em (128,50).
+A rotina $88:CBB7 instala 10 de dano de contato. $86:F199 dá 2
+ao Rolling Shield, tanto normal quanto carregado.
+
+As referências incluem a [entrada](b353-velguarder-opening.md), a
+[saída de Velguarder](b353-velguarder-handoff.md), a
+[guarda](b353-jedi-guard.md), o [sabre](b353-jedi-slash.md), os
+[disparos](b353-jedi-volley.md), a [conversão](b353-jedi-conversion.md),
+as [mãos](b353-wolf-hand.md), os [ataques da cabeça](b353-wolf-volleys.md)
+e o [dano](b353-wolf-damage.md). As comparações com versões antigas
+nesses documentos descrevem as revisões indicadas em cada estudo.
+
+B353 continua parcial. Os controladores usam as folhas disponíveis no
+projeto. Ainda faltam os diálogos da sequência e a comparação completa
+de animações, trajetórias, escolhas de ataque, efeitos e tempos com o
+original. A passagem automatizada verifica a lógica da sala e chega
+ao início das explosões finais.
+
+## Item 34 · Buster duplo de X2
+
+Em X2 USA, o [controle de carga](../native-code/x2/x2-buster-storage.md)
+prepara duas reservas. $06:AFF4 escolhe $01 ou $03 para o primeiro
+disparo. $06:AFF7 escolhe $1D nos dois níveis para o segundo. O núcleo
+e os dois satélites têm registros de arma independentes. A ordem de
+alocação é núcleo, variante 2 e variante 1. Qualquer um pode chegar
+primeiro. A trajetória, as vagas disponíveis e a posição do chefe
+determinam quantos chegam ao alvo.
+
+| Parte atingida | Primeiro tiro $01 | Primeiro tiro $03 | Cada parte $1D |
+| --- | ---: | ---: | ---: |
+| Corpo vulnerável dos sete Mavericks exceto Morph Moth | 1 | 2 | 2 |
+| Morph Moth adulto, linha $16 | 1 | 2 | 1 |
+| Recuperação, linha 5 | 0 | 0 | 1 |
+| Guarda, linha 0 | reflete | reflete | reflete |
+
+O [teste nativo](../../../tools/parity/test_x2_double_buster.py)
+executa a rotina de cada chefe a partir da chamada de colisão, com o
+corpo vulnerável e com a linha 5 selecionada explicitamente. A tabela
+acima se limita a esses descritores. Escudos, partes separadas e estados
+que suspendem a colisão têm regras próprias. O impacto aceito recarrega
+o contador. Magna Centipede usa 90 e os demais usam 60. O valor ao
+sair da rotina pode já ter caído uma unidade.
+
+### Verificação com Wire Sponge
+
+O teste executa $04:9CD1 até $04:9D39, incluindo a seleção da linha
+pelo contador, a [busca de armas](../native-code/x2/x2-boss-damage.md)
+em $08:D79A, a leitura em $08:DAD4 e o decremento em $04:A900.
+No ensaio de voo, a emissão de $1D e as órbitas vêm da própria ROM.
+O corpo fica parado em Y de tela 166. A visita zero é a inicialização do
+tiro roxo. Os deslocamentos abaixo são a posição do corpo em relação ao
+centro inicial do núcleo em pixels.
+
+| Deslocamento | Contador inicial | Visitas de impacto | Dano |
+| --- | ---: | --- | --- |
+| (71, 0) | 0 ou 10 | 10, 11, 16 | 2 + 1 + 1 |
+| (71, 0) | 11 | 10, 11, 16 | 1 + 1 + 1 |
+| (71, −30) | 59 | 10, 11 | 1 + 1 |
+| (71, 54) | 0 | 14 | 2 |
+| (71, −55) | 0 | nenhuma, a órbita sai da câmera | 0 |
+| (26, 0) | 0 | 0, 1, 3 | 2 + 1 + 1 |
+
+Há outro ensaio com dois registros já sobrepostos. Se resta uma
+atualização de recuperação, a primeira reserva tira zero e consome a
+busca. Na visita seguinte o núcleo já tira 2. Antes do ajuste o motor
+continuava a busca após o zero e cobrava 1 do núcleo no mesmo instante.
+O [teste da sala](../../../XSharp.Tests/X2WireSpongeDefeatTests.cs)
+reproduziu 31 em vez de 32 HP tanto com contador 1 quanto com 59.
+Os corpos agora consultam o primeiro registro elegível na ordem
+dos endereços. Sem limite de objetos, a ordem entre os registros
+sem endereço é a ordem das entidades. O tratamento da linha 5 é
+[compartilhado](../../../XSharp.Bosses.X2/Controllers/X2BossResistance.cs).
+
+### Intervalo entre os dois impactos
+
+Em outro ensaio, X e Wire Sponge ficam parados a 95 pixels de distância
+horizontal. As duas solicitações passam por $08:B711. Medimos o tempo
+entre o contato do primeiro tiro e o primeiro contato do segundo. A
+diferença entre os tempos de voo impede usar diretamente o intervalo
+entre as solicitações.
+
+| Primeiro tiro | Intervalo entre solicitações | Intervalo entre impactos | Danos do segundo tiro | HP restante de 32 |
+| --- | ---: | ---: | --- | ---: |
+| $01 | 62 | 59 | 1 + 1 + 1 | 28 |
+| $01 | 63 | 60 | 2 + 1 + 1 | 27 |
+| $03 | 59 | 59 | 1 + 1 + 1 | 27 |
+| $03 | 60 | 60 | 2 + 1 + 1 | 26 |
+
+Com 59 atualizações o chefe ainda usa a linha 5. Na atualização
+seguinte volta a valer a linha vulnerável. O total de 2 também ocorre
+no ensaio de voo acima, com um contato pleno ou dois reduzidos.
+Os testes fixam as solicitações de tiro e a postura do alvo. Não
+medem o intervalo entre comandos do controle durante uma luta livre.
+
+### Dois alvos no mesmo ciclo
+
+As linhas 1, 2 e 3 atribuem 10 de dano à coluna $1D. O valor padrão
+do segundo tiro no motor vinha do primeiro disparo forte, 8. No teste
+com um receptor de 10 HP, sobravam 2. Mesmo ajustando o primeiro alvo
+para 8 HP, a parte que o destruía ficava indisponível até o próximo ciclo.
+
+A prova separa uma parte por vez após o lançamento real, preserva
+o descritor do núcleo ou do satélite e executa duas chamadas a $08:D79A
+sem intercalar o avanço da arma. Com 9 ou 10 HP no primeiro corpo, a
+rotina 6 mantém +$30 em zero e o segundo cai de 48 para 38 HP. Com 11,
+o primeiro fica com 1 e o segundo conserva 48. Nesse caso a rotina 8
+grava 1 em +$30. O [teste no motor](../../../XSharp.Tests/X2ArmSlotTests.cs)
+verifica o uso imediato da mesma área pelo próximo receptor após a
+confirmação de HP zero. A continuação no mesmo ciclo segue o primeiro
+tiro e requer o modo de alocação original de X2. O modo sem limite
+continua aguardando a próxima atualização da arma.
+
+Os ensaios isolam impacto, voo e temporização. As três gravações
+do item 32 são de armas especiais e não foram usadas como prova do
+buster duplo.

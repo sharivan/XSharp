@@ -60,7 +60,9 @@ public sealed class X2PurpleBuster : BusterWeapon
     protected override PlayerWeaponKind Kind => PlayerWeaponKind.Charged;
     protected override FixedSingle GetBaseDamage()
     {
-        return Profile.ChargedDamage;
+        // $06:F40A, $06:F4A2 and $06:F4C8 all give column $1D ten
+        // points. Bosses and other specific receivers resolve their own row.
+        return Engine.CurrentGame == OriginalGame.X2 ? 10 : Profile.ChargedDamage;
     }
 
     protected override void OnCreate()
@@ -156,9 +158,17 @@ public sealed class X2PurpleBuster : BusterWeapon
         if (!control.CanDamage)
             return;
         base.OnHit(enemy, damage);
-        control.Hit(enemy.Health <= damage);
+        control.Hit(!enemy.Invincible && damage > 0 && enemy.Health <= damage);
         Damage = 0;
     }
+    protected override void OnHurt(Sprite victim, FixedSingle damage)
+    {
+        if (victim is Enemy && victim.Health == 0 && SnesObjectPoolController.HasX2PlayerWeaponSlot(this) &&
+            control.ConfirmDepletion())
+            Damage = BaseDamage;
+        base.OnHurt(victim, damage);
+    }
+
     protected override void DoPhysics()
     {
     }

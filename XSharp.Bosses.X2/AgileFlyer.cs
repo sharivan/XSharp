@@ -221,7 +221,7 @@ public sealed class AgileFlyer : Boss, IBackgroundScrollSource, ICameraShakeSour
         Publish();
         var target = player.MountedVehicle ?? player;
         if (IntersectsHitboxes(target)) Hurt(target, ContactDamage);
-        CheckOriginalWeapons(stopAfterContact: true);
+        SnesObjectPoolController.FirstX2PlayerWeapon(this, includeOtherWeapons: true)?.Hit(this);
         if (Health < Control.Health) PlayCue(0x21);
         Control.FinishContact(Health.Floor());
         if (Control.Phase == Phase.Defeat) Die();

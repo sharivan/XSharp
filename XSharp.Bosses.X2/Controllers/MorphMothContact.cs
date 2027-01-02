@@ -74,7 +74,7 @@ public static class MorphMothContact
                 0x25 => 127,
                 _ => 1
             },
-            5 => column switch { 4 => 8, 7 => Reflect, 0x1D => 1, _ => 0 },
+            5 => X2BossResistance.DuringFlash(column),
             0 => Reflect,
             _ => 0
         };

@@ -51,6 +51,35 @@ public sealed class X2OstrichShaftTests
     }
 
     [Theory]
+    [InlineData(false, 7781)]
+    [InlineData(true, 7835)]
+    public void BoardingReleasesTheFiringPoseWithoutChangingWeapon(bool special, int x)
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        var rocket = EnterShaft(stage);
+        var game = stage.Game;
+        var player = game.Player;
+        if (special)
+        {
+            Assert.True(game.TryUnlockWeapon(BaseEngine.MagnetMineWeaponId));
+            Assert.True(game.TrySelectWeapon(BaseEngine.MagnetMineWeaponId));
+        }
+        player.Origin = (x, 4963);
+        player.Velocity = Vector.NULL_VECTOR;
+        stage.Tick(Keys.SHOT);
+        Assert.True(player.Shooting);
+        Drive(stage, Keys.NONE, 15, () => rocket.Control.Mode == Flight.Countdown);
+        for (int tick = 0; tick < 119; tick++)
+        {
+            stage.Tick();
+            Assert.True(player.InputLocked);
+            Assert.False(player.Shooting);
+            Assert.Equal("Stand", player.CurrentAnimationName);
+            Assert.Equal(special ? BaseEngine.MagnetMineWeaponId : null, game.SelectedSpecialWeapon?.Id);
+        }
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void TheShaftBlocksBothSidesAndTheNoseDoesNotLaunch(bool limited)

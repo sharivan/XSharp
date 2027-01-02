@@ -68,11 +68,22 @@ public static partial class PlayerWeaponExtractor
         int table=aura?0x05A1AA:0x05A139;
         var pose=CapsuleWaitArtExporter.ReadRawPose(rom,table,image,6,!aura ? image switch {13=>12,15=>14,_=>(int?)null}:null);
         if(aura || image==6) return pose;
-        // Root initialization selects image6 before the outgoing, impact and
-        // ground-child scripts. Their partial DMA uploads retain its other tiles.
-        var launch=CapsuleWaitArtExporter.ReadRawPose(rom,table,6,6); bool inherited=false;
-        for(int i=0;i<pose.Available.Length;i++) if(!pose.Available[i] && launch.Available[i])
-        {pose.Available[i]=true;pose.Tiles[i]=launch.Tiles[i];inherited=true;}
-        return inherited ? pose with{InheritedImage=pose.InheritedImage??6,Uploads=launch.Uploads.Concat(pose.Uploads).ToArray()} : pose;
+        // The last impact frame reloads only $38..3D. Its lone $2B cell
+        // survives from image 14 through 15 (no upload), not from launch.
+        int previous = image == 16 ? 14 : 6;
+        var resident = CapsuleWaitArtExporter.ReadRawPose(rom, table, previous, 6);
+        bool inherited = false;
+        for (int i = 0; i < pose.Available.Length; i++)
+        {
+            if (pose.Available[i] || !resident.Available[i]) continue;
+            pose.Available[i] = true;
+            pose.Tiles[i] = resident.Tiles[i];
+            inherited = true;
+        }
+        return inherited ? pose with
+        {
+            InheritedImage = pose.InheritedImage ?? previous,
+            Uploads = resident.Uploads.Concat(pose.Uploads).ToArray()
+        } : pose;
     }
 }

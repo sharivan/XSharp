@@ -227,7 +227,7 @@ public sealed class Mechaniloid : Boss, IBackgroundScrollSource, ICameraShakeSou
         {
             HitResponse = HitResponse.ACCEPT;
             ContactDamage = 2;
-            CheckOriginalWeapons();
+            SnesObjectPoolController.FirstX2PlayerWeapon(this, includeOtherWeapons: true)?.Hit(this);
             if (!Control.Defeated && IntersectsHitboxes(player)) Hurt(player, ContactDamage);
         }
         // The linked actor scan comes before the small effects. This also

@@ -197,13 +197,7 @@ public sealed class FlameStag : X2Maverick, ICameraShakeSource
         if (pendingHit == null && Contact.CanScanWeapons(!outside, dead, Control.Health))
         {
             HitResponse = HitResponse.ACCEPT;
-            foreach (var actor in Engine.Entities)
-            {
-                if (actor is not Weapon { Alive: true, MarkedToRemove: false } shot ||
-                    shot.Shooter != player || !shot.CanHit(this)) continue;
-                shot.Hit(this);
-                break;
-            }
+            SnesObjectPoolController.FirstX2PlayerWeapon(this, includeOtherWeapons: true)?.Hit(this);
         }
         var hit = pendingHit;
         pendingHit = null;

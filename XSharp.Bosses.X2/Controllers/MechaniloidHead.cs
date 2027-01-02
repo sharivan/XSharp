@@ -10,7 +10,7 @@ public sealed partial class MechaniloidControl
     private int debrisX, debrisY, debrisSpeedX, debrisSpeedY;
     private bool bounced, retired;
     public int Receiver => Flash == 0 ? 3 : 5;
-    public byte Response(int column) => Flash != 0 ? WireSpongeContact.Response(5, column) : MechaniloidArt.Response(column);
+    public byte Response(int column) => Flash != 0 ? X2BossResistance.DuringFlash(column) : MechaniloidArt.Response(column);
 
     // The target is the independent $0A role, never the meter owner.
     public bool Hit(int remaining)

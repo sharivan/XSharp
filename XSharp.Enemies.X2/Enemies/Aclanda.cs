@@ -233,7 +233,9 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
 
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
     {
-        return attacker switch
+        // $29:AEAB and $29:B174 select different rows on the two actors.
+        var row = IsHead ? X2CommonDamage.ClassTwo : X2CommonDamage.ClassThree;
+        return X2CommonDamage.Resolve(row, attacker, damage) ?? attacker switch
         {
             BusterLemon lemon => lemon.DashLemon ? 5 : 3,
             BusterSemiCharged => 5,

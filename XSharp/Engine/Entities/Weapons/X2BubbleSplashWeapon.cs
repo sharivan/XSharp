@@ -231,8 +231,7 @@ public sealed class X2BubbleSplashWeapon : X2SpecialWeapon, INativeWeaponAttack
         base.OnHit(enemy, damage);
         if (Emitter) return;
         phase = Phase.Pop;
-        if (enemy.Invincible || damage <= 0 || damage < enemy.Health)
-            Damage = 0;
+        RegisterHit(enemy, damage);
     }
 
     public override void Reflect()

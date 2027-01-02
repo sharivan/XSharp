@@ -119,13 +119,10 @@ public sealed class X2StrikeChainWeapon : X2SpecialWeapon, INativeWeaponAttack, 
     {
         if (!control.CanDamage) return;
         base.OnHit(enemy, damage);
-        if (!enemy.Invincible && damage > 0 && enemy.Health <= damage)
-        {
+        if (!RegisterHit(enemy, damage).Inhibit)
             control.HitLethal();
-            return;
-        }
-        control.Hit();
-        Damage = 0;
+        else
+            control.Hit();
     }
     public override void Reflect()
     {

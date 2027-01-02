@@ -19,6 +19,9 @@ public sealed class PararoidR5 : ContentEnemy
         get;
     } = new(typeof(PararoidR5), new(EnemyMotion.Stationary, EnemyAttack.None,
         EnemyDefense.Normal, Health: 5, Damage: 2, Speed: 1.25, Gravity: 0.1875, Range: 120, Period: 90, Active: 32, JumpSpeed: 4, ShotSpeed: 3), nativeAnimation: true);
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        X2CommonDamage.Resolve(X2CommonDamage.ClassOne, attacker, damage) ?? base.GetWeaponDamage(attacker, damage);
+
     public override EnemyDefinition Definition => Data;
     public override bool CanBeCrystallized => true; // $01:B4A9 selects row1, response01.
     public override bool UsesGenericController => false;

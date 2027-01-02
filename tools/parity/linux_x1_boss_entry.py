@@ -14,7 +14,13 @@ local plant=@PLANT@
 local defeat=@DEFEAT@
 local rematch=@REMATCH@
 local approach=@APPROACH@
+local armor=@ARMOR@
+local equipped=armor~=0
+local armoredChest=armor%8>=4
 local finish=rematch and defeat
+local leaving=@EXIT@
+local last=approach and 1352 or leaving and 3150 or finish and 2587 or rematch and (equipped and not armoredChest and 2150 or 2230)
+           or defeat and 2879 or plant and 2596 or 2525
 local function main()
  client.SetSoundOn(false)
  client.speedmode(100)
@@ -38,7 +44,8 @@ local function main()
    video:write(string.char(table.unpack(values,p,math.min(p+255,count+base-1))))
   end
  end
- for n=1,(approach and 1352 or finish and 2587 or rematch and 2230 or defeat and 2879 or plant and 2596 or 2525) do
+ for n=1,last do
+  if equipped and n==731 then memory.write_u8(0x1f99,armor,"WRAM") end
   if n==708 then memory.write_u8(0x1f7a,rematch and 11 or plant and 6 or 4,"WRAM") end
   if n==(rematch and 730 or plant and 1310 or 1319) then memory.write_u8(0x1f81,2,"WRAM") end
   if defeat and n==(finish and 2069 or 2336) then
@@ -48,7 +55,7 @@ local function main()
   local right=n>=1050 and n<=(plant and 1890 or 2430)
   local left=@LEFT@ and n>=2444 and n<=2454
   if rematch then
-   right=(n>=1000 and n<=1042) or (n>=1139 and n<=1399)
+   right=(n>=1000 and n<=1042) or (n>=1139 and n<=1399) or (leaving and n>=2587)
    left=n>=1050 and n<=1125
   end
   joypad.set({Y=defeat and n==(finish and 2046 or 2340),Start=n>=260 and n<=670 and n%10==0,Right=right,Left=left},1)
@@ -86,9 +93,14 @@ local function main()
      row[#row+1]=active and w(slot+8)*256+b(slot+7) or -1
     end
    end
-   if finish and n>=2046 then
+   if leaving then
+    if n>=2587 then record("WRAM",0x700,544) record("WRAM",0xba8,160) end
+   elseif finish and n>=2046 then
     record("WRAM",0x700,544)
     record("WRAM",0x1928,992)
+   elseif equipped then
+    row[#row+1]=b(0x1f99)
+    if n>=2050 then record("WRAM",0x700,544) record("WRAM",0xba8,160) end
    elseif n>=2054 and n<=2061 then record("WRAM",0x300,512) end
   end
   f:write(table.concat(row,","),"\n")
@@ -99,7 +111,7 @@ local function main()
    record("WRAM",0x1928,992)
    client.screenshot(out.."body-"..n..".png")
   end
-  if (rematch and n>=(finish and 2046 or 1612)) or (plant and not defeat and ((n>=1890 and n<=2120) or (n>=2472 and n<=2595))) or
+  if (rematch and n>=(leaving and 2587 or finish and 2046 or equipped and 2050 or 1612)) or (plant and not defeat and ((n>=1890 and n<=2120) or (n>=2472 and n<=2595))) or
      (not plant and n>=2459 and n<=2523) then client.screenshot(out.."body-"..n..".png") end
   if n%60==0 then f:flush() end
  end
@@ -446,7 +458,80 @@ def rematch_defeat_reference(folder):
     return value
 
 
-def compare(root, left, plant, defeat=False, rematch=False, approach=False):
+def exit_reference(folder):
+    """Continue with Right through the three gate rows and the next pool."""
+    from PIL import Image
+
+    trace = [list(map(int, line.split(","))) for line in (folder / "probe.csv").read_text().splitlines()]
+    require(len(trace) == 3150 and all(len(r) == 48 and r[0] == n and r[5] == 11 and
+                                      r[6] == (2 if n < 2673 else 3)
+                                      for n, r in enumerate(trace[2585:], 2586)), "Changed exit checkpoint")
+    rows = [r for r in trace[2586:-1] if r[14] != trace[r[0] - 2][14]]
+    require(len(rows) == 555 and rows[0][0] == 2594 and rows[-1][0] == 3149 and
+            all(r[14] == (86 + i) % 256 for i, r in enumerate(rows)), "Changed exit holds")
+    state, screen = sha256(), sha256()
+    quantize = bytes(i & 248 for i in range(256))
+    for r in rows:
+        state.update(pack("<7i", r[42], r[14], 256 * r[7] + r[22], 256 * r[8] + r[23], r[11], r[12], r[16] & 127))
+        with Image.open(folder / f"body-{r[0] + 1}.png") as im:
+            require(im.size == (256, 224) and im.mode == "RGB", "Unexpected Snes9x format")
+            screen.update(im.tobytes().translate(quantize))
+    require(state.hexdigest().upper() == "1E77CE1310864833C963684B61342A7F923E5CD2BBF10A72E0D68A45C16085FC",
+            "Different movement or camera after the rematch")
+    value = screen.hexdigest().upper()
+    require(value == "8539FE9E05833F710403C37DB8EB20ABD72A164E6931D6EC3617F1B75421348E",
+            f"Different rematch exit: {value}")
+    return value
+
+
+def armor_reference(folder, armor):
+    """The chest changes both the entrance and the first attack. Compare consecutive visits."""
+    from PIL import Image
+    trace = [list(map(int, line.split(","))) for line in (folder / "probe.csv").read_text().splitlines()]
+    end = 2230 if armor & 4 else 2150
+    require(len(trace) == end and all(len(r) == 49 and r[0] == n and r[5:7] == [11, 2] and r[48] == armor
+                                     for n, r in enumerate(trace[730:], 731)), "Different equipment or route")
+    visits, expected, picture = {
+        1: (100, "B3BDDFE9B9880C079DA48111B709C08F39CAA2025543C67382016A887DCA863B",
+            "25F4298653B9AA4D00C700945EDC75B9A71EDB391133F403170DB52C8F3E601E"),
+        2: (100, "40546642B0986D7F3FCC82E87A7999FE39EE5785B2413D5D43365F2CA1A2190E",
+            "E957BA1FE273068E173597304BC06EC2A3397A4D5287FD01FB2BE9EB9A7A5448"),
+        8: (100, "40546642B0986D7F3FCC82E87A7999FE39EE5785B2413D5D43365F2CA1A2190E",
+            "C5D0EC52270E038C798675CD8F6F437A0E2C850D557EAB61115F71B490F55B87"),
+        4: (176, "069A82173327CB34218FFCC44867BF27381D1D0A741A839C6DB03EFA9D612B8A",
+            "F35173C83702EAFCF1A9A88974326C40269F81BEF249BD54E644F5185B68FF80"),
+        15: (177, "79ED183D21BFF1271D1B63861B8CC36A0176B6112811C090EB7270C399228CDD",
+            "1A4A085FD7CBA083CFFDD8002BEE0D90A53E9EA9C1CEF16E3089E67187665EC6"),
+        5: (176, "069A82173327CB34218FFCC44867BF27381D1D0A741A839C6DB03EFA9D612B8A",
+            "04C02C929B87F5A881D4CBE88C40CDCB7A3111C86ECB77E5BEA640EFA33209A1"),
+        6: (176, "68A4D5642A73CCAAB6887772AD887D84002E9B7B4BB28016F7EC46ABA44DB0F0",
+            "AAAAFE355908C64F44FD2E897FCEB608E6EB41D48F543306D0CC3312A2D98D81"),
+        12: (176, "2A113D68BBFF96F5604FF068A9B5FC9AC4C629FD999A144279BDD0EB54E8CF61",
+            "4089118B3C3223161734CF4F57249264FD34747EFD7A948AD9F0421E13B8C906"),
+    }[armor]
+    data = (folder / "release.bin").read_bytes()
+    require(len(data) == (end - 2049) * 704, "Incomplete OAM or player records")
+    if armor == 4:
+        # n2108 leaves the recoil against the wall. The action lock
+        # outlasts the impact and prevents a second request for $36.
+        def field(n, offset):
+            return data[(n - 2050) * 704 + 544 + offset]
+        require(field(2108, 0x5E) == 6 and all(field(n, 2) == 0 and field(n, 0x8A) == 8
+                for n in range(2108, 2169)) and field(2169, 0x8A) == 0, "Different post-hit protection")
+    state, screen = sha256(), sha256()
+    quantize = bytes(i & 248 for i in range(256))
+    for r in trace[2049:2049 + visits]:
+        state.update(pack("<8i", r[42], r[14], r[7] * 256 + r[22], r[8] * 256 + r[23],
+                          r[16] & 127, r[31], r[19], r[20]))
+        with Image.open(folder / f"body-{r[0] + 1}.png") as im:
+            require(im.size == (256, 224) and im.mode == "RGB", "Unexpected Snes9x format")
+            screen.update(im.tobytes().translate(quantize))
+    require(state.hexdigest().upper() == expected, "Different armored contact route")
+    require(screen.hexdigest().upper() == picture, "Different equipped recoil")
+    return expected
+
+
+def compare(root, left, plant, defeat=False, rematch=False, approach=False, armor=0, leaving=False):
     normal, paused = root / "normal", root / "paused"
     require((normal / "probe.csv").read_bytes() == (paused / "probe.csv").read_bytes(),
             "Different WRAM traces")
@@ -471,8 +556,12 @@ def compare(root, left, plant, defeat=False, rematch=False, approach=False):
     frames = (*range(1890, 2121), *range(2472, 2596)) if plant else range(2459, 2524)
     if rematch:
         frames = range(2046, 2588) if defeat else range(1612, 2231)
+        if leaving:
+            frames = range(2587, 3151)
+        elif armor:
+            frames = range(2050, 2231 if armor & 4 else 2151)
         require((normal / "release.bin").read_bytes() == (paused / "release.bin").read_bytes(),
-                "Different discharge palettes")
+                "Different rematch records")
     elif defeat:
         frames = range(2362, 2880)
         require((normal / "defeat.bin").read_bytes() == (paused / "defeat.bin").read_bytes(),
@@ -480,6 +569,10 @@ def compare(root, left, plant, defeat=False, rematch=False, approach=False):
     for n in frames:
         name = f"body-{n}.png"
         require((normal / name).read_bytes() == (paused / name).read_bytes(), f"Different display at {n}")
+    if leaving:
+        return exit_reference(normal)
+    if armor:
+        return armor_reference(normal, armor)
     if rematch:
         return rematch_defeat_reference(normal) if defeat else rematch_reference(normal)
     if defeat:
@@ -502,6 +595,10 @@ def main():
                        help="Set Mandrill to 1 HP and fire once during the leap")
     route.add_argument("--rematch-defeat", action="store_true",
                        help="Reach the rematch from checkpoint 2 and land a lethal lemon during the discharge")
+    route.add_argument("--rematch-exit", action="store_true",
+                       help="Continue through the fortress gate to CP3 and the pool")
+    route.add_argument("--rematch-armor", type=int, choices=(1, 2, 4, 5, 6, 8, 12, 15), default=0,
+                       help="Set the X1 equipment byte at CP2 and check the first Mandrill attack")
     route.add_argument("--mandrill-rematch", action="store_true", help="Walk from fortress CP2 to Mandrill")
     route.add_argument("--fortress-approach", action="store_true", help="Check both hits before the rematch door")
     route.add_argument("--left", action="store_true", help="Turn around before Mammoth lands")
@@ -509,6 +606,8 @@ def main():
     parser.add_argument("--emulator", type=Path)
     parser.add_argument("--rom", type=Path)
     args = parser.parse_args()
+    defeat = args.mandrill_defeat or args.rematch_defeat or args.rematch_exit
+    rematch = args.mandrill_rematch or args.rematch_defeat or args.rematch_exit or bool(args.rematch_armor)
     root = private(args.root)
     if not args.verify:
         require(args.emulator and args.rom, "Supply --emulator and --rom for capture")
@@ -519,14 +618,16 @@ def main():
             folder = root / mode
             script = SCRIPT.replace("@ROOT@", folder.as_posix()).replace("@LEFT@", str(args.left).lower())
             script = script.replace("@PLANT@", str(args.mandrill or args.mandrill_defeat).lower())
-            script = script.replace("@DEFEAT@", str(args.mandrill_defeat or args.rematch_defeat).lower())
-            script = script.replace("@REMATCH@", str(args.mandrill_rematch or args.rematch_defeat or args.fortress_approach).lower())
+            script = script.replace("@DEFEAT@", str(defeat).lower())
+            script = script.replace("@EXIT@", str(args.rematch_exit).lower())
+            script = script.replace("@REMATCH@", str(rematch or args.fortress_approach).lower())
+            script = script.replace("@ARMOR@", str(args.rematch_armor))
             script = script.replace("@APPROACH@", str(args.fortress_approach).lower())
             script = script.replace("@PAUSED@", str(mode == "paused").lower())
             capture(folder, args.emulator.resolve(), None, args.rom.resolve(), None, "X1", "normal", 450,
                     script_text=script, x11_shm=False)
-    print(compare(root, args.left, args.mandrill, args.mandrill_defeat or args.rematch_defeat,
-                  args.mandrill_rematch or args.rematch_defeat, args.fortress_approach))
+    print(compare(root, args.left, args.mandrill, defeat,
+                  rematch, args.fortress_approach, args.rematch_armor, args.rematch_exit))
 
 
 if __name__ == "__main__":

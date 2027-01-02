@@ -32,19 +32,19 @@ internal static class MandrillContact
 
     internal static readonly X1TerrainCollider Spark = new(0, 0, 5, 5, 4);
 
-    // $86:CFB8 and the four traverse shapes at $86:CFBD, indexed by the
-    // *new* marker. The preceding marker determines whether the stride occurs.
+    // $84:91BE reads bytes +5..9 of the temporary descriptor.
+    // The weapon check later replaces it with a separate contact box.
     internal static X1TerrainCollider Collider(Phase state, byte marker) => state switch
     {
-        Phase.DashRun => new(-29, -28, 12, 15, 0),
+        Phase.DashRun => new(-24, -4, 24, 7, 3),
         Phase.Traverse => (marker & 3) switch
         {
-            0 => new(0, 0, 18, 29, 8),
-            1 => new(-16, -27, 12, 15, 0),
-            2 => new(-16, -23, 12, 15, 0),
-            _ => new(-20, -27, 12, 15, 0)
+            0 => new(-16, -27, 12, 15, 0),
+            1 => new(-16, -23, 12, 15, 0),
+            2 => new(-20, -27, 12, 15, 0),
+            _ => new(-29, -28, 12, 15, 0)
         },
-        _ => new(0, 0, 18, 29, 0)
+        _ => new(0, 0, 18, 29, 8)
     };
 
     internal static Vector Position(int x, int y) =>

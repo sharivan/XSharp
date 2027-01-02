@@ -12,6 +12,9 @@ Press Disposer, Volt Kurageil, Goliath, Doctor Doppler, o Splash Jump e as duas 
 A [continuação](prioridades-2027-01-02.md#continuação-dos-relatos-de-0201) acompanha chuva, paleta, pilares, pulso, ataques e áudio de Vile e o fade de Doppler.
 A mesma lista registra o boss rush, Kaiser, diálogos, colisões, HUD,
 ácido, textos da engine, carrinho, fábrica, D-Rex e os relatos mais recentes.
+O [item 32](prioridades-2027-01-02.md#item-32--penetração-das-armas-em-x2) acompanha as três gravações de contato de armas em X2.
+O [item 33](prioridades-2027-01-02.md#item-33--sala-final-de-x1) descreve a sala final de X1 e os limites atuais de B353.
+O [item 34](prioridades-2027-01-02.md#item-34--buster-duplo-de-x2) registra as medições do buster duplo nos oito Mavericks de X2.
 Os itens 22 a 25 cobrem o contra-ataque de Armadillo, a derrota de Mandrill,
 os sensores de Sigma III e as poses de atordoamento nos quatro perfis.
 Ver [Mandrill e veículos](prioridades-2027-01-02.md#mandrill-e-veículos-em-0201) para a nova validação de B321–B323 e B238–B243.
@@ -39,12 +42,21 @@ inclui o impacto em X e o relógio desde o checkpoint. A nova comparação
 cobre [os dois impactos antes da porta](prioridades-2027-01-02.md#b321--os-dois-impactos-antes-da-porta),
 [o recuo sem máscara](prioridades-2027-01-02.md#b322--recuo-completo-na-revanche)
 e [a derrota durante a descarga](prioridades-2027-01-02.md#b323--golpe-final-durante-a-descarga-na-fortaleza).
-Retomar pelas peças de armadura durante o recuo e pela saída da sala.
+O [contato com a armadura de X1](prioridades-2027-01-02.md#b321b323--contato-com-a-armadura-de-x1)
+confere oito combinações e 1.181 telas. A [saída da revanche](prioridades-2027-01-02.md#b323--da-saída-da-revanche-ao-terceiro-checkpoint)
+confere 555 passos e distingue as assinaturas de verde dos dois núcleos.
 As [duas passagens da moto](prioridades-2027-01-02.md#b243--duas-passagens-completas-pela-rampa)
 comparam 79 telas, com e sem o tiro na rampa. A [passagem com impulso](prioridades-2027-01-02.md#b242-e-b243--impulso-e-segundo-crash-roader)
 acrescenta 102 telas. A [troca de moto](prioridades-2027-01-02.md#b243--troca-de-moto-e-máquina-de-areia)
-confere a lógica até depois da máquina de areia. Retomar pelas telas do
-segundo percurso, pelos demais comandos e pela mistura sonora de B242.
+confere a lógica até depois da máquina de areia. A [tempestade na segunda moto](prioridades-2027-01-02.md#b243--tempestade-na-segunda-moto)
+tem 108 telas de referência. Com o [embarque](prioridades-2027-01-02.md#b243--embarque-e-rampas-consecutivas-na-segunda-moto)
+o [recuo](prioridades-2027-01-02.md#b243--recuo-a-pé-entre-a-queda-e-o-embarque),
+e o [redemoinho](prioridades-2027-01-02.md#b243--redemoinho-e-choque-com-a-máquina-de-areia),
+a comparação cobre 249 telas distintas. Retomar pelas colunas em
+1487–1489, pela mão em 1547, pelos comandos alternativos e pelo áudio.
+Ver [Speed Burner](prioridades-2027-01-02.md#itens-26-e-27--impacto-e-altura-do-speed-burner)
+e [Ostrich](prioridades-2027-01-02.md#itens-28-a-31--ostrich) para os itens 26 a 31.
+Seguem pendentes as demos de penetração e a luta final de X1 em B353.
 Seguir a ordem de envio nos demais casos, antes das demos.
 A meta segue ativa com publicação de hora em hora no início da hora UTC.
 

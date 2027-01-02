@@ -3,7 +3,9 @@ using System.Reflection;
 using System.Security.Cryptography;
 using XSharp.Bosses.X1;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Games;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Enemies.DigLabour;
 using XSharp.Engine.Players;
@@ -113,12 +115,7 @@ public sealed class X1MandrillStageTests
         // first walk. The shaft, both hits and the door use pad input alone.
         for (int n = 686; n <= 1607; n++)
         {
-            stage.Tick(n switch
-            {
-                >= 1000 and <= 1042 or >= 1139 and <= 1399 => Keys.RIGHT,
-                >= 1050 and <= 1125 => Keys.LEFT,
-                _ => Keys.NONE
-            });
+            stage.Tick(FortressInput(n));
             // The packaged checkpoint skips the title and stage select.
             // Import only the opening gameplay seed, before X lands.
             if (n == 953) game.RNG.UpdateSeed(63635);
@@ -210,6 +207,91 @@ public sealed class X1MandrillStageTests
             Convert.ToHexString(display.GetHashAndReset()));
     }
 
+    // linux_x1_boss_entry.py --rematch-armor. Native $1F99 uses bit 1
+    // for the arms and bit 2 for the chest, unlike the equipment enum.
+    [Theory]
+    [InlineData(ArmorParts.Helmet, 433, 532,
+        "B3BDDFE9B9880C079DA48111B709C08F39CAA2025543C67382016A887DCA863B",
+        "25F4298653B9AA4D00C700945EDC75B9A71EDB391133F403170DB52C8F3E601E")]
+    [InlineData(ArmorParts.Arms, 434, 533,
+        "40546642B0986D7F3FCC82E87A7999FE39EE5785B2413D5D43365F2CA1A2190E",
+        "E957BA1FE273068E173597304BC06EC2A3397A4D5287FD01FB2BE9EB9A7A5448")]
+    [InlineData(ArmorParts.Legs, 434, 533,
+        "40546642B0986D7F3FCC82E87A7999FE39EE5785B2413D5D43365F2CA1A2190E",
+        "C5D0EC52270E038C798675CD8F6F437A0E2C850D557EAB61115F71B490F55B87")]
+    [InlineData(ArmorParts.Body, 437, 612,
+        "069A82173327CB34218FFCC44867BF27381D1D0A741A839C6DB03EFA9D612B8A",
+        "F35173C83702EAFCF1A9A88974326C40269F81BEF249BD54E644F5185B68FF80")]
+    [InlineData(ArmorParts.Helmet | ArmorParts.Arms | ArmorParts.Body | ArmorParts.Legs, 436, 612,
+        "79ED183D21BFF1271D1B63861B8CC36A0176B6112811C090EB7270C399228CDD",
+        "1A4A085FD7CBA083CFFDD8002BEE0D90A53E9EA9C1CEF16E3089E67187665EC6")]
+    [InlineData(ArmorParts.Body | ArmorParts.Helmet, 437, 612,
+        "069A82173327CB34218FFCC44867BF27381D1D0A741A839C6DB03EFA9D612B8A",
+        "04C02C929B87F5A881D4CBE88C40CDCB7A3111C86ECB77E5BEA640EFA33209A1")]
+    [InlineData(ArmorParts.Body | ArmorParts.Arms, 437, 612,
+        "68A4D5642A73CCAAB6887772AD887D84002E9B7B4BB28016F7EC46ABA44DB0F0",
+        "AAAAFE355908C64F44FD2E897FCEB608E6EB41D48F543306D0CC3312A2D98D81")]
+    [InlineData(ArmorParts.Body | ArmorParts.Legs, 436, 611,
+        "2A113D68BBFF96F5604FF068A9B5FC9AC4C629FD999A144279BDD0EB54E8CF61",
+        "4089118B3C3223161734CF4F57249264FD34747EFD7A948AD9F0421E13B8C906")]
+    public void EquippedRematchUsesTheOriginalContactAndRecoil(ArmorParts parts, int first, int last,
+        string expected, string screen)
+    {
+        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true)
+            { ProfileOverride = PlayerProfile.X1Strict };
+        var game = stage.Game;
+        var raster = X2StageRaster.Attach(game);
+        stage.LoadX1(11, 2, levelTest: true);
+        game.EquipArmor(ArmorLoadout.FromParts(parts, OriginalGame.X1));
+        var boss = Assert.Single(game.Entities.OfType<Mandrill>());
+        using var pixels = new MandrillPixels(game, raster);
+        bool chest = parts.HasFlag(ArmorParts.Body);
+        bool extraRefresh = chest && (parts & (ArmorParts.Legs | ArmorParts.Arms)) != 0;
+        bool full = parts == (ArmorParts.Helmet | ArmorParts.Body | ArmorParts.Arms | ArmorParts.Legs);
+        for (int n = 686; n <= (chest ? 1604 : 1607); n++)
+        {
+            // The video clock advances during equipment transfers.
+            // Only send the next pad input on an actual player visit.
+            if (extraRefresh && n == 1129 || full && n is 1133 or 1138) continue;
+            stage.Tick(FortressInput(n));
+            if (n == 953) game.RNG.UpdateSeed(63635);
+        }
+        Assert.Equal(Phase.FadeIn, boss.Control.State);
+        using var logic = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        using var display = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        Span<byte> row = stackalloc byte[32];
+        var player = game.Player;
+        for (int t = 2; t <= last; t++)
+        {
+            stage.Tick();
+            if (t < first) continue;
+            BinaryPrimitives.WriteInt32LittleEndian(row, game.RNG.Value);
+            BinaryPrimitives.WriteInt32LittleEndian(row[4..], player.X1LogicCounter);
+            BinaryPrimitives.WriteInt32LittleEndian(row[8..], player.Origin.X.RawValue >> 8);
+            BinaryPrimitives.WriteInt32LittleEndian(row[12..], player.Origin.Y.RawValue >> 8);
+            BinaryPrimitives.WriteInt32LittleEndian(row[16..], player.Health.Floor());
+            BinaryPrimitives.WriteInt32LittleEndian(row[20..], boss.Health.Floor());
+            BinaryPrimitives.WriteInt32LittleEndian(row[24..], boss.PixelOrigin.X.Floor());
+            BinaryPrimitives.WriteInt32LittleEndian(row[28..], boss.PixelOrigin.Y.Floor());
+            logic.AppendData(row);
+            display.AppendData(raster.Present());
+            if (parts == ArmorParts.Body && t is >= 495 and <= 555)
+            {
+                Assert.Equal(0, player.X1StaggerRemaining);
+                Assert.True(player.Standing);
+            }
+        }
+        Assert.Equal(expected, Convert.ToHexString(logic.GetHashAndReset()));
+        Assert.Equal(screen, Convert.ToHexString(display.GetHashAndReset()));
+    }
+
+    private static Keys FortressInput(int n) => n switch
+    {
+        >= 1000 and <= 1042 or >= 1139 and <= 1399 => Keys.RIGHT,
+        >= 1050 and <= 1125 => Keys.LEFT,
+        _ => Keys.NONE
+    };
+
     private static void CheckRematchDefeat(PackagedStage stage, Mandrill boss, X2StageRaster raster)
     {
         var game = stage.Game;
@@ -247,8 +329,45 @@ public sealed class X1MandrillStageTests
             Convert.ToHexString(seeds.GetHashAndReset()));
         Assert.Equal("2D2412C529F74725438CEEC956C3449A9482F32FC783D3818C377E99E75E725C",
             Convert.ToHexString(screen.GetHashAndReset()));
-        stage.Tick();
-        Assert.False(boss.Alive);
+        CheckRematchExit(stage, boss, raster);
+    }
+
+    private static void CheckRematchExit(PackagedStage stage, Mandrill boss, X2StageRaster raster)
+    {
+        // --rematch-exit keeps Right held through the gate, the camera
+        // descent, the wall landing and the first Gulpfer suction cycle.
+        var game = stage.Game;
+        var player = game.Player;
+        using var state = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        using var screen = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        Span<byte> sample = stackalloc byte[28];
+        for (int t = 957; t <= 1511; t++)
+        {
+            stage.Tick(Keys.RIGHT);
+            Assert.False(boss.Alive);
+            Assert.Equal(t < 1036 ? 2 : 3, game.CurrentCheckpoint.Point);
+            if (t == 1233)
+            {
+                Assert.Equal(PlayerState.STAND, player.State);
+                Assert.Equal<byte?>(3, player.X1RequestPresentation?.Image);
+                Assert.Equal<byte?>(2, player.X1MovementRequestTicks);
+            }
+            BinaryPrimitives.WriteInt32LittleEndian(sample, game.RNG.Value);
+            BinaryPrimitives.WriteInt32LittleEndian(sample[4..], player.X1LogicCounter);
+            BinaryPrimitives.WriteInt32LittleEndian(sample[8..], player.Origin.X.RawValue >> 8);
+            BinaryPrimitives.WriteInt32LittleEndian(sample[12..], player.Origin.Y.RawValue >> 8);
+            BinaryPrimitives.WriteInt32LittleEndian(sample[16..], game.Camera.Left.Floor());
+            BinaryPrimitives.WriteInt32LittleEndian(sample[20..], game.Camera.Top.Floor());
+            BinaryPrimitives.WriteInt32LittleEndian(sample[24..], player.Health.Floor());
+            state.AppendData(sample);
+            var rgb = raster.Present();
+            for (int i = 0; i < rgb.Length; i++) rgb[i] &= 248;
+            screen.AppendData(rgb);
+        }
+        Assert.Equal("1E77CE1310864833C963684B61342A7F923E5CD2BBF10A72E0D68A45C16085FC",
+            Convert.ToHexString(state.GetHashAndReset()));
+        Assert.Equal("83190CA2271622B19F34F8D82C6D26AFD19B6818644C6599F391979DA776CC7F",
+            Convert.ToHexString(screen.GetHashAndReset()));
     }
 
     private static void CheckEntrance(PackagedStage stage, Mandrill boss, MandrillPixels pixels, string? expected = null,
@@ -376,9 +495,12 @@ public sealed class X1MandrillStageTests
     }
 
     [Theory]
-    [InlineData(false, Phase.ClimbRise)]
-    [InlineData(true, Phase.Impact)]
-    public void FortressRematchAcceptsTheLastBusterShotAndRunsTheDefeatHold(bool strict, Phase lethalFrom)
+    [InlineData(false, 0, 0, Phase.Recovery)]
+    [InlineData(true, 0, 0, Phase.DashRun)]
+    [InlineData(false, 0, 7, Phase.ClimbRise)]
+    [InlineData(true, 2, 2, Phase.Impact)]
+    public void FortressRematchAcceptsTheLastBusterShotAndRunsTheDefeatHold(
+        bool strict, int shotOffset, int finalOffset, Phase lethalFrom)
     {
         using var stage = new PackagedStage(strict, keepFrames: true, nativeCameraBounds: true)
             { ProfileOverride = strict ? PlayerProfile.X1Strict : PlayerProfile.X1 };
@@ -431,7 +553,9 @@ public sealed class X1MandrillStageTests
             player.Invincible = true;
             Keys keys = player.Origin.X < boss.Origin.X - 24 ? Keys.RIGHT :
                 player.Origin.X > boss.Origin.X + 24 ? Keys.LEFT : Keys.NONE;
-            stage.Tick(t % 9 == 0 ? keys | Keys.SHOT : keys);
+            // Vary only the pad cadence to reach both sides of each transition.
+            int offset = boss.Control.Health == 1 ? finalOffset : shotOffset;
+            stage.Tick(t % 9 == offset ? keys | Keys.SHOT : keys);
             foreach (var shot in game.Entities.OfType<MandrillShot>())
             {
                 if (shot.Ice || !shot.Visible || !shot.Alive || shot.MarkedToRemove) continue;
@@ -614,9 +738,13 @@ public sealed class X1MandrillStageTests
             Assert.True(actor.Visible);
             var full = raster.Present().ToArray();
             byte[] without;
-            actor.Visible = false;
+            // Keep the actor in the OBJ scanline budget. Removing the
+            // actor also changes which explosions fit on the same row.
+            var animation = actor.CurrentAnimation;
+            Assert.True(animation.Visible);
+            animation.Visible = false;
             try { without = raster.Present().ToArray(); }
-            finally { actor.Visible = true; }
+            finally { animation.Visible = true; }
             // The Impact rematch can end while the camera is still shaking.
             // Isolated sprites use the logical camera, the scene uses the shaken one.
             var offset = game.WorldShakeOffset;

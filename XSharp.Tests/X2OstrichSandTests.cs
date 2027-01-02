@@ -19,6 +19,28 @@ namespace XSharp.Tests;
 public partial class CommonEnemyIntegrationTests
 {
     [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    public void SandWrapsBothAxesAndDropsOddSumsBeforeExpansion(int scale)
+    {
+        byte[] page = new byte[256 * 256];
+        page[65535] = 1;
+        page[255] = 2;
+        page[0] = 3;
+        int[] tones = [0, 0x080808, 0xF8F8F8, 0x2078F0];
+        int size = 2 * scale;
+        int[] pixels = Enumerable.Repeat(unchecked((int)0xFF101010), size * size).ToArray();
+        BaseEngine.BlendOstrichSand(pixels, size, size, 2, 2, page, tones, 255, -1);
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                int rgb = y < scale ? (x < scale ? 0x080808 : 0x101010)
+                    : x < scale ? 0x848484 : 0x184284;
+                Assert.Equal(unchecked((int)0xFF000000) | rgb, pixels[y * size + x]);
+            }
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void X2OstrichSandReadsTheTwoResidentBanksAndTheRepeatedPage(bool mounted)

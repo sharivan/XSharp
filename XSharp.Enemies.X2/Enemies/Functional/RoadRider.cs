@@ -70,6 +70,9 @@ public sealed class RoadRider : ContentEnemy, INativeRecoilContact
         if (!RoadRiderPilot.Attach(this)) RetireForProximity();
     }
 
+    internal ushort BodyAddress => Engine.UseOriginalObjectSlots
+        ? X2EnemyFactories.EnsureDispatcher(Engine).LinkedEnemyAddress(this) : (ushort)0;
+
     private int PlayerX => Engine.Player?.PixelOrigin.X.Floor() ?? Origin.X.Floor() - 1;
     private CollisionData Terrain(Vector point) =>
         Engine.World.ForegroundLayout.GetMapFrom(point + Consts.WORLD_OFFSET)?.CollisionData ?? CollisionData.NONE;
@@ -86,8 +89,9 @@ public sealed class RoadRider : ContentEnemy, INativeRecoilContact
         var chaser = Engine.Player?.MountedVehicle as RideChaser;
         if (motion.Phase == RoadRiderPhase.Driving)
         {
-            RideChaserTrail.Request(this, false);
-            if (motion.GroundContact && chaser != null) RideChaserTrail.Request(this, true);
+            ushort owner = BodyAddress;
+            RideChaserTrail.Request(this, false, owner);
+            if (motion.GroundContact && chaser != null) RideChaserTrail.Request(this, true, owner);
         }
         motion.Advance(PlayerX, Terrain, chaser?.Boosted == true);
         Sync();
@@ -137,22 +141,7 @@ public sealed class RoadRider : ContentEnemy, INativeRecoilContact
     }
 
     // $06:F4A2, resistance row 2. Crystal Hunter (column 7) is handled by reflection.
-    internal static int? WeaponDamage(int column) => column switch
-    {
-        0 or 9 or 16 or 24 or 27 or 30 => 3,
-        1 or 6 or 10 or 12 or 20 or 35 => 5,
-        2 or 8 or 19 or 29 => 10,
-        3 => 8,
-        4 or 15 => 48,
-        5 => 4,
-        11 or 14 or 17 => 25,
-        13 or 22 or 23 or 28 => 1,
-        18 or 31 or 32 or 34 => 6,
-        21 or 33 => 2,
-        25 => 16,
-        26 => 32,
-        36 => 7,
-        37 => 127,
-        _ => null
-    };
+    internal static int? WeaponDamage(int column) =>
+        (uint)column < X2CommonDamage.ClassTwo.Length && X2CommonDamage.ClassTwo[column] != 0x80
+            ? X2CommonDamage.ClassTwo[column] : null;
 }

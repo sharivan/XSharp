@@ -197,7 +197,7 @@ internal static class LevelEntityLoader
         var openX3Doors = new HashSet<(Vector Position, bool Second)>();
         var x2CapsuleMarkers = new List<Vector>();
         var x3CapsuleMarkers = new List<Vector>();
-        var volcanoTransfers = new HashSet<Vector>();
+        var sceneryTransfers = new HashSet<(Vector Position, ushort Subtype)>();
         var crystalLights = new HashSet<Vector>();
         var spongeLightning = new HashSet<Vector>();
         Vector? ostrichSand = null;
@@ -378,10 +378,12 @@ internal static class LevelEntityLoader
                         spongeLightning.Add(marker);
                     continue;
                 }
-                if (type == 3 && package.Game == Content.OriginalGame.X2 && package.Stage == 4 &&
-                    record.GetProperty("id").GetInt32() == 2 && record.GetProperty("subtype").GetByte() == 4)
+                if (type == 3 && package.Game == Content.OriginalGame.X2 && package.Stage is 4 or 7 &&
+                    record.GetProperty("id").GetInt32() == 2 &&
+                    (package.Stage, record.GetProperty("subtype").GetByte()) is (4, 4) or (7, 6))
                 {
-                    volcanoTransfers.Add(new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32()));
+                    var position = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    sceneryTransfers.Add((position, record.GetProperty("subtype").GetByte()));
                     continue;
                 }
                 if (type == 3 && package.Game == Content.OriginalGame.X3 && record.GetProperty("id").GetInt32() == 0x4D)
@@ -708,8 +710,8 @@ internal static class LevelEntityLoader
                     sourceGame = parsed;
                 }
                 // Preserve the exported camera order. This stage program has no enemy sprite.
-                bool volcanoTransfer = id == 2 && subtype == 4 && (sourceGame == null || sourceGame == Content.OriginalGame.X2) &&
-                    volcanoTransfers.Contains(position);
+                bool sceneryTransfer = id == 2 && (sourceGame == null || sourceGame == Content.OriginalGame.X2) &&
+                    sceneryTransfers.Contains((position, subtype));
                 bool lightning = id == 0x2B && subtype == 0 && (sourceGame == null || sourceGame == Content.OriginalGame.X2) &&
                     spongeLightning.Remove(position);
                 result.Add(engine =>
@@ -717,7 +719,7 @@ internal static class LevelEntityLoader
                     if ((!sourceGame.HasValue || sourceGame == engine.CurrentGame) && !engine.StageObjectEnabled(id))
                         return;
                     Entity actor;
-                    if (volcanoTransfer && engine.CurrentGame == Content.OriginalGame.X2 &&
+                    if (sceneryTransfer && engine.CurrentGame == Content.OriginalGame.X2 &&
                         engine.Content.TryCreateEntity("logic_x2_volcano_transfer", engine, position, out var transfer))
                         actor = transfer;
                     else if (lightning && engine.CurrentGame == Content.OriginalGame.X2 &&

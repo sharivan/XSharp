@@ -57,7 +57,7 @@ public static class WireSpongeContact
         return receiver switch
         {
             9 => Ordinary[column],
-            5 => column switch { 4 => 8, 7 => Reflect, 0x1D => 1, _ => 0 },
+            5 => X2BossResistance.DuringFlash(column),
             0 => Reflect,
             _ => 0
         };

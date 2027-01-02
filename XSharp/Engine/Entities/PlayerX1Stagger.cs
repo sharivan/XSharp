@@ -30,7 +30,10 @@ public partial class Player
             _ => 1
         };
 
-    public bool X1StaggerBlocked => !Alive || Dying || NoClip || GodMode || TakingDamage || InputLocked ||
+    // +$8A remains set through the post-hit blink. A stagger neither
+    // overrides that protection nor grants protection of its own.
+    public bool X1StaggerBlocked => !Alive || Dying || NoClip || GodMode || TakingDamage ||
+        startedRecoilProtection || x1RecoilBlink || protectedDuringActorPass || InputLocked ||
         IsCaptured || MountedVehicle != null || CrossingBossDoor || spawning || teleporting || X1VictoryActive;
 
     private void RecordX1ImpactContacts()

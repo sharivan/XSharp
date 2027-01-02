@@ -47,7 +47,7 @@ public static class CrystalSnailContact
         return row switch
         {
             0 => Reflect,
-            5 => column switch { 4 => 8, 7 => Reflect, 29 => 1, _ => 0 },
+            5 => X2BossResistance.DuringFlash(column),
             7 => column switch
             {
                 3 or 5 or 6 or 19 or 29 => 2,

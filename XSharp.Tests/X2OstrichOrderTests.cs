@@ -27,7 +27,9 @@ public sealed class X2OstrichOrderTests
             // All three submit after the player, so X wins an opaque overlap.
             Assert.Equal((byte?)4, boss.ReleasedQueue);
             Assert.Equal(player.Layer, boss.Layer);
-            Assert.Equal(player.ObjectPlane, boss.ObjectPlane);
+            // The shared submission queue does not override the two
+            // projections' OBJ0 flags. Only the body rejoins X's plane.
+            Assert.Equal(boss.Runner.Active ? -2 : player.ObjectPlane, boss.ObjectPlane);
             Assert.True(boss.Priority < player.Priority);
             shadow |= boss.Runner.Active && boss.Origin.X.Floor() == player.Origin.X.Floor() &&
                 System.Math.Abs((boss.Origin.Y - player.Origin.Y).Floor()) <= 16;

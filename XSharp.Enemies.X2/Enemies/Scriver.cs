@@ -1,3 +1,4 @@
+using XSharp.Enemies.X2;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
@@ -361,6 +362,9 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>, XSharp.Enemies.X2.IX2Pla
                 System.Math.Abs(Origin.Y.Floor() + cy - box.Center.Y.Floor() - 1) < halfHeight + box.Height.Floor() / 2;
         }
     }
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        X2CommonDamage.Resolve(X2CommonDamage.ClassOne, attacker, damage) ?? base.GetWeaponDamage(attacker, damage);
 
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {

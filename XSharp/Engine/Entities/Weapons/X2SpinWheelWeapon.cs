@@ -113,11 +113,9 @@ public sealed class X2SpinWheelWeapon : X2SpecialWeapon, INativeWeaponAttack, IX
     protected override void OnHit(Enemy enemy, FixedSingle damage)
     {
         base.OnHit(enemy, damage);
-        // Both enemies and breakables notify before the HP debit.
-        bool lethal = !enemy.Invincible && damage > 0 && damage >= enemy.Health;
+        bool lethal = !RegisterHit(enemy, damage).Inhibit;
         if (Charged) charge.Hit(lethal);
         else wheel.Hit(lethal);
-        if (!lethal) Damage = 0;
     }
     public override void Reflect()
     {

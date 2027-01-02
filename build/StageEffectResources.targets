@@ -80,17 +80,18 @@
                     data.Write(page, 0, size);
                 }
             }
-            else if (Game == "StagLavaSurface" || Game == "StagLavaRise")
+            else if (Game == "StagLavaSurface" || Game == "StagLavaRise" || Game == "OstrichWind")
             {
-                // Reconstruct the map recipes before the atlas coalesces
-                // the initially empty characters in $4000 and $4100.
+                // Reconstruct the map recipes before the atlas coalesces identical characters.
+                bool wind = Game == "OstrichWind";
+                int stage = wind ? 7 : 4;
                 bool rising = Game == "StagLavaRise";
-                int first = rising ? 0x310 : 0x300;
-                int size = rising ? 1024 : 480;
-                int maps = pointer(0x0689D5 + 4 * 3);
-                int end = pointer(0x0689D5 + 5 * 3);
+                int first = wind ? 0x3EE : rising ? 0x310 : 0x300;
+                int size = wind ? 576 : rising ? 1024 : 480;
+                int maps = pointer(0x0689D5 + stage * 3);
+                int end = pointer(0x0689D5 + (stage + 1) * 3);
                 int count = (offset(end) - offset(maps)) / 8;
-                if (count <= 0 || count > 1024) throw new InvalidDataException("Invalid Flame Stag map range.");
+                if (count <= 0 || count > 1024) throw new InvalidDataException("Invalid scenery map range.");
                 for (ushort i = 0; i < count; i++)
                 {
                     int at = maps + 8 * i;
@@ -99,17 +100,33 @@
                         int cell = word(at + 2 * j) & 1023;
                         if (cell < first || cell >= first + size / 32) continue;
                         data.Write(BitConverter.GetBytes(i), 0, 2);
-                        data.Write(rom, offset(at), 8);
+                        // The edge of the whirlwind shares maps with fixed scenery.
+                        for (int k = 0; k < 4; k++)
+                        {
+                            int value = word(at + 2 * k);
+                            if (wind && (value & 1023) < first) value = 0;
+                            data.Write(BitConverter.GetBytes((ushort)value), 0, 2);
+                        }
                         break;
                     }
                 }
-                int program = rising ? 0x0585B9 : 0x0585A1;
+                int program = wind ? 0x0585D1 : rising ? 0x0585B9 : 0x0585A1;
                 for (int page = 0; page < 3; page++)
                 {
                     int row = program + word(program + 2 * page);
-                    if (rom[offset(row)] * 16 != size || word(row + 4) != (rising ? 0xC100 : 0xC000))
-                        throw new InvalidDataException("Invalid volcano image transfer.");
+                    if (rom[offset(row)] * 16 != size || word(row + 4) != (wind ? 0xCEE0 : rising ? 0xC100 : 0xC000))
+                        throw new InvalidDataException("Invalid scenery image transfer.");
                     data.Write(rom, offset(pointer(row + 1)), size);
+                }
+                if (wind)
+                {
+                    // Before the first request, six characters from the stage
+                    // graphics and twelve blank characters occupy $4EE0.
+                    int entry = 0x06FA01 + 5 * 0x1B;
+                    byte[] tiles = new byte[word(entry + 3)];
+                    decompress(offset(pointer(entry)), tiles);
+                    data.Write(tiles, tiles.Length - 192, 192);
+                    data.Write(new byte[size - 192], 0, size - 192);
                 }
             }
             else if (Game == "DopplerFloor" || Game == "DopplerBackground" || Game == "MacCharacters")
@@ -2309,6 +2326,7 @@
                 : Game == "X3DefeatEffects" ? "C2FB1DE8F8BFCECEFF7E272E13CF3E2B2BE48760B7570F0B06FA892B124586B0"
                 : Game == "StagScenery" ? "03E563824C1B05547715884EC1EBE227540884BFEA302E318678403805B7DE8E"
                 : Game == "OstrichPilot" ? "BE34B5695B9F2E5E08A00795420F6959C5D2435033590751D62374D916BAB5CB"
+                : Game == "OstrichWind" ? "014A10A5B62EAEE706EFCD8485FAFFA5A6BA21AB0C115A314EBB00D4A75EAF04"
                 : Game == "OstrichSand" ? "91F429A2C2603AF6CC70462DDEA18A7531B21E5134C9D9EC6726FA296CE8B56B"
                 : Game == "AgileBody" ? "227DCC9D0BE609528B142544C79ECB20F1B21BAEC668BF38E89EA58286EE8953"
                 : Game == "AgileBlade" ? "C92ACD8B57FE9948B5C23364F8BA9C578F40542BEBBB8275CE48C85A3A7FADBE"
@@ -2458,7 +2476,7 @@
     <StageEffectGame Update="StagPillar" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="StagVent" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="OstrichPilot" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
-    <StageEffectGame Update="OstrichSand" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="OstrichSand;OstrichWind" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="AgileBody;AgileBlade;SergesBody;X2FinalZero;X2FinalDebris;X2NeoSigma;X2FinalColors;X2ShaftColors;X2VirusHead;X2VirusJaw;X2VirusColors;X2VirusOrb;X2FinalDialogue" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="Violen;ViolenVolley" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="GatorOil" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />

@@ -168,6 +168,41 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Theory]
+    [InlineData(3871, false)]
+    [InlineData(3872, true)]
+    [InlineData(4255, true)]
+    [InlineData(4256, false)]
+    public void X2OstrichWindUsesThePublishedScrollAndThreeVisitClock(int scroll, bool inRange)
+    {
+        var actor = PrepareVolcanoTransfers(stage: 7, parameter: 6)[0];
+        var pages = new List<int>();
+        actor.TransferRequested += pages.Add;
+        engine.Camera.SetOrigin(1392, 1664, false);
+        engine.NotifyCameraUpdated();
+        engine.CompleteGameplaySpawns();
+        actor.PreThink();
+        actor.DoFrame();
+        Assert.True(actor.RequestPending);
+        Assert.Equal(3, actor.Remaining);
+        Assert.Empty(pages);
+        engine.Camera.SetOrigin(scroll + 128, 128, false);
+        for (int i = 0; i < (inRange ? 9 : 1); i++)
+        {
+            actor.PreThink();
+            actor.DoFrame();
+        }
+        if (inRange)
+            Assert.Equal(new[] { 0, 1, 2, 0 }, pages);
+        else
+        {
+            Assert.Empty(pages);
+            Assert.Equal(X2VolcanoAnimation.TransferPhase.Releasing, actor.Phase);
+        }
+    }
+
+    [Theory]
+    [InlineData(true, 7, true, 4, 0)]
+    [InlineData(true, 7, true, 6, 1)]
     [InlineData(false, 4, true, 4, 0)]
     [InlineData(true, 3, true, 4, 0)]
     [InlineData(true, 4, false, 4, 0)]

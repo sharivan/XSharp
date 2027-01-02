@@ -59,13 +59,21 @@ public sealed class ClearGate : LogicalEntity
             if (!Occupied()) delay = 60;
             return;
         }
-        if (--delay != 0) return;
+        if (--delay > 1) return;
 
-        int map = row switch { 0 => TopMap, 1 => MiddleMap, _ => BottomMap };
         var position = Origin + new Vector(0, row * 16);
+        // The map and checkpoint are already committed on the visit
+        // before the new explosion is drawn and the camera can advance.
+        if (delay == 1)
+        {
+            int map = row switch { 0 => TopMap, 1 => MiddleMap, _ => BottomMap };
+            Engine.World.ForegroundLayout.SetMapLocal(position,
+                Engine.ResolveLevelMap("ForegroundTilemap", map));
+            if (row == 2 && RespawnPoint >= 0 && RespawnPoint < Engine.Checkpoints.Count)
+                Engine.RecordRespawnCheckpoint(Engine.Checkpoints[RespawnPoint]);
+            return;
+        }
         Engine.SpawnExplosion(position);
-        Engine.World.ForegroundLayout.SetMapLocal(position,
-            Engine.ResolveLevelMap("ForegroundTilemap", map));
         if (++row < 3)
         {
             delay = 10;
@@ -73,8 +81,6 @@ public sealed class ClearGate : LogicalEntity
         }
         if (CameraRight > bounds.Left)
             Engine.CameraConstraintsBox = new Box(bounds.Left, bounds.Top, CameraRight - bounds.Left, bounds.Height);
-        if (RespawnPoint >= 0 && RespawnPoint < Engine.Checkpoints.Count)
-            Engine.RecordRespawnCheckpoint(Engine.Checkpoints[RespawnPoint]);
         Kill();
     }
 }

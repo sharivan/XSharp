@@ -281,7 +281,7 @@ public sealed class Violen : Boss, ICameraShakeSource
         {
             HitResponse = HitResponse.ACCEPT;
             ContactDamage = 3;
-            CheckOriginalWeapons();
+            SnesObjectPoolController.FirstX2PlayerWeapon(this, includeOtherWeapons: true)?.Hit(this);
             if (Control.Health > Health && Control.ReceiveAppliedDamage(Control.Health - Health.Floor()))
             {
                 PlayCue(0x21);

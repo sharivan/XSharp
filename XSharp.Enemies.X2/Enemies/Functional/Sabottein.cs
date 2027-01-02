@@ -1,8 +1,10 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X2;
@@ -25,6 +27,9 @@ public sealed class Sabottein : ContentEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(Sabottein),
         new(EnemyMotion.Stationary, Health: 21, Damage: 2, Speed: 0), nativeAnimation: true);
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        X2CommonDamage.Resolve(X2CommonDamage.ClassTwo, attacker, damage) ?? base.GetWeaponDamage(attacker, damage);
+
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
     public override bool ReflectCrystalHunter => true; // $06:F3A4 weapon row 2, entry 7.

@@ -295,7 +295,7 @@ public sealed class MorphMoth : X2Maverick, ICameraShakeSource, IX2BeamSource, X
         if (pendingHit == null && Contact.CanScanWeapons(!outside, false, Control.Health))
         {
             HitResponse = HitResponse.ACCEPT;
-            CheckOriginalWeapons();
+            SnesObjectPoolController.FirstX2PlayerWeapon(this, includeOtherWeapons: true)?.Hit(this);
         }
         var hit = pendingHit;
         pendingHit = null;

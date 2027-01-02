@@ -73,7 +73,7 @@ internal sealed class OstrichSegmentedSlope : X2RoomEnemy, IPlayerSolidContactSo
                 throw new InvalidOperationException("The checked slope slot became unavailable.");
             parts[count++] = item;
             part.Address = slot.Address;
-            part.Origin = PixelOrigin;
+            part.Origin = slot.ApplyFractions(PixelOrigin);
             part.Spawn();
         }
     }
@@ -193,7 +193,9 @@ internal sealed class OstrichSlopePart : Sprite
 
     internal void UpdateSegment(Vector center, int frame)
     {
-        Origin = center;
+        // $05 writes the integer center only. The next small effect
+        // inherits both fractions after the slope leaves the camera.
+        Origin += center - PixelOrigin;
         if (!Alive || frame < 0 || CurrentAnimation == null) return;
         SetCurrentAnimationByName("Original", frame);
         Animating = false;

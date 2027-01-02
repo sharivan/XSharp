@@ -51,7 +51,9 @@ public sealed class X2SpeedBurnerControl
         if(Alive) throw new InvalidOperationException("Speed Burner is already active.");
         x=Wrap(origin.X.RawValue>>8);y=Wrap(origin.Y.RawValue>>8);right=facingRight;ground=groundChild;water=submerged&&!ground;
         vx=(short)((right?1:-1)*(ground?256:1280));vy=ground?(short)-1024:(short)0;
-        Alive=Visible=true;routine=ground?(byte)12:water?(byte)14:(byte)2;
+        // $02:AE9A reaches the draw call only on the first rolling visit,
+        // after the fall and the visit that consumes floor contact.
+        Alive=true;Visible=!ground;routine=ground?(byte)12:water?(byte)14:(byte)2;
         phase=contact=0;timer=ground?(byte)60:(byte)0;impactStarted=false;ClearRequests();
         SetAnimation(ground?(byte)1:(byte)6);
         if(!ground) SoundRequested=water?(byte)0x39:(byte)0x38;

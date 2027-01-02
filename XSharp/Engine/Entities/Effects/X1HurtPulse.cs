@@ -22,10 +22,11 @@ internal readonly record struct X1HurtPulseFrame(int Age)
     };
 }
 
-/// <summary>Small effect $0B/00. The unarmored X1 pose and the spark
-/// use separate draw queues. Equipment still uses the combined cuts.</summary>
+/// <summary>Small effect $0B/00. The X1 pose and the spark use separate
+/// draw queues. Mixed equipment retains the combined cuts.</summary>
 public sealed class X1HurtPulse : Sprite, IX1SmallPoolEffect, IPlayerPoseEffect
 {
+    internal const string WhitePalette = "X1 body recoil spark";
     internal const string SparkPalette = "X1 recoil spark";
     internal const string OutlinePalette = "X1 recoil outline";
     internal const string CorePalette = "X1 recoil core";
@@ -102,21 +103,32 @@ public sealed class X1HurtPulse : Sprite, IX1SmallPoolEffect, IPlayerPoseEffect
     {
         if (!Alive || MarkedToRemove || !Visible || Engine.Player is not { TakingDamage: true, SeparateX1Recoil: true } player)
             return;
+        if (Engine.PlayerArmorEquipment.Body?.Game == OriginalGame.X1)
+        {
+            Engine.RenderX1BodyPulse(target, Frame.Image, PixelOrigin, Engine.GetPaletteByName(WhitePalette));
+            return;
+        }
+        DrawPulse(player, target, PixelOrigin, Frame.Image);
+    }
+
+    internal static void DrawPulse(Player player, IRenderTarget target, Vector point, int image,
+        string sparkPalette = SparkPalette, string corePalette = CorePalette)
+    {
         // Isolate the spark inks from the five shared blue cuts. The
         // effect has its own draw order and does not mirror with X.
         var row = player.SpriteSheet.GetFrameSequence("TakingDamage");
         var bands = player.SpriteSheet.GetFrameSequence("X1RecoilBands");
-        void Draw(SpriteSheet.Frame frame, int shift = 0, string palette = SparkPalette) =>
-            player.CurrentAnimation.Render(target, frame, PixelOrigin + (0, shift),
-                player.DefaultDirection.Oposite(), Engine.GetPaletteByName(palette));
+        void Draw(SpriteSheet.Frame frame, int shift = 0, string palette = null) =>
+            player.CurrentAnimation.Render(target, frame, point + (0, shift),
+                player.DefaultDirection.Oposite(), Engine.GetPaletteByName(palette ?? sparkPalette));
 
-        switch (Frame.Image)
+        switch (image)
         {
             case 0: Draw(row[5], -1); break;
             case 1: Draw(row[8], 1); break;
             case 2:
                 Draw(bands[0], palette: OutlinePalette);
-                Draw(bands[1], palette: CorePalette);
+                Draw(bands[1], palette: corePalette);
                 break;
             case 3: Draw(bands[2]); break;
             case 4: Draw(row[17]); break;

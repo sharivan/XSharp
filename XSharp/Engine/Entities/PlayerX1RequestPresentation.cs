@@ -239,6 +239,16 @@ public partial class Player
                 x1MovementRequestTicks = landing.Ticks;
                 return;
             }
+            // Directional landing selects the first walk cell before
+            // the old wall contact requests idle. No walk tick is consumed.
+            if (landingFramesRemaining > 0 && Physics.UseOriginalWalkingStopTiming &&
+                (PressingLeft && (PreviousHorizontalContact & Direction.LEFT) != 0 ||
+                 PressingRight && (PreviousHorizontalContact & Direction.RIGHT) != 0))
+            {
+                x1RequestImage = Shooting ? (byte)0x0D : (byte)3;
+                x1MovementRequestTicks = (Shooting ? X1FiringWalkDurations : X1WalkingDurations)[0];
+                return;
+            }
             x1RequestImage = Shooting ? (byte)0x26 : (byte)0x1D;
             // $81:8609 returns before advancing the second three-tick cell.
             if (Physics.LandingDuration == 4 && landingFramesRemaining == 0)

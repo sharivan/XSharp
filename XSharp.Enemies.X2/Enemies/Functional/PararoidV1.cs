@@ -1,4 +1,5 @@
 using XSharp.Enemies.Common;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -28,6 +29,9 @@ public sealed class PararoidV1 : ContentEnemy, IX2LegacyPlacement
         get => GetConfigurationValue(nameof(StartFacingRight), false);
         set => SetConfigurationValue(nameof(StartFacingRight), value);
     }
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
+        X2CommonDamage.Resolve(X2CommonDamage.ClassOne, attacker, damage) ?? base.GetWeaponDamage(attacker, damage);
 
     public override EnemyDefinition Definition => Data;
     public override bool CanBeCrystallized => true; // $01:BBFD selects row1, response01.

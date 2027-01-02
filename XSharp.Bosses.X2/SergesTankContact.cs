@@ -16,7 +16,7 @@ public static class SergesTankContact
         return row switch
         {
             0 => 0x80,
-            5 => column switch { 4 => 8, 7 => 0x80, 29 => 1, _ => 0 },
+            5 => X2BossResistance.DuringFlash(column),
             9 => column switch
             {
                 3 or 5 or 6 or 11 or 14 or 18 or 22 or 29 or 31 or 32 => 2,

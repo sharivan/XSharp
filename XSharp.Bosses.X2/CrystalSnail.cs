@@ -245,13 +245,7 @@ public sealed class CrystalSnail : X2Maverick, ICrystalTimeSource, ICameraShakeS
             Hurt(target, Contact.Damage(armor, Control.Sheltered));
         if (pendingHit == null)
         {
-            foreach (var entity in Engine.Entities)
-            {
-                if (entity is not Weapon { Alive: true, MarkedToRemove: false } shot ||
-                    shot.Shooter != player || !shot.CanHit(this)) continue;
-                shot.Hit(this);
-                break;
-            }
+            SnesObjectPoolController.FirstX2PlayerWeapon(this, includeOtherWeapons: true)?.Hit(this);
         }
         armorPass = false;
     }

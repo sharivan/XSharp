@@ -14,16 +14,15 @@ public class JediSigmaSlash : Enemy
     }
     #endregion
 
-    public JediSigmaSlash()
-    {
-    }
+    internal EntityReference<JediSigma> OwnerBoss { get; set; }
+    private int age;
 
     protected override void OnCreate()
     {
         base.OnCreate();
 
         DefaultDirection = Direction.LEFT;
-        ContactDamage = JediSigma.SHOT_DAMAGE;
+
 
         PaletteName = "JediSigmaPalette";
         SpriteSheetName = "JediSigma";
@@ -39,11 +38,27 @@ public class JediSigmaSlash : Enemy
 
     protected override Box GetHitbox()
     {
-        return JediSigma.SHOT_HITBOX;
+        return JediSigma.SLASH_HITBOX;
     }
 
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        ContactDamage = JediSigma.SLASH_DAMAGE;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        HitResponse = HitResponse.IGNORE;
+        Invincible = true;
+        age = 0;
+    }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (++age >= 20 || OwnerBoss?.Target is not { Alive: true } parent || parent.Health <= 0)
+        {
+            Kill();
+            return;
+        }
+        Visible = (age & 1) != 0;
     }
 }

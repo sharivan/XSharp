@@ -1,4 +1,6 @@
-﻿using XSharp.Engine.Entities.Effects;
+﻿using System;
+using GuardDog = XSharp.Engine.Entities.Enemies.Bosses.Velguarder.Velguarder;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Graphics;
 using XSharp.Graphics;
@@ -20,17 +22,15 @@ public enum JediSigmaState
     SHOOTING_BEAM_SABER,
     POST_SHOOTING,
     WALL_JUMPING,
-    DYING
+    DYING,
+    WAITING,
+    RETURNING
 }
 
-public class JediSigma : Boss, IFSMEntity<JediSigmaState>
+public class JediSigma : SigmaRoomBoss, IFSMEntity<JediSigmaState>
 {
-    // X1 receiver $12. $80 requests a reflection before HP subtraction.
-    protected override byte? BusterResponse(byte column) => column switch
-    {
-        0 or 1 or 3 or 6 => 1,
-        _ => base.BusterResponse(column)
-    };
+    protected override ReadOnlySpan<byte> Resistance =>
+        [1, 1, 1, 1, 32, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 3, 1, 1, 1, 1, 1, 1, 1, 1];
 
     #region StaticFields
     public static readonly Color[] PALETTE =
@@ -244,8 +244,9 @@ public class JediSigma : Boss, IFSMEntity<JediSigmaState>
     private EntityReference<JediSigmaCape> cape;
 
     private int introducingCounter;
-    private Vector finalOrigin;
-    private JediSigmaState lastState;
+    private EntityReference<GuardDog> dog;
+    private int remaining;
+    private bool returning;
     private bool firstAttack;
 
     public Trigger Trigger => trigger;
@@ -296,10 +297,12 @@ public class JediSigma : Boss, IFSMEntity<JediSigmaState>
         RegisterState(JediSigmaState.ATTACKING, OnStartAttacking, OnAttacking, null, "Attacking");
         RegisterState(JediSigmaState.SLASHING, OnStartSlashing, OnSlashing, null, "Slashing");
         RegisterState(JediSigmaState.SHOOTING, OnShooting, "Shooting");
-        RegisterState(JediSigmaState.SHOOTING_BEAM_SABER, OnShootingBeamSaber, "Slashing");
+        RegisterState(JediSigmaState.SHOOTING_BEAM_SABER, OnSlashing, "Slashing");
         RegisterState(JediSigmaState.POST_SHOOTING, OnPostShooting, "PostShooting");
         RegisterState(JediSigmaState.WALL_JUMPING, OnWallJumping, "WallJumping");
-        RegisterState(JediSigmaState.DYING, "Dying");
+        RegisterState(JediSigmaState.DYING, OnConversion, "Dying");
+        RegisterState(JediSigmaState.WAITING, OnWaiting, "PreIntroducing");
+        RegisterState(JediSigmaState.RETURNING, OnWaiting, "PreIntroducing");
     }
 
     protected override void OnCreated()
@@ -327,15 +330,6 @@ public class JediSigma : Boss, IFSMEntity<JediSigmaState>
 
         Trigger.Spawn();
         Door.Spawn();
-    }
-
-    public override FixedSingle GetGravity()
-    {
-        return State switch
-        {
-            JediSigmaState.PRE_INTRODUCING or JediSigmaState.ATTACKING => (FixedSingle) 0,
-            _ => base.GetGravity(),
-        };
     }
 
     private void OnTrigger(BaseTrigger source, Entity activator)
@@ -386,190 +380,247 @@ public class JediSigma : Boss, IFSMEntity<JediSigmaState>
         Engine.StartSigmaBossBattle();
     }
 
+    public override FixedSingle GetGravity() => 0;
+
+    // The final room is sealed and flat. Keep the launch, wall and
+    // conversion coordinates independent of the foreground hatch tiles.
+    protected override void DoPhysics() { }
+
     private void OnStartPreIntroducing(EntityState state, EntityState lastState)
     {
-        introducingCounter = 0;
+        introducingCounter = 12;
+        Visible = false;
+        Origin = (208, -18);
+        Direction = Direction.LEFT;
     }
 
     private void OnPreIntroducing(EntityState state, long frameCounter)
     {
-        if (frameCounter == FRAMES_TO_START_PRE_INTRODUCING)
+        if (frameCounter < 16) return;
+        if (Origin.Y < 174)
         {
-            Origin += (SIGMA_PRE_INTRODUCING_OFFSET_X, -1);
-            finalOrigin = Origin;
-            Origin -= (0, PRE_INTRODUCING_STEPS * PRE_INTRODUCING_STEP);
+            Origin += (0, 16);
             Visible = true;
         }
-        else if (frameCounter > FRAMES_TO_START_PRE_INTRODUCING)
+        else if (--introducingCounter > 0)
+            Origin -= (0, introducingCounter * 16);
+        else if (dog?.Target != null)
         {
-            if (Origin.Y == finalOrigin.Y)
-            {
-                introducingCounter++;
-
-                if (introducingCounter >= PRE_INTRODUCING_STEPS)
-                    State = JediSigmaState.INTRODUCING;
-                else
-                    Origin -= (0, (PRE_INTRODUCING_STEPS - introducingCounter) * PRE_INTRODUCING_STEP);
-            }
-            else
-                Origin += (0, PRE_INTRODUCING_STEP);
+            State = JediSigmaState.WAITING;
+            return;
         }
+        else
+        {
+            State = JediSigmaState.INTRODUCING;
+            return;
+        }
+
+        if (dog?.Target is { } companion)
+        {
+            companion.Visible = true;
+            companion.Origin = Origin + (-16, 17);
+        }
+    }
+
+    private void OnWaiting(EntityState state, long frameCounter)
+    {
+        if (returning)
+        {
+            if (frameCounter >= 140) State = JediSigmaState.PRE_INTRODUCING;
+            return;
+        }
+        if (frameCounter < 14) Origin -= (0, 16);
+        if (frameCounter == 14)
+        {
+            Visible = false;
+            dog.Target.BeginHowl();
+        }
+    }
+
+    internal void ResumeAfterVelguarder()
+    {
+        dog = null;
+        returning = true;
+        Engine.SelectSigmaPhase(this);
+        // The parent is already waiting, so use a separate countdown.
+        State = JediSigmaState.RETURNING;
     }
 
     private void OnStartIntroducing(EntityState state, EntityState lastState)
     {
-        CheckCollisionWithWorld = true;
-        CheckCollisionWithSolidSprites = true;
-
+        Visible = true;
         Cape.Spawn();
     }
 
     private void OnIntroducing(EntityState state, long frameCounter)
     {
-        if (frameCounter == FRAMES_TO_START_FILL_HP)
-        {
-            Cape.Kill();
-            cape = null;
-
-            StartHealthFilling();
-        }
+        if (frameCounter != FRAMES_TO_START_FILL_HP) return;
+        Cape.Kill();
+        cape = null;
+        StartHealthFilling();
     }
 
     private void OnStartIdle(EntityState state, EntityState lastState)
     {
-        this.lastState = lastState != null ? (JediSigmaState) lastState.ID : JediSigmaState.IDLE;
+        Velocity = Vector.NULL_VECTOR;
+        FaceToPlayer();
     }
 
     private void OnIdle(EntityState state, long frameCounter)
     {
-        FaceToPlayer();
-
         if (firstAttack)
         {
             firstAttack = false;
             State = JediSigmaState.ATTACKING;
         }
-        else
+        else if (frameCounter >= 30)
+            ChooseAction();
+    }
+
+    private void ChooseAction()
+    {
+        FaceToPlayer();
+        var target = Engine.Player.Origin;
+        if (target.X < 64)
         {
-            var value = Engine.RNG.NextValue(16);
-
-            switch (lastState)
-            {
-                case JediSigmaState.IDLE:
-                    switch (value)
-                    {
-                        case >= 0 and < 4:
-                            State = JediSigmaState.ATTACKING;
-                            break;
-
-                        case >= 4 and < 8:
-                            State = JediSigmaState.DEFENDING;
-                            break;
-
-                        case >= 8 and < 12:
-                            State = JediSigmaState.SHOOTING;
-                            break;
-
-                        case >= 12 and < 16:
-                            State = JediSigmaState.SHOOTING_BEAM_SABER;
-                            break;
-                    }
-
-                    break;
-
-                case JediSigmaState.ATTACKING:
-                    break;
-
-                case JediSigmaState.DEFENDING:
-                    break;
-
-                case JediSigmaState.SHOOTING:
-                    break;
-
-                case JediSigmaState.SHOOTING_BEAM_SABER:
-                    break;
-
-                default:
-                    break;
-            }
+            State = JediSigmaState.WALL_JUMPING;
+            return;
         }
+        // $86:D7A9. The weights depend on height and horizontal distance.
+        bool near = (target.X - Origin.X).Abs < 80;
+        (int approach, int wall) = (near, target.Y > 168) switch
+        {
+            (true, true) => (2, 6),
+            (true, false) => (7, 9),
+            (false, true) => (6, 1),
+            _ => (5, 9)
+        };
+        int roll = Engine.RNG.NextValue(16);
+        State = roll < approach ? JediSigmaState.ATTACKING :
+            roll < approach + wall ? JediSigmaState.WALL_JUMPING : JediSigmaState.SHOOTING;
+    }
+
+    private void Recover()
+    {
+        Velocity = Vector.NULL_VECTOR;
+        State = Engine.RNG.NextValue(16) < 6 ? JediSigmaState.IDLE : JediSigmaState.DEFENDING;
     }
 
     private void OnDefending(EntityState state, long frameCounter)
     {
-        if (frameCounter >= DEFENDING_FRAMES)
+        if (frameCounter >= 59) ChooseAction();
+    }
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
+    {
+        if (State == JediSigmaState.DEFENDING && attacker is Weapons.Weapon shot &&
+            (shot.Origin.X - Origin.X) * Direction.GetHorizontalSignal() >= -16)
         {
-            var value = Engine.RNG.NextValue(16);
-            switch (value)
-            {
-                case >= 0 and < 8:
-                    State = JediSigmaState.ATTACKING;
-                    break;
-
-                case >= 8 and < 12:
-                    State = JediSigmaState.SHOOTING;
-                    break;
-
-                case >= 12 and < 16:
-                    State = JediSigmaState.SHOOTING_BEAM_SABER;
-                    break;
-            }
+            shot.Reflect();
+            damage = 0;
+            return false;
         }
+        return base.OnTakeDamage(attacker, ref damage);
     }
 
     private void OnStartAttacking(EntityState state, EntityState lastState)
     {
-        Velocity = (ATTACKING_SPEED * Direction.GetHorizontalSignal(), 0);
+        FaceToPlayer();
+        Velocity = Vector.NULL_VECTOR;
+        remaining = ((Engine.Player.Origin.X - Origin.X).Abs.Floor() + 48) / 4;
     }
+
+    internal static bool InSlashRange(int forward, int dy, bool dash) =>
+        forward is >= 5 and <= 43 && dy >= -36 && dy <= (dash ? 28 : 40);
 
     private void OnAttacking(EntityState state, long frameCounter)
     {
+        if (frameCounter < 17) return;
+        int sign = Direction.GetHorizontalSignal();
+        Velocity = (ATTACKING_SPEED * sign, 0);
+        Origin = ((Origin.X + Velocity.X).Clamp(24, 232), 175);
         var player = Engine.Player;
-        if (player == null)
-        {
-            State = JediSigmaState.IDLE;
-            return;
-        }
-
-        if (GetHorizontalDirection(player) == Direction)
-        {
-            var delta = Engine.Player.Origin - Origin;
-            if (delta.X.Abs < SLASH_HITBOX.Width && delta.Y.Abs < SLASH_HITBOX.Height)
-            {
-                State = JediSigmaState.SLASHING;
-                return;
-            }
-        }
-
-        if (BlockedLeft || BlockedRight)
-            State = JediSigmaState.IDLE;
+        int dx = (player.Origin.X.Floor() - Origin.X.Floor()) * sign;
+        int dy = player.Origin.Y.Floor() - Origin.Y.Floor();
+        if (InSlashRange(dx, dy, player.Dashing))
+            State = JediSigmaState.SLASHING;
+        else if (--remaining <= 0 || Origin.X <= 24 || Origin.X >= 232)
+            Recover();
     }
 
-    private void OnStartSlashing(EntityState state, EntityState lastState)
-    {
-        Velocity = Vector.NULL_VECTOR;
-    }
+    private void OnStartSlashing(EntityState state, EntityState lastState) => Velocity = Vector.NULL_VECTOR;
 
     private void OnSlashing(EntityState state, long frameCounter)
     {
-        if (frameCounter >= SLASH_FRAMES)
-            State = JediSigmaState.IDLE;
+        if (frameCounter == 5)
+        {
+            var slash = Engine.Entities.Create<JediSigmaSlash>().Target;
+            slash.OwnerBoss = this;
+            slash.Direction = Direction;
+            slash.Origin = Origin + (SLASH_OFFSET_X * Direction.GetHorizontalSignal(), SLASH_OFFSET_Y);
+            slash.Spawn();
+        }
+        if (frameCounter >= 42) Recover();
     }
 
     private void OnShooting(EntityState state, long frameCounter)
     {
-    }
-
-    private void OnShootingBeamSaber(EntityState state, long frameCounter)
-    {
+        // The firing action issues five $2D requests. $86:EE37 supplies signed 8.8 rates.
+        if (frameCounter == 0) FaceToPlayer();
+        if (frameCounter is >= 31 and <= 79 && (frameCounter - 31) % 12 == 0)
+        {
+            (int vx, int vy) = ((frameCounter - 31) / 12) switch
+            {
+                0 => (1228, 1636), 1 => (1444, 1444), 2 => (1636, 1228),
+                3 => (1828, 912), _ => (1984, 496)
+            };
+            Launch("JediSigma", "Shot", Origin + (0, -20), vx * Direction.GetHorizontalSignal(), vy,
+                3, 64, 8, 4, "JediSigmaPalette");
+        }
+        if (frameCounter >= 82) State = JediSigmaState.POST_SHOOTING;
     }
 
     private void OnPostShooting(EntityState state, long frameCounter)
     {
+        if (frameCounter >= 17) Recover();
     }
 
     private void OnWallJumping(EntityState state, long frameCounter)
     {
+        if (frameCounter == 0)
+        {
+            Direction = Origin.X < 128 ? Direction.RIGHT : Direction.LEFT;
+            Velocity = (Direction.GetHorizontalSignal() * 5, -8);
+        }
+        Velocity += (0, FixedSingle.FromSubpixels(80));
+        Origin += Velocity;
+        if (Origin.X < 24 || Origin.X > 232)
+        {
+            Direction = Origin.X < 24 ? Direction.RIGHT : Direction.LEFT;
+            Origin = (Origin.X < 24 ? 24 : 232, Origin.Y);
+            Velocity = (-Velocity.X, Velocity.Y);
+        }
+        if (Origin.Y >= 175 && Velocity.Y > 0)
+        {
+            Origin = (Origin.X, 175);
+            Recover();
+        }
+    }
+
+    private void OnConversion(EntityState state, long frameCounter)
+    {
+        if (frameCounter < 120)
+        {
+            if (frameCounter % 16 == 0)
+                Engine.CreateExplosionEffect(Origin + (Engine.RNG.NextValue(32) - 16, Engine.RNG.NextValue(44) - 22));
+            return;
+        }
+        if (frameCounter == 181) Visible = false;
+        if (frameCounter != 377) return;
+        var wolf = Engine.CreateBoss<WolfSigma>((128, 62)).Target;
+        Engine.SelectSigmaPhase(wolf);
+        wolf.Spawn();
+        Kill();
     }
 
     protected override void OnPlayBossBattleOST()
@@ -599,7 +650,17 @@ public class JediSigma : Boss, IFSMEntity<JediSigmaState>
         CanGoOutOfMapBounds = true;
         CheckCollisionWithWorld = false;
         CheckCollisionWithSolidSprites = false;
-        ContactDamage = CONTACT_DAMAGE;
+        ContactDamage = 0;
+        HitResponse = HitResponse.IGNORE;
+        LockPlayerOnDefeat = false;
+        InvincibilityFrames = 60;
+        returning = false;
+        dog = Engine.Entities.Create<GuardDog>();
+        dog.Target.Handler = this;
+        dog.Target.Origin = (192, -1);
+        dog.Target.Visible = false;
+        Engine.SelectSigmaPhase(dog.Target);
+        dog.Target.Spawn();
         Visible = false;
 
         Velocity = Vector.NULL_VECTOR;
@@ -619,11 +680,16 @@ public class JediSigma : Boss, IFSMEntity<JediSigmaState>
     {
         base.OnStartBattle();
 
+        ContactDamage = CONTACT_DAMAGE;
         State = JediSigmaState.IDLE;
     }
 
+    protected override bool ControlsDefeatEffects => true;
+
     protected override void OnDying()
     {
+        HoldForTransition();
+        Engine.PlayWolfSigmaIntroIntroOST();
         State = JediSigmaState.DYING;
     }
 }

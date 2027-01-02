@@ -257,7 +257,12 @@ public sealed class Mandrill : Boss, IMandrillFrame, ICameraShakeSource, IX1Defe
         {
             ContactDamage = Body.ContactDamage;
             var target = player.MountedVehicle ?? player;
-            if (IntersectsHitboxes(target)) Hurt(target, ContactDamage);
+            for (int i = 0; i < target.HitboxPartCount; i++)
+            {
+                if (!X2BusterControl.Intersects(Hitbox, target.GetHitboxPart(i))) continue;
+                Hurt(target, ContactDamage);
+                break;
+            }
         }
     }
 
@@ -278,9 +283,15 @@ public sealed class Mandrill : Boss, IMandrillFrame, ICameraShakeSource, IX1Defe
         return animation.Flags;
     }
 
-    SparkMandrillContact IMandrillFrame.Sweep() =>
-        Contact.Resolve(Control.X, Control.Y, Origin.X.RawValue >> 8, Origin.Y.RawValue >> 8, Control.VelocityY,
+    SparkMandrillContact IMandrillFrame.Sweep()
+    {
+        // $88:9FC7..9FCB forces a side probe even without a stride.
+        int previousX = Origin.X.RawValue >> 8;
+        if (Control.State == Phase.Traverse)
+            previousX += Control.FacingRight ? -256 : 256;
+        return Contact.Resolve(Control.X, Control.Y, previousX, Origin.Y.RawValue >> 8, Control.VelocityY,
             Control.Airborne, Control.FacingRight, Contact.Collider(Control.State, animation.Flags), MaterialAt, out lastProbeX);
+    }
 
     SparkMandrillInput IMandrillFrame.CheckHits(in SparkMandrillInput input, in SparkMandrillStep step)
     {

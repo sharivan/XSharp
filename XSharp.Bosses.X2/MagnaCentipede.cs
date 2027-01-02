@@ -200,7 +200,7 @@ public sealed class MagnaCentipede : X2Maverick, IMagneticDrainSource
         if (!Control.WeaponGateClosed && pendingHit == null)
         {
             HitResponse = HitResponse.ACCEPT;
-            CheckOriginalWeapons();
+            SnesObjectPoolController.FirstX2PlayerWeapon(this, includeOtherWeapons: true)?.Hit(this);
         }
         if (pendingHit is not { } hit) return null;
         pendingHit = null;

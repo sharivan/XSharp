@@ -137,6 +137,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         var bright = spriteSheet.AddFrameSquence("X1BrightRecoil");
         bright.AddFrame(17, 25, 578, 149, 32, 28);
         bright.AddFrame(17, -3, 727, 177, 32, 20);
+        var white = new Color[PALETTE.Length];
+        white[1] = x1[1];
+        Engine.PrecachePalette(X1HurtPulse.WhitePalette, white);
         var pulse = new Color[PALETTE.Length];
         pulse[2] = x1[2];
         pulse[13] = x1[13];
@@ -154,6 +157,14 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         var core = (Color[])yellow.Clone();
         core[1] = x1[1];
         Engine.PrecachePalette(X1HurtPulse.CorePalette, core);
+        // X2 OBJ 1 uses $7BDE for the discharge, including the
+        // center of the third image, instead of X1's $739C.
+        var x2Pulse = (Color[])pulse.Clone();
+        x2Pulse[13] = PALETTE[13];
+        Engine.PrecachePalette(X2RecoilSpark.SparkPalette, x2Pulse);
+        var x2Core = (Color[])core.Clone();
+        x2Core[1] = PALETTE[13];
+        Engine.PrecachePalette(X2RecoilSpark.CorePalette, x2Core);
         spriteSheet.ReleaseCurrentTexture();
     }
 
@@ -2886,6 +2897,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                     if (Physics is StrictMegaManXPhysicsProfile && X1HurtPulse.Triggered(TakingDamageFrameCounter) &&
                         RecoilWallSide == Direction.NONE)
                         X1HurtPulse.Emit();
+                    // $08:9A74 branches around $08:C232 with Body.
+                    else if (TakingDamageFrameCounter == 5 && Physics is MegaManX2PhysicsProfile &&
+                        UsesX23RecoilClock && Engine.CurrentGame == Content.OriginalGame.X2 && !UsesBodyRecoil)
+                        X2RecoilSpark.Emit(this);
                     else if (UsesX3MovementFlashes && X3RecoilPresentation is { Index: 4 })
                         X3RecoilSpark.Emit(this);
                 }

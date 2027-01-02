@@ -39,6 +39,25 @@ public partial class CommonEnemyIntegrationTests
         return owner;
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void X2PurpleBusterEachPartKeepsItsOwnContactAfterDepletion(bool bounded)
+    {
+        var owner = PrepareX2ArmSlotHost(bounded: bounded);
+        Assert.True(engine.FireX2StoredArmShot(owner, true, 2, 132));
+        var parts = engine.Entities.OfType<X2PurpleBuster>().ToArray();
+        Assert.Equal(new byte[] { 0, 2, 1 }, parts.Select(p => p.Variant));
+        foreach (var part in parts) StartArmWeapon(part);
+        foreach (var part in parts)
+        {
+            Assert.Equal(10, part.Damage.Floor());
+            LadderGapPhysicsTests.CheckX2BusterHandoff(part, 10, bounded);
+            Assert.Equal(bounded ? 8 : 6, part.OriginalState.Routine);
+            Assert.Equal(bounded ? 1 : 0, part.OriginalState.DamageFlags);
+        }
+    }
+
     private X2StoredBuster QueueX2FirstStock(Player owner, byte level = 2)
     {
         Assert.True(engine.FireX2StoredArmShot(owner, false, level, 120));

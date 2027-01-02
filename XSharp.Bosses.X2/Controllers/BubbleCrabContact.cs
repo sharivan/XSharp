@@ -62,7 +62,7 @@ public static class BubbleCrabContact
         return receiver switch
         {
             3 => WireSpongeProjectile.Response(column), // Shared $06:F4C8.
-            5 => column switch { 4 => 8, 7 => Reflect, 29 => 1, _ => 0 },
+            5 => X2BossResistance.DuringFlash(column),
             8 => column switch
             {
                 3 or 5 or 6 or 29 => 2,

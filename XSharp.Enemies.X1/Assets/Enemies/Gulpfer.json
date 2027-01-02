@@ -7,6 +7,7 @@
   "ContextLevel": -1,
   "ContextLoadSet": -1,
   "TransparentTiles": null,
+  "AssemblyId": 42,
   "ResolvedContextLevel": -1,
   "ResolvedContextLoadSet": -1,
   "Fidelity": "Original geometry and palette; approximate animation",
@@ -371,5 +372,9 @@
     -17,
     13,
     17
-  ]
+  ],
+  "X1Pieces": {
+    "0": [16, -8, 8, 0, -23, 8, -8, -23, 8, 16, 0, 8, 16, -8, 8, -8, 16, 8, 0, 16, 8, 0, 0, 16, -16, 0, 16, 0, -16, 16, -16, -16, 16],
+    "1": [2, -4, 8, 2, 4, 8, 16, 0, 8, 0, -23, 8, -8, -23, 8, 16, 0, 8, 16, -8, 8, -8, 16, 8, 0, 16, 8, 0, 0, 16, -16, 0, 16, 0, -16, 16, -16, -16, 16]
+  }
 }

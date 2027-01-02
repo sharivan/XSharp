@@ -46,6 +46,9 @@ public sealed class GulpferSourceTests
             for (int i = 0; i < segment.Bytes.Length; i++)
                 Assert.Equal(segment.Bytes[i], Gulpfer.Data.Art.OriginalAnimation.Read(segment.Address + i, true));
         Assert.Equal(30, Gulpfer.Data.Art.Frames.Length);
+        foreach (var frame in SpriteExtractor.Frames(rom, 42).Frames.Take(2))
+            Assert.Equal(frame.Parts.SelectMany(p => new[] { p.X, p.Y, p.Size }),
+                Gulpfer.Data.Art.X1Pieces[frame.Index]);
         Assert.Equal(new byte[] { 0xA9, 0x23, 0x22, 0xA2, 0x88, 0x80 }, rom.Read(0x82A374, 6));
         Assert.Equal(new byte[] { 0xA9, 0x23, 0x22, 0xA2, 0x88, 0x80 }, rom.Read(0x82A6FF, 6));
     }

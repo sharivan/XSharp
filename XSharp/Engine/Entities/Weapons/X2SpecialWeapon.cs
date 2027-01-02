@@ -1,5 +1,8 @@
 using System;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Parity;
+using XSharp.Engine.Players;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Weapons;
@@ -13,6 +16,17 @@ public abstract class X2SpecialWeapon : Weapon
 
     private byte? launchPose;
     protected byte? LaunchPose => launchPose;
+
+    // Enemy notifies before the HP debit ($08:DB02..DB34). Only the lethal path
+    // leaves the shot available to the next body in this receiver pass.
+    private protected X2WeaponResponse RegisterHit(Enemy enemy, FixedSingle damage)
+    {
+        if (!enemy.Invincible && damage > 0 && damage >= enemy.Health)
+            return X2WeaponResponse.Lethal;
+
+        Damage = 0;
+        return X2WeaponResponse.Nonlethal;
+    }
 
     // $02:AD44 writes the peer's hit routine without issuing a reflection
     // sound. Other weapon families can coexist under the sandbox policy.

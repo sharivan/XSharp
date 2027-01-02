@@ -9,7 +9,7 @@ namespace XSharp.Objects.X2;
 /// <summary>$02:A82B and $02:A832. Both allocations are independent
 /// and precede movement. The late pass first initializes the script,
 /// then tracks integer displacement on subsequent visits.</summary>
-public sealed class RideChaserTrail : Sprite, IMovieActorState
+public sealed class RideChaserTrail : Sprite, IMovieActorState, IX2CameraSlotExpiry
 {
     private SnesObjectSlot slot;
     private EntityReference<Sprite> owner;
@@ -34,7 +34,12 @@ public sealed class RideChaserTrail : Sprite, IMovieActorState
     protected override Box GetHitbox() => Box.EMPTY_BOX;
     protected override void DoPhysics() { }
 
-    public static void Request(Sprite source, bool alternate)
+    private ReadOnlySpan<byte> Poses => boost ? [3, 3, 4, 4, 3, 3, 4, 4, 4] : [0, 0, 1, 1, 2, 2, 2];
+    bool IX2CameraSlotExpiry.ExpiresOnNextVisit => age >= Poses.Length;
+
+    public static void Request(RideChaser source, bool alternate) => Request(source, alternate, 0x0CC8);
+
+    public static void Request(Sprite source, bool alternate, ushort ownerAddress)
     {
         if ((ILogicClockSource.GetTick(source) & 7) != 0 || Engine.Entities.Count >= Consts.MAX_ENTITIES) return;
         var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40);
@@ -45,7 +50,7 @@ public sealed class RideChaserTrail : Sprite, IMovieActorState
         // $02:A832 stores the vehicle link in +$0C. Release keeps this
         // word, which $01:F068 reads again if debris reuses the record.
         if (effect.slot.Address != 0)
-            pool.Pool.WriteRetainedWord(effect.Index, 0x0C, 0x0CC8);
+            pool.Pool.WriteRetainedWord(effect.Index, 0x0C, ownerAddress);
         effect.owner = Engine.Entities.GetReferenceTo(source);
         effect.boost = alternate;
         effect.facing = source.Direction;
@@ -89,7 +94,7 @@ public sealed class RideChaserTrail : Sprite, IMovieActorState
         age++;
         // The script's final flagged entry is displayed for one visit.
         // $03:EC15 releases on entry to the following visit.
-        ReadOnlySpan<byte> poses = boost ? [3, 3, 4, 4, 3, 3, 4, 4, 4] : [0, 0, 1, 1, 2, 2, 2];
+        var poses = Poses;
         if (age > poses.Length)
         {
             Kill();

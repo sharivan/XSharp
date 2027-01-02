@@ -67,15 +67,17 @@ public partial class CommonEnemyIntegrationTests
         Assert.NotSame(replacement, layout.GetMapFrom((104, 104)));
         Assert.Equal(current, engine.CurrentCheckpoint.Point);
         slots.Pool.Release(999, default);
-        Tick();
-        for (int i = 1; i <= 80; i++)
+        // Count the first unoccupied visit. Rows change at 60/70/80,
+        // then their effects become visible one visit later.
+        for (int i = 1; i <= 81; i++)
         {
             Tick();
             Assert.Equal(i >= 60, layout.GetMapFrom((104, 104)) == replacement);
             Assert.Equal(i >= 70, layout.GetMapFrom((104, 120)) == replacement);
             Assert.Equal(i >= 80 ? 1 : current, engine.CurrentCheckpoint.Point);
             Assert.Equal(i >= 80, layout.GetMapFrom((104, 136)) == replacement);
-            Assert.Equal(i >= 80 ? 3584 : 512, engine.CameraConstraintsBox.Right);
+            Assert.Equal(i >= 81 ? 3584 : 512, engine.CameraConstraintsBox.Right);
+            Assert.Equal(i < 61 ? 0 : i < 71 ? 1 : i < 81 ? 2 : 3, engine.Entities.OfType<ExplosionEffect>().Count());
         }
         Assert.Same(replacement, layout.GetMapFrom((104, 136)));
         var effects = engine.Entities.OfType<ExplosionEffect>().OrderBy(e => (int)e.Origin.Y).ToArray();

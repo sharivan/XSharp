@@ -402,10 +402,14 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
         const string desert = "desert_background";
         if (Type == 1 && Level == 7 && eventTable.SelectMany(group => group).Any(e => e.type == 2 && e.eventId is 0x0E or 0x0F))
         {
-            // Checkpoint 2 starts on the held second page, beyond both lower
-            // entrances. The other checkpoints start at half the camera position.
-            string modes = string.Join(",", checkpointInfoTable.Select(c =>
-                ReadWord(c.bkgX) == ReadWord(c.camX) / 2 && ReadWord(c.bkgY) == ReadWord(c.camY) / 2 ? "Half" : "Hold"));
+            // $00:E64E selects the tracking program independently of the initial page.
+            // The underground checkpoint starts displaced and converges during READY.
+            string modes = string.Join(",", checkpointInfoTable.Select(c => ReadByte(c.scroll) switch
+            {
+                0 => "Half",
+                0x10 => "Hold",
+                var selector => throw new InvalidDataException($"Unsupported desert background selector {selector}.")
+            }));
             writer.AddEntity("env_background_follow", new { targetname = desert, CheckpointModes = modes });
         }
         // $00:E552 also installs checkpoint tracking on stages without

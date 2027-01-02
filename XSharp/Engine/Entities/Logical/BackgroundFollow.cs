@@ -88,6 +88,15 @@ public sealed class BackgroundFollow : LogicalEntity, IBackgroundScrollSource
         BackgroundCameraPosition = checkpoint?.BackgroundPos ?? default;
         Offset = checkpoint?.ForceBackground ?? default;
         int point = checkpoint?.Point ?? 0;
+        // Legacy desert exports inferred Hold from the displaced initial page.
+        // $00:E5E2 installs mode 2 for selector zero even on a displaced page.
+        if (checkpoint?.Scroll == 0 && TargetName == "desert_background" &&
+            Engine.CurrentLevelPackage is { Game: Content.OriginalGame.X2, Stage: 7, NativeControllersEnabled: true } package)
+        {
+            if (CheckpointModes == "Half,Half,Hold" && IO.JsonLevelLoader.HasLegacyOstrichArena(package))
+                CheckpointModes = "Half,Half,Half";
+            X2CheckpointTracking = true;
+        }
         var modes = CheckpointModes?.Split(',') ?? [];
         // Earlier exports end before the controller-selected arena point.
         // X2 $00:E64E reads selector $10, whose $06:A4BF program sets

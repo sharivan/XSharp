@@ -8,3 +8,9 @@ public interface ICameraUpdateObserver
 {
     void OnCameraUpdated();
 }
+
+/// <summary>An X2 effect whose final visit frees its slot before the camera scans entering columns.</summary>
+public interface IX2CameraSlotExpiry
+{
+    bool ExpiresOnNextVisit { get; }
+}

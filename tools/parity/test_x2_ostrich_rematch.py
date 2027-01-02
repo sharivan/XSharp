@@ -121,6 +121,9 @@ class X2OstrichRematch(unittest.TestCase):
             for d in (0x0D18, 0x0D58, 0x0D98):
                 if p.byte(d) and p.byte(d + 14) & 128:
                     first_visible.setdefault(d, t)
+                    if d != 0x0D18:
+                        # $08:E7F1, object flags on the distant runner and its jump.
+                        self.assertEqual((p.byte(0xCF), p.byte(d + 17) & 0x30), (2, 0), (t, d))
                     self.assertEqual((0x35, 4), (p.byte(d + 10), p.byte(d + 18)), (t, d))
             state = tuple(p.byte(a) for a in (0xD19, 0xD1A, 0xD1B))
             if not changes or state != changes[-1][1]:

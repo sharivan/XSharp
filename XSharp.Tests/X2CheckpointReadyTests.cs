@@ -3,7 +3,9 @@ using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Logical;
+using XSharp.Engine.World;
 using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -11,6 +13,39 @@ namespace XSharp.Tests;
 [Collection("Engine singleton")]
 public sealed class X2CheckpointReadyTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void OstrichUndergroundCheckpointTracksTheCameraAfterEntryAndReload(bool reload)
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        stage.LoadX2(7, 2);
+        var game = stage.Game;
+        if (reload)
+        {
+            for (int t = 0; t < 330; t++) stage.Tick();
+            game.ReloadLevel();
+        }
+        for (int t = 0; t < 330; t++) stage.Tick();
+        var follow = Assert.IsType<BackgroundFollow>(BackgroundLayout.FindScroll());
+        Assert.Equal(BackgroundFollowMode.Half, follow.Mode);
+        Assert.Equal(new Vector(2856, 2318), follow.BackgroundCameraPosition);
+        for (int t = 0; t < 45; t++)
+        {
+            stage.Tick(Keys.RIGHT);
+            Assert.Equal(game.Camera.LeftTop.Scale(0.5f).RoundToFloor(), follow.BackgroundCameraPosition);
+        }
+
+        // Beyond the pit, the fixed outdoor page would show through the open wall.
+        game.Camera.FocusOn = null;
+        game.Camera.StopMoving();
+        game.Player.Origin = (6480, 4687);
+        game.Camera.SetOrigin((6480, 4748), false);
+        game.Camera.FocusOn = game.Player;
+        for (int t = 0; t < 40; t++) stage.Tick();
+        Assert.Equal(new Vector(3176, 2318), follow.BackgroundCameraPosition);
+    }
+
     [Fact]
     public void CrabBreathUsesTheIntegratedPositionBeforeTheFloorResponse()
     {

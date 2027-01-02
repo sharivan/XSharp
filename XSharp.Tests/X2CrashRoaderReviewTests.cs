@@ -16,7 +16,7 @@ public sealed class X2CrashRoaderReviewTests
         var enemy = new CrashRoader();
         Assert.False(enemy.UsesGenericController);
         Assert.True(enemy.CanBeCrystallized);
-        Assert.Equal(4, enemy.Definition.Profile.Health);
+        Assert.Equal(7, enemy.Definition.Profile.Health);
         Assert.Equal(2, enemy.Definition.Profile.Damage);
         Assert.Equal(EnemyAttack.None, enemy.Definition.Profile.Attack);
         Assert.True(enemy.Definition.HasNativeAnimation);

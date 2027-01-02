@@ -118,6 +118,8 @@
     "Name": "Gulpfer",
     "Packet": "x1/1d-gulpfer",
     "Sheet": "sprites-0082",
+    "AssemblyId": 42,
+    "X1PieceFrames": [0, 1],
     "Idle": [
       0,
       1

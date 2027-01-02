@@ -1,6 +1,9 @@
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies.Bosses;
+using XSharp.Engine.Entities.Enemies.Bosses.Velguarder;
 using XSharp.Engine.Entities.Enemies.Bosses.Sigma;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -10,6 +13,109 @@ namespace XSharp.Tests;
 [Collection("Engine singleton")]
 public sealed class X1SigmaHatchTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void FinalRoomChangesBossOnlyAfterThePreviousPhaseEnds(bool limited)
+    {
+        using var level = new PackagedStage(originalSlots: limited, keepFrames: true);
+        level.LoadX1(12, 0);
+        var game = level.Game;
+        var x = game.Player;
+        for (int i = 0; i < 500; i++)
+        {
+            level.Tick();
+            x = game.Player;
+            if (x is { Alive: true, Landed: true, Standing: true }) break;
+        }
+        var sigma = Assert.IsType<JediSigma>(game.Boss);
+        for (int i = 0; i < 5; i++) level.Tick(Keys.JUMP);
+        game.CameraConstraintsBox = new Box(0, 0, 256, 1760);
+        game.Camera.SetOrigin((128, 264), false);
+        x.Origin = (128, 217);
+        for (int i = 0; i < 240 && !game.BossBattle; i++) level.Tick(Keys.JUMP);
+        Assert.True(game.BossBattle);
+
+        T Fight<T>() where T : Boss
+        {
+            for (int i = 0; i < 1200; i++)
+            {
+                level.Tick();
+                Assert.True(game.BossBattle);
+                if (!x.InputLocked && game.Boss is { Alive: true } active && active.Health > 0)
+                {
+                    var current = Assert.IsType<T>(active);
+                    Assert.Equal(32, current.Health.Floor());
+                    Assert.True(current.HealthHUD.Visible);
+                    Assert.False(current.Invincible);
+                    return current;
+                }
+            }
+            throw new InvalidOperationException($"Stalled in {game.Boss?.GetType().Name}, {game.Boss?.Health}, {sigma.State}");
+        }
+
+        var dog = Fight<Velguarder>();
+        Assert.False(sigma.HealthHUD.Visible);
+        var before = dog.Origin;
+        for (int i = 0; i < 5; i++) level.Tick();
+        Assert.True(dog.Origin.X < before.X && dog.Origin.Y < before.Y);
+        dog.Health = 0;
+        Assert.Same(sigma, Fight<JediSigma>());
+        Assert.False(dog.Alive);
+        x.Invincible = true;
+        bool slashed = false, resumed = false;
+        for (int i = 0; i < 240; i++)
+        {
+            level.Tick();
+            if (sigma.State == JediSigmaState.SLASHING) slashed = true;
+            else if (slashed && sigma.State != JediSigmaState.IDLE) resumed = true;
+        }
+        Assert.True(slashed && resumed);
+        sigma.Health = 0;
+        var wolf = Fight<WolfSigma>();
+        Assert.False(sigma.Alive);
+        Assert.Equal(new Vector(128, 62), wolf.Origin);
+        Assert.Equal(60, wolf.InvincibilityFrames);
+        x.Invincible = true;
+        Assert.Equal(10, wolf.ContactDamage.Floor());
+        Assert.True(wolf.OwnsPlayerCollisionPass);
+        Assert.Equal(39, wolf.Hitbox.Center.Y.Floor());
+
+        // $86:F199, column 9. Offer a new projectile on each side of the cooldown.
+        void Shield(bool expectReflection)
+        {
+            var shield = game.Entities.Create<X1RollingShieldWeapon>(new
+            {
+                PlayerOwner = x, Origin = x.Origin, InitialDirection = Direction.RIGHT
+            }).Target;
+            shield.Spawn();
+            level.Tick();
+            Assert.True(shield.Alive);
+            shield.ReflectionSoundGame = null;
+            shield.Hurt(wolf, shield.BaseDamage);
+            Assert.Equal(expectReflection, shield.ReflectionSoundGame.HasValue);
+            shield.Kill();
+        }
+        Shield(false);
+        Assert.Equal(30, wolf.Health.Floor());
+        for (int i = 0; i < 58; i++) level.Tick();
+        Shield(true);
+        Assert.Equal(30, wolf.Health.Floor());
+        Shield(false);
+        Assert.Equal(28, wolf.Health.Floor());
+        bool fired = false;
+        for (int i = 0; i < 200; i++)
+        {
+            level.Tick();
+            fired |= game.Entities.OfType<SigmaRoomShot>().Any(p => p.Alive && p.OwnerBoss.Target == wolf);
+        }
+        Assert.True(fired);
+        Assert.True(wolf.Alive && game.BossBattle);
+        wolf.Health = 0;
+        for (int i = 0; i < 90 && !wolf.Exploding; i++) level.Tick();
+        Assert.True(wolf.Exploding);
+    }
+
     [Theory]
     [InlineData(108, 244, false)]
     [InlineData(128, 264, true)]
