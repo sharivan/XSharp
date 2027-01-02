@@ -2,7 +2,7 @@
 
 Ordem de trabalho pedida em 02/01. Atender os relatos na sequência de envio,
 salvo prioridade explícita. Registrar novos relatos na fila. Comparações de
-demos ficam por último. Manter publicação de hora em hora e conferir os dois
+demos ficam por último. Manter publicação a cada 15 minutos e conferir os dois
 repositórios. Este suplemento conserva os números do [índice de 484 casos](indice-2027-01-01.md).
 Os casos sem número aparecem na ordem recebida. Os ensaios Cloud são sem
 saída de áudio e sem a GPU do usuário.
@@ -2366,3 +2366,33 @@ compilações de DX9 e Render.Tests terminaram sem erros.
   entre o motor e o Snes9x, desde onze quadros antes do salto
   até a terceira visita com o botão solto. X1WhirlpoolStageTests guarda
   os dois casos de duração. O recorte não mede a paridade da fase inteira.
+
+## B239–B241 · seletor de X1 e queda da Rabbit
+
+**B239.** Em X1, fase 8, ponto 1, o piloto percorreu o seletor completo
+nos dois sentidos sem desmontar. Foram 36 atualizações entre apertos e
+solturas dos dois botões de ombro. O Rolling Shield vazio manteve o medidor
+sem barras, as demais armas mostraram 14 e a volta ao Buster ocultou o
+medidor. O teste de CPU consulta a seleção em `$81:99C9` e o desenho em
+`$80:D90B`. Passaram 15 testes de referência e 386 testes de integração
+e regressão. Esse caso acrescentou cobertura sem alterar a jogabilidade.
+
+**B240 e B241.** O percurso `linux_x2_snail_east.py --shaft` compara
+as telas 2204 a 2314 de Crystal Snail. Em duas execuções do BizHawk 2.11
+com BSNESv115+, uma com pausa, coincidiram os 111 quadros e os registros
+de WRAM, VRAM, CGRAM e OAM. Nenhuma demo foi usada.
+
+- **B240.** O piloto usava dois brancos do atlas nos reflexos. As peças
+  de OAM 33 e 34 da tela 2204 usam a entrada `$9D`, cor `$7BDE`, nos
+  13 pixels divergentes. A projeção da Rabbit preserva o marrom de
+  `$91` e faz os dois brancos apontarem para a cor 13 durante o desenho.
+- **B241.** Na aterrissagem, `$03:8569` pede o tremor em `$08:DFB2`.
+  `$00:E135` desloca BG1 dois pixels nas visitas 1, 3, 5 e 7, contando
+  a partir de zero. `$00:E085` divide o resultado por dois para BG2.
+  O fundo avançava um pixel a mais. O ajuste mantém a colisão e a câmera
+  lógica. Passaram 19 testes de referência e 27 testes gerenciados.
+
+Na publicação das 16h30 UTC, o total de telas idênticas do XSharp passou
+de 43 para 92 das 111. Restaram diferenças no relógio das paletas do
+cenário e nos sprites dos Refleczers. A comparação usa o RGB completo
+da visita anterior à apresentação. As capturas ficam fora do Git.

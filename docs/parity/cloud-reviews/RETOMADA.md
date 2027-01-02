@@ -70,7 +70,10 @@ e [Ostrich](prioridades-2027-01-02.md#itens-28-a-31--ostrich) para os itens 26 a
 Os 20 contatos das três demos de penetração foram comparados em lógica.
 Ainda faltam a comparação integral e a luta final de X1 em B353.
 Seguir a ordem de envio nos demais casos, antes das demos.
-A meta segue ativa com publicação de hora em hora no início da hora UTC.
+A partir das 16h30 UTC de 02/01, a publicação ocorre a cada 15 minutos.
+Na primeira janela, as duas branches de entrega do XSharp avançaram até
+`b7f076071` e as do HunterBaseStudio permaneceram em `6d1fbe4`.
+Ver [seletor de X1 e queda da Rabbit](prioridades-2027-01-02.md#b239b241--seletor-de-x1-e-queda-da-rabbit).
 
 Consulte também o [relatório de correções e pendências de 01/01](balanco-2027-01-01.md)
 e o [índice dos 484 IDs](indice-2027-01-01.md). As [prioridades de 01/01](prioridades-2027-01-01.md)
@@ -225,10 +228,10 @@ Confira [pedidos](engine-feedback.md) e [respostas](engine-replies.md) ao
 integrar pesquisa. A consulta ENG-20261231-01 já teve resposta.
 A rotina de publicação ficou a cargo da sessão de trabalho. O Git
 transfere notas e código, sem acionar outras sessões nem levar permissões.
-Desde 01/01/2027, faça **commits, merges e pushes de hora em hora**
-enquanto a meta estiver ativa. No início de cada hora UTC, integre e
-publique os lotes validados pendentes nos dois projetos. Consulte a
-branch de pesquisa a cada 15 minutos, sem antecipar a publicação.
+Por solicitação de 02/01/2027, faça **commits, merges e pushes a cada 15 minutos**
+enquanto a meta estiver ativa. Nos minutos 00, 15, 30 e 45 de cada hora UTC,
+consulte a branch de pesquisa, integre e publique os lotes validados
+pendentes nos dois projetos. Não use force push.
 Confira autores, testes, diferenças e as seis pontas remotas. Mantenha os
 dados privados fora do Git. Respeite as autorizações da tarefa em curso,
 preserve envios concorrentes e evite commits vazios.
@@ -242,7 +245,7 @@ B238–B243. Confira o [balanço](balanco-2027-01-01.md) e a
 [lista por ID](indice-2027-01-01.md) antes de escolher o próximo caso.
 Deixe a paridade derivada da análise das 39 gravações para a última etapa.
 Preserve os testes existentes durante as correções. O trabalho continua
-após cada integração horária, enquanto houver pendências executáveis.
+após cada integração, enquanto houver pendências executáveis.
 
 ### Última etapa de paridade por gravação
 
