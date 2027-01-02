@@ -9,7 +9,25 @@ public sealed partial class PlayerWeaponController : IX2DustEmitter
     void IX2DustEmitter.EmitRisingDust(Vector origin) => EmitRisingDust(origin, pillar: false);
     void IX2DustEmitter.EmitPillarDust(Vector surface) => EmitRisingDust(surface, pillar: true);
 
-    void IX2DustEmitter.EmitRabbitLanding(Vector origin)
+    void IX2DustEmitter.EmitRabbitEffect(Sprite owner, bool thrust)
+    {
+        if (!EnableNativeDust || Engine.Entities.Count >= Consts.MAX_ENTITIES) return;
+        var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool;
+        if (!pool.HasFree) return;
+        var effect = Engine.Entities.Create<RabbitLinkedEffect>().Target;
+        if (!pool.TryAllocate(effect.Index, out var slot))
+            throw new InvalidOperationException("Rabbit effect slot lost during emission.");
+        // $03:8BF7 leaves the link in +0C when the slot is reused by debris.
+        pool.WriteRetainedWord(effect.Index, 0x0C, 0x0CC8);
+        effect.Slot = slot.Address;
+        effect.Owner = owner;
+        effect.Origin = slot.ApplyFractions(owner.Origin.RoundToFloor());
+        effect.FacingRight = owner.Direction == Direction.RIGHT;
+        effect.Thrust = thrust;
+        effect.Spawn();
+    }
+
+    void IX2DustEmitter.EmitRabbitLanding(Vector origin, bool right)
     {
         if (!EnableNativeDust) return;
         // $03:8C03 reserves preset $13 first, then tries two small $09
@@ -20,6 +38,8 @@ public sealed partial class PlayerWeaponController : IX2DustEmitter
         if (!pool.TryAllocate(landing.Index, out var slot))
             throw new InvalidOperationException("Rabbit landing slot lost during emission.");
         landing.Origin = slot.ApplyFractions(origin.RoundToFloor());
+        landing.Slot = slot.Address;
+        landing.FacingRight = right;
         landing.Spawn();
         for (int side = 1; side >= -1; side -= 2)
         {

@@ -81,6 +81,7 @@ internal static class StageRenderProbe
             base.DrawSnesFixedWhite(texture, level);
         }
         internal int AlarmDraws { get; private set; }
+        protected override bool SupportsSnesForegroundAddition => !ForceReadback && base.SupportsSnesForegroundAddition;
         protected override bool SupportsSnesFixedRed => !ForceReadback && base.SupportsSnesFixedRed;
         protected override void DrawSnesFixedRed(XSharp.Graphics.ITexture texture, byte level)
         {

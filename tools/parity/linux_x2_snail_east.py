@@ -109,7 +109,7 @@ local function main()
    block(384,32,"CGRAM")
    f:close()
   end
-  local landing=shaft and ((n>=2227 and n<=2232) or (n>=2250 and n<=2278))
+  local landing=shaft and n>=2204 and n<=2314
   if landing or (n>=3268 and n<=3569) then
    if not landing then client.screenshot(out..n..".png") end
    local domains=landing and {"WRAM","VRAM","OAM","CGRAM"} or {"WRAM","VRAM","OAM","CGRAM","APURAM"}

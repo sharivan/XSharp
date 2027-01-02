@@ -20,8 +20,13 @@ public sealed class X2EnemyDebris : Sprite
 
     // The loose pieces of the hanging Reploid move into the list before X.
     private bool ReploidPiece => NativeSlotAddress != 0 && FragmentSubtype is >= 0x94 and <= 0x99;
-    protected override byte? OriginalObjectQueue => ReploidPiece ? (byte)2 : base.OriginalObjectQueue;
-    protected override int? ObjectSubmissionIndex => ReploidPiece ? NativeSlotAddress : base.ObjectSubmissionIndex;
+    // $05:917F shards share queue zero with the landing effect.
+    // Earlier small slots win opaque overlaps, including a reused $1878.
+    private bool CrystalPiece => NativeSlotAddress != 0 && FragmentSubtype is >= 0x85 and <= 0x88;
+    protected override byte? OriginalObjectQueue => CrystalPiece ? (byte)0 :
+        ReploidPiece ? (byte)2 : base.OriginalObjectQueue;
+    protected override int? ObjectSubmissionIndex => ReploidPiece || CrystalPiece
+        ? NativeSlotAddress : base.ObjectSubmissionIndex;
     public X2DebrisOriginalState OriginalState => new(motion.Counter, motion.Animation.Remaining,
         motion.Animation.Flags, motion.Animation.Frame, motion.Animation.ScriptAddress);
     internal void AssignNativeSlot(SnesObjectSlot slot)
@@ -43,6 +48,7 @@ public sealed class X2EnemyDebris : Sprite
     public override byte? OriginalObjectPalette => fragmentSubtype switch
     {
         >= 0x60 and <= 0x63 or >= 0xF7 and <= 0xF9 => 6,
+        >= 0x85 and <= 0x88 => 4,
         >= 0xA0 and <= 0xA4 => 7,
         >= 0xAE and <= 0xB3 => solarBank,
         _ => base.OriginalObjectPalette
@@ -172,14 +178,17 @@ public sealed class X2EnemyDebris : Sprite
                 pool.WriteRetainedWord(Index, 0x0C, 0);
         }
         int gravity = FragmentSubtype is >= 0x64 and <= 0x66 ? 8 : 48;
-        if (!motion.Step(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(), gravity))
+        // Both $D813 and $D859 read the published scroll including
+        // the Rabbit landing pulse, not the unshaken camera origin.
+        var camera = Engine.Camera.EventScroll;
+        if (!motion.Step(camera.X.Floor(), camera.Y.Floor(), gravity))
         {
             Kill();
             return;
         }
         SyncMotion();
         Visible = CurrentAnimation != null &&
-            motion.RequestsDraw(nativeSlot.Address, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
+            motion.RequestsDraw(nativeSlot.Address, camera.X.Floor(), camera.Y.Floor());
     }
 
     private void SyncMotion()

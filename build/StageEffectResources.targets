@@ -177,6 +177,37 @@
                     data.Write(rom, offset(pointer(row + 1)), 480);
                 }
             }
+            else if (Game == "RabbitEffects")
+            {
+                // $10/13 landing uses row five. The linked $2C effects
+                // retain row zero. Preserve the 16-tile stride of pose 41.
+                data.Write(rom, offset(0x05BB80), 32);
+                data.Write(rom, offset(0x05B240), 32);
+                var tiles = new byte[0x1B60];
+                decompress(offset(pointer(0x06FA01 + 5 * 0x25)), tiles);
+                data.Write(tiles, 96 * 32, 2 * 32);
+                data.Write(tiles, 152 * 32, 6 * 32);
+                data.Write(tiles, 164 * 32, 4 * 32);
+                data.Write(new byte[4 * 32], 0, 4 * 32);
+                data.Write(tiles, 112 * 32, 2 * 32);
+                int table = pointer(0x0D8000 + 3 * 0x1E);
+                for (int i = 36; i <= 46; i++)
+                {
+                    int pose = offset(pointer(table + 3 * i));
+                    int count = rom[pose++];
+                    data.WriteByte((byte)count);
+                    for (int j = 0; j < count; j++, pose += 4)
+                    {
+                        int tile = rom[pose + 3];
+                        if (tile == 96) tile = 0;
+                        else if (tile >= 152 && tile <= 157) tile -= 150;
+                        else if (tile >= 164 && tile <= 167) tile -= 156;
+                        else throw new InvalidDataException("Unexpected Rabbit effect tile.");
+                        data.Write(rom, pose, 3);
+                        data.WriteByte((byte)tile);
+                    }
+                }
+            }
             else if (Game == "OstrichSlope")
             {
                 // $05:8844 installs the directory at $A4C1. The packed
@@ -2293,6 +2324,7 @@
                 : Game == "ViolenVolley" ? "118BAF7F4092CCCE71ED5BB08AC0BF27972C99138C8488D59340C9AE8F7E11E8"
                 : Game == "GatorOil" ? "370572A9F748B83927E036692D29EBA0D90D4F9B963F846351F14A4896D4AF79"
                 : Game == "CrashRoaderPalette" ? "CB7CEEC449EE26BADAC19857EA3FC636FACE7D7C64D17200DFA2ED3B8A4A423B"
+                : Game == "RabbitEffects" ? "0EE078F7F8A52F1769EF288E233D4FCD77F0B04D3C3261D6B70A1BA54AE1DA03"
                 : Game == "OstrichSlope" ? "9B5638780C2F8AFA57B78D7799CFA9F4B539CB5199AC09AD77636A7B3E69D761"
                 : Game == "OstrichRamp" ? "F3264B26068CFBD6F937730CD679CE4F4FAE6FC74C28748D1AD7490F5C15E76E"
                 : Game == "StagVent" ? "594BA06D2AA8DB6A3F58E6D8BAEE87BBA41C07D3CE3078625AE6FC296961647C"
@@ -2431,7 +2463,7 @@
     <StageEffectGame Update="Violen;ViolenVolley" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="GatorOil" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="CrashRoaderPalette" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
-    <StageEffectGame Update="OstrichSlope;OstrichRamp" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="RabbitEffects;OstrichSlope;OstrichRamp" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="StagLavaSurface;StagLavaRise" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="CentipedeSpotlight;CentipedeFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="X3" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="VerticalLift" />

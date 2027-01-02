@@ -39,6 +39,15 @@ public abstract partial class BaseEngine
         throw new NotSupportedException();
     }
 
+    private bool ForegroundAddition => snesColor.MainScreen == 0x13 && snesColor.MainWindow == 0 &&
+        snesColor.MathSelect == 0 && snesColor.MathEnable == 1 && snesColor.Green == 0;
+
+    protected virtual bool SupportsSnesForegroundAddition => false;
+    protected virtual void DrawSnesForegroundAddition(ITexture texture, byte red, byte blue)
+    {
+        throw new NotSupportedException();
+    }
+
     protected virtual bool SupportsSnesFixedRed => false;
     protected virtual void DrawSnesFixedRed(ITexture texture, byte level)
     {
@@ -180,6 +189,12 @@ public abstract partial class BaseEngine
 
     private void FinishSnesPass(SnesColorLayer layer)
     {
+        if (SupportsSnesForegroundAddition && ForegroundAddition && layer == SnesColorLayer.Bg1)
+        {
+            SetRenderTarget(0, stageTexture.RenderTarget);
+            DrawSnesForegroundAddition(snesPass, snesColor.Red, snesColor.Blue);
+            return;
+        }
         if (SupportsSnesFixedWhite && snesColor.FixedWhiteAddition(layer) is byte white)
         {
             SetRenderTarget(0, stageTexture.RenderTarget);
@@ -237,8 +252,9 @@ public abstract partial class BaseEngine
         IBackgroundScrollSource scroll, Color backdrop, bool colorMath = false, bool worldOnly = true)
     {
         bool middle = highBackground && scroll?.UpperBackgroundOverTerrain == true;
-        // Sun has different horizontal scroll registers on BG1 and BG2.
-        if (colorMath && sunlight.HasValue)
+        // Sun uses independent scrolls. Crystal Snail adds color only
+        // to BG1, even when no sprites separate the two backgrounds.
+        if (colorMath && (sunlight.HasValue || ForegroundAddition))
         {
             if (actors && HasRearSprites() && !middle)
             {
@@ -287,9 +303,10 @@ public abstract partial class BaseEngine
         void Maps(bool lowBg, bool lowFg, bool highBg, bool after, SnesColorLayer source)
         {
             if (!lowBg && !lowFg && !highBg) return;
-            if (colorMath) BeginSnesPass();
+            bool compose = colorMath && (source == SnesColorLayer.Bg1 || !ForegroundAddition);
+            if (compose) BeginSnesPass();
             RenderMapPlanes(0, lowBg, lowFg, highBg, after, scroll, backdrop);
-            if (colorMath) FinishMapPass(source, 0, lowBg, highBg, scroll);
+            if (compose) FinishMapPass(source, 0, lowBg, highBg, scroll);
         }
     }
 
@@ -413,7 +430,7 @@ public abstract partial class BaseEngine
                 sprite == Player && !Demo.ShowPlayer)) continue;
             // SNES palettes0..3 bypass color math. Unknown/custom palettes keep
             // ordinary rendering until their original OAM allocation is reviewed.
-            bool math = sprite.OriginalObjectPalette is >= 4 and <= 7;
+            bool math = !ForegroundAddition && sprite.OriginalObjectPalette is >= 4 and <= 7;
             // A window clips both OBJ banks, even if the low bank
             // bypasses the fixed-color sum. Keep their original order.
             SnesColorLayer? pass = math ? SnesColorLayer.ObjectHigh :

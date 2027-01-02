@@ -19,7 +19,7 @@ public abstract partial class BaseEngine
         sunlight = null;
         if (Boss is IX2FlashSource { ActiveFlash: { } flash })
             return ConfigureX2Flash(flash);
-        if (ConfigureOstrichLaunch()) return true;
+        if (ConfigureOstrichLaunch() || ConfigureCrystalLight()) return true;
         if (Boss is not IX2BeamSource { ActiveBeam: { } beam })
             return ConfigureX2StormColor() || ConfigureCentipedeAlarm();
 

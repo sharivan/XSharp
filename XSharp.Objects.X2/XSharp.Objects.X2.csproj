@@ -15,7 +15,7 @@
                       LogicalName="XSharp.Objects.X2.Assets.Objects.RideChaser.png" />
   </ItemGroup>
   <ItemGroup>
-    <StageEffectGame Include="RideChaserPilot" />
+    <StageEffectGame Include="RideChaserPilot;RabbitEffects" />
   </ItemGroup>
   <Import Project="../build/StageEffectResources.targets" Condition="Exists('../XSharp/Assets/ROMs/BestGame.mmx')" />
 </Project>

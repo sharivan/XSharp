@@ -1,4 +1,7 @@
+using System.Security.Cryptography;
 using Moq;
+using Moq.Protected;
+using XSharp.Graphics;
 using XSharp.Enemies.X2;
 using XSharp.Engine.Games;
 using XSharp.Engine.Players;
@@ -107,6 +110,190 @@ public partial class CommonEnemyIntegrationTests
 [Collection("Engine singleton")]
 public sealed class X2CrystalBridgeStageTests
 {
+    [Theory]
+    [InlineData(0, 23, 6, 19, "DE8338FB1CD2F8A015A79C591D3C35E0B5C253C948D01326396907A579CD0F09")]
+    [InlineData(1, 24, 5, 19, "228A7367D0B61D210A29FFDEFC29AED65C413802367ED301280D87B275AC8561")]
+    [InlineData(2, 31, 5, 30, "46E9D9EF945DC0FE4FCAB3E9AE8D75F9026A597B1E3A29CB0A0C577DA012907E")]
+    [InlineData(3, 34, 8, 23, "9FFFE920A553B18CD7D0C23DBFB8D08F5F89C2781C7D6C26AD84F0331C9017DD")]
+    [InlineData(4, 35, 8, 23, "8CBB7C4FDE9D74EEC6D601AF65436BBC4CAE9E97440AB5494878516978941CF7")]
+    [InlineData(6, 25, -9, 45, "1CCA8993B100A87060A7DCE30767E1310C601496AD0FB91756A49AA9989CCB43", 14)]
+    [InlineData(7, 27, -3, 37, "3A317C53A3DCF2C05F5F11E4B2344FC1D102D601D3CF32913AFD73289FE186EA", 14)]
+    [InlineData(8, 26, 9, 46, "FC7C1FEB6B14252614CE14C67C93DFD682D153F70D746EB5721B66E0BCC780A5", 17)]
+    [InlineData(9, 23, 13, 46, "B8EDE5CCAFBC22CA72545602076D9EEAEC3DB373C2A9CC1FAB300CFB0C4F3BDE", 14)]
+    [InlineData(10, 22, 17, 45, "288DF16D5DA6F6E8F3F45A23E0C30DABF6D4787DAA4D2810F7FEBEFFDA6EAC65", 16)]
+    public void RabbitEffectImagesMatchTheSubmittedPieces(int index, int x, int y, int width, string digest, int height = 8)
+    {
+        using var stream = GetType().Assembly.GetManifestResourceStream("Objects/X2/RabbitEffects.bin")!;
+        using var reader = new BinaryReader(stream);
+        _ = NativeObjectArt.ReadColors(reader);
+        _ = NativeObjectArt.ReadColors(reader);
+        var tiles = reader.ReadBytes(18 * 32);
+        var group = NativeObjectArt.ReadGroup(reader, "Original", 11, tiles, Enumerable.Range(0, 16).ToArray());
+        Assert.Equal(stream.Length, stream.Position);
+        var frame = group.Frames[index];
+        Assert.Equal((x, y, width, height), (frame.X, frame.Y, frame.Width, frame.Height));
+        Assert.Equal(digest, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+            frame.Pixels.Select(p => (byte)p).ToArray())));
+    }
+
+    [Fact]
+    public void CrystalLightAddsToBothTerrainPlanesAndBypassesOtherLayers()
+    {
+        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true);
+        stage.LoadX2(6, 0);
+        var game = stage.Game;
+        game.StageSize = (1024, 896);
+        game.DrawScale = 4;
+        using var pass = new SnesPassCapture(game, 1024, 896);
+        var additions = new List<(byte, byte)>();
+        bool accelerated = true;
+        var mock = Mock.Get(game).Protected();
+        mock.SetupGet<bool>("SupportsSnesForegroundAddition").Returns(() => accelerated);
+        mock.Setup("DrawSnesForegroundAddition", ItExpr.IsAny<ITexture>(), ItExpr.IsAny<byte>(), ItExpr.IsAny<byte>())
+            .Callback<ITexture, byte, byte>((_, red, blue) => additions.Add((red, blue)));
+        int uploads = 0;
+        pass.Read = (_, pixels) => pixels[0] = unchecked((int)0xFF000000);
+        pass.Upload = texture =>
+        {
+            byte[] pixels = Assert.IsType<LevelReaderTests.MemoryTexture>(texture).Bytes;
+            var color = Assert.Single(game.AliveEntities.OfType<X2CrystalLight>());
+            Assert.Equal((byte)(color.Blue * 8 + (color.Blue >> 2)), pixels[0]);
+            Assert.Equal(0, pixels[1]);
+            Assert.Equal((byte)(color.Red * 8), pixels[2]);
+            Assert.Equal(255, pixels[3]);
+            Assert.Equal(0, pixels[7]);
+            uploads++;
+        };
+        for (int tick = 0; tick <= 665; tick++)
+        {
+            stage.Tick();
+            if (tick is not (310 or 417 or 665)) continue;
+            accelerated = true;
+            additions.Clear();
+            uploads = 0;
+            Assert.Equal(tick != 310, (bool)pass.Call("RenderStageColor", Color.Black)!);
+            Assert.Equal(0, uploads);
+            if (tick == 310)
+            {
+                Assert.Empty(additions);
+                continue;
+            }
+            Assert.Equal(2, additions.Count);
+            Assert.All(additions, pair => Assert.Equal(tick == 417 ? (0, 5) : (3, 0), ((int)pair.Item1, (int)pair.Item2)));
+            accelerated = false;
+            Assert.True((bool)pass.Call("RenderStageColor", Color.Black)!);
+            Assert.Equal(2, uploads);
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void CrystalLightMatchesBothFullCyclesAcrossReadyAndTheShaft(bool limited)
+    {
+        using var stage = new PackagedStage(limited, keepFrames: true, nativeCameraBounds: true);
+        stage.LoadX2(6, 0);
+        var game = stage.Game;
+        game.StageSize = (256, 224);
+        game.DrawScale = 1;
+        var colors = new List<byte>();
+        using var debris = new BinaryWriter(new MemoryStream());
+        using var shards = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        using var impact = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        using var landing = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var mock = Mock.Get(game);
+        void Capture(IncrementalHash hash, IEnumerable<Sprite> actors)
+        {
+            mock.Invocations.Clear();
+            foreach (var actor in actors.Where(a => !a.MarkedToRemove).OrderBy(a => a.Priority))
+                actor.Render(null!);
+            var calls = mock.Invocations.Where(i => i.Method.Name == nameof(BaseEngine.RenderSprite)).ToArray();
+            var indices = new byte[256 * 224];
+            X2IndexedActorPlane.Compose(game.Camera.EventScroll.RoundToFloor(), calls, indices);
+            hash.AppendData(indices);
+        }
+
+        for (int tick = 0; tick <= 2430 - 962; tick++)
+        {
+            int n = 962 + tick;
+            stage.Tick(n <= 1420 ? Keys.NONE : Keys.RIGHT | (n is >= 1612 and < 1632 ? Keys.JUMP : Keys.NONE));
+            if (tick < 107) continue;
+            var light = Assert.Single(game.AliveEntities.OfType<X2CrystalLight>());
+            if (limited) Assert.Equal(0x1838, light.CameraEventSlotAddress);
+            Assert.Equal((n - 1069) % 498, light.Phase);
+            if (n == 1420)
+            {
+                foreach (var receiver in game.Entities.OfType<IX2LogicClockReceiver>())
+                    receiver.AlignLogicClock(221);
+                game.RNG.UpdateSeed(62622);
+            }
+            if (n >= 1420)
+            {
+                colors.Add(light.Red);
+                colors.Add(0);
+                colors.Add(light.Blue);
+            }
+            // Only the native gameplay module installs the small-effect emitter.
+            if (limited && n is >= 2205 and <= 2225)
+            {
+                var hit = Assert.Single(game.AliveEntities.OfType<RabbitLinkedEffect>());
+                Assert.False(hit.Thrust);
+                Assert.Equal(0x1878, hit.Slot);
+                Assert.Equal(Direction.RIGHT, hit.Direction);
+                if (n > 2205) Assert.Equal(Assert.Single(game.AliveEntities.OfType<RabbitRideArmor>()).PixelOrigin, hit.PixelOrigin);
+                Assert.Equal(n > 2205, hit.Visible);
+                Assert.Equal(6 + System.Math.Min(4, (n - 2205) % 12 / 2), hit.CurrentAnimation.CurrentFrame);
+            }
+            if (n == 2226 && limited)
+                Assert.DoesNotContain(game.AliveEntities.OfType<RabbitLinkedEffect>(), hit => !hit.MarkedToRemove);
+            if (n == 2227 && limited)
+                Assert.Contains(game.AliveEntities.OfType<X2EnemyDebris>(), piece => piece.NativeSlotAddress == 0x1878);
+            if (limited && n is >= 2227 and <= 2314)
+            {
+                foreach (var piece in game.AliveEntities.OfType<X2EnemyDebris>()
+                    .Where(p => !p.MarkedToRemove && p.FragmentSubtype is >= 0x85 and <= 0x88)
+                    .OrderBy(p => p.NativeSlotAddress))
+                {
+                    debris.Write((ushort)n);
+                    debris.Write((ushort)piece.NativeSlotAddress);
+                    debris.Write((byte)piece.CurrentAnimation.CurrentFrame);
+                    debris.Write(piece.Origin.X.RawValue >> 8);
+                    debris.Write(piece.Origin.Y.RawValue >> 8);
+                    debris.Write(piece.Visible);
+                    debris.Write(piece.OriginalState.Counter);
+                }
+            }
+            // The next OAM transfer contains this visit's submissions.
+            if (limited && n is >= 2227 and <= 2313)
+                Capture(shards, game.AliveEntities.OfType<X2EnemyDebris>());
+            if (limited && n is >= 2205 and <= 2226)
+                Capture(impact, game.AliveEntities.OfType<RabbitLinkedEffect>());
+            if (limited && n is >= 2253 and <= 2274)
+                Capture(landing, game.AliveEntities.OfType<RabbitLandingSlot>());
+            if (n == 2253 && limited)
+            {
+                Assert.Equal(0x18B8, Assert.Single(game.AliveEntities.OfType<RabbitLandingSlot>()).Slot);
+                Assert.Equal(new ushort[] { 0x1A58, 0x1A78 }, game.AliveEntities.OfType<NativeLandingDust>()
+                    .Select(dust => dust.NativeSlotAddress).Order());
+            }
+        }
+        if (limited)
+        {
+            Assert.Equal("5A4B45A36E40996D6143E4CE6B7F1678BFBFCC755B986E8DCA7C914BC3FC42F7",
+                Convert.ToHexString(shards.GetHashAndReset()));
+            Assert.Equal("2AAB8A8BF35055D2600712CD04B4B35AA7D526B38F96A7A09D82C7130A7A4204",
+                Convert.ToHexString(impact.GetHashAndReset()));
+            Assert.Equal("2E9B93AAF25C425CF8A31BA849A82B4ED90360B1D9E2283280323C37B3984ADD",
+                Convert.ToHexString(landing.GetHashAndReset()));
+            Assert.Equal(924 * 15, debris.BaseStream.Length);
+            debris.BaseStream.Position = 0;
+            Assert.Equal("1DA730B2C079A59FD58F0D84B6DEF36BB400BE5C1D56BC07599DDE092790CE69",
+                Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(debris.BaseStream)));
+        }
+        Assert.Equal("103D7CD9603DEF2FD87298230EC74ACFD5CAFF67BEE0A01C07D53D25E18EC4A3",
+            Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(colors.ToArray())));
+    }
+
     [Fact]
     public void RabbitFromReadySurvivesRefleczerBreaksTheBridgeAndLandsOnSpikes()
     {
@@ -158,6 +345,20 @@ public sealed class X2CrystalBridgeStageTests
             }
             if (n == 2249)
                 Assert.DoesNotContain(game.Entities.OfType<RefleczerBeam>(), p => p.Alive && !p.MarkedToRemove);
+            if (n is >= 2253 and <= 2273)
+            {
+                var landing = Assert.Single(game.AliveEntities.OfType<RabbitLandingSlot>());
+                Assert.Equal(new Vector(1520, 1302), landing.PixelOrigin);
+                Assert.Equal(Direction.RIGHT, landing.Direction);
+                Assert.Equal(n > 2253, landing.Visible);
+                Assert.Equal(System.Math.Min(4, (n - 2253) / 4), landing.CurrentAnimation.CurrentFrame);
+                Assert.Equal((byte)0, landing.ReleasedQueue);
+                Assert.Equal(-1, landing.GetSpawnPriority([armor]));
+                foreach (var puff in game.AliveEntities.OfType<NativeLandingDust>())
+                    Assert.Equal(0, landing.GetSpawnPriority([puff]));
+            }
+            if (n == 2274)
+                Assert.DoesNotContain(game.Entities.OfType<RabbitLandingSlot>(), e => e.Alive && !e.MarkedToRemove);
             if (n > 2268) continue; // End of the isolated bank 03 comparison.
             int age = n - 1913;
             sample.Write(armor.Origin.X.RawValue >> 8);
@@ -247,6 +448,48 @@ public sealed class X2CrystalBridgeStageTests
             }
         }
         Assert.Equal(13, rendered.Count);
+    }
+
+    [Fact]
+    public void ThrustFollowsTheHullForTwoVisitsAndTheNextLightCannotRestartTheCycle()
+    {
+        using var stage = new PackagedStage(true, keepFrames: true);
+        var armor = EnterRabbit(stage);
+        var game = stage.Game;
+        var lights = game.Entities.OfType<X2CrystalLight>().ToArray();
+        Assert.Equal(4, lights.Length);
+        var first = Assert.Single(lights, light => light.Alive);
+        int phase = first.Phase;
+        var duplicate = Assert.Single(lights, light => light.ProximitySpawnOrigin == new Vector(2712, 880));
+        duplicate.Spawn();
+        stage.Tick();
+        stage.Tick();
+        Assert.False(duplicate.Alive);
+        Assert.Equal((phase + 2) % 498, first.Phase);
+        for (int t = 0; t < 80 && armor.Phase != RabbitRideArmorState.Standing; t++)
+            stage.Tick();
+        Assert.Equal(RabbitRideArmorState.Standing, armor.Phase);
+        for (int t = 0; t < 55; t++)
+        {
+            stage.Tick(Keys.JUMP);
+            // Launch and ten pulses during hover. $01:F139 samples the
+            // position only on visits one and two, then clears the slot.
+            int age = t < 15 ? t - 1 : (t - 15) % 4;
+            var effects = game.AliveEntities.OfType<RabbitLinkedEffect>().Where(e => !e.MarkedToRemove);
+            if (age is < 0 or > 2)
+            {
+                Assert.Empty(effects);
+                continue;
+            }
+            var jet = Assert.Single(effects);
+            Assert.True(jet.Thrust);
+            Assert.Same(armor, jet.Owner);
+            Assert.Equal(0, jet.GetSpawnPriority([armor]));
+            Assert.Equal(12, armor.CurrentAnimation.CurrentFrame);
+            Assert.Equal(5, jet.CurrentAnimation.CurrentFrame);
+            Assert.Equal(age != 0, jet.Visible);
+            if (jet.Visible) Assert.Equal(armor.PixelOrigin, jet.PixelOrigin);
+        }
     }
 
     [Fact]

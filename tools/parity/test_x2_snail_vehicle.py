@@ -124,6 +124,80 @@ class CrystalSnail(unittest.TestCase):
             self.assertTrue(data == (root / "paused" / rel).read_bytes(), rel)
             return data
 
+        # Project the transferred OBJ entries, including clipped pieces
+        # and overlaps. Earlier OAM wins, so paint in reverse order.
+        from native_obj_order import ink
+
+        def check_plane(first, last, matches, digest):
+            trace = hashlib.sha256()
+            for n in range(first, last+1):
+                vram = paired(n, "VRAM")
+                paired(n, "CGRAM")
+                plane = bytearray(256 * 224)
+                for entry in reversed(unpack(paired(n, "OAM"))):
+                    if not matches(entry):
+                        continue
+                    for row in range(entry.y, entry.y + entry.side):
+                        y = row & 255
+                        if y >= 224:
+                            continue
+                        for x in range(max(entry.x, 0), min(entry.x + entry.side, 256)):
+                            if color := ink(entry, vram, x, y):
+                                plane[y * 256 + x] = color & 15
+                trace.update(plane)
+            self.assertEqual(trace.hexdigest(), digest)
+
+        check_plane(2206, 2227, lambda e: e.attr & 127 == 0x61 and 164 <= e.tile <= 167,
+                    "2aab8a8bf35055d2600712cd04b4b35aa7d526b38f96a7a09d82c7130a7a4204")
+        check_plane(2228, 2314, lambda e: e.attr & 127 == 0x38 and e.tile in (94, 126),
+                    "5a4b45a36e40996d6143e4ce6b7f1678bfbfcc755b986e8dca7c914bc3fc42f7")
+        check_plane(2254, 2275, lambda e: e.attr == 0x6B and 152 <= e.tile <= 157,
+                    "2e9b93aaf25c425cf8a31ba849a82b4ed90360b1d9e2283280323c37b3984add")
+
+        # $2C/13 follows the vehicle even on blink frames. The OAM position
+        # changes with the number of earlier submissions, including the hull.
+        expected = ()
+        for n in range(2204, 2229):
+            ram = paired(n, "WRAM")
+            obj = unpack(paired(n, "OAM"))
+            self.assertEqual(hashlib.sha256(paired(n, "VRAM")[0xF480:0xF500]).hexdigest(),
+                             "c6cc27c12749ce816e6176f264e83d5291f99dc700c639f60385f655f0cfce5b")
+            self.assertEqual(hashlib.sha256(paired(n, "CGRAM")[256:288]).hexdigest(),
+                             "e2e3ad93522d4e864717e80d652c473404e84589ffbb4d92ba20f79b06c72bf8")
+            actual = tuple(o for o in obj if 164 <= o.tile <= 167 and o.attr & 127 == 0x61 and o.y < 224)
+            self.assertEqual(actual, expected, n)
+            expected = ()
+            slot = ram[0x1878:0x1898]
+            active = slot[0] and slot[10] == 0x2C and slot[11] == 19
+            self.assertEqual(bool(active), 2205 <= n <= 2225, n)
+            if n == 2227:
+                self.assertEqual((slot[10], ram[0x18A2], ram[0x18C2]), (0x37, 0x10, 0x10))
+            if not active:
+                continue
+            pose = 42 + min(4, (n - 2205) % 12 // 2)
+            self.assertEqual((slot[17], slot[18], slot[22], slot[23] & 127), (0x61, 4, 30, pose))
+            if n > 2205:
+                x, y = struct.unpack_from("<HxH", slot, 5)
+                self.assertEqual((x, y), struct.unpack_from("<HxH", ram, ARMOR + 5))
+                camera = struct.unpack_from("<HxH", ram, 0x1E5D)
+                actor = Submission(0x1878, 4, x, y, slot[17], slot[22], pose, 0)
+                start = (28, 73, 32, 74, 33, 74, 33, 71, 30, 71, 30, 72, 31, 69, 28, 69, 26, 68, 27, 67)
+                expected = tuple(p.entry for p in project("X2", self.image, [actor], camera, start[n-2206]))
+
+        debris = hashlib.sha256()
+        count = 0
+        for n in range(2227, 2315):
+            ram = paired(n, "WRAM")
+            for a in range(0x1818, 0x1D18, 32):
+                if not ram[a] or ram[a+10] != 0x37:
+                    continue
+                x, y = struct.unpack_from("<HxH", ram, a + 5)
+                debris.update(struct.pack("<HHBiiBB", n, a, ram[a+23] & 127, 256*x + ram[a+4],
+                                          256*y + ram[a+7], ram[a+14] == 129, ram[a+16]))
+                count += 1
+        self.assertEqual(count, 924)
+        self.assertEqual(debris.hexdigest(), "1da730b2c079a59fd58f0d84b6def36bb400be5c1d56bc07599dde092790ce69")
+
         # $10/13 is a separate submission in front of the two $09 clouds.
         # On creation it has a pose but hasn't entered the display queue.
         expected = ()

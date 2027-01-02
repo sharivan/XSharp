@@ -138,7 +138,7 @@ public class NativeWallSlideDust : SpriteEffect
     private bool InsideDrawWindow()
     {
         return unchecked((ushort) (Origin.X.Floor() - Engine.Camera.Left.Floor() + 32)) < 320 &&
-            unchecked((ushort) (Origin.Y.Floor() - Engine.Camera.Top.Floor() + 16)) < 256;
+            unchecked((ushort) (Origin.Y.Floor() - Engine.Camera.EventScroll.Y.Floor() + 16)) < 256;
     }
 
     protected override void DoPhysics()

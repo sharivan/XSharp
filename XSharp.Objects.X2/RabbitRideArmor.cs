@@ -61,6 +61,9 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
     {
         PrecacheVisuals();
         PrecacheDestruction();
+        Engine.PrecacheObjectBank("Objects/X2/RabbitEffects.bin",
+            [IX2DustEmitter.RabbitLandingSheet, IX2DustEmitter.RabbitLinkedSheet],
+            18, 11, 0, 0, 17, 2, 46, typeof(RabbitRideArmor).Assembly);
     }
 
     protected override void OnCreate()
@@ -144,6 +147,7 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();
+        useCombinedThrust = false;
         Control.Reset(Direction.GetHorizontalSignal());
         RefreshVisuals();
     }
@@ -258,6 +262,10 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
             AdvanceControl(beforePlayer: false);
     }
 
+    protected override byte? OriginalObjectQueue => 4;
+    protected override int? ObjectSubmissionIndex => 0x0CC8;
+    private bool useCombinedThrust;
+
     private void AdvanceControl(bool beforePlayer)
     {
         // The camera marker posts $0CC8 after the singleton pass.
@@ -269,6 +277,10 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
         pressed = Keys.NONE;
         Direction = Control.Facing == -1 ? Direction.LEFT : Direction.RIGHT;
         Velocity = (FixedSingle.FromSubpixels(Control.VelocityX), FixedSingle.FromSubpixels(Control.VelocityY));
+
+        if (Control.Flashing && !Control.OverheatPulse)
+            IX2DustEmitter.RequestRabbitEffect(this, thrust: false);
+        useCombinedThrust = Control.ThrustThisFrame && !IX2DustEmitter.RequestRabbitEffect(this, thrust: true);
 
         if (Control.LandingThisFrame)
         {

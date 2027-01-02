@@ -41,7 +41,7 @@ public sealed partial class RabbitRideArmor
 
     private void RefreshVisuals()
     {
-        int frame = RabbitRideArmorVisuals.FrameIndex(Control.Image, Control.ThrustThisFrame);
+        int frame = RabbitRideArmorVisuals.FrameIndex(Control.Image, useCombinedThrust);
         SetCurrentAnimationByName(RabbitRideArmorVisuals.SequenceName, frame);
         Animating = false;
     }

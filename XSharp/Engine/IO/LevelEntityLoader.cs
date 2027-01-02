@@ -198,6 +198,7 @@ internal static class LevelEntityLoader
         var x2CapsuleMarkers = new List<Vector>();
         var x3CapsuleMarkers = new List<Vector>();
         var volcanoTransfers = new HashSet<Vector>();
+        var crystalLights = new HashSet<Vector>();
         var spongeLightning = new HashSet<Vector>();
         Vector? ostrichSand = null;
         Vector? legacyBlend = null;
@@ -209,6 +210,13 @@ internal static class LevelEntityLoader
             foreach (var record in events.EnumerateArray())
             {
                 int type = record.GetProperty("type").GetInt32();
+                if (package.Game == Content.OriginalGame.X2 && package.Stage == 6 && type == 1 &&
+                    record.GetProperty("id").GetInt32() == 0x27 && record.GetProperty("subtype").GetInt32() == 0 &&
+                    record.GetProperty("match").GetInt32() == 0)
+                {
+                    crystalLights.Add(new(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32()));
+                    continue;
+                }
                 if (package.Game == Content.OriginalGame.X2 && package.Stage == 3 && type == 1 &&
                     record.GetProperty("id").GetInt32() == 0x36 && record.GetProperty("subtype").GetByte() == 0)
                 {
@@ -577,8 +585,13 @@ internal static class LevelEntityLoader
             scripts.Add(pair.Key, (language, pair.Value));
             result.Add(engine => engine.PrecacheScript(pair.Key, pair.Value, language));
         }
+        void PlaceCrystalLight(Vector origin) =>
+            result.Add(engine => engine.Entities.Create<X2CrystalLight>(new { Origin = origin }).Target.Place());
         if (!package.Entries.TryGetValue("entities/entities.json", out var entities))
+        {
+            foreach (var point in crystalLights) PlaceCrystalLight(point);
             return result;
+        }
         var connections = ReadOutputs(entities);
         result.Add(engine => engine.EntityOutputs.Configure(connections));
         MapAnimationPlacements mapAnimations = null;
@@ -873,6 +886,11 @@ internal static class LevelEntityLoader
                     if (animation.SpawnOnNear) animation.Place(animation.Respawnable, animation.SpawnOnlyOnDirection);
                     else animation.Spawn();
                 });
+                // At the first three checkpoints $27 shares a position
+                // with both palette programs and is admitted between them.
+                if (program == "animations/palette-13.json" &&
+                    values.GetValueOrDefault(nameof(Entity.Origin)) is Vector point && crystalLights.Remove(point))
+                    PlaceCrystalLight(point);
             }
             else if (genericClasses.TryGetValue(name, out var schema))
             {
@@ -948,6 +966,7 @@ internal static class LevelEntityLoader
                 throw new InvalidDataException($"Entity '{name}' is not supported by independent level packages.");
             }
         }
+        foreach (var point in crystalLights) PlaceCrystalLight(point);
         if (legacyBlend is Vector legacyBlendOrigin)
         {
             // Older packages contain the native marker but omit the $39:BA6D interval.

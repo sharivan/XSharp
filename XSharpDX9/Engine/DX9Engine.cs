@@ -80,6 +80,10 @@ public partial class DX9Engine : BaseEngine
     protected override void DrawSnesFixedWhite(ITexture texture, byte level) =>
         DrawSnesFixedColor(texture, new Vector4(level, level, level, 0));
 
+    protected override bool SupportsSnesForegroundAddition => true;
+    protected override void DrawSnesForegroundAddition(ITexture texture, byte red, byte blue) =>
+        DrawSnesFixedColor(texture, new Vector4(red, 0, blue, 0));
+
     protected override bool SupportsSnesFixedRed => true;
     protected override void DrawSnesFixedRed(ITexture texture, byte level) =>
         DrawSnesFixedColor(texture, new Vector4(level, 0, 0, 0));
