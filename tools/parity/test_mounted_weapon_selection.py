@@ -138,6 +138,37 @@ class MountedWeapons(unittest.TestCase):
             with self.subTest(helmet=helmet):
                 self._rabbit(helmet)
 
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X2"), "Requires X2 USA")
+    def test_x2_rabbit_all_equipped_slots_in_both_directions(self):
+        # The empty Giga Crush still occupies a position between Speed
+        # Burner and Item Tracer. Both armor actions use X's usual colors.
+        pilot = (0x40C4, 0x59A5, 0x01B1, 0x00F6, 0x1DC4, 0x28E8, 0x5CEF, 0x2908, 0x0452, 0x40C4, 0x40C4)
+        fills = (0, 0x404D, 0x4157, 0x479C, 0x08F7, 0x08F7, 0x5E3D, 0x12FC, 0x08FC, 0x137F, 0x08F7)
+        image = load_game("X2")
+        for button, stride in ((16, 1), (32, -1)):
+            p = x2.mounted(image)
+            p.put(0x1FD0, 15)
+            p.put(0x1F23, 4)
+            for selector in range(2, 21, 2):
+                p.put(0x1FB9 + selector, {18: 0x40, 20: 0x5C}.get(selector, 0x4E))
+            for tick, held in enumerate((button, 0) * 11):
+                p.d = 0
+                x2.step(p, 65 + tick, held, held)
+                p.run(0xCE9F, stop={0xCEA8}, limit=11000)
+                index = ((tick // 2 + 1) * stride) % 11
+                self.assertEqual((p.word(0xA09), p.byte(0xA0B), p.word(0x432)), (0x9B46, 2 * index, pilot[index]))
+                q = meter(p, 0xD5D1)
+                if not index:
+                    self.assertNotIn(0xD5FA, q.trace)
+                    continue
+                self.assertEqual(p.word(0x476), fills[index])
+                entries = dict(q.writes)
+                tiles = tuple(entries[0x06601E + 4 * i] for i in range(7 if index == 10 else 6))
+                self.assertEqual(tiles, {
+                    9: (0x28, 0x82, 0x82, 0x82, 0x82, 0x84),
+                    10: (0x28, 0x80, 0x80, 0x80, 0x80, 0x82, 0x84),
+                }.get(index, (0x28, 0x80, 0x80, 0x82, 0x82, 0x84)))
+
     def _rabbit(self, helmet):
         p = x2.mounted(load_game("X2"))
         if helmet:

@@ -145,6 +145,58 @@ public sealed class MountedWeaponStageTests
         }
     }
 
+    [Theory]
+    [InlineData(Keys.RWS)]
+    [InlineData(Keys.LWS)]
+    public void RabbitCyclesThroughAllTenSelectorsWithAnEmptyGigaCrush(Keys shoulder)
+    {
+        using var stage = new PackagedStage(true, keepFrames: true);
+        var game = stage.Game;
+        var vehicle = X2CrystalBridgeStageTests.EnterRabbit(stage);
+        for (int i = 0; i < 50; i++) stage.Tick();
+        game.EquipArmor(ArmorLoadout.FromParts(
+            ArmorParts.Helmet | ArmorParts.Body | ArmorParts.Arms | ArmorParts.Legs, OriginalGame.X2));
+
+        // $08:BECC, $00:D5D1. See test_mounted_weapon_selection.py.
+        string[] weapons = ["crystal_hunter", "bubble_splash", "silk_shot", "spin_wheel", "sonic_slicer",
+            "strike_chain", "magnet_mine", "speed_burner", "giga_crush", "item_tracer"];
+        int[] colors = [0x59A5, 0x01B1, 0x00F6, 0x1DC4, 0x28E8, 0x5CEF, 0x2908, 0x0452, 0x40C4, 0x40C4];
+        int[] fills = [0x404D, 0x4157, 0x479C, 0x08F7, 0x08F7, 0x5E3D, 0x12FC, 0x08FC, 0x137F, 0x08F7];
+        foreach (var id in weapons.Take(8))
+        {
+            Assert.True(game.TryUnlockWeapon(id));
+            Assert.True(game.TrySetWeaponEnergy(id, game.GetWeaponEnergy(id) / 2));
+        }
+        var meter = Assert.Single(game.AliveEntities.OfType<WeaponEnergyHUD>());
+        var calls = Mock.Get(game).Invocations;
+        for (int n = 0; n <= weapons.Length; n++)
+        {
+            stage.Tick(shoulder);
+            stage.Tick(Keys.NONE);
+            Assert.Same(vehicle, game.Player.MountedVehicle);
+            Assert.False(game.Player.Visible);
+            if (n == weapons.Length)
+            {
+                Assert.Null(game.SelectedSpecialWeapon);
+                Assert.False(meter.Visible);
+                break;
+            }
+
+            int index = shoulder == Keys.RWS ? n : weapons.Length - 1 - n;
+            Assert.Equal(weapons[index], game.SelectedSpecialWeapon?.Id);
+            calls.Clear();
+            vehicle.Render(game);
+            var pilot = calls.Last(c => c.Method.Name == nameof(BaseEngine.RenderSprite));
+            Assert.Equal(colors[index], Word(Assert.IsAssignableFrom<Palette>(pilot.Arguments[1]), 9));
+            Assert.True(meter.Visible);
+            Assert.Equal(index switch { 8 => 0, 9 => 28, _ => 14 }, meter.Value.Floor());
+            calls.Clear();
+            meter.Render(game);
+            Assert.Contains(calls, c => c.Method.Name == nameof(BaseEngine.RenderSprite)
+                && c.Arguments[1] is Palette row && Word(row, 11) == fills[index]);
+        }
+    }
+
     private static int Word(Palette palette, int index)
     {
         var color = palette.GetColor(index);
