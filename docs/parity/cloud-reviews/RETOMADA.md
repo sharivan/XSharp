@@ -21,7 +21,12 @@ e o [percurso da Rabbit](prioridades-2027-01-02.md#b238-b240-e-b241--da-largada-
 registram os avanços em B73, B76, B238, B240 e B241.
 A [primeira viagem em Ostrich](prioridades-2027-01-02.md#b242-e-b243--primeira-viagem-em-ostrich)
 isola a entrada de inimigos, o contato do Crash Roader e a resposta
-do evento 55. Retomar B243 nesses três pontos.
+do evento 55. O [percurso corrigido de B243](prioridades-2027-01-02.md#b243--da-primeira-batida-ao-fim-da-rampa)
+cobre a rampa e o pouso após a quebra. Ver também a [duração do motor em B242](prioridades-2027-01-02.md#b242--duração-dos-pulsos-do-motor).
+Retomar pelo [efeito central do pouso em B241](prioridades-2027-01-02.md#b241--efeito-no-pouso-sobre-os-espinhos).
+A reserva de vaga já existe. Faltam a parte visual e a composição com o piloto.
+Ver a [ordem de entrada e o ciclo de cor de B241](prioridades-2027-01-02.md#b241--vaga-e-iluminação-da-fase)
+para ajustar a vaga de $10/13.
 Retomar as verificações pendentes na ordem de envio, antes das demos.
 A meta segue ativa com publicação de hora em hora no início da hora UTC.
 

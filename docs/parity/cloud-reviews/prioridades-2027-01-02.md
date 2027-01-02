@@ -816,7 +816,7 @@ em unidades de 1/256 de pixel de 1487 até 2017. O primeiro dano ocorreu
 em 1727. A semente divergiu nesse instante. O segundo dano ocorreu em
 1911. O veículo passou pelo evento 55 sem contato e só quebrou em X 2531.
 
-**Pendências no motor.** A [leitura da câmera](../native-code/x2/x2-proximity.md)
+**Diagnóstico antes da correção.** A [leitura da câmera](../native-code/x2/x2-proximity.md)
 começa em Y + 16. O preenchimento inicial do motor começa em Y − 32 e
 ativa o evento 4 em (596, 5342) acima do ponto inicial. Ele deixa frações
 de posição para a vaga reutilizada pelo primeiro Crash Roader. Ao excluir
@@ -846,3 +846,102 @@ de fragmentos detectou seis arquivos de origem alterados. Reexecutadas
 as sete rotas, o conteúdo das 229 leituras e dos 624 controles continuou
 igual. Apenas as seis assinaturas de origem mudaram no [registro](../native-x2-fragment-reads/x2.json).
 O inventário de 484 IDs e os índices das três CPUs continuam na auditoria.
+
+## B243 · da primeira batida ao fim da rampa
+
+A [regressão do motor](../../../XSharp.Tests/X2RideChaserStageTests.cs)
+parte de READY com relógio e semente alinhados uma vez em 1420. Segura
+direita até 2430. Nas duas execuções externas, os 1.010 quadros de vídeo
+correspondem a 947 atualizações do relógio $09CC. A [regressão de CPU](../../../tools/parity/test_x2_chaser_contact.py)
+e o motor agora produzem a mesma assinatura nos 947 passos. Ela cobre
+os dois eixos da câmera e de X em pixels, HP do piloto e do casco, posição
+do casco em 1/256 de pixel e estado do gerador aleatório.
+
+* O preenchimento inicial de X2 em $00:8EB5 percorre oito linhas de dez
+  colunas a partir de Y + 16. A restauração de vistas e as transferências
+  curtas preservam a leitura completa. O evento 4 acima da câmera deixou
+  de antecipar a ocupação de uma vaga no primeiro checkpoint.
+* Os [Crash Roaders](../../../XSharp.Enemies.X2/Enemies/Functional/CrashRoader.cs)
+  testam o casco depois de se mover. O dano ocorre em 1726 e 1911. A
+  fumaça usa duas chamadas aleatórias por partícula admitida, primeiro
+  antes do movimento e depois ao fim da atualização. O teste com o
+  conjunto cheio verifica que as duas chamadas são puladas.
+* O [controlador do evento 55](../../../XSharp.Enemies.X2/Enemies/Functional/OstrichSegmentedSlope.cs)
+  ocupa até 13 vagas. Os testes cobrem as 35 inclinações, o limite
+  horizontal, as duas bordas verticais e a mudança de resposta em $01C0.
+  A correção de 2018 atinge só o casco. X sai em (2377, 5032) e
+  acompanha a inclinação até deixar a superfície. A quebra inclui tremor,
+  emissão a cada quatro pulsos do relógio e sorteio do som a cada 16.
+  Na quebra, 2020 e 2021 compartilham o relógio. O teste usa a última
+  leitura do passo, que inclui as chamadas dos 19 fragmentos.
+* A rotação usa quatro faixas por transferência. A referência tem
+  a inclinação inicial 416, um quadro misto com 416, 416, 418 e 420
+  e a posição final 422. O teste compara os índices de cor de 32 × 32
+  e a seleção do quadro em jogo. As duas execuções concordam nas
+  36 amostras de VRAM e CGRAM. Falta conferir a composição na saída
+  de vídeo e repetir a passagem em outras condições de tiro.
+* O alcance de seis pixels em $08:CDE4 inclui o primeiro pixel sob
+  os pés. Na parede, X passa por Y 5257 em 2231 e chega a 5263 em 2232.
+  A prova isolada cobre as duas direções. Na [fábrica](../../../XSharp.Tests/X2FactoryPlaybackTests.cs),
+  com as vagas originais, X estabiliza em 1932. O teste dispara em
+  1954, mede 19 pulsos a partir de 1938 e verifica o recuo em 2085.
+  Mantidos o modo com vagas livres e o controle de carga e explosões.
+
+## B242 · duração dos pulsos do motor
+
+A [sonda do driver](../../../AudioExtractor.Tests/RideChaserVoiceTests.cs)
+aceita também o núcleo em memória bsnes-mercury para efeitos. A exportação
+mantém a exigência de Snes9x. Para repetir no Cloud, indicar o núcleo
+Accuracy em `XSHARP_TEST_AUDIO_CORE`, o firmware local ao lado do núcleo
+e a entrada de X2 em `XSHARP_TEST_ROM_X2`. Rodar `dotnet test AudioExtractor.Tests -c Release --filter FullyQualifiedName~RideChaserVoiceTests`.
+
+Passaram os 36 testes selecionados de efeitos. Nas 19 fases, o comando
+$03 após $75 corta a virada no primeiro intervalo de vídeo. Em cinco
+fases, a sonda também comparou os comandos $76 e $77 com e sem a virada,
+30 visitas após o embarque e novamente 16 visitas depois. A diferença
+máxima de duração audível foi de duas amostras estéreo a 32.040 Hz.
+A comparação mede duração. As ondas diferem. Permanecem a diferença
+do transiente inicial de até 11,24 ms e a escuta da mistura com música
+em dispositivo.
+
+## B241 · efeito no pouso sobre os espinhos
+
+As duas novas execuções de `--shaft` conservaram o percurso anterior e
+geraram 35 pares idênticos de WRAM, OAM, VRAM e CGRAM, em 2227–2232 e
+2250–2278. A [sonda do pouso](../../../tools/parity/test_x2_snail_vehicle.py)
+usa `XSHARP_TEST_X2_RABBIT_SHAFT` com os dois subdiretórios `normal` e
+`paused` atualizados. O objeto $10/13 está em (1520, 1302), separado das
+duas nuvens. A rotina $03:8C0D combina direção e atributo. A vaga $18B8
+inicializa em 2253, entra na fila zero em 2254 e é liberada em 2274.
+As poses 36 a 40 aparecem em OAM entre 2255 e 2274, com a câmera da visita
+anterior. A última permanece durante o marcador de encerramento. As seis
+peças de 8 × 8 usadas pela sequência vêm do recurso $25 a partir de $1300.
+Ainda falta mostrar o efeito no motor e conferir a sua ordem com o piloto.
+
+### B241 · vaga e iluminação da fase
+
+A distribuição diverge antes da ponte. Em X2, o [ciclo de cor fixa](../native-code/x2/x2-pool-f653-27.md)
+entra em $1838, entre os programas $33/13 e $33/12. O XSharp
+atualmente coloca o segundo programa nessa vaga. No pouso, o efeito
+central fica em $1878 em vez de $18B8 e as nuvens em $1A38 e $1A58
+em vez de $1A58 e $1A78.
+
+A captura de `--shaft` grava também `cycle.csv`. Os dois modos deram o
+mesmo resultado na execução inicial e na repetição do comando atualizado.
+A vaga é ocupada em 1023. A primeira visita em 1069 seleciona adição
+no BG1. O relógio de X permanece em 33 enquanto o ciclo avança. Em 1420,
+a componente azul atinge 5 com seis visitas de espera restantes.
+A sonda isolada reproduz os registros e canais de 1023 a 2430, incluindo
+dois ciclos de 498 atualizações, e testa a rejeição de outra instância.
+Falta portar o controlador $27 com a ordem de entrada e a adição de cor
+restrita ao BG1. Conferir o efeito de pouso e as vagas após essa mudança.
+
+## Regressão anterior à publicação das 07h UTC
+
+Em Release, passaram 4.703 testes de X2, 5.365 de X1 e X3 e 17.808
+dos demais grupos, total de 27.876. Seis testes opcionais omitidos cobrem
+duas rotas de Jamminger, gráficos de Penguin, cor da rodovia, coordenadas
+de interrupções do CX4 e estados locais do Snes9x. A repetição de Frost
+Shield permaneceu idêntica ao controle local. A seleção de CPU passou
+nos 117 casos. O inventário de 484 IDs permanece em vigor, com a
+validação em dispositivo e as comparações finais das demos em aberto.
