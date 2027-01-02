@@ -1389,3 +1389,141 @@ respectivamente. A travessia da porta continua coberta desde n1353.
   verifica os 484 IDs. O catálogo e os três índices foram conferidos.
   Passaram os 11 testes do espelho e do acompanhamento de contatos.
   O espelho abrange 5.202 arquivos de pesquisa.
+
+## B321 · os dois impactos antes da porta
+
+A opção `--fortress-approach` do [observador de X1](../../../tools/parity/linux_x1_boss_entry.py)
+parte do segundo checkpoint da fortaleza e termina em n1352. As duas
+execuções do Snes9x, com e sem pausas entre quadros, coincidiram.
+Os [controles de CPU](../../../tools/parity/test_x1_fortress_approach.py)
+separam os descritores de contato dos usados pela arma.
+
+* Em $84:9B03 e $88:8F91 importa a borda inclusiva no instante em que
+  o ator consulta o jogador. O primeiro golpe baixa o HP de 16 para 14
+  em n1176. O segundo baixa de 14 para 11 em n1282. O comparador que
+  antes apontava 78 amostras divergentes de X e 230 do Rush Roader
+  confere agora as 231 de ambos, em 1/256 de pixel, desde n1122.
+* Dig Labour lança em n1115, 1183, 1237 e 1305. O cálculo de direção usa
+  o centro de X na visita de lançamento. O primeiro movimento ocorre
+  depois da inicialização. A segunda picareta atravessa o período de
+  proteção de X sem ser consumida. As 245 posições ativas entre n1116
+  e n1352 conferem incluindo endereço de vaga e frações reaproveitadas.
+* O Rush Roader muda de estado em n1194, freia junto à parede em n1234,
+  inverte a direção em n1248 e passa pelo limite de aceleração em
+  n1278. A caixa que atinge X é distinta das duas que recebem tiros.
+  O controle mede esse percurso, sem extrapolar a outras armas, rampas
+  ou interrupções da risada dos mineiros.
+
+## B322 · recuo completo na revanche
+
+As picaretas deixam o seletor 2 em +$12 de $1428 e $1468. Os raios
+reutilizam esses registros sem escrever o seletor. A faísca de dano em
+$1928 usa a fila 0 e aparece à frente dos raios. Duas leituras de WRAM
+e OAM confirmam a ordem durante a sobreposição. O corpo sem armadura e a
+faísca agora usam recortes independentes da folha já presente, com pivôs
+separados para $33, $34 e $35. A posição final de $33 sobrevive à troca
+de estado. O atordoamento sem dano continua em seu próprio caminho.
+
+A [regressão da revanche](../../../XSharp.Tests/X1MandrillStageTests.cs)
+agora compara as 612 telas inteiras, sem a exclusão em 478 a 508. As
+10.149 diferenças desapareceram nos cinco bits de cada canal. O teste
+parte do checkpoint com o ajuste único da semente em n953 descrito acima.
+Ainda falta medir a combinação dos recortes com cada peça de armadura.
+
+## B323 · golpe final durante a descarga na fortaleza
+
+Com `--rematch-defeat`, o mesmo percurso dispara o Buster na primeira
+visita jogável, n2046. A única intervenção adicional é ajustar o HP
+do chefe para 1 imediatamente antes do contato em n2069. O golpe,
+as explosões e a saída do controlador seguem sem intervenção.
+
+* As vagas dos dois raios ainda participam do desenho no impacto.
+  O primeiro passo da espera as libera em n2070. As 528 amostras de
+  relógio, semente e tela desde o disparo conferem, incluindo as 505
+  do impacto até n2586. A imagem final é a de n2587, antes da retirada
+  da barra vazia. Cada visita usa o próximo campo com imagem completa.
+* Em n2230, a linha 153 tem 40 colunas de oito pixels. X contribui
+  com uma coluna mesmo do outro lado da sala. O corte das 34 colunas
+  alcança a primeira explosão depois de consumir a fumaça. Efeitos
+  já retirados deixam de reduzir a largura disponível. A sequência
+  da usina continua conferindo nas 505 telas.
+* As duas capturas de cada rota são locais. A regressão guarda apenas
+  assinaturas e parâmetros. Permanecem por verificar outros golpes
+  finais, a saída da sala após a revanche, a saturação por contagem de
+  objetos e a exibição em hardware Windows.
+
+## B243 · troca de moto e máquina de areia
+
+A opção `--chaser-transfer` da [captura em Ostrich](../../../tools/parity/linux_x2_snail_east.py)
+parte do primeiro checkpoint. Manter direita, impulsionar a primeira
+moto de n1952 até n2050, soltar e apertar dash e salto juntos em n2058.
+Soltar o dash em n2100 e o salto em n2122. A referência é o último
+campo de cada atualização completa, descartando repetições de $09CC.
+
+As duas partidas independentes, normal e pausada, deram a mesma tabela.
+A [sonda](../../../tools/parity/test_x2_chaser_contact.py) lê as pastas
+`normal` e `paused` de `XSHARP_TEST_X2_CHASER_TRANSFER`.
+O [teste da fase](../../../XSharp.Tests/X2RideChaserStageTests.cs) começa
+com relógio 200, semente 14352 e dash por nova pressão. Depois disso
+só injeta comandos. A assinatura confere 2.017 atualizações até n3509,
+com as coordenadas de X e da moto em 1/256 de pixel, ambos os valores
+de HP, a câmera dos eventos e a semente. A vaga ainda sem inicialização
+não conta como moto ativa. Os índices abaixo começam em zero.
+
+| Atualização | Resultado conferido |
+| --- | --- |
+| 576 | X já saiu da primeira moto e está em (2416, 4960). |
+| 697, 960 e 1138 | Os contatos a pé deixam X com 14, 12 e 10 de vida. |
+| 1274 | A segunda moto usa Y = 4944 + 22/256, com a fração deixada pela primeira. |
+| 1353 | O golpe por trás deixa X com 8 de vida. |
+| 1381 e 1382 | X monta ainda em recuo. Em X = 3544 o piloto passa de Y = 4944 para 4947. |
+| 1544 e 1591 | A batida ejeta X. O Crash Roader já pode tirar dois pontos de vida 47 atualizações depois. |
+| 1656 | O segundo golpe junto à máquina deixa X com 4 de vida. |
+| 1703 a 1736 | A câmera fica em 4038 durante a recarga até 12 de vida. Ela avança para 4040 antes do primeiro passo de X. |
+| 1911 e 1912 | Na subida após a máquina, o pé direito encontra a base. O centro passa de Y = 5007 para 5008 sem apagar a fração. |
+| 2016 | Após mais dois golpes, X está em (4539, 4991) com 8 de vida. |
+
+O Road Rider perde 32/256 de velocidade horizontal na visita do pouso,
+inclusive ao avançar para a direita. A quebra consome o sorteio da linha
+3 após escolher os subtipos e antes de lançar os destroços. O Crash
+Roader usa o deslocamento de $06:DC13. Os dois verificam o contato após
+se moverem. O recuo começa na próxima visita de X. No topo da rampa
+móvel o piso pode corrigir o Y de X sem alterar o Y anterior salvo.
+
+A [sonda de veículo e terreno](../../../tools/parity/test_x2_bank02_vehicle.py)
+separa o alcance do pé e o reconhecimento do chão. A base lateral libera
+o alcance central antes de zerar a velocidade vertical. A reutilização
+de $0CC8 preserva as velocidades até $02:A145. A ejeção não inicia
+invencibilidade. A destruição da máquina substitui o tremor da moto
+em $1E89. A câmera respeita a pausa desde o contato com a recuperação.
+
+**Limites de B242 e B243.** A assinatura não cobre os pixels deste
+segundo percurso, a mistura sonora, a chegada por outras armas ou uma
+rota de desvio dos pilotos. Os controles de tela da primeira rampa
+e dos pulsos do motor permanecem independentes.
+
+## Controles de B321–B323 e B242–B243 às 11h UTC
+
+* **B321, B322 e B323.** Passaram 55 testes de CPU e de comparação,
+  sete pares de execuções do Snes9x e 45 testes focais em Release.
+  A revanche sem peças de armadura coincide nas 612 telas até o primeiro
+  ataque e nas 528 da sequência letal, sem excluir a área de X. Nas
+  sondas com armadura há diferenças no contato, no atordoamento após
+  a investida e nas cores do recuo. Essas variações continuam abertas.
+* **B242 e B243.** Passaram 68 testes de CPU e de comparação com
+  quatro pares de percursos em Ostrich e 38 testes focais da moto e
+  dos pilotos. Outros 17 controles cobrem o recuo e o movimento com
+  veículos. Com a compilação local de referência, passaram também
+  os nove testes das marchas, inclusive os três históricos.
+* **Regressão geral.** Passaram 27.914 testes em Release, dos quais
+  4.732 do grupo X2, 5.374 de X1 e X3, 4.951 de escadas e 12.857 dos
+  demais grupos. Permaneceram sem insumos os seis opcionais de Penguin
+  (três), da cor na rodovia, do feixe do BSNES e da memória baixa do
+  Snes9x. O controle de Frost Shield foi idêntico byte a byte. As 39
+  análises das demos permanecem na etapa final, começando por Frost
+  Shield e Begin with Neons.
+* **Entrega intermediária.** XSharpDX9 e XSharp.Render.Tests compilaram
+  para Windows sem avisos nem erros. A execução no dispositivo continua
+  pendente. A retomada verificou os 484 IDs, o catálogo e os três
+  índices. Passaram 11 testes do espelho e do acompanhamento de contatos.
+  O espelho contém 5.202 arquivos de pesquisa.

@@ -35,12 +35,16 @@ derrota. A [composição da derrota na usina](prioridades-2027-01-02.md#b323--te
 confere as 505 telas, incluindo as explosões. A [revanche desde o
 checkpoint](prioridades-2027-01-02.md#b321--revanche-de-mandrill-desde-o-segundo-checkpoint)
 cobre a porta e a apresentação. A [descarga da revanche](prioridades-2027-01-02.md#b321-e-b322--do-rugido-ao-teto-da-revanche)
-inclui o impacto em X e o relógio desde o checkpoint. Retomar pelos dois
-impactos antes da porta e pelas 31 telas de recuo.
+inclui o impacto em X e o relógio desde o checkpoint. A nova comparação
+cobre [os dois impactos antes da porta](prioridades-2027-01-02.md#b321--os-dois-impactos-antes-da-porta),
+[o recuo sem máscara](prioridades-2027-01-02.md#b322--recuo-completo-na-revanche)
+e [a derrota durante a descarga](prioridades-2027-01-02.md#b323--golpe-final-durante-a-descarga-na-fortaleza).
+Retomar pelas peças de armadura durante o recuo e pela saída da sala.
 As [duas passagens da moto](prioridades-2027-01-02.md#b243--duas-passagens-completas-pela-rampa)
 comparam 79 telas, com e sem o tiro na rampa. A [passagem com impulso](prioridades-2027-01-02.md#b242-e-b243--impulso-e-segundo-crash-roader)
-acrescenta 102 telas. Retomar pela segunda moto, pelos demais comandos
-e pela mistura sonora de B242.
+acrescenta 102 telas. A [troca de moto](prioridades-2027-01-02.md#b243--troca-de-moto-e-máquina-de-areia)
+confere a lógica até depois da máquina de areia. Retomar pelas telas do
+segundo percurso, pelos demais comandos e pela mistura sonora de B242.
 Seguir a ordem de envio nos demais casos, antes das demos.
 A meta segue ativa com publicação de hora em hora no início da hora UTC.
 
