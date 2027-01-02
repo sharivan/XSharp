@@ -29,6 +29,7 @@ public sealed class X2EnemiesModule : IGameContentModule
         registry.Register(OriginalGame.X2, 0x4F, CrystalBridge.Create, typeof(CrystalBridge));
         registry.Register(OriginalGame.X2, 0x50, X2BattonBone.Create, typeof(X2BattonBone));
         registry.Register(OriginalGame.X2, 0x51, CrystalBlock.Create, typeof(CrystalBlock));
+        registry.Register(OriginalGame.X2, 0x48, OstrichSegmentedSlope.Create, typeof(OstrichSegmentedSlope));
         registry.Register(OriginalGame.X2, 0x52, OstrichRamp.Create, typeof(OstrichRamp));
         registry.Register(OriginalGame.X2, 0x53, MagnaQuartz.Create, typeof(MagnaQuartz));
         registry.Register(OriginalGame.X2, 0x54, BleckerFloor.Create, typeof(BleckerFloor));

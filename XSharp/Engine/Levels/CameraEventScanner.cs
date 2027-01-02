@@ -55,8 +55,22 @@ public sealed class CameraEventScanner
         initialized = true;
     }
 
-    public CameraEventBand[] Step(ushort x, ushort y)
+    public CameraEventBand[] Step(ushort x, ushort y) => Step(x, y, false);
+
+    internal CameraEventBand[] Step(ushort x, ushort y, bool preloadX2)
     {
+        // $00:8EB5 and $00:97F0 fill eight downward strips before READY.
+        // Each call scans all ten columns before advancing to the next row.
+        if (!initialized && preloadX2)
+        {
+            var rows = new CameraEventBand[80];
+            for (int row = 0; row < 8; row++)
+                for (int column = 0; column < 10; column++)
+                    rows[10 * row + column] = new((ushort)((x - 32 + column * 32) & 0xFFE0),
+                        unchecked((ushort)(y + 16 + row * 32)), 32);
+            Reset(x, y);
+            return rows;
+        }
         var bands = new List<CameraEventBand>(11);
         if (!initialized)
         {

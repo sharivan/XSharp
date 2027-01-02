@@ -177,6 +177,16 @@
                     data.Write(rom, offset(pointer(row + 1)), 480);
                 }
             }
+            else if (Game == "OstrichSlope")
+            {
+                // $05:8844 installs the directory at $A4C1. The packed
+                // square is the single transfer at relative offset two.
+                int entry = 0x05A4C1 + word(0x05A4C1);
+                if (rom[offset(entry)] != 0x20 || word(entry + 4) != 0xE600)
+                    throw new InvalidDataException("Unexpected slope transfer.");
+                data.Write(rom, offset(0x05C220), 32);
+                data.Write(rom, offset(pointer(entry + 1)), 512);
+            }
             else if (Game == "OstrichRamp")
             {
                 // Group $76, key $77. The same three poses use two
@@ -2283,6 +2293,7 @@
                 : Game == "ViolenVolley" ? "118BAF7F4092CCCE71ED5BB08AC0BF27972C99138C8488D59340C9AE8F7E11E8"
                 : Game == "GatorOil" ? "370572A9F748B83927E036692D29EBA0D90D4F9B963F846351F14A4896D4AF79"
                 : Game == "CrashRoaderPalette" ? "CB7CEEC449EE26BADAC19857EA3FC636FACE7D7C64D17200DFA2ED3B8A4A423B"
+                : Game == "OstrichSlope" ? "9B5638780C2F8AFA57B78D7799CFA9F4B539CB5199AC09AD77636A7B3E69D761"
                 : Game == "OstrichRamp" ? "F3264B26068CFBD6F937730CD679CE4F4FAE6FC74C28748D1AD7490F5C15E76E"
                 : Game == "StagVent" ? "594BA06D2AA8DB6A3F58E6D8BAEE87BBA41C07D3CE3078625AE6FC296961647C"
                 : Game == "StagPillar" ? "306B1E705053063600831B3B450FBE50E7D3B7C7A954129F722FD68CF80C12F9"
@@ -2420,7 +2431,7 @@
     <StageEffectGame Update="Violen;ViolenVolley" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="GatorOil" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="CrashRoaderPalette" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
-    <StageEffectGame Update="OstrichRamp" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="OstrichSlope;OstrichRamp" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="StagLavaSurface;StagLavaRise" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="CentipedeSpotlight;CentipedeFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="X3" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ZeroIsJegue.mmx" Object="VerticalLift" />

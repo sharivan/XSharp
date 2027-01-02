@@ -6,6 +6,7 @@ using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Objects.X2;
 using XSharp.Serialization;
 
 namespace XSharp.Enemies.X2;
@@ -18,6 +19,7 @@ public sealed class CrashRoader : ContentEnemy
             Speed: 2.5, Gravity: 0.25, JumpSpeed: 4), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
+    public override bool OwnsPlayerCollisionPass => Engine.Player?.MountedVehicle is RideChaser;
     public override bool CanBeCrystallized => true; // $2A:DD47 selects row 1, $06:F411 = 01.
     public override int ControllerAge => Control?.Motion.Age ?? 0;
     public override byte? OriginalObjectPalette => DriveBank;
@@ -106,6 +108,9 @@ public sealed class CrashRoader : ContentEnemy
             return;
         }
         Sync(motion);
+        // $2A:DD9E tests the new position, after the vehicle visit.
+        if (motion.Age > 1 && Engine.Player?.MountedVehicle is RideChaser chaser)
+            chaser.CheckBodyContact(this);
     }
 
     private void Sync(CrashRoaderMotion motion)

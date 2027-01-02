@@ -2,6 +2,7 @@
 import hashlib
 import os
 from pathlib import Path
+import struct
 import sys
 import unittest
 
@@ -11,6 +12,8 @@ from native_probe import Probe
 from native_cx4_bridge import SynchronousMath, cpu
 from native_cx4_segments import data_rom
 import native_x2_ride_chaser_gear as n
+import test_x2_bank08_player as player
+from test_x2_bank08_spikes import prepare
 from test_x2_bank02_vehicle import dispatch, VEHICLE as V
 
 
@@ -96,6 +99,24 @@ class ChaserContact(unittest.TestCase):
             self.assertEqual(row[36:39], body + (0x65,))
             self.assertEqual(log[n+1][24:26], (hull, 120))
 
+        route = hashlib.sha256()
+        # Compare complete logic visits. At 2020 the small-slot pass
+        # finishes in the next video frame before $09CC changes again.
+        visits = 0
+        for n in range(1421, 2431):
+            a = log[n]
+            if n < 2430 and a[22] == log[n+1][22]:
+                continue
+            visits += 1
+            body = n >= 1487 and a[13]
+            route.update(struct.pack("<4H2B2IH", a[1], a[2], a[8], a[9], a[3],
+                                     a[24] & 127 if body else 0,
+                                     a[17]*256 + a[26] if body else 0,
+                                     a[18]*256 + a[27] if body else 0, a[23]))
+        self.assertEqual(visits, 947)
+        self.assertEqual(route.hexdigest().upper(),
+                         "C45EC2772CF9785B7B7D448E0D4227534F58EC735CDBE843C34AFA22F13E4AEE")
+
         # $05:8AB6 changes the vehicle word after the player pass.
         row = log[2018]
         self.assertEqual(row[36:39], (2360, 5096, 0x48))
@@ -134,6 +155,62 @@ class ChaserContact(unittest.TestCase):
                 self.assertEqual(height, snapped if accepted else y)
                 self.assertEqual(contact, (1 if angle < 448 else 4) if accepted else 0)
 
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_CX4"), "Requires CX4")
+    def test_segment_centers_and_inclusive_end_of_each_slope(self):
+        digest = hashlib.sha256()
+        firmware = data_rom(os.environ["XSHARP_TEST_CX4"])
+        for angle in range(416, 485, 2):
+            parts, _, _, _ = surface(self.stage.image, firmware, angle, 2360, 5070)
+            reach = parts[-2] - 2360
+            # The last center is rounded separately from the quotient for contact.
+            _, height, side, _ = surface(self.stage.image, firmware, angle, 2360 + reach, parts[-1] - 25)
+            self.assertNotEqual(side, 0)
+            digest.update(struct.pack("<27HB", *parts, height, side))
+        self.assertEqual(digest.hexdigest().upper(),
+                         "A3A4CB2CFB1592C3D037028155B975C1DCFB1637AE97F033B31A29EC86E30E74")
+
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_CHASER_RUN"), "Requires paired --chaser observations")
+    def test_four_strip_updates_commit_together_after_the_vehicle_hits(self):
+        root = Path(os.environ["XSHARP_TEST_X2_CHASER_RUN"])
+        def resident(t):
+            path = f"{t}-slope.bin"
+            data = (root / "normal" / path).read_bytes()
+            self.assertEqual(data, (root / "paused" / path).read_bytes())
+            self.assertEqual(len(data), 544)
+            self.assertEqual(hashlib.sha256(data[512:]).hexdigest(),
+                             "6197461c40d91e4fffd6abf4d5bfa1d0d521f9ec9f3c7eb4a8b6b5dac9314968")
+            plane = bytearray()
+            for y in range(32):
+                for x in range(32):
+                    i = 32 * (x//8 + 4*(y//8)) + 2*(y%8)
+                    plane.append(sum((data[i+offset] >> (7-x%8) & 1) << bit
+                                     for bit, offset in enumerate((0, 1, 16, 17))))
+            return hashlib.sha256(plane).hexdigest().upper()
+
+        first = "CA1336F3DF94F81B7C977FFA90ECF380A388154227143D00CD3012605C2BE94A"
+        mixed = "247AFB7023E5E7BF84DC65B304964A055A218F80416EE847CBD54C3427C5B829"
+        last = "D44FD8B9A510790D003EF993E8A7606A9463E87A8AA312949A953BC65EEF7696"
+        for t in range(1968, 1979):
+            self.assertEqual(resident(t) == first, t >= 1973)
+        self.assertEqual(resident(2010), first)
+        for t in range(2018, 2041):
+            self.assertEqual(resident(t), first if t < 2024 else mixed if t < 2032 else last, t)
+        self.assertEqual(resident(2050), last)
+
+    def test_wall_slide_floor_after_leaving_the_segmented_surface(self):
+        # Reproduce both sides independently of the route and camera.
+        for left in (False, True):
+            for gap in range(1, 8):
+                p = Probe(self.stage.image, db=6)
+                wall = [(112 if left else 160, row, 0x3B) for row in range(128, 192, 16)]
+                player.X2Bank08Player.terrain(p, wall + [(128, 192, 0x3B), (144, 192, 0x3B)])
+                x, y = 134 if left else 153, 175-gap
+                prepare(p, x, y, x, y-2, False, False)
+                p.put(0x9DA, 18)
+                p.run(0x00CF10, stop={0x00CF21}, limit=4000)
+                self.assertEqual((p.word(0x9E0), p.byte(0xA03) & 4),
+                                 (175, 4) if gap < 6 else (y, 0), (left, gap))
+
     def test_startup_contact_cues_and_break(self):
         for index in (15, 68):
             p = self.stage.start(index, 0)
@@ -156,6 +233,38 @@ class ChaserContact(unittest.TestCase):
                     self.assertEqual(p.byte(V+48), 34 if t == 19 else 0)
                     for damage in (2, 10, 12):
                         self.check_hit(n.fork(p), t, damage)
+
+    def test_ride_chaser_breakup_emits_before_slot_admission_for_thirty_visits(self):
+        p = self.stage.start(15, 0)
+        for tick in range(5):
+            dispatch(p, tick)
+        p.put(V+1, 4, 2)
+        p.put(0x9D6, 12345, 2)
+        dispatch(p, 27)
+        for tick in range(28, 58):
+            p.d = 0
+            p.trace = []
+            p.writes = []
+            vacant = [i for i in range(0x1818, 0x1D18, 32) if not p.byte(i)]
+            if tick == 32:
+                full = n.fork(p)
+                for i in vacant:
+                    full.put(i, 1)
+                full.trace = []
+                dispatch(full, tick)
+                self.assertEqual(full.trace.count(0x08CB42), 3)
+            dispatch(p, tick)
+            self.assertEqual(p.trace.count(0x00851E), int(tick % 16 == 0))
+            draws = [v & 15 for a, v in p.writes if p._address(a) == 0x7E09D6]
+            self.assertEqual(len(draws), 2 * (tick % 4 == 0) + (tick % 16 == 0))
+            if draws:
+                slot, = [i for i in vacant if p.byte(i) and p.byte(i+10) == 2]
+                self.assertEqual((p.word(slot+5), p.word(slot+8)),
+                                 (p.word(V+5)+draws[-2]-16, p.word(V+8)+draws[-1]-16))
+        self.assertEqual(p.byte(V+2), 4)
+        p.d = 0
+        dispatch(p, 58)
+        self.assertEqual(p.byte(V), 0)
 
     def test_vehicle_hit_smoke_before_and_after_motion_and_full_pool(self):
         p = self.stage.start(15, 0)

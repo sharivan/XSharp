@@ -25,7 +25,8 @@ public sealed partial class NativeEffectLevelTests
 
         // The unrestricted roster starts its third batch earlier. Here the
         // lemon hits an airborne Scrambler and its explosion also runs.
-        int firstTriple = originalSlots ? 7 : 4;
+        int firstTriple = originalSlots ? 6 : 4;
+        int triples = originalSlots ? 7 : 6;
         const int explosions = 2;
         var impacts = requests.Where(r => r.Command == 0x23).ToArray();
         Assert.Equal(explosions, impacts.Length);
@@ -46,12 +47,21 @@ public sealed partial class NativeEffectLevelTests
                 Assert.Equal(OriginalGame.X2, request.Game);
                 Assert.True(playback.Play(request));
             }
-            if (frame.All(r => r.Command is 1 or 0x23))
+            var player = channels[2];
+            Assert.Equal(frame.Key >= charge.Frame, player.Playing);
+            if (player.Playing)
+            {
+                Assert.Equal(1, player.Starts);
+                Assert.True(player.ConsoleMuted);
+                Assert.Equal(0.125f, player.Volume * player.PlaybackGain * player.CueGain);
+            }
+
+            if (frame.All(r => r.Command is 1 or 2 or 0x23))
                 continue;
 
-            Assert.Equal(charge.Frame - 40 + 8 * retriggers, frame.Key);
+            Assert.Equal(shot.Frame - (originalSlots ? 16 : 20) + 8 * retriggers, frame.Key);
             var belts = frame.Where(r => r.Command == 0x72).ToArray();
-            Assert.Equal(retriggers >= firstTriple && retriggers < firstTriple + 6 ? 3 : 2, belts.Length);
+            Assert.Equal(retriggers >= firstTriple && retriggers < firstTriple + triples ? 3 : 2, belts.Length);
             Assert.All(belts, belt =>
             {
                 Assert.Equal(("Song-19", nameof(AssemblyBelt)), (belt.Context, belt.Source));
@@ -63,18 +73,9 @@ public sealed partial class NativeEffectLevelTests
             Assert.Equal(retriggers, machine.Starts);
             Assert.True(machine.ConsoleMuted);
             Assert.Equal(0.25f, machine.Volume * machine.PlaybackGain * machine.CueGain);
-
-            var player = channels[2];
-            Assert.Equal(frame.Key >= charge.Frame, player.Playing);
-            if (player.Playing)
-            {
-                Assert.Equal(1, player.Starts);
-                Assert.True(player.ConsoleMuted);
-                Assert.Equal(0.125f, player.Volume * player.PlaybackGain * player.CueGain);
-            }
         }
         Assert.Equal(19, retriggers);
-        Assert.Equal(46 + explosions, requests.Count);
+        Assert.Equal(19 * 2 + triples + 2 + explosions, requests.Count);
         Assert.Equal(1, channels[1].Starts);
         Assert.Equal(2, Assert.Single(channels.Skip(4), c => c.IsPlaying(explosionSample)).Starts);
     }
@@ -94,19 +95,19 @@ public sealed partial class NativeEffectLevelTests
         // With free slots the Scrambler carries X across the factory sooner.
         // Wait at entry so it crosses the lemon instead of hitting X before
         // the stationary mix can be sampled. Keep a full 19 belt pulses.
-        int start = originalSlots ? 1922 : 1962;
-        // Clearing the walk restart on side contact shifts the approach.
-        // The first stationary pulse is at 1922 and knockback at 2070.
-        // Both stationary windows still include 19 pulses and six triples.
-        int duration = originalSlots ? 148 : 152;
+        int start = originalSlots ? 1938 : 1962;
+        // With the native six-pixel slide probe X settles at 1932. The
+        // first stationary pulse is at 1938 and the hit starts at 2085.
+        // Fire on the third pulse to catch the ascending Scrambler.
+        int duration = originalSlots ? 147 : 152;
         for (int tick = 0; tick < start + duration; tick++)
         {
             // The seven Bar Waying bursts now consume their native random draws.
             // Keep the audio fixture deterministic without changing any requests:
             // free slots need the early approach that gives the airborne hit,
-            // original slots use the pre-change seed on entry to the conveyor.
+            // original slots need the second robot to hit after pulse 19.
             if (tick == (originalSlots ? 1281 : 100))
-                game.RNG.UpdateSeed((ushort)(originalSlots ? 19947 : 19706));
+                game.RNG.UpdateSeed((ushort)(originalSlots ? 19934 : 19706));
 
             // Leave the checkpoint, clear the three Bar Wayings, drop onto
             // the conveyor and wall jump onto the four-cell platform.
@@ -124,7 +125,7 @@ public sealed partial class NativeEffectLevelTests
                 keys |= Keys.JUMP;
                 holdJump--;
             }
-            if ((worldX < 5340 && tick % 14 < 5) || tick >= start + 20)
+            if ((worldX < 5340 && tick % 14 < 5) || tick >= start + (originalSlots ? 16 : 20))
                 keys |= Keys.SHOT;
 
             if (!originalSlots && tick < 31) keys = Keys.NONE;

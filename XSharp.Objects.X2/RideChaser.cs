@@ -16,6 +16,7 @@ namespace XSharp.Objects.X2;
 public interface IRideChaserEffects
 {
     void BreakVehicle(Vector origin);
+    void Burst(Vector origin);
 }
 
 /// <summary>X2 $0CC8 selector 1. The Cheval visits its controller before
@@ -37,6 +38,7 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
     public Player Rider => rider;
     public bool Boosted { get; private set; }
     public Vector IntegerDisplacement { get; private set; }
+    public bool PublishesEventScroll => true;
     public bool CameraShakeActive => shake.Active;
     public Vector CameraShakeOffset => new(shake.Offset, 0);
     public override byte? OriginalObjectPalette => PaletteName == RideChaserVisuals.Flash ? (byte)0 : (byte)7;
@@ -172,6 +174,7 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
         if (flash)
         {
             Cue(0x0D);
+            if (Health > 0) IX2DustEmitter.RequestVehicleHit(this, Facing > 0);
             if (Health == 0)
             {
                 damageTimer = 0;
@@ -216,6 +219,9 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
         Resolve(before);
         SynchronizeRider();
         if (damageTimer > 0) damageTimer--;
+        // $02:A0E8 calls $02:A7C1 after motion on the odd countdowns.
+        if (damageTimer >= 100 && (damageTimer & 1) != 0)
+            IX2DustEmitter.RequestVehicleHit(this, Facing > 0);
         // $02:A07D restores the normal row every visit. $02:A095 and
         // $02:A81A clear the palette bits for exactly one submission.
         flash |= !hitWall && warningTick == 1;
@@ -237,19 +243,25 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
     private void CheckBodyContacts()
     {
         if (!AcceptsContact) return;
-        var box = Hitbox.RoundOriginToFloor();
         foreach (var enemy in Engine.Entities.OfType<Enemy>())
         {
-            if (!enemy.Alive || enemy.MarkedToRemove || enemy.OwnsPlayerCollisionPass ||
-                enemy.ContactDamage <= 0 || enemy.ContactDamage >= 128) continue;
-            for (int i = 0; i < enemy.HitboxPartCount; i++)
-            {
-                var part = enemy.GetHitboxPart(i).RoundOriginToFloor();
-                if (part.Width <= 0 || part.Height <= 0 || !Overlap(box, part)) continue;
-                enemy.Hurt(this, enemy.ContactDamage);
-                if (!AcceptsContact) return;
-                break;
-            }
+            if (enemy.OwnsPlayerCollisionPass) continue;
+            CheckBodyContact(enemy);
+            if (!AcceptsContact) return;
+        }
+    }
+
+    public void CheckBodyContact(Enemy enemy)
+    {
+        if (!AcceptsContact || !enemy.Alive || enemy.MarkedToRemove ||
+            enemy.ContactDamage <= 0 || enemy.ContactDamage >= 128) return;
+        var box = Hitbox.RoundOriginToFloor();
+        for (int i = 0; i < enemy.HitboxPartCount; i++)
+        {
+            var part = enemy.GetHitboxPart(i).RoundOriginToFloor();
+            if (part.Width <= 0 || part.Height <= 0 || !Overlap(box, part)) continue;
+            enemy.Hurt(this, enemy.ContactDamage);
+            break;
         }
     }
 
@@ -390,6 +402,15 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
     private static bool Overlap(Box a, Box b) =>
         a.Left <= b.Right && b.Left <= a.Right && a.Top <= b.Bottom && b.Top <= a.Bottom;
 
+    // $05:8AB6 runs after SynchronizeRider. Only the hull integer changes here.
+    public void ApplySlopeContact(int correction, bool steep)
+    {
+        if (phase is Phase.Setup or Phase.Terminal) return;
+        Origin += (0, correction);
+        if (steep) extraSide = true;
+        else floor = true;
+    }
+
     public void CheckWall(Box wall)
     {
         if (phase is not (Phase.Setup or Phase.Terminal) &&
@@ -440,6 +461,16 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
             Release(beforePlayer);
             Cue(0x29);
             shake.Begin(30, 3, 1);
+        }
+        else if (age <= 30 && (ILogicClockSource.GetTick(this) & 3) == 0)
+        {
+            // $02:A288 tail-calls $08:E10B even on the final countdown.
+            // The periodic sound precedes the position draws and slot test.
+            if ((ILogicClockSource.GetTick(this) & 15) == 0)
+                Cue((byte)((Engine.RNG.NextValue() & 1) == 0 ? 0x23 : 0x26));
+            int dx = (Engine.RNG.NextValue() & 15) - 16;
+            int dy = (Engine.RNG.NextValue() & 15) - 16;
+            Engine.Entities.OfType<IRideChaserEffects>().FirstOrDefault()?.Burst(PixelOrigin + (dx, dy));
         }
         shake.Advance();
         if (age++ > 30) Kill();

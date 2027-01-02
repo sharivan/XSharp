@@ -32,7 +32,7 @@
     <StageEffectGame Include="X2FinalZero;X2FinalDebris;X2NeoSigma;X2FinalColors;X2ShaftColors;X2VirusHead;X2VirusJaw;X2VirusColors;X2VirusOrb;X2FinalDialogue" />
     <StageEffectGame Include="Violen;ViolenVolley" />
     <StageEffectGame Include="CrashRoaderPalette" />
-    <StageEffectGame Include="OstrichRamp" />
+    <StageEffectGame Include="OstrichSlope;OstrichRamp" />
     <StageEffectGame Include="RaiderKiller;TargetingScanner;RaiderWave" />
     <StageEffectGame Include="SergesTank" />
     <StageEffectGame Include="SlidamePalette;SlidameIntro;SlidameFortress" />

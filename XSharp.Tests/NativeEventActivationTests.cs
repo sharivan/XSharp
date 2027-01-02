@@ -317,6 +317,22 @@ public sealed class CameraEventScannerTests
     }
 
     [Fact]
+    public void X2ReadyFillsEightRowsBeforeFollowingTheCamera()
+    {
+        var scanner = new CameraEventScanner();
+        var bands = scanner.Step(512, 5360, preloadX2: true);
+        Assert.Equal(80, bands.Length);
+        Assert.Equal(new CameraEventBand(480, 5376, 32), bands[0]);
+        Assert.Equal(new CameraEventBand(768, 5376, 32), bands[9]);
+        Assert.Equal(new CameraEventBand(480, 5408, 32), bands[10]);
+        Assert.DoesNotContain(bands, b => b.Contains(596, 5342));
+        Assert.True(bands[^1].Contains(799, 5631));
+        Assert.False(bands[^1].Contains(799, 5632));
+        Assert.Empty(scanner.Step(512, 5360, preloadX2: true));
+        Assert.Equal(new CameraEventBand(800, 5328, 288), Assert.Single(scanner.Step(544, 5360, preloadX2: true)));
+    }
+
+    [Fact]
     public void SharedScannerAgreesWithTheReviewedX2ScannerAcrossCameraDirectionsAndWrapping()
     {
         var common = new CameraEventScanner();

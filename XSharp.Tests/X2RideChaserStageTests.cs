@@ -7,6 +7,7 @@ using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
+using XSharp.Gameplay.X2;
 using XSharp.Engine.Players;
 using XSharp.Graphics;
 using XSharp.Math.Fixed.Geometry;
@@ -14,6 +15,30 @@ using XSharp.Objects.X2;
 using Xunit;
 
 namespace XSharp.Tests;
+
+public partial class CommonEnemyIntegrationTests
+{
+    [Theory]
+    [InlineData(0, 56255)]
+    [InlineData(1, 47371)]
+    public void ChaserSmokeDrawsTwoOffsetsOnlyForAnAdmittedParticle(int free, int expectedSeed)
+    {
+        PrepareEventSpawning();
+        PrepareMovieInventory(OriginalGame.X2);
+        engine.UseOriginalObjectSlots = true;
+        PrepareFacingSprite<NativeDashDust>("X Effects", "WallSlideEffect", 6);
+        SpawnTestController<X2ActorDispatcher>();
+        var emitter = SpawnTestController<PlayerWeaponController>();
+        emitter.EnableNativeDust = true;
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        for (int i = free; i < 40; i++) Assert.True(pool.TryAllocate(1000 + i, out _));
+        engine.RNG.UpdateSeed(56255);
+        ((IX2DustEmitter)emitter).EmitVehicleHit((1377, 5512), true);
+        Assert.Equal(expectedSeed, engine.RNG.Value);
+        Assert.Equal(free, engine.Entities.OfType<NativeDashDust>().Count());
+        Assert.False(pool.HasFree);
+    }
+}
 
 [Collection("Engine singleton")]
 public sealed class X2RideChaserStageTests
@@ -28,6 +53,104 @@ public sealed class X2RideChaserStageTests
         "CE1E6684C4FB0C2B0A47ED3C16A143B69BE7D28CA46E7CC302E9B1FD081A20A5",
         "C3AE09FFF8377DB9026F745A404ACA1EBEA43859403B507ED9A88D8015155915"
     ];
+
+    [Theory]
+    [InlineData(0, "CA1336F3DF94F81B7C977FFA90ECF380A388154227143D00CD3012605C2BE94A")]
+    [InlineData(6, "247AFB7023E5E7BF84DC65B304964A055A218F80416EE847CBD54C3427C5B829")]
+    [InlineData(24, "D44FD8B9A510790D003EF993E8A7606A9463E87A8AA312949A953BC65EEF7696")]
+    public void SlopeRotationMatchesTheResidentThirtyTwoPixelSquare(int frame, string digest)
+    {
+        using var stream = GetType().Assembly.GetManifestResourceStream("Objects/X2/OstrichSlope.bin")!;
+        using var reader = new BinaryReader(stream);
+        reader.ReadBytes(32);
+        var pixels = reader.ReadBytes(512);
+        var rotations = Enumerable.Range(0, 4).Select(i => BaseEngine.RotateObject(pixels, 95 - i * 2)).ToArray();
+        var indices = BaseEngine.ComposeRotation(rotations, frame);
+        Assert.Equal(digest, Convert.ToHexString(SHA256.HashData(indices)));
+    }
+
+    [Fact]
+    public void AllThirtyFiveInclinationsMatchTheCoprocessor()
+    {
+        using var bytes = new MemoryStream();
+        using var output = new BinaryWriter(bytes);
+        for (int angle = 416; angle <= 484; angle += 2)
+        {
+            var step = OstrichSegmentedSlope.Components(angle);
+            Vector last = default;
+            for (int n = 1; n <= 13; n++)
+            {
+                last = OstrichSegmentedSlope.Center(step, n);
+                output.Write((ushort)(2360 + last.X.Floor()));
+                output.Write((ushort)(5096 + last.Y.Floor()));
+            }
+            int dx = last.X.Floor(), dy = last.Y.Floor() - 25;
+            int height = OstrichSegmentedSlope.Contact(step, dx, dy, false)!.Value;
+            Assert.Null(OstrichSegmentedSlope.Contact(step, dx + 1, dy, false));
+            Assert.Null(OstrichSegmentedSlope.Contact(step, dx, height - 6, false));
+            Assert.Equal(height, OstrichSegmentedSlope.Contact(step, dx, height - 5, false));
+            Assert.Null(OstrichSegmentedSlope.Contact(step, dx, height - 1, true));
+            Assert.Equal(height, OstrichSegmentedSlope.Contact(step, dx, height + 23, true));
+            Assert.Null(OstrichSegmentedSlope.Contact(step, dx, height + 24, true));
+            output.Write((ushort)(5096 + height));
+            output.Write((byte)(angle < 448 ? 1 : 4));
+        }
+        Assert.Equal("A3A4CB2CFB1592C3D037028155B975C1DCFB1637AE97F033B31A29EC86E30E74",
+            Convert.ToHexString(SHA256.HashData(bytes.ToArray())));
+    }
+
+    [Fact]
+    public void DriveFromReadyThroughBothRoadersAndOntoTheSegmentedSurface()
+    {
+        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true);
+        stage.LoadX2(7, 1);
+        var game = stage.Game;
+        game.StageSize = (256, 224);
+        game.DrawScale = 1;
+        for (int tick = 0; tick < 700 && game.Player is not
+            { Alive: true, State: PlayerState.STAND, InputLocked: false, Landed: true }; tick++)
+            stage.Tick(Keys.NONE);
+        foreach (var receiver in game.Entities.OfType<IX2LogicClockReceiver>())
+            receiver.AlignLogicClock(200);
+        game.RNG.UpdateSeed(14352);
+
+        using var bytes = new MemoryStream();
+        using var output = new BinaryWriter(bytes);
+        for (int tick = 0; tick < 947; tick++)
+        {
+            stage.Tick(Keys.RIGHT);
+            var player = game.Player;
+            var body = game.Entities.OfType<RideChaser>().SingleOrDefault(v => v.Alive);
+            output.Write((ushort)game.Camera.EventScroll.X.Floor());
+            output.Write((ushort)game.Camera.EventScroll.Y.Floor());
+            output.Write((ushort)player.PixelOrigin.X.Floor());
+            output.Write((ushort)player.PixelOrigin.Y.Floor());
+            output.Write((byte)player.Health.Floor());
+            output.Write((byte)(body?.Health.Floor() ?? 0));
+            output.Write(body == null ? 0 : body.Origin.X.RawValue >> 8);
+            output.Write(body == null ? 0 : body.Origin.Y.RawValue >> 8);
+            output.Write((ushort)game.RNG.Value);
+            if (tick == 594)
+            {
+                Assert.Null(player.MountedVehicle);
+                Assert.Equal(new Vector(2377, 5032), player.PixelOrigin);
+                var parts = game.AliveEntities.OfType<OstrichSlopePart>().ToArray();
+                Assert.Equal(13, parts.Length);
+                Assert.Contains(parts, part => part.Visible && part.CurrentAnimation != null);
+            }
+            if (tick is 594 or 596 or 600)
+            {
+                var visible = game.AliveEntities.OfType<OstrichSlopePart>().Where(p => p.Visible).ToArray();
+                Assert.NotEmpty(visible);
+                Assert.All(visible, p => Assert.Equal(tick == 594 ? 0 : tick == 596 ? 6 : 24,
+                    p.CurrentAnimation.CurrentFrame));
+            }
+            if (tick is 747 or 748)
+                Assert.Equal(tick == 747 ? 5257 : 5263, player.PixelOrigin.Y.Floor());
+        }
+        Assert.Equal("C45EC2772CF9785B7B7D448E0D4227534F58EC735CDBE843C34AFA22F13E4AEE",
+            Convert.ToHexString(SHA256.HashData(bytes.ToArray())));
+    }
 
     [Theory]
     [InlineData(true)]
@@ -58,15 +181,15 @@ public sealed class X2RideChaserStageTests
         Assert.Equal(new[] { 8, 6 }, hits);
         Assert.Null(player.MountedVehicle);
         Assert.True(player.Visible && !player.InputLocked);
-        Assert.InRange(player.PixelOrigin.X.Floor(), 2531, 2537);
+        Assert.Equal(2377, player.PixelOrigin.X.Floor());
 
         // Keep Jump released through the automatic ejection, then back
         // away from the wall and start a fresh jump on foot.
-        for (int i = 0; i < 55; i++) stage.Tick(Keys.RIGHT);
+        for (int i = 0; i < 30; i++) stage.Tick(Keys.RIGHT);
         Assert.True(player.Landed);
         Assert.False(player.GoingUp);
         for (int i = 0; i < 10; i++) stage.Tick(Keys.LEFT);
-        Assert.True(player.Origin.X < 2530);
+        Assert.True(player.Origin.X < 2440);
         int floor = player.PixelOrigin.Y.Floor();
         for (int i = 0; i < 8; i++) stage.Tick(Keys.JUMP);
         Assert.True(player.Origin.Y < floor - 10);

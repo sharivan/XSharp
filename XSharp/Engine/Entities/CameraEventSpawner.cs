@@ -122,7 +122,9 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
     internal void RestartScan(System.Predicate<Entity> include = null)
     {
         scanner = new();
-        Scan(include);
+        // Restored views and short transfers populate the whole viewport.
+        // Only the first ordinary camera update models the READY strips.
+        Scan(include, scanner);
     }
 
     // X3 camera type 3 and 03:C837 both allocate from 02:D8A7.
@@ -202,7 +204,8 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
     {
         if (Engine.IsInterfaceEntity(this)) return;
         var scroll = Engine.Camera.EventScroll;
-        var bands = (view ?? scanner).Step((ushort) scroll.X.Floor(), (ushort) scroll.Y.Floor());
+        bool preloadX2 = view == null && Engine.CurrentGame == Content.OriginalGame.X2 && Engine.UpdatePlayerPhysicsBeforeActors;
+        var bands = (view ?? scanner).Step((ushort) scroll.X.Floor(), (ushort) scroll.Y.Floor(), preloadX2);
         if (bands.Length == 0)
             return;
         var candidates = Engine.Entities.Where(e => !e.Alive && !e.Spawning &&

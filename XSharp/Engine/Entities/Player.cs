@@ -5089,7 +5089,13 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         PlaySound("X Land");
     }
 
-    private void ResolveWallSlideFloorSnap() => ResolveExtendedFloorSnap(Physics.WallSlideFloorSnapDistance);
+    private void ResolveWallSlideFloorSnap()
+    {
+        // X2 $08:CDE4 extends the native foot by six. The collider bottom
+        // already samples the next pixel, just as on the first slide kick.
+        int reach = Physics.WallSlideFloorSnapDistance;
+        ResolveExtendedFloorSnap(Physics is MegaManX2PhysicsProfile ? reach - 1 : reach);
+    }
 
     private void ResolveExtendedFloorSnap(int distance, bool recoil = false)
     {

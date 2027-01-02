@@ -1159,11 +1159,13 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     [Theory]
     [InlineData(false, 1, true)]
     [InlineData(true, 1, true)]
-    [InlineData(false, 6, true)]
-    [InlineData(true, 6, true)]
+    [InlineData(false, 5, true)]
+    [InlineData(true, 5, true)]
+    [InlineData(false, 6, false)]
+    [InlineData(true, 6, false)]
     [InlineData(false, 7, false)]
     [InlineData(true, 7, false)]
-    public void WallSlideFloorSnapIncludesSixPixelsButDoesNotReachTheSeventh(bool left, int gap, bool snaps)
+    public void X2WallSlideFloorSnapCountsTheFirstFootPixelInTheSixPixelProbe(bool left, int gap, bool snaps)
     {
         for (int y = 208; y <= 256; y += 16)
             engine.World.ForegroundLayout.AddMap((left ? 192 : 240, y), CollisionData.SOLID);

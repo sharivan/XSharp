@@ -1,3 +1,4 @@
+using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
@@ -8,13 +9,22 @@ namespace XSharp.Gameplay.X2;
 public sealed partial class PlayerWeaponController : IX2DashDustEmitter
 {
     public bool TryEmitDashDust(Vector position, bool right)
+        => TryEmitSmoke(position, right, scatter: false);
+
+    void IX2DustEmitter.EmitVehicleHit(Vector origin, bool right)
+        => TryEmitSmoke(origin.RoundToFloor(), right, scatter: true);
+
+    private bool TryEmitSmoke(Vector position, bool right, bool scatter)
     {
-        if (!EnableNativeDust) return false;
+        if (!EnableNativeDust || Engine.Entities.Count >= Consts.MAX_ENTITIES) return false;
         var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool;
         if (!pool.HasFree) return false;
         var particle = Engine.Entities.Create<NativeDashDust>(new { Origin = position, FacingRight = right }).Target;
         if (!pool.TryAllocate(particle.Index, out var slot))
             throw new InvalidOperationException("Small object allocation changed during dash smoke emission.");
+        // $02:A7C1 consumes both random offsets only after a successful reservation.
+        if (scatter)
+            particle.Origin += ((Engine.RNG.NextValue() & 31) - 16, (Engine.RNG.NextValue() & 31) - 16);
         particle.AssignSlot(slot);
         particle.Spawn();
         return true;

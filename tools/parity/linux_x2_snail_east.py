@@ -36,6 +36,7 @@ local function main()
  local shaft,chaser=@SHAFT@,@CHASER@
  once(0x009761,0x1FAD,chaser and 7 or 6)
  once(0x009779,0x1FB4,chaser and 1 or (shaft and 0 or 3))
+ local cycle=shaft and assert(io.open(out.."cycle.csv","w"))
  local log=assert(io.open(out.."probe.csv","w"))
  local function actor(addr)
   return table.concat({b(addr),b(addr+1),b(addr+2),b(addr+3),w(addr+5),w(addr+8),b(addr+10),b(addr+22),b(addr+23)%128},",")
@@ -60,6 +61,11 @@ local function main()
   if n==1000 then
    assert(seen[0x9761]==901 and seen[0x9779]==(chaser and 945 or 935))
    log:write(seen[0x9761] or -1,",",seen[0x9779] or -1,"\n")
+  end
+  if shaft and n>=1001 then
+   local a=0x1838
+   cycle:write(n,",",b(0x9cc),",",b(a),",",b(a+1),",",b(a+2),",",b(a+10),",",b(a+16),",",w(a+20),",",w(a+24),
+               ",",b(0xc9),",",b(0xca),",",b(0xcb),",",b(0xcc),",",b(0xcd),"\n")
   end
   if chaser and n>=1001 then
    log:write(n,",",w(0x1e5d),",",w(0x1e60),",",b(0x9ff),",",actor(0x9d8),",",actor(0xcc8),",",b(0x9cc),",",w(0x9d6),
@@ -91,10 +97,24 @@ local function main()
              ",",b(0x9cc),",",b(0xd2),",",b(0xd18+39),",",b(0xd18+53),",",w(0xd18+59),",",w(0xd18+62),",",b(0x40),
              ",",b(0x1f25),",",b(0xa7b),",",b(0x9d3),",",b(0x1f24),",",b(0x1f39),"\n")
   end
-  if n>=3268 and n<=3569 then
-   client.screenshot(out..n..".png")
-   for _,k in ipairs({"WRAM","VRAM","OAM","CGRAM","APURAM"}) do
-    local size=memory.getmemorydomainsize(k)
+  if chaser and ((n>=1968 and n<=1978) or n==2010 or (n>=2018 and n<=2040) or n==2050) then
+   -- Four 8-pixel rows of OBJ characters and the active palette.
+   local f=assert(io.open(out..n.."-slope.bin","wb"))
+   local function block(address,size,domain)
+    local t=memory.read_bytes_as_array(address,size,domain)
+    local o=t[0]~=nil and 0 or 1
+    f:write(string.char(table.unpack(t,o,o+size-1)))
+   end
+   for i=0,3 do block(0xe000+512*i,128,"VRAM") end
+   block(384,32,"CGRAM")
+   f:close()
+  end
+  local landing=shaft and ((n>=2227 and n<=2232) or (n>=2250 and n<=2278))
+  if landing or (n>=3268 and n<=3569) then
+   if not landing then client.screenshot(out..n..".png") end
+   local domains=landing and {"WRAM","VRAM","OAM","CGRAM"} or {"WRAM","VRAM","OAM","CGRAM","APURAM"}
+   for _,k in ipairs(domains) do
+    local size=landing and k=="WRAM" and 8192 or memory.getmemorydomainsize(k)
     local f=assert(io.open(out..n.."-"..k..".bin","wb"))
     for j=0,size-1,128 do
      local count=math.min(128,size-j)
@@ -107,6 +127,7 @@ local function main()
   end
   if n%60==0 then log:flush() end
  end
+ if cycle then cycle:close() end
  log:close()
  client.pause()
 end

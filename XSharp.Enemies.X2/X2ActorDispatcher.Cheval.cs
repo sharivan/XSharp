@@ -9,6 +9,8 @@ public sealed partial class X2ActorDispatcher : IRideChaserEffects
 {
     void IRideChaserEffects.BreakVehicle(Vector origin) => BreakChaser(origin, null);
 
+    void IRideChaserEffects.Burst(Vector origin) => SpawnSilentExplosion(origin);
+
     // $02:A6B2 and $02:AA73. A full batch keeps prior allocations.
     // The sixteen randomized subtypes each cost one draw after admission.
     // Launch velocities are chosen by $01:F068 in the later small pass.

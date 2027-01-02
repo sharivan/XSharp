@@ -113,6 +113,72 @@ class CrystalSnail(unittest.TestCase):
             self.assertEqual(tuple(p.byte(v+i) for i in range(4)) + (p.word(v+5), p.word(v+8)), row[49:55], n)
             self.assertEqual(p.byte(0x09FF) & 127, row[3], n)
 
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_RABBIT_SHAFT"), "Requires paired --shaft observations")
+    def test_rabbit_landing_companion_on_the_spike_floor(self):
+        from native_obj_order import Submission, project, unpack
+        root = Path(os.environ["XSHARP_TEST_X2_RABBIT_SHAFT"])
+
+        def paired(n, domain):
+            rel = f"{n}-{domain}.bin"
+            data = (root / "normal" / rel).read_bytes()
+            self.assertTrue(data == (root / "paused" / rel).read_bytes(), rel)
+            return data
+
+        # $10/13 is a separate submission in front of the two $09 clouds.
+        # On creation it has a pose but hasn't entered the display queue.
+        expected = ()
+        for n in range(2250, 2279):
+            wram = paired(n, "WRAM")
+            obj = unpack(paired(n, "OAM"))
+            tiles = paired(n, "VRAM")[0xF300:0xF3C0]
+            colors = paired(n, "CGRAM")[416:448]
+            self.assertEqual(hashlib.sha256(tiles).hexdigest(),
+                             "8ec3346e5e15500453e756cb9321526b58e6573520440d9c115147a52382e634")
+            self.assertEqual(hashlib.sha256(colors).hexdigest(),
+                             "1610c24c3f6f56a224a664f9847c9704a6eff3303c13e8f971e8d27116ba6534")
+            actual = tuple(o for o in obj if 152 <= o.tile <= 157 and o.attr == 0x6B and o.y < 224)
+            self.assertEqual(actual, expected, n)
+            expected = ()
+            slot = wram[0x18B8:0x18D8]
+            active = slot[0] and slot[10] == 16 and slot[13] == 19
+            self.assertEqual(bool(active), 2253 <= n <= 2273, n)
+            if not active:
+                continue
+            x, y = struct.unpack_from("<HxH", slot, 5)
+            pose = min(40, 36 + (n - 2253) // 4)
+            self.assertEqual((x, y, slot[17], slot[18], slot[22], slot[23] & 127),
+                             (1520, 1302, 0x6B, 0, 30, pose))
+            if n > 2253:
+                camera = struct.unpack_from("<HxH", wram, 0x1E5D)
+                actor = Submission(0x18B8, 0, x, y, slot[17], slot[22], pose, 0)
+                expected = tuple(p.entry for p in project("X2", self.image, [actor], camera, 18))
+
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_RABBIT_SHAFT"), "Requires paired --shaft observations")
+    def test_fixed_color_owner_stays_between_the_palette_programs(self):
+        from native_probe import Probe
+        root = Path(os.environ["XSHARP_TEST_X2_RABBIT_SHAFT"])
+        data = (root / "normal/cycle.csv").read_bytes()
+        self.assertEqual(data, (root / "paused/cycle.csv").read_bytes())
+        log = {v[0]: v for line in data.splitlines() if (v := tuple(map(int, line.split(b","))))}
+        self.assertEqual(log[1022][2], 0)
+        self.assertEqual(log[1420][4:9], (10, 39, 6, 0, 1280))
+        p = Probe(self.image, db=6)
+        p.put(0x1838, 1)
+        p.put(0x1842, 0x27)
+        for i in range(0xCB, 0xCE):
+            p.put(i, 224)
+        for n in range(1023, 2431):
+            if n >= 1069:
+                p.run(0xD008, limit=10000)
+            self.assertEqual(log[n][2:], (p.byte(0x1838), p.byte(0x1839), p.byte(0x183A),
+                             p.byte(0x1842), p.byte(0x1848), p.word(0x184C), p.word(0x1850),
+                             *(p.byte(i) for i in range(0xC9, 0xCE))), n)
+        # A second copy from a later checkpoint must not reset the cycle.
+        p.put(0x1858, 1)
+        p.put(0x1862, 0x27)
+        p.run(0xD008, limit=10000)
+        self.assertEqual((p.byte(0x1838), p.byte(0x183A), p.byte(0x1858)), (1, 12, 0))
+
     def test_burner_release_after_walking_down_the_ice_ramp(self):
         base = foreground(self.image, 6)
         base.run(0xCE41, limit=1400)
@@ -196,6 +262,25 @@ class CrystalSnail(unittest.TestCase):
                             slot = 0x1838 + 32*i
                             self.assertEqual((variant.word(slot+10), variant.word(slot+8)), (9, y+28))
                             self.assertIn(side * (variant.word(slot+5)-x), range(8, 16))
+                    # $03:8C0D merges the palette and facing. The first
+                    # submission follows initialization by one visit.
+                    for facing in (0, 64):
+                        variant = deepcopy(p)
+                        for i in range(40):
+                            variant.put(0x1818 + 32*i, 0)
+                        variant.put(ARMOR+17, 0)
+                        variant.put(ARMOR+51, facing)
+                        step(variant, 202 + age, 0x100 if facing else 0x200)
+                        self.assertEqual(variant.byte(0x1829) & 64, facing)
+                        for visit in range(22):
+                            for address in (0xE9, 0xEA, 0xA4, 0x09D3, 0x1F1E):
+                                variant.put(address, 0)
+                            variant.run(0xD008, limit=15000)
+                            self.assertEqual(variant.byte(0x1818), visit < 21)
+                            self.assertEqual(variant.byte(0x1826), 0x81 if 1 <= visit <= 20 else 0)
+                            self.assertEqual(variant.byte(0x1827), 0x80 if visit == 20 else 0)
+                            if visit < 21:
+                                self.assertEqual(variant.byte(0x182F) & 127, min(40, 36 + visit // 4))
                 step(p, 202 + age, 0x100)
             if age == 285:
                 for offset, value in ((0, 1), (5, 1472), (8, 1208), (10, 0x4F)):

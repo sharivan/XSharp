@@ -36,6 +36,59 @@ public abstract partial class BaseEngine
             new("Original", [new(0, 0, 256, 8 * rows, pixels)]));
     }
 
+    // A 32x32 packed square rotates in four 8-line passes. The low three
+    // bits record whether the angle advanced before each subsequent strip.
+    public void PrecacheStripRotations(string path, string name, int firstAngle, int step, int count)
+    {
+        if (GetSpriteSheetByName(name) != null) return;
+        using var reader = new BinaryReader(OpenAssetForPrecache(path));
+        var colors = NativeObjectArt.ReadColors(reader);
+        var pixels = reader.ReadBytes(512);
+        if (pixels.Length != 512 || reader.BaseStream.ReadByte() != -1)
+            throw new InvalidDataException($"Unexpected packed rotation bank in {path}.");
+        var rotations = new byte[count][];
+        for (int i = 0; i < count; i++)
+            rotations[i] = RotateObject(pixels, firstAngle + step * i);
+        var frames = new NativeObjectArt.Frame[8 * count];
+        for (int i = 0; i < frames.Length; i++)
+        {
+            var indices = ComposeRotation(rotations, i);
+            frames[i] = new(16, 16, 32, 32, Array.ConvertAll(indices, c => c == 0 ? 0 : colors[c]));
+        }
+        var sheet = CreateSpriteSheet(name, true, true);
+        sheet.CurrentPalette = PrecacheObjectPalette(name, colors);
+        UploadObjectGroup(sheet, new("Original", frames));
+    }
+
+    internal static byte[] ComposeRotation(byte[][] rotations, int frame)
+    {
+        int angle = frame >> 3;
+        var result = new byte[1024];
+        for (int row = 0; row < 4; row++)
+        {
+            if (row != 0 && (frame & (1 << (row - 1))) != 0 && angle < rotations.Length - 1)
+                angle++;
+            Array.Copy(rotations[angle], row * 256, result, row * 256, 256);
+        }
+        return result;
+    }
+
+    internal static byte[] RotateObject(byte[] packed, int angle)
+    {
+        double theta = angle * System.Math.PI / 256;
+        var (sin, cos) = System.Math.SinCos(theta);
+        var result = new byte[1024];
+        for (int y = -16; y < 16; y++)
+        for (int x = -16; x < 16; x++)
+        {
+            int u = (int)System.Math.Floor(16 + cos * x - sin * y);
+            int v = (int)System.Math.Floor(16 + sin * x + cos * y);
+            if ((uint)u >= 32 || (uint)v >= 32) continue;
+            result[(y + 16) * 32 + x + 16] = (byte)(packed[v * 16 + u / 2] >> ((u & 1) * 4) & 15);
+        }
+        return result;
+    }
+
     // Single-palette 4bpp background pages with a movable world anchor.
     // Trim transparent margins without shifting the original scroll origin.
     public void PrecacheBackgroundPages(string sheet, byte[] data, int firstTile, int tileCount,
