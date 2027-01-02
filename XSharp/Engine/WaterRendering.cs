@@ -3,6 +3,7 @@ using System.Drawing;
 using XSharp.Engine.Content;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Entities;
 using XSharp.Graphics;
 using XSharp.Graphics.Snes;
 using Color = XSharp.Graphics.Color;
@@ -155,6 +156,19 @@ public abstract partial class BaseEngine
         }
     }
 
+    internal WaterWindow? BackgroundFlood
+    {
+        get
+        {
+            if (Boss is not IBackgroundFloodSource { FloodOrigin: { } origin } ||
+                !Boss.Alive || Boss.MarkedToRemove) return null;
+            int x = origin.X.Floor(), y = origin.Y.Floor();
+            return new(x, x + 256, y, y + 48);
+        }
+    }
+
+    internal ReadOnlySpan<Color> BackgroundFloodPalette => waterPattern?.FloodPalette;
+
     private void RenderWaterColors(Palette palette, bool seedLaunchBackdrop = false)
     {
         // HUD sprites also obey the even OBJ window above the waterline
@@ -162,6 +176,7 @@ public abstract partial class BaseEngine
         if (searchlightCount > 0 && activeSearchlight.SubmittedWindow.MaskObjects)
             RestoreSearchlightRows();
 
+        var flood = BackgroundFlood;
         // X1 stage 02 and the fortress use their own foreground/subscreen
         // blend controllers. Their collision cells do not install this BG3.
         if (Editing || snesPass == null || CurrentGame == OriginalGame.X1 && CurrentStage != 1 ||
@@ -169,7 +184,7 @@ public abstract partial class BaseEngine
             // dispatches $02:E394 and marks BG3 visible, still at brightness 1.
             CurrentGame == OriginalGame.X2 && (Player is { X2WaterFirstFixedVisit: true } ||
                 ReadyHUD is { Alive: true, X2Opening.Remaining: StageReadySequence.Allocated }) ||
-            CurrentWaterWindow is not { } window)
+            (flood ?? CurrentWaterWindow) is not { } window)
             return;
 
         var camera = WorldCameraLeftTop;
@@ -185,7 +200,22 @@ public abstract partial class BaseEngine
         int count = 1, patternLeft = left, period, pageTop, pageHeight;
         Color body;
         Span<Color> edge = stackalloc Color[3];
-        if (CurrentGame == OriginalGame.X1)
+        if (flood.HasValue)
+        {
+            // X3 $13:D1ED selects palette $54 and half-add. $08:CF82
+            // enables BG3 over the existing main scene, not an opaque OBJ.
+            var colors = BackgroundFloodPalette;
+            if (colors.IsEmpty) return;
+            body = colors[14];
+            for (int i = 0; i < edge.Length; i++)
+                edge[i] = FadingControl.Apply(colors[9 + i], FadingControl);
+            windows[0] = window;
+            patternLeft = left - window.Left;
+            pageTop = window.Top;
+            pageHeight = window.Bottom - window.Top;
+            period = 512;
+        }
+        else if (CurrentGame == OriginalGame.X1)
         {
             int offset = WaterWindow.X1ScrollY(top, window.Top - WaterWindow.X1Reference);
             pageTop = top + 239 - offset;
@@ -233,7 +263,7 @@ public abstract partial class BaseEngine
             }
         }
 
-        if (CurrentGame != OriginalGame.X3)
+        if (!flood.HasValue && CurrentGame != OriginalGame.X3)
             windows[0] = new(left, left + columns, top, top + rows);
 
         // X2 has a transparent second page. X3 repeats its opaque page,

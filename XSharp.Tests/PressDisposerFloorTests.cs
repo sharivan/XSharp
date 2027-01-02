@@ -15,7 +15,7 @@ public partial class CommonEnemyIntegrationTests
         Target();
         PrepareFacingSprite<BossHealthHUD>("HP", "Boss", 1);
         PrepareFacingSprite<PressDisposer>("X3.PressDisposer", "Original", 1);
-        PrepareFacingSprite<PressDisposerPart>("X3.PressDisposer.Flood", "Original", 1);
+        PrepareFacingSprite<PressDisposerPart>("X3.PressDisposer", "Original", 1);
         Set("precachedSoundsByName", new Dictionary<string, int>());
         var boss = engine.Entities.Create<PressDisposer>().Target;
         boss.Spawn();

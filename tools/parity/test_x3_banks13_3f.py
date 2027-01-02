@@ -261,6 +261,10 @@ class X3Banks13To3FTests(unittest.TestCase):
         self.assertEqual([p.word(a) for a in (0x40, 0x42, 0x50, 0x52)], [0x101, 0xB51C, 0x101, 0xB5CC])
         self.assertLess(p.trace.index(0x00B5A5), p.trace.index(0x00B4FF))
         self.assertEqual([p.byte(a) for a in (0x1F19, 0x1F3F, 0x1F5D, 0xF2, 0xC4)], [1, 0x89, 5, 0x70, 3])
+        self.assertEqual([p.byte(a) for a in (0xC9, 0xCA)], [2, 0x7F])
+        self.assertEqual(asm.read(self.image, 0x068180 + 0x54, 2), bytes.fromhex("4b 84"))
+        self.assertEqual(asm.read(self.image, 0x06844B, 5), bytes.fromhex("10 ba db 00 00"))
+        self.assertEqual(asm.read(self.image, 0x0CDBBA, 32), bytes.fromhex("00 00 e2 1c a7 2d 6c 42") * 4)
         self.assertEqual([p.word(a) for a in (0x1F60, 0xC1, 0x1FA9, 0xBD, 0xBF)], [112, 0x1313, 0x404, 0, 0])
         self.assertEqual([(a & 0xFFFF, v) for a, v in p.writes if 0x062100 <= a <= 0x0621FF],
                          [(0x2126, 255), (0x2127, 0), (0x212E, 4), (0x212F, 4)])

@@ -13,14 +13,14 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Bosses.X3;
 
 /// <summary>X3 $5A. The moving body is BG2. Only its attachments and shots use OBJ.</summary>
-public sealed class PressDisposer : Boss, IBackgroundScrollSource
+public sealed class PressDisposer : Boss, IBackgroundScrollSource, IBackgroundFloodSource
 {
     internal const string Sheet = "X3.PressDisposer";
     internal const string ShotSheet = Sheet + ".Shot";
     internal const int Scripts = 0x3FA765;
-    internal const string FloodSheet = Sheet + ".Flood";
     private static byte[] scripts;
     public int SurfaceY { get; internal set; }
+    public Vector? FloodOrigin => SurfaceY > 0 && !Exploding ? Room + (0, SurfaceY) : null;
     private bool shield, flooded;
     private EntityReference<PressDisposerShot> cargo;
     public PressDisposerControl Control { get; private set; } = new();
@@ -40,7 +40,6 @@ public sealed class PressDisposer : Boss, IBackgroundScrollSource
     internal static void Precache()
     {
         scripts = Engine.PrecacheObjectBank("Objects/X3/PressDisposer.bin", [Sheet, ShotSheet], 149, 54, 0x11F);
-        Engine.PrecacheBackgroundStrip("Objects/X3/PressFlood.bin", FloodSheet, 6, 6);
         Engine.PrecacheEntityAssets<PressDisposerPart>();
         Engine.PrecacheEntityAssets<PressDisposerShot>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X3);
@@ -75,7 +74,6 @@ public sealed class PressDisposer : Boss, IBackgroundScrollSource
         PlaceWithoutCollision(Room + (208, 64));
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
         Visible = Animating = false;
-        HealthHUD.Visible = true;
         HitResponse = HitResponse.IGNORE;
         var player = Engine.Player;
         player.InputLocked = player.Invincible = true;
@@ -121,6 +119,9 @@ public sealed class PressDisposer : Boss, IBackgroundScrollSource
             flooded: flooded);
         if (fill != Control.Fill)
         {
+            // Boss.OnSpawn queues the HUD. Its deferred activation restores
+            // Visible=false, so show it when the first fill tick arrives.
+            HealthHUD.Visible = true;
             InitializeHealth(Control.Fill);
             Cue(0x15);
         }

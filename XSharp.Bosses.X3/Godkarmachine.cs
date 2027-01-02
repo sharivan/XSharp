@@ -14,8 +14,12 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Bosses.X3;
 
-public sealed class Godkarmachine : Boss, IBackgroundScrollSource, IX3PlayerWaitPose
+public sealed class Godkarmachine : Boss, IBackgroundScrollSource, IX3PlayerWaitPose, IPlayerSolidContactSource
 {
+    private PlayerSolidContact baseContact;
+    public PlayerSolidContact GetPlayerSolidContact(Player player) =>
+        Alive && !MarkedToRemove && Control.Fighting && player == Engine.Player ? baseContact : default;
+
     internal const string Sheet = "X3.Godkarmachine";
     internal const string ShotSheet = Sheet + ".Shot";
     internal const string Bit = Sheet + ".Bit", Byte = Sheet + ".Byte";
@@ -218,6 +222,7 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource, IX3PlayerWait
         }
         Visible = Control.DisplayRadius.HasValue || Control.Phase >= FusionPhase.Reveal;
         if (Control.Phase < FusionPhase.Reveal) return;
+        var previousBase = Origin + (20, 44);
         PlaceWithoutCollision(Room + (156, Control.Y));
         SetCurrentAnimationByName("Original", Control.Pose);
         Animating = false;
@@ -260,10 +265,12 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource, IX3PlayerWait
             fist = GodkarmachinePart.Attach(this, FusionPart.Fist);
             if (fist is null) player.ReleaseCaptureIntoFall(this);
         }
+        baseContact = X3BossPlatform.Resolve(previousBase, Origin + (20, 44), 44, 26);
         if (!player.IsCaptured)
         {
             var victim = player.MountedVehicle ?? player;
-            if (X3BusterControl.Intersects(Hitbox, victim.Hitbox) ||
+            if (baseContact.BlockingSides != Direction.NONE ||
+                X3BusterControl.Intersects(Hitbox, victim.Hitbox) ||
                 X3BusterControl.Intersects(Origin + new Box(-24, 18, 88, 52), victim.Hitbox))
                 Hurt(victim, 8);
         }

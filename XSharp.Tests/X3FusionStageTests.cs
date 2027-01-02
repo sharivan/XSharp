@@ -13,6 +13,26 @@ namespace XSharp.Tests;
 [Collection("Engine singleton")]
 public sealed class X3FusionStageTests
 {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void LowerBodyBlocksAndHurtsFromAboveAndFromTheSide(bool above)
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        var boss = EnterBattle(stage);
+        var game = stage.Game;
+        var p = game.Player;
+        game.PlayerGodMode = false;
+        p.Invincible = false;
+        var hp = p.Health;
+        p.Origin = boss.Origin + (above ? (40, 4) : (-29, 36));
+        p.Velocity = Vector.NULL_VECTOR;
+        stage.Tick();
+        var contact = boss.GetPlayerSolidContact(p);
+        Assert.Equal(above ? Direction.DOWN : Direction.RIGHT, contact.BlockingSides);
+        Assert.True(p.Health < hp);
+    }
+
     [Fact]
     public void DopplerEntranceUsesNativeMessagesAndReleasesAfterFusion()
     {
@@ -84,6 +104,7 @@ public sealed class X3FusionStageTests
             stage.Tick((i & 1) == 0 ? Keys.JUMP : Keys.NONE);
         }
         Assert.True(printed);
+        Assert.True(game.GameManager.HasSeenX3Dialogue(game, 0x4C));
         Assert.False(hud.Alive);
         var parts = game.Entities.OfType<GodkarmachinePart>().Where(p => p.Alive).ToArray();
         Assert.Equal(2, parts.Length);

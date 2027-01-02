@@ -20,6 +20,8 @@ public sealed class PressDisposerStageTests
         for (int i = 0; i < 800 && !boss.Control.ConveyorActive; i++)
             stage.Tick(!boss.Alive && !p.CrossingBossDoor ? Keys.RIGHT : Keys.NONE);
         Assert.True(boss.Control.ConveyorActive);
+        Assert.True(boss.HealthHUD.Alive && boss.HealthHUD.Visible);
+        Assert.Equal(32, boss.Health.Floor());
         game.PlayerGodMode = true;
         return boss;
     }
@@ -61,6 +63,44 @@ public sealed class PressDisposerStageTests
         Assert.Equal(hp, p.Health);
     }
 
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(32, false)]
+    public void FallingBlockOnlyHurtsThePlayerUnderneath(int offset, bool hit)
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        var boss = Enter(stage);
+        var game = stage.Game;
+        var p = game.Player;
+        PressDisposerShot? block = null;
+        for (int i = 0; i < 160 && block == null; i++)
+        {
+            game.RNG.UpdateSeed(1);
+            stage.Tick();
+            block = game.Entities.OfType<PressDisposerShot>().FirstOrDefault(s => s.Alive && s.IsBlock);
+        }
+        Assert.NotNull(block);
+        bool struck = false;
+        block.HurtEvent += (_, victim, damage) => struck |= victim == p && damage > 0;
+        for (int i = 0; i < 80 && block.Origin.Y < boss.Room.Y + 120; i++) stage.Tick();
+        p.Origin = new(block.Origin.X + offset, boss.Room.Y + 175);
+        p.Velocity = Vector.NULL_VECTOR;
+        var hp = p.Health;
+        game.PlayerGodMode = false;
+        p.Invincible = false;
+        for (int i = 0; i < 80 && block.Origin.Y < boss.Room.Y + 176 && p.Health == hp; i++)
+        {
+            foreach (var other in game.Entities.OfType<PressDisposerShot>().Where(s => s.Alive && s != block).ToArray())
+                other.Kill();
+            p.Origin = new(block.Origin.X + offset, boss.Room.Y + 175);
+            stage.Tick();
+        }
+        Assert.Equal(hit, struck);
+        Assert.Equal(hit, p.Health < hp);
+        if (hit) Assert.True(block.Origin.Y < boss.Room.Y + 176);
+        else Assert.Equal(boss.Room.Y + 176, block.Origin.Y);
+    }
+
     [Fact]
     public void PressDisposerFallsOnThePlayerBelowTheRaisedPress()
     {
@@ -86,6 +126,7 @@ public sealed class PressDisposerStageTests
         using var stage = new PackagedStage(true, nativeCameraBounds: true);
         var boss = Enter(stage);
         var game = stage.Game;
+        Assert.Null(game.BackgroundFlood);
         boss.Control.DamageNozzle(32);
         bool sawStream = false, dropped = false;
         for (int t = 0; t < 780 && !dropped; t++)
@@ -104,6 +145,12 @@ public sealed class PressDisposerStageTests
         }
         Assert.True(sawStream);
         Assert.True(boss.Control.Flooded && dropped);
+        int x = boss.Room.X.Floor(), y = boss.Room.Y.Floor();
+        Assert.Equal(new WaterWindow(x, x + 256, y + 176, y + 224), game.BackgroundFlood);
+        Assert.Null(game.CurrentWaterSurface);
+        Assert.Equal(new XSharp.Graphics.Color(16, 56, 56), game.BackgroundFloodPalette[9]);
+        Assert.Equal(new XSharp.Graphics.Color(56, 104, 88), game.BackgroundFloodPalette[14]);
+        Assert.Equal(new XSharp.Graphics.Color(96, 152, 128), game.BackgroundFloodPalette[11]);
     }
 
     [Theory]

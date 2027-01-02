@@ -149,7 +149,18 @@ public sealed class PressDisposerShot : Enemy, INativeProjectileContact, IPlayer
                     Origin.X >= body.Room.X + 232) { Kill(); return; }
                 if (!stationary)
                 {
+                    var bottom = Hitbox.Bottom;
                     Fall(body, armed ? 8 : 16);
+                    // $08:CF50 sets damage 4. $08:D13F still tests the landing
+                    // step, then $08:D144 switches the block to solid support.
+                    if (!armed && Engine.Player is { Alive: true, IsCaptured: false } target)
+                    {
+                        var rider = target.MountedVehicle ?? target;
+                        var box = rider.Hitbox;
+                        if (bottom <= box.Top + (rider.LastOrigin.Y - rider.Origin.Y) &&
+                            Hitbox.Bottom >= box.Top && Hitbox.Left < box.Right && Hitbox.Right > box.Left)
+                            Hurt(rider, 4);
+                    }
                     if (stationary) timer = 60;
                 }
                 else

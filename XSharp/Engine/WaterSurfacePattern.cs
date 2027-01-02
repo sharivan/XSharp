@@ -17,10 +17,12 @@ public abstract partial class BaseEngine
     private void PrepareWaterPattern()
     {
         waterPattern = null;
-        if (CurrentGame is not (OriginalGame.X2 or OriginalGame.X3) ||
+        bool hasFlood = Boss is IBackgroundFloodSource ||
+            preparedEntityAssets.Any(typeof(IBackgroundFloodSource).IsAssignableFrom);
+        if (!hasFlood && (CurrentGame is not (OriginalGame.X2 or OriginalGame.X3) ||
             customLevel?.NativeWaterControllersEnabled == false ||
             customLevel?.HasWaterDisplay == false && Boss is not IDynamicWaterSource &&
-                !preparedEntityAssets.Any(typeof(IDynamicWaterSource).IsAssignableFrom))
+                !preparedEntityAssets.Any(typeof(IDynamicWaterSource).IsAssignableFrom)))
             return;
 
         // Both games use the same surface cells. The existing flood strip
@@ -28,10 +30,10 @@ public abstract partial class BaseEngine
         // dependency for a standalone game or a level with its own strip.
         const string common = "Objects/WaterSurface.bin";
         const string flood = "Objects/X3/PressFlood.bin";
-        string path = AssetExistsForPrecache(common) ? common : AssetExistsForPrecache(flood) ? flood : null;
+        string path = hasFlood ? flood : AssetExistsForPrecache(common) ? common : AssetExistsForPrecache(flood) ? flood : null;
         if (path == null) return;
         using var stream = OpenAssetForPrecache(path);
-        waterPattern = WaterSurfacePattern.Read(stream);
+        waterPattern = WaterSurfacePattern.Read(stream, hasFlood);
     }
 
     /// <summary>Four 2bpp cells with a 32-pixel horizontal period. Only
@@ -45,12 +47,13 @@ public abstract partial class BaseEngine
             double ViewWidth, double ViewHeight, int Width, int Height);
         private View lastView;
 
+        internal XSharp.Graphics.Color[] FloodPalette { get; private set; }
+
         private WaterSurfacePattern() { }
 
-        internal static WaterSurfacePattern Read(Stream stream)
+        internal static WaterSurfacePattern Read(Stream stream, bool hasFlood = false)
         {
-            // Ignore the strip's RGB palette (32 bytes) and its two fill
-            // cells. X2 uses slot 13 for the fill, X3 uses 14.
+            // Only the encounter flood has a fixed palette. Stage water uses live colors.
             byte[] vram = new byte[65536];
             stream.ReadExactly(vram.AsSpan(0, 32 + 6 * 16 + 4 * 2));
             Span<uint> palette = stackalloc uint[256];
@@ -61,6 +64,11 @@ public abstract partial class BaseEngine
             SnesTileRenderer.Background(indices, 32, 8, vram, palette, new SnesTileLayer(128, 32, 2));
 
             var pattern = new WaterSurfacePattern();
+            if (hasFlood)
+            {
+                using var reader = new BinaryReader(new MemoryStream(vram, 0, 32));
+                pattern.FloodPalette = Array.ConvertAll(NativeObjectArt.ReadColors(reader), XSharp.Graphics.Color.FromBgra);
+            }
             for (int y = 0; y < 8; y++)
             {
                 var line = indices.Slice(y * 32, 32);

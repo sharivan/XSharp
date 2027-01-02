@@ -9,7 +9,7 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Bosses.X3;
 
-internal enum PressPart { Nozzle, Tether, Roller, Dispenser, Anchor, Quarter, Half, ThreeQuarters, Pipe1, Pipe2, Pipe3, Flood }
+internal enum PressPart { Nozzle, Tether, Roller, Dispenser, Anchor, Quarter, Half, ThreeQuarters, Pipe1, Pipe2, Pipe3 }
 
 public sealed class PressDisposerPart : Enemy
 {
@@ -30,7 +30,6 @@ public sealed class PressDisposerPart : Enemy
         var child = reference.Target;
         child.owner = Engine.Entities.GetReferenceTo(body);
         child.part = kind;
-        if (kind == PressPart.Flood) child.SpriteSheetName = PressDisposer.FloodSheet;
         child.Origin = body.Origin;
         child.Spawn();
     }
@@ -81,11 +80,6 @@ public sealed class PressDisposerPart : Enemy
         HitResponse = HitResponse.IGNORE;
         switch (part)
         {
-            case PressPart.Flood:
-                if (body.SurfaceY == 0) return;
-                PlaceWithoutCollision(body.Room + (0, body.SurfaceY));
-                Visible = true;
-                return;
             case PressPart.Nozzle:
                 if (c.Nozzle == NozzlePhase.Broken) return;
                 if (c.Nozzle == NozzlePhase.Breaking) EmitX3DestructionBurst(-8, 15, 7);

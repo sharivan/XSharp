@@ -2,6 +2,12 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities;
 
+/// <summary>Top left of a visual BG3 flood in world pixels. Does not enable swimming.</summary>
+public interface IBackgroundFloodSource
+{
+    Vector? FloodOrigin { get; }
+}
+
 /// <summary>A moving water boundary in the current encounter. Positions are world coordinates.</summary>
 public interface IDynamicWaterSource
 {
