@@ -1541,10 +1541,14 @@ um par local, passe `--verify --root PASTA --rematch-armor 15`, substituindo
 Os arquivos privados continuam fora do repositório.
 
 O [teste da fase](../../../XSharp.Tests/X1MandrillStageTests.cs) usa os
-comandos de direção e a semente inicial de 953. Há uma atualização de
-vídeo sem visita do jogador em 1129 nos percursos 6 e 12. No percurso 15
-isso ocorre em 1129, 1133 e 1138. A tabela conta visitas a partir da
-primeira de FadeIn. Cada comparação começa em n2050 e usa o vídeo
+comandos de direção e a semente inicial de 953. O teste desconta os
+quadros de vídeo em que o jogo não atualizou o jogador. Na aproximação
+isso ocorre em 1129 nos percursos 6, 10, 11, 12 e 13. Na rota 15 são
+1129, 1133 e 1138. Na 14 são 1129, 1132, 1134, 1139 e 1143. A entrada
+da sala na rota 14 ocorre em 1606, dois quadros depois das outras rotas
+com o tronco. Sem o tronco a entrada ocorre em 1607. A sonda também
+confere os quatro quadros repetidos na transferência.
+A tabela conta visitas a partir da primeira de FadeIn. Cada comparação começa em n2050 e usa o vídeo
 seguinte. As assinaturas incluem a semente, o relógio, a posição de X
 em subpixels, a posição inteira do chefe, as duas vidas e as telas RGB
 com cinco bits por canal.
@@ -1553,11 +1557,18 @@ com cinco bits por canal.
 | --- | --- | --- | --- |
 | 1 | Capacete | 433–532 | 100 |
 | 2 | Braços | 434–533 | 100 |
-| 8 | Botas | 434–533 | 100 |
+| 3 | Capacete e braços | 434–533 | 100 |
 | 4 | Tronco | 437–612 | 176 |
 | 5 | Tronco e capacete | 437–612 | 176 |
 | 6 | Tronco e braços | 437–612 | 176 |
+| 7 | Capacete, braços e tronco | 437–612 | 176 |
+| 8 | Botas | 434–533 | 100 |
+| 9 | Capacete e botas | 434–533 | 100 |
+| 10 | Braços e botas | 434–533 | 100 |
+| 11 | Capacete, braços e botas | 434–533 | 100 |
 | 12 | Tronco e botas | 436–611 | 176 |
+| 13 | Capacete, tronco e botas | 436–611 | 176 |
+| 14 | Braços, tronco e botas | 434–610 | 177 |
 | 15 | Completa | 436–612 | 177 |
 
 **B322.** A leitura de terreno em $84:91BE começa cinco bytes depois
@@ -1587,14 +1598,22 @@ desenhados pelo chefe durante as explosões, a segunda renderização
 oculta apenas a animação. Retirar o ator liberava espaço para outras
 peças na mesma linha de vídeo e alterava o resultado da medição.
 
-**Resultado do recorte.** Passaram os 185 testes focais e 70 verificações
-de CPU e comparação. As oito rotas somam 1.181 telas completas e o mesmo
-número de registros de estado. O comando novo reproduziu o par com a
+**Primeiro recorte.** Passaram os 185 testes focais e 70 verificações
+de CPU e comparação. As primeiras oito rotas somaram 1.181 telas
+completas e o mesmo número de registros de estado. O comando novo reproduziu o par com a
 armadura completa desde a inicialização. Voltaram a passar os sete pares
 anteriores da usina, da fortaleza e de Mammoth. O teste de movimento
 parte da semente da fase e desconta as repetições de vídeo observadas.
-Este resultado não mede a duração física das transferências, outras
-combinações de peças, a mistura de áudio ou a apresentação na GPU.
+**Ampliação em 02/01.** As 15 combinações com ao menos uma peça
+equipada passaram em pares Snes9x com e sem pausa. As 2.110 telas
+completas e os 2.110 registros de estado conferem no motor. As rotas
+1, 10 e 11 têm o mesmo contador em n2050. O contador de entrada das
+rotas 10 e 11 é um a menos que o da rota 1, portanto elas chegam à
+visita 434, enquanto a rota 1 chega à 433. A bateria de Mandrill e
+da porta da fortaleza passou nos 40 casos. A medição cobre o primeiro
+contato e o recuo nessas combinações. A derrota nas 13 combinações
+equipadas restantes, a duração física das transferências, a mistura de áudio
+e a apresentação na GPU continuam fora deste recorte.
 
 ## B323 · da saída da revanche ao terceiro checkpoint
 
@@ -2016,3 +2035,116 @@ continua aguardando a próxima atualização da arma.
 Os ensaios isolam impacto, voo e temporização. As três gravações
 do item 32 são de armas especiais e não foram usadas como prova do
 buster duplo.
+
+## B243 · parede depois da segunda queda
+
+O novo par de `linux_x2_snail_east.py --chaser-transfer` confere
+67 telas consecutivas de n3034 a n3100 em BSNESv115+ e os bytes
+de WRAM, VRAM, OAM, CGRAM e APURAM. As execuções contínua e com
+pausa coincidem e as telas conferem com a captura anterior. O
+[teste de contato](../../../tools/parity/test_x2_chaser_contact.py)
+usa os mesmos caminhos da comparação de moto. Regenerar o par
+com os cinco domínios antes de executar o teste da parede.
+
+* Em 1547 a mão usava a camada errada. Nos desenhos $27 e $2C de X
+  sem armadura, nove e dez índices divergiam na camada base. A
+  conferência do envio de $05:9609 e das peças de $0D:8210 agora
+  cobre os seis desenhos de parede no [teste do atlas](../../../XSharp.Tests/X2MotionArmorTests.cs).
+* O emissor de $08:C171 já gerava a poeira. O motor gerava outra
+  nuvem por fora das vagas de efeito. A versão de X2 usa o emissor
+  disponível e a lista 2 para a poeira estacionária. O teste de fase
+  confere também a ordem em relação às explosões e a X.
+* Na aterrissagem, $08:9706 testa a direção anterior em $08:D60C.
+  Virando de frente para a parede, X pede o passo em 1572, tenta
+  andar em 1573, consome o contato em $08:9784 em 1574 e zera a
+  velocidade em 1575. A posição fica em 4121 + 6/256. Ao retomar
+  a caminhada sem preparação, a velocidade de 376/256 conserva a
+  fração depois do bloqueio. Há provas nos dois sentidos.
+* Em 1595 o estado já mudou para a parede, mas o desenho $33 do
+  recuo ainda deve ser mostrado na altura anterior. O ajuste de dois
+  pixels vale por uma imagem e conserva o relógio de dano.
+
+O ensaio de CPU repete a entrada em $00:CE73 em n3064–3067 e
+n3085–3089. O [teste da fase](../../../XSharp.Tests/X2RideChaserStageTests.cs)
+confere 47 telas RGB completas após o choque, sem excluir pixels.
+Com as anteriores são 296 telas distintas no percurso de transferência.
+Passaram 456 verificações de movimento e fase, 16 testes na revisão
+final do recorte e 135 verificações das rotinas e da composição.
+
+**Diferença em aberto.** Nas outras 15 das 62 telas de 1545 a 1606,
+os 1.821 pixels divergentes ficam exatamente nas posições onde a
+seleção de objetos do SNES altera a cor. A [sonda de OAM](../../../tools/parity/native_obj_order.py)
+conta até 32 objetos em ordem de entrada e busca até 34 colunas de
+oito pixels na ordem inversa, incluindo colunas transparentes. A
+mistura da areia usa os deslocamentos $BD e $BF do quadro anterior.
+A composição de sprites do jogo ainda precisa aplicar esses limites.
+A comparação não dá essas telas como aprovadas.
+
+## B239 · volta completa do seletor na Rabbit
+
+Com as quatro peças de X2, os ombros percorrem as oito armas, Giga
+Crush, Item Tracer e o Buster. No sentido contrário, Item Tracer vem
+primeiro. Mesmo vazio, Giga Crush ocupa a sua posição. As duas ações
+do equipamento mantêm a cor $40C4 no índice 9 do piloto. A carga
+está vazia em uma e cheia na outra. As oito armas foram medidas com
+14 segmentos de energia.
+
+A [sonda das seleções](../../../tools/parity/test_mounted_weapon_selection.py)
+confere as 22 visitas em cada sentido, incluindo as solturas dos botões.
+Segue as chamadas a $08:BECC e $00:D5D1, compara a cor da barra
+e os caracteres enviados à OAM. A [execução da fase](../../../XSharp.Tests/MountedWeaponStageTests.cs)
+confere o piloto, a seleção, a paleta e a quantidade de segmentos.
+Depois da volta completa o indicador desaparece e X continua montado.
+Passaram as cinco verificações de CPU e os 53 testes de seleção,
+veículos e lançamento de armas. Continua pendente a exibição no dispositivo.
+
+## Regressão de 02/01 antes da nova prova de B323
+
+Em Release passaram 27.992 casos em quatro grupos. Seis casos opcionais
+continuaram sem as capturas. O vídeo sem assistência permaneceu idêntico
+ao de referência. XSharpDX9 e XSharp.Render.Tests compilaram sem erros
+nem avisos. Os três testes de retomada cobrem os 484 IDs. Os três
+índices de rotinas, o catálogo e os 11 testes de sincronização e contato
+passaram. O espelho confere em 5.203 arquivos, incluindo o relatório
+de contatos das três gravações de armas.
+
+## B323 · explosões com X equipado na revanche
+
+Com $1F99 = 11, X usa capacete, braços e botas. O comando
+`--rematch-equipped-defeat` de [linux_x1_boss_entry.py](../../../tools/parity/linux_x1_boss_entry.py)
+repete o tiro em n2046 e muda a vida de Mandrill para 1 antes da
+colisão em n2069. Nas duas capturas Snes9x, a última visita da
+derrota é n2604. A última tela comparada é n2605. Houve 18
+repetições de vídeo a mais do que no percurso sem equipamento.
+Os 528 valores do gerador aleatório são idênticos entre os percursos.
+
+O teste de tela completa falhou antes da correção. Em n2229,
+n2230 e n2245 o motor mostrava 11, 13 e 9 pixels extras da explosão.
+O [controle de colunas](../../../XSharp/Engine/Entities/Effects/X1BossSmoke.cs)
+agora inclui as peças de X1 quando X está de pé. O capacete troca
+os desenhos sem mudar as dimensões. Os braços acrescentam duas
+peças de oito pixels, o tronco três e as botas seis. Cada uma
+conta somente nas linhas que ocupa, mesmo que X esteja longe da
+explosão. A verificação em n2053 mede as 40 linhas do piloto nas
+15 combinações. A assinatura `EBEFC531` resume as 600 contagens.
+Passaram os 82 testes de Mandrill, portas e efeitos de derrota,
+incluindo as 528 telas completas da rota 11 e a rota sem peças.
+
+## B323 · derrota no salto com a armadura completa
+
+Com todas as peças de X1, Mandrill salta na abertura da revanche.
+O tiro em n2043 o atinge em n2066 durante a subida, em (1479, 654).
+Uma primeira passagem confirmou a queda de 32 para 31 HP. Para medir
+a derrota, `--rematch-full-defeat` reduz a vida para 1 logo antes
+do contato. O par Snes9x com e sem pausa registra a última visita
+em n2601 e a apresentação em n2602.
+
+Os 528 estados do gerador aleatório já conferiam. Uma das 528 telas
+diferia em quatro pixels entre o braço e o tronco de X ao recuperar
+o controle. A sequência de repouso usa quadros distintos para repetir
+o mesmo desenho. A [composição da armadura](../../../XSharp/Engine/PlayerArmorGraphics.cs)
+agora reconhece o recorte compartilhado em todos os ciclos. A assinatura
+da sequência passou de `20496305` para `5FDD09D3`, a mesma das capturas.
+Passaram os 32 testes focados de representação e equipamento, incluindo
+as duas derrotas com peças, as 600 contagens de colunas e a seleção
+de armas na Rabbit.

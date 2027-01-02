@@ -46,7 +46,10 @@ cobre [os dois impactos antes da porta](prioridades-2027-01-02.md#b321--os-dois-
 [o recuo sem máscara](prioridades-2027-01-02.md#b322--recuo-completo-na-revanche)
 e [a derrota durante a descarga](prioridades-2027-01-02.md#b323--golpe-final-durante-a-descarga-na-fortaleza).
 O [contato com a armadura de X1](prioridades-2027-01-02.md#b321b323--contato-com-a-armadura-de-x1)
-confere oito combinações e 1.181 telas. A [saída da revanche](prioridades-2027-01-02.md#b323--da-saída-da-revanche-ao-terceiro-checkpoint)
+confere as 15 combinações equipadas e 2.110 telas. Na revanche, a
+[derrota durante a descarga](prioridades-2027-01-02.md#b323--explosões-com-x-equipado-na-revanche)
+e a [derrota no salto](prioridades-2027-01-02.md#b323--derrota-no-salto-com-a-armadura-completa)
+cobrem mais 528 telas cada. Ver também a [troca de armas na Rabbit](prioridades-2027-01-02.md#b239--volta-completa-do-seletor-na-rabbit). A [saída da revanche](prioridades-2027-01-02.md#b323--da-saída-da-revanche-ao-terceiro-checkpoint)
 confere 555 passos e distingue as assinaturas de verde dos dois núcleos.
 As [duas passagens da moto](prioridades-2027-01-02.md#b243--duas-passagens-completas-pela-rampa)
 comparam 79 telas, com e sem o tiro na rampa. A [passagem com impulso](prioridades-2027-01-02.md#b242-e-b243--impulso-e-segundo-crash-roader)
@@ -55,11 +58,13 @@ confere a lógica até depois da máquina de areia. A [tempestade na segunda mot
 tem 108 telas de referência. Com o [embarque](prioridades-2027-01-02.md#b243--embarque-e-rampas-consecutivas-na-segunda-moto)
 o [recuo](prioridades-2027-01-02.md#b243--recuo-a-pé-entre-a-queda-e-o-embarque),
 e o [redemoinho](prioridades-2027-01-02.md#b243--redemoinho-e-choque-com-a-máquina-de-areia),
-a comparação cobre 249 telas distintas. Retomar pelas colunas em
-1487–1489, pela mão em 1547, pelos comandos alternativos e pelo áudio.
+a comparação cobria 249 telas distintas. A [parede após a segunda queda](prioridades-2027-01-02.md#b243--parede-depois-da-segunda-queda)
+eleva a cobertura para 296. Retomar pelas colunas em 1487 e 1489 e em
+15 telas após o choque, pelos comandos alternativos e pelo áudio.
 Ver [Speed Burner](prioridades-2027-01-02.md#itens-26-e-27--impacto-e-altura-do-speed-burner)
 e [Ostrich](prioridades-2027-01-02.md#itens-28-a-31--ostrich) para os itens 26 a 31.
-Seguem pendentes as demos de penetração e a luta final de X1 em B353.
+Os 20 contatos das três demos de penetração foram comparados em lógica.
+Ainda faltam a comparação integral e a luta final de X1 em B353.
 Seguir a ordem de envio nos demais casos, antes das demos.
 A meta segue ativa com publicação de hora em hora no início da hora UTC.
 
