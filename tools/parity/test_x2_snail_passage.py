@@ -1,5 +1,7 @@
 """Two B72 routes from the ledge left of the gap to the inner corridor."""
+import hashlib
 import os
+import struct
 from pathlib import Path
 import sys
 import unittest
@@ -13,6 +15,26 @@ class Passage(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.paths = passage.routes()
+
+    def test_player_scroll_and_limits_through_the_approach(self):
+        # Shared with X2SnailCliffTests. World includes the impact pulse.
+        cliff = passage.cliff
+        right = cliff.approach(cliff.position(cliff.settled(cliff.asm.load_game("X2"))))
+        for jump, expected in (
+            (0, "1DFD0D6C4E261EBE98A6E49C954D13CF7A7A20CAA4CEB23125447112D595D318"),
+            (313, "2B1F121132D3A35BC317E6B713C3A0A0F53B69F9EF75BDEB5B6E77A053A959AA"),
+            (296, "165C8F2F2EA01A66DA1FCAEBECE1B268E3A0BEDFA1E409CB0F7FFB9DE0BD47DC"),
+        ):
+            rows = [r for r, _ in self.paths[jump][:400]] if jump else right
+            digest = hashlib.sha256()
+            for r in rows:
+                digest.update(struct.pack("<4H2B8HB", *r.world, *r.fractions, *r.effective, *r.requested, r.player[1]))
+            self.assertEqual(digest.hexdigest().upper(), expected, jump)
+        self.assertEqual(right[29].world[:2], (4986, 687))
+        self.assertEqual(right[154].effective[:2], (4866, 4866))
+        self.assertEqual(right[154].requested[:2], (5120, 5120))
+        self.assertEqual(self.paths[296][266][0].fractions, (136, 248))
+        self.assertEqual([r.player[1] for r, _ in self.paths[296][310:313]], [16, 14, 14])
 
     def test_stream_from_left_and_wait_for_the_real_block(self):
         common = self.paths[313][:295]

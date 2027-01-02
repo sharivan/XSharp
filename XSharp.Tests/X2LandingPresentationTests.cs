@@ -8,6 +8,27 @@ namespace XSharp.Tests;
 public sealed partial class LadderGapPhysicsTests
 {
     [Theory]
+    [InlineData(false, false, 376)]
+    [InlineData(true, false, 885)]
+    [InlineData(false, true, 885)]
+    public void X2GroundDashUsesTheActionBeforeFloorDispatch(bool wait, bool allowHeld, int speed)
+    {
+        var profile = PlayerPhysicsProfile.MegaManX2 with { AllowHeldDashGroundJumps = allowHeld };
+        var player = StandingPlayer(profile, Keys.NONE);
+        player.Fall();
+        player.Velocity = (0, profile.MaximumFallSpeed);
+        if (wait) player.Tick(Keys.NONE);
+        var origin = player.Origin;
+        const Keys input = Keys.RIGHT | Keys.JUMP | Keys.DASH;
+        player.Tick(input);
+        Assert.True(player.NormalJumping);
+        Assert.Equal(origin.X, player.Origin.X);
+        player.Tick(input);
+        Assert.Equal(XSharp.Math.Fixed.FixedSingle.FromSubpixels(speed), player.Velocity.X);
+        Assert.Equal(origin.X + player.Velocity.X, player.Origin.X);
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void X2LandingHoldsTheLastImageUntilTheIdleControllerStarts(bool animate)

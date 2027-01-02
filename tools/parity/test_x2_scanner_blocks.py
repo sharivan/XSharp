@@ -128,20 +128,45 @@ class ScannerBlocks(unittest.TestCase):
         batch = []
         start = held = None
         trajectory = hashlib.sha256()
+        scanners = hashlib.sha256()
+        fractions = hashlib.sha256()
+        protection = 0
 
         def observe(t, p):
-            nonlocal start, held
+            nonlocal start, held, protection
             # Same projection as X2CentipedeBlockStageTests. Skip the two
             # implementations' different READY descent windows.
-            if 36 <= t <= 701:
+            if t >= 36:
+                if t in (164, 466, 802, 910, 1093, 1193, 2954, 3046):
+                    protection = 60
+                elif not 513 <= t <= 619:
+                    protection = max(0, protection - 1)
+                self.assertEqual(p.byte(0x0A43), protection, t)
+                for slot, a in enumerate(ACTORS if t <= 1654 else ()):
+                    if p.byte(a) and p.byte(a + 10) == 0x3D and p.byte(a + 1) == 2:
+                        scanners.update(struct.pack("<H3B2H", t, slot, p.byte(a + 11), p.byte(a + 51),
+                                                    p.word(a + 5), p.word(a + 8)))
+                fractions.update(bytes((p.byte(0x09DC), p.byte(0x09DF))))
                 blocks = sorted((p.word(a+5), p.word(a+8)) for a in block_slots(p))
                 trajectory.update(struct.pack("<5H5B", *world(p), p.word(0x09D6), p.byte(0x09FF),
                                               p.byte(0x1F59), p.byte(0x1F57), p.byte(0x09CC), len(blocks)))
                 for x, y in blocks:
                     trajectory.update(struct.pack("<HH", x, y))
+            if t > 1654:
+                return
+            if t == 701:
+                self.assertEqual(trajectory.hexdigest().upper(), "AC101234F1D683EB63010A8008B33E8364A7C623C34FC72AD96523E953C9E031")
+            if t == 1138:
+                self.assertEqual(p.byte(0x09D8 + 0x4F), 0)
+            if t in (1162, 1163, 1195):
+                self.assertEqual(p.word(0x09D8 + 0x1A), {1162: 376, 1163: -138 & 0xFFFF, 1195: 256}[t])
             if t == 0:
                 self.assertEqual((p.byte(OWNER), p.word(OWNER + 10), p.byte(OWNER + 1)), (1, 21, 2))
                 self.assertIn(0x03E944, p.trace)
+            if t == 700:
+                self.check_landing_dash(p)
+            if t == 470:
+                self.check_charge(p)
             if t == 617:
                 held = fork(p)
             if t == 400:
@@ -219,9 +244,10 @@ class ScannerBlocks(unittest.TestCase):
         MARKS = {0x03E938, 0x03E988, 0x03E9A8, 0x03EA34, 0x03CD6F, 0x03CF5F, 0x03CE7A,
                  0x03CF10, 0x03CDEC, 0x03E980, 0x03C330, 0x03C52B, 0x03C3CB}
         CHECKS = {0x03E985, 0x03E988, 0x03E9A8, 0x03EA34, 0x03CF26, 0x03CF40}
-        _, jobs = route(load_game("X2"), 1655, observe)
-        self.assertEqual(trajectory.hexdigest().upper(), "AC101234F1D683EB63010A8008B33E8364A7C623C34FC72AD96523E953C9E031")
-        self.assertEqual(jobs, [(363, 12, 374)])
+        _, jobs = route(load_game("X2"), 3065, observe)
+        self.assertEqual(trajectory.hexdigest().upper(), "75D7BA915DF85D8363BBD5DE4BB26FCA2A73516F0C49AC02A98607900E5B74AD")
+        self.assertEqual(fractions.hexdigest().upper(), "D8C16E46591A66A3410F46BC5D1FA20B5CAB26CD68F079AC7105F369E645104A")
+        self.assertEqual(jobs, [(363, 12, 374), (1839, 18, 1856)])
         # Three later recovery stores clear an already zero alarm. They still execute.
         self.assertEqual(writes, [(186, 1), (227, 2), (259, 3), (260, 4),
                                   (315, 0), (356, 0), (388, 0), (389, 0)])
@@ -238,7 +264,54 @@ class ScannerBlocks(unittest.TestCase):
         self.assertEqual(frames[652], (4364, 1654, 4236, 1526, 1, 14, 59342, 13, 6))
         self.assertEqual([t for t, row in frames.items() if row[5] != frames.get(t-1, row)[5]], [435])
         self.check_release(held, frames)
+        self.assertEqual(scanners.hexdigest().upper(), "4412D1656ADA0411615030DA7C60FFB1C84CA1BF0E55F3D869631DA6EBFE60F5")
         self.check_forks(start, frames)
+
+    def check_landing_dash(self, landed):
+        # The floor bit is already set, but $08:BB49 sees Fall until
+        # the dispatch at $08:99B9. A later dash sees the Land action.
+        d = 0x09D8
+        self.assertEqual(landed.byte(d + 2), 8)
+        for wait in (False, True):
+            for keys in (0x100, 0x180, 0x8100, 0x8180):
+                with self.subTest(wait=wait, keys=keys):
+                    p = fork(landed)
+                    if wait:
+                        play(p, 0)
+                    play(p, keys)
+                    dash = wait and keys & 0x80
+                    speed = 885 if dash else 376
+                    if keys & 0x8000:
+                        self.assertEqual((p.byte(d + 2), p.word(d + 26), p.word(d + 28)), (6, 0, 1363))
+                        play(p, keys)
+                    else:
+                        self.assertEqual(p.byte(d + 2), 0x14 if dash else 4)
+                    self.assertEqual((p.word(d + 26), p.word(d + 0x5C)), (speed, speed))
+                    self.assertEqual(world(p)[0], 4520 if dash else 4518)
+
+    def check_charge(self, before):
+        # The first unlocked action updates the charge before restoring
+        # the saved pose. It cannot emit a shot from the held action.
+        for press, release in ((471, 625), (471, 560), (540, 625), (540, 580)):
+            with self.subTest(press=press, release=release):
+                p = fork(before)
+                for t in range(471, 626):
+                    play(p, buttons(t) | (0x4000 if press <= t < release else 0))
+                    if t < 511:
+                        continue
+                    counter, phase = (40, 4) if press == 471 else (0, 0)
+                    if t >= 619:
+                        if release == 625:
+                            counter += min(t, 624) - (618 if press == 471 else 619)
+                            if press == 540:
+                                phase = 2
+                        if t >= release:
+                            phase = 0
+                    self.assertEqual((p.byte(0xA2F), p.byte(0xA30)), (counter, phase), t)
+                    if phase == 4:
+                        self.assertEqual(p.byte(0xA32), t % 2 + 1, t)
+                    shots = [p.byte(a + 10) for a in range(0x10D8, 0x1318, 64) if p.byte(a)]
+                    self.assertEqual(shots, [1] if t == release == 625 and press == 471 else [], t)
 
     def check_release(self, held, frames):
         for delay in (0, 1):

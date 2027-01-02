@@ -32,6 +32,29 @@ public sealed partial class LadderGapPhysicsTests
         layout.AddMap((112, 192), CollisionData.SOLID);
         layout.AddMap((224, 192), CollisionData.SOLID);
         var player = X2FallingAtStep(false, x * 256, 175 * 256, 0, -192, Keys.NONE);
+        TickStorm(player, early);
+        Assert.Equal(supported, player.Landed);
+        Assert.Equal(x - 0.5, player.Origin.X.DoubleValue);
+        Assert.Equal(supported ? 175 : 176, player.Origin.Y.Floor());
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void StormCannotTurnTheSideOfTheLedgeIntoAFloor(bool early)
+    {
+        var layout = engine.World.ForegroundLayout;
+        for (int y = 160; y <= 192; y += 16)
+            layout.AddMap((112, y), CollisionData.SOLID);
+        var player = X2FallingAtStep(false, 134 * 256, 175 * 256, 0, -192, Keys.NONE);
+        TickStorm(player, early);
+        Assert.Equal(134.5, player.Origin.X.DoubleValue);
+        Assert.Equal(176, player.Origin.Y.Floor());
+        Assert.False(player.Landed);
+    }
+
+    private void TickStorm(Player player, bool early)
+    {
         Set("player", engine.Entities.GetReferenceTo<Player>(player));
         var field = typeof(BaseEngine).GetField("precacheActions", BindingFlags.NonPublic | BindingFlags.Instance)!;
         var actions = (Dictionary<string, PrecacheAction>)field.GetValue(engine)!;
@@ -48,10 +71,8 @@ public sealed partial class LadderGapPhysicsTests
         player.PreThink();
         engine.AdvanceEntityControllers(false);
         engine.CompleteEntityPostThink(player);
-        Assert.Equal(supported, player.Landed);
+        bool landed = player.Landed;
         engine.AdvanceAfterCameraControllers(false);
-        Assert.Equal(supported, player.Landed);
-        Assert.Equal(x - 0.5, player.Origin.X.DoubleValue);
-        Assert.Equal(supported ? 175 : 176, player.Origin.Y.Floor());
+        Assert.Equal(landed, player.Landed);
     }
 }

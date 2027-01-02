@@ -120,7 +120,11 @@ internal sealed class CrystalBlock : X2RoomEnemy, IPlayerSolidContactSource
             (contact == Direction.LEFT && player.WorldCollider.BlockedRight ||
              contact == Direction.RIGHT && player.WorldCollider.BlockedLeft))
             Hurt(player, 127);
-        if (contact == Direction.DOWN) player.Origin += PixelOrigin - previous;
+        if (contact == Direction.DOWN)
+        {
+            player.Origin += PixelOrigin - previous;
+            player.ResolveX2CarriedFloor();
+        }
         ShowPose(0);
         Visible = X2ActorCulling.IsInsideLargeDrawWindow(Origin.X.Floor(), Origin.Y.Floor(),
             camera.Left.Floor(), camera.Top.Floor());

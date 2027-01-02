@@ -72,6 +72,16 @@ class SpongePipe(unittest.TestCase):
                 pipe.verify(broken)
 
     @unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X2"), "Private X2 USA image required")
+    def test_storm_checks_side_before_floor_at_three_ledge_exits(self):
+        p = pipe.foreground(pipe.asm.load_game("X2"), 2)
+        for edge in (3216, 4000, 4384):
+            with self.subTest(edge=edge):
+                row, *_ = pipe.probe(p, edge + 5, 400, -1, 1, 128)
+                self.assertEqual(row, [(edge + 6)*256 + 128, 400*256, 2])
+                missed, *_ = pipe.probe(p, edge + 5, 400, 0, 1, 128)
+                self.assertEqual(missed, [(edge + 5)*256 + 128, 399*256, 4])
+
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X2"), "Private X2 USA image required")
     def test_native_package_and_storm(self):
         self.assertEqual(pipe.study(pipe.asm.load_game("X2")), self.data["native"])
 

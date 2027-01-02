@@ -19,8 +19,14 @@ public enum RefleczerAim
 
 /// <summary>X2 USA $2F:F653..F78B: mounted emitter with a script-controlled shot and 60-tick recovery.
 /// The projectile adapter follows $2F:F797..F845, including its four-contact lifetime.</summary>
-public sealed class Refleczer : OriginalAnimatedEnemy, IX2LegacyPlacement
+public sealed class Refleczer : OriginalAnimatedEnemy, IX2LegacyPlacement, INativeRecoilContact
 {
+    OriginalGame INativeRecoilContact.RecoilGame => OriginalGame.X2;
+    bool INativeRecoilContact.DefersPlayerRecoil => true;
+    bool INativeRecoilContact.UsesPreTerrainContact(Player player) => true;
+    public override bool OwnsPlayerCollisionPass => Engine.UpdatePlayerPhysicsBeforeActors &&
+        Engine.CurrentGame == OriginalGame.X2 && Engine.Player?.MountedVehicle == null;
+
     void ISerializableListener.OnDeserialized(Serializer serializer) =>
         IX2LegacyPlacement.Restore(this, serializer, GetConfigurationValue<object?>, SetConfigurationValue<object>);
 
@@ -90,6 +96,15 @@ public sealed class Refleczer : OriginalAnimatedEnemy, IX2LegacyPlacement
     }
     protected override void ThinkOriginalControl()
     {
+        // $08:D865 tests the incoming integer position before terrain.
+        // The following player dispatch initializes recoil without motion.
+        if (OwnsPlayerCollisionPass && ContactDamage > 0 &&
+            Engine.Player is { Alive: true, Dying: false, NoClip: false, CheckTouchingEntities: true } player)
+        {
+            var target = player.Hitbox + (player.RequestedPhysicsOrigin - player.Origin);
+            if (Hitbox.RoundOriginToFloor().IsOverlaping(target.RoundOriginToFloor(), BoxSide.BORDERS, BoxSide.BORDERS))
+                Hurt(player, ContactDamage);
+        }
         if (!preparing)
         {
             if (--timer == 0)

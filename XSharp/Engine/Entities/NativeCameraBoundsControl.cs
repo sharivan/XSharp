@@ -72,9 +72,14 @@ public class NativeCameraBoundsControl
     /// <summary>Consume this update's completed/clamped camera and integer player motion.</summary>
     public void CompleteUpdate(int cameraX, int cameraY, int playerX, int playerY, int previousPlayerX, int previousPlayerY)
     {
+        CompleteHorizontalUpdate(cameraX, playerX, previousPlayerX);
+        CompleteVerticalUpdate(cameraY, playerY, previousPlayerY);
+    }
+
+    internal void CompleteHorizontalUpdate(int cameraX, int playerX, int previousPlayerX)
+    {
         minX = AdvanceMinimum(minX, requestedMinX, cameraX, playerX, previousPlayerX, LeftTarget);
         maxX = AdvanceMaximum(maxX, requestedMaxX, cameraX, playerX, previousPlayerX, RightTarget);
-        CompleteVerticalUpdate(cameraY, playerY, previousPlayerY);
     }
 
     internal void PinDoorAxis(bool horizontal, int edge)

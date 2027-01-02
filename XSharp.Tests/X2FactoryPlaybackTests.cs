@@ -26,7 +26,7 @@ public sealed partial class NativeEffectLevelTests
         // The unrestricted roster starts its third batch earlier. Here the
         // lemon hits an airborne Scrambler and its explosion also runs.
         int firstTriple = originalSlots ? 7 : 4;
-        int explosions = originalSlots ? 0 : 2;
+        const int explosions = 2;
         var impacts = requests.Where(r => r.Command == 0x23).ToArray();
         Assert.Equal(explosions, impacts.Length);
         var shot = Assert.Single(requests, r => r.Command == 1);
@@ -34,11 +34,9 @@ public sealed partial class NativeEffectLevelTests
         Assert.Equal(("Common", (int?)1), (shot.Context, shot.ChannelIndex));
         Assert.Equal(("Player", "Common", (int?)2, 0.5f), (charge.Source, charge.Context, charge.ChannelIndex, charge.CueGain));
         Assert.Equal(shot.Frame + 20, charge.Frame);
-        if (!originalSlots)
-        {
-            Assert.Equal(shot.Frame + 7, impacts[0].Frame);
-            Assert.Equal(shot.Frame + 8, impacts[1].Frame);
-        }
+        int flight = originalSlots ? 0 : 7;
+        Assert.Equal(shot.Frame + flight, impacts[0].Frame);
+        Assert.Equal(shot.Frame + flight + 1, impacts[1].Frame);
 
         int retriggers = 0;
         foreach (var frame in requests.GroupBy(r => r.Frame))
@@ -78,8 +76,7 @@ public sealed partial class NativeEffectLevelTests
         Assert.Equal(19, retriggers);
         Assert.Equal(46 + explosions, requests.Count);
         Assert.Equal(1, channels[1].Starts);
-        if (explosions > 0)
-            Assert.Equal(2, Assert.Single(channels.Skip(4), c => c.IsPlaying(explosionSample)).Starts);
+        Assert.Equal(2, Assert.Single(channels.Skip(4), c => c.IsPlaying(explosionSample)).Starts);
     }
 
     private static List<NativeSoundRequest> ReachFactoryPlatform(bool originalSlots)
@@ -97,10 +94,11 @@ public sealed partial class NativeEffectLevelTests
         // With free slots the Scrambler carries X across the factory sooner.
         // Wait at entry so it crosses the lemon instead of hitting X before
         // the stationary mix can be sampled. Keep a full 19 belt pulses.
-        int start = originalSlots ? 1954 : 1962;
-        // The post-motion rotor contact reaches X two visits earlier.
+        int start = originalSlots ? 1922 : 1962;
+        // Clearing the walk restart on side contact shifts the approach.
+        // The first stationary pulse is at 1922 and knockback at 2070.
         // Both stationary windows still include 19 pulses and six triples.
-        int duration = originalSlots ? 150 : 152;
+        int duration = originalSlots ? 148 : 152;
         for (int tick = 0; tick < start + duration; tick++)
         {
             // The seven Bar Waying bursts now consume their native random draws.
@@ -138,7 +136,7 @@ public sealed partial class NativeEffectLevelTests
             Assert.True(x.Alive && x.Landed && !x.InputLocked);
             Assert.Equal((6136, 879), (x.PixelOrigin.X.Floor(), x.PixelOrigin.Y.Floor()));
             Assert.Equal((6008, 768), (game.Camera.LeftTop.X.Floor(), game.Camera.LeftTop.Y.Floor()));
-            if (tick == start + 146)
+            if (tick == start + (originalSlots ? 144 : 146))
                 Assert.Contains(game.Entities.OfType<Scrambler>(), robot => robot.Alive && robot.OnConveyor &&
                     robot.PixelOrigin.X.Floor() == 6145 && robot.PixelOrigin.Y.Floor() == 945);
         }

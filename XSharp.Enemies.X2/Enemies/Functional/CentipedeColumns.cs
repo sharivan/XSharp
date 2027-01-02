@@ -1,4 +1,5 @@
 using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X2;
@@ -99,7 +100,11 @@ internal sealed class CentipedeColumns
             if (map == null || ReferenceEquals(map, empty))
                 y += 512;
             else
+            {
                 layout.SetMapLocal(destination, map);
+                if (map.CollisionData == CollisionData.SOLID)
+                    engine.Player?.ResolveX2MapInsertion(destination);
+            }
         }
     }
 }

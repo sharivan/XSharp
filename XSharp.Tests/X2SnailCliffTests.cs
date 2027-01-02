@@ -29,12 +29,40 @@ public sealed class X2SnailCliffTests
         var camera = stage.Game.Camera;
         using var fields = new MemoryStream();
         using var words = new BinaryWriter(fields);
+        using var route = new MemoryStream();
+        using var sample = new BinaryWriter(route);
         for (int i = 1; i <= (right ? 180 : 400); i++)
         {
             stage.Tick(right ? i < 10 ? Keys.NONE : Keys.RIGHT : Approach(i, lastJump));
             var active = controller.EffectiveBounds;
             var requested = controller.RequestedBounds;
             int top = camera.Top.Floor();
+            // test_x2_snail_passage compares the foreground including the
+            // impact pulse, both sets of limits, player subpixels and HP.
+            var player = stage.Game.Player;
+            sample.Write((ushort)player.Origin.X.Floor());
+            sample.Write((ushort)player.Origin.Y.Floor());
+            sample.Write((ushort)camera.EventScroll.X.Floor());
+            sample.Write((ushort)top);
+            sample.Write((byte)(player.Origin.X.RawFracPart >> 8));
+            sample.Write((byte)(player.Origin.Y.RawFracPart >> 8));
+            sample.Write((ushort)active.MinX);
+            sample.Write((ushort)active.MaxX);
+            sample.Write((ushort)active.MinY);
+            sample.Write((ushort)active.MaxY);
+            sample.Write((ushort)requested.MinX);
+            sample.Write((ushort)requested.MaxX);
+            sample.Write((ushort)requested.MinY);
+            sample.Write((ushort)requested.MaxY);
+            sample.Write((byte)player.Health.Floor());
+            if (right && i == 30) Assert.Equal(687, player.Origin.Y.Floor());
+            if (!right && i == 267) Assert.Equal(136u, player.Origin.X.RawFracPart >> 8);
+            if (lastJump == 296 && i == 312) Assert.Equal(14, player.Health.Floor());
+            if (right && i == 155)
+            {
+                Assert.Equal((4866, 4866), ((int)active.MinX, (int)active.MaxX));
+                Assert.Equal((5120, 5120), ((int)requested.MinX, (int)requested.MaxX));
+            }
             if (!right && i is 286 or 287 or 288 or 298)
                 Assert.Equal(i switch { 286 => 609, 287 => 607, 288 => 606, _ => 586 }, top);
             if (right && i is 1 or 2 or 3)
@@ -46,6 +74,13 @@ public sealed class X2SnailCliffTests
             words.Write((ushort)requested.MaxY);
         }
         Assert.Equal(expected, Convert.ToHexString(SHA256.HashData(fields.ToArray())));
+        Assert.Equal(lastJump switch
+        {
+            0 => "1DFD0D6C4E261EBE98A6E49C954D13CF7A7A20CAA4CEB23125447112D595D318",
+            313 => "2B1F121132D3A35BC317E6B713C3A0A0F53B69F9EF75BDEB5B6E77A053A959AA",
+            296 => "165C8F2F2EA01A66DA1FCAEBECE1B268E3A0BEDFA1E409CB0F7FFB9DE0BD47DC",
+            _ => throw new ArgumentOutOfRangeException(nameof(lastJump))
+        }, Convert.ToHexString(SHA256.HashData(route.ToArray())));
     }
 
     private static NativeCameraBoundsController Start(PackagedStage stage, bool right)

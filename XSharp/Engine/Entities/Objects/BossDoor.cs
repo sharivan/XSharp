@@ -658,6 +658,9 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement,
         if (StartBossBattle && Engine.Boss is IBossRoomPreparation room)
             Engine.PrepareDoorRoom(room);
         previousFocus = sampledFocus = (IsVerticalDoor ? Engine.Player.Origin.X : Engine.Player.Origin.Y).Floor();
+        if (StandardX2Pass && MaximumScroll == 0)
+            NativeCameraBoundsController.FindX2(Engine)?.AdvanceX2DoorBounds(
+                destination.Floor(), sampledFocus.Floor(), previousFocus.Floor());
         PlayerCrossingEvent?.Invoke(this);
     }
 
@@ -745,6 +748,9 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement,
             var step = FixedSingle.Min((destination - scroll).Abs, 2 + advance) * (destination - scroll).Signal;
             camera.SetOrigin(camera.Origin + (IsVerticalDoor ? new Vector(step, 0) : new Vector(0, step)), false);
         }
+        if (StandardX2Pass && MaximumScroll == 0)
+            NativeCameraBoundsController.FindX2(Engine)?.AdvanceX2DoorBounds(
+                destination.Floor(), sampledFocus.Floor(), focus.Floor());
         previousFocus = focus;
     }
 

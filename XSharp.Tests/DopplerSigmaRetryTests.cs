@@ -25,7 +25,7 @@ public sealed class DopplerSigmaRetryTests
         for (int i = 0; i < 270 && player.Origin.Y >= 3440; i++)
             stage.Tick(Keys.UP | (i < 9 ? Keys.JUMP : Keys.NONE));
         for (int i = 0; i < 340 && player.Origin.X < 1976; i++) stage.Tick(Keys.RIGHT);
-        Assert.Equal((1976, 3503), (player.Origin.X.Floor(), player.Origin.Y.Floor()));
+        Assert.True(player.LastOrigin.X < 1976);        Assert.Equal((stage.Game.PlayerProfile.SourceGame == OriginalGame.X2 ? 1977 : 1976, 3503), (player.Origin.X.Floor(), player.Origin.Y.Floor()));
         var profile = stage.Game.PlayerProfile.SourceGame;
         int kick = profile == OriginalGame.X3 ? 300 : 299;
         int cross = profile == OriginalGame.X3 ? 300 : 305;

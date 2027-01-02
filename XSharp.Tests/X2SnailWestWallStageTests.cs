@@ -43,14 +43,7 @@ public sealed class X2SnailWestWallStageTests
                 Assert.Same(shots[slot], game.Player.CaptureOwner);
                 Assert.Equal((5398, 5412), (game.Player.Origin.X.Floor(), shots[slot].Origin.X.Floor()));
             }
-            // The opening flashes leave most of the player visible. When
-            // pose 10 closes, only two dark pixels of the held cell remain.
-            if (age == 1) CheckTrap(game, 7, 51, 208, 368);
-            if (age is 2 or 3) CheckTrap(game, 8, 51, 85, 474);
-            if (age is 4 or 5) CheckTrap(game, 9, 51, 30, 525);
-            if (age is 6 or 7) CheckTrap(game, 10, 51, 1076, 2);
-            if (age == 8) CheckTrap(game, 11, 51, 502, 350);
-            if (age >= 9) CheckTrap(game, 11, 52, 502, 339);
+            if (age > 0) CheckHeldFrame(game, age);
         }
     }
 
@@ -135,6 +128,18 @@ public sealed class X2SnailWestWallStageTests
         Assert.Equal(Back(3), Pixel(-13, 0));
     }
 
+    internal static void CheckHeldFrame(BaseEngine game, int age)
+    {
+        // The opening flashes leave most of the player visible. When
+        // pose 10 closes, only two dark pixels of the held cell remain.
+        if (age == 1) CheckTrap(game, 7, 51, 208, 368);
+        if (age is 2 or 3) CheckTrap(game, 8, 51, 85, 474);
+        if (age is 4 or 5) CheckTrap(game, 9, 51, 30, 525);
+        if (age is 6 or 7) CheckTrap(game, 10, 51, 1076, 2);
+        if (age == 8) CheckTrap(game, 11, 51, 502, 350);
+        if (age >= 9) CheckTrap(game, 11, 52, 502, 339);
+    }
+
     private static void CheckTrap(BaseEngine game, int pose, int image, int crystalPixels, int exposed)
     {
         var player = game.Player;
@@ -169,8 +174,9 @@ public sealed class X2SnailWestWallStageTests
             int cx = (player.PixelOrigin.X - game.Camera.Left).Floor();
             int cy = (player.PixelOrigin.Y - game.Camera.Top).Floor();
             int dark = player.Palette.GetColor(15).ToBgra();
-            Assert.Equal(dark, plane[(cy + 12) * 256 + cx + 9]);
-            Assert.Equal(dark, plane[(cy + 13) * 256 + cx + 10]);
+            int Column(int offset) => cx + (player.Direction == Direction.RIGHT ? -1 - offset : offset);
+            Assert.Equal(dark, plane[(cy + 12) * 256 + Column(9)]);
+            Assert.Equal(dark, plane[(cy + 13) * 256 + Column(10)]);
         }
     }
 }

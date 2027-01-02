@@ -259,6 +259,15 @@ public abstract class NativeCameraBoundsController : Entity, IPlayerUpdateObserv
 
     protected virtual void ConfigureFocus() => Engine.Camera.NativeFocusScreenBounds = FocusRegion;
 
+    // $01:E0BD installs the destination as the door opens. Follow is
+    // suspended but $00:E166 still advances both X limits after scrolling.
+    internal void AdvanceX2DoorBounds(int destination, int playerX, int previousX)
+    {
+        if (!initialized || Engine.NoCameraConstraints) return;
+        control.Request(control.Requested with { MinX = destination, MaxX = destination });
+        control.CompleteHorizontalUpdate(Engine.Camera.Left.Floor(), playerX, previousX);
+    }
+
     // The door scroll advances while normal camera follow is suspended.
     // Once it reaches the requested edge, the old room must no longer clamp
     // the camera, even if focus resumes after BeforePlayerUpdate this frame.

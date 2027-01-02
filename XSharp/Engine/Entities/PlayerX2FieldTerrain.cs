@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 
 using XSharp.Engine.Collision;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
 using static XSharp.Engine.Consts;
@@ -59,6 +60,55 @@ public partial class Player
         // $08:CD8D uses the final integer displacement, even if the
         // controller held motion or X was at rest before a field lifted him.
         return Origin.Y < integrated.Y && Origin.Y.Floor() < previous.Y.Floor();
+    }
+
+    // Centipede's columns write the map on the actor pass, after our
+    // normal sweep but before the original $08:CE4C side probes.
+    public void ResolveX2MapInsertion(Vector cell)
+    {
+        if (Physics is not MegaManX2PhysicsProfile || !Engine.UpdatePlayerPhysicsBeforeActors ||
+            Engine.CurrentGame != Content.OriginalGame.X2 || !Alive || Dying || NoClip || Static ||
+            !CheckCollisionWithWorld || CrossingBossDoor || teleporting || Engine.FreezingSprites)
+            return;
+
+        int dx = Origin.X.Floor() - LastOrigin.X.Floor();
+        if (dx == 0) return;
+        var side = dx < 0 ? WorldCollider.LeftCollider : WorldCollider.RightCollider;
+        int left = cell.X.Floor() & -MAP_SIZE;
+        int top = cell.Y.Floor() & -MAP_SIZE;
+        if (side.Left >= left && side.Left < left + MAP_SIZE && side.Top < top + MAP_SIZE && side.Bottom > top)
+            ResolveX2FieldWall(LastOrigin);
+    }
+
+    // $08:CD3A carries X before $08:D261 checks the flat floor.
+    // A moving solid can push the rider over the edge of a higher tile.
+    public void ResolveX2CarriedFloor()
+    {
+        if (Physics is not MegaManX2PhysicsProfile || !CheckCollisionWithWorld ||
+            !Engine.UpdatePlayerPhysicsBeforeActors || Velocity.Y < 0 || NoClip)
+            return;
+
+        var collider = WorldCollider;
+        var original = collider.Box;
+        if (collider.LandedOnBlock && collider.AdjustOnTheFloor(MAP_SIZE))
+        {
+            Origin += collider.Box.Origin - original.Origin;
+            WasLanded = true;
+        }
+        else
+            collider.Box = original;
+    }
+
+    // $08:FD8A changes position, not speed. The helper runs before the
+    // player's sweep, so retain the old column for the $08:CE4C side test.
+    // Otherwise a vertical fall can treat the side of the wall as a floor.
+    public void ApplyX2StormWind()
+    {
+        var previous = Origin;
+        Origin -= new Vector(FixedSingle.FromSubpixels(128), 0);
+        if (Physics is MegaManX2PhysicsProfile && CheckCollisionWithWorld && !NoClip && !Static &&
+            !CrossingBossDoor && !teleporting && Velocity.X <= 0)
+            ResolveX2FieldWall(previous);
     }
 
     private void ResolveX2FieldWall(Vector previous)

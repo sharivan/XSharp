@@ -1,5 +1,4 @@
 using XSharp.Engine.Entities;
-using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X2;
@@ -55,8 +54,6 @@ public sealed class X2WeatherHelper : Entity
             (player.Health.Floor() & 0x7F) == 0 || player.WallJumping || player.WallSliding ||
             player.IsGroundArmFiring || player.Velocity == Vector.NULL_VECTOR)
             return;
-        // $08:FD8A subtracts directly from the 24-bit position. No
-        // additional velocity, terrain probe or change to either speed.
-        player.Origin -= new Vector(FixedSingle.FromSubpixels(128), 0);
+        player.ApplyX2StormWind();
     }
 }

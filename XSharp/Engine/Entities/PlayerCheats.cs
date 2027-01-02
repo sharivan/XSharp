@@ -72,10 +72,13 @@ public partial class Player
         base.OnEndBlinking();
     }
 
+    [XSharp.Serialization.NotSerializable] private bool x2ScannerHeldAtEntry;
+    [XSharp.Serialization.NotSerializable] private bool x2ScannerHeldLastVisit;
+
     protected override void AdvanceInvincibility()
     {
         // The scanner's action $18 holds +$6B until the saved action resumes.
-        if (CaptureOwner is IX2ScannerCapture)
+        if (x2ScannerHeldLastVisit)
             return;
         // Strict X1 $0C13 is sampled before decrement. TAScar 636 is
         // protected through actor contact, and recovery at 668 stores 60.

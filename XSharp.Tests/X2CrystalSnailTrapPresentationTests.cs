@@ -100,6 +100,7 @@ public sealed class X2CrystalSnailTrapPresentationTests
             Assert.True(player.Visible && crystal.Visible);
             Assert.Equal("TakingDamage", player.CurrentAnimationName);
             Assert.Equal(t <= 8 ? 0 : 4, player.CurrentAnimation.CurrentFrame);
+            if (t <= 7) X2SnailWestWallStageTests.CheckHeldFrame(game, t);
             if (t is not (8 or 9 or 11 or 17 or 22 or 39 or 63 or 80)) continue;
             Assert.Equal(t < 11 ? Phase.Grow : t < 63 ? Phase.Bounce : Phase.Hold, crystal.Projectile!.State);
             Assert.Equal(right ? Direction.RIGHT : Direction.LEFT, player.Direction);

@@ -770,11 +770,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     private bool ShouldStartPreWalk => baseHSpeed == Physics.PreWalkingSpeed &&
         (!Shooting || UsesOriginalWalkClock);
 
-    // X1 $81:8453 and X3 $04:842A clear +$4F on a side stop.
+    // X1 $81:8453, X2 $08:97F5 and X3 $04:842A clear +$4F on a side stop.
     // A button release starts a fast-resume window instead.
     private void StopAtWalkingContact()
     {
-        if (Physics is StrictMegaManXPhysicsProfile or MegaManX3PhysicsProfile)
+        if (Physics is StrictMegaManXPhysicsProfile or MegaManX2PhysicsProfile or MegaManX3PhysicsProfile)
             WalkingResumeUpdatesRemaining = 0;
         skipIdleTransitionMotion = true;
     }
@@ -1228,7 +1228,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         base.OnHorizontalCollision(collider, requestedOrigin, direction);
         // $08:CE4C..CE57 skips side resolution when integer X has not moved.
-        if ((Physics.UseOriginalWallSlideTiming || Physics.UseOriginalWalkingStopTiming) && requestedOrigin.X.Floor() != Origin.X.Floor() &&
+        // MoveAlongSlope can finish the entire step next to a wall.
+        // Origin still names the start of the sweep at this point.
+        var resolved = Physics is MegaManX2PhysicsProfile ? collider.Box.Origin : Origin;
+        if ((Physics.UseOriginalWallSlideTiming || Physics.UseOriginalWalkingStopTiming) &&
+            requestedOrigin.X.Floor() != resolved.X.Floor() &&
             (collider == worldCollider || collider == spriteCollider))
             resolvedWallContact |= direction;
     }
@@ -1852,6 +1856,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         SeedX2ArmorFollowers();
         SeedX3ArmorFollowers();
         base.OnSpawn();
+        x2ScannerHeldAtEntry = x2ScannerHeldLastVisit = false;
         iceSlopeSpeed = iceFloorSpeed = 0;
 
         spawning = true;
@@ -2189,6 +2194,13 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnThink()
     {
+        // $08:95F7 reads the previous action before the first held
+        // visit posts $18. The return visit still reads $18.
+        if (!Engine.Paused)
+        {
+            x2ScannerHeldLastVisit = x2ScannerHeldAtEntry;
+            x2ScannerHeldAtEntry = CaptureOwner is IX2ScannerCapture;
+        }
         RecordX1ImpactContacts();
         // $08:C12D reads +$70 from the previous terrain pass. The beam
         // can re-enable the collider before it moves on this very visit.
@@ -2478,6 +2490,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // $81:8568 samples the fall gun before $856B tests the previous
         // floor contact. The first landing visit can then jump or walk.
         byte? x1FallGun = Falling ? GetX1ControllerGunPose() : null;
+        // X2 $08:BB49 checks the incoming action before $08:99B9 can
+        // jump from the newly acquired floor. Fall ($08) cannot start
+        // a ground dash on that visit, even when Jump is also pressed.
+        bool x2FallContact = Physics is MegaManX2PhysicsProfile && Falling && Landed;
         ConsumeFloorContact();
         if (ConsumeCeilingContact())
             return;
@@ -2594,7 +2610,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             GetWallJumpDir() != Direction.NONE;
         if (reserveWallDash)
             commandWallDashRemaining = 10;
-        bool dashPreemptsWalkingJump = !reserveWallDash && PressedUnblockedDash;
+        bool dashPreemptsWalkingJump = !reserveWallDash && !x2FallContact && PressedUnblockedDash;
         // X3 $04:A9BF checks the incoming action before movement can
         // change it. $A93F admits idle, startup, walk and landing only.
         bool x3GroundDashRequest = dashPreemptsWalkingJump && !commandDashStarted &&
@@ -3352,7 +3368,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                         {
                             if (!jumping)
                             {
-                                if (!reserveWallDash && !recoveringX3Dash && PressedDash && !commandDashStarted && !Dashing &&
+                                if (!reserveWallDash && !x2FallContact && !recoveringX3Dash && PressedDash && !commandDashStarted && !Dashing &&
                                     (!x1IdleDash || dashPreemptsWalkingJump))
                                 {
                                     dashReleased = false;
@@ -5897,6 +5913,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 UpdateWeaponInput();
                 UpdateBusterChargeEffects();
             }
+            else if (x2ScannerHeldAtEntry)
+                AdvancePickupPalette(Content.OriginalGame.X2);
             else if (AdvancesX2CaptureCharge)
             {
                 UpdateNativeBusterInput();

@@ -133,7 +133,8 @@ public partial class Player
         // $04:8207 dispatches charge before $04:8213 consumes the saved
         // action. $18 cannot start a shot. A released arm still consumes
         // its first stock ($04:ACF3/$04:AD60), preserving the second.
-        bool restoring = Engine.ResumingX3Pickup && NativeChargeGame == OriginalGame.X3;
+        bool restoring = Engine.ResumingX3Pickup && NativeChargeGame == OriginalGame.X3 ||
+            x2ScannerHeldLastVisit && !x2ScannerHeldAtEntry && NativeChargeGame == OriginalGame.X2;
         bool recoil = AdvancesX3RecoilCharge || AdvancesX2RecoilCharge;
         bool held = AdvancesX2CaptureCharge;
         bool stored = NativeBusterChargeState.Phase is 8 or 10;

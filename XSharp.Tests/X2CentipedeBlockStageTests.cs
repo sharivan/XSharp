@@ -1,7 +1,9 @@
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Levels;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Enemies.X2;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
@@ -10,32 +12,98 @@ namespace XSharp.Tests;
 [Collection("Engine singleton")]
 public sealed class X2CentipedeBlockStageTests
 {
-    [Fact]
-    public void CheckpointOneAlarmsFallingBlocksAndScans()
+    private static void StartRoute(PackagedStage stage, bool allowHeldDash)
     {
-        using var stage = new PackagedStage(true, nativeCameraBounds: true);
         var game = stage.Game;
         stage.LoadX2(5, 1, levelTest: true, variant: StageVariant.Original);
         for (int i = 0; i < 500 && game.Player is not { Alive: true, PlayerSpawning: false, InputLocked: false }; i++)
             stage.Tick();
         var player = game.Player;
-        var dispatcher = game.Entities.OfType<X2ActorDispatcher>().Single();
         game.RNG.UpdateSeed(0x634B);
-        dispatcher.AlignLogicClock(0);
+        // The actors and the wall dust consume the same logic clock and RNG.
+        game.AlignX2LogicClock(0);
+        player.CapturePhysics(player.Physics with { AllowHeldDashGroundJumps = allowHeldDash });
+    }
+
+    private static Keys RouteInput(int t) => t switch
+    {
+        >= 156 and < 169 => Keys.LEFT,
+        >= 400 and < 1720 when t % 20 != 0 => Keys.RIGHT | Keys.JUMP | Keys.DASH,
+        >= 36 and < 92 or >= 239 and < 263 or >= 320 and < 2025 => Keys.RIGHT,
+        _ => Keys.NONE
+    };
+
+    [Theory]
+    [InlineData(471, 625)]
+    [InlineData(471, 560)]
+    [InlineData(540, 625)]
+    [InlineData(540, 580)]
+    public void ScannerSuspendsTheChargeClockAndSamplesShotOnReturn(int press, int release)
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        StartRoute(stage, false);
+        var game = stage.Game;
+        var player = game.Player;
+        for (int t = 0; t <= 625; t++)
+        {
+            stage.Tick(RouteInput(t) | (t >= press && t < release ? Keys.SHOT : Keys.NONE));
+            if (t < 511) continue;
+            var state = player.NativeBusterChargeState;
+            int counter = press == 471 ? 40 : 0;
+            int phase = press == 471 ? 4 : 0;
+            if (t >= 619)
+            {
+                if (release == 625)
+                {
+                    counter += System.Math.Min(t, 624) - (press == 471 ? 618 : 619);
+                    if (press == 540) phase = 2;
+                }
+                if (t >= release) phase = 0;
+            }
+            Assert.Equal((t, counter, phase), (t, (int)state.Counter, (int)state.Phase));
+            if (phase == 4)
+                Assert.Equal((t, t % 2 + 1), (t, (int)state.PaletteTimer));
+            var shots = game.Entities.OfType<BusterWeapon>().Where(b => b.Alive && !b.MarkedToRemove);
+            if (t == 625 && press == 471 && release == 625)
+                Assert.Equal(1, Assert.Single(shots).NativeWeaponIndex);
+            else
+                Assert.Empty(shots);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CheckpointOneAlarmsFallingBlocksAndScans(bool allowHeldDash)
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        var game = stage.Game;
+        StartRoute(stage, allowHeldDash);
+        var player = game.Player;
+        var dispatcher = game.Entities.OfType<X2ActorDispatcher>().Single();
+        using var scanners = new MemoryStream();
+        using var scanWriter = new BinaryWriter(scanners);
+        using var fractions = new MemoryStream();
         using var buffer = new MemoryStream();
         using var writer = new BinaryWriter(buffer);
         // Raw pad sequence from test_x2_scanner_route. No actor placements
         // or player corrections are injected after the checkpoint.
-        for (int t = 0; t < 702; t++)
+        for (int t = 0; t <= 3064; t++)
         {
-            var input = t switch
+            stage.Tick(RouteInput(t));
+            // Native routine 2, from initialization through the last
+            // active visit. Earlier slots can still hold stale positions.
+            foreach (var scanner in game.Entities.OfType<TargetingScanner>()
+                .Where(s => t <= 1654 && s.Alive && !s.MarkedToRemove && s.Phase >= ScannerPhase.Assemble)
+                .OrderBy(s => s.ControllerPriority))
             {
-                >= 156 and < 169 => Keys.LEFT,
-                >= 400 and < 1720 when t % 20 != 0 => Keys.RIGHT | Keys.JUMP | Keys.DASH,
-                >= 36 and < 92 or >= 239 and < 263 or >= 320 and < 2025 => Keys.RIGHT,
-                _ => Keys.NONE
-            };
-            stage.Tick(input);
+                scanWriter.Write((ushort)t);
+                scanWriter.Write((byte)(scanner.ControllerPriority - 100));
+                scanWriter.Write((byte)scanner.Station);
+                scanWriter.Write((byte)scanner.SearchLevel);
+                scanWriter.Write((ushort)scanner.PixelOrigin.X.Floor());
+                scanWriter.Write((ushort)scanner.PixelOrigin.Y.Floor());
+            }
             var p = player.Origin.RoundToFloor();
             if (t < 36) continue;
             var blocks = game.Entities.OfType<CentipedeBlock>()
@@ -56,6 +124,25 @@ public sealed class X2CentipedeBlockStageTests
                 writer.Write((ushort)block.X);
                 writer.Write((ushort)block.Y);
             }
+            fractions.WriteByte((byte)(player.Origin.X.RawFracPart >> 8));
+            fractions.WriteByte((byte)(player.Origin.Y.RawFracPart >> 8));
+            // $0A43 holds its incoming 14 through the entire first scan,
+            // including the visit that restores the previous action.
+            int protection = t switch
+            {
+                >= 164 and < 224 => 224 - t,
+                >= 466 and < 512 => 526 - t,
+                >= 512 and <= 619 => 14,
+                >= 620 and < 633 => 633 - t,
+                >= 802 and < 862 => 862 - t,
+                >= 910 and < 970 => 970 - t,
+                >= 1093 and < 1153 => 1153 - t,
+                >= 1193 and < 1253 => 1253 - t,
+                >= 2954 and < 3014 => 3014 - t,
+                >= 3046 => 3106 - t,
+                _ => 0
+            };
+            Assert.Equal((t, protection), (t, player.RemainingInvincibilityFrames));
             if (t == 133) Assert.Equal(15, player.Health.Floor());
             if (t == 403) Assert.Equal((4240, 1484), Assert.Single(blocks));
             if (t == 435) Assert.Equal(14, player.Health.Floor());
@@ -64,8 +151,38 @@ public sealed class X2CentipedeBlockStageTests
             if (t == 486) Assert.DoesNotContain(blocks, b => b.X == 4272);
             if (t == 602) Assert.Equal(1, dispatcher.CompletedScans);
             if (t == 618) Assert.Equal(14, player.Health.Floor());
+            if (t == 701)
+                Assert.Equal("AC101234F1D683EB63010A8008B33E8364A7C623C34FC72AD96523E953C9E031", Digest(buffer));
+            if (t == 702)
+            {
+                Assert.Equal(allowHeldDash ? 4520 : 4518, p.X.Floor());
+                Assert.Equal(FixedSingle.FromSubpixels(allowHeldDash ? 885 : 376), player.Velocity.X);
+                if (allowHeldDash) return;
+            }
+            if (t == 1137)
+            {
+                Assert.Equal(5273, p.X.Floor());
+                Assert.True(player.ResolvedWallContactWith(XSharp.Engine.Collision.CollisionData.SOLID));
+            }
+            if (t == 1138) Assert.Equal(0, player.WalkingResumeUpdatesRemaining);
+            if (t == 1162) Assert.Equal(FixedSingle.FromSubpixels(376), player.Velocity.X);
+            if (t == 1163)
+            {
+                Assert.True(player.TakingDamage);
+                Assert.Equal(FixedSingle.FromSubpixels(-138), player.Velocity.X);
+            }
+            if (t == 1195) Assert.Equal(FixedSingle.FromSubpixels(256), player.Velocity.X);
+            if (t == 1554) Assert.Equal(1, dispatcher.CompletedScans);
+            if (t == 1555) Assert.Equal(2, dispatcher.CompletedScans);
+            if (t == 2923) Assert.Equal(6, player.Health.Floor());
+            if (t == 3015) Assert.Equal(2, player.Health.Floor());
         }
-        Assert.Equal("AC101234F1D683EB63010A8008B33E8364A7C623C34FC72AD96523E953C9E031", Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(buffer.ToArray())));
+        Assert.Equal("75D7BA915DF85D8363BBD5DE4BB26FCA2A73516F0C49AC02A98607900E5B74AD", Digest(buffer));
+        Assert.Equal("D8C16E46591A66A3410F46BC5D1FA20B5CAB26CD68F079AC7105F369E645104A", Digest(fractions));
+
+        Assert.Equal("4412D1656ADA0411615030DA7C60FFB1C84CA1BF0E55F3D869631DA6EBFE60F5", Digest(scanners));
+
+        static string Digest(MemoryStream data) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(data.ToArray()));
     }
 
     [Theory]

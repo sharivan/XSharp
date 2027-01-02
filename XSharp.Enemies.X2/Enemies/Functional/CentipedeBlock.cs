@@ -53,8 +53,14 @@ internal sealed class CentipedeBlockSource : Entity, IX2CameraItemPlacement
 
 // $03:CD6F. Camera culling affects drawing only. The floor test,
 // weapon test and player contact all belong to the same dispatch.
-internal sealed class CentipedeBlock : X2RoomEnemy
+internal sealed class CentipedeBlock : X2RoomEnemy, INativeRecoilContact
 {
+    // $03:CE22 checks the incoming whole-pixel position before the map
+    // sweep. At equal X the actor is on the right, so recoil goes left.
+    OriginalGame INativeRecoilContact.RecoilGame => OriginalGame.X2;
+    bool INativeRecoilContact.DefersPlayerRecoil => true;
+    bool INativeRecoilContact.UsesPreTerrainContact(Player player) => true;
+
     private const string NameKey = "X2.CentipedeBlock";
     protected override string Sheet => NameKey;
     public override OriginalGame SoundGame => OriginalGame.X2;
