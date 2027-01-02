@@ -532,11 +532,12 @@ internal sealed partial class RideArmorRider : OriginalObjectSprite
     }
     protected override void RenderAnimation(IRenderTarget target, Animation animation)
     {
-        // Keep the original blue rider when only boots (hidden by the
-        // cockpit) are equipped or when the player atlas is unavailable.
+        // The fixed rider sheet stays blue. A weapon selection changes
+        // OBJ1 even with no visible armor parts, so draw through X's palette.
         var gear = Engine.PlayerArmorEquipment;
         if (!Engine.Editing && animation.Visible && Owner?.Rider is { Alive: true } pilot &&
-            pilot.MountedVehicle == Owner && (gear.Helmet != null || gear.Arms != null || gear.Body != null) &&
+            pilot.MountedVehicle == Owner &&
+            (Engine.SelectedSpecialWeapon != null || gear.Helmet != null || gear.Arms != null || gear.Body != null) &&
             pilot.TryRenderRideArmorPilot(target, OriginalGame.X1, clock.Frame, animation.DrawOrigin, Direction))
             return;
         base.RenderAnimation(target, animation);
