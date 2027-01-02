@@ -5,8 +5,8 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine;
 
-/// <summary>Stage six, type 1 $27. The color clock starts with the hidden
-/// READY banner and keeps advancing while the player's clock is stopped.</summary>
+/// <summary>Stage six, type 1 $27. The color clock starts just after
+/// the hidden READY banner is allocated and keeps advancing while the player's clock is stopped.</summary>
 internal sealed class X2CrystalLight : Entity, IX2CameraEffectPlacement
 {
     internal int Phase { get; private set; }
@@ -40,6 +40,11 @@ internal sealed class X2CrystalLight : Entity, IX2CameraEffectPlacement
     {
         base.OnThink();
         if (Engine.Paused || Engine.FreezingSprites || Engine.SpawningBlackScreen) return;
+        // $00:9868 only allocates READY. $00:98B7 first visits the
+        // resident $27 on the next update, before $33 writes any colors.
+        if (!Active && Engine.ReadyHUD is { Alive: true, X2Opening: not null } ready &&
+            ready.SimulationFrame == ready.SpawnFrame)
+            return;
         if (!Active && Engine.AliveEntities.OfType<X2CrystalLight>().Any(other =>
             other != this && other.Alive && !other.MarkedToRemove && ReferenceEquals(Engine.EntityLayout(this), Engine.EntityLayout(other))))
         {

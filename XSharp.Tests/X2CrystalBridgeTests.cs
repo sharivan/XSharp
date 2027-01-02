@@ -8,6 +8,7 @@ using XSharp.Engine.Players;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Objects.X2;
@@ -212,7 +213,7 @@ public sealed class X2CrystalBridgeStageTests
         raster.Connect(pass);
         using var screen = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         // --shaft displays the preceding visit's submissions.
-        for (int n = 962; n <= 2313; n++)
+        for (int n = 961; n <= 2313; n++)
         {
             TickShaft(stage, n);
             // $0D58 and $0D98 each spend their first visit on $2F:F653.
@@ -222,21 +223,10 @@ public sealed class X2CrystalBridgeStageTests
                 var emitter = Assert.Single(game.AliveEntities.OfType<Refleczer>(), e => e.PixelOrigin == origin);
                 Assert.Equal(n is 2158 or 2184 ? 8 : 10, emitter.CurrentAnimation.CurrentFrame);
             }
-            int display = n + 1;
-            if (display == 2204 || display is >= 2233 and <= 2245 or 2255 or 2256 or >= 2258 and <= 2261 or >= 2262 and <= 2269 or >= 2295)
-                screen.AppendData(raster.Present());
-            string? expected = display switch
-            {
-                2204 => "e5629ef215eab20e3f6689dd7ef35a319c7e3f181ecf69bbaa3de342417ba67e",
-                2245 => "f9de26891dd58d675de3bf9bdbba7656a1f8a00503fe6f6e8a83bbaad7506dba",
-                2256 => "9d3a3a08dec2de6a5f8fb2596f97bad17731eac9ad1f25676e24815b1878cdd7",
-                2261 => "b384acc779e79825123d439484f5faa9376d08b8673f480d2a469afd586b31ce",
-                2269 => "1b56696958566e07f5f8b7a1c9aa0e801e84bb90c55060ea18ce8a3e59df37e0",
-                2314 => "892bb155447ca1227a06d97bb35cc0509414c364f540faa796502153123d1824",
-                _ => null
-            };
-            if (expected != null) Assert.Equal(expected, Convert.ToHexStringLower(screen.GetHashAndReset()));
+            if (n >= 2203) screen.AppendData(raster.Present());
         }
+        Assert.Equal("e054670f73307cef2e28109fe26e1d8997c996fb4dbc7dddfe1642b1a751e774",
+            Convert.ToHexStringLower(screen.GetHashAndReset()));
     }
 
     [Theory]
@@ -266,12 +256,27 @@ public sealed class X2CrystalBridgeStageTests
             hash.AppendData(indices);
         }
 
-        for (int tick = 0; tick <= 2430 - 962; tick++)
+        for (int n = 961; n <= 2430; n++)
         {
-            int n = 962 + tick;
             TickShaft(stage, n);
-            if (tick < 107) continue;
+            if (n < 1068) continue;
             var light = Assert.Single(game.AliveEntities.OfType<X2CrystalLight>());
+            // --shaft actors.csv. Allocate READY, initialize $27 and
+            // $33, then write the first colors on three separate visits.
+            if (n == 1068)
+            {
+                Assert.True(game.ReadyHUD.Alive);
+                Assert.Equal(game.ReadyHUD.SimulationFrame, game.ReadyHUD.SpawnFrame);
+                Assert.False(light.Active);
+                continue;
+            }
+            if (n is 1069 or 1070 or 1420)
+            {
+                int Timer(string resource) => Assert.Single(game.AliveEntities.OfType<PaletteAnimation>(),
+                    a => a.Program == $"animations/palette-{resource}.json").Remaining;
+                Assert.Equal(n switch { 1069 => (0, 0), 1070 => (47, 79), _ => (15, 75) },
+                    (Timer("13"), Timer("12")));
+            }
             if (limited) Assert.Equal(0x1838, light.CameraEventSlotAddress);
             Assert.Equal((n - 1069) % 498, light.Phase);
             if (n >= 1420)
