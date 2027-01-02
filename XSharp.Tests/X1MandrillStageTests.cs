@@ -73,11 +73,13 @@ public sealed class X1MandrillStageTests
     public void EntranceSubtractsFromSceneryAndThenBodyWithoutWashingOutPlayer()
     {
         using var stage = new PackagedStage(false, keepFrames: true);
+        var raster = X2StageRaster.Attach(stage.Game);
         var boss = Enter(stage);
-        CheckEntrance(stage, boss);
+        using var pixels = new MandrillPixels(stage.Game, raster);
+        CheckEntrance(stage, boss, pixels);
     }
 
-    private static void CheckEntrance(PackagedStage stage, Mandrill boss)
+    private static void CheckEntrance(PackagedStage stage, Mandrill boss, MandrillPixels pixels)
     {
         var game = stage.Game;
         for (int t = 1; t <= 212; t++)
@@ -88,6 +90,7 @@ public sealed class X1MandrillStageTests
             Assert.Equal(t >= 61, boss.Visible);
             if (t >= 60) Assert.Equal(t switch { < 68 or (>= 100 and < 108) or (>= 140 and < 148) => 14,
                 < 180 => 15, _ => 13 }, boss.Pose);
+            pixels.Check(boss, boss.Pose, t >= 61, dark: t < 180 ? 0 : level);
             for (int i = 0; i < 32; i++)
             {
                 var input = new Color(i * 8, 248 - i * 8, 128, 99);
@@ -109,18 +112,20 @@ public sealed class X1MandrillStageTests
     public void LethalHitAdvancesTheBodyDuringTheHoldAndStopsDrawingAtTheLastScatter(string profile)
     {
         bool strict = profile == "x1-strict";
-        using var stage = new PackagedStage(strict) { ProfileOverride = profile switch
+        using var stage = new PackagedStage(strict, keepFrames: true) { ProfileOverride = profile switch
         {
             "x2" => PlayerProfile.X2, "x3" => PlayerProfile.X3,
             _ => strict ? PlayerProfile.X1Strict : PlayerProfile.X1
         } };
+        var raster = X2StageRaster.Attach(stage.Game);
         var boss = Enter(stage);
+        using var pixels = new MandrillPixels(stage.Game, raster);
         for (int i = 0; i < 600 && boss.Control.State <= Phase.Ready; i++) stage.Tick();
         Assert.True(boss.Control.State > Phase.Ready);
         typeof(Mandrill).GetField("pendingDamage", BindingFlags.Instance | BindingFlags.NonPublic)!
             .SetValue(boss, (byte)boss.Control.Health);
         stage.Tick();
-        CheckDefeat(stage, boss, strict);
+        CheckDefeat(stage, boss, strict, pixels);
     }
 
     [Theory]
@@ -128,9 +133,11 @@ public sealed class X1MandrillStageTests
     [InlineData(true, Phase.Impact)]
     public void FortressRematchAcceptsTheLastBusterShotAndRunsTheDefeatHold(bool strict, Phase lethalFrom)
     {
-        using var stage = new PackagedStage(strict, nativeCameraBounds: true)
+        using var stage = new PackagedStage(strict, keepFrames: true, nativeCameraBounds: true)
             { ProfileOverride = strict ? PlayerProfile.X1Strict : PlayerProfile.X1 };
+        var raster = X2StageRaster.Attach(stage.Game);
         stage.LoadX1(11, 0, levelTest: true);
+        using var pixels = new MandrillPixels(stage.Game, raster);
         var game = stage.Game;
         var boss = Assert.Single(game.Entities.OfType<Mandrill>());
         Assert.True(boss.Fortress);
@@ -161,7 +168,7 @@ public sealed class X1MandrillStageTests
         Assert.Same(boss, game.Boss);
         Assert.Equal(new Vector(1280, 512), game.Camera.LeftTop);
         Assert.Equal(Phase.FadeIn, boss.Control.State);
-        CheckEntrance(stage, boss);
+        CheckEntrance(stage, boss, pixels);
         for (int t = 0; t < 600 && boss.Control.State <= Phase.Ready; t++) stage.Tick();
         Assert.Equal(32, boss.Control.Health);
 
@@ -180,6 +187,7 @@ public sealed class X1MandrillStageTests
             {
                 if (shot.Ice || !shot.Visible || !shot.Alive || shot.MarkedToRemove) continue;
                 arcs.Add(shot.Spark.State);
+                pixels.Check(shot, shot.CurrentAnimation.CurrentFrame, true);
                 Assert.Same(game.GetPaletteByName("X1.SparkMandrill.Spark"), shot.Palette);
             }
         }
@@ -187,10 +195,10 @@ public sealed class X1MandrillStageTests
         Assert.Contains(SparkMandrillSparkState.Vertical, arcs);
         Assert.Equal(lethalFrom, prior);
         Assert.Equal(0, boss.Control.Health);
-        CheckDefeat(stage, boss, strict);
+        CheckDefeat(stage, boss, strict, pixels);
     }
 
-    private static void CheckDefeat(PackagedStage stage, Mandrill boss, bool strict)
+    private static void CheckDefeat(PackagedStage stage, Mandrill boss, bool strict, MandrillPixels pixels)
     {
         Assert.Equal(Phase.Defeat, boss.Control.State);
         Assert.Equal(strict, boss.UseX1DefeatSequence);
@@ -201,14 +209,23 @@ public sealed class X1MandrillStageTests
             Assert.True(boss.Pose == expected, $"u{u} pose {boss.Pose}, expected {expected}");
             Assert.Equal(u < 374, boss.Visible);
             if (boss.Visible) Assert.Equal(expected, boss.CurrentAnimation.CurrentFrame);
+            // Effect tick zero follows the 60-visit hold. The strict profile
+            // raises the black silhouette one five-bit step per tick from 283.
+            int tick = u - 61;
+            float fade = strict ? System.Math.Clamp((tick - 130) / 2, 0, 31) / 31f
+                : System.Math.Clamp(tick - 165, 0, 59) / 59f;
+            int gray = strict ? System.Math.Max(0, tick - 282) * 8 : 0;
+            pixels.Check(boss, expected, u < 374, fade: fade, gray: gray);
         }
     }
 
     [Fact]
     public void BothArcsKeepObjectPaletteSixUntilRetired()
     {
-        using var stage = new PackagedStage(false);
+        using var stage = new PackagedStage(false, keepFrames: true);
+        var raster = X2StageRaster.Attach(stage.Game);
         var boss = Enter(stage);
+        using var pixels = new MandrillPixels(stage.Game, raster);
         for (int i = 0; i < 600 && boss.Control.State <= Phase.Ready; i++) stage.Tick();
         // Observe the first real pair. The actor can start another discharge before retirement.
         var game = stage.Game;
@@ -225,9 +242,81 @@ public sealed class X1MandrillStageTests
             foreach (var shot in shots)
             {
                 Assert.True(shot.Visible && shot.Alive && !shot.MarkedToRemove);
+                pixels.Check(shot, shot.CurrentAnimation.CurrentFrame, true);
                 Assert.Equal("X1.SparkMandrill.Spark", shot.PaletteName);
                 Assert.Same(stage.Game.GetPaletteByName(shot.PaletteName), shot.Palette);
             }
         }
+    }
+
+    // Decode the source separately from the renderer's cropped L8 texture.
+    // Index colors come from the body. The spark uses row 2 at the same indices.
+    private sealed class MandrillPixels : IDisposable
+    {
+        private readonly BaseEngine game;
+        private readonly X2StageRaster raster;
+        private readonly SnesPassCapture pass;
+        private readonly byte[] expected = new byte[256 * 224 * 3];
+        private readonly byte[] indices;
+        private readonly int stride;
+        private readonly Color[] body = MandrillAtlas.Palette(0);
+        private readonly Color[] spark = MandrillAtlas.Palette(2);
+
+        public MandrillPixels(BaseEngine game, X2StageRaster raster)
+        {
+            this.game = game;
+            this.raster = raster;
+            game.StageSize = (256, 224);
+            game.DrawScale = 1;
+            pass = new SnesPassCapture(game, 256, 224, logicalTarget: true);
+            raster.Connect(pass);
+            using var source = typeof(Mandrill).Assembly.GetManifestResourceStream("XSharp.Bosses.X1.Assets.Mandrill.png");
+            var image = CommonEnemyArtTests.ReadPng(source!);
+            stride = image.Width;
+            indices = new byte[stride * image.Height];
+            for (int i = 0; i < indices.Length; i++)
+            {
+                int at = 4 * i;
+                if (image.Pixels[at + 3] == 0) continue;
+                int index = Array.FindIndex(body, c => c.R == image.Pixels[at] &&
+                    c.G == image.Pixels[at + 1] && c.B == image.Pixels[at + 2]);
+                indices[i] = checked((byte)index);
+            }
+        }
+
+        public void Check(Sprite actor, int pose, bool visible, int dark = 0, float fade = 0, int gray = 0)
+        {
+            // A non-black matte distinguishes a black silhouette from a missing submission.
+            raster.StartActorPlane(unchecked((int)0xFF010101));
+            actor.Render(null!);
+            Array.Fill(expected, (byte)1);
+            byte Channel(int c) => (byte)(gray + System.Math.Round(System.Math.Max(0, c - 8 * dark) * (1 - fade)));
+            if (visible)
+            {
+                var colors = actor is MandrillShot ? spark : body;
+                var cut = MandrillArt.Frames[pose];
+                var origin = game.WorldVectorToScreen(actor.PixelOrigin, false);
+                bool right = actor.Direction == Direction.RIGHT;
+                for (int y = 0; y < cut.Height; y++)
+                for (int x = 0; x < cut.Width; x++)
+                {
+                    int sx = (int)origin.X + (right ? cut.HotspotX - 1 - x : x - cut.HotspotX);
+                    int sy = (int)origin.Y + y - cut.HotspotY;
+                    if ((uint)sx >= 256 || (uint)sy >= 224) continue;
+                    int index = indices[(cut.Y + y) * stride + cut.X + x];
+                    if (index == 0) continue;
+                    var color = colors[index];
+                    int dest = (sy * 256 + sx) * 3;
+                    expected[dest] = Channel(color.R);
+                    expected[dest + 1] = Channel(color.G);
+                    expected[dest + 2] = Channel(color.B);
+                }
+            }
+            var actual = raster.Scanout();
+            Assert.True(actual.AsSpan().SequenceEqual(expected),
+                $"{actor.GetType().Name} pose {pose} gray {gray} fade {fade} dark {dark} at {actor.Origin} facing {actor.Direction}, visible {visible}");
+        }
+
+        public void Dispose() => pass.Dispose();
     }
 }
