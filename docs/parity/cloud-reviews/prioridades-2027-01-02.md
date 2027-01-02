@@ -2148,3 +2148,40 @@ da sequência passou de `20496305` para `5FDD09D3`, a mesma das capturas.
 Passaram os 32 testes focados de representação e equipamento, incluindo
 as duas derrotas com peças, as 600 contagens de colunas e a seleção
 de armas na Rabbit.
+
+## B243 · colunas na rampa e depois do choque
+
+A nova captura de `--chaser-transfer` inclui os cinco domínios de
+n2976 a n2980. Os pares com e sem pausa conferem. O [teste de CPU](../../../tools/parity/test_x2_chaser_contact.py)
+confirma que a rampa perde 15 pixels em n2977 e seis em n2979. Em
+n2978 o piloto e a moto estão ocultos durante o piscar de dano e
+liberam as colunas. A comparação de tela inteira falhava em 1487 e
+1489 e nas 15 telas após a batida, somando 1.842 pixels.
+
+O [desenho de X2](../../../XSharp/Engine/X2ObjectScanlines.cs)
+seleciona os primeiros 32 objetos elegíveis por linha. Em seguida,
+busca até 34 colunas na ordem inversa, da esquerda para a direita
+dentro de cada objeto. A busca inclui as colunas transparentes. A
+rampa exige ainda distinguir a peça que desenhou cada pixel. Apagar
+o retângulo inteiro removia nove pixels na primeira tela e dois na
+última. O motor faz o recorte antes de aplicar a mistura da areia.
+
+O [teste de fase](../../../XSharp.Tests/X2RideChaserStageTests.cs)
+agora compara 314 telas consecutivas, de 1293 a 1606, inclusive os
+138 passos na aproximação, no segundo embarque e na rampa e os 62
+depois do choque. O resultado confere com as capturas em RGB sem
+excluir áreas ou telas. Passaram 135 verificações de CPU e de
+composição e 71 testes focados no motor. Na regressão completa,
+28.006 testes passaram e seis foram ignorados. A captura contínua
+sem assistência permaneceu idêntica byte por byte.
+O [teste de limite](../../../XSharp.Tests/X2ObjectScanlineTests.cs)
+cobre 32 e 33 objetos, a fronteira da 34ª coluna nos dois sentidos,
+a borda do visor e a coordenada especial −256.
+
+O recorte cobre as montagens nativas carregadas pelo banco e as
+geometrias revistas de X, Ride Chaser, rastro, Crash Roader, fumaça,
+poeira, destroços e explosões. Outros desenhos sem dados de peças e
+as camadas extras de armadura ainda podem alterar o total. A prova
+usa a câmera de 256 × 224 no motor sem janela e comandos contínuos
+para a direita. Permanecem em aberto variações de comando, outras
+combinações de atores e a apresentação em GPU.

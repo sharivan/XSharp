@@ -59,8 +59,9 @@ tem 108 telas de referência. Com o [embarque](prioridades-2027-01-02.md#b243--e
 o [recuo](prioridades-2027-01-02.md#b243--recuo-a-pé-entre-a-queda-e-o-embarque),
 e o [redemoinho](prioridades-2027-01-02.md#b243--redemoinho-e-choque-com-a-máquina-de-areia),
 a comparação cobria 249 telas distintas. A [parede após a segunda queda](prioridades-2027-01-02.md#b243--parede-depois-da-segunda-queda)
-eleva a cobertura para 296. Retomar pelas colunas em 1487 e 1489 e em
-15 telas após o choque, pelos comandos alternativos e pelo áudio.
+elevou a cobertura para 296. O [limite de colunas em B243](prioridades-2027-01-02.md#b243--colunas-na-rampa-e-depois-do-choque)
+completa as 314 telas consecutivas de 1293 a 1606. Retomar por
+comandos alternativos, outras combinações de atores e áudio.
 Ver [Speed Burner](prioridades-2027-01-02.md#itens-26-e-27--impacto-e-altura-do-speed-burner)
 e [Ostrich](prioridades-2027-01-02.md#itens-28-a-31--ostrich) para os itens 26 a 31.
 Os 20 contatos das três demos de penetração foram comparados em lógica.
