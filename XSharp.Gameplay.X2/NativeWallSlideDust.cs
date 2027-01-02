@@ -46,7 +46,9 @@ public class NativeWallSlideDust : SpriteEffect
         NativeDashDust => 0,
         NativeDashSpark or NativeWallKickDust => 2,
         _ when rising => 0,
-        _ => base.OriginalObjectQueue
+        // The stationary $10/$0D preset writes +$12 = 2. Its smoke
+        // follows explosions in list 0 and precedes the player.
+        _ => 2
     };
 
     protected override int? ObjectSubmissionIndex => slot.Address == 0 ? base.ObjectSubmissionIndex : slot.Address;

@@ -118,6 +118,9 @@ public sealed class X2RideChaserStageTests
         using var hull = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         using var effects = new MemoryStream();
         using var records = new BinaryWriter(effects);
+        using var complete = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        using var step = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        using var wall = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         using var wind = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         using var recoil = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         for (int tick = 0; tick < 700 && game.Player is not
@@ -146,6 +149,16 @@ public sealed class X2RideChaserStageTests
             }
 
             if (tick is >= 1519 and <= 1544) wind.AppendData(raster.Present());
+            // The paired OAM probe counts 15 displays with visible time
+            // overflow. The other 47 must match on every pixel.
+            if (tick is >= 1545 and <= 1606 &&
+                tick is not (1561 or >= 1563 and <= 1569 or 1573 or 1592 or 1593 or 1596 or 1600 or 1601 or 1605))
+            {
+                var rgb = raster.Present();
+                complete.AppendData(rgb);
+                if (tick <= 1560) wall.AppendData(rgb);
+                if (tick is >= 1574 and <= 1591) step.AppendData(rgb);
+            }
             if (tick is >= 1354 and <= 1380) recoil.AppendData(raster.Present());
 
             var player = game.Player;
@@ -185,6 +198,30 @@ public sealed class X2RideChaserStageTests
                     Assert.Equal(tick == 1544, slots.TryGetOwner(0x18B8, out _));
                     Assert.True(slots.TryGetOwner(0x18D8, out _));
                 }
+            }
+            if (tick is >= 1572 and <= 1575)
+            {
+                Assert.Equal(tick <= 1573 ? PlayerState.PRE_WALK : PlayerState.STAND, player.State);
+                Assert.Equal(tick is 1573 or 1574 ? 256 : 0, player.Velocity.X.RawValue >> 8);
+                Assert.Equal(4121 * 256 + 6, player.Origin.X.RawValue >> 8);
+            }
+            if (tick == 1595)
+            {
+                // Field 3088 requests wall slide with image $33 still
+                // active. The following display holds the recoil pivot.
+                Assert.Equal(PlayerState.WALL_SLIDE, player.State);
+                Assert.Equal((byte)0x33, player.MovementRequestPresentation?.Image);
+                Assert.Equal("D001E6CCB49C2CD5D4807E83226AC2F5479F720F640C421B0ABD2382DBAD421F",
+                    Convert.ToHexString(SHA256.HashData(raster.Present())));
+            }
+            if (tick == 1558)
+            {
+                // $08:C171 has produced one sheet $17 particle. There is no
+                // second smoke cloud from the generic slide effect.
+                Assert.Single(game.Entities.OfType<NativeWallSlideDust>(),
+                    effect => effect.Alive && effect.GetType() == typeof(NativeWallSlideDust));
+                Assert.DoesNotContain(game.Entities.OfType<XSharp.Engine.Entities.Effects.WallSlideEffect>(),
+                    effect => effect.Alive);
             }
             if (tick is >= 1544 and <= 1606)
             {
@@ -240,6 +277,12 @@ public sealed class X2RideChaserStageTests
         Assert.Equal(63 + 2064 * 5, effects.Length);
         Assert.Equal("47E55951A06B0179C6A96E161D55DEDD3A9072270E40E35DBE88A77939D1A7FA",
             Convert.ToHexString(SHA256.HashData(effects.ToArray())));
+        Assert.Equal("754258E84EA2E81FBE7345D4781E8D274AB6F7E8A73F516BFA980D7BB08F578B",
+            Convert.ToHexString(complete.GetHashAndReset()));
+        Assert.Equal("295D8167C8B62E521B6BFC9CDDD21FB08D2E663E993BC2FCD3094C21989D0237",
+            Convert.ToHexString(step.GetHashAndReset()));
+        Assert.Equal("14DF4C620572420C7B70A5949761F7A0E9325736DE69289D5C66A9825FC7710B",
+            Convert.ToHexString(wall.GetHashAndReset()));
         Assert.Equal("C9044C0E9407D2FDD2A97FA6E52E2D4E27482E20A3FD196FAA0D8DC2EA5050FF",
             Convert.ToHexString(wind.GetHashAndReset()));
         Assert.Equal("77F9DDB6F2697711E80C6625ED51045E66761F256D70DA5AC4453A7D492FD44C",

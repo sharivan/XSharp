@@ -54,6 +54,12 @@ public sealed partial class LadderGapPhysicsTests
         CheckX2EffectOrder([first, particle, spark]);
         CheckX2EffectOrder([first, second, particle, spark]);
         CheckX2EffectOrder([impact, first, second, particle, kick, spark]);
+        // $10/$0D sets +$12 to 2. A lower-address wall cloud still
+        // loses an overlap with the dash smoke in list 0.
+        var wall = X2SmallImage<NativeWallSlideDust>(0x1838);
+        Assert.Equal((byte)2, wall.ReleasedQueue);
+        CheckX2EffectOrder([second, kick, wall, spark]);
+        Assert.Null(new NativeWallSlideDust().ReleasedQueue);
         Assert.Null(new NativeDashDust().ReleasedQueue);
         Assert.Null(new NativeDashSpark().ReleasedQueue);
         Assert.Null(new ChargingEffect().ReleasedQueue);

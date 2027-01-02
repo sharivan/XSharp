@@ -13,6 +13,8 @@ public interface IX2DustEmitter
     void EmitRabbitEffect(Sprite owner, bool thrust);
 
     // An installed emitter owns the entire request, including a full pool.
+    static bool HandlesWallSlide(Player player) => Find(player) is { EnableNativeDust: true };
+
     static bool RequestRabbitEffect(Sprite owner, bool thrust)
     {
         if (Find(owner) is not { EnableNativeDust: true } emitter) return false;

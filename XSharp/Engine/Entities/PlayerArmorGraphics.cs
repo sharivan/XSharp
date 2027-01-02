@@ -314,8 +314,16 @@ public partial class Player
                 Engine.RenderHorizontalDash(animation, target, horizontal.Game, horizontal.Image, row[0]);
                 return;
             }
-            if (NativeRecoilPresentation is { Sequence: "TakingDamage" } hit &&
-                (SeparateX1Recoil || SeparateX2Recoil))
+            // X2 can request the wall state before replacing the recoil
+            // cell. Keep its pivot for this draw without prolonging damage
+            // or the independent spark effect.
+            var recoilCell = NativeRecoilPresentation;
+            if (WallSliding && UsesX2RecoilArt &&
+                MovementRequestPresentation is { Sequence: "TakingDamage" } outgoing &&
+                x1RecoilEntry?.Image == outgoing.Image)
+                recoilCell = x1RecoilEntry;
+            if (recoilCell is { Sequence: "TakingDamage" } hit &&
+                (SeparateX1Recoil || UsesX2RecoilArt))
             {
                 if (hit.Image is >= 0x4D and <= 0x4F)
                 {
@@ -381,7 +389,9 @@ public partial class Player
             base.RenderAnimation(target, animation);
     }
 
-    internal bool SeparateX2Recoil => TakingDamage && Physics is MegaManX2PhysicsProfile &&
+    internal bool SeparateX2Recoil => TakingDamage && UsesX2RecoilArt;
+
+    private bool UsesX2RecoilArt => Physics is MegaManX2PhysicsProfile &&
         UsesX23RecoilClock && Engine.CurrentGame == OriginalGame.X2 &&
         Engine.PlayerArmorEquipment.Parts == XSharp.Engine.Games.ArmorParts.None &&
         SpriteSheet?.GetFrameSequence("X1BrightRecoil") is { Count: 2 };

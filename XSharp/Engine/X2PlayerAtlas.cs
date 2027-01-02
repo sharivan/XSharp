@@ -54,6 +54,20 @@ public abstract partial class BaseEngine
 
             switch (image, part)
             {
+                case (0x27 or 0x2C, ArmorParts.None):
+                    // $05:9609 and $0D:8210. The first wall pose and
+                    // its shooting variant share the edge of the visor.
+                    if (image == 0x2C) Set(-4, -16, 15);
+                    Set(-4, -15, 15);
+                    Set(4, -9, 5);
+                    Set(5, -9, 15);
+                    Set(6, -9, 5);
+                    Set(4, -8, 15);
+                    Set(5, -8, 5);
+                    Set(6, -8, 15);
+                    Set(5, -7, 12);
+                    Set(6, -7, 15);
+                    break;
                 case (0x03, ArmorParts.Helmet): // $0D:F355, tile $02
                     Set(6, -18, 15);
                     Set(7, -18, 15);

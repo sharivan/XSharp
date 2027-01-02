@@ -2665,7 +2665,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         bool originalIdleLadderControl = Standing;
         bool originalIdleWalkingRequest = Physics.UseOriginalWalkingStartTiming && Standing && Landed;
         bool idleTurnBlockedByPreviousFacing = false;
-        bool? zeroIdleProbe = null;
+        bool? idleProbeBlocked = null;
         bool delayWalkingRequestAfterTurn = !Engine.Paused && idleWallTurnPending;
         if (!Engine.Paused)
             idleWallTurnPending = false;
@@ -2863,10 +2863,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                     // X2 idle control updates facing from current hardware input
                     // before the gun request, even while movement entry is stationary.
                     bool oldFacingBlocked = lastDirection == Direction.LEFT ? BlockedLeft : BlockedRight;
-                    // $04:8328 updates the requested heading, but $C9E3 probes
-                    // the old +$11, including a turn toward a nearby wall.
-                    if (PlayingX3Zero)
-                        zeroIdleProbe = oldFacingBlocked;
+                    // X2 $08:9706 and Zero $04:8328 use the old +$11
+                    // for the side probe even when turning into a wall.
+                    if (PlayingX3Zero || Physics is MegaManX2PhysicsProfile)
+                        idleProbeBlocked = oldFacingBlocked;
                     if (Keys.HasLeft())
                         Direction = Direction.LEFT;
                     else if (Keys.HasRight())
@@ -2958,7 +2958,19 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                             if (PreWalking && Landed && UsesOriginalWalkClock &&
                                 Physics is MegaManX2PhysicsProfile { UseOriginalWalkingStartTiming: true } &&
                                 (PressingLeft || PressingRight))
-                                Direction = PressingLeft ? Direction.LEFT : Direction.RIGHT;
+                            {
+                                // $08:9784 checks the previous sweep before
+                                // changing heading or advancing the startup.
+                                if ((!PressedJump || BlockedUp) &&
+                                    (PressingLeft && (PreviousHorizontalContact & Direction.LEFT) != 0 ||
+                                     PressingRight && (PreviousHorizontalContact & Direction.RIGHT) != 0))
+                                {
+                                    SetStandState(0, false);
+                                    StopAtWalkingContact();
+                                }
+                                else
+                                    Direction = PressingLeft ? Direction.LEFT : Direction.RIGHT;
+                            }
                             else if (PressingLeft && !idleTurnBlockedByPreviousFacing)
                             {
                                 Direction = Direction.LEFT;
@@ -2977,7 +2989,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                         : frameCounter - lastMovingFrame > Physics.WalkingSpeedPreservationFrames)
                                         ? Physics.PreWalkingSpeed : Landing && Physics is StrictMegaManXPhysicsProfile
                                             ? GetDirectionalWalkingSpeed(-1) : Physics.WalkingSpeed;
-                                    TryMoveLeft(mirrored, idleProbeBlocked: zeroIdleProbe);
+                                    TryMoveLeft(mirrored, idleProbeBlocked: idleProbeBlocked);
                                     if ((delayWalkingRequestAfterTurn || originalIdleWalkingRequest) && Walking)
                                     {
                                         Velocity = Vector.NULL_VECTOR;
@@ -3032,7 +3044,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                         : frameCounter - lastMovingFrame > Physics.WalkingSpeedPreservationFrames)
                                         ? Physics.PreWalkingSpeed : Landing && Physics is StrictMegaManXPhysicsProfile
                                             ? GetDirectionalWalkingSpeed(1) : Physics.WalkingSpeed;
-                                    TryMoveRight(mirrored, idleProbeBlocked: zeroIdleProbe);
+                                    TryMoveRight(mirrored, idleProbeBlocked: idleProbeBlocked);
                                     if ((delayWalkingRequestAfterTurn || originalIdleWalkingRequest) && Walking)
                                     {
                                         Velocity = Vector.NULL_VECTOR;
@@ -3797,7 +3809,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                         else if (WallSliding && wallSlideFrameCounter >= 11 && !X3WallSlideDust.Supports(this))
                         {
                             int diff = wallSlideFrameCounter - 11;
-                            if (!Underwater && diff % 4 == 0)
+                            // The X2 controller emits after motion, using its own
+                            // clock and small-object allocation at $08:C171.
+                            if (!Underwater && diff % 4 == 0 && !IX2DustEmitter.HandlesWallSlide(this))
                                 Engine.StartWallSlideEffect(this);
                         }
                         if (WallSliding && X3WallSlideDust.Supports(this))

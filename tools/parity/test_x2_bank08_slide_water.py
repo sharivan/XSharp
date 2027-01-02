@@ -208,6 +208,8 @@ class X2Bank08SlideWater(unittest.TestCase):
             for t in range(1, 27):
                 p.run(0xD008, limit=3800)
                 self.assertEqual(t < 26, bool(p.byte(0x1818)))
+                if t < 26:
+                    self.assertEqual(2, p.byte(0x1818 + 0x12))
                 self.assertEqual(2 <= t <= 25, 0xD859 in p.trace)
                 if t in (1, 25):
                     self.assertEqual((0xC69B, 6, 0) if t == 1 else (0xC6AD, 2, 128),

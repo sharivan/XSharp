@@ -3,7 +3,7 @@
 The caller supplies the observed submission order, HUD reservation and display
 delay. Do not sort by priority, slot address, direction or distance. Coordinates
 use the OAM rows before any presentation offset. Only 8/16 square OBJs in a
-non-interlaced, unrotated, non-overflowing view are in scope.
+non-interlaced, unrotated view are in scope. For overflow, use overflow_pixels.
 """
 
 from dataclasses import dataclass
@@ -129,6 +129,35 @@ def ink(entry, vram, x, y, *, base=0xC000, gap=0x2000):
     mask = 128 >> (dx & 7)
     index = sum(1 << bit for bit, offset in enumerate((0, 1, 16, 17)) if vram[(ptr+offset) & 65535] & mask)
     return 128+((entry.attr >> 1) & 7)*16+index if index else 0
+
+
+def overflow_pixels(entries, vram, y):
+    """Changed (unlimited, fetched) CGRAM indices on one OBJ scanline.
+
+    Range selection keeps the first 32 entries in OAM order. Fetch runs
+    backwards over those entries, taking at most 34 columns even when a
+    tile is transparent. Pixel priority is still the lower slot number.
+    """
+    row = [e for e in entries if ((y - e.y) & 255) < e.side and (e.x == -256 or e.x > -e.side)]
+    if len(row) <= 32 and sum(e.side for e in row) <= 34 * 8:
+        return {}
+    remaining = 34
+    all_ink, fetched = {}, {}
+    for i in reversed(range(len(row))):
+        e = row[i]
+        for left in range(e.x, e.x + e.side, 8):
+            if e.x != -256 and not -7 <= left < 256:
+                continue
+            visible = i < 32 and remaining > 0
+            if visible:
+                remaining -= 1
+            for x in range(max(0, left), min(left + 8, 256)):
+                color = ink(e, vram, x, y)
+                if color:
+                    all_ink[x] = color
+                    if visible:
+                        fetched[x] = color
+    return {x: (c, fetched.get(x, 0)) for x, c in all_ink.items() if fetched.get(x) != c}
 
 
 def samples(oam, vram, x, y, *, base=0xC000, gap=0x2000):

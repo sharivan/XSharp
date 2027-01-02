@@ -4,7 +4,7 @@ from dataclasses import replace
 import os
 import unittest
 
-from native_obj_order import Entry, Submission, address, ink, mode1_winner, project, samples, unpack
+from native_obj_order import Entry, Submission, address, ink, mode1_winner, overflow_pixels, project, samples, unpack
 
 
 def planes():
@@ -51,6 +51,29 @@ class ObjectOrder(unittest.TestCase):
         self.assertEqual(ink(replace(entry, attr=1), vram, 0, 0), 0)
         self.assertEqual(ink(entry, vram, 15, 0), 0)
         self.assertRaises(ValueError, unpack, bytes(543))
+
+    def test_time_over_counts_transparent_columns_in_screen_order(self):
+        _, vram = planes()
+        front = Entry(0, 0, 10, 1, 0x12, 16)
+        behind = Entry(1, 0, 10, 2, 0x34, 8)
+        blank = [Entry(i, 16, 10, 0x20, 0, 16) for i in range(2, 18)]
+        # 33 columns after the front OBJ. Only its left half is fetched.
+        self.assertEqual(overflow_pixels([front, behind, *blank], vram, 10),
+                         {8: (146, 0), 9: (146, 0)})
+        self.assertEqual(overflow_pixels([replace(front, attr=0x52), behind, *blank], vram, 10),
+                         {15: (145, 0)})
+        # A completely clipped tile normally costs nothing. -256 still
+        # fetches it, so the opaque pixels underneath become visible.
+        clipped = Entry(18, -8, 10, 0, 0, 8)
+        self.assertEqual(overflow_pixels([front, behind, *blank, clipped], vram, 10)[8], (146, 0))
+        self.assertEqual(overflow_pixels([front, behind, *blank, replace(clipped, x=-256)], vram, 10)[0],
+                         (145, 162))
+
+    def test_range_over_rejects_the_33rd_object_before_fetching(self):
+        _, vram = planes()
+        blank = [Entry(i, 16, 10, 0, 0, 8) for i in range(32)]
+        last = Entry(32, 0, 10, 1, 0x12, 8)
+        self.assertEqual(overflow_pixels([*blank, last], vram, 10), {0: (145, 0)})
 
     def test_mode_one_and_foreground_priority(self):
         e = Entry(0, 0, 0, 0, 0x20, 8)

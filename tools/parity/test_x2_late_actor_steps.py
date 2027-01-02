@@ -107,6 +107,37 @@ class X2LateActorSteps(unittest.TestCase):
     def probe(self, d=0, **registers):
         return Probe(self.image, db=6, d=d, **registers)
 
+    def test_idle_uses_previous_facing_then_stops_at_wall_contact(self):
+        # $08:9706 reads the previous facing. The next active $02 or
+        # $04 step supplies contact for the following walk handler.
+        for right in (0, 1):
+            for turn in (0, 1):
+                for resume in (0, 3):
+                    x = 105 if right else 134
+                    p = player(self.image, x, 175, 0, True)
+                    face = 0x40 * (right ^ turn)
+                    side = 2 - right
+                    for k, v in ((0x11, face | 0x22), (0x69, face), (0x4F, resume),
+                                 (0x37, side), (0x2B, 4 | side)):
+                        p.put(D + k, v)
+                    walk = (4 if resume else 2) if turn else 0
+                    pose = 3 if resume else 0x51
+                    speed = ((1 if right else -1) * (376 if resume else 256)) & 65535
+                    for tick in range(4):
+                        for a in (0x09D3, 0xA4, *range(0xE8, 0xEE)):
+                            p.put(a, 0)
+                        p.run(0xCE73, limit=17000)
+                        with self.subTest(right=right, turn=turn, resume=resume, tick=tick):
+                            if not tick:
+                                self.assertIn(0x08D60C, p.trace)
+                            moving = turn and tick in (1, 2)
+                            fraction = (speed & 255) if turn and tick else 0
+                            self.assertEqual((p.byte(D + 2), p.byte(D + 0x17) & 127, p.byte(D + 0x2B),
+                                              p.word(D + 0x1A), point(p)),
+                                             (walk if tick < 2 else 0, pose if moving else 0,
+                                              4 | side if tick == 1 and turn else 4,
+                                              speed if moving else 0, (x * 256 + fraction, 175 * 256)))
+
     def test_group_fall_waits_per_member_and_submits_once_after_crossing(self):
         # Controlled equivalent of the post-decision visit 750 in
         # test_x2_bank02_actors. The clock below starts at the next item pass.

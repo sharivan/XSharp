@@ -15,7 +15,7 @@ import native_x2_ride_chaser_gear as n
 import test_x2_bank08_player as player
 from test_x2_bank08_spikes import prepare
 from test_x2_bank02_vehicle import dispatch, VEHICLE as V
-from native_obj_order import unpack, ink
+from native_obj_order import unpack, ink, overflow_pixels
 from test_x2_boss_exceptions import actor_call
 
 
@@ -201,6 +201,78 @@ class ChaserPlanes(unittest.TestCase):
             visits += 1
         self.assertEqual((visits, count), (63, 2064))
         self.assertEqual(effects.hexdigest().upper(), "47E55951A06B0179C6A96E161D55DEDD3A9072270E40E35DBE88A77939D1A7FA")
+
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_CHASER_TRANSFER") and os.environ.get("XSHARP_TEST_ROM_X2"),
+                         "Requires paired --chaser-transfer captures and X2 USA")
+    def test_wall_after_the_second_crash(self):
+        from io import BytesIO
+        from PIL import Image
+
+        root = Path(os.environ["XSHARP_TEST_X2_CHASER_TRANSFER"])
+
+        def paired(name):
+            data = (root / "normal" / name).read_bytes()
+            self.assertEqual(data, (root / "paused" / name).read_bytes(), name)
+            return data
+
+        log = {r[0]: r for line in paired("probe.csv").splitlines()[1:] if (r := tuple(map(int, line.split(b","))))}
+        memory, wall, step = hashlib.sha256(), hashlib.sha256(), hashlib.sha256()
+        image = load_game("X2")
+        complete = hashlib.sha256()
+        overflow = {}
+        visits = 0
+        for n in range(3034, 3101):
+            for domain in ("WRAM", "VRAM", "OAM", "CGRAM", "APURAM"):
+                memory.update(paired(f"{n}-{domain}.bin"))
+            with Image.open(BytesIO(paired(f"{n}.png"))) as frame:
+                pixels = frame.convert("RGB").tobytes()
+            if n >= 3036 and log[n][22] != log[n-1][22]:
+                entries = unpack(paired(f"{n}-OAM.bin"))
+                vram = paired(f"{n}-VRAM.bin")
+                changes = sum(len(overflow_pixels(entries, vram, y)) for y in range(224))
+                if changes:
+                    overflow[n] = changes
+                else:
+                    complete.update(pixels)
+                visits += 1
+            if 3036 <= n <= 3052 and log[n][22] != log[n-1][22]:
+                wall.update(pixels)
+            if 3068 <= n <= 3085:
+                step.update(pixels)
+            if n == 3089:
+                self.assertEqual(hashlib.sha256(pixels).hexdigest(),
+                                 "d001e6ccb49c2cd5d4807e83226ac2f5479f720f640c421b0abd2382dbad421f")
+            if not (3064 <= n <= 3067 or 3085 <= n <= 3089):
+                continue
+            # Replay the player visit before the next display. The actor
+            # holds $33 on the request and changes to $27 on the next visit.
+            p = Probe(image, db=6)
+            p._ram.update(enumerate(paired(f"{n}-WRAM.bin"), 0x7E0000))
+            for a in (0x09D3, 0xA4, *range(0xE8, 0xEE)):
+                p.put(a, 0)
+            p.put(0x09CC, (p.byte(0x09CC) + 1) & 255)
+            p.run(0x00CE73, limit=32000)
+            after = paired(f"{n+1}-WRAM.bin")
+            for k in (2, 3, *range(4, 10), *range(0x13, 0x18)):
+                self.assertEqual(p.byte(0x09D8 + k), after[0x09D8 + k], (n, k))
+            if n in range(3064, 3068):
+                # $9706 tests the old facing, $9784 consumes the previous
+                # contact one visit later. The x fraction survives both.
+                self.assertEqual((2, 2, 0, 0)[n-3064], p.byte(0x09DA))
+                self.assertEqual((0, 0x100, 0x100, 0)[n-3064], p.word(0x09D8 + 0x1A))
+                self.assertEqual(6, p.byte(0x09D8 + 4))
+                self.assertEqual(4121, p.word(0x09D8 + 5))
+            if n == 3087:
+                self.assertEqual((0x12, 0, 0x33, 1), tuple(p.byte(0x09D8 + k) for k in (2, 3, 0x17, 0x13)))
+        self.assertEqual(memory.hexdigest(), "20f990da3bbdb19be87c92ee15ff3643dbdf0dff6ba19a58da15e0b0283df6e5")
+        self.assertEqual(visits, 62)
+        self.assertEqual(overflow, {
+            3053: 155, 3056: 22, 3057: 60, 3058: 599, 3059: 95, 3061: 177, 3062: 339, 3063: 96,
+            3067: 22, 3086: 37, 3087: 85, 3090: 3, 3094: 12, 3095: 92, 3099: 27,
+        })
+        self.assertEqual(complete.hexdigest(), "754258e84ea2e81fbe7345d4781e8d274ab6f7e8a73f516bfa980d7bb08f578b")
+        self.assertEqual(step.hexdigest(), "295d8167c8b62e521b6bfc9cddd21fb08d2e663e993bc2fcd3094c21989d0237")
+        self.assertEqual(wall.hexdigest(), "14df4c620572420c7b70a5949761f7a0e9325736de69289d5c66a9825fc7710b")
 
     def test_direct_impact(self):
         self.check_planes("XSHARP_TEST_X2_CHASER_RUN", (947,

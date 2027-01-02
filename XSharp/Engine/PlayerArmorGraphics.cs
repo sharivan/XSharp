@@ -348,6 +348,7 @@ public abstract partial class BaseEngine
         var x1Stand = source.GetFrameSequence("Stand");
         var walk = source.GetFrameSequence("Walking");
         var slide = source.GetFrameSequence("WallSliding");
+        var shootSlide = source.GetFrameSequence("ShootWallSliding");
         var kick = source.GetFrameSequence("WallJumping");
         var shootJump = source.GetFrameSequence("ShootJumping");
         var firstStep = walk is { Count: 26 } ? walk[0] : null;
@@ -401,8 +402,15 @@ public abstract partial class BaseEngine
                 continue;
             playerArmorFrames[frame] = layers;
             if (x2Colors != null && source.CurrentTexture?.Format == XSharp.Graphics.Format.A8R8G8B8)
-                layers[(ArmorParts.None, OriginalGame.X2)] = AddX2AtlasFrame(armor, source.CurrentTexture,
+            {
+                var blue = AddX2AtlasFrame(armor, source.CurrentTexture,
                     frame.SourceBox, frame.Hitbox, x2Colors, blueStride: frame == blueStride);
+                if (slide is { Count: 12 } && frame == slide[0])
+                    RestoreX2ArmorContours(blue, 0x27, ArmorParts.None);
+                else if (shootSlide is { Count: 12 } && frame == shootSlide[0])
+                    RestoreX2ArmorContours(blue, 0x2C, ArmorParts.None);
+                layers[(ArmorParts.None, OriginalGame.X2)] = blue;
+            }
         }
 
         x2RaisedHelmet = null;
@@ -414,7 +422,7 @@ public abstract partial class BaseEngine
                 x2Colors, raisedHelmet: true);
     }
 
-    private SpriteSheet.Frame X2BlueFrame(SpriteSheet.Frame frame) =>
+    internal SpriteSheet.Frame X2BlueFrame(SpriteSheet.Frame frame) =>
         PlayerProfile.SourceGame == OriginalGame.X2 && playerArmorFrames.TryGetValue(frame, out var atlas)
             && atlas.TryGetValue((ArmorParts.None, OriginalGame.X2), out var blue) ? blue : null;
 

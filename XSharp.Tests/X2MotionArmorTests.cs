@@ -62,6 +62,22 @@ public sealed class X2MotionArmorTests
         Assert.Equal(legs, Digest(layers.Legs));
     }
 
+    // X2 USA $05:9609 DMA and $0D:8210 assemblies, in player coordinates.
+    [Theory]
+    [InlineData("WallSliding", 0, "9C6A497BDB757FEE195A82E4A8E304B1A13DCA7FE0A88EED0F8BDC6351A37E75")]
+    [InlineData("WallSliding", 5, "720964FA06075933FC7A3EBEC5380622D444F5F42D9C831E7412B2F0EF58D178")]
+    [InlineData("WallSliding", 11, "B0E588C45B65288C9EB4708025E6854DDA067A9604677F646F0728862924A12E")]
+    [InlineData("ShootWallSliding", 0, "F239FEBD15994183F1CC4ED808FCB69EF81794C8F00EDC0186962C66B8355639")]
+    [InlineData("ShootWallSliding", 5, "9C295E9F87F90733CF53D688C3A1B95DBD121A1A67D7DC7FAE81BEF6DC376094")]
+    [InlineData("ShootWallSliding", 11, "BAE6780D52392B7E21FB09521060083B68C0B0B76D72A29E13C0C2926DA81391")]
+    public void WallCellsMatchTheUnarmoredX2Body(string sequence, int index, string expected)
+    {
+        using var stage = new PackagedStage(true, keepFrames: true);
+        stage.LoadX2(7, 1);
+        var frame = stage.Game.GetSpriteSheetByName("X").GetFrameSequence(sequence)[index];
+        Assert.Equal(expected, Digest(stage.Game.X2BlueFrame(frame)));
+    }
+
     private static string Digest(SpriteSheet.Frame frame)
     {
         var texture = Assert.IsType<Texture>(frame.Texture);
