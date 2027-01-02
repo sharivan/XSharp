@@ -333,14 +333,15 @@ análises de demos por último.
 8. **Saída de X.** DoctorDopplerStageTests cobre campanha e sandbox.
    Após o diálogo X inicia o teleporte sem pose ou música de vitória.
    Doppler permanece na sala durante a saída.
-9. **Dispositivo central do boss rush.** Já respondia ao Buster.
-   X3DopplerTransferTests verifica o objeto $65, evento 19, no estágio
-   $0C, com e sem limite de slots. Atirar da direita para a esquerda
-   gera um item sobre a máquina. O contato por si só não a aciona.
-   Caso ainda falhe, registrar o perfil da arma e a posição.
+9. **Dispositivo central do boss rush.** O teste anterior usava apenas
+   o Buster do X3. Os perfis X1 e X2 não acionavam o objeto $65 no
+   estágio $0C. X3DopplerTransferTests agora cobre os três perfis,
+   dos dois lados, com e sem limite de slots.
 10. **Kaiser Sigma.** As duas páginas do corpo ficam ocultas durante
-    a espera da introdução. DopplerSigmaFacingTests cobre os dois lados
-    e a aparição no combate. Conferir o fade em vídeo na saída final.
+    a espera da introdução. Os olhos já aparecem na sala escura.
+    DopplerSigmaFacingTests cobre a sequência antes do combate.
+    A observação anterior de que toda a apresentação ficava oculta
+    se aplicava apenas ao corpo.
 11. **Diálogos por passagem.** GameManager guarda no contexto de sessão
     os IDs de X3 $1A–1E, $31, $34, $3B, $3C e $4A–4C quando a impressão
     termina. A retomada na mesma fase preserva a marca, sair libera outra
@@ -2285,3 +2286,44 @@ A rodada conjunta do retorno no Ride Chaser, das falas de Vile e de
 Godkarmachine passou em 28.025 testes gerenciados. Seis ficaram sem
 execução. O vídeo automatizado de controle permaneceu idêntico e as
 compilações de DX9 e Render.Tests terminaram sem erros.
+
+### Verificação das capturas de 2 de janeiro, segundo lote
+
+- **X1, sala final.** Dois ensaios controlados no BizHawk, com lutas
+  abreviadas, colocaram X em 48, Sigma em 208 e Velguarder em 192 na
+  horizontal da sala. X volta a 48 antes da segunda apresentação.
+  X1SigmaHatchTests verifica a entrada e a passagem entre as formas.
+  Ainda faltam comparações completas dos ataques, do fundo e das mãos.
+- **X1, Mole Borer.** O teste de CPU test_x1_mole_borer afasta a câmera
+  512 pixels depois da ativação. As duas máquinas continuam processando
+  128 visitas. Os centros passam de 416 para 576 e de 2592 para 2744.
+- **X2, Pararoid R5.** A coluna f33 da captura pararoid-r5-actors.csv
+  permanece em um ao soltar X em 17118 e zera em 17202. O ponto de
+  liberação é o fim da animação de pouso em $01:B84E. Uma tentativa
+  rejeitada também limpa a proteção em $01:B8DF. PararoidR5MotionTests
+  compara as 376 linhas, incluindo essa coluna.
+- **X2, Morph Moth.** A troca de ator em $03:B2B7 encerra a queimadura
+  do casulo. Se a fraqueza dispara a transformação, a forma adulta
+  ainda seleciona a linha de recuperação 5 por 60 visitas. A marca
+  antiga no XSharp ocultava a alternância de paleta. A regressão cobre
+  a fase e a revanche.
+- **X2, CF-0.** Duas execuções de 10350 quadros sem escrita de memória
+  no BizHawk com BSNESv115+ coincidiram nos cinco domínios e em 1051
+  imagens de 9300 a 10350. A vitória foi solicitada em 10102. Em 10104
+  os limites efetivos de Y passaram de 768 e 1296 para 1087 e 1087.
+  $08:B0C4 copia o scroll anterior para os dois limites pedidos.
+  Em 9700 a região x=0..91 e y=130..176 estava branca. Em 9820 havia
+  tons intermediários na volta. O pico observado foi 30. A duração
+  da expansão depende da posição do chefe.
+- **X3, dano letal.** test_x3_boss_defeat cobre oito chefes. O golpe
+  não letal escreve 60. O golpe letal deixa o byte anterior (0 ou 19)
+  sem renovar o contador. O estado de derrota já não usa o receptor
+  ativo. No motor, limpar a proteção temporária impede que ela afete
+  a animação de morte.
+- **X3, corredor.** Em duas execuções com posição inicial e ator do
+  corredor preparados, F6/01 ocorreu em 1761, a faixa $31 em 2595 e
+  F6/01 novamente em 3551. Os mapas $11, $1D, $42 e $10 em x=2640
+  e y=1544..1592 abrem o teto. O tremor alterna zero e três a partir
+  de 3732. A janela termina em 4145 e o clareamento das 256 cores
+  prossegue. A preparação não carrega toda a arte da batalha anterior.
+  A comparação não certifica os pixels dos efeitos do vírus.
