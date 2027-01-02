@@ -140,7 +140,7 @@ public sealed class X2RideChaserStageTests
             if (tick is >= 596 and <= 634) input |= Keys.JUMP;
             stage.Tick(input);
             // Full BG3 composition while walking, riding and approaching the machine.
-            if (tick is >= 1293 and <= 1353 or >= 1381 and <= 1486 or >= 1490 and <= 1518)
+            if (tick is >= 1293 and <= 1353 or >= 1381 and <= 1518)
             {
                 var rgb = raster.Present();
                 if (tick is <= 1353 or >= 1388 and <= 1413 or >= 1498)
@@ -149,10 +149,8 @@ public sealed class X2RideChaserStageTests
             }
 
             if (tick is >= 1519 and <= 1544) wind.AppendData(raster.Present());
-            // The paired OAM probe counts 15 displays with visible time
-            // overflow. The other 47 must match on every pixel.
-            if (tick is >= 1545 and <= 1606 &&
-                tick is not (1561 or >= 1563 and <= 1569 or 1573 or 1592 or 1593 or 1596 or 1600 or 1601 or 1605))
+            // Include every display, even when the PPU runs out of OBJ columns.
+            if (tick is >= 1545 and <= 1606)
             {
                 var rgb = raster.Present();
                 complete.AppendData(rgb);
@@ -270,14 +268,14 @@ public sealed class X2RideChaserStageTests
         }
         Assert.Equal("A574D0C6AFC88AFDC51BB4651DA85E94A16E54B2E0B3B80DC2A1412DF07E82FA",
             Convert.ToHexString(recoil.GetHashAndReset()));
-        Assert.Equal("A08F9F4E0A668938F2AA849000F08C25DA8CB0F7502FD83C7145DA17EACD56F8",
+        Assert.Equal("D3E5C3A2DDF5AB6482324FEF92DEA01EEDAC49220BDC2F27D087EAD07DB24D0B",
             Convert.ToHexString(hull.GetHashAndReset()));
         Assert.Equal("5384037B128E70B42AAF4C2559F733C35C32870A344BF68BBBAEAE66E434CE5F",
             Convert.ToHexString(sand.GetHashAndReset()));
         Assert.Equal(63 + 2064 * 5, effects.Length);
         Assert.Equal("47E55951A06B0179C6A96E161D55DEDD3A9072270E40E35DBE88A77939D1A7FA",
             Convert.ToHexString(SHA256.HashData(effects.ToArray())));
-        Assert.Equal("754258E84EA2E81FBE7345D4781E8D274AB6F7E8A73F516BFA980D7BB08F578B",
+        Assert.Equal("EF3AF95C8B83B49F774499B9C86238BF09D24681CEC95F66DC9548AE38D57218",
             Convert.ToHexString(complete.GetHashAndReset()));
         Assert.Equal("295D8167C8B62E521B6BFC9CDDD21FB08D2E663E993BC2FCD3094C21989D0237",
             Convert.ToHexString(step.GetHashAndReset()));

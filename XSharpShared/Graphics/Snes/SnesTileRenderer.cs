@@ -169,7 +169,7 @@ public static class SnesTileRenderer
     // Fetch up to 34 eight-pixel columns in reverse object order and
     // left-to-right screen order within each object. Neither transparency
     // nor a horizontal flip changes the number of fetches.
-    private static int FetchEnd(int left, int size, ref byte columns)
+    internal static int FetchEnd(int left, int size, ref byte columns)
     {
         for (int x = 0; x < size; x += 8)
         {

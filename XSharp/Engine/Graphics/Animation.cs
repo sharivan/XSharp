@@ -79,6 +79,7 @@ public class Animation : IIndexedNamedFactoryItem, IRenderable
     } = Vector.NULL_VECTOR;
 
     internal int SequenceLength => Sequence.Count;
+    internal SpriteSheet.Frame SubmittedCell => (uint)CurrentFrame < (uint)Sequence.Count ? Sequence[CurrentFrame] : null;
 
     public int CurrentFrame
     {
@@ -359,6 +360,10 @@ public class Animation : IIndexedNamedFactoryItem, IRenderable
         if (region is MMXBox partOfFrame && RepeatX == 1 && RepeatY == 1 &&
             engine.TryRenderRegion(texture, palette, Sprite.FadingControl, partOfFrame,
                 drawBox.LeftTop + partOfFrame.LeftTop, transform))
+            return;
+
+        if (region == null && presentationFrame == null && RepeatX == 1 && RepeatY == 1 &&
+            engine.X2ObjectLimits?.DrawClipped(this, target) == true)
             return;
 
         if (frame.X1Pieces is { } assembly && !engine.Editing && rotation == 0 &&

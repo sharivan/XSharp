@@ -12,8 +12,40 @@ using XSharp.Serialization;
 namespace XSharp.Enemies.X2;
 
 /// <summary>X2 Crash Roader. The wall kick and landing recovery are independent of player position.</summary>
-public sealed class CrashRoader : ContentEnemy, INativeRecoilContact
+public sealed class CrashRoader : ContentEnemy, INativeRecoilContact, IX2ObjectLayout
 {
+    // Native OBJ group $9B. Keep the original order including transparent margins.
+    private static readonly X2ObjectPiece[] Pieces00 =
+    [
+        new(7, 0, 8), new(-1, 9, 8), new(-3, -14, 8), new(-13, -15, 8), new(-20, -5, 8), new(-20, 3, 8),
+        new(-3, -8, 8), new(5, -8, 8), new(16, -16, 8), new(4, -14, 8), new(-3, 0, 8), new(13, -8, 8),
+        new(-8, 4, 8), new(0, 4, 16), new(0, -11, 16), new(-12, -14, 16), new(-12, 2, 16), new(8, -16, 8),
+        new(-11, 4, 8), new(-3, 12, 8), new(-11, 12, 8)
+    ];
+    private static readonly X2ObjectPiece[] Pieces01 =
+    [
+        new(7, 1, 8), new(-8, 11, 8), new(3, 11, 8), new(-1, 5, 8), new(-12, -16, 8), new(-2, -15, 8),
+        new(-3, -1, 8), new(-8, 3, 8), new(-20, -6, 8), new(-20, 2, 8), new(-3, -9, 8), new(5, -9, 8),
+        new(15, -17, 8), new(4, -15, 8), new(13, -9, 8), new(0, 4, 16), new(-12, 1, 16), new(0, -11, 16),
+        new(-12, -15, 16), new(7, -17, 8), new(-11, 4, 8), new(-3, 12, 8), new(-11, 12, 8)
+    ];
+    private static readonly X2ObjectPiece[] Pieces02 =
+    [
+        new(-1, 8, 8), new(-2, -2, 8), new(-8, 4, 8), new(-5, -7, 8), new(-13, -7, 8), new(6, -10, 8),
+        new(-2, -10, 8), new(7, 0, 8), new(0, -11, 16), new(0, 4, 16), new(-19, 0, 8), new(5, -17, 8),
+        new(-11, -1, 16), new(14, -10, 8), new(-11, -19, 8), new(-2, -18, 8), new(-11, 4, 16), new(-19, -8, 8),
+        new(-18, 4, 8), new(16, -20, 8), new(-7, 4, 8), new(-11, -17, 16), new(8, -20, 8), new(-3, 12, 8),
+        new(-11, 12, 8)
+    ];
+
+    System.ReadOnlySpan<X2ObjectPiece> IX2ObjectLayout.ObjectPieces => CurrentAnimation.CurrentFrame switch
+    {
+        0 => Pieces00,
+        1 => Pieces01,
+        2 => Pieces02,
+        _ => default
+    };
+
     public static EnemyDefinition Data { get; } = new(typeof(CrashRoader),
         new(EnemyMotion.Charge, EnemyAttack.None, EnemyDefense.Normal, Health: 7, Damage: 2,
             Speed: 2.5, Gravity: 0.25, JumpSpeed: 4), nativeAnimation: true);

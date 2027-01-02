@@ -21,8 +21,88 @@ public interface IRideChaserEffects
 
 /// <summary>X2 $0CC8 selector 1. The Cheval visits its controller before
 /// the player, then the weapon scan reads the completed integer movement.</summary>
-public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateObserver, ICameraShakeSource, IMovieActorState
+public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateObserver, ICameraShakeSource, IMovieActorState, IX2ObjectLayout
 {
+    // Native OBJ group $22. Keep the original order including transparent margins.
+    private static readonly X2ObjectPiece[] Pieces00 =
+    [
+        new(8, -12, 16), new(-23, -6, 16), new(0, -20, 8), new(-23, 3, 8), new(-17, -6, 16), new(-21, -14, 16),
+        new(6, 4, 8), new(-8, -12, 16), new(14, 4, 16), new(-7, -11, 16), new(-5, -6, 8), new(-2, -1, 8),
+        new(-17, -9, 16)
+    ];
+    private static readonly X2ObjectPiece[] Pieces01 =
+    [
+        new(-24, -7, 16), new(-1, -31, 8), new(7, -23, 16), new(-23, 3, 8), new(-18, -7, 16), new(-5, -7, 8),
+        new(-21, -15, 16), new(13, -7, 16), new(-9, -23, 16), new(-7, -15, 16), new(5, -7, 8), new(-17, -13, 16),
+        new(-2, -5, 8)
+    ];
+    private static readonly X2ObjectPiece[] Pieces02 =
+    [
+        new(-23, -6, 16), new(-28, -7, 8), new(12, -9, 8), new(-17, -6, 16), new(-4, -9, 16), new(-20, -21, 16),
+        new(-4, -25, 16), new(12, -25, 16), new(-20, -5, 16), new(-23, 3, 8)
+    ];
+    private static readonly X2ObjectPiece[] Pieces19 =
+    [
+        new(8, -4, 8), new(16, -4, 8), new(8, -12, 8), new(22, -6, 8), new(14, -6, 8), new(-23, -6, 16),
+        new(0, -20, 8), new(-23, 3, 8), new(-17, -6, 16), new(-21, -14, 16), new(6, 4, 8), new(-8, -12, 16),
+        new(14, 4, 16), new(-7, -11, 16), new(-5, -6, 8), new(-2, -1, 8), new(-17, -9, 16)
+    ];
+    private static readonly X2ObjectPiece[] Pieces32 =
+    [
+        new(7, -23, 8), new(7, -15, 8), new(15, -15, 8), new(20, -18, 8), new(12, -18, 8), new(-24, -7, 16),
+        new(-1, -31, 8), new(-23, 3, 8), new(-18, -7, 16), new(-5, -7, 8), new(-21, -15, 16), new(13, -7, 16),
+        new(-9, -23, 16), new(-7, -15, 16), new(5, -7, 8), new(-17, -13, 16), new(-2, -5, 8)
+    ];
+    private static readonly X2ObjectPiece[] Pieces31 =
+    [
+        new(-4, -17, 8), new(-4, -25, 8), new(4, -25, 8), new(12, -25, 8), new(4, -17, 8), new(12, -17, 8),
+        new(17, -26, 8), new(20, -25, 8), new(9, -26, 8), new(-23, -6, 16), new(-28, -7, 8), new(12, -9, 8),
+        new(-17, -6, 16), new(-4, -9, 16), new(-20, -21, 16), new(20, -17, 8), new(-20, -5, 16), new(-23, 3, 8)
+    ];
+    private static readonly X2ObjectPiece[] Pieces0E =
+    [
+        new(3, -2, 8), new(11, 11, 8), new(3, 6, 8), new(11, 3, 8), new(19, 3, 8), new(0, -7, 8),
+        new(6, -13, 16), new(-19, -6, 16), new(-19, 3, 8), new(-13, -6, 16), new(-15, -13, 16), new(-3, -11, 16),
+        new(-4, -6, 8), new(2, -1, 8), new(-13, -9, 16)
+    ];
+    private static readonly X2ObjectPiece[] Pieces0F =
+    [
+        new(5, 2, 8), new(-8, 8, 8), new(0, 8, 8), new(-8, -8, 16), new(12, 10, 8), new(12, -5, 16),
+        new(3, -12, 16)
+    ];
+    private static readonly X2ObjectPiece[] Pieces10 =
+    [
+        new(-2, -14, 16), new(6, 2, 8), new(10, 5, 8), new(11, -1, 8), new(-2, 2, 8), new(-13, -2, 16),
+        new(-5, -10, 8), new(-6, 5, 8), new(2, 5, 8)
+    ];
+    private static readonly X2ObjectPiece[] Pieces11 =
+    [
+        new(-12, -14, 16), new(-12, 2, 8), new(-16, 5, 8), new(-17, -1, 8), new(-4, 2, 8), new(-1, -2, 16),
+        new(-1, -10, 8), new(0, 5, 8), new(-8, 5, 8)
+    ];
+    private static readonly X2ObjectPiece[] Pieces12 =
+    [
+        new(-13, 3, 8), new(-21, 3, 8), new(-29, 3, 8), new(-8, -7, 8), new(-22, -13, 16), new(3, -6, 16),
+        new(11, 3, 8), new(-3, -6, 16), new(-1, -13, 16), new(-13, -11, 16), new(-4, -6, 8), new(-10, -1, 8),
+        new(-3, -9, 16)
+    ];
+
+    System.ReadOnlySpan<X2ObjectPiece> IX2ObjectLayout.ObjectPieces => CurrentAnimation.CurrentFrame switch
+    {
+        0 => Pieces00,
+        1 => Pieces01,
+        2 => Pieces02,
+        3 => Pieces19,
+        4 => Pieces32,
+        5 => Pieces31,
+        6 => Pieces0E,
+        7 => Pieces0F,
+        8 => Pieces10,
+        9 => Pieces11,
+        10 => Pieces12,
+        _ => default
+    };
+
     private enum Phase { Setup, Idle, Start, Drive, Rise, Fall, Turn, Terminal }
     private Phase phase;
     private int age, horizontal, upward, grade, previousGrade, shotTimer, pitch, pitchAge;

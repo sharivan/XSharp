@@ -5,7 +5,11 @@ namespace XSharp.Engine;
 
 internal static class NativeObjectArt
 {
-    internal sealed record Frame(int X, int Y, int Width, int Height, int[] Pixels);
+    internal sealed record Frame(int X, int Y, int Width, int Height, int[] Pixels)
+    {
+        internal X2ObjectPiece[] Pieces { get; init; }
+        internal byte[] Owners { get; init; }
+    }
     internal sealed record Group(string Name, Frame[] Frames, int[] Palette = null);
 
     internal static Frame ExcludeMask(Frame body, Frame mask)
@@ -142,6 +146,20 @@ internal static class NativeObjectArt
         if (width > maxWidth || height > maxHeight)
             throw new InvalidDataException("Invalid OBJ frame bounds.");
         int[] pixels = new int[width * height];
+        // An overlapping assembly can retain pixels of a later OBJ
+        // through holes in a dropped column of an earlier one.
+        byte[] owners = null;
+        for (int i = 1; owners == null && i < count; i++)
+        for (int j = 0; j < i; j++)
+        {
+            var a = parts[i];
+            var b = parts[j];
+            if (a.X < b.X + b.Size && b.X < a.X + a.Size && a.Y < b.Y + b.Size && b.Y < a.Y + a.Size)
+            {
+                owners = new byte[pixels.Length];
+                break;
+            }
+        }
         // Lower OBJ numbers win. Color zero lets the previous part show through.
         for (int i = count - 1; i >= 0; i--)
         {
@@ -157,10 +175,17 @@ internal static class NativeObjectArt
                 int row = 32 * tile + (sy & 7) * 2, shift = 7 - (sx & 7);
                 int index = (tiles[row] >> shift & 1) | (tiles[row + 1] >> shift & 1) << 1 |
                     (tiles[row + 16] >> shift & 1) << 2 | (tiles[row + 17] >> shift & 1) << 3;
-                if (index != 0)
-                    pixels[(part.Y - top + y) * width + part.X - left + x] = colors[index];
+                if (index == 0) continue;
+                int destination = (part.Y - top + y) * width + part.X - left + x;
+                pixels[destination] = colors[index];
+                if (owners != null) owners[destination] = (byte)i;
             }
         }
-        return new(-left, -top, width, height, pixels);
+        // Retain the geometry before flattening. Transparent columns still
+        // consume fetch time, even where another piece covers the same pixels.
+        var layout = new X2ObjectPiece[count];
+        for (int i = 0; i < count; i++)
+            layout[i] = new(parts[i].X, parts[i].Y, parts[i].Size);
+        return new(-left, -top, width, height, pixels) { Pieces = layout, Owners = owners };
     }
 }

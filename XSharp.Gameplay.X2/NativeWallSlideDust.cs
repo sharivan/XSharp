@@ -1,3 +1,4 @@
+using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Parity;
@@ -7,8 +8,46 @@ public readonly record struct X2WallDustOriginalState(byte AnimationRemaining, b
     byte AnimationFrame, ushort AnimationScript);
 
 /// <summary>Small effect $10. Wall dust and rising particles share sheet $17 and its script clock.</summary>
-public class NativeWallSlideDust : SpriteEffect
+public class NativeWallSlideDust : SpriteEffect, IX2ObjectLayout
 {
+    // Native OBJ group $17. Keep the original order including transparent margins.
+    private static readonly X2ObjectPiece[] Pieces03 =
+    [
+        new(-4, -4, 8)
+    ];
+    private static readonly X2ObjectPiece[] Pieces04 =
+    [
+        new(-8, -9, 16)
+    ];
+    private static readonly X2ObjectPiece[] Pieces05 =
+    [
+        new(-9, -9, 16)
+    ];
+    private static readonly X2ObjectPiece[] Pieces06 =
+    [
+        new(-8, -8, 16)
+    ];
+    private static readonly X2ObjectPiece[] Pieces07 =
+    [
+        new(-8, -8, 16)
+    ];
+    private static readonly X2ObjectPiece[] Pieces1F =
+    [
+        new(0, -2, 8), new(-8, -3, 8)
+    ];
+
+    System.ReadOnlySpan<X2ObjectPiece> IX2ObjectLayout.ObjectPieces =>
+        AnimationSheet != WallEffectSheet ? default : animation.Frame switch
+    {
+        3 => Pieces03,
+        4 => Pieces04,
+        5 => Pieces05,
+        6 => Pieces06,
+        7 => Pieces07,
+        31 => Pieces1F,
+        _ => default
+    };
+
     public override bool InitializeInCurrentUpdate => true;
     public override bool UpdateAfterCamera => true;
     public override int ControllerPriority => 200 + (slot.Address == 0 ? 0 : (slot.Address - 0x1818) / 32);

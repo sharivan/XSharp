@@ -9,8 +9,40 @@ namespace XSharp.Objects.X2;
 /// <summary>$02:A82B and $02:A832. Both allocations are independent
 /// and precede movement. The late pass first initializes the script,
 /// then tracks integer displacement on subsequent visits.</summary>
-public sealed class RideChaserTrail : Sprite, IMovieActorState, IX2CameraSlotExpiry
+public sealed class RideChaserTrail : Sprite, IMovieActorState, IX2CameraSlotExpiry, IX2ObjectLayout
 {
+    // Native OBJ group $22. Keep the original order including transparent margins.
+    private static readonly X2ObjectPiece[] Pieces03 =
+    [
+        new(-30, 3, 8)
+    ];
+    private static readonly X2ObjectPiece[] Pieces04 =
+    [
+        new(-32, 1, 8)
+    ];
+    private static readonly X2ObjectPiece[] Pieces05 =
+    [
+        new(-34, 0, 8)
+    ];
+    private static readonly X2ObjectPiece[] Pieces25 =
+    [
+        new(-41, -6, 16)
+    ];
+    private static readonly X2ObjectPiece[] Pieces26 =
+    [
+        new(-49, 11, 8), new(-49, -13, 8), new(-49, -5, 8), new(-49, 3, 8), new(-41, 2, 16), new(-41, -13, 16)
+    ];
+
+    System.ReadOnlySpan<X2ObjectPiece> IX2ObjectLayout.ObjectPieces => CurrentAnimation.CurrentFrame switch
+    {
+        0 => Pieces03,
+        1 => Pieces04,
+        2 => Pieces05,
+        3 => Pieces25,
+        4 => Pieces26,
+        _ => default
+    };
+
     private SnesObjectSlot slot;
     private EntityReference<Sprite> owner;
     private Vector previous;

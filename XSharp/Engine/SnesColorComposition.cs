@@ -344,6 +344,7 @@ public abstract partial class BaseEngine
         int beam = X2BeamIndex(plane);
         X3HighPage page = null;
         var queue = sprites[layer];
+        PrepareX2ObjectLimits(plane, true);
         for (int i = 0; i < queue.Count; i++)
         {
             if (i == beam) DrawX2StationaryBeam();
@@ -417,6 +418,7 @@ public abstract partial class BaseEngine
         bool maskObjects = (snesColor.MainWindow & 0x10) != 0 && (snesColor.SelectObject & 0x0A) != 0;
         int beam = X2BeamIndex(plane);
         var queue = sprites[layer];
+        PrepareX2ObjectLimits(plane, worldActorsOnly);
         for (int i = 0; i < queue.Count; i++)
         {
             if (i == beam)

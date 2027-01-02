@@ -208,6 +208,12 @@ public abstract partial class BaseEngine
                     var frame = group.Frames[pose];
                     for (int y = 0; y < frame.Height; y++)
                         Array.Reverse(frame.Pixels, y * frame.Width, frame.Width);
+                    if (frame.Owners != null)
+                        for (int y = 0; y < frame.Height; y++)
+                            Array.Reverse(frame.Owners, y * frame.Width, frame.Width);
+                    if (frame.Pieces != null)
+                        for (int j = 0; j < frame.Pieces.Length; j++)
+                            frame.Pieces[j] = frame.Pieces[j].Mirror();
                     group.Frames[pose] = frame with { X = frame.Width - frame.X };
                 }
             }

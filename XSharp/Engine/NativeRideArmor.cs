@@ -241,8 +241,13 @@ public abstract partial class BaseEngine
             for (int i = 0; i < group.Frames.Length; i++)
             {
                 var f = group.Frames[i];
-                sequence.AddFrame(f.X, f.Y, i % columns * stride + 1, i / columns * rows + 1, f.Width, f.Height,
+                var cell = sequence.AddFrame(f.X, f.Y, i % columns * stride + 1, i / columns * rows + 1, f.Width, f.Height,
                     durations.IsEmpty ? 1 : durations[i], durations.IsEmpty && i == 0);
+                if (CurrentGame == XSharp.Engine.Content.OriginalGame.X2)
+                {
+                    cell.X2Pieces = f.Pieces;
+                    cell.X2Owners = f.Owners;
+                }
             }
         }
         finally { sheet.ReleaseCurrentTexture(); }

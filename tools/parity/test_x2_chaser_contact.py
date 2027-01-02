@@ -122,6 +122,24 @@ class ChaserPlanes(unittest.TestCase):
         from io import BytesIO
         from PIL import Image
         root = Path(os.environ["XSHARP_TEST_X2_CHASER_TRANSFER"])
+        # Include both neighbors of the ramp overflow. A hidden rider
+        # frees the fetch columns on the display between the two losses.
+        memory = hashlib.sha256()
+        overflow = {}
+        for n in range(2976, 2981):
+            domains = {}
+            for domain in ("WRAM", "VRAM", "OAM", "CGRAM", "APURAM"):
+                name = f"{n}-{domain}.bin"
+                raw = (root / "normal" / name).read_bytes()
+                self.assertEqual(raw, (root / "paused" / name).read_bytes(), name)
+                memory.update(raw)
+                domains[domain] = raw
+            entries = unpack(domains["OAM"])
+            count = sum(len(overflow_pixels(entries, domains["VRAM"], y)) for y in range(224))
+            if count:
+                overflow[n] = count
+        self.assertEqual(memory.hexdigest(), "2b10d0254c056ac441c0eb55261863fe10cb343f574e8cf05eea40f7d23bc9a2")
+        self.assertEqual(overflow, {2977: 15, 2979: 6})
         screen = hashlib.sha256()
         hull = hashlib.sha256()
         recoil = hashlib.sha256()
@@ -134,12 +152,12 @@ class ChaserPlanes(unittest.TestCase):
                 rgb = frame.convert("RGB").tobytes()
                 if n <= 2843 or 2878 <= n <= 2903 or n >= 2988:
                     screen.update(rgb)
-                if 2871 <= n <= 2976 or n >= 2980:
+                if n >= 2871:
                     hull.update(rgb)
                 if 2844 <= n <= 2870:
                     recoil.update(rgb)
         self.assertEqual(recoil.hexdigest().upper(), "A574D0C6AFC88AFDC51BB4651DA85E94A16E54B2E0B3B80DC2A1412DF07E82FA")
-        self.assertEqual(hull.hexdigest().upper(), "A08F9F4E0A668938F2AA849000F08C25DA8CB0F7502FD83C7145DA17EACD56F8")
+        self.assertEqual(hull.hexdigest().upper(), "D3E5C3A2DDF5AB6482324FEF92DEA01EEDAC49220BDC2F27D087EAD07DB24D0B")
         self.assertEqual(screen.hexdigest().upper(), "5384037B128E70B42AAF4C2559F733C35C32870A344BF68BBBAEAE66E434CE5F")
 
     def test_wind_transfer_scroll_and_clock(self):
@@ -232,8 +250,7 @@ class ChaserPlanes(unittest.TestCase):
                 changes = sum(len(overflow_pixels(entries, vram, y)) for y in range(224))
                 if changes:
                     overflow[n] = changes
-                else:
-                    complete.update(pixels)
+                complete.update(pixels)
                 visits += 1
             if 3036 <= n <= 3052 and log[n][22] != log[n-1][22]:
                 wall.update(pixels)
@@ -270,7 +287,7 @@ class ChaserPlanes(unittest.TestCase):
             3053: 155, 3056: 22, 3057: 60, 3058: 599, 3059: 95, 3061: 177, 3062: 339, 3063: 96,
             3067: 22, 3086: 37, 3087: 85, 3090: 3, 3094: 12, 3095: 92, 3099: 27,
         })
-        self.assertEqual(complete.hexdigest(), "754258e84ea2e81fbe7345d4781e8d274ab6f7e8a73f516bfa980d7bb08f578b")
+        self.assertEqual(complete.hexdigest(), "ef3af95c8b83b49f774499b9c86238bf09d24681cec95f66dc9548ae38d57218")
         self.assertEqual(step.hexdigest(), "295d8167c8b62e521b6bfc9cddd21fb08d2e663e993bc2fcd3094c21989d0237")
         self.assertEqual(wall.hexdigest(), "14df4c620572420c7b70a5949761f7a0e9325736de69289d5c66a9825fc7710b")
 

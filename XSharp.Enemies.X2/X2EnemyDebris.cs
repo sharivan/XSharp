@@ -10,8 +10,36 @@ public readonly record struct X2DebrisOriginalState(byte Counter, byte Animation
     byte AnimationFlags, byte AnimationFrame, ushort AnimationScript);
 
 /// <summary>A native fragment initialized by the late small-object dispatcher.</summary>
-public sealed class X2EnemyDebris : Sprite
+public sealed class X2EnemyDebris : Sprite, IX2ObjectLayout
 {
+    // Native OBJ group $22. Keep the original order including transparent margins.
+    private static readonly X2ObjectPiece[] Pieces09 =
+    [
+        new(-5, -4, 8)
+    ];
+    private static readonly X2ObjectPiece[] Pieces0A =
+    [
+        new(2, -1, 8)
+    ];
+    private static readonly X2ObjectPiece[] Pieces0B =
+    [
+        new(7, -6, 16)
+    ];
+    private static readonly X2ObjectPiece[] Pieces0C =
+    [
+        new(-31, -14, 16)
+    ];
+
+    System.ReadOnlySpan<X2ObjectPiece> IX2ObjectLayout.ObjectPieces =>
+        FragmentSubtype is < 0xA0 or > 0xA4 ? default : CurrentAnimation.CurrentFrame switch
+    {
+        9 => Pieces09,
+        10 => Pieces0A,
+        11 => Pieces0B,
+        12 => Pieces0C,
+        _ => default
+    };
+
     public override bool InitializeInCurrentUpdate => true;
     public override bool UpdateAfterCamera => true;
     private X2DebrisMotion motion = new();
