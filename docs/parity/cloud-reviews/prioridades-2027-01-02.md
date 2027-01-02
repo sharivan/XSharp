@@ -1102,3 +1102,132 @@ com o ajuste da espera. A verificação em memória não cobre a GPU.
   rotinas, o catálogo e as 11 verificações de sincronização e contato.
   As referências visuais, a imagem de cada jogo e as gravações ficam
   fora dos repositórios. As análises das demos permanecem na etapa final.
+
+## B322 e B323 · descarga e derrota na fase 6
+
+O [roteiro de X1](../../../tools/parity/linux_x1_boss_entry.py)
+aceita `--mandrill` e `--mandrill-defeat`. Em cada modo há duas
+partidas do Snes9x no BizHawk 2.11, uma normal e outra com pausa
+inicial. Usar uma pasta privada distinta por modo. O parâmetro
+`--verify` confere as duas observações após a captura.
+
+### B322 · ordem dos raios
+
+* A [sonda da CPU](../../../tools/parity/test_x1_mandrill_planes.py)
+  confirma a fila 4 no corpo e a conservação do byte $12 nos
+  dois projéteis, inclusive com valores anteriores 6 e 2.
+  Repetir na fase 6 e na revanche da fase 11. Com as duas vagas
+  inicialmente limpas, $1428 e $1468 usam a fila 0. A primeira
+  vence quando os dois arcos ocupam o mesmo pixel.
+* A [regressão da fase](../../../XSharp.Tests/X1MandrillStageTests.cs)
+  fixa a posição 7473 na preparação, a vida de X em 10 e a escolha
+  de subir após a descarga. A comparação começa no disparo. Os
+  dois alocadores reproduzem os 120 quadros dos dois arcos, incluindo
+  o segundo tremor ao bater no teto. A assinatura usa posição, pose
+  e a cor que ficou visível sobre cada pixel opaco dos arcos.
+  São 147.748 posições distintas no conjunto dos quadros, 22.542
+  dentro dos retângulos das barras. As 1.266 divergências nas
+  interseções ficaram resolvidas. A barra do chefe de X1 passou a
+  usar o emblema monocromático e as cores da borda de X1.
+* O teste de imagem inclui as sobreposições do mapa, do outro raio
+  e das barras. A aproximação anterior ao disparo e a composição
+  integral da revanche permanecem fora desta medição.
+
+### B323 · último tiro durante o salto
+
+* A captura entra na fase 6 no quadro 708 e no ponto de retorno 2
+  em 1310. Após a entrada do chefe, ajusta sua vida para 1 em 2336,
+  aciona o tiro em 2340 e registra o acerto em 2363. Os 518 quadros
+  de vídeo de 2362 a 2879 incluem a imagem anterior ao golpe e a
+  imagem posterior à retirada. O relógio $0B9C separa 505 atualizações.
+  O corpo permanece em (7623, 910), para de ser desenhado em 374
+  e é removido em 504, contando o acerto como zero.
+* O verificador compara 256 palavras de cor por atualização, 129.280
+  ao todo. Em X1 estrito o vermelho recebe sete níveis antes da
+  saturação. O mapa clareia enquanto o corpo escurece. A silhueta
+  volta a clarear e o mapa recupera as cores por um piso decrescente.
+  A [regressão de paleta](../../../XSharp.Tests/X1DefeatPaletteTests.cs)
+  usa também as amostras de Penguin e mantém os outros perfis.
+* O teste da fase usa o tiro comum de X, com a escolha do salto e a
+  vida do chefe controladas. Confere os 835.922 pixels opacos do
+  corpo nas 374 poses submetidas, usando a paleta de trabalho.
+  A tela externa mostra diretamente 512.139 correspondências,
+  incluindo 66 poses completas. Fumaça, explosões e sobreposições
+  limitam a comparação direta. Permanecem a composição integral
+  das explosões, a revanche e o teste dos shaders no dispositivo.
+
+## B243 · duas passagens completas pela rampa
+
+O [roteiro de X2](../../../tools/parity/linux_x2_snail_east.py)
+parte do início do jogo no BSNESv115+ e seleciona a fase 7 e o
+ponto de retorno 1. As duas rotas seguram direita. A segunda
+aciona Y uma vez no quadro 1972. Para repetir o teste, passar
+as pastas privadas de cada par normal e pausado nas variáveis
+da tabela e executar [test_x2_chaser_contact.py](../../../tools/parity/test_x2_chaser_contact.py).
+
+| Opção | Variável | Atualizações | Saída de X | Telas completas |
+| --- | --- | ---: | --- | ---: |
+| `--chaser` | `XSHARP_TEST_X2_CHASER_RUN` | 947 | (2377, 5032) | 52 |
+| `--chaser-shot` | `XSHARP_TEST_X2_CHASER_SHOT` | 948 | (2377, 5039) | 27 |
+
+* A [regressão em Release](../../../XSharp.Tests/X2RideChaserStageTests.cs)
+  alinha relógio e semente antes do percurso. Compara a trajetória
+  até 2430, a imagem RGB de 256 × 224 e as máscaras independentes
+  da rampa e dos fragmentos. As 79 telas amostradas coincidem
+  por inteiro. A contagem exclui os campos de vídeo repetidos.
+* O pivô fixo aparece junto das treze peças móveis. As treze
+  participam da colisão com o tiro. O último quarto da transferência
+  de imagem já aparece na atualização em que é enviado.
+* O evento $28 mantém uma vaga mesmo sem mostrar as faixas. A CPU
+  habilita a transferência de 1584 a 5807 e retira o evento abaixo
+  de Y 1152. Cada faixa recebe o tremor antes da divisão da rolagem.
+* O rastro guarda a posição da moto na criação. A animação não
+  consome outra atualização para inicializar. Corrigida a origem
+  horizontal das três poses de chão. Na rota sem tiro, $1818 passa
+  do rastro em 1998 para a areia em 1999. Em 2000 o contador da
+  areia já vale 4. Essa ordem preserva a alternância de desenho dos
+  19 destroços na fila 0. Continuam fora desta captura o impulso
+  contínuo, outras armas e a mistura sonora de B242.
+
+### B242 · comparação histórica da Ride Chaser
+
+A [sonda de marcha](../../../tools/parity/test_x2_ride_chaser_gear.py)
+voltou a executar os nove controles em modo `--managed`. Os seis de
+`--replay` também passaram. Para os três adicionais foi necessário
+recompilar as fontes da revisão `b278f85d` em pasta privada, com
+símbolos portáteis, os dois recursos da moto e a fase 7 da mesma
+revisão. A sonda verifica os documentos dos símbolos e os resumos
+dos arquivos antes de comparar os resultados. Essa execução reproduz
+as diferenças da compilação histórica. O percurso atual é coberto
+separadamente pelo teste de B243.
+
+Uma terceira passagem de investigação segurou o impulso de 1952
+a 2050. As duas partidas externas concordaram. Em comparação com a
+versão deste lote ficaram diferenças no rastro reforçado, nas duas
+primeiras peças da quebra e na fumaça anterior ao impulso. Verificar
+os pivôs e a ordem das duas emissões simultâneas, a palavra $0C
+herdada pelos destroços após o rastro e a reaplicação da posição
+original sobre a dispersão sorteada da fumaça ao completar a criação.
+Essa passagem não faz parte das 79 telas aprovadas.
+
+## Regressão anterior à publicação das 09h UTC
+
+* Passaram 36 controles de Mandrill, incluindo os que consultam a
+  compilação histórica `ce0f310a6`. Passaram também os quatro pares
+  de capturas de X1, com as duas orientações de Mammoth, a entrada
+  e os raios de Mandrill e a sequência contínua do golpe final.
+* Os 16 testes de contato e imagem da moto, cinco de terreno e piloto
+  e os nove de marcha passaram. A rodada dirigida de Release aprovou
+  189 casos. Repetidas as duas viagens com a comparação estendida.
+* XSharpDX9 e XSharp.Render.Tests compilaram sem erros nem avisos.
+  A [execução em Windows para B227, B379 e B397](windows-evidence-2026-12-31.md)
+  e a conferência do efeito de cor na GPU permanecem externas.
+* A rodada geral de Release aprovou 27.909 casos, com 4.730 no
+  grupo X2, 5.371 em X1 e X3 e 17.808 nos demais. Não houve falhas.
+  Os seis opcionais sem insumos foram três de Penguin, um de cor
+  da rodovia, um de posição do feixe no BSNES e um de memória baixa
+  no Snes9x. A saída de controle de Frost Shield permaneceu idêntica
+  byte a byte. A investigação das 39 gravações fica para a etapa final.
+* A retomada dos 484 IDs passou nos três testes. Foram verificados
+  os índices das rotinas e o catálogo. Passaram os 11 controles do
+  espelho e de contato. A sincronização abrange 5.202 arquivos.

@@ -29,8 +29,12 @@ Ver a [saída em B206](prioridades-2027-01-02.md#b206--saída-de-dash-durante-a-
 e a [referência de atordoamento em X1](prioridades-2027-01-02.md#item-25--atordoamento-de-x-nos-dois-sentidos).
 Faltam a câmera na aproximação das bordas e a conferência dos shaders no dispositivo.
 A [captura de Mandrill em B321 a B323](prioridades-2027-01-02.md#b321-a-b323--sala-de-mandrill-no-snes9x)
-confere a entrada da fase 6 em tela inteira. Retomar pela separação das
-oclusões em B322 e pela referência contínua da derrota em B323.
+confere a entrada da fase 6 em tela inteira. A [segunda medição](prioridades-2027-01-02.md#b322-e-b323--descarga-e-derrota-na-fase-6)
+cobre a sobreposição dos arcos com as barras e a referência contínua da
+derrota. Faltam a composição de todas as explosões e a imagem da revanche.
+As [duas passagens da moto](prioridades-2027-01-02.md#b243--duas-passagens-completas-pela-rampa)
+comparam 79 telas, com e sem o tiro na rampa. Retomar pelo impulso,
+pelos demais comandos e pela mistura sonora de B242.
 Seguir a ordem de envio nos demais casos, antes das demos.
 A meta segue ativa com publicação de hora em hora no início da hora UTC.
 
