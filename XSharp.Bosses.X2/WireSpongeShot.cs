@@ -203,7 +203,7 @@ public sealed class WireSpongeShot : Enemy, INativeProjectileContact
         {
             Velocity = WireSponge.FromQ8(hook.VelocityX, -hook.VelocityY);
             Present(WireSponge.FromQ8(hook.XRaw, hook.YRaw), hook.FacingRight, hook.VerticalFlip,
-                hook.Visible ? hook.Pose : -1, WireSpongeAtlas.Palette(body.Control.ContactDamage == 7));
+                hook.Visible ? hook.Pose : -1, WireSpongeAtlas.Palette(false));
             Scan(hook.Contact ? hook.ContactDamage : 0, hook.CanGuard, contactOrigin);
         }
         body.Receive(hook);

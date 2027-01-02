@@ -211,9 +211,9 @@ public sealed class WireSponge : X2Maverick, XSharp.Serialization.ISerializableL
         if (!Exploding)
             PaletteName = Control.State == Phase.Charging ? WireSpongeAtlas.ChargePalette :
                 Control.State < Phase.Defeat && Control.HitTime > 0 && (Engine.FrameCounter & 2) != 0 ? "flashingPalette" :
-                // Use the same boosted visit as the hook, including the last one
-                // when BoostTime has just reached zero ($04:9C8C).
-                WireSpongeAtlas.Palette(fullRed || Control.ContactDamage == 7);
+                // $04:A5A2 ends red addition before $04:A624 raises
+                // contact damage and spawns the separate electrical aura.
+                WireSpongeAtlas.Palette(fullRed);
     }
 
     internal static byte Draw() => (byte)Engine.RNG.NextValue();

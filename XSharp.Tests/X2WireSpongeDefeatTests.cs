@@ -141,7 +141,7 @@ public sealed class X2WireSpongeDefeatTests
     }
 
     [Fact]
-    public void ElectrifiedBodyKeepsThePoweredPaletteUntilTheLastBoostedVisit()
+    public void ElectrifiedBodyKeepsContactDamageWithoutTheChargeTint()
     {
         using var stage = new PackagedStage(true, nativeCameraBounds: true);
         var boss = EnterRoom(stage);
@@ -152,7 +152,8 @@ public sealed class X2WireSpongeDefeatTests
         for (int remaining = 600; remaining >= 0; remaining--)
         {
             Assert.Equal(remaining, body.BoostTime);
-            Assert.Equal("X2.WireSponge.Powered", boss.PaletteName);
+            Assert.Equal(7, body.ContactDamage);
+            Assert.Equal("X2.WireSponge", boss.PaletteName);
             stage.Tick();
         }
         Assert.Equal("X2.WireSponge", boss.PaletteName);

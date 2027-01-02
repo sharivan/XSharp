@@ -73,6 +73,17 @@ class X2Bank03WireOrder(unittest.TestCase):
     def setUpClass(cls):
         cls.image = load_game("X2")
 
+    def test_red_addition_ends_before_contact_boost(self):
+        p = combat(self.image)
+        p.put(0x1E59, 4)
+        p.put(BODY + 2, 10)
+        p.put(0x7FCD94, 1)
+        for t in range(1, 450):
+            scheduled_visit(p, t)
+            self.assertEqual(p.byte(0xCA), 0x10 if 241 <= t < 259 else 0, t)
+            self.assertEqual(p.byte(BODY + 17) & 14, 0, t)
+        self.assertEqual((p.byte(BODY + 38), p.word(0x7FCD95)), (7, 600))
+
     def test_guard_marker_sets_links_before_the_main_hook_moves(self):
         old = guard_link_samples(self.image)
         rows = scheduled_guard_link_samples(self.image)
