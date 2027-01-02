@@ -12,6 +12,41 @@ namespace XSharp.Tests;
 [Collection("Engine singleton")]
 public sealed class X3VileArenaTests
 {
+    [Theory]
+    [InlineData(2, false, false)]
+    [InlineData(5, true, false)]
+    [InlineData(6, false, true)]
+    public void ReturningFromVilePreservesTheVisitEvenWhenHisDialogueWasFirst(
+        int host, bool levelTest, bool previousDialogue)
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        stage.LoadX3(host, 0, levelTest);
+        var game = stage.Game;
+        var manager = game.GameManager;
+        var level = game.CurrentLevelDefinition;
+        if (previousDialogue)
+            manager.CompleteX3Dialogue(game, 0x31);
+
+        Assert.True(game.TryTransferVileStage());
+        Assert.Equal(9, game.CurrentStage);
+        manager.CompleteX3Dialogue(game, 0x1A);
+        manager.RestoreState(manager.CaptureState());
+        game.ReloadLevel();
+        Assert.True(manager.HasSeenX3Dialogue(game, 0x1A));
+        Assert.True(game.TryTransferVileStage());
+        Assert.Equal(host, game.CurrentStage);
+        Assert.True(manager.HasSeenX3Dialogue(game, 0x1A));
+        Assert.Equal(previousDialogue, manager.HasSeenX3Dialogue(game, 0x31));
+        Assert.Equal(level.Id, manager.Context.X3DialogueLevel);
+        Assert.Null(manager.Context.VileOrigin);
+
+        game.ReloadLevel();
+        Assert.True(manager.HasSeenX3Dialogue(game, 0x1A));
+        manager.OnLevelLoaded(game, new Engine.Levels.LevelDefinition("another", () => Stream.Null));
+        Assert.False(manager.HasSeenX3Dialogue(game, 0x1A));
+        Assert.False(manager.HasSeenX3Dialogue(game, 0x31));
+    }
+
     [Fact]
     public void EscapeDigitsStartOnTheFirstVisibleScanlineOfBg3RowFour()
     {

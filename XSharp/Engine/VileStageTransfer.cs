@@ -52,6 +52,11 @@ public abstract partial class BaseEngine
             return false;
         }
 
+        // If the first message played in the hideout, its history belongs
+        // to this visit to the caller. Rebind only after validating the return.
+        if (!entering && GameManager.Context.X3DialogueLevel == CurrentLevelDefinition.Id)
+            GameManager.Context.X3DialogueLevel = definition.Id;
+
         LoadPreparedPackage(definition, checkpoint, package, prepared, entering ? route : null);
         return true;
     }
