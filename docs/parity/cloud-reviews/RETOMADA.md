@@ -1,7 +1,10 @@
 # Retomada da meta Cloud de XSharp e HunterBaseStudio
 
 **Leia primeiro ao reabrir a tarefa.** Meta retomada em 01/01/2027 UTC.
-O trabalho continua em português do Brasil. O objetivo é corrigir os relatos de
+Usar português do Brasil na conversa e nestas notas. Em ambos os repositórios,
+os nomes de branches e as mensagens de commit, inclusive o título e o corpo,
+devem estar em inglês. Conferir o idioma antes de criar cada commit.
+O objetivo é corrigir os relatos de
 jogo e medir a paridade de X1, X2 e X3 no motor. HunterBaseStudio guarda o
 espelho da pesquisa. Esta página e as notas vinculadas substituem a necessidade
 do ZIP de transferência e do histórico da conversa anterior.
@@ -75,13 +78,13 @@ prensas (B308). A primeira rodada geral passou em 27.653 casos antes
 desses dois ajustes. Depois passaram 245 testes do motor, a comparação
 de 2.136 visitas de Armadillo e 16 testes da fábrica.
 
-Publicação das 21h UTC conferida em `bae468594` e `8a07f94`. O espelho
+Publicação das 21h UTC conferida em `bae468594` e `c9da6a8`. O espelho
 confere nos 5.200 arquivos. A segunda regressão terminou às 21h01 UTC
 com 27.657 testes aprovados após repetir um caso com um destino novo e
 seis sem dados. Ver os detalhes no [balanço](balanco-2027-01-01.md).
 
 Publicação das 22h UTC conferida em `9070e5fa4` no XSharp e
-`e5a3171` no HunterBaseStudio. Os 5.200 arquivos de pesquisa conferem.
+`5a3fed1` no HunterBaseStudio. Os 5.200 arquivos de pesquisa conferem.
 A sequência anterior à primeira porta (B331) já funciona nos dois
 modos de alocação. Na B237 foram conferidos os 122 quadros
 da dispersão do teletransporte de Magna Centipede. Na B285, a comparação com a CPU e o CX4 confere
@@ -98,7 +101,7 @@ No lote das 23h UTC a regressão geral e as repetições cobriram
 B290 e ligar a sala de B233, passaram o grupo X2 (4.671) e mais 337
 casos relacionados. Os scripts de retomada e o espelho com 5.200
 arquivos foram conferidos. Publicação confirmada em `07ac1c949` e
-`1fcd084`. As demos continuam por último.
+`020560a`. As demos continuam por último.
 
 Virada para 02/01 UTC. [B62 e B205](prioridades-2027-01-01.md)
 agora usam o alvo nativo no SDL para o alarme de Centipede e os três
@@ -141,7 +144,7 @@ O [lote das 20h UTC](prioridades-2027-01-01.md) cobre as plataformas
 e as janelas do aeroporto (B310–B312), a bolha e a derrota de Thunder
 Slimer (B318 e B320), a perseguição de Dodge Blaster (B326),
 a armadura do piloto (B327) e os efeitos de
-Octopus e Mammoth (B344 e B345). Publicado em `5f20c1520` e `b8fa4ad`.
+Octopus e Mammoth (B344 e B345). Publicado em `5f20c1520` e `7e9e3af`.
 A repetição geral de XSharp.Tests terminou às 20h04 UTC com 27.625
 aprovações, seis testes sem dados e zero falhas. Os 5.200 arquivos
 de pesquisa foram conferidos no espelho.
@@ -150,7 +153,7 @@ nas paredes de Slidame (B37–B38), o cabo e os espinhos de
 Wire Sponge (B209–B214), os percursos de B238 e B243 e a saída do navio
 (B297–B298). Inclui a [fuga de Fishern](b453-fishern-reef.md) desde READY
 e o [diálogo do corredor final](b434-final-corridor.md) nas duas rotas.
-O lote foi publicado em `f21a8b3f0` e `e04f189`. A seleção de 5.376
+O lote foi publicado em `f21a8b3f0` e `8eff9d3`. A seleção de 5.376
 testes passou. Na repetição geral encerrada às 19h01 UTC passaram 27.581,
 seis ficaram sem referência e nenhum falhou.
 A integração das 18h UTC inclui a [revanche de Mandrill](prioridades-2027-01-01.md#revanche-no-terceiro-estágio-da-fortaleza)
@@ -205,7 +208,7 @@ com o XSharp ao rodar o verificador do espelho.
 | Repositório | Base ao retomar em 01/01 UTC | Pesquisa incorporada |
 | --- | --- | --- |
 | sharivan/XSharp | `2a5315e09a2f544007148fee01663a1a8ba53c6f` | `712d852939af4091889c18139a03e0ed91fa5319` |
-| sharivan/HunterBaseStudio | `25be4b2eec912697db10227b9ce8026fe0858a5f` | `921ad6ec84ed52c8d9de829da3f9841abb663bef` |
+| sharivan/HunterBaseStudio | `68b55b0322f61dce60feeb332e773409834bf427` | `921ad6ec84ed52c8d9de829da3f9841abb663bef` |
 
 `master` e `parity/trilogy-dec29-followup` são as duas pontas de entrega.
 `research/snes-trilogy-native-routines` é a pesquisa independente nos dois projetos.

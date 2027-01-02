@@ -560,7 +560,7 @@ das 39 gravações fica para a última etapa.
 
 ## Barras de armas, rampa e motor em 02/01
 
-O lote das 04h UTC foi publicado em `aca95d0d7` e no espelho em `5087af0`.
+O lote das 04h UTC foi publicado em `aca95d0d7` e no espelho em `00a5aa5`.
 Após a publicação, passaram 27.843 testes de Release, 4.693 do grupo X2,
 5.365 do grupo X1 e X3 e 17.785 dos demais. Seis casos sem dados externos
 ficaram de fora. Os 5.202 arquivos da pesquisa conferiam no espelho.
@@ -697,7 +697,7 @@ Repetir o conjunto completo depois da publicação.
 
 ## B73 e B76 · da porta até o segundo impacto
 
-Depois da publicação das 05h UTC (`0b833d870` e `cc7e7a0`), passaram
+Depois da publicação das 05h UTC (`0b833d870` e `3b0245f`), passaram
 27.861 testes em Release. Seis dependiam de material externo. Os 5.202
 arquivos da pesquisa coincidiam nos dois repositórios.
 
@@ -733,7 +733,7 @@ vídeo e cinco testes da sala. Verificar ainda a fila no host real.
 ## B238, B240 e B241 · da largada ao fundo do poço
 
 As comparações do lote das 05h foram publicadas em `0b833d870` e
-`cc7e7a0`. A regressão de Release imediatamente anterior a este lote
+`3b0245f`. A regressão de Release imediatamente anterior a este lote
 passou em 27.861 casos, com seis omitidos.
 
 ### B238 · descida com gelo

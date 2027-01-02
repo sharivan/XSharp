@@ -481,7 +481,7 @@ chefes, do retorno de X, de Mac e de Maoh. Sem `XSHARP_MAC_ROOM_DOTNET`
 o decodificador foi ignorado. Com o caminho de .NET 9 indicado no guia,
 os 25 passaram, incluindo os três bancos da sala de Mac.
 
-A conferência final da integração `d6b2b3796` com o espelho `b3cc202`
+A conferência final da integração `d6b2b3796` com o espelho `89504f6`
 passou nos 481 testes Release selecionados, nos 20 testes Python de Zero
 e nos 11 de sincronização e contato. Os 4.974 arquivos conferiram. Em
 duas cópias locais temporárias, partindo das revisões de 29/12
@@ -501,7 +501,7 @@ dotnet test XSharp.Tests/XSharp.Tests.csproj -c Release -p:EnableWindowsTargetin
 ## Lote de 20h15 UTC
 
 Às 20h00, as pontas publicadas de XSharp e HunterBaseStudio eram
-`b545a7666` e `b46b95f77`. A conferência incluiu as duas branches de
+`b545a7666` e `8e2b2f843`. A conferência incluiu as duas branches de
 entrega e a de pesquisa em cada repositório. Naquele lote, o intervalo
 de publicação era de 15 minutos.
 
@@ -548,7 +548,7 @@ da comparação](p02-x3-live-actors.md) estão no mapa de rotinas.
 ## Lote de 20h30 UTC
 
 Às 20h15 foram conferidas as seis referências. As duas de entrega em
-cada repositório apontavam para `783218766` no XSharp e `20f63e148`
+cada repositório apontavam para `783218766` no XSharp e `6d2d5d617`
 no HunterBaseStudio. A pesquisa continuou incorporada.
 
 ### P02 em X3
@@ -587,7 +587,7 @@ no HunterBaseStudio. A pesquisa continuou incorporada.
 
 ## Lote de 20h45 UTC
 
-Pontas das 20h30 confirmadas em `493fd3c7c` e `4fd8d2e`. A pesquisa
+Pontas das 20h30 confirmadas em `493fd3c7c` e `de7dfaa`. A pesquisa
 seguia incorporada e o espelho conferia nas duas cópias.
 
 ### P01 em X2
@@ -639,7 +639,7 @@ medição nova de X1, recrie o estado no Snes9x e identifique o núcleo.
 
 Em 31/12 o usuário pediu a publicação imediata das pendências e a
 pausa. Na reconexão em 01/01, as duas pontas de entrega ainda estavam
-em `536b710be` e `6f8fed2`. A pesquisa já era ancestral das duas
+em `536b710be` e `4e6f567`. A pesquisa já era ancestral das duas
 entregas. Ao retomar, leia [o ponto de controle](RETOMADA.md).
 Na retomada de 01/01, a publicação de commits, merges e pushes passou
 a ser horária durante o trabalho ativo. Consulte a [cadência atual](RETOMADA.md).
