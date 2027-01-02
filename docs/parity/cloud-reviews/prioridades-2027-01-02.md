@@ -428,3 +428,132 @@ passaram depois dos ajustes, inclusive os dois roteiros. Repetir a suíte
 completa após as próximas mudanças. B73 ganhou a verificação dos sete
 primeiros quadros nas duas paredes e nos dois encontros. Os quatro casos
 passaram. Falta a gravação completa da parede oposta.
+
+## Mandrill e veículos em 02/01
+
+A regressão de `5e70fd295` passou em 27.829 testes de Release, sem falhas.
+Foram 5.365 no grupo X1 e X3, 4.685 no grupo X2 e 17.779 nos demais.
+Seis dependem de arquivos externos e foram ignorados. A falha de seleção
+de Frost Shield observada na cópia isolada não se repetiu na suíte geral.
+
+Com os recortes de soco, a orientação dos fragmentos e o contato de
+Aclanda, a regressão completa passou em 27.837 casos, sem falhas.
+O grupo X2 chegou a 4.693. Os outros dois mantiveram 5.365 e 17.779.
+As seis referências privadas ausentes são as mesmas do [balanço anterior](prioridades-2027-01-01.md).
+O projeto XSharp.Render.Tests compilou em Release para Windows sem erros
+nem avisos. As verificações gráficas em memória não exercitam o dispositivo.
+
+### B321, B322 e B323 · Spark Mandrill
+
+[X1MandrillStageTests](../../../XSharp.Tests/X1MandrillStageTests.cs)
+compara a camada do ator em 256 × 224 com a folha indexada e as cores
+de referência. A leitura direta do PNG dispensa a textura recortada pelo
+motor. Um fundo de valor 1 distingue preto de transparência. As 14
+verificações de fase e atlas passaram.
+
+* **B321.** A entrada cobre t1 a t212 na fase 6 e na revanche da fase 11
+  nos dois modos de alocação da revanche. Confere o primeiro desenho em
+  t61 e a subtração por canal a partir de t180. A validação dos dois
+  planos do cenário ainda usa amostras de cor.
+* **B322.** As duas faíscas da fase 6 são verificadas por 120 atualizações.
+  Na revanche a conferência abrange cada faísca ativa e visível no
+  percurso de combate, inclusive o trecho vertical. A comparação usa
+  a linha de cores 2 e inclui o espelhamento. Falta conferir a composição
+  simultânea do corpo e dos dois arcos sobre o cenário no host.
+* **B323.** A derrota cobre u0 a u375 nos quatro perfis na fase 6 e em
+  duas rotas com tiro letal de Buster na fase 11. O corpo estabiliza na
+  pose 5 em u16. O teste acompanha o escurecimento, o clareamento da
+  silhueta no perfil estrito e o corte em u374. A referência de cores
+  segue a transição de cada perfil. A camada de explosões fica separada.
+
+### B240 e B68 · Rabbit
+
+A [sonda do piloto](../../../tools/parity/test_x2_rabbit_cockpit.py)
+executa o embarque e os comandos de soco e salto com o evento da fase 6.
+O piloto passa da página $2C:B0A0 para $2C:B5A0. O CX4 determina, por
+pixel, onde o piloto está sozinho, onde cobre a máquina e onde está ausente.
+A sonda normaliza o espelhamento e registra apenas os resumos numéricos.
+
+O recorte inteiro da folha compartilhada mostrava parte do ombro dentro
+do casco. Com X sem peças, as imagens 9, 10 e 11 desenhavam 214, 224 e
+224 pixels. As máscaras originais dão 206, 194 e 184. A preparação dos
+quadros agora corta os ombros e ajusta o peito na imagem 16 e o topo da
+cabeça na 18. Os trajes mistos e as outras máquinas mantêm seus recortes.
+
+A [fase empacotada](../../../XSharp.Tests/X2CrystalBridgeTests.cs)
+confere sete poses de ida e volta no chão e sete no ar, nos dois sentidos,
+com todas as 16 combinações de peças de X2. As 448 máscaras coincidem e
+o piloto fica à frente nos pontos de sobreposição. Após a saída apenas a
+máquina desenha no passe do veículo. Passaram os quatro testes da sonda
+e compilou o projeto de renderização para Windows. Faltam a leitura de
+cores finais nos três drivers e a conferência do poço em jogo contínuo.
+
+### B241 · ponte de Crystal Snail
+
+A [rotina da ponte](../../../tools/parity/test_x2_snail_vehicle.py) grava
+$30 em +$11 e $01:F068 conserva o grupo $8B sem espelhamento nas quatro
+variantes $85 a $88. A direção inicial da entidade no XSharp invertia
+os desenhos. A correção preserva as velocidades de lançamento. A fase
+6 verifica os 13 fragmentos por quatro atualizações, incluindo a paridade
+da chamada de desenho e os pixels visíveis em relação à câmera, nos dois
+modos de alocação. O teste parte do embarque com a câmera liberada.
+Falta o percurso completo com os limites normais.
+
+### B243 · Aclanda e a Ride Chaser
+
+Nos eventos 15 e 68 da fase 7, a [sonda de CPU](../../../tools/parity/test_x2_chaser_contact.py)
+mantém cada tiro sobre o veículo enquanto a rotina $29:CA69 avança.
+O [teste da fase](../../../XSharp.Tests/X2RideChaserStageTests.cs)
+embarca no ponto 1, cria o atacante e usa o despachante de tiros. Antes,
+a passagem genérica do casco aplicava dano já na primeira atualização.
+Agora apenas a passagem do projétil depois de mover pode chamar o receptor.
+
+| Tipo | Primeiro dano | Raios inclusivos X e Y | HP do casco |
+|---|---:|---:|---:|
+| Corpo estreito | 39 | 16 e 12 | 7 |
+| Corpo largo | 35 | 29 e 27 | 7 |
+| Cabeça | 2 | 14 e 12 | 8 |
+
+A CPU testa os limites e um pixel além nos dois sentidos. O piloto mantém
+16 HP. A rotina $08:D752 consulta o bit baixo de +$0E da submissão anterior.
+O segundo percurso coloca o tiro 32 pixels acima da câmera na primeira
+visita de contato. Ele continua vivo. Ao voltar sobre o veículo precisa
+passar por $00:D859 antes de causar dano na atualização seguinte.
+Os três tipos passaram nos dois percursos. Falta comparar uma partida
+contínua com múltiplos inimigos ativos.
+
+### Outras verificações
+
+* **B238.** Repetida a sonda de deslocamento. Continua pendente a captura da chama
+  no dispositivo durante o percurso com Speed Burner.
+* **B239.** A [sonda com X montado](../../../tools/parity/test_mounted_weapon_selection.py)
+  começa em t162 da fase 8 de X1 e em t65 da fase 6 de X2. Com as armas
+  2, 4 e 16 habilitadas, a sequência de oito entradas produz seletores
+  0, 2, 2, 2, 4, 0, 0 e 16. O segundo ombro pressionado junto ao primeiro
+  retorna ao Buster. Em X1, após o processamento do jogador, a sonda
+  chama $81:99C9 diretamente, omitindo a escrita de SRAM. Em X2 executa
+  a passagem do piloto até $00:CEA8. As duas verificações de CPU conferem
+  o estado de pilotagem, a cor 9 de OBJ 1, a cor 11 de OBJ 3 com arma
+  especial e a barra em (24, 80) com os escritores $80:D90B e $00:D5D1.
+  No X2 equipado com capacete a última opção passa de 16 para 20,
+  Item Tracer. A primeira versão do teste esperava incorretamente 16.
+  A sonda adicional confirmou a opção 20 e as cores $40C4 e $08F7.
+
+  A [fase de X1](../../../XSharp.Tests/MountedWeaponStageTests.cs)
+  revelou que o piloto sem peças visíveis mantinha a cor $40C4 ao
+  selecionar Homing Torpedo. O jogador já usava $2168. A Ride Armor
+  agora desenha pela paleta do jogador quando há arma especial.
+  Na fase 8 de X1 e na fase 6 de X2 a sequência verifica X sem peças,
+  com botas e com capacete. Compara cor do piloto, visibilidade e
+  carga da barra, cor do indicador em X2 e arma e cor após desmontar.
+  Após a regressão geral, passaram os 67 testes dirigidos com a
+  correção de paleta, além de 51 testes de CPU e da repetição da sonda
+  com Item Tracer. Repetir a suíte geral incluindo esses seis novos
+  casos de fase. Falta conferir a cor do indicador de X1 e a composição
+  no dispositivo.
+* **B242.** Repetida a sonda do motor. A escuta com a música da fase e
+  o transitório curto do embarque continuam pendentes.
+
+O [roteiro de Windows para B227, B379 e B397](windows-evidence-2026-12-31.md)
+continua aplicável. Este lote complementa o índice de 484 IDs. A comparação
+das 39 gravações fica para a última etapa.

@@ -14,6 +14,7 @@ A mesma lista registra o boss rush, Kaiser, diálogos, colisões, HUD,
 ácido, textos da engine, carrinho, fábrica, D-Rex e os relatos mais recentes.
 Os itens 22 a 25 cobrem o contra-ataque de Armadillo, a derrota de Mandrill,
 os sensores de Sigma III e as poses de atordoamento nos quatro perfis.
+Ver [Mandrill e veículos](prioridades-2027-01-02.md#mandrill-e-veículos-em-0201) para a nova validação de B321–B323 e B238–B243.
 Retomar as verificações pendentes na ordem de envio, antes das demos.
 A meta segue ativa com publicação de hora em hora no início da hora UTC.
 
