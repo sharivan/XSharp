@@ -85,6 +85,21 @@ internal sealed class X1SmallExplosionEffect : ExplosionEffect, IX1SmallPoolEffe
         importedVisibility = null;
     }
 
+    protected override void OnFrame()
+    {
+        // $81:EEA2 queues the last image before $82:8398 frees its
+        // record. A later admission can reuse the slot on this visit.
+        if (UpdateAfterCamera && NativeSlot >= 0 && FrameCounter == 21 &&
+            frameToKill > 0 && LifecycleFrame >= frameToKill && InDrawWindow())
+        {
+            SnesObjectPoolController.GetOrCreate(Engine, 0x1928, 32, 31).ReleaseSlot(this, Origin);
+            NativeSlot = -1;
+            KillOnNextFrame();
+            return;
+        }
+        base.OnFrame();
+    }
+
     protected override void OnThink()
     {
         base.OnThink();
@@ -97,6 +112,37 @@ internal sealed class X1SmallExplosionEffect : ExplosionEffect, IX1SmallPoolEffe
             Kill();
     }
 
+    internal void SubtractTileColumns(int top, Span<int> available)
+    {
+        var frame = NativeFrame(out int image);
+        if (frame == null) return;
+        var box = frame.BoundingBox;
+        int first = PixelOrigin.Y.Floor() + box.Top.Floor() - top;
+        int end = System.Math.Min(available.Length, first + box.Height.Floor());
+        int columns = box.Width.Floor() / 8;
+        // Image 7 ends in three 8x8 entries below its 16x16 pair.
+        for (int y = System.Math.Max(0, first); y < end; y++)
+            available[y] -= image == 7 && y - first >= 16 ? 3 : columns;
+    }
+
+    private int PresentationIndex => System.Math.Min((int)FrameCounter, CurrentAnimation.CurrentFrame);
+
+    private SpriteSheet.Frame NativeFrame(out int image)
+    {
+        int index = PresentationIndex;
+        image = index switch
+        {
+            0 or >= 3 and < 6 => 5,
+            < 3 => 6,
+            < 18 => 5 + index / 3,
+            < 20 => 11,
+            _ => 13
+        };
+        return Engine.Content?.X1ExplosionSheetOwner?.FullName is { } key &&
+            Engine.GetSpriteSheetByName(key)?.GetFrameSequence("Original") is { Count: >= 14 } frames
+            ? frames[image] : null;
+    }
+
     protected override void RenderAnimation(IRenderTarget target, Animation animation)
     {
         // $AF:A85D selects images 5, 6, 5, 7, 8, 9, 10, 11, 13.
@@ -105,7 +151,15 @@ internal sealed class X1SmallExplosionEffect : ExplosionEffect, IX1SmallPoolEffe
         // Late spawns have already advanced the animation clock before
         // their first draw. FrameCounter still names the submitted image,
         // including the last tick when the animation cursor is clamped.
-        int index = System.Math.Min((int)FrameCounter, animation.CurrentFrame);
+        // The common crop omits the light gray edges. The X1 module
+        // already owns all fourteen images with their assembly pivots.
+        if (NativeFrame(out _) is { } native &&
+            Engine.GetPaletteByName(Engine.Content.X1ExplosionSheetOwner.FullName) is { } palette)
+        {
+            animation.Render(target, native, presentationPalette: palette);
+            return;
+        }
+        int index = PresentationIndex;
         int rise = index switch
         {
             >= 6 and < 9 => 14,

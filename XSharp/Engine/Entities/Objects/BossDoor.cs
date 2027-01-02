@@ -379,8 +379,11 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement,
         // Native tests include the last integer pixel on each edge.
         // $01:DFE5 compares whole pixels, including equality against
         // $06:E371 (13, 12). The trigger's overlap test excludes touching edges.
+        // X1 $81:E70C admits walking X at dx = ±19 and dy = -25..27.
+        // With the six-pixel half-width, a strict overlap needs 14 on X.
+        bool standardX1 = Engine.CurrentGame == OriginalGame.X1 && IsVerticalDoor && Style == BossDoorStyle.Standard;
         Vector radius = RoomPanel ? (13, 12) : FloorPanel ? (12, 13) :
-            StandardX2Pass ? (14, 13) : (13, 13);
+            standardX1 || StandardX2Pass ? (14, 13) : (13, 13);
         // A whole-pixel player box also excludes its maximum edge.
         Hitbox = new Box(Origin, RoomPanel ? -radius - (1, 1) : -radius, SinglePanel ? radius + (1, 1) : radius);
 

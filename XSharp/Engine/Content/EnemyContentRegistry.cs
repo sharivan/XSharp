@@ -126,6 +126,16 @@ public sealed class EnemyContentRegistry
             throw new InvalidOperationException($"An importer already exists for X1 effect {kind:X2}.");
     }
 
+    // Optional assembly $08 is shared by the Armor Soldier and effect $02/$05.
+    internal Type X1ExplosionSheetOwner { get; private set; }
+
+    public void RegisterX1ExplosionSheet<T>() where T : Sprite
+    {
+        if (X1ExplosionSheetOwner != null)
+            throw new InvalidOperationException("An X1 explosion sheet is already registered.");
+        X1ExplosionSheetOwner = typeof(T);
+    }
+
     internal Type GetX1EffectType(byte kind) =>
         x1EffectImporters.TryGetValue(kind, out var entry) ? entry.Actor : null;
 
@@ -290,6 +300,7 @@ public sealed class EnemyContentRegistry
             SilentX2ExplosionType = SilentX2ExplosionType,
             cameraAdmissions = new(cameraAdmissions),
             x1ActorImporters = new(x1ActorImporters),
+            X1ExplosionSheetOwner = X1ExplosionSheetOwner,
             x1EffectImporters = new(x1EffectImporters)
         };
         staged.modules.UnionWith(modules);
@@ -312,6 +323,7 @@ public sealed class EnemyContentRegistry
         SilentX2ExplosionType = staged.SilentX2ExplosionType;
         cameraAdmissions = staged.cameraAdmissions;
         x1ActorImporters = staged.x1ActorImporters;
+        X1ExplosionSheetOwner = staged.X1ExplosionSheetOwner;
         x1EffectImporters = staged.x1EffectImporters;
         modules.Clear();
         modules.UnionWith(staged.modules);

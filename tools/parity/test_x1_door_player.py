@@ -43,7 +43,7 @@ def _terrain_and_camera(p, t):
     _check((p.pc, p.s) == (0x80D28D, 0x1FF), f"Terrain or camera exit at t{t}")
 
 
-def approach(image):
+def approach(image, before_contact=None):
     """Stage 01 CP2 through the second door hold. Player, item and camera passes only."""
     q = foreground(image, 1)
     for address, value in ((0x1F81, 2), (0x1F9A, 16), (0x1F11, 6), (0x1F12, 6),
@@ -67,6 +67,8 @@ def approach(image):
         _player(p, t)
         before = p.word(P + 2)
         select(p, 0)
+        if t == 104 and before_contact is not None:
+            before_contact(p, door)
         p.run(0x80D25A, stop=(*LIMITS, 0x80D267), limit=18000)
         for pc in (0x81E715, 0x81E767, 0x81E77B, 0x81E78C):
             if pc in p.trace:
@@ -150,6 +152,21 @@ class DoorPlayer(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.image = asm.load_game("X1")
+
+    def test_walking_contact_includes_the_last_pixel_on_both_axes(self):
+        def inspect(p, door):
+            # Fork just before the item pass. Keep the incoming walking
+            # pose and both fractions. Change only one integer coordinate.
+            for offset, low, high in ((5, -19, 19), (8, -25, 27)):
+                for delta in (low - 1, low, low + 1, high - 1, high, high + 1):
+                    q = deepcopy(p)
+                    q.put(P + offset, q.word(door + offset) + delta, 2)
+                    q.run(0x80D25A, stop=(*LIMITS, 0x80D267), limit=18000)
+                    self.assertEqual(q.pc, 0x80D267)
+                    self.assertIn(0x81E70C, q.trace)
+                    self.assertEqual(0x81E715 in q.trace, low <= delta <= high, (offset, delta))
+
+        approach(self.image, before_contact=inspect)
 
     def test_cp2_walk_reaches_the_second_hold_and_stops_before_device_access(self):
         e = placements.decode_directory(self.image, placements.DIRECTORIES["X1"])[1][2][64]

@@ -143,7 +143,7 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
 
     /// <summary>The body starts its own introduction and music on admission by the door.</summary>
     public virtual bool ControlsDoorIntroduction => false;
-    public virtual bool FadeBackdropWithBackground => false;
+    public virtual bool FadeBackdropWithBackground => Exploding && UseX1DefeatSequence;
     public virtual bool PlayStageClearMusic => true;
     public virtual bool PausesX3PaletteCycles => false;
 
@@ -613,6 +613,10 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
     // A fortress can have several room bosses before the stage's final occupant.
     // Only the actor already placed in the destination may claim this closing door.
     public virtual bool IsDoorRematchAt(Vector cameraLeftTop) => false;
+
+    // A placed boss may already have had its regular pass when the last
+    // door panel closes. The admission visit belongs to this same tick.
+    protected internal virtual void OnDoorRematchStarted() { }
 
     protected bool TryBeginPlacedEncounter(bool rematch = false) => Engine.TryBeginPlacedBoss(this, rematch);
 

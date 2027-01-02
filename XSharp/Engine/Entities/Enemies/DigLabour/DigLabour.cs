@@ -184,6 +184,15 @@ public class DigLabour : Enemy, IFSMEntity<DigLabourState>
         return pickaxe;
     }
 
+    protected override void DoPhysics()
+    {
+        // X1 $83:CE6D keeps the placed miner at its event coordinates.
+        // Only the pickaxe integrates gravity ($83:A705). A floor snap
+        // would also leave a spurious fraction in the next enemy's slot.
+        if (!SpawnOnCameraColumn || Engine.CurrentGame != Content.OriginalGame.X1)
+            base.DoPhysics();
+    }
+
     protected override Box GetHitbox()
     {
         return HITBOX;

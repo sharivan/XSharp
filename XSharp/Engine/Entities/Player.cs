@@ -926,7 +926,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // clears the selector before the wait controller runs.
         // A boss replacing the door's $1E wait requests a fresh idle
         // script after the player pass, even if both poses are standing.
-        if (restartIdle && UsesX1ActionHolds && x1StandHeld && x1StandScript == StandScript.Idle)
+        // Closing already forces a fresh script on the next visit.
+        // Keep the outgoing cell visible if the boss takes over now.
+        if (restartIdle && UsesX1ActionHolds && x1StandHeld && !x1StandDuringDoorClose && x1StandScript == StandScript.Idle)
             x1StandHeld = false;
         x1EncounterFiringEntry = X1PreWalkFiringPresentation;
         encounterHoldOwner = Engine.Entities.GetReferenceTo(owner);

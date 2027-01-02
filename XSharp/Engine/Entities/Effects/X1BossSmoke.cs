@@ -1,7 +1,16 @@
+using System;
+using XSharp.Engine.Graphics;
+using XSharp.Gameplay.X1;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Effects;
+
+/// <summary>OBJ columns occupied by a defeated boss on a world scanline.</summary>
+public interface IX1DefeatRows
+{
+    int TileCount(int y);
+}
 
 // X1 small effect $09/$80.
 public sealed class X1BossSmoke : X1ExpandingSmoke, IX1GravityPoolEffect
@@ -83,6 +92,62 @@ public sealed class X1BossSmoke : X1ExpandingSmoke, IX1GravityPoolEffect
             Velocity = (speed, -2);
             ShowSmoke(!DriftRight);
         }
+    }
+
+    // The SNES fetches at most 34 eight-pixel OBJ columns, starting
+    // at the end of the list. Smoke precedes the bursts and body in
+    // OAM, so the first puffs lose their rightmost columns first.
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        if (Engine.UseOriginalObjectSlots && Engine.Boss is IX1DefeatRows rows &&
+            Engine.Boss is { Visible: true, Exploding: true, UseX1DefeatSequence: true } &&
+            DrawLimitedRows(target, animation, rows))
+            return;
+        base.RenderAnimation(target, animation);
+    }
+
+    private bool DrawLimitedRows(IRenderTarget target, Animation animation, IX1DefeatRows body)
+    {
+        var cell = X1TombotDustArtData.Frames[animation.CurrentFrame];
+        int top = PixelOrigin.Y.Floor() - cell.OriginY;
+        Span<int> available = stackalloc int[cell.Height];
+        for (int y = 0; y < available.Length; y++)
+            available[y] = 34 - body.TileCount(top + y);
+        foreach (var actor in Engine.AliveEntities)
+        {
+            if (actor is not Sprite { Visible: true } sprite) continue;
+            if (sprite is X1SmallExplosionEffect burst)
+            {
+                burst.SubtractTileColumns(top, available);
+            }
+            else if (sprite is X1BossSmoke puff && puff.NativeSlot > NativeSlot)
+            {
+                int offset = top - puff.PixelOrigin.Y.Floor();
+                if (offset >= 8 || offset + available.Length <= -8) continue;
+                for (int y = 0; y < available.Length; y++)
+                    available[y] -= puff.Image switch
+                    {
+                        3 => (uint)(offset + y + 4) < 8 ? 1 : 0,
+                        31 => ((uint)(offset + y + 8) < 8 ? 1 : 0) + ((uint)(offset + y + 7) < 8 ? 1 : 0),
+                        _ => (uint)(offset + y + 8) < 16 ? 2 : 0
+                    };
+            }
+        }
+        bool clipped = false;
+        for (int y = 0; y < available.Length; y++)
+        {
+            available[y] = System.Math.Clamp(available[y] * 8, 0, cell.Width);
+            clipped |= available[y] < cell.Width;
+        }
+        if (!clipped) return false;
+        for (int y = 0; y < available.Length;)
+        {
+            int first = y, width = available[y++];
+            while (y < available.Length && available[y] == width) y++;
+            if (width > 0)
+                animation.RenderRegion(target, new Box(animation.Mirrored ? cell.Width - width : 0, first, width, y - first));
+        }
+        return true;
     }
 
     protected override void DoPhysics() { }

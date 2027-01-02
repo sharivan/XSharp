@@ -171,6 +171,8 @@ public abstract partial class BaseEngine
         if (CurrentGame == XSharp.Engine.Content.OriginalGame.X1)
         {
             PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X1SmallExplosionEffect>();
+            if (Content?.X1ExplosionSheetOwner is { } explosion)
+                PrecacheEntityAssets(explosion);
             PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X1HurtPulse>();
             // A cleared capsule may be absent when the boss requests the
             // same forehead crystal. Some custom packages omit this atlas.

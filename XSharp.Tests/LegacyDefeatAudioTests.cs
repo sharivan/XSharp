@@ -99,6 +99,7 @@ public partial class CommonEnemyIntegrationTests
         Boss boss = chameleon ? new XSharp.Bosses.X1.Chameleon() : new XSharp.Bosses.X1.Octopus();
         boss.Alive = true;
         boss.LockPlayerOnDefeat = false;
+        Set("aliveEntities", new EntitySet<Entity>());
         Set("freezingSpriteExceptions", new EntitySet<Sprite>());
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.FadingControl))!.SetValue(engine, new FadingControl());
         var effects = typeof(BaseEngine).GetMethod("HandleScreenEffects",

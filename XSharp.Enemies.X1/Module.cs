@@ -9,6 +9,7 @@ public sealed class X1EnemiesModule : IGameContentModule
     public void Register(EnemyContentRegistry registry)
     {
         X1EnemyRoster.Register(registry);
+        registry.RegisterX1ExplosionSheet<ArmorSoldierExplosion>();
         registry.RegisterAirportPassenger<Flamer>(Flamer.TryMount);
         registry.RegisterEntityFactory("npc_fortress_pursuit", (engine, origin) =>
         {

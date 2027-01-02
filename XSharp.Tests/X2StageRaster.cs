@@ -34,6 +34,7 @@ internal sealed class X2StageRaster(BaseEngine game)
     private readonly byte[] rgb = new byte[3 * Width * Height];
     private int[] stage, target;
     private int? brightness;
+    private FadingControl? outputFade;
 
     public void Connect(SnesPassCapture pass)
     {
@@ -76,7 +77,12 @@ internal sealed class X2StageRaster(BaseEngine game)
             .Callback<Box, ITexture, Palette, bool>((_, texture, _, _) =>
             {
                 if (texture.RenderTarget is { } surface && targets.TryGetValue(surface, out var output))
+                {
                     stage = output;
+                    // DrawTexture uses the global shader constants on the
+                    // final pass. Native brightness has its own shader.
+                    outputFade = game.FadingControl;
+                }
             });
         mock.Setup(g => g.FillRectangle(It.IsAny<XSharp.Math.Geometry.RectangleF>(), It.IsAny<Color>(),
                 It.IsAny<FadingControl>()))
@@ -94,9 +100,17 @@ internal sealed class X2StageRaster(BaseEngine game)
                     for (int x = (int)rect.Left; x < (int)rect.Right; x++)
                         Pixel(x, y, value);
             });
+        mock.Setup(g => g.TryRenderRegion(It.IsAny<ITexture>(), It.IsAny<Palette>(), It.IsAny<FadingControl>(),
+            It.IsAny<Box>(), It.IsAny<Vector>(), It.IsAny<Matrix>()))
+            .Returns((ITexture texture, Palette palette, FadingControl fade, Box region, Vector position, Matrix transform) =>
+            {
+                Sprite(texture, palette, fade, new Box(position.X, position.Y, region.Width, region.Height), transform, 1, 1, region);
+                return true;
+            });
         mock.Setup(g => g.RenderSprite(It.IsAny<ITexture>(), It.IsAny<Palette>(), It.IsAny<FadingControl>(),
                 It.IsAny<Box>(), It.IsAny<Matrix>(), It.IsAny<int>(), It.IsAny<int>()))
-            .Callback<ITexture, Palette, FadingControl, Box, Matrix, int, int>(Sprite);
+            .Callback<ITexture, Palette, FadingControl, Box, Matrix, int, int>((t, p, f, b, m, x, y) =>
+                Sprite(t, p, f, b, m, x, y));
     }
 
     // Present the completed tick without advancing either player update order.
@@ -119,6 +133,7 @@ internal sealed class X2StageRaster(BaseEngine game)
         Mock.Get(game).Invocations.Clear();
         colors.Clear();
         brightness = null;
+        outputFade = null;
     }
 
     public void StartActorPlane(int background = 0)
@@ -131,6 +146,9 @@ internal sealed class X2StageRaster(BaseEngine game)
     public byte[] Scanout()
     {
         stage.CopyTo(visible, 0);
+        if (outputFade != null && outputFade.RenderLevel != XSharp.Math.Geometry.Vector4.Zero)
+            for (int i = 0; i < visible.Length; i++)
+                visible[i] = FadingControl.Apply(Color.FromBgra(visible[i]), outputFade).ToBgra();
         if (brightness is int level)
             SnesMasterBrightness.Apply(MemoryMarshal.Cast<int, uint>(visible), level);
         for (int i = 0; i < visible.Length; i++)
@@ -181,16 +199,18 @@ internal sealed class X2StageRaster(BaseEngine game)
     }
 
     private void Sprite(ITexture texture, Palette palette, FadingControl fade, Box box,
-        Matrix transform, int columns, int rows)
+        Matrix transform, int columns, int rows, Box? region = null)
     {
         var sheet = (Surface)texture;
         var table = sheet.Format == Format.L8 ? Colors(palette, fade) : null;
         var pos = game.WorldBoxToScreen(box, false);
-        for (int y = 0; y < sheet.Height * rows; y++)
-            for (int x = 0; x < sheet.Width * columns; x++)
+        int width = region?.Width.Floor() ?? sheet.Width * columns;
+        int height = region?.Height.Floor() ?? sheet.Height * rows;
+        for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
             {
-                int row = (y % sheet.Height) * sheet.Pitch;
-                int column = x % sheet.Width;
+                int row = (y % sheet.Height + (region?.Top.Floor() ?? 0)) * sheet.Pitch;
+                int column = x % sheet.Width + (region?.Left.Floor() ?? 0);
                 int color = table == null
                     ? BitConverter.ToInt32(sheet.Bytes, row + column * 4)
                     : table[sheet.Bytes[row + column]];

@@ -28,7 +28,7 @@ public sealed class Chameleon : Boss, StingChameleonControl.IFrame, ICameraShake
     public override bool OwnsWeaponCollisionPass => true;
     protected override bool IsX1Maverick => true;
     public override bool IsDoorRematchAt(Vector cameraLeftTop) => Fortress && Control?.State == Phase.Admission &&
-        cameraLeftTop == Origin - new Vector(208, 64);
+        cameraLeftTop == Origin.RoundToFloor() - new Vector(208, 64);
 
     internal StingChameleonControl Control { get; private set; }
     internal byte Pose => animation.Frame;

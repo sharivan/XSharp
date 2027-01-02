@@ -34,7 +34,7 @@ public sealed class Mammoth : Boss, IMammothFrame, ICameraShakeSource
     protected override byte? OriginalObjectQueue => 6;
 
     public override bool IsDoorRematchAt(Vector cameraLeftTop) => Fortress && Control.Phase == Phase.Waiting &&
-        cameraLeftTop == Origin - new Vector(255, 160);
+        cameraLeftTop == Origin.RoundToFloor() - new Vector(255, 160);
 
     internal FlameMammothControl Control { get; private set; }
     internal byte Pose => animation.Frame;

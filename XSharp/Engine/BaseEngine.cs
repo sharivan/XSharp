@@ -2100,7 +2100,15 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 // Use the saved freeze owner. Do not run normal AI, physics or the effect clock.
                 if (OnFreezeSpritesComplete?.Target is Boss { Alive: true, MarkedToRemove: false, UsesX1DefeatBody: true } owner &&
                     OnFreezeSpritesComplete == owner.Explode)
+                {
+                    // The lethal shot was submitted on contact. On the next
+                    // visit $09/$01 waits for the small-effect pass to resume.
+                    if (FreezingSpritesFrameCounter == 1 && owner.UseX1DefeatSequence)
+                        foreach (var entity in aliveEntities)
+                            if (entity is BusterLemon { PendingX1Impact: not null, State: LemonState.EXPLODING } shot)
+                                shot.Visible = false;
                     owner.AdvanceX1DefeatBody(holding: true);
+                }
             }
         }
     }
@@ -7603,7 +7611,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (Camera is { } camera)
             foreach (var occupant in aliveEntities.OfType<Boss>())
                 if (occupant.IsDoorRematchAt(camera.LeftTop) && TryBeginPlacedBoss(occupant, true))
+                {
+                    occupant.OnDoorRematchStarted();
                     return;
+                }
 
         // Room entry is driven by the registered boss, independently of whether
         // the level came from an imported asset or the optional ROM adapter.

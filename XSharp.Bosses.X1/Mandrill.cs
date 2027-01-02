@@ -20,19 +20,32 @@ using Phase = XSharp.Bosses.X1.SparkMandrillState;
 
 namespace XSharp.Bosses.X1;
 
-public sealed class Mandrill : Boss, IMandrillFrame, ICameraShakeSource
+public sealed class Mandrill : Boss, IMandrillFrame, ICameraShakeSource, IX1DefeatRows
 {
     public bool Fortress { get; set; }
     protected override byte? OriginalObjectQueue => 4;
     public override OriginalGame SoundGame => OriginalGame.X1;
     public override bool ControlsDoorIntroduction => true;
-    public override bool FadeBackdropWithBackground => Control.State is Phase.FadeIn or Phase.Reveal;
+    public override bool FadeBackdropWithBackground => base.FadeBackdropWithBackground || Control.State is Phase.FadeIn or Phase.Reveal;
     public override bool OwnsWeaponCollisionPass => true;
     protected override bool IsX1Maverick => true;
     protected override bool UsesX1DefeatBody => true;
 
+    // Assembly $91, image 5. Count even transparent OBJ columns.
+    // The coordinates are relative to the held body, in output rows.
+    int IX1DefeatRows.TileCount(int y) => Pose != 5 ? 0 : (y - PixelOrigin.Y.Floor()) switch
+    {
+        < -44 => 0, < -36 => 1, < -35 => 2, < -32 => 3,
+        < -31 => 6, < -28 => 8, < -27 => 6, < -23 => 5,
+        < -19 => 6, < -18 => 9, < -15 => 11, < -3 => 10,
+        < -2 => 9, < -1 => 10, < 0 => 12, < 1 => 13,
+        < 5 => 11, < 6 => 9, < 7 => 6, < 8 => 8, < 31 => 4, _ => 0
+    };
+
+    // Door coordinates are words. The reused enemy slot can retain a
+    // fraction on either axis without changing the placement's room.
     public override bool IsDoorRematchAt(Vector cameraLeftTop) => Fortress && Control.State == Phase.Admission &&
-        cameraLeftTop == Origin - new Vector(208, 72);
+        cameraLeftTop == Origin.RoundToFloor() - new Vector(208, 72);
 
     internal Body Control { get; private set; } = new();
     internal byte Pose => animation.Frame;
@@ -118,6 +131,14 @@ public sealed class Mandrill : Boss, IMandrillFrame, ICameraShakeSource
         illuminated = amount != 0;
     }
 
+    [XSharp.Serialization.NamedSnapshotOnly] private long doorVisit = -1;
+
+    protected override void OnDoorRematchStarted()
+    {
+        doorVisit = Engine.FrameCounter;
+        AdvanceEncounter();
+    }
+
     protected override void OnThink()
     {
         horizontal.Advance();
@@ -135,6 +156,12 @@ public sealed class Mandrill : Boss, IMandrillFrame, ICameraShakeSource
             return;
         }
 
+        if (Engine.FrameCounter != doorVisit)
+            AdvanceEncounter();
+    }
+
+    private void AdvanceEncounter()
+    {
         var player = Engine.Player;
         if (player is not { Alive: true } || player.Dying || Fortress && Engine.Boss != this) return;
         var before = Control.State;
@@ -149,7 +176,7 @@ public sealed class Mandrill : Boss, IMandrillFrame, ICameraShakeSource
         {
             Frame = this,
             StageCleared = cleared,
-            OddFrame = (Engine.FrameCounter & 1) != 0,
+            OddFrame = (player.X1LogicCounter & 1) != 0,
             BeforeAdvance = animation.Flags,
             DischargeProbe = before == Phase.DischargeStart ? (byte)MaterialAt(x + lastProbeX, y + sign * 22) : (byte)0,
             Ahead34 = dash ? (byte)MaterialAt(x + sign * 34, y) : (byte)0,
@@ -185,11 +212,12 @@ public sealed class Mandrill : Boss, IMandrillFrame, ICameraShakeSource
         if (step.SelectedAnimation && (before <= Phase.Ready || Control.State == Phase.Defeat))
             SelectPose();
         if (Health != Control.Health) InitializeHealth(Control.Health);
-        if (Control.Health > hp)
-        {
+        // $88:9CFA assigns the empty meter when the roar starts.
+        // $88:9D15 increments it later on odd logic visits only.
+        if (Control.State == Phase.Roar && before != Phase.Roar)
             HealthHUD.Visible = true;
+        if (Control.Health > hp)
             PlayCue(0x0C);
-        }
         if (step.UnlockPlayer)
         {
             ReleasePlayer();
@@ -210,7 +238,8 @@ public sealed class Mandrill : Boss, IMandrillFrame, ICameraShakeSource
         Animating = false;
         PaletteName = Control.State is Phase.Frozen or Phase.FreezeFall or Phase.Thaw ? MandrillAtlas.IcePalette :
             Control.State != Phase.ThawRecovery && Control.HitTimer > 0 && (Control.HitTimer & 3) == 0
-                ? "flashingPalette" : MandrillAtlas.Sheet;
+                ? "flashingPalette" : Control.State == Phase.DischargeRelease && animation.Flags == 1
+                    ? MandrillAtlas.ReleasePalette : MandrillAtlas.Sheet;
         if (Control.Health < hp) PlayCue(0x13);
         if (Control.State == Phase.Defeat)
         {

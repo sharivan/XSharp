@@ -108,6 +108,12 @@ public partial class CommonEnemyIntegrationTests
             }
         }
         Assert.Equal((33, 79, 2794), (puffs, bursts, samples));
-        Assert.Empty(active);
+        // The submitted image outlives its pool record by one frame.
+        var last = Assert.IsType<X1SmallExplosionEffect>(Assert.Single(active).Value);
+        Assert.Equal(-1, last.NativeSlot);
+        Assert.True(last.Visible);
+        frame.SetValue(engine, 336L);
+        StepScenery(last);
+        Assert.True(last.MarkedToRemove || !last.Alive);
     }
 }

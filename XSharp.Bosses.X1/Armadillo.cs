@@ -32,7 +32,7 @@ public sealed class Armadillo : Boss, IArmadilloFrame, ICameraShakeSource
     protected override bool IsX1Maverick => true;
 
     public override bool IsDoorRematchAt(Vector cameraLeftTop) => Fortress && Control.State == Phase.Admission &&
-        cameraLeftTop == Origin - new Vector(208, 8);
+        cameraLeftTop == Origin.RoundToFloor() - new Vector(208, 8);
 
     internal Body Control { get; private set; } = new();
     internal byte Pose => animation.Frame;
