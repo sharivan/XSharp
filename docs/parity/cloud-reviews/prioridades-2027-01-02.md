@@ -2479,3 +2479,23 @@ os braços de X2 e mais 331 da queda nos três conjuntos de equipamento.
 Passaram os 119 testes de referência. A conferência da paleta do piloto
 mantém os índices da textura separados e verifica a cor de `$9D` nas duas
 entradas brancas desenhadas na cabine.
+
+### Launch Octopus · visibilidade das explosões no motor
+
+No checkpoint 1, a sonda de composição em memória desenhou a mesma
+atualização duas vezes. A segunda passagem ocultou só as explosões.
+A primeira imagem foi copiada antes de reutilizar o buffer. Houve
+diferença de pixels nos dois modos de alocação de objetos.
+
+| Encontro | Visitas após a derrota provocada | Pixels diferentes na primeira amostra |
+| --- | --- | ---: |
+| Anglerge da primeira sala | 11, 66, 116, 129 | 2036 |
+| Anglerge da segunda sala | 11, 66, 116, 129 | 208 |
+| Utuboros superior, cabeça | 5, 10, 16, 20 | 88 |
+| Utuboros superior, cauda | 5, 10, 16, 20 | 416 |
+
+A cena usa câmera posicionada e derrota por `Break()`. O teste cobre
+a visibilidade no cenário composto. Faltam a morte por tiro em jogo
+contínuo, a sala inferior do Utuboros e a verificação no backend gráfico
+do Windows. A medição não estabelece equivalência da cena inteira com o
+jogo original.
