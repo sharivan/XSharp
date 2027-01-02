@@ -58,6 +58,7 @@ public sealed class DoctorDoppler : Boss, IStagePaletteFlash
     public StagePaletteFlashStep Flash { get; private set; }
     public override byte? OriginalObjectPalette => 4;
     public override bool ControlsDoorIntroduction => true;
+    public override bool PlayStageClearMusic => false;
     public override bool OwnsWeaponCollisionPass => true;
 
     [Precache(PerLevel = true)]
@@ -71,6 +72,8 @@ public sealed class DoctorDoppler : Boss, IStagePaletteFlash
         Engine.PrecacheEntityAssets<DoctorDopplerShot>();
         Engine.PrecacheEntityAssets<DoctorDopplerEffect>();
         Engine.PrecacheEntityAssets<DoctorDopplerTrail>();
+        Engine.PrecacheNativeSoundContext(OriginalGame.X3);
+        Engine.PrecacheNativeMusic(OriginalGame.X3, 0x22);
     }
 
     internal static int Read(int address, bool single)
@@ -115,7 +118,10 @@ public sealed class DoctorDoppler : Boss, IStagePaletteFlash
     }
 
     protected override void DoPhysics() { }
-    protected override void OnPlayBossBattleOST() { }
+    protected override void OnPlayBossBattleOST()
+    {
+        if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, 0x22);
+    }
     protected override Box GetHitbox() => new(-18, -24, 36, 48);
     protected override Box GetCollisionBox() => GetHitbox();
 
@@ -154,6 +160,7 @@ public sealed class DoctorDoppler : Boss, IStagePaletteFlash
         var speech = new DopplerSpeech(window?.Spawning == true || signals.Printing,
             signals.AdvanceSpeech, window?.TextState?.Visible == 1, signals.Mouth);
         var previous = Scene.Phase;
+        int previousHealth = Scene.Health;
         bool canFade = previous is DopplerScene.FadeIn or DopplerScene.FadeBack ||
             previous == DopplerScene.Smoke && Scene.Timer == 0;
         bool loading = transfer != 0;
@@ -161,7 +168,11 @@ public sealed class DoctorDoppler : Boss, IStagePaletteFlash
         var request = Scene.Advance(speech, colorGrants > colorDistance, loading, Resolve, Read);
         if (previous == DopplerScene.Fall) PlaceWithoutCollision(Scene.Origin);
         if (Scene.Smoke) DoctorDopplerTrail.Emit(this);
-        if (previous == DopplerScene.Fill && Health != Scene.Health) InitializeHealth(Scene.Health);
+        if (previous == DopplerScene.Fill && Scene.Health > previousHealth)
+        {
+            InitializeHealth(Scene.Health);
+            Engine.PlayNativeSound(SoundGame, 0x15, "Doctor Doppler", GetType().FullName, channelIndex: 0);
+        }
         if (Scene.Phase == DopplerScene.Fill) HealthHUD.Visible = true;
 
         switch (request)
@@ -185,6 +196,7 @@ public sealed class DoctorDoppler : Boss, IStagePaletteFlash
                 OnStartBattle();
                 break;
             case DopplerSceneRequest.BeginDefeat:
+                StopDefeatMusic();
                 Direction = player.Origin.X.Floor() < Origin.X.Floor() ? Direction.LEFT : Direction.RIGHT;
                 player.Direction = Direction == Direction.RIGHT ? Direction.LEFT : Direction.RIGHT;
                 StartFade(StagePaletteDirection.ToWhite);
@@ -202,8 +214,9 @@ public sealed class DoctorDoppler : Boss, IStagePaletteFlash
                 break;
             case DopplerSceneRequest.Finish:
                 Flash = default;
+                // Keep the final dialogue pose until the stage unloads.
+                Present(true, Scene.Pose);
                 NotifyDefeated();
-                KillOnNextFrame();
                 return;
         }
         if (canFade && previous == Scene.Phase && (player.X3TaskCounter & 7) == 0)
@@ -309,6 +322,7 @@ public sealed class DoctorDoppler : Boss, IStagePaletteFlash
     protected override bool OnBreak()
     {
         if (Scene.Phase != DopplerScene.Combat) return false;
+        BeginDefeatMusicFade();
         Scene.Defeat(Origin, Control.InFlight, Control.Timer, Read);
         HitResponse = HitResponse.IGNORE;
         Velocity = Vector.NULL_VECTOR;

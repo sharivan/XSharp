@@ -56,6 +56,10 @@ public sealed class DoctorDopplerStageTests
         var doctor = Assert.IsType<DoctorDoppler>(engine.Boss);
         ReachFloor(stage);
         EnterChamber(stage);
+        int ticks = 0;
+        var music = new List<(OriginalGame, byte)>();
+        engine.NativeSoundRequested += cue => { if (cue.Command == 0x15) ticks++; };
+        engine.NativeMusicRequested += (game, cue) => music.Add((game, cue));
         var seen = new HashSet<DopplerScene>();
         bool lens = false;
         int openings = 0, replies = 0;
@@ -70,6 +74,8 @@ public sealed class DoctorDopplerStageTests
         Assert.True(openings > 0);
         Assert.True(lens);
         Assert.Contains(DopplerScene.Fill, seen);
+        Assert.Equal(32, ticks);
+        Assert.Equal((OriginalGame.X3, (byte)0x22), Assert.Single(music));
         Assert.Equal(DopplerScene.Combat, doctor.Scene.Phase);
         Assert.Equal((FixedSingle)32, doctor.Health);
         Assert.Equal(new Vector(2768, 1192), doctor.Origin);
@@ -99,5 +105,11 @@ public sealed class DoctorDopplerStageTests
         Assert.Equal(DopplerScene.Complete, doctor.Scene.Phase);
         Assert.False(doctor.Exploding || doctor.Flash.Active);
         Assert.True(engine.Player.StageExitActive);
+        for (int i = 0; i < 90; i++)
+        {
+            stage.Tick();
+            Assert.True(doctor.Alive && doctor.Visible && !doctor.MarkedToRemove);
+        }
+        Assert.DoesNotContain((OriginalGame.X3, (byte)0x24), music);
     }
 }

@@ -5430,7 +5430,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         // Retain the existing host music and departure policy. The room
         // timeout is independent of the player pose and departure clocks.
-        PlayVictorySound();
+        if (Boss?.PlayStageClearMusic != false) PlayVictorySound();
         DoDelayedAction((int) (6.5 * 60), killer.DepartAfterVictory);
     }
 
