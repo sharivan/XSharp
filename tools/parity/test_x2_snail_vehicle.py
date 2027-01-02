@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from annotated_routines import load_game
 import native_layouts as layouts
 from test_x2_bank01_pickups import foreground
-from test_x2_bank03_rabbit import ARMOR, PILOT, boarding_samples, hit, step
+from test_x2_bank03_rabbit import ARMOR, PILOT, boarding_samples, hit, mounted, step
 from test_x2_bank08_ice import prepare, signed
 from test_x2_bank08_jump_clearance import update
 
@@ -54,6 +54,26 @@ class CrystalSnail(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.image = load_game("X2")
+
+    def test_landing_pulse_reaches_the_half_speed_background_after_camera_motion(self):
+        from native_probe import M
+        p = mounted(self.image)
+        p.d = ARMOR
+        for offset, value, size in ((2, 24, 2), (16, 0, 1), (43, 4, 1), (54, 0, 2), (58, 0, 2)):
+            p.put(ARMOR + offset, value, size)
+        p.run(0x038569)
+        self.assertIn(0x08DFB2, p.trace)
+        for tick in range(10):
+            p.d = 0x1E58
+            y = 1174 + tick
+            p.put(0x1E60, y, 2)
+            p.run(0x00E135)
+            p.d = 0x1E98
+            p.p &= ~M
+            p.put(p.d + 12, 0, 2)
+            p.run(0x00E085)
+            pulse = int(tick in (1, 3, 5, 7))
+            self.assertEqual((p.word(0x1E60), p.word(0x1EA0)), (y + 2 * pulse, y // 2 + pulse))
 
     @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_RABBIT_SHAFT"), "Requires paired --shaft observations")
     def test_rabbit_shaft_displays(self):

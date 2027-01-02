@@ -216,12 +216,14 @@ public sealed class X2CrystalBridgeStageTests
         {
             TickShaft(stage, n);
             int display = n + 1;
-            if (display == 2204 || display is >= 2233 and <= 2245 or >= 2262 and <= 2269 or >= 2295)
+            if (display == 2204 || display is >= 2233 and <= 2245 or 2255 or 2256 or >= 2258 and <= 2261 or >= 2262 and <= 2269 or >= 2295)
                 screen.AppendData(raster.Present());
             string? expected = display switch
             {
                 2204 => "e5629ef215eab20e3f6689dd7ef35a319c7e3f181ecf69bbaa3de342417ba67e",
                 2245 => "f9de26891dd58d675de3bf9bdbba7656a1f8a00503fe6f6e8a83bbaad7506dba",
+                2256 => "9d3a3a08dec2de6a5f8fb2596f97bad17731eac9ad1f25676e24815b1878cdd7",
+                2261 => "b384acc779e79825123d439484f5faa9376d08b8673f480d2a469afd586b31ce",
                 2269 => "1b56696958566e07f5f8b7a1c9aa0e801e84bb90c55060ea18ce8a3e59df37e0",
                 2314 => "892bb155447ca1227a06d97bb35cc0509414c364f540faa796502153123d1824",
                 _ => null

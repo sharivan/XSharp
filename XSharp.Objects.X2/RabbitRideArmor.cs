@@ -50,6 +50,8 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
     public bool PublishesEventScroll => true;
     public bool CameraShakeActive => landingShake.Active;
     public Vector CameraShakeOffset => new(0, landingShake.Offset);
+    // $00:E085 halves the result of the $00:E135 landing pulse for BG2.
+    public Vector GetBackgroundShakeOffset(Vector foreground) => new(0, foreground.Y / 2);
     public OriginalGame WeaponGame => OriginalGame.X2;
     public byte NativeWeaponIndex => Control.PunchKind;
     public WeaponAttackIdentity AttackIdentity => new("ride_armor",
