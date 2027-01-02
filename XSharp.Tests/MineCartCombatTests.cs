@@ -28,6 +28,35 @@ public partial class CommonEnemyIntegrationTests
         public override bool PlayNativeDamageSound(Sprite attacker, FixedSingle damage) => true;
     }
 
+    [Theory]
+    [InlineData(-1, 0, 2)]
+    [InlineData(1, 0, 2)]
+    [InlineData(-1, 1, 0)]
+    [InlineData(1, 1, 0)]
+    public void ParkedMineCartSpikesUseBothInclusiveOuterEdges(int side, int gap, int damage)
+    {
+        var cart = PlaceMineCart(1774, 2394);
+        PrepareEnemyExplosion();
+        Get<Dictionary<string, int>>("precachedSoundsByName")["X Hurt"] = 0;
+        for (int i = 0; i < 4; i++) StepCart(cart);
+        var player = engine.Player;
+        var edge = side < 0 ? player.Hitbox.Right : player.Hitbox.Left;
+        player.Origin += new Vector(cart.Origin.X + side * (31 + gap) - edge,
+            cart.Origin.Y + 1 - player.Hitbox.Center.Y);
+        StepCart(cart);
+        Assert.Equal(32 - damage, player.Health.Floor());
+        StepCart(cart);
+        Assert.Equal(32 - damage, player.Health.Floor());
+    }
+
+    [Fact]
+    public void MineCartDeckRemainsSafeAboveTheSpikes()
+    {
+        var cart = BoardCart(100, 175);
+        for (int i = 0; i < 8; i++) StepCart(cart);
+        Assert.Equal(32, engine.Player.Health.Floor());
+    }
+
     [Fact]
     public void MineCartAttackFollowsTheEmptyMovingCartAndHonorsEnemyProtection()
     {

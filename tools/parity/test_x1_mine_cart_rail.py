@@ -38,7 +38,7 @@ def cart(image, index):
     return p
 
 
-def turn(p, t):
+def turn(p, t, stop=()):
     select(p, B)
     for address in (0xA3, 0xA5, 0xA6, 0x1F25, *range(0xE8, 0xEE)):
         p.put(address, 0)
@@ -50,7 +50,7 @@ def turn(p, t):
     p.put(B + 36, y, 2)
     p.put(0x0CA1, p.word(P + 5), 2)
     p.put(0x0CA3, p.word(P + 8), 2)
-    p.run(0x8897BA, hooks={0x8088A2: lambda _: None}, limit=6500)
+    p.run(0x8897BA, stop=stop, hooks={0x8088A2: lambda _: None}, limit=6500)
 
 
 def trip(image, index, visits):
@@ -78,6 +78,22 @@ class MineCartRail(unittest.TestCase):
                 turn(p, t)
                 self.assertEqual(motion(p, B), (x * 256, (resting if t else spawn) * 256, 0, 0))
                 self.assertEqual((p.byte(B + 2), p.byte(B + 43)), (0, 4 if t else 0))
+
+    def test_parked_cart_spikes_reach_player_contact_but_not_the_rider(self):
+        image = asm.load_game("X1")
+        for dx, dy, hit in ((-38, -4, False), (-37, -4, True), (37, -4, True),
+                            (38, -4, False), (36, -18, True), (36, -19, False),
+                            (36, 22, True), (36, 23, False), (0, -23, False)):
+            p = cart(image, 24)
+            for t in range(4):
+                turn(p, t)
+            p.put(0x0C32, 0)
+            p.put(P + 5, p.word(B + 5) + dx, 2)
+            p.put(P + 8, p.word(B + 8) + dy, 2)
+            turn(p, 4, stop=(0x849D07,))
+            self.assertEqual(p.pc == 0x849D07, hit, (dx, dy))
+            if hit:
+                self.assertEqual(p.byte(B + 38), 2)
 
     def test_first_trip(self):
         self.assertEqual(list(trip(asm.load_game("X1"), 1, 411)), REFERENCE.read_text().splitlines())

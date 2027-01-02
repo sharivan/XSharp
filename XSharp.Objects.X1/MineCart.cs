@@ -155,6 +155,18 @@ public sealed class MineCart : OriginalObjectSprite, INativeWeaponAttack
         else if (riding)
             Engine.Player.Origin += delta.YVector;
         hadRider = riding;
+
+        // $88:9869 checks both $86:CE4D/$CE51 spike boxes after moving
+        // the rider. They also apply while parked, independently of attack 1B.
+        if (Engine.Player is { Alive: true, Dying: false, NoClip: false, MarkedToRemove: false } player)
+        {
+            var box = player.Hitbox;
+            var center = PixelOrigin;
+            if (box.Top.Floor() <= center.Y + 7 && box.Bottom.Floor() >= center.Y - 5 &&
+                (box.Left.Floor() <= center.X - 21 && box.Right.Floor() >= center.X - 31 ||
+                 box.Left.Floor() <= center.X + 31 && box.Right.Floor() >= center.X + 21))
+                Hurt(player, 2);
+        }
     }
 
     private void Move() =>
