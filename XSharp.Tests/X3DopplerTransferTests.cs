@@ -19,23 +19,38 @@ namespace XSharp.Tests;
 public sealed class X3DopplerTransferTests
 {
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void BusterActivatesTheCentralDispenser(bool slots)
+    [InlineData(true, OriginalGame.X3, 26)]
+    [InlineData(false, OriginalGame.X3, 26)]
+    [InlineData(true, OriginalGame.X3, -26)]
+    [InlineData(true, OriginalGame.X2, -26)]
+    [InlineData(false, OriginalGame.X1, 26)]
+    public void BusterActivatesTheCentralDispenser(bool slots, OriginalGame buster, int offset)
     {
-        using var stage = new PackagedStage(slots, nativeCameraBounds: true);
+        using var stage = new PackagedStage(slots, nativeCameraBounds: true)
+        {
+            ProfileOverride = PlayerProfile.X3 with
+            {
+                Buster = buster switch
+                {
+                    OriginalGame.X1 => BusterProfile.X1,
+                    OriginalGame.X2 => BusterProfile.X2,
+                    _ => BusterProfile.X3
+                }
+            }
+        };
         stage.LoadX3(12, 1, levelTest: true);
         var game = stage.Game;
         ReachFloor(stage);
         var player = game.Player;
-        player.Origin = (906, 1167);
+        if (offset < 0) game.EquipArmor(ArmorLoadout.FromParts((ArmorParts)15, OriginalGame.X3));
+        player.Origin = (880 + offset, 1167);
         player.Velocity = Vector.NULL_VECTOR;
         game.Camera.SetOrigin((880, 1152), false);
         for (int i = 0; i < 12; i++) stage.Tick();
         var dispenser = Assert.Single(game.Entities.OfType<WeaponDispenser>(), d => d.Alive && d.Visible);
         Assert.Equal((880, 1151), (dispenser.Origin.X.Floor(), dispenser.Origin.Y.Floor()));
         Assert.DoesNotContain(game.Entities.OfType<XSharp.Engine.Entities.Items.Item>(), item => item.Alive);
-        stage.Tick(Keys.LEFT);
+        stage.Tick(offset < 0 ? Keys.RIGHT : Keys.LEFT);
         stage.Tick(Keys.SHOT);
         for (int i = 0; i < 12; i++)
         {

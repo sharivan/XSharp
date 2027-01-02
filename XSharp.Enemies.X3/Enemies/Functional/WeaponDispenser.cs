@@ -167,14 +167,28 @@ public sealed class WeaponDispenser : Enemy, IX3WeaponTarget, IX3RoomDoorLock
     // empties. The controller remains allocated and no longer takes hits.
     protected override bool OnBreak() => false;
 
+    private static bool TryColumn(Sprite attacker, out byte column)
+    {
+        // A visiting Buster's charged ID belongs to its own game.
+        // In X3, e.g. column 2 would incorrectly dispense an extra life.
+        column = attacker switch
+        {
+            INativeWeaponAttack { WeaponGame: OriginalGame.X3, UsesOriginalWeaponDamage: true } native => native.NativeWeaponIndex,
+            BusterWeapon { BusterKind: PlayerWeaponKind.Lemon } shot => (byte)(shot.IsDashBuster ? 6 : 0),
+            BusterWeapon { BusterKind: PlayerWeaponKind.SemiCharged } => 1,
+            BusterWeapon { BusterKind: PlayerWeaponKind.Charged } => 3,
+            _ => byte.MaxValue
+        };
+        return column < X3EnemyDamageData.Receiver02.Length;
+    }
+
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) =>
-        X3EnemyDamage.TryReceiver02(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
+        damage > 0 && TryColumn(attacker, out byte column)
+            ? X3EnemyDamageData.Receiver02[column] : base.GetWeaponDamage(attacker, damage);
 
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
-        if (!checking || damage <= 0 || attacker is not INativeWeaponAttack
-            { WeaponGame: OriginalGame.X3, UsesOriginalWeaponDamage: true, NativeWeaponIndex: var column } ||
-            column >= X3EnemyDamageData.Receiver02.Length)
+        if (!checking || damage <= 0 || !TryColumn(attacker, out byte column))
             return false;
         if (X3EnemyDamageData.Receiver02[column] == 0) return false;
         if (ready) return base.OnTakeDamage(attacker, ref damage);
@@ -197,8 +211,7 @@ public sealed class WeaponDispenser : Enemy, IX3WeaponTarget, IX3RoomDoorLock
 
     protected override void OnDamaged(Sprite attacker, FixedSingle damage)
     {
-        if (damage <= 0 || !checking || !ready || attacker is not INativeWeaponAttack attack) return;
-        byte column = attack.NativeWeaponIndex;
+        if (damage <= 0 || !checking || !ready || !TryColumn(attacker, out byte column)) return;
         armed = true;
         delay = 120;
         SetFlash(true);

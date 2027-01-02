@@ -272,6 +272,7 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
             Engine.PlaySound(2, "Big Hit", true);
         else if (attacker is not Weapon && attacker is not INativeWeaponAttack && Health > 0)
             Engine.PlayCommonSound(XSharp.Engine.Players.CommonAudioAction.BossDamage, SoundGame, "Nonlethal weapon damage", GetType().FullName, NativeDamageCommand);
+        if (Health <= 0) return;
         MakeInvincible(InvincibilityFrames);
 
         if (!Exploding)
@@ -719,7 +720,8 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
 
     public void Die()
     {
-        Invincible = true;
+        // Zero HP already excludes additional hits. Scripted defeats may leave HP.
+        Invincible = Health > 0;
         if (!KeepVelocityOnDefeat)
             Velocity = Vector.NULL_VECTOR;
         if (!ControlsDefeatEffects)

@@ -207,6 +207,14 @@ class X3BossDefeatTests(unittest.TestCase):
                                  (0x0181, 60, 2, 8))
                 self.assertNotIn(0x04CF5C, q.trace)
                 p.put(BODY + 39, 1)
+                # A lethal pellet never installs the surviving receiver's 60.
+                # A stale byte can survive in the retired receiver's storage.
+                for prior in (0, 19):
+                    dead = deepcopy(p)
+                    dead.put(BODY + 55, prior)
+                    strike(dead, actor)
+                    self.assertEqual(dead.byte(BODY + 39) & 127, 0)
+                    self.assertEqual(dead.byte(BODY + 55), prior)
                 site = CASES[actor][1]
                 p.run(site, stop=(site + 4,), limit=1500)
                 self.assertEqual((p.d, p.db, p.a & 255, p.p, p.m, p.ix), (BODY, 6, 255, 0xB1, 8, 8))

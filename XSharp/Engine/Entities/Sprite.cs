@@ -395,8 +395,7 @@ public abstract partial class Sprite : Entity, IRenderable
         get => health;
         set
         {
-            health = value;
-            OnHealthChanged(health);
+            SetCurrentHealth(value);
 
             if (health == 0)
                 Break();
@@ -1231,8 +1230,22 @@ public abstract partial class Sprite : Entity, IRenderable
         ApplyHurt(victim, damage, true);
     }
 
+    private void SetCurrentHealth(FixedSingle value)
+    {
+        health = value;
+        if (value <= 0 && this is Enemies.Enemy)
+        {
+            // Accepted follow-ups may kill through an earlier damage timer.
+            // Health observers and the attacker's hit callback see the same state.
+            if (invincibilityFrames > 0) Invincible = false;
+            if (blinkFrames > 0) Blinking = false;
+        }
+        OnHealthChanged(value);
+    }
+
     public void MakeInvincible(int frames = 0, bool blink = false)
     {
+        if (frames > 0 && health <= 0 && this is Enemies.Enemy) return;
         invincible = true;
         invincibilityFrames = frames;
         invincibilityFrameCounter = 0;
@@ -1243,6 +1256,7 @@ public abstract partial class Sprite : Entity, IRenderable
 
     public void MakeBlinking(int frames = 0)
     {
+        if (frames > 0 && health <= 0 && this is Enemies.Enemy) return;
         blinking = true;
         blinkFrameCounter = 0;
         blinkFrames = frames;
@@ -2420,8 +2434,7 @@ public abstract partial class Sprite : Entity, IRenderable
             if (h < 0)
                 h = 0;
 
-            victim.health = h;
-            victim.OnHealthChanged(h);
+            victim.SetCurrentHealth(h);
             victim.OnTakeDamagePost(this, damage);
 
             OnHurt(victim, damage);

@@ -28,6 +28,45 @@ public partial class CommonEnemyIntegrationTests
 
     private sealed class OrdinaryBoss : Boss { }
 
+    private sealed class TimedEnemy : Enemy
+    {
+        public TimedEnemy() { Alive = true; Health = 32; }
+        protected override bool OnBreak() => false;
+        protected override void OnDamaged(Sprite attacker, FixedSingle damage) => MakeInvincible(12, blink: true);
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    public void LethalContactClearsProtectionBeforeCallbacks(bool boss, bool priorHit)
+    {
+        PrepareSlidameDestruction();
+        Get<Dictionary<string, int>>("precachedSoundsByName")["Big Hit"] = 0;
+        Enemy target = boss ? PelletTarget(typeof(OrdinaryBoss)) : new TimedEnemy();
+        var shot = new MeasuredPellet();
+        shot.Arm(false);
+        if (priorHit)
+        {
+            shot.Hurt(target, 1);
+            Assert.True(target.Invincible && target.Blinking);
+        }
+        int callbacks = 0;
+        void Check(Sprite actor)
+        {
+            Assert.Equal((FixedSingle)0, actor.Health);
+            Assert.False(actor.Invincible);
+            Assert.False(actor.Blinking);
+            callbacks++;
+        }
+        target.HealthChangedEvent += (actor, _) => Check(actor);
+        shot.HurtEvent += (_, actor, _) => Check(actor);
+        shot.HurtAfterAcceptedContact(target, target.Health);
+        Check(target);
+        Assert.Equal(3, callbacks);
+    }
+
     private static Boss PelletTarget(Type type)
     {
         // Start immediately before a vulnerable weapon pass. Leave the actual
