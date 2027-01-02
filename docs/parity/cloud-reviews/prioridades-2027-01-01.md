@@ -5,6 +5,60 @@ As verificações de CPU usam os recursos locais. A reprodução automatizada
 do motor permanece muda. O [índice](indice-2027-01-01.md) mantém as demais
 pendências, inclusive a associação entre B68 e B240.
 
+## B62 e B205 · alarme, chuva, neblina e sol
+
+No relato de 01/01, o LevelSandbox no modo automático usava Direct3D 11
+na GeForce GTX 770M com VSync desligado. A imagem da chuva marca 41,26 FPS
+(24,24 ms). O alerta vermelho também provoca a queda. Os dois caminhos
+passam pelo SDL. A otimização de soma vermelha do Direct3D 9 não cobre
+o Direct3D 11. B227 permanece separado.
+
+O motor criava a textura da cena com a projeção padrão de 1024 × 896,
+mesmo em janelas de outros tamanhos. Os mapas e grupos OBJ elegíveis
+passavam por leitura síncrona da textura, composição de cores e reenvio.
+No sol há também a amostra do mapa adjacente. A grade da chuva já era
+256 × 224. A repetição ocorria nas camadas às quais ela era aplicada.
+
+Agora o SDL (Direct3D 11 e OpenGL) cria a cena, a apresentação atrasada
+de X2 e os alvos intermediários em 256 × 224 com escala interna 1.
+A projeção para o tamanho da janela e a opção de filtro ficam na saída.
+Ao ler um estado anterior, o valor de escala não aumenta os alvos do SDL.
+O campo segue no arquivo para os outros drivers. A alteração vale nas três
+séries. Verificar também menu, HUD, água e distorção vertical em Windows.
+
+Cada transferência BGRA completa cai de 917.504 para 57.344 amostras,
+ou de 3.670.016 para 229.376 bytes. São 93,75% menos bytes em cada sentido.
+A quantidade de sincronizações com a GPU permanece a mesma. B63 continua
+em aberto para os shaders. A redução de bytes não é uma medição de FPS.
+
+`X2WeatherPassTests` compara as quatro configurações no compositor da fase
+com pixels controlados, incluindo transparência e a borda direita do sol.
+Cada envio em 256 × 224, 1024 × 896 e 937 × 701 conserva a grade nativa
+e equivale pixel a pixel à composição anterior repetida em 4×.
+`X2AlarmPassTests` e `CentipedeAlarmTraceTests` cobrem a sequência do alarme
+e os dois caminhos de soma vermelha. Esses testes usam dispositivos simulados.
+
+Medição isolada em Linux, .NET 9 Release, compilação em camadas desligada.
+Foram 30 aquecimentos e 101 chamadas cronometradas por condição de
+`SnesWindowColorFrame.Apply` em BG1. A entrada repete o mesmo texel em
+4×, com um padrão de tons de cinza e transparência a cada sete níveis.
+O subplano sintético de chuva e neblina usa cinza $50 com uma lacuna
+a cada cinco pixels. O alarme usa vermelho 15 e o sol usa (11,11,5).
+A mediana em milissegundos por passagem foi de 0,160 para 0,010 no
+alarme, 1,873 para 0,687 na chuva, 1,814 para 0,705 na neblina e
+1,533 para 0,608 no sol. Exclui preparo do mapa, deslocamento do sol,
+transferências, espera pela GPU e apresentação.
+
+Em Windows, repetir no mesmo adaptador, driver, filtro e VSync, em Release.
+Medir separadamente o trecho seco e cada clima na mesma plataforma de Sponge.
+Em Centipede medir o corredor vazio, a varredura e uma rampa completa.
+Registrar mediana e percentil 95 em ms por quadro, tamanho de janela e
+leituras. Repetir em 1×, 4× e em janela redimensionada. Observar se a
+composição respeita as prioridades dos sprites e se a apresentação cabe
+nos 16,67 ms. Se persistir a queda, medir a espera de SDL_RenderReadPixels
+por camada e comparar com a composição em shader sem leitura. Faltam os
+tempos no dispositivo e a validação visual do filtro.
+
 ## B206 e B207 · cano e clima de Wire Sponge
 
 O vento de [B206](b206-sponge-pipe.md) tira meio pixel da posição de X
@@ -195,9 +249,33 @@ de cada queda com a origem correspondente nos dois modos de alocação.
 A verificação independente com as sementes da CPU mantém os X da
 tabela e confere os mapas 275, 270 e 271 em três fileiras sucessivas.
 
-B233 passa a entrega com limites. B66 continua parcial. Conferir a
-sequência completa no motor, sobretudo a ordem de captura
-pela mira, a concorrência de projéteis e os limites da câmera.
+B233 passa a entrega com limites. B66 continua parcial.
+
+### Percurso a partir do checkpoint 1
+
+A CPU e o motor percorrem as mesmas entradas, com semente $634B e relógio
+inicial zero apenas na preparação. `test_x2_scanner_blocks.py --replay` e
+`X2CentipedeBlockStageTests.CheckpointOneAlarmsFallingBlocksAndScans`
+conferem um resumo SHA-256 das 666 visitas de 36 a 701. Para cada visita
+entram X, Y, esquerda e topo da câmera e RNG em palavras little-endian,
+seguidos por HP, capturas, alarmes, relógio e número de blocos ativos em
+bytes e os pares de coordenadas dos blocos em palavras ordenadas.
+
+O Scrambler resolve o contato após se mover (t133) e preserva +$2F
+após sondar o terreno em $02:B550. Os alarmes ocorrem em 186, 227,
+259 e 260. A primeira alocação em 403 também avança na visita de criação.
+A caixa dos blocos inclui a borda no contato de 435. As quebras em 449 e
+485 usam a posição pedida antes da correção horizontal e respeitam a
+invulnerabilidade de X. Na captura pela mira a câmera fica em X 4139,
+o contador marca um em 602 e X sai com 14 HP em 618. Os dez testes
+de CPU incluem a repetição da rota.
+
+Retomar em 702. Depois do pouso em 700 e do pedido de salto com dash
+em 701, a CPU chega a X 4518 e o motor a 4520. Comparar os valores
+horizontais 376 e 885 a partir de $08:BBB8, $08:99B9 e $08:B9C8.
+A segunda captura ficou em 1555 na CPU e 1505 na execução observada
+do motor. Ainda conferir a carga, a disputa por vagas, as demais miras
+e a duração da proteção. O contador de proteção não entra no resumo.
 
 ## B237 · teletransporte de Magna Centipede
 
@@ -269,12 +347,26 @@ transferência e os cruzamentos com os sprites.
 
 ## B307 · esteira de Flame Mammoth
 
-Em teste. O [roteiro da fábrica](b307-factory-chute.md) contém as
-coordenadas, os testes de pressão e as alturas de apoio. Agora os
-nove testes de referência também fixam a trajetória das duas variantes
-em cada uma das três saídas. São 2.775 visitas ativas. Excluir a visita
-que libera cada espaço. Para comparar o motor, usar os seis resumos
-de `test_x1_factory_chute.py` na ordem 55/0, 55/1, 57/0, 57/1, 60/0, 60/1.
+As nove saídas da fase 04 entram pelo evento de tipo 2, ID $1C.
+As seis iniciais, em Y 523, usam parâmetro 3 e tentam nova emissão
+após 143 atualizações elegíveis. As três da região das prensas, em
+Y 265, usam parâmetro 0 e intervalo de 240. O temporizador espera
+enquanto a separação em qualquer eixo for menor que 40 ou houver quatro
+objetos ativos. Se o banco de inimigos estiver cheio ao tentar emitir,
+consome o intervalo sem sortear a variante. Ao retornar com a câmera,
+o marcador recupera o parâmetro original.
+
+O [roteiro da fábrica](b307-factory-chute.md) descreve a região das
+prensas. Para as seis saídas anteriores, a rotina `entrance` em
+`native_x1_factory_chute.py` admite uma coluna por vez com a câmera
+128 pixels à esquerda do marcador em Y 512. X fica 104 pixels à
+esquerda em Y 680. Os dois valores iniciais de sorteio são os mesmos
+da região das prensas. Acompanhar cada variante até a segunda emissão,
+incluindo a atualização 143. São 1.716 visitas, além das 2.775 dos
+seis percursos com prensa. Os 18 resumos conferem com o motor na
+geometria empacotada. A comparação de trajetória fornece o instante
+da compressão. O teste de integração verifica esse instante em separado,
+com o objeto e a prensa se movendo livremente.
 
 Cada visita usa 17 bytes. Gravar a fase, X e Y em três bytes cada
 (fração antes do inteiro), as duas velocidades em palavras, o atributo,
@@ -282,13 +374,18 @@ o grupo, a pose sem o bit alto, o material e o ponteiro de colisão em
 dois bytes. Todas as palavras têm o byte menos significativo primeiro.
 O registro distingue a conversão de colisão da troca de pose posterior.
 
-O próximo passo é ligar os três marcadores de tipo 2, $1C, parâmetro 0,
-ao banco de eventos. Não alterar os seis marcadores de parâmetro 3
-sem conferir a outra região. A parte móvel de ID $2A usa os grupos
-$42 e $45. Ambos quicam por oito visitas. A variante 0 passa 53
-visitas abrindo antes do disparo. A outra já pode servir de apoio
-durante a queda. Verificar a integração com as prensas de B308, o
-dano na queda, a reativação e a disputa pelos espaços de inimigo.
+Repetir os dez testes de `test_x1_factory_chute.py` com a imagem local.
+No motor, executar `X1FactoryChuteTests`, `X1Compressor`, `CompressorMotion`
+e `CompressorSource`. Passaram 63 casos. O teste de integração confere
+os quatro disparos, a visibilidade das duas variantes e os três tempos
+de cada prensa na tabela de referência. X acompanha a carga em Y 380 e
+pode saltar das duas laterais. Os testes de câmera cobrem a margem de
+64 pixels e a saída a 65, com e sem limite de espaços.
+
+Falta conferir a passagem completa desde a entrada, a ordem com vários
+objetos sob uma prensa, o dano sob uma carga em queda, os efeitos de
+impacto e a cor ao cair no material $33. A comparação dos atributos
+não confirma o resultado final de cor no dispositivo.
 
 ## B309 · inimigo da escada de Flame Mammoth
 
@@ -578,9 +675,10 @@ antes de montar os quadros. Foi removido o segundo deslocamento de
 a câmera em cada prensa, com X sem colisão. Mede o último pixel opaco
 e o limite da colisão em Y 310 no repouso. A borda termina em 431 nas
 posições X 4576 e 5232 na visita 43 e em 399 nas posições 4818 e 4978
-na visita 39. As esteiras começam em 432 e 400. Falta o contato com o
-[ator $2A de B307](b307-factory-chute.md), que pode levantar o impacto
-seis pixels. Conferir a subida e a descida com passageiro.
+na visita 39. As esteiras começam em 432 e 400. Com o
+[ator $2A de B307](b307-factory-chute.md), as prensas em 4576, 4818 e
+4978 param seis pixels antes. Os pivôs terminam em Y 361, 329 e 329
+para as duas variantes. Conferir a subida e a descida com passageiro.
 
 ## B326 · Dodge Blaster perto da escada de Kuwanger
 

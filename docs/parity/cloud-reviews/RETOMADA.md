@@ -43,10 +43,19 @@ No lote das 23h UTC a regressão geral e as repetições cobriram
 27.725 casos aprovados e seis sem dados. Após corrigir o cadastro de
 B290 e ligar a sala de B233, passaram o grupo X2 (4.671) e mais 337
 casos relacionados. Os scripts de retomada e o espelho com 5.200
-arquivos foram conferidos. Próxima frente de jogabilidade, a esteira
-de Mammoth em [B307](prioridades-2027-01-01.md), com verificação do
-contato de B308 e das seis trajetórias. Em seguida, seguir as lacunas
-de partida em B66, B289 e os demais IDs. As demos continuam por último.
+arquivos foram conferidos. Publicação confirmada em `07ac1c949` e
+`1fcd084`. As demos continuam por último.
+
+Virada para 02/01 UTC. [B62 e B205](prioridades-2027-01-01.md)
+agora usam o alvo nativo no SDL para o alarme de Centipede e os três
+climas de Sponge. Medir em Windows na GTX 770M, Direct3D 11, VSync
+desligado. A prioridade seguinte é a ação $36 de X1, solicitada
+pelo soco na parede de Mandrill, pelo pouso de Mammoth e pela base
+de D-Rex. Conferir [a rotina do jogador](../native-code/x1/x1-shared-81923f.md)
+e repetir `test_x1_player_stagger.py`. Os 24 controles de CPU e pesquisa
+passaram. Os emissores consultam contatos diferentes. O jogador precisa
+integrar o impulso e o quique antes da espera. Para B66 continuar na
+visita 702. Em seguida rever B289 e as demais lacunas de jogo.
 O [balanço](balanco-2027-01-01.md) descreve os ajustes nos testes
 de áudio de X2 e na paleta da fábrica de X1.
 
@@ -66,10 +75,10 @@ de Vile. Para B331 ainda falta repetir o percurso desde a base
 da escada com disputa por espaços.
 Na [B233](prioridades-2027-01-01.md), a sala de Centipede recebe
 o evento 59, as quedas e as cópias de mapa. Passaram as cinco poses
-e seis pousos na entrada direta nos dois modos. Na B66, comparar as
-três miras, os disparos e as pausas durante a descida normal.
-Na [B307](b307-factory-chute.md), implementar o emissor das duas
-plataformas e conferir a interação com B308.
+e seis pousos na entrada direta nos dois modos. Na B66, conferidas 666 visitas na descida
+normal até depois da primeira mira. Na [B307](prioridades-2027-01-01.md),
+as 18 trajetórias e a interação com três prensas foram testadas.
+Rever dano por baixo, efeitos e disputa por vagas em percurso completo.
 
 O [lote das 20h UTC](prioridades-2027-01-01.md) cobre as plataformas
 e as janelas do aeroporto (B310–B312), a bolha e a derrota de Thunder
