@@ -21,6 +21,8 @@ namespace XSharp.Engine;
 
 public abstract partial class SdlEngine : BaseEngine
 {
+    // SetRenderTarget scales the final quad to the actual output size.
+    protected override bool UsesNativeStageSize => true;
     protected override bool SupportsSnesColorComposition => true;
     protected override ITexture CreateBlendTarget(int width, int height)
         => Device.CreateTexture(width, height, Format.A8R8G8B8, true);

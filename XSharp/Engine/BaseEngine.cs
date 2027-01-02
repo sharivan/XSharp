@@ -670,6 +670,21 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         set;
     } = Color.Black;
 
+    // The presentation size belongs to the window. Backends with a
+    // separate output projection can rasterize the entire frame, including
+    // color math, scanlines and intermediate targets, on the console grid.
+    protected virtual bool UsesNativeStageSize => false;
+
+    internal void ConfigureStageScale(FixedSingle scale)
+    {
+        if (UsesNativeStageSize)
+        {
+            StageSize = SCREEN_SIZE;
+            DrawScale = 1;
+        }
+        else DrawScale = scale;
+    }
+
     public Vector StageSize
     {
         get;
@@ -1016,7 +1031,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         loadingLevel = true;
 
-        DrawScale = DEFAULT_DRAW_SCALE;
+        ConfigureStageScale(DEFAULT_DRAW_SCALE);
         UpdateScale();
 
         World = new MMXWorld(32, 32);
@@ -4599,7 +4614,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         gameOver = serializer.ReadBool();
         paused = serializer.ReadBool();
 
-        DrawScale = serializer.ReadFixedSingle();
+        ConfigureStageScale(serializer.ReadFixedSingle());
 
         BackgroundColor = Color.FromAbgr(serializer.ReadInt());
         Running = serializer.ReadBool();
@@ -4907,7 +4922,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         serializer.WriteBool(gameOver);
         serializer.WriteBool(paused);
 
-        serializer.WriteFixedSingle(DrawScale);
+        // Keep existing states portable to hosts using the legacy projection.
+        serializer.WriteFixedSingle(UsesNativeStageSize ? DEFAULT_DRAW_SCALE : DrawScale);
 
         serializer.WriteInt(BackgroundColor.ToAbgr());
         serializer.WriteBool(Running);
