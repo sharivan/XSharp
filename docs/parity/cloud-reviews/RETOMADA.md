@@ -9,6 +9,7 @@ do ZIP de transferência e do histórico da conversa anterior.
 **Retomada de 02/01/2027.** Ler o [suplemento em ordem de envio](prioridades-2027-01-02.md).
 O suplemento descreve o atordoamento em X1, o elevador e a fuga de Vile,
 Press Disposer, Volt Kurageil, Goliath, Doctor Doppler, o Splash Jump e as duas chamas no poço de Serges.
+A [continuação](prioridades-2027-01-02.md#continuação-dos-relatos-de-0201) acompanha chuva, paleta, pilares, pulso, ataques e áudio de Vile e o fade de Doppler.
 A meta segue ativa com publicação de hora em hora no início da hora UTC.
 
 Consulte também o [relatório de correções e pendências de 01/01](balanco-2027-01-01.md)
@@ -57,7 +58,12 @@ climas de Sponge. Medir em Windows na GTX 770M, Direct3D 11, VSync
 desligado. A ação $36 de X1 já integra o impulso e o quique de X.
 Conferir [a rotina do jogador](../native-code/x1/x1-shared-81923f.md)
 e repetir `test_x1_player_stagger.py` ao alterar a pose de recuo.
-Para B66, o ponto de retomada é a visita 702.
+Para B66, [o avanço de 02/01](prioridades-2027-01-02.md#b66-e-b233--sala-dos-monitores)
+cobre até a visita 3064, inclusive a proteção e a carga na primeira captura.
+Na B64 os bancos 4 e 5 foram conferidos com a arte. Na B72 conferir
+[os novos limites e os contatos](../x2-snail-cliff-follow.md).
+Para retomar, verificar as demais rotas de câmera e a composição
+do cristal na outra parede em B73. Manter as análises de demos por último.
 O [balanço](balanco-2027-01-01.md) descreve os ajustes nos testes
 de áudio de X2 e na paleta da fábrica de X1.
 
@@ -77,8 +83,8 @@ de Vile. Para B331 ainda falta repetir o percurso desde a base
 da escada com disputa por espaços.
 Na [B233](prioridades-2027-01-01.md), a sala de Centipede recebe
 o evento 59, as quedas e as cópias de mapa. Passaram as cinco poses
-e seis pousos na entrada direta nos dois modos. Na B66, conferidas 666 visitas na descida
-normal até depois da primeira mira. Na [B307](prioridades-2027-01-01.md),
+e seis pousos na entrada direta nos dois modos. Na B66, a rota sem a extensão de dash
+confere por 3.029 visitas até os primeiros disparos de Raider Killer. Na [B307](prioridades-2027-01-01.md),
 as 18 trajetórias e a interação com três prensas foram testadas.
 Rever dano por baixo, efeitos e disputa por vagas em percurso completo.
 

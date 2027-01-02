@@ -270,7 +270,10 @@ invulnerabilidade de X. Na captura pela mira a câmera fica em X 4139,
 o contador marca um em 602 e X sai com 14 HP em 618. Os dez testes
 de CPU incluem a repetição da rota.
 
-Retomar em 702. Depois do pouso em 700 e do pedido de salto com dash
+[Atualização de 02/01](prioridades-2027-01-02.md#b66-e-b233--sala-dos-monitores).
+A divergência em 702 descrita abaixo foi corrigida no controle nativo.
+
+Resultado anterior. Depois do pouso em 700 e do pedido de salto com dash
 em 701, a CPU chega a X 4518 e o motor a 4520. Comparar os valores
 horizontais 376 e 885 a partir de $08:BBB8, $08:99B9 e $08:B9C8.
 A segunda captura ficou em 1555 na CPU e 1505 na execução observada

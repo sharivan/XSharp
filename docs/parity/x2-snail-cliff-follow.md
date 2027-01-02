@@ -76,7 +76,16 @@ the first 140 updates. Before the change only one arrival passed.
 
 ## Scope
 
-The ledge approach still has an earlier difference in player Y.
-The two controlled contacts do not cover every preceding horizontal
-step of the two jumps. Object order, other poses and the other games
-need their own comparisons.
+The January 2 comparison keeps the original vertical digests and adds
+player X, Y, displayed left and top, two subpixels, both sets of limits
+and HP. The record layout is `<4H2B8HB` in `test_x2_snail_passage.py`.
+All 980 records agree. Use the foreground scroll with the pulse for
+this test. The contact test above uses the unshaken camera.
+
+On the ledge, the moving block carries X before the flat floor corrects
+Y to 687 on visit 30. The horizontal limits advance while the open door
+owns the scroll, starting with 4866 on visit 155. On both jump routes
+the slope at visit 266 allows a full step. The next step reaches the
+wall with X fraction 136. On the earlier jump the Refleczer body at
+(4966,638) hits X at (4979,661) on visit 312. The recoil starts on 313.
+Other object orders, poses and games still need separate comparisons.

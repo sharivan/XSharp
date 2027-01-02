@@ -61,7 +61,11 @@ PressDisposerStageTests entra pela porta. Conferir em ordem de relato.
 5. O jato em $13:CE2B seleciona o segundo banco, assim como a gota.
 6. $13:CD51 inibe a nova entrega entre quebra e fim da inundação. O movimento
    e a contagem continuam. O líquido desliga a esteira e as cargas passam a
-   afundar. Conferir na GPU o jato e a emenda com a superfície, além da
+   afundar. Em `test_x3_banks13_3f.py`, as quatro combinações de $7F:CD96
+   e $7F:CD97 passaram no alocador real. Somente (1,0) bloqueia o pedido.
+   Na visita 163 do despejo, a segunda variável passa a 1. O pedido seguinte
+   já pode alocar o inimigo $1B. O teste de fase encontra uma nova carga
+   no teto com o chão inundado. Conferir na GPU o jato e a emenda com a superfície, além da
    temporização das bolhas e fragmentos, ainda sem comparação quadro a quadro.
 
 ## X3 · Doppler II
@@ -198,7 +202,95 @@ a abertura de Stag, os pilares, o catálogo e os dois canos de Serges.
 Ainda cruzar o disparo letal, a publicação da cauda e a passagem de X na
 mesma visita. Também falta comparar as camadas nas duas aproximações.
 
-## Regressão do lote
+## B64 · cores dos Installers
+
+A correção `9a4322dd2` seleciona a paleta 5 para o bloco destrutível
+e a paleta 4 para o comum, inclusive na troca de ocupante do evento 34.
+A conferência de `test_x2_centipede_palettes.py` com a arte habilitada
+aprovou os sete testes. Os quatro índices diferentes mudam 1.088 pixels
+na pose 0. O teste de fase `X2InstallerPlacementTests` verifica as
+16 entradas do bloco instalado nos dois modos. Os Bleckers em X 6320
+e 6382 usam a mesma paleta. A [análise](b64-centipede-palettes.md)
+distingue esse par dos Installers em 6568 e 6616. B64 fica como entrega
+com limites. Falta identificar o par mostrado e conferir a saída final
+na tela durante o alarme.
+
+## B66 e B233 · sala dos monitores
+
+O ensaio começa no checkpoint 1 da fase 05 de X2 com a variante original.
+Sincronizar o relógio de lógica dos atores e da poeira e a semente $634B
+uma vez após READY. A partir daí o teste fornece somente os comandos.
+O resumo anterior de 666 visitas permanece como controle. Sem a extensão
+de dash mantido, conferem 1.619 visitas consecutivas de 36 a 1654. O
+resumo cobre X, Y, câmera, vida, RNG, alarmes, contador de lógica, leituras
+concluídas e a lista de posições dos blocos. Os subpixels dos dois eixos
+e o contador de proteção são conferidos separadamente.
+
+* No primeiro contato após a queda, $08:BB49 ainda lê a ação $08.
+  O salto de 701 leva X a 4518 em 702 com velocidade 376/256.
+  Esperar mais uma visita permite 885/256. O ensaio com a extensão
+  habilitada preserva 4520 e 885/256 na mesma sequência.
+* Em 1137 a nova linha sólida da coluna corrige a lateral de X para
+  5273 + 246/256. O bloqueio zera a retomada rápida da caminhada.
+  No empate de coordenadas inteiras em 1162 o bloco atinge X pela
+  direita. A velocidade passa de 376/256 para −138/256 na visita
+  seguinte. Em 1195 o primeiro passo vale 256/256.
+* A primeira e a terceira mira terminam a leitura em 602 e 1555.
+  A segunda perde X. O contador $0A43 fica em 14 de 512 a 619,
+  chega a zero em 633 e os seis períodos de proteção conferem.
+  A carga congela em 40 quando o disparo começa em 471. A paleta
+  continua alternando. Soltar em 560 consome a carga sem tiro na
+  retomada. Soltar em 625 gera o projétil 01. Pressionar em 540,
+  dentro da captura, só inicia a carga na retomada se o botão
+  continuar pressionado.
+
+Repetir `python -B tools/parity/test_x2_scanner_blocks.py --replay`,
+`X2CentipedeBlockStageTests` e `X2LandingPresentationTests`.
+A etapa seguinte compara 1.298 registros das miras ativas na rotina 2.
+As vagas são 0, 7 e 5. Conferem a estação, o nível de busca e a posição
+de cada mira. Antes da inicialização a CPU pode manter coordenadas
+antigas na vaga, sem desenhá-la. Esses bytes residuais ficam fora do teste.
+
+A continuação até 3064 acrescenta 1.410 visitas e dois períodos de proteção.
+São 3.029 visitas consecutivas no total, incluindo o segundo transporte
+de câmera e a entrada de Raider Killer. A vida cai a seis em 2923 e a
+dois em 3015. No fim X está em (5666,1471), a câmera em (5632,1296)
+e o contador de leituras em dois. O motor aprovou 75 testes direcionados.
+Os quatro de `test_x2_scanner_blocks.py --replay` e os seis de
+`test_x2_scanner_route.py` passaram na CPU, inclusive as variações
+de lotação e as duas ordens de alocação.
+
+B66 passa a entrega com limites. B233 conserva essa categoria. A queda de
+blocos e a perseguição estão presentes na fase. A medição integral usa uma
+rota, um equipamento e a semente indicada. Não cobre todas as combinações de
+armas, vagas ocupadas e gravação e restauração durante a liberação.
+
+## B72 · porta de Crystal Snail
+
+Na fase 06, ponto 2, a [regressão](../x2-snail-cliff-follow.md) compara
+três sequências desde a colocação inicial. Foram 980 visitas com HP,
+posição inteira e fracionária, rolagem exibida e oito limites de câmera.
+As duas aproximações pela esquerda usam saltos nas visitas 313 ou 296.
+
+* À direita, na visita 30, $08:CD3A leva X a 4986 e o piso em $08:D261
+  corrige Y de 689 para 687 na mesma visita. Quando a porta abre em 155,
+  os limites ativos passam a (4866,4866) e os pedidos a (5120,5120).
+* Pela esquerda, na visita 266, completar o passo na rampa ainda deixa
+  espaço para tentar o próximo. A colisão de 267 conserva 136/256.
+  No salto de 296, Refleczer atinge X em 312 antes da correção do terreno.
+  A vida cai de 16 para 14 e o recuo começa na visita seguinte.
+* As diferenças horizontais de três pixels durante o tremor desaparecem ao
+  comparar a rolagem com o efeito aplicado. O teste mantém a conferência
+  vertical anterior e acrescenta a rolagem horizontal.
+
+Passaram 37 testes de motor e 12 de CPU nos arquivos
+`test_x2_snail_passage.py`, `test_x2_snail_cliff.py` e
+`test_x2_snail_door.py`. Os três controles antigos de porta que exigem
+a compilação 999a448e não entraram nessa conta. A porta atual é testada
+nos dois modos por `X2SnailCliffTests`. B72 continua em teste no conjunto
+dos três jogos. Permanecem os demais percursos e a conferência visual.
+
+## Regressão do lote anterior
 
 Antes dos ajustes complementares de B50 e B61, a suíte Release de
 XSharp.Tests executou três grupos sem sobreposição. Passaram 5.339 de
@@ -207,3 +299,48 @@ Nenhum teste falhou. Permanecem seis [capturas externas ausentes](prioridades-20
 Não somar as rodadas direcionadas a essa contagem. Para retomar, conferir
 os casos abertos em ordem, registrar os bloqueios externos e manter as
 análises de demos por último.
+
+## Continuação dos relatos de 02/01
+
+1. **Wire Sponge, chuva na borda.** Reproduzido o falso apoio nas duas
+   ordens de atualização. O vento conserva a coluna anterior ao deslocar
+   meio pixel e resolve a parede antes da queda. O teste de CPU em
+   `test_x2_sponge_pipe.py` compara as bordas 3216, 4000 e 4384 em Y=400.
+   Com deslocamento à esquerda corrige X e continua a cair. Sem o deslocamento
+   registrado, Y volta a 399 com apoio falso. Passaram os dois casos do
+   motor e os quatro de controle no cano. Falta repetir o dash no sandbox.
+2. **Wire Sponge, eletrificação.** O clarão retirava a cor da carga e o corpo
+   permanecia verde. Agora o corpo usa a mesma paleta energizada do gancho
+   nas 600 atualizações seguintes à ativação, incluindo a última com contador
+   zero. Teste na sala verifica também o retorno ao normal. Conferir a cor
+   final na saída gráfica.
+3. **Goliath, pilares.** A abertura termina na pose 21 do grupo $9D.
+   A rotina $05:B65E não avança mais a animação. O teste em Doppler II
+   verifica quadro e posição até a investida, inclusive a ordem das quebras.
+   Passaram 45 testes de Goliath e Vile.
+4. **Pendente, pulso da Goliath.** Implementar os dois efeitos ligados ao
+   projétil em $05:B76D e $01:FD2F, conferir os quatro tamanhos, as duas
+   direções e a oscilação de 34 atualizações. Ver x3-pool-f527-2e.
+5. **Pendente, ataques de Vile.** Separar contato com X da varredura das
+   armas. O fogo em $39:AF5C atualiza a visibilidade em $02:D636 mas
+   continua até o teto em $39:B07B. A bala em $39:B0FE verifica a saída da
+   janela com margem de 32 pixels. Testar câmera de X afastada, retorno
+   ao campo de visão e limites da sala.
+6. **Pendente, áudio de Vile.** O disparo aéreo envia $70. Investigar o
+   banco de efeitos carregado pelo encontro e verificar reprodução.
+7. **Pendente, Doctor Doppler.** Reproduzir o fade da música no último golpe
+   durante o diálogo, mantendo a ausência da fanfarra.
+8. **Pendente, saída de X.** Ao encerrar o diálogo com Doppler, pular a
+   comemoração e iniciar diretamente o teleporte. Testar a sequência de
+   estados do jogador e a permanência do chefe até sair da sala.
+9. **Pendente, boss rush de X3.** Identificar o evento do dispositivo
+   central, confirmar a condição de ativação no original e testar a sala.
+
+Na regressão geral passaram 27.794 casos, seis foram ignorados e dois
+roteiros exigiram recalibração após a mudança da retomada de caminhada.
+Na subida de Doppler o perfil X2 cruza 1976 no pixel 1977. Na fábrica a
+janela de áudio começa em 1922 e o impacto em 2070. Os 21 testes dirigidos
+passaram depois dos ajustes, inclusive os dois roteiros. Repetir a suíte
+completa após as próximas mudanças. B73 ganhou a verificação dos sete
+primeiros quadros nas duas paredes e nos dois encontros. Os quatro casos
+passaram. Falta a gravação completa da parede oposta.

@@ -462,8 +462,11 @@ estados iniciais delimitados.
   suspensos na passagem usam a mesma paleta. Na [sala das miras](b66-scanner-admission.md)
   o marcador 59 controla os blocos em queda. A [rota pelo primeiro checkpoint](b66-scanner-blocks.md)
   tem 108 ativações. Na captura o controlador deixa de rodar uma
-  visita depois dos blocos e volta uma visita depois deles. Verificar
-  a ordem no carregador atualizado e a composição da cena.
+  visita depois dos blocos e volta uma visita depois deles. A
+  [revisão de 02/01](prioridades-2027-01-02.md) confere 3.029 visitas
+  até Raider Killer, com duas capturas, uma fuga e seis episódios de
+  proteção na sala dos monitores. Ainda testar outras sementes e
+  conferir a composição da cena na GPU.
 - **B85 e B89, Overdrive Ostrich.** A [entrada pela subida e pelo retorno](../native-ostrich-transfer/README.md)
   carrega uma base comum antes do seletor 2. Os oito grupos precedem
   as duas substituições. Comparar o resultado composto da primeira
@@ -572,11 +575,10 @@ estados iniciais delimitados.
   a omissão de `--native-camera-bounds` na revisão `999a448e`
   antecipa a subida da câmera. No ponto de maior diferença a ROM
   mostra Y=586 e o controle mostra 513. Com o controlador ativo,
-  as 954 posições verticais conferem. O [tremor horizontal](b72-snail-impact.md)
-  começa uma visita tarde. Conferir o primeiro passo do efeito
-  ainda na chamada que o criou. A [primeira porta](b72-snail-door.md)
-  já admite X em 5093. Conferir as duas aproximações depois das
-  mudanças de rolagem e testar o movimento livre no Windows.
+  as 954 posições verticais conferem. A [verificação de 02/01](prioridades-2027-01-02.md)
+  compara 980 visitas nos dois eixos, inclusive o [tremor horizontal](b72-snail-impact.md)
+  e os limites da [primeira porta](b72-snail-door.md). Conferir o
+  movimento livre no Windows e as outras regiões da trilogia.
 - **B99, recuperação de vida.** Na [coleta comum](../native-x2-health/README.md)
   de n pontos, o primeiro movimento livre ocorre em 4n+2 após o
   contato. Na engine de referência ocorre em 5n. O caso de dois
