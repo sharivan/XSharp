@@ -237,6 +237,7 @@ public sealed class X1WhirlpoolController : Entity, IX1SmallPoolEffect, IX1Camer
 
             // $81:F5A4. Preserve both player fractions. The four pixels at
             // each vertical edge stop a downward fall without lifting X yet.
+            player.GrantWhirlpoolJump();
             if (player.Velocity.Y > 0) player.Velocity = (player.Velocity.X, 0);
             int average = ((position.X.Floor() + player.LastOrigin.X.Floor()) & 0xFFFF) >> 1;
             int lift = box.Bottom >= top + 4 && box.Top <= bottom - 4 ? 1 : 0;

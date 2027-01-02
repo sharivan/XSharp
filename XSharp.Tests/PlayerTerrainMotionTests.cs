@@ -24,6 +24,25 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void WhirlpoolContactPermitsOneAirborneJumpOnTheNextPlayerVisit(bool immediate)
+    {
+        var player = WaterPlayer(CollisionData.WATER, "x1-strict");
+        player.Origin = (136, 127);
+        player.ClearFloorContact();
+        player.Fall();
+        player.GrantWhirlpoolJump();
+        if (!immediate) player.Tick(Keys.NONE);
+        var before = player.Origin;
+        player.Tick(Keys.JUMP);
+        Assert.Equal(immediate, player.Velocity.Y < 0);
+        if (!immediate) return;
+        Assert.Equal(before, player.Origin);
+        Assert.Equal(FixedSingle.FromSubpixels(-1363), player.Velocity.Y);
+    }
+
+    [Theory]
     [InlineData("x1", true, false, true)]
     [InlineData("x1-strict", true, false, true)]
     [InlineData("x2", true, true, true)]

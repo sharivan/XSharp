@@ -594,6 +594,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     private int wallSlideFrameCounter;
     // Keep the serialized field name used by earlier X1 saves.
     private byte x1WallDustPhase = 0;
+    [XSharp.Serialization.NamedSnapshotOnly] private bool whirlpoolContact;
+    public void GrantWhirlpoolJump() => whirlpoolContact = true;
     private byte x3LogicPhase;
     private byte x3TaskPhase;
 
@@ -1857,6 +1859,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnSpawn()
     {
+        whirlpoolContact = false;
         EndX3Intro(refill: false, retiring: true);
         SetSceneLayer(XSharp.Engine.IO.SpriteLayerMode.Automatic);
         RestoreX1Action();
@@ -2260,6 +2263,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnThink()
     {
+        // $81:F5CF publishes +$3C after the player. $81:85AD checks
+        // it only on a fresh jump edge after the wall test fails.
+        bool whirlpoolJump = whirlpoolContact && Falling;
+        if (!Engine.Paused) whirlpoolContact = false;
         // $08:95F7 reads the previous action before the first held
         // visit posts $18. The return visit still reads $18.
         if (!Engine.Paused)
@@ -3257,7 +3264,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                         bool splashJump = !jumpBeforeSupportLoss && !groundContact &&
                             Physics is MegaManX2PhysicsProfile or MegaManX3PhysicsProfile &&
                             (worldCollider.TouchingWaterSurface || spriteCollider.TouchingWaterSurface) && !CanWallJump;
-                        if (jumpBeforeSupportLoss || groundContact || splashJump)
+                        if (jumpBeforeSupportLoss || groundContact || splashJump || whirlpoolJump && !CanWallJump)
                         {
                             if (splashJump)
                             {
