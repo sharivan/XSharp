@@ -291,6 +291,55 @@ class ChaserPlanes(unittest.TestCase):
         self.assertEqual(step.hexdigest(), "295d8167c8b62e521b6bfc9cddd21fb08d2e663e993bc2fcd3094c21989d0237")
         self.assertEqual(wall.hexdigest(), "14df4c620572420c7b70a5949761f7a0e9325736de69289d5c66a9825fc7710b")
 
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_CHASER_REVERSE") and os.environ.get("XSHARP_TEST_ROM_X2"),
+                         "Requires paired --chaser-reverse runs and X2 USA")
+    def test_reverse_after_the_second_crash(self):
+        from io import BytesIO
+        from PIL import Image
+        root = Path(os.environ["XSHARP_TEST_X2_CHASER_REVERSE"])
+
+        def paired(name):
+            data = (root / "normal" / name).read_bytes()
+            self.assertEqual(data, (root / "paused" / name).read_bytes(), name)
+            return data
+
+        log = {r[0]: r for line in paired("probe.csv").splitlines()[1:] if (r := tuple(map(int, line.split(b","))))}
+        visits = [log[n] for n in range(1421, 3510) if log[n][22] != log[n+1][22]]
+        self.assertEqual(2015, len(visits))
+        self.assertEqual((3065, 2, 0, 4121), tuple(visits[1572][i] for i in (0, 6, 12, 8)))
+        self.assertEqual([4120, 4119, 4118, 4117, 4117], [r[8] for r in visits[1573:1578]])
+        self.assertEqual([8, 6, 6], [r[3] for r in visits[1584:1587]])
+        self.assertEqual([0x33, 0x34, 0x35], sorted({r[12] for r in visits[1586:1605]}))
+        # The spark precedes the blue body in the CX4 output. Rebuild
+        # both from their controller poses before checking the next scanout.
+        from native_obj_order import Submission, project
+        rom = load_game("X2")
+        for n, first, count in ((3087, 69, 83), (3088, 69, 85), (3090, 69, 86),
+                                (3091, 67, 81), (3095, 66, 80), (3096, 67, 85)):
+            r = log[n]
+            ram = paired(f"{n}-WRAM.bin")
+            actors = []
+            for base, group in ((0x1878, 0x60), (0x09D8, 0)):
+                self.assertEqual(ram[base+22], group)
+                x, y = struct.unpack_from("<HxH", ram, base+5)
+                actors.append(Submission(base, ram[base+18], x, y, ram[base+17], group, ram[base+23], 0))
+            expected = project("X2", rom, actors, (r[1], r[2]), first)
+            actual = unpack(paired(f"{n+1}-OAM.bin"))
+            self.assertEqual(count, sum(e.y != 224 and e.y != 240 for e in actual[16:]))
+            self.assertEqual([p.entry for p in expected], list(actual[first:first+len(expected)]))
+        route, screen, objects = hashlib.sha256(), hashlib.sha256(), hashlib.sha256()
+        for r in visits[1572:]:
+            route.update(struct.pack("<HHIIBH", r[1], r[2], r[8]*256 + r[257], r[9]*256 + r[258], r[3], r[23]))
+            n = r[0] + 1
+            if n <= 3100:
+                objects.update(paired(f"{n}-OAM.bin"))
+                with Image.open(BytesIO(paired(f"{n}.png"))) as image:
+                    self.assertEqual((256, 224), image.size)
+                    screen.update(image.convert("RGB").tobytes())
+        self.assertEqual(route.hexdigest().upper(), "6AC2942AE1D30EA0BD89C8221792C6EC708AFC42A4BCA45EAB5F7E043D0C6D50")
+        self.assertEqual(objects.hexdigest().upper(), "1FB07E75FFFAD6667D9B57C33BF1EC5C50D94F03DD3613E708C1C5EA5124511C")
+        self.assertEqual(screen.hexdigest().upper(), "88F40E8269CCC936EE3E445FA7CEC356EB96014D72CD399472813575CEBD5777")
+
     def test_direct_impact(self):
         self.check_planes("XSHARP_TEST_X2_CHASER_RUN", (947,
             "C45EC2772CF9785B7B7D448E0D4227534F58EC735CDBE843C34AFA22F13E4AEE"),

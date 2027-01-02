@@ -8,6 +8,39 @@ namespace XSharp.Engine.Entities.Effects;
 /// reserves the slot and loads the image without submitting it.</summary>
 internal sealed class X2RecoilSpark : SpriteEffect, IMovieActorState
 {
+    // Native OBJ group $60. Keep the original order including transparent margins.
+    private static readonly X2ObjectPiece[] Pieces00 =
+    [
+        new(3, 12, 8), new(-5, 13, 8), new(-13, 10, 8)
+    ];
+    private static readonly X2ObjectPiece[] Pieces01 =
+    [
+        new(1, 3, 8), new(-7, 2, 8), new(-15, 5, 8)
+    ];
+    private static readonly X2ObjectPiece[] Pieces02 =
+    [
+        new(3, -5, 8), new(-13, -6, 8), new(-5, -5, 8)
+    ];
+    private static readonly X2ObjectPiece[] Pieces03 =
+    [
+        new(11, -6, 8), new(3, -9, 8), new(-5, -11, 8), new(-13, -8, 8)
+    ];
+    private static readonly X2ObjectPiece[] Pieces04 =
+    [
+        new(6, -17, 8), new(-8, -18, 8)
+    ];
+
+    internal System.ReadOnlySpan<X2ObjectPiece> SubmittedPieces =>
+        owner?.Target is not { SeparateX2Recoil: true } ? default : Frame.Image switch
+    {
+        0 => Pieces00,
+        1 => Pieces01,
+        2 => Pieces02,
+        3 => Pieces03,
+        4 => Pieces04,
+        _ => default
+    };
+
     internal const string SparkPalette = "X2 recoil spark";
     internal const string CorePalette = "X2 recoil core";
     private EntityReference<Player> owner;

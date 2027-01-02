@@ -40,12 +40,21 @@ public abstract partial class BaseEngine
             var sprite = queue[i];
             if (!sprite.Alive || sprite.IsWorldGeometry || !sprite.Visible || sprite.ObjectPlane != plane ||
                 sprite.MarkedToRemove && !sprite.RetainSubmittedImage || sprite.InvisibleOnNextFrame ||
-                sprite == Player && !drawX || sprite.MultiAnimation ||
-                sprite.CurrentAnimation is not { Visible: true, SubmittedCell: { } cell } animation)
+                sprite == Player && !drawX || sprite.MultiAnimation)
                 continue;
             if (worldOnly && (IsInterfaceEntity(sprite) || Stage.EntityLayer(sprite) != "actors" ||
                 sprite == Player && !Demo.ShowPlayer)) continue;
 
+            // The recoil spark submits its own pieces, but borrows the
+            // player's animation for rendering. Its anchor never mirrors.
+            if (sprite is Entities.Effects.X2RecoilSpark spark)
+            {
+                var point = WorldVectorToScreen(spark.PixelOrigin, false);
+                rows.Submit(null, spark.SubmittedPieces, (int)point.X, (int)point.Y, false, false);
+                continue;
+            }
+            if (sprite.CurrentAnimation is not { Visible: true, SubmittedCell: { } cell } animation)
+                continue;
             ReadOnlySpan<X2ObjectPiece> pieces = sprite is IX2ObjectLayout layout
                 ? layout.ObjectPieces : cell.X2Pieces;
             if (pieces.IsEmpty) continue;

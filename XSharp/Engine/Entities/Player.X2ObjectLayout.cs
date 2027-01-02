@@ -34,6 +34,15 @@ public partial class Player : IX2ObjectLayout
         new(-10, -22, 16), new(-10, 2, 8), new(-18, -5, 8), new(-10, -6, 8), new(-18, 10, 8), new(-10, 10, 8),
         new(-2, 10, 8), new(6, 10, 8), new(-2, -6, 16)
     ];
+    private static readonly X2ObjectPiece[] Pieces34 =
+    [
+        new(-17, -1, 8), new(-9, -1, 8), new(-9, 15, 8), new(-9, 7, 8), new(5, 15, 8), new(-1, 7, 8),
+        new(7, 7, 8), new(-1, -9, 16), new(-17, -17, 16)
+    ];
+    private static readonly X2ObjectPiece[] Pieces35 =
+    [
+        new(-1, -17, 8), new(-17, -25, 16), new(-17, 7, 16), new(-1, 7, 16), new(-17, -9, 16), new(-1, -9, 16)
+    ];
     private static readonly X2ObjectPiece[] Pieces51 =
     [
         new(-16, -8, 8), new(8, 8, 8), new(8, 0, 8), new(-16, 8, 8), new(-8, 0, 16), new(1, -24, 8),
@@ -69,6 +78,8 @@ public partial class Player : IX2ObjectLayout
         40 => Pieces28,
         41 => Pieces29,
         51 => Pieces33,
+        52 => Pieces34,
+        53 => Pieces35,
         81 => Pieces51,
         104 => Pieces68,
         105 => Pieces69,

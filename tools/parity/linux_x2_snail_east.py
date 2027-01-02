@@ -56,7 +56,8 @@ local function main()
   -- X2 requires a fresh dash edge here, even when A was held on the bike.
   local dash=(boost and n>=1952 and n<2051) or (n>=2541 and n<2605) or (n>=3016 and n<3059) or (n>=3120 and n<3200)
   if transfer then
-   left=false
+   left=@REVERSE@ and n>=3064
+   if left then right=false end
    jump=n>=2058 and n<2122
    dash=(n>=1952 and n<2051) or (n>=2058 and n<2100)
   end
@@ -177,10 +178,12 @@ def main():
     vehicle = parser.add_mutually_exclusive_group()
     vehicle.add_argument("--chaser", action="store_true", help="Drive right from Ostrich checkpoint one")
     vehicle.add_argument("--chaser-transfer", action="store_true", help="Jump after the first wreck and board the second bike")
+    vehicle.add_argument("--chaser-reverse", action="store_true", help="Turn away from the wall after the second wreck")
     vehicle.add_argument("--chaser-boost", action="store_true", help="Hold dash on the approach to the slope")
     vehicle.add_argument("--chaser-shot", action="store_true", help="Same ride with one shot at the slope")
     vehicle.add_argument("--shaft", action="store_true", help="Ride the Rabbit through the bridge, logging memory only")
     args = parser.parse_args()
+    transfer = args.chaser_transfer or args.chaser_reverse
     root = private(args.root)
     require(not root.exists() and not any(c in str(root) for c in "[]\r\n"), "Use a new private capture root")
     check_inputs("X2", args.rom, args.cx4)
@@ -188,10 +191,11 @@ def main():
     for mode in ("normal", "paused"):
         folder = root / mode
         script = SCRIPT.replace("@ROOT@", folder.as_posix()).replace("@PAUSED@", str(mode == "paused").lower())
-        script = script.replace("@TRANSFER@", str(args.chaser_transfer).lower())
+        script = script.replace("@TRANSFER@", str(transfer).lower())
+        script = script.replace("@REVERSE@", str(args.chaser_reverse).lower())
         script = script.replace("@SHAFT@", str(args.shaft).lower())
-        script = script.replace("@CHASER@", str(args.chaser or args.chaser_shot or args.chaser_boost or args.chaser_transfer).lower())
-        script = script.replace("@BOOST@", str(args.chaser_boost or args.chaser_transfer).lower())
+        script = script.replace("@CHASER@", str(args.chaser or args.chaser_shot or args.chaser_boost or transfer).lower())
+        script = script.replace("@BOOST@", str(args.chaser_boost or transfer).lower())
         script = script.replace("@SHOT@", str(args.chaser_shot).lower())
         capture(folder, args.emulator.resolve(), None, args.rom.resolve(), args.cx4.resolve(),
                 "X2", "normal", 450, script_text=script, x11_shm=False)

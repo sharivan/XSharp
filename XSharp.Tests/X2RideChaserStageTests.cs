@@ -102,18 +102,84 @@ public sealed class X2RideChaserStageTests
             Convert.ToHexString(SHA256.HashData(bytes.ToArray())));
     }
 
-    [Fact]
-    public void TransferToSecondChaserDuringRecoilAndBreakTheSandMachine()
+    private static SnesPassCapture PrepareTransfer(PackagedStage stage, out X2StageRaster raster)
     {
-        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true);
         Mock.Get(stage.Game).Protected().SetupGet<bool>("SupportsSnesColorComposition").Returns(true);
-        var raster = X2StageRaster.Attach(stage.Game);
+        raster = X2StageRaster.Attach(stage.Game);
         stage.LoadX2(7, 1);
         var game = stage.Game;
         game.StageSize = (256, 224);
         game.DrawScale = 1;
-        using var pass = new SnesPassCapture(game, 256, 224, logicalTarget: true);
+        var pass = new SnesPassCapture(game, 256, 224, logicalTarget: true);
         raster.Connect(pass);
+        for (int tick = 0; tick < 700 && game.Player is not
+            { Alive: true, State: PlayerState.STAND, InputLocked: false, Landed: true }; tick++)
+            stage.Tick(Keys.NONE);
+        foreach (var receiver in game.Entities.OfType<IX2LogicClockReceiver>())
+            receiver.AlignLogicClock(200);
+        game.Player.CapturePhysics(game.PlayerPhysics with { AllowHeldDashGroundJumps = false });
+        game.RNG.UpdateSeed(14352);
+
+        return pass;
+    }
+
+    private static Keys TransferInput(int tick)
+    {
+        Keys input = Keys.RIGHT;
+        if (tick is >= 531 and <= 592 or >= 596 and <= 616) input |= Keys.DASH;
+        if (tick is >= 596 and <= 634) input |= Keys.JUMP;
+        return input;
+    }
+
+    [Fact]
+    public void ReversingAwayFromTheWallKeepsTheRecoilAndExplosionColumns()
+    {
+        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true);
+        using var pass = PrepareTransfer(stage, out var raster);
+        var game = stage.Game;
+        for (int tick = 0; tick < 1572; tick++) stage.Tick(TransferInput(tick));
+
+        using var display = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        using var bytes = new MemoryStream();
+        using var output = new BinaryWriter(bytes);
+        // --chaser-reverse changes direction on the first grounded request.
+        // 443 visits remain on this route, with 33 complete displays.
+        for (int tick = 1572; tick < 2015; tick++)
+        {
+            stage.Tick(Keys.LEFT);
+            var player = game.Player;
+            if (tick <= 1604) display.AppendData(raster.Present());
+            if (tick <= 1577)
+            {
+                Assert.Equal(tick == 1577 ? PlayerState.WALK : PlayerState.PRE_WALK, player.State);
+                Assert.Equal(tick == 1572 ? 0 : -256, player.Velocity.X.RawValue >> 8);
+                Assert.Equal(tick == 1572 ? 0 : 0x51, player.X2TransferImage.GetValueOrDefault());
+            }
+            if (tick is 1586 or 1592 or 1595)
+            {
+                Assert.Equal(PlayerState.TAKING_DAMAGE, player.State);
+                Assert.Equal((byte?)(tick switch { 1586 => 0x33, 1592 => 0x35, _ => 0x34 }), player.X2TransferImage);
+                Assert.Equal(6, player.Health.Floor());
+            }
+            output.Write((ushort)game.Camera.EventScroll.X.Floor());
+            output.Write((ushort)game.Camera.EventScroll.Y.Floor());
+            output.Write(player.Origin.X.RawValue >> 8);
+            output.Write(player.Origin.Y.RawValue >> 8);
+            output.Write((byte)player.Health.Floor());
+            output.Write((ushort)game.RNG.Value);
+        }
+        Assert.Equal("6AC2942AE1D30EA0BD89C8221792C6EC708AFC42A4BCA45EAB5F7E043D0C6D50",
+            Convert.ToHexString(SHA256.HashData(bytes.ToArray())));
+        Assert.Equal("88F40E8269CCC936EE3E445FA7CEC356EB96014D72CD399472813575CEBD5777",
+            Convert.ToHexString(display.GetHashAndReset()));
+    }
+
+    [Fact]
+    public void TransferToSecondChaserDuringRecoilAndBreakTheSandMachine()
+    {
+        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true);
+        using var pass = PrepareTransfer(stage, out var raster);
+        var game = stage.Game;
         using var sand = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         using var hull = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         using var effects = new MemoryStream();
@@ -123,22 +189,11 @@ public sealed class X2RideChaserStageTests
         using var wall = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         using var wind = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         using var recoil = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        for (int tick = 0; tick < 700 && game.Player is not
-            { Alive: true, State: PlayerState.STAND, InputLocked: false, Landed: true }; tick++)
-            stage.Tick(Keys.NONE);
-        foreach (var receiver in game.Entities.OfType<IX2LogicClockReceiver>())
-            receiver.AlignLogicClock(200);
-        game.Player.CapturePhysics(game.PlayerPhysics with { AllowHeldDashGroundJumps = false });
-        game.RNG.UpdateSeed(14352);
-
         using var bytes = new MemoryStream();
         using var output = new BinaryWriter(bytes);
         for (int tick = 0; tick < 2017; tick++)
         {
-            Keys input = Keys.RIGHT;
-            if (tick is >= 531 and <= 592 or >= 596 and <= 616) input |= Keys.DASH;
-            if (tick is >= 596 and <= 634) input |= Keys.JUMP;
-            stage.Tick(input);
+            stage.Tick(TransferInput(tick));
             // Full BG3 composition while walking, riding and approaching the machine.
             if (tick is >= 1293 and <= 1353 or >= 1381 and <= 1518)
             {
