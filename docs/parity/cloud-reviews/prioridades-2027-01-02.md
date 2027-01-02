@@ -26,8 +26,8 @@ mantendo a mesma cena e variando a ampliação da janela.
 * Evidência em test_x1_player_stagger.py, test_x1_mandrill_rush.py,
   test_x1_drex_motion.py, test_x1_drex_pin.py e test_native_mammoth_stun.py.
   Passaram 25 verificações. No motor usar X1MandrillStageTests e
-  X1StaggerStageTests. A pose de recuo ainda reutiliza a animação de dano.
-  Falta conferir cada quadro dos seletores $4A–$4C e a resposta em declives.
+  X1StaggerStageTests. O item 25 abaixo registra a separação das poses.
+  Falta a comparação em declives.
 
 ## X3 · elevadores e fuga de Vile
 
@@ -318,25 +318,109 @@ análises de demos por último.
    A rotina $05:B65E não avança mais a animação. O teste em Doppler II
    verifica quadro e posição até a investida, inclusive a ordem das quebras.
    Passaram 45 testes de Goliath e Vile.
-4. **Pendente, pulso da Goliath.** Implementar os dois efeitos ligados ao
-   projétil em $05:B76D e $01:FD2F, conferir os quatro tamanhos, as duas
-   direções e a oscilação de 34 atualizações. Ver x3-pool-f527-2e.
-5. **Pendente, ataques de Vile.** Separar contato com X da varredura das
-   armas. O fogo em $39:AF5C atualiza a visibilidade em $02:D636 mas
-   continua até o teto em $39:B07B. A bala em $39:B0FE verifica a saída da
-   janela com margem de 32 pixels. Testar câmera de X afastada, retorno
-   ao campo de visão e limites da sala.
-6. **Pendente, áudio de Vile.** O disparo aéreo envia $70. Investigar o
-   banco de efeitos carregado pelo encontro e verificar reprodução.
-7. **Pendente, Doctor Doppler.** Reproduzir o fade da música no último golpe
-   durante o diálogo, mantendo a ausência da fanfarra.
-8. **Pendente, saída de X.** Ao encerrar o diálogo com Doppler, pular a
-   comemoração e iniciar diretamente o teleporte. Testar a sequência de
-   estados do jogador e a permanência do chefe até sair da sala.
-9. **Pendente, boss rush de X3.** Identificar o evento do dispositivo
-   central, confirmar a condição de ativação no original e testar a sala.
+4. **Pulso da Goliath.** Os dois efeitos ligados ao projétil seguem
+   $05:B76D e $01:FD2F. X3GoliathStageTests verifica o ciclo de 34 passos
+   com quatro tamanhos nos dois sentidos. Comparar a composição na GPU.
+5. **Ataques de Vile.** Os tiros de X não removem as armas do piloto nem
+   da armadura. A coluna de fogo segue fora da câmera até o teto da sala
+   ($39:AF5C e $39:B07B). O teste atravessa a parte invisível e retorna.
+   Há exceções no original. A bala em $39:B0FE e a armadilha solta em
+   $39:B20C conservam a margem da câmera de 32 pixels.
+6. **Disparo aéreo de Vile.** $05:A6B9 pede $70 no banco Overlay-60.
+   Seis pedidos confirmados no motor. Ouvir a sequência no Windows.
+7. **Doctor Doppler.** $13:DA78 envia F6/01. O último golpe inicia o
+   fade uma vez. O canal deixa de ser cortado no início do diálogo.
+8. **Saída de X.** DoctorDopplerStageTests cobre campanha e sandbox.
+   Após o diálogo X inicia o teleporte sem pose ou música de vitória.
+   Doppler permanece na sala durante a saída.
+9. **Dispositivo central do boss rush.** Já respondia ao Buster.
+   X3DopplerTransferTests verifica o objeto $65, evento 19, no estágio
+   $0C, com e sem limite de slots. Atirar da direita para a esquerda
+   gera um item sobre a máquina. O contato por si só não a aciona.
+   Caso ainda falhe, registrar o perfil da arma e a posição.
+10. **Kaiser Sigma.** As duas páginas do corpo ficam ocultas durante
+    a espera da introdução. DopplerSigmaFacingTests cobre os dois lados
+    e a aparição no combate. Conferir o fade em vídeo na saída final.
+11. **Diálogos por passagem.** GameManager guarda no contexto de sessão
+    os IDs de X3 $1A–1E, $31, $34, $3B, $3C e $4A–4C quando a impressão
+    termina. A retomada na mesma fase preserva a marca, sair libera outra
+    apresentação. Cápsulas, finais e rotas com flags próprias ficam fora.
+    X3SigmaHistoryTests e X3FusionStageTests cobrem o histórico e a fusão.
+    Repetir a viagem opcional ao esconderijo de Vile na campanha.
+12. **Godkarmachine.** A base bloqueia e causa 8 de dano por contato.
+    X3FusionStageTests verifica o apoio e a lateral. Conferir em movimento.
+13. **Barra do Press Disposer.** A inicialização tardia do HUD apagava
+    sua visibilidade. Os testes da sala agora cobrem a barra com 32 HP.
+14. **Ácido acumulado.** O jato tem folha própria. A faixa opaca no chão
+    virou uma camada BG3 com soma pela metade na resolução da fase. O teste
+    test_x3_banks13_3f confirma $C9=02, $CA=7F e as cores da paleta $54
+    em $0C:DBBA. A inundação visual não altera a física da água. Verificar
+    os pixels no Windows, em especial a borda sobre a esteira.
+15. **Queda da carga.** $08:CF50 define dano 4. O bloco atinge a cabeça
+    durante a queda. Ao pousar permite apoio, transporte e salto lateral.
+    PressDisposerStageTests observa a origem do dano e o desvio a 32 pixels.
+16. **Texto da engine.** O SDL restaurava a janela com a escala da fase.
+    Os avisos de estado, coordenadas e diagnóstico do mapa agora usam
+    pixels da saída, restaurando a escala depois do texto. Compilação SDL
+    Release aprovada. Conferir salvar/carregar e depuração em 1×, 4× e
+    janela não proporcional, com e sem filtro. HUD e diálogos ficam na fase.
+17. **Último carrinho de Armadillo.** Em X=6976, atualização 363, faltava
+    limpar +$2F em $88:99E9. A sonda curta perdia a rampa e o carrinho
+    parava novamente. test_x1_mine_cart_rail reproduz os dois CSV pela
+    CPU. MineCartRailTests compara os 411 e 547 passos incluindo piloto,
+    contato, velocidade e pose. Passaram os 19 testes do carrinho.
+18. **Fábrica de Flame Mammoth, desenho.** $86:B5E9 dá gráficos $45
+    ao canhão e $47 à carga. O grupo $45 agora usa a segunda transferência.
+    Recompilar os recursos do módulo X1 e comparar a imagem no sandbox.
+19. **Duas variantes no gelo.** A fase alternativa troca a lava pelo piso
+    $3B. $87:9E96 testa o bit 6 de $1F96. Ambas as cargas quebram ao
+    atingir esse piso após a esteira. A fase quente conserva o afundamento.
+20. **Laterais da prensa.** A haste e a base agora informam a direção
+    de salto. Passaram 71 testes da fábrica, incluindo as duas variantes
+    sobre o gelo e os quatro saltos nos dois lados e nas duas alturas.
+21. **D-Rex.** $88:BBD0 pede F6/02 após a espera de 40 quadros.
+    O controlador reconhece também Native/X1/Music/24. O teste da sala
+    verifica volume intermediário, silêncio e parada antes de sair.
+22. **Armadillo, B306.** X1ArmadilloStageTests carrega o Buster, aproxima X
+    e solta o tiro diante da defesa. X2 não tinha coluna de dano de X1
+    e voltava à espera. O golpe carregado agora provoca quatro pixels de
+    recuo e a resposta com oito tiros. X3 também precisa reservar o rastro
+    sem ocupar os endereços dos objetos de fase de X1.
+23. **Mandrill, B323.** X2 e X3 mantinham o corpo na pose 3 durante as
+    explosões. A sequência de derrota agora pertence ao chefe. Os testes
+    conferem a animação até a remoção nos quatro perfis de X.
+24. **Corredor de Sigma III.** Ray Trap reflete sem perder HP. O emissor
+    e a linha do Ray Field ignoram as armas. X1RaySensorTests testa a mesma
+    arma nos três alvos e mantém os dois cenários de disparo do sensor.
+25. **Atordoamento.** $81:923F seleciona $4A, $4B e $4C. A leitura de
+    +$17 no pouso de Mammoth confirma as imagens $33 por duas atualizações,
+    $34 por três e $4B por 26. A espera começa com a primeira atualização
+    já consumida no pouso. $4B e $4C alternam a altura em dois pixels.
+    A sequência Stagger usa a pose caída em X1 e X1 estrito. X2 e X3
+    mantêm a segunda pose limpa. A escolha depende do perfil do jogador.
+    A ação não concede proteção, choque ou piscadas. Um ataque de verdade
+    durante a espera reduz o HP e interrompe a pose. A proteção de dano
+    recebido antes do atordoamento mantém o próprio temporizador.
+    X1StaggerStageTests compara a saída da camada do jogador com os pixels
+    da pose selecionada nas primeiras 35 atualizações dos quatro perfis.
+    A referência de pose vem da CPU e os pixels vêm da folha do projeto.
+    Falta confrontar o alinhamento com captura do original e testar a GPU.
 
-Na regressão geral passaram 27.794 casos, seis foram ignorados e dois
+Na rodada seguinte, passaram 27.821 testes em Release. Seis requerem
+capturas externas. Sete falhas apontaram uma reserva indevida do banco
+de efeitos e a serialização do contato da prensa. O ajuste separa apenas o
+rastro do Buster de X3 em fase de X1 e salva o lado da prensa. Passaram
+160 testes dirigidos em uma compilação separada, incluindo os sete casos,
+os quatro perfis de atordoamento e as três respostas de Armadillo.
+Na seleção ampliada da cópia isolada, 305 passaram e a seleção de Frost
+Shield após a transferência falhou. A suíte geral anterior e a repetição
+do teste com a compilação padrão passaram. A repetição cobriu 137 casos,
+inclusive os sete da rodada geral, a transferência e as poses do jogador.
+A nova leitura das 26 áreas de contato de X1 preservou os resultados.
+Passaram também 40 testes das rotinas originais em test_x1_player_stagger,
+test_x1_factory_chute, test_x1_mine_cart_rail e test_x3_banks13_3f.
+
+Na regressão anterior passaram 27.794 casos, seis foram ignorados e dois
 roteiros exigiram recalibração após a mudança da retomada de caminhada.
 Na subida de Doppler o perfil X2 cruza 1976 no pixel 1977. Na fábrica a
 janela de áudio começa em 1922 e o impacto em 2070. Os 21 testes dirigidos

@@ -10,6 +10,11 @@ do ZIP de transferência e do histórico da conversa anterior.
 O suplemento descreve o atordoamento em X1, o elevador e a fuga de Vile,
 Press Disposer, Volt Kurageil, Goliath, Doctor Doppler, o Splash Jump e as duas chamas no poço de Serges.
 A [continuação](prioridades-2027-01-02.md#continuação-dos-relatos-de-0201) acompanha chuva, paleta, pilares, pulso, ataques e áudio de Vile e o fade de Doppler.
+A mesma lista registra o boss rush, Kaiser, diálogos, colisões, HUD,
+ácido, textos da engine, carrinho, fábrica, D-Rex e os relatos mais recentes.
+Os itens 22 a 25 cobrem o contra-ataque de Armadillo, a derrota de Mandrill,
+os sensores de Sigma III e as poses de atordoamento nos quatro perfis.
+Retomar as verificações pendentes na ordem de envio, antes das demos.
 A meta segue ativa com publicação de hora em hora no início da hora UTC.
 
 Consulte também o [relatório de correções e pendências de 01/01](balanco-2027-01-01.md)
