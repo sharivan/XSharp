@@ -37,6 +37,7 @@ local function main()
  local shaft,chaser,shot,boost=@SHAFT@,@CHASER@,@SHOT@,@BOOST@
  once(0x009761,0x1FAD,chaser and 7 or 6)
  once(0x009779,0x1FB4,chaser and 1 or (shaft and 0 or 3))
+ local actors=shaft and assert(io.open(out.."actors.csv","w"))
  local cycle=shaft and assert(io.open(out.."cycle.csv","w"))
  local log=assert(io.open(out.."probe.csv","w"))
  local function actor(addr)
@@ -71,6 +72,14 @@ local function main()
   if n==1000 then
    assert(seen[0x9761]==901 and seen[0x9779]==(chaser and 945 or 935))
    log:write(seen[0x9761] or -1,",",seen[0x9779] or -1,"\n")
+  end
+  if shaft and n>=940 then
+   local f=actors
+   f:write(n,",",w(0x1e5d),",",w(0x1e60),",",b(0x9cc),",",b(0x9d8),",",b(0x9d9),",",w(0x9dd),",",w(0x9e0))
+   for _,a in ipairs({0x1818,0x1858,0xd58,0xd98,0x1cf8}) do
+    f:write(",",b(a),",",b(a+1),",",b(a+2),",",b(a+10),",",b(a+11),",",b(a+19),",",w(a+20),",",b(a+23),",",b(a+24),",",b(a+38),",",b(a+39))
+   end
+   f:write(",",b(0xd2),",",b(0xd3),",",b(0xb4),"\n")
   end
   if shaft and n>=1001 then
    local a=0x1838
@@ -159,6 +168,7 @@ local function main()
   end
   if n%60==0 then log:flush() end
  end
+ if actors then actors:close() end
  if cycle then cycle:close() end
  log:close()
  client.pause()

@@ -215,6 +215,13 @@ public sealed class X2CrystalBridgeStageTests
         for (int n = 962; n <= 2313; n++)
         {
             TickShaft(stage, n);
+            // $0D58 and $0D98 each spend their first visit on $2F:F653.
+            if (n is 2158 or 2159 or 2184 or 2185)
+            {
+                Vector origin = n < 2184 ? (1414, 1013) : (1524, 1118);
+                var emitter = Assert.Single(game.AliveEntities.OfType<Refleczer>(), e => e.PixelOrigin == origin);
+                Assert.Equal(n is 2158 or 2184 ? 8 : 10, emitter.CurrentAnimation.CurrentFrame);
+            }
             int display = n + 1;
             if (display == 2204 || display is >= 2233 and <= 2245 or 2255 or 2256 or >= 2258 and <= 2261 or >= 2262 and <= 2269 or >= 2295)
                 screen.AppendData(raster.Present());

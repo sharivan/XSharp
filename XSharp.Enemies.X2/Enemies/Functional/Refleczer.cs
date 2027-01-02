@@ -96,6 +96,11 @@ public sealed class Refleczer : OriginalAnimatedEnemy, IX2LegacyPlacement, INati
     }
     protected override void ThinkOriginalControl()
     {
+        // $2F:F653 returns after setting +$34. The first countdown
+        // and contact pass belong to the following visit at $2F:F69A.
+        if (ControllerAge == 1)
+            return;
+
         // $08:D865 tests the incoming integer position before terrain.
         // The following player dispatch initializes recoil without motion.
         if (OwnsPlayerCollisionPass && ContactDamage > 0 &&
@@ -211,14 +216,11 @@ internal sealed class RefleczerBeam : OriginalAnimatedEnemy
     }
     protected override void ThinkOriginalControl()
     {
-        // In the X2 stage dispatcher the enemy posts the beam after
-        // the projectile pass. $2F:F7A4 only sets script 5 on the next
-        // visit, and $F7CB starts ticking it one visit later.
-        if (Engine.UpdatePlayerPhysicsBeforeActors && ControllerAge <= 2)
-        {
-            Visible = ControllerAge == 2;
+        // The pending spawn already skips the release visit. $2F:F7A4
+        // displays script 5 on the first projectile visit. $F7CB starts
+        // ticking it on the next one.
+        if (Engine.UpdatePlayerPhysicsBeforeActors && ControllerAge == 1)
             return;
-        }
         if (retiring)
         {
             Kill();

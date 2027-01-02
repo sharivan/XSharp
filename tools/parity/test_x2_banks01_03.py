@@ -382,6 +382,23 @@ class X2Banks0103(unittest.TestCase):
                 else:
                     self.assertEqual((p.word(0xD2C), p.p & Z), (0, Z))
 
+    def test_refleczer_spends_the_first_visit_initializing_before_the_shot_clock(self):
+        d = 0xD18
+        for variant in range(8):
+            p = self.probe(d)
+            p.put(d, 1)
+            p.put(d + 10, 0x44)
+            p.put(d + 11, variant)
+            p.run(0x2FF653)
+            self.assertEqual((p.byte(d + 1), p.byte(d + 2), p.byte(d + 52)), (2, 0, 1))
+            self.assertEqual((p.byte(d + 23) & 127, p.byte(d + 19)), (8 if variant >= 4 else 0, 16))
+            shots = []
+            for visit in range(2, 160):
+                p.run(0x2FF6DE if not p.byte(d + 2) else 0x2FF6F2)
+                if 0x2FF719 in p.trace:
+                    shots.append(visit)
+            self.assertEqual(shots, [50, 158], variant)
+
     def test_c11b_refleczer_six_descending_requests_with_zero_to_six_free_slots(self):
         slots = range(0x1818, 0x1D18, 32)
         for free in range(7):

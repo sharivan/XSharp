@@ -76,6 +76,27 @@ class CrystalSnail(unittest.TestCase):
             self.assertEqual((p.word(0x1E60), p.word(0x1EA0)), (y + 2 * pulse, y // 2 + pulse))
 
     @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_RABBIT_SHAFT"), "Requires paired --shaft observations")
+    def test_rabbit_shaft_opening_and_emitters(self):
+        root = Path(os.environ["XSHARP_TEST_X2_RABBIT_SHAFT"])
+        data = root / "normal/actors.csv"
+        if not data.is_file():
+            self.skipTest("Older --shaft observations omit the slot clocks")
+        self.assertTrue(data.read_bytes() == (root / "paused/actors.csv").read_bytes())
+        records = {n: fields for n, *fields in (list(map(int, line.split(","))) for line in data.read_text().splitlines())}
+        for n in range(1067, 1236):
+            row = records[n]
+            # Eleven fields per record, with READY after both palettes and emitters.
+            self.assertEqual(row[51], int(1068 <= n < 1232), n)
+            self.assertEqual(row[2], 33 + max(0, n - 1232), n)
+        for n, state, timers in ((1068, 0, (0, 0)), (1069, 2, (0, 0)), (1070, 4, (47, 79)), (1420, 4, (15, 75))):
+            self.assertEqual(tuple(records[n][i] for i in (8, 19)), (state, state), n)
+            self.assertEqual(tuple(records[n][i] for i in (12, 23)), timers, n)
+        for offset, first in ((29, 2157), (40, 2183)):
+            for age, image in ((0, 8), (1, 8), (2, 10), (48, 14), (49, 8)):
+                entry = records[first + age][offset:offset + 11]
+                self.assertEqual((entry[3], entry[7] & 127), (0x44, image), (first, age))
+
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_RABBIT_SHAFT"), "Requires paired --shaft observations")
     def test_rabbit_shaft_displays(self):
         from io import BytesIO
         from PIL import Image

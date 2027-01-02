@@ -33,7 +33,7 @@ public partial class CommonEnemyIntegrationTests
     public void RefleczerTrailsStartOnTheSecondMovingVisitAndStayAtTheLaunchPoint()
     {
         var actor = AimRefleczer();
-        AdvanceRefleczer(actor, 49);
+        AdvanceRefleczer(actor, 50);
         engine.CompleteGameplaySpawns();
         var beam = Assert.Single(engine.Entities.OfType<RefleczerBeam>());
         AdvanceRefleczer(beam, 13);
@@ -66,7 +66,7 @@ public partial class CommonEnemyIntegrationTests
         var actor = AimRefleczer();
         IX2ProjectileSlotSource slots = X2EnemyFactories.EnsureDispatcher(engine);
         for (int i = 0; i < 8; i++) Assert.True(slots.ReserveProjectile(new Scriver { Index = 500 + i }, out _));
-        AdvanceRefleczer(actor, 49);
+        AdvanceRefleczer(actor, 50);
         Assert.Empty(engine.Entities.OfType<RefleczerBeam>());
     }
 
@@ -76,7 +76,7 @@ public partial class CommonEnemyIntegrationTests
         var actor = AimRefleczer();
         var effects = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
         for (int i = 0; i < 40; i++) Assert.True(effects.TryAllocate(700 + i, out _));
-        AdvanceRefleczer(actor, 49);
+        AdvanceRefleczer(actor, 50);
         engine.CompleteGameplaySpawns();
         var beam = Assert.Single(engine.Entities.OfType<RefleczerBeam>());
         AdvanceRefleczer(beam, 14);
@@ -96,7 +96,7 @@ public partial class CommonEnemyIntegrationTests
     public void RefleczerCapsPendingTrailsAtSixAndReleasesTheSavedBeamSlotAfterReuse()
     {
         var actor = AimRefleczer();
-        AdvanceRefleczer(actor, 49);
+        AdvanceRefleczer(actor, 50);
         engine.CompleteGameplaySpawns();
         var first = Assert.Single(engine.Entities.OfType<RefleczerBeam>());
         AdvanceRefleczer(first, 26);

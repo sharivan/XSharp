@@ -40,8 +40,9 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal((FixedSingle) 18, actor.CollisionBox.Width);
         Assert.Equal((FixedSingle) 18, actor.CollisionBox.Height);
 
-        // One update opens the emitter, then 48 script ticks reach the release marker.
-        AdvanceRefleczer(actor, 48);
+        // $2F:F653 initializes without decrementing +$34. The next
+        // visit opens the emitter, then 48 script ticks reach release.
+        AdvanceRefleczer(actor, 49);
         Assert.Empty(engine.Entities.OfType<RefleczerBeam>());
         AdvanceRefleczer(actor, 1);
         var beam = Assert.Single(engine.Entities.OfType<RefleczerBeam>());
