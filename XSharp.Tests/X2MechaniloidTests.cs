@@ -176,6 +176,14 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(engine.Player.X2VictoryActive);
         Assert.Equal(480, engine.Player.VictoryTimer);
         Assert.True(engine.Player.X2VictoryBypass);
+
+        var scroll = engine.Camera.EventScroll.Y;
+        var advance = typeof(Player).GetMethod("AdvanceX2Victory",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        advance.Invoke(engine.Player, null);
+        advance.Invoke(engine.Player, null);
+        Assert.Equal(scroll, engine.CameraConstraintsBox.Top);
+        Assert.Equal(engine.Camera.Height, engine.CameraConstraintsBox.Height);
     }
 
     [Theory]

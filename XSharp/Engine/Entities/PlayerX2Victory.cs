@@ -68,13 +68,12 @@ public partial class Player
                 // $08:B0C4 copies the previous scroll, including the pulse,
                 // to both requested limits before this camera pass. The
                 // existing bounds controller advances the effective pair.
-                if (Engine.CurrentStage == 12 && Engine.CurrentCheckpoint?.Point == 1)
+                var camera = Engine.Camera;
+                int top = camera.EventScroll.Y.Floor();
+                if (NativeCameraBoundsController.FindX2(Engine)?.TrySetVerticalSceneBounds(top, top) != true)
                 {
-                    var camera = Engine.Camera;
                     var bounds = Engine.CameraConstraintsBox;
-                    var pin = new Box(bounds.Left, camera.EventScroll.Y, bounds.Width, camera.Height);
-                    if (NativeCameraBoundsController.FindX2(Engine)?.TrySetSceneBounds(pin, out _) != true)
-                        Engine.CameraConstraintsBox = pin;
+                    Engine.CameraConstraintsBox = new Box(bounds.Left, top, bounds.Width, camera.Height);
                 }
                 if (!HasFloorContact)
                 {
