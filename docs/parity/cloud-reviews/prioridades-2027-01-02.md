@@ -2439,3 +2439,43 @@ braço e 80 após esse ajuste. As compilações Release de XSharpDX9 e
 XSharp.Render.Tests passaram sem avisos. Falta a execução gráfica no
 Windows. Na caminhada com os braços ainda havia dez pixels de efeito
 sem correspondência nas telas 1960 a 1963, anteriores à janela da tabela.
+
+## X2 Crab no Visual Studio · três linhas vazias no menu
+
+O perfil já pedia `XSHARP_WEAPONS=x2` e carregava `XSharp.Assets.X2.dll`.
+O MSBuild de `XSharp.sln` informava `BuildProjectInSolution="False"` para
+os três projetos de recursos de jogo, mesmo com LevelSandbox habilitado.
+Isso permitia usar uma DLL anterior. O commit `d4a8bfc63` inclui os três
+projetos nas oito configurações do sandbox. A configuração local do
+perfil foi preservada.
+
+- Sem os três programas binários na DLL de controle, os campos 3, 5 e 7
+  tinham energia −1. Ao pressionar baixo três vezes a partir do Buster,
+  o cursor parou em Spin Wheel. O pedido `all` também deixou as lacunas.
+- Com os pacotes recompilados pela solução em Debug, as oito armas de fase
+  tinham 28 pontos. A pausa de X2 produziu a mesma imagem nos dois modos
+  e com os pacotes Release. Nas três linhas, o primeiro disparo gerou
+  respectivamente X2SilkShotWeapon, X2SonicSlicerWeapon e X2MagnetMineWeapon.
+  A energia interna passou de 7168 para 7040, 7104 e 7040 com o corpo equipado.
+- O teste de configuração falhou para os três projetos e passou após a
+  mudança. A consulta do MSBuild confirmou os 24 vínculos. Passaram os
+  15 testes de validação e os 264 testes dirigidos de armas, pausa,
+  montarias e efeitos. X2CrabSandboxWeaponTests cobre a seleção pelo
+  cursor e o disparo nas seis combinações, sem desbloqueio manual.
+  A verificação das DLLs reais foi separada, sem o áudio privado e com
+  o renderizador de teste. O Cloud não inspecionou a instalação do usuário.
+- No Windows, recarregar a solução atualizada, recompilar e executar
+  XSharp.LevelSandbox com X2 Crab. Confirmar SILK.S, S.SLICER e MAGNET.M
+  nas linhas 3, 5 e 7 após o Buster. Se voltarem a faltar, conferir no
+  painel Módulos o caminho da DLL carregada e a saída da compilação.
+
+### B240 · embarque da Rabbit
+
+O efeito estacionário de embarque ocupa `$1878` na visita 1942. A imagem
+aparece na visita seguinte e permanece até 1962. Diferentemente da queda,
+o embarque termina em `$03:8BFF` antes de solicitar as duas nuvens laterais.
+A comparação com o BSNES agora inclui 111 apresentações do embarque com
+os braços de X2 e mais 331 da queda nos três conjuntos de equipamento.
+Passaram os 119 testes de referência. A conferência da paleta do piloto
+mantém os índices da textura separados e verifica a cor de `$9D` nas duas
+entradas brancas desenhadas na cabine.
