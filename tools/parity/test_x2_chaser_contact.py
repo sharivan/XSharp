@@ -327,18 +327,49 @@ class ChaserPlanes(unittest.TestCase):
             actual = unpack(paired(f"{n+1}-OAM.bin"))
             self.assertEqual(count, sum(e.y != 224 and e.y != 240 for e in actual[16:]))
             self.assertEqual([p.entry for p in expected], list(actual[first:first+len(expected)]))
+        # The Roader still occupies 21 slots during its recovery, even
+        # when X blinks out. Check both sides of its return to image zero.
+        for n, first in ((3123, 66), (3124, 62), (3129, 69), (3134, 94), (3135, 102)):
+            ram = paired(f"{n}-WRAM.bin")
+            base = 0x0D18
+            self.assertEqual((0x9B, 0x83 if n < 3135 else 0x80), tuple(ram[base+22:base+24]))
+            x, y = struct.unpack_from("<HxH", ram, base+5)
+            actor = Submission(base, ram[base+18], x, y, ram[base+17], 0x9B, ram[base+23], 0x48)
+            expected = project("X2", rom, [actor], log[n][1:3], first)
+            self.assertEqual(21, len(expected))
+            actual = unpack(paired(f"{n+1}-OAM.bin"))
+            self.assertEqual([p.entry for p in expected], list(actual[first:first+21]))
+
+        # $95E7 samples the incoming timer. Recovery starts after this
+        # read, and expiry at $95F7 restores visibility and clears +$30.
+        for n in range(3110, 3171):
+            p = Probe(rom, db=6)
+            p._ram.update(enumerate(paired(f"{n}-WRAM.bin"), 0x7E0000))
+            for address in (0x09D3, 0xA4, *range(0xE8, 0xEE)):
+                p.put(address, 0)
+            p.put(0x09CC, (p.byte(0x09CC) + 1) & 255)
+            p.run(0x00CE73, limit=32000)
+            self.assertIn(0x0895DF, p.trace)
+            self.assertEqual(n > 3110, 0x0895E7 in p.trace)
+            self.assertEqual(n == 3170, 0x0895F7 in p.trace)
+            after = paired(f"{n+1}-WRAM.bin")
+            for offset, value in ((0x0E, 1 - n % 2), (0x30, 8 if n < 3170 else 0), (0x6B, 3170 - n)):
+                self.assertEqual(value, p.byte(0x09D8 + offset), (n, offset))
+                self.assertEqual(value, after[0x09D8 + offset], (n, offset))
+
         route, screen, objects = hashlib.sha256(), hashlib.sha256(), hashlib.sha256()
         for r in visits[1572:]:
             route.update(struct.pack("<HHIIBH", r[1], r[2], r[8]*256 + r[257], r[9]*256 + r[258], r[3], r[23]))
             n = r[0] + 1
-            if n <= 3100:
-                objects.update(paired(f"{n}-OAM.bin"))
-                with Image.open(BytesIO(paired(f"{n}.png"))) as image:
-                    self.assertEqual((256, 224), image.size)
-                    screen.update(image.convert("RGB").tobytes())
+            objects.update(paired(f"{n}-OAM.bin"))
+            with Image.open(BytesIO(paired(f"{n}.png"))) as image:
+                self.assertEqual((256, 224), image.size)
+                screen.update(image.convert("RGB").tobytes())
+            if n == 3172:
+                self.assertEqual(screen.hexdigest().upper(), "7187AAB269B5CCE4C4FF53250075ECEE61AEC7330D62130708AB14FDA3463029")
         self.assertEqual(route.hexdigest().upper(), "6AC2942AE1D30EA0BD89C8221792C6EC708AFC42A4BCA45EAB5F7E043D0C6D50")
-        self.assertEqual(objects.hexdigest().upper(), "1FB07E75FFFAD6667D9B57C33BF1EC5C50D94F03DD3613E708C1C5EA5124511C")
-        self.assertEqual(screen.hexdigest().upper(), "88F40E8269CCC936EE3E445FA7CEC356EB96014D72CD399472813575CEBD5777")
+        self.assertEqual(objects.hexdigest().upper(), "13D38A648F247AB1560F1C3D276E14AC7E5D50176FA7A1896F5D7B16CC7D7883")
+        self.assertEqual(screen.hexdigest().upper(), "626594613DDE350877F72C84D3721AC45A16A3E8CEF42556E62BAD58D4DD37AC")
 
     def test_direct_impact(self):
         self.check_planes("XSHARP_TEST_X2_CHASER_RUN", (947,

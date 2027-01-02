@@ -152,9 +152,10 @@ local function main()
    f:close()
   end
   local landing=shaft and ((n>=2204 and n<=2314) or (@ARMOR@==2 and n>=1900 and n<=2010))
-  if landing or (transfer and ((n>=2976 and n<=2980) or (n>=3034 and n<=3100))) or (not chaser and n>=3268 and n<=3569) then
+  local retreat=@REVERSE@ and n>3100
+  if retreat or landing or (transfer and ((n>=2976 and n<=2980) or (n>=3034 and n<=3100))) or (not chaser and n>=3268 and n<=3569) then
    client.screenshot(out..n..".png")
-   local domains=landing and {"WRAM","VRAM","OAM","CGRAM"} or {"WRAM","VRAM","OAM","CGRAM","APURAM"}
+   local domains=retreat and n>3176 and {"OAM"} or landing and {"WRAM","VRAM","OAM","CGRAM"} or {"WRAM","VRAM","OAM","CGRAM","APURAM"}
    for _,k in ipairs(domains) do
     local size=landing and k=="WRAM" and 8192 or memory.getmemorydomainsize(k)
     local f=assert(io.open(out..n.."-"..k..".bin","wb"))
