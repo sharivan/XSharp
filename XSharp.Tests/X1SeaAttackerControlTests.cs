@@ -44,12 +44,12 @@ public sealed class X1SeaAttackerControlTests
     public void EmitterPreparesFor36UpdatesAndAllocatesBandsInDescendingOrder(bool extended,int count)
     {
         var emitter=new X1SeaAttackerSpawnerControl();emitter.Initialize((100,200),extended);
-        int randoms=0,paletteBoundaries=0;var bands=new List<SeaAttackerRiseBand>();
-        void Step()=>emitter.Advance(100,()=>{randoms++;return 0;},b=>{bands.Add(b);return true;},()=>paletteBoundaries++,0,0,retire:false);
+        int randoms=0,bubbles=0;var bands=new List<SeaAttackerRiseBand>();
+        void Step()=>emitter.Advance(100,()=>{randoms++;return 0;},b=>{bands.Add(b);return true;},()=>bubbles++,0,0,retire:false);
         Step();Assert.Equal(4,emitter.Phase);Assert.Equal(36,emitter.Wait);Assert.Empty(bands);
         for(int i=0;i<36;i++)Step();Assert.Equal(6,emitter.Phase);Assert.Empty(bands);
         Step();Assert.Equal(Enumerable.Range(0,count).Reverse().Select(i=>(SeaAttackerRiseBand)i),bands);
-        Assert.Equal(60,emitter.Wait);Assert.Equal(1,randoms);Assert.Equal(1,paletteBoundaries);
+        Assert.Equal(60,emitter.Wait);Assert.Equal(1,randoms);Assert.Equal(1,bubbles);
     }
     [Fact]
     public void FarPlayerDoesNotConsumeTheCooldownOrRngAndFailedAllocationStillRearms()

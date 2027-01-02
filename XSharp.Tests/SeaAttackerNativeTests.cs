@@ -25,7 +25,7 @@ public partial class CommonEnemyIntegrationTests
     {
         Prepare(typeof(SeaAttacker));Target().NoClip=true;engine.Camera.SetOrigin((128,128),false);
         var actions=Get<Dictionary<string,XSharp.Engine.Graphics.PrecacheAction>>("precacheActions");
-        actions[typeof(XSharp.Engine.Entities.Triggers.ChangeDynamicPropertyTrigger).AssemblyQualifiedName!]=new(typeof(XSharp.Engine.Entities.Triggers.ChangeDynamicPropertyTrigger)){Called=true};
+        PrepareGulpferBubble();
         actions[typeof(SeaAttackerSpawner).AssemblyQualifiedName!]=new(typeof(SeaAttackerSpawner)){Called=true};
         SeaAttackerSpawner emitter=engine.Entities.Create<SeaAttackerSpawner>(new{Origin=new Vector(100,100),ExtendedRise=extended,KillOnOffscreen=false});
         emitter.Spawn();emitter.NotifySpawn();emitter.PostSpawn();
@@ -34,6 +34,10 @@ public partial class CommonEnemyIntegrationTests
             typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine,engine.FrameCounter+1);
             emitter.PreThink();emitter.DoFrame();emitter.PostThink();
         }
+        Assert.Empty(engine.Entities.OfType<XSharp.Engine.Entities.Triggers.ChangeDynamicPropertyTrigger>());
+        var bubble = Assert.Single(engine.Entities.OfType<GulpferBubble>());
+        Assert.True(bubble.Rising);
+        Assert.Equal(emitter.Origin, bubble.Origin);
         var bodies=engine.Entities.OfType<SeaAttacker>().ToArray();Assert.Equal(expected,bodies.Length);
         Assert.Equal(Enumerable.Range(0,expected).Reverse().Select(i=>(XSharp.Gameplay.X1.SeaAttackerRiseBand)i),bodies.Select(b=>b.RiseBand));
         Assert.All(bodies,b=>{Assert.Equal(extended,b.ExtendedRise);Assert.Equal((ushort)0,b.Subtype);});
@@ -75,7 +79,7 @@ public partial class CommonEnemyIntegrationTests
     {
         Prepare(typeof(SeaAttacker));Target().NoClip=true;engine.Camera.SetOrigin((128,128),false);engine.UseOriginalObjectSlots=true;
         var actions=Get<Dictionary<string,XSharp.Engine.Graphics.PrecacheAction>>("precacheActions");
-        actions[typeof(XSharp.Engine.Entities.Triggers.ChangeDynamicPropertyTrigger).AssemblyQualifiedName!]=new(typeof(XSharp.Engine.Entities.Triggers.ChangeDynamicPropertyTrigger)){Called=true};
+        PrepareGulpferBubble();
         foreach(var type in new[]{typeof(SeaAttackerSpawner),typeof(XSharp.Engine.Entities.SnesObjectPoolController)})actions[type.AssemblyQualifiedName!]=new(type){Called=true};
         var pool=XSharp.Engine.Entities.SnesObjectPoolController.GetOrCreate(engine,0x0E68,64,15).Pool;
         for(int i=0;i<15;i++)Assert.True(pool.TryAllocate(10000+i,out _));

@@ -3,7 +3,7 @@
   "game": "X1",
   "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
   "actor": "SeaAttacker",
-  "auditStatus": "Body/emitter reviewed: no own action cue; shared destruction23; native palette-child action retained",
+  "auditStatus": "Body/emitter reviewed: no own action cue; shared destruction23; rising effect $17/$01",
   "body": "82A189",
   "emitter": "82FB6D",
   "event": {
@@ -79,7 +79,7 @@
       "length": 201,
       "bytes": "08 C2 20 E2 10 A6 01 FC 91 FD 22 6E 80 82 90 04 22 87 83 82 28 6B 95 FD A2 FD A2 02 86 01 20 D3 FD 10 04 A2 02 86 02 A6 02 7C A7 FD AB FD C0 FD 20 D3 FD 10 0F A2 02 86 02 A5 0A 38 E9 15 00 0A AA FC ED FD 60 20 D3 FD 30 0D 64 02 A5 0A 38 E9 15 00 0A AA FC F9 FD 60 A5 0A 38 E9 15 00 AA BD DC E4 AA BD A8 0B D5 00 60 A5 0B 29 F0 4A 4A 4A 4A 60 05 FE 1A FE 2F FE 05 FE 1A FE 2F FE 0C FE 21 FE 36 FE 0C FE 21 FE 36 FE E2 30 20 E4 FD 80 06 E2 30 A5 0B 29 0F 8D 08 1F 22 87 B0 80 60 E2 30 20 E4 FD 80 06 E2 30 A5 0B 29 0F 8D 09 1F 22 2C B4 80 60 E2 30 20 E4 FD 80 06 E2 30 A5 0B 29 0F 8D 0A 1F 22 F3 B4 80 60",
       "sha256": "22F0C8FA2780BD9683A7E440B7578D4D8B5636E56C6B4196FF7FA40F0F036BFE",
-      "interpretation": "Native dynamic-property event15..1A; event17 changes palette on X-axis crossing."
+      "interpretation": "Type 2 event $17 changes the palette. Its dispatch table is separate from the small effects."
     },
     {
       "address": "84A4AB",
@@ -168,7 +168,7 @@
     "extendedRise": "Native zero/nonzero subtype selects3/2 children and the alternate rise table; all five native placements use0 or1.",
     "riseBand": "The emitter writes child33 as4/2/0 or2/0. Public RiseBand names these three source-table positions.",
     "body": "HP2/contact2, fixed-point rise for8 moves, wait20 then transform40, turn toward X and travel horizontally4 pixels/update; home distance128 starts downward6-pixel exit.",
-    "paletteChild": "82FC7E creates native type2/id17 with subtype01: a vertical palette splitter, forward1/backward0; it is not a visual telegraph.",
+    "risingBubble": "$82:FC7E allocates type 1 effect $17/$01 in the $1928 pool. $80:F3FD selects $82:EE62. The bubble moves up one pixel per visit while visible in water.",
     "emitter": "Only horizontal proximity128 gates the idle timer. RNG low4>=13 bypasses the decrementing three-roll admission. Preparation36, then spawn next update; allocation failure still rearms60."
   },
   "limits": [

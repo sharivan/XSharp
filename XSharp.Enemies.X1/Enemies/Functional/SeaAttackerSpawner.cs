@@ -1,6 +1,5 @@
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
-using XSharp.Engine.Entities.Triggers;
 using XSharp.Gameplay.X1;
 using XSharp.Math.Fixed.Geometry;
 
@@ -17,7 +16,8 @@ public sealed class SeaAttackerSpawner : Entity
     [Precache]
     internal static void Precache()
     {
-        Engine.PrecacheEntityAssets<SeaAttacker>();Engine.PrecacheEntityAssets<ChangeDynamicPropertyTrigger>();
+        Engine.PrecacheEntityAssets<SeaAttacker>();
+        Engine.PrecacheEntityAssets<GulpferBubble>();
     }
     // A logical proximity placement still needs nonempty spatial bounds.
     // It never participates in contact or physical collision.
@@ -43,15 +43,21 @@ public sealed class SeaAttackerSpawner : Entity
     {
         base.OnThink();if(Engine.FrameCounter==initializedFrame)return;
         OriginalControl.Advance(unchecked((ushort)(Engine.Player?.Origin.X.Floor()??Origin.X.Floor())),
-            ()=>unchecked((byte)Engine.RNG.NextValue()),Emit,CreatePaletteBoundary,
+            ()=>unchecked((byte)Engine.RNG.NextValue()),Emit,EmitRisingBubble,
             Engine.Camera.Left.Floor(),Engine.Camera.Top.Floor(),Engine.Camera.Width.Floor(),Engine.Camera.Height.Floor(),KillOnOffscreen);
         if(!OriginalControl.Alive)Kill();
     }
-    private void CreatePaletteBoundary()
+    private void EmitRisingBubble()
     {
-        if(Engine.Entities.Count>=XSharp.Engine.Consts.MAX_ENTITIES)return;
-        ChangeDynamicPropertyTrigger boundary=Engine.AddChangeDynamicPropertyTrigger(Origin,DynamicProperty.PALETTE,1,0,SplitterTriggerOrientation.VERTICAL);
-        boundary.KillOnOffscreen=true;
+        // $82:FC7E requests small effect $17 with parameter 1. Only the
+        // type 2 event with the same ID changes the stage palette.
+        if (Engine.FindFreeX1SmallEffectSlot(Engine.UseOriginalObjectSlots ? 31 : XSharp.Engine.Consts.MAX_ENTITIES) is not int slot ||
+            !Engine.Entities.TryCreate<GulpferBubble>(out var reference)) return;
+        var bubble = reference.Target;
+        bubble.Origin = Origin.RoundToFloor();
+        bubble.Rising = true;
+        bubble.NativeSlot = slot;
+        bubble.Spawn();
     }
     private bool Emit(SeaAttackerRiseBand band)
     {

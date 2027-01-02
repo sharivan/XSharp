@@ -8,6 +8,28 @@ namespace XSharp.Tests;
 public sealed class X1OctopusRippleTests
 {
     [Fact]
+    public void SeaAttackerApproachPreservesTheReefColorsAtTheCoralRamp()
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        stage.LoadX1(1, 0, levelTest: true);
+        var game = stage.Game;
+        for (int i = 0; i < 400; i++) stage.Tick();
+        // Controlled approach through all five type 2/$0F markers. The
+        // last one at 2384 used to install the palette for X=3712.
+        for (int x = 144; x <= 2655; x += 3)
+        {
+            game.Player.Origin = (System.Math.Min(2653, x), System.Math.Min(573, 360 + System.Math.Max(0, x - 1220) / 4));
+            game.Player.Velocity = (0, 0);
+            game.Player.Health = 16;
+            stage.Tick();
+            Assert.Equal(0, game.Palette);
+        }
+        Assert.Equal(2525, game.Camera.Left.Floor());
+        var rock = game.BackgroundPalette.GetColor(85);
+        Assert.Equal(0x7AD6, (rock.R >> 3) | (rock.G >> 3 << 5) | (rock.B >> 3 << 10));
+    }
+
+    [Fact]
     public void EveryVisibleOffsetMatchesTheTwoIndirectTables()
     {
         Span<short> rows = stackalloc short[224];

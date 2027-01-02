@@ -18,3 +18,17 @@ the removal opt-out and fatal hits in each active subphase. Previously both
 spawns survived until an update, and a pending fatal hit retained subphase
 2 or 4. Native slot scheduling, contact ordering and palette timing still
 need separate comparison. This review uses static evidence only.
+
+## Rising effect and reef colors
+
+The earlier palette interpretation was incorrect. The allocation in
+$82:FC7E uses the small effect pool at $1928. Entry $17 there resolves via
+$80:F3FD to $82:EE62. Parameter $01 selects the same rising bubble used
+by Gulpfer. The type 2 palette selector $17 uses a different table.
+
+A controlled pass through the packaged stage first failed at X=2385
+after crossing the last marker at 2384. The ice-blue rock highlights in
+row 5 had been replaced with the later flat water colors. The new
+regression reaches camera X=2525 and checks color 85 against $7AD6 in
+the Snes9x capture. A separate test crosses the real selector at X=3712.
+The native preparation and release probes are in test_x1_sea_attackers.py.

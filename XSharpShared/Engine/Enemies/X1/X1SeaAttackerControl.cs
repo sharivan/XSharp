@@ -117,7 +117,7 @@ public sealed class X1SeaAttackerSpawnerControl
     {
         Origin=origin;ExtendedRise=extendedRise;Alive=true;Phase=2;Wait=Rolls=1;
     }
-    public void Advance(ushort playerX,Func<byte> random,Func<SeaAttackerRiseBand,bool> emit,Action createPaletteBoundary,
+    public void Advance(ushort playerX,Func<byte> random,Func<SeaAttackerRiseBand,bool> emit,Action emitRisingBubble,
         int left,int top,int width=256,int height=224,bool retire=true)
     {
         if(!Alive)return;
@@ -133,7 +133,7 @@ public sealed class X1SeaAttackerSpawnerControl
                     admit=--Rolls==0;
                     if(admit)Rolls=3;
                 }
-                if(admit) { Phase=4;Wait=36;createPaletteBoundary?.Invoke(); }
+                if(admit) { Phase=4;Wait=36;emitRisingBubble?.Invoke(); }
             }
         }
         else if(Phase==4)

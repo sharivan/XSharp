@@ -1,6 +1,6 @@
 {
   "date": "2026-12-10",
-  "scope": "Source-derived Sea Attacker body, native type2/0F group emitter and indirect palette boundary; binary/editable Octopus regeneration",
+  "scope": "Source-derived Sea Attacker body, native type2/0F group emitter and historical palette interpretation; binary/editable Octopus regeneration",
   "source": "sea-attacker-source.json",
   "failingBefore": {
     "test": "SeaAttackerUsesItsOriginalTwoPixelRiseInsteadOfRemainingInGenericIdle",
@@ -41,7 +41,7 @@
     "normalGroupBodies": 3,
     "nativeFrames": 14,
     "saveResumeFrames": 80,
-    "paletteCrossing": "Actual Right/Left input traverses the spawned boundary and selects palette1/0.",
+    "paletteCrossing": "Superseded finding. The old host switched palettes here. The original spawns type 1 effect $17/$01. See X1-SeaAttacker.md and X1OctopusRippleTests.",
     "explosionCues": 1,
     "lateSoundPrecache": 0,
     "muted": true,

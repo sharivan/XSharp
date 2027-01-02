@@ -60,6 +60,18 @@ public partial class CommonEnemyIntegrationTests
         player.Origin = position;
     }
 
+    [Fact]
+    public void FirstOceanPaletteLineReplacesTheReefRow()
+    {
+        SpawnShipMarker(true);
+        LaunchBackground(0);
+        using var graphics = new StageGraphics(engine);
+        LoadStageGraphics(ocean.Value, engine.CurrentResourceState);
+        Assert.Equal(176, engine.BackgroundPalette.GetColor(85).R);
+        CrossOceanResourceLine(23, DynamicProperty.PALETTE);
+        Assert.Equal(40, engine.BackgroundPalette.GetColor(85).R);
+    }
+
     private void CheckOceanWaterColor()
     {
         var sample = engine.ForegroundPalette.GetColor(116);

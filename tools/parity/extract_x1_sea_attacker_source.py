@@ -12,7 +12,7 @@ SPANS=[(0x82A189,0x82A33A,'Body1C: rise,60-update transformation, home-distance1
  (0x82806E,0x8280E2,'Retirement64 and visibility32/16.'),
  (0x87A3EC,0x87A438,'Horizontal home-distance test; optional bit80 reads caller-supplied vertical scratch.'),
  (0x86CB10,0x86CB2D,'Rise offsets, initial upward speeds and both combat boxes.'),
- (0x83FD7B,0x83FE44,'Native dynamic-property event15..1A; event17 changes palette on X-axis crossing.'),
+ (0x83FD7B,0x83FE44,'Type 2 event $17 changes the palette. Its dispatch table is separate from the small effects.'),
  (0x84A4AB,0x84A4C3,'Shared destruction queues sound23 before visual allocation.'),
  (0x86E47B,0x86E47F,'Emitter proximity thresholds128.'),
  (0x86EFD7,0x86EFF5,'Standard damage row3.'),
@@ -46,13 +46,13 @@ def extract(data):
     if b[0]&3==2 and b[3]==15:placements.append(dict(level=level,x=x&8191,y=int.from_bytes(b[1:3],'little'),extendedRise=b[4]!=0,nativeSubtype=b[4]))
     if x&32768:break
    block=read(ptr,1)[0];ptr+=1
- return dict(schema=1,game='X1',romSha1=SHA1,actor='SeaAttacker',auditStatus='Body/emitter reviewed: no own action cue; shared destruction23; native palette-child action retained',body='82A189',emitter='82FB6D',event=dict(type=2,id=15),
+ return dict(schema=1,game='X1',romSha1=SHA1,actor='SeaAttacker',auditStatus='Body/emitter reviewed: no own action cue; shared destruction23; rising effect $17/$01',body='82A189',emitter='82FB6D',event=dict(type=2,id=15),
   source=[dict(address=f'{a:06X}',length=b-a,bytes=read(a,b-a).hex(' ').upper(),sha256=hashlib.sha256(read(a,b-a)).hexdigest().upper(),interpretation=note) for a,b,note in SPANS],
   animationTable=table,entries=entries,tables=tables,placements=placements,
   meanings=dict(extendedRise='Native zero/nonzero subtype selects3/2 children and the alternate rise table; all five native placements use0 or1.',
    riseBand='The emitter writes child33 as4/2/0 or2/0. Public RiseBand names these three source-table positions.',
    body='HP2/contact2, fixed-point rise for8 moves, wait20 then transform40, turn toward X and travel horizontally4 pixels/update; home distance128 starts downward6-pixel exit.',
-   paletteChild='82FC7E creates native type2/id17 with subtype01: a vertical palette splitter, forward1/backward0; it is not a visual telegraph.',
+   risingBubble='$82:FC7E allocates type 1 effect $17/$01 in the $1928 pool. $80:F3FD selects $82:EE62. The bubble moves up one pixel per visit while visible in water.',
    emitter='Only horizontal proximity128 gates the idle timer. RNG low4>=13 bypasses the decrementing three-roll admission. Preparation36, then spawn next update; allocation failure still rearms60.'),
   limits=['Functional source-derived controls; no new original-game movie or PPU comparison.','Noncanonical subtype bit80 depends on global vertical scratch not initialized by this body; it is not offered as a working placement option.','Complete native task/effect occupancy, contact ordering and dynamic-palette timing remain precision work.'])
 def render(d):
