@@ -3,6 +3,7 @@ using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.IO;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -16,6 +17,7 @@ public partial class CommonEnemyIntegrationTests
     private X1Anglerge AdmitAnglerge(int index, bool slots)
     {
         PrepareOceanLevel(slots);
+        PrepareFacingSprite<X1SmallExplosionEffect>("Explosion", "Explosion", 22);
         Set("cameraConstraints", new List<Vector>());
         engine.CameraConstraintsBox = engine.World.ForegroundLayout.BoundingBox;
         engine.Content.RegisterModule(new X1ObjectsModule());
@@ -370,6 +372,9 @@ public partial class CommonEnemyIntegrationTests
         body.Break();
         VisitAnglerge(body, 103);
         Assert.Equal(4, body.Phase);
+        int draws = 0;
+        engine.RNG.Advanced += (_, _) => draws++;
+        engine.RNG.UpdateSeed(0x34B0);
         VisitAnglerge(body, 104);
         Assert.Same(empty, layout.GetMapFrom(body.Origin));
         VisitAnglerge(body, 105);
@@ -377,6 +382,17 @@ public partial class CommonEnemyIntegrationTests
         Assert.Same(original, layout.GetMapFrom(body.Origin));
         for (int t = 107; t < 223; t++)
             VisitAnglerge(body, t);
+        var bursts = engine.Entities.OfType<X1SmallExplosionEffect>().ToArray();
+        // Only the parent advances here. Sand, bubbles and previously
+        // allocated explosions keep their slots, so six requests miss.
+        Assert.Equal(15 * 3, draws);
+        Assert.Equal(9, bursts.Length);
+        Assert.Contains(bursts, b => b.PixelOrigin == new Vector(3062, 655));
+        Assert.All(bursts, b =>
+        {
+            Assert.InRange(b.PixelOrigin.X.Floor(), 3022, 3085);
+            Assert.InRange(b.PixelOrigin.Y.Floor(), 601, 664);
+        });
         Assert.NotEqual(layout.BoundingBox, engine.CameraConstraintsBox);
         PrepareDropSheet(typeof(XSharp.Engine.Entities.Items.SmallHealthRecover));
         engine.RNG.UpdateSeed(0x34B0);

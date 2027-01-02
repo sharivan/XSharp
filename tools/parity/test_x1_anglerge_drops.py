@@ -6,7 +6,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from native_probe import Probe
-from test_x1_anglerge import ACTOR, MARKERS, asm
+from test_x1_anglerge import ACTOR, MARKERS, STOP, actor, asm, choose, entry, select
 
 LANE = range(0x1628, 0x1928, 48)
 
@@ -16,6 +16,25 @@ class AnglergeDrops(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.rom = asm.load_game('X1')
+
+    def test_defeat_bursts_precede_the_three_drops(self):
+        for index, (x, _) in MARKERS.items():
+            p = choose(self.rom, index, -88, 0)
+            actor(p, 102)
+            p.put(ACTOR + 1, 4, 3)
+            p.put(ACTOR + 39, 0)
+            p.put(0xBA6, 0x34B0, 2)
+            bursts = []
+            for t in range(103, 223):
+                select(p, ACTOR)
+                entry._clear_lists(p)
+                p.put(0x0B9C, t)
+                # Observe allocation requests before the device write.
+                p.run(0x80D546, stop=(*STOP, 0x80D2AD), limit=100000,
+                      hooks={0x84A462: lambda q: bursts.append((t, q.word(0) - x, q.word(2), q.word(4)))})
+                self.assertEqual(p.pc, 0x80FA70)
+            self.assertEqual([v[0] for v in bursts], list(range(104, 217, 8)))
+            self.assertEqual(bursts[:3], [(104, 40, 655, 0x508), (112, 39, 656, 0x508), (120, 60, 657, 0x508)])
 
     def setup_lane(self, x, free):
         p = Probe(self.rom, db=0x86, d=ACTOR)

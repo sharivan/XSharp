@@ -333,6 +333,16 @@ public sealed partial class X1Anglerge : Enemy, IForegroundScanlineSource, IMovi
             return;
         }
         BodyMap(save: false, clear: (Clock & 2) == 0);
+        // $82:B3C5..B3E2 calls $84:A4C6 after updating the maps.
+        // All three draws precede the small-effect allocation attempt.
+        if ((Clock & 7) == 0)
+        {
+            byte cue = (byte)(0x93 + (Engine.RNG.NextValue() & 3));
+            int x = PixelOrigin.X.Floor() + (Engine.RNG.NextValue() & 63);
+            int y = PixelOrigin.Y.Floor() - 32 + (Engine.RNG.NextValue() & 63);
+            Sound(cue);
+            Engine.SpawnX1ImpactExplosion(new Vector(x, y));
+        }
     }
 
     // $84:C548/$84:C566 are the same four runs. Selector five restores
