@@ -30,6 +30,7 @@ local function main()
    if not seen[pc] then
     seen[pc]=emu.framecount()
     memory.write_u8(addr,value,'WRAM')
+    if addr==0x1FB4 and @ARMOR@>0 then memory.write_u8(0x1FD0,@ARMOR@,'WRAM') end
    end
   end,pc,"visit"..pc,"System Bus")
  end
@@ -150,7 +151,7 @@ local function main()
    end
    f:close()
   end
-  local landing=shaft and n>=2204 and n<=2314
+  local landing=shaft and ((n>=2204 and n<=2314) or (@ARMOR@==2 and n>=1960 and n<=2010))
   if landing or (transfer and ((n>=2976 and n<=2980) or (n>=3034 and n<=3100))) or (not chaser and n>=3268 and n<=3569) then
    client.screenshot(out..n..".png")
    local domains=landing and {"WRAM","VRAM","OAM","CGRAM"} or {"WRAM","VRAM","OAM","CGRAM","APURAM"}
@@ -192,7 +193,10 @@ def main():
     vehicle.add_argument("--chaser-boost", action="store_true", help="Hold dash on the approach to the slope")
     vehicle.add_argument("--chaser-shot", action="store_true", help="Same ride with one shot at the slope")
     vehicle.add_argument("--shaft", action="store_true", help="Ride the Rabbit through the bridge, capturing memory and displays at the landing")
+    parser.add_argument("--shaft-armor", choices=("arms", "full"), help="Equip X2 parts at checkpoint selection with --shaft")
     args = parser.parse_args()
+    if args.shaft_armor and not args.shaft:
+        parser.error("--shaft-armor requires --shaft")
     transfer = args.chaser_transfer or args.chaser_reverse
     root = private(args.root)
     require(not root.exists() and not any(c in str(root) for c in "[]\r\n"), "Use a new private capture root")
@@ -204,6 +208,7 @@ def main():
         script = script.replace("@TRANSFER@", str(transfer).lower())
         script = script.replace("@REVERSE@", str(args.chaser_reverse).lower())
         script = script.replace("@SHAFT@", str(args.shaft).lower())
+        script = script.replace("@ARMOR@", {None: "0", "arms": "2", "full": "15"}[args.shaft_armor])
         script = script.replace("@CHASER@", str(args.chaser or args.chaser_shot or args.chaser_boost or transfer).lower())
         script = script.replace("@BOOST@", str(args.chaser_boost or transfer).lower())
         script = script.replace("@SHOT@", str(args.chaser_shot).lower())

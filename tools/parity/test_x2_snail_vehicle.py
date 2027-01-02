@@ -170,6 +170,46 @@ class CrystalSnail(unittest.TestCase):
             self.assertEqual(tuple(p.byte(v+i) for i in range(4)) + (p.word(v+5), p.word(v+8)), row[49:55], n)
             self.assertEqual(p.byte(0x09FF) & 127, row[3], n)
 
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_RABBIT_ARMS") and os.environ.get("XSHARP_TEST_X2_RABBIT_FULL"),
+                         "Requires paired --shaft --shaft-armor arms and full observations")
+    def test_rabbit_armored_displays(self):
+        from io import BytesIO
+        from PIL import Image
+
+        for gear, mask, repeat, digest in (
+                ("ARMS", 2, 2248, "acb235fce45efb2a82427505a808f87a6149e4094930766fee62f9af3fb7bd52"),
+                ("FULL", 15, 2236, "5637c50a65f6be746c633f1325bd92cebf9372b1e3509545b62573b4db6f403e")):
+            root = Path(os.environ[f"XSHARP_TEST_X2_RABBIT_{gear}"])
+
+            def paired(name):
+                data = (root / "normal" / name).read_bytes()
+                self.assertTrue(data == (root / "paused" / name).read_bytes(), name)
+                return data
+
+            def displays(first, last, expected):
+                clock = previous = None
+                screen = hashlib.sha256()
+                for n in range(first, last + 1):
+                    ram = paired(f"{n}-WRAM.bin")
+                    self.assertEqual(ram[0x1FD0], mask, n)
+                    with Image.open(BytesIO(paired(f"{n}.png"))) as image:
+                        pixels = image.convert("RGB").tobytes()
+                    if n == repeat:
+                        self.assertEqual(clock, ram[0x9CC])
+                        self.assertTrue(previous == pixels)
+                        for domain in ("VRAM", "OAM", "CGRAM"):
+                            self.assertTrue(paired(f"{n}-{domain}.bin") == paired(f"{n-1}-{domain}.bin"))
+                        continue
+                    if clock is not None:
+                        self.assertEqual(ram[0x9CC], (clock + 1) & 255, n)
+                    screen.update(pixels)
+                    clock, previous = ram[0x9CC], pixels
+                self.assertEqual(screen.hexdigest(), expected)
+
+            if mask == 2:
+                displays(1964, 2010, "b59821a832170fb14fd0075bf7a5f5b78ae7c5961751ec515c36722012afbdaf")
+            displays(2204, 2314, digest)
+
     @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_RABBIT_SHAFT"), "Requires paired --shaft observations")
     def test_rabbit_landing_companion_on_the_spike_floor(self):
         from native_obj_order import Submission, project, unpack

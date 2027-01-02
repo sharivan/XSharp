@@ -121,6 +121,16 @@ public abstract partial class BaseEngine
                         armor.CurrentPalette = x2PilotPalette.Target;
                     var frame = armor.AddFrame(crop, Box.EMPTY_BOX);
                     frame.SourceBox = crop;
+                    // OBJ1 $98 is visible at the bottom of the rear arm
+                    // in all three walk cells, including the arms-only suit.
+                    if (game == OriginalGame.X2 && part == ArmorParts.Arms &&
+                        cell is PilotCell.Narrow or PilotCell.Middle or PilotCell.Wide &&
+                        frame.Texture is { Format: Format.L8, Width: >= 3, Height: >= 19 } texture)
+                    {
+                        var pixels = texture.LockRectangle();
+                        try { System.Runtime.InteropServices.Marshal.WriteByte(pixels.DataPointer, 18 * pixels.Pitch + 2, 8); }
+                        finally { texture.UnlockRectangle(); }
+                    }
                     rideArmorPilotFrames[(cell, part, game, shifted)] = frame;
                 }
                 finally { armor.CurrentPalette = shared; }

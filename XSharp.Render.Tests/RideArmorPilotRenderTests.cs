@@ -242,7 +242,14 @@ public sealed partial class RideArmorPilotRenderTests
                 y++;
                 if ((uint)x >= crop.Width || (uint)y >= 19) return Color.Transparent;
             }
-            return atlas.GetPixel(crop.Left + x + column, top + y);
+            var color = atlas.GetPixel(crop.Left + x + column, top + y);
+            // Rabbit OBJ1 uses $98 at the arm edge and $9D for both highlights.
+            if (part == ArmorParts.Arms && column == 473 && crop.Left is 306 or 330 or 355 && x == 2 && y == 18)
+                return Color.FromArgb(0, 64, 240);
+            if (pilotInFront && (part == ArmorParts.None || column == 473) &&
+                color.ToArgb() == Color.FromArgb(224, 224, 224).ToArgb())
+                return Color.FromArgb(240, 240, 240);
+            return color;
         }
 
         int[] expected = (int[])chassis.Clone();

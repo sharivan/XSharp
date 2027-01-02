@@ -199,25 +199,39 @@ public sealed class X2CrystalBridgeStageTests
         }
     }
 
-    [Fact]
-    public void RabbitShaftKeepsThePilotHighlightsAcrossImpactAndLanding()
+    [Theory]
+    [InlineData(ArmorParts.None, "e054670f73307cef2e28109fe26e1d8997c996fb4dbc7dddfe1642b1a751e774")]
+    [InlineData(ArmorParts.Arms, "acb235fce45efb2a82427505a808f87a6149e4094930766fee62f9af3fb7bd52")]
+    [InlineData(ArmorParts.Helmet | ArmorParts.Body | ArmorParts.Arms | ArmorParts.Legs, "5637c50a65f6be746c633f1325bd92cebf9372b1e3509545b62573b4db6f403e")]
+    public void RabbitShaftKeepsThePilotHighlightsAcrossImpactAndLanding(ArmorParts parts, string digest)
     {
         using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true);
         var game = stage.Game;
         Mock.Get(game).Protected().SetupGet<bool>("SupportsSnesColorComposition").Returns(true);
         var raster = X2StageRaster.Attach(game);
         stage.LoadX2(6, 0);
+        game.EquipArmor(ArmorLoadout.FromParts(parts, OriginalGame.X2));
         game.StageSize = (256, 224);
         game.DrawScale = 1;
         using var pass = new SnesPassCapture(game, 256, 224, logicalTarget: true);
         raster.Connect(pass);
         using var screen = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         // --shaft displays the preceding visit's submissions.
-        for (int n = 961; n <= 2313; n++)
+        // The original repeats a display without advancing the clock at
+        // 2236 (full suit) or 2248 (arms). Compare each logic visit once.
+        int last = parts == ArmorParts.None ? 2313 : 2312;
+        for (int n = 961; n <= last; n++)
         {
             TickShaft(stage, n);
             // $0D58 and $0D98 each spend their first visit on $2F:F653.
-            if (n is 2158 or 2159 or 2184 or 2185)
+            if (parts == ArmorParts.Arms && n is >= 1963 and <= 2009)
+            {
+                screen.AppendData(raster.Present());
+                if (n == 2009)
+                    Assert.Equal("b59821a832170fb14fd0075bf7a5f5b78ae7c5961751ec515c36722012afbdaf",
+                        Convert.ToHexStringLower(screen.GetHashAndReset()));
+            }
+            if (parts == ArmorParts.None && n is 2158 or 2159 or 2184 or 2185)
             {
                 Vector origin = n < 2184 ? (1414, 1013) : (1524, 1118);
                 var emitter = Assert.Single(game.AliveEntities.OfType<Refleczer>(), e => e.PixelOrigin == origin);
@@ -225,8 +239,7 @@ public sealed class X2CrystalBridgeStageTests
             }
             if (n >= 2203) screen.AppendData(raster.Present());
         }
-        Assert.Equal("e054670f73307cef2e28109fe26e1d8997c996fb4dbc7dddfe1642b1a751e774",
-            Convert.ToHexStringLower(screen.GetHashAndReset()));
+        Assert.Equal(digest, Convert.ToHexStringLower(screen.GetHashAndReset()));
     }
 
     [Theory]
