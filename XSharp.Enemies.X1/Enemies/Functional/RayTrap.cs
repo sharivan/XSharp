@@ -34,6 +34,9 @@ public sealed class RayTrap : OriginalAnimatedEnemy
 
     protected override void InitializeOriginalControl()
     {
+        // The stationary receiver reflects. Its projectile shares the
+        // graphics definition but does not inherit this response.
+        HitResponse = XSharp.Engine.Entities.Enemies.HitResponse.REFLECT;
         mode = 2;
         timer = 0;
         armed = false;

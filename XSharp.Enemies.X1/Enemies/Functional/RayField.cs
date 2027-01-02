@@ -15,7 +15,7 @@ public enum RayFieldPattern { Vertical, Horizontal, Cross, VerticalWithSecondary
 /// <summary>X1 USA $87:B824..B91B: timed tripwire generator, not an aimed damaging turret.</summary>
 public sealed class RayField : OriginalAnimatedEnemy, IX1LegacyPlacement
 {
-    public static EnemyDefinition Data { get; } = new(typeof(RayField), new(EnemyMotion.Stationary, Defense: EnemyDefense.Armored, Health: 1, Damage: 0, Speed: 0), nativeAnimation: true)
+    public static EnemyDefinition Data { get; } = new(typeof(RayField), new(EnemyMotion.Stationary, Health: 1, Damage: 0, Speed: 0), nativeAnimation: true)
     {
         PrepareTexture = RayFieldPresentation.Prepare,
         PlacementParameters = (source, origin) => new
@@ -79,6 +79,7 @@ public sealed class RayField : OriginalAnimatedEnemy, IX1LegacyPlacement
         mode = 2;
         timer = DelayedCharge ? (byte) 20 : (byte) 1;
         longCharge = false;
+        HitResponse = XSharp.Engine.Entities.Enemies.HitResponse.IGNORE;
         Invincible = true;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         SetOriginalAnimation(Definition.Art.OriginalAnimation.Read(0x86D205 + index, true));
@@ -190,6 +191,7 @@ internal sealed class RayFieldBeam : OriginalAnimatedEnemy
     {
         growth = 8;
         remaining = 50;
+        HitResponse = XSharp.Engine.Entities.Enemies.HitResponse.IGNORE;
         Invincible = true;
         ContactDamage = 0;
         CheckTouchingEntities = false;
