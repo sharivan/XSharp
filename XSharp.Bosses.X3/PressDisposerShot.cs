@@ -13,13 +13,20 @@ namespace XSharp.Bosses.X3;
 internal enum PressShot { Nozzle, Cargo, Flood, Turret }
 
 // X3 $00:F90E -> $00:F9C0 -> $08:CEFD. The four dispatch entries share projectile $1B.
-public sealed class PressDisposerShot : Enemy, INativeProjectileContact
+public sealed class PressDisposerShot : Enemy, INativeProjectileContact, IPlayerSolidContactSource
 {
     private EntityReference<PressDisposer> owner;
     private NativeSpriteAnimation animation = new();
     private PressShot kind;
     private int selector, timer;
     private bool stationary, armed;
+    private PlayerSolidContact contact;
+    public bool IsBlock => IsCargo && !armed;
+    public override bool OwnsPlayerCollisionPass => true;
+    public PlayerSolidContact GetPlayerSolidContact(Player player) =>
+        IsBlock && Alive && !MarkedToRemove && player == Engine.Player ? contact : default;
+    // $08:CF17, $08:CF82 and $08:CFC3.
+    protected override byte? OriginalObjectQueue => kind is PressShot.Flood or PressShot.Turret ? (byte)4 : (byte)6;
     public bool IsCargo => kind == PressShot.Cargo;
     public override OriginalGame SoundGame => OriginalGame.X3;
     public OriginalGame ProjectileGame => OriginalGame.X3;
@@ -45,7 +52,7 @@ public sealed class PressDisposerShot : Enemy, INativeProjectileContact
         if (!X3BossProjectiles.TryCreate(origin, out PressDisposerShot shot)) return null;
         shot.owner = Engine.Entities.GetReferenceTo(body);
         shot.kind = kind;
-        shot.SpriteSheetName = kind == PressShot.Nozzle ? PressDisposer.ShotSheet : PressDisposer.Sheet;
+        shot.SpriteSheetName = kind is PressShot.Nozzle or PressShot.Flood ? PressDisposer.ShotSheet : PressDisposer.Sheet;
         shot.Spawn();
         return shot;
     }
@@ -74,8 +81,8 @@ public sealed class PressDisposerShot : Enemy, INativeProjectileContact
                 Select(11);
                 break;
             case PressShot.Cargo:
-                ContactDamage = 4;
                 armed = (Engine.RNG.NextValue() & 1) == 0;
+                ContactDamage = armed ? 4 : 0;
                 Select(armed ? 4 : 6);
                 InitializeHealth(16);
                 HitResponse = HitResponse.ACCEPT;
@@ -115,6 +122,7 @@ public sealed class PressDisposerShot : Enemy, INativeProjectileContact
     protected override void OnThink()
     {
         base.OnThink();
+        contact = default;
         if (owner?.Target is not { Alive: true, Exploding: false, MarkedToRemove: false } body ||
             !X3ProjectileWindow.Contains(Origin, Engine.WorldCameraLeftTop))
         {
@@ -127,6 +135,7 @@ public sealed class PressDisposerShot : Enemy, INativeProjectileContact
                 if (stationary)
                 {
                     if (--timer == 0) { Kill(); return; }
+                    Convey(body);
                 }
                 else
                 {
@@ -135,7 +144,7 @@ public sealed class PressDisposerShot : Enemy, INativeProjectileContact
                 }
                 break;
             case PressShot.Cargo:
-                if (body.Control.Flooded || body.Control.Phase == PressPhase.Descending &&
+                if (body.Control.Phase == PressPhase.Descending &&
                     body.Control.Offset >= 48 && Origin.X >= body.Room.X + 200 ||
                     Origin.X >= body.Room.X + 232) { Kill(); return; }
                 if (!stationary)
@@ -145,7 +154,16 @@ public sealed class PressDisposerShot : Enemy, INativeProjectileContact
                 }
                 else
                 {
-                    if (body.Control.ConveyorActive) PlaceWithoutCollision(Origin + (FixedSingle.FromSubpixels(128), 0));
+                    // $08:D409. Flooded loads sink instead of firing.
+                    if (body.Control.Flooded)
+                    {
+                        PlaceWithoutCollision(Origin + (0, 1));
+                        if (Origin.Y >= body.Room.Y + 208) { Kill(); return; }
+                        break;
+                    }
+                    var previous = Origin;
+                    Convey(body);
+                    if (!armed) contact = X3BossPlatform.Resolve(previous, Origin, 16, 16);
                     if (armed && selector == 4 && --timer == 0) Select(5);
                     if (selector == 5 && animation.ConsumeEventFlags() == 1 &&
                         Fire(body, PressShot.Turret, Origin) != null) body.Cue(0x2E);
@@ -176,9 +194,17 @@ public sealed class PressDisposerShot : Enemy, INativeProjectileContact
         }
         animation.Advance(0x3F0000, PressDisposer.Read);
         CurrentAnimation.CurrentFrame = animation.Frame;
-        if (Engine.Player is not { Alive: true, IsCaptured: false } player) return;
+        if (IsBlock || Engine.Player is not { Alive: true, IsCaptured: false } player) return;
         var victim = player.MountedVehicle ?? player;
         if (X3BusterControl.Intersects(Hitbox, victim.Hitbox)) Hurt(victim, ContactDamage);
+    }
+
+    // $08:D144 uses the non-crushing $04:BFAE contact pass. Only
+    // riders inherit the integer displacement of the conveyor load.
+    private void Convey(PressDisposer body)
+    {
+        if (body.Control.ConveyorActive)
+            PlaceWithoutCollision(Origin + (FixedSingle.FromSubpixels(128), 0));
     }
 
     private void Fall(PressDisposer body, int halfHeight)

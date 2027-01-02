@@ -17,6 +17,8 @@ public sealed class PressDisposerPart : Enemy
     private PressPart part;
     private NativeSpriteAnimation animation = new();
     private int selector = -1;
+    // $13:C776 submits the ceiling dispenser before its cargo.
+    protected override byte? OriginalObjectQueue => part == PressPart.Dispenser ? (byte)2 : base.OriginalObjectQueue;
     public override bool OwnsWeaponCollisionPass => true;
 
     [Precache]

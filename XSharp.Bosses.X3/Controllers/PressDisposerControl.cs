@@ -211,14 +211,15 @@ public sealed class PressDisposerControl
         }
 
         // $13:CC77 and $13:CE70, the overhead dispenser moves separately from the press.
-        if (nozzleDestroyed || Nozzle == NozzlePhase.Broken) dropTimer = 0;
-        else if (dropTimer == 0)
+        // $13:CFAD tests occupancy bit 0 before distance. A second
+        // delivery would overwrite $CD92 and lose the load under the press.
+        if (dropTimer == 0)
         {
             if (DispenserX < 40 && speed < 0 || DispenserX >= 128 && speed > 0)
             {
                 dispenser = ((DispenserX < 40 ? 40 : 128) << 8) | (dispenser & 255);
                 speed = -speed;
-                if (!cargoX.HasValue || System.Math.Abs(cargoX.Value - DispenserX) >= 36)
+                if (!cargoX.HasValue)
                 {
                     dropTimer = 30;
                     dropCount = 0;
@@ -231,9 +232,11 @@ public sealed class PressDisposerControl
             }
         }
         else if (--dropTimer != 0) dispenser ^= 256;
-        else if (dropCount++ == 0 && (!cargoX.HasValue || System.Math.Abs(cargoX.Value - DispenserX) >= 36))
+        else if (dropCount++ == 0 && !cargoX.HasValue)
         {
-            drop = true;
+            // $13:CD51 blocks allocation only between break and flood
+            // completion. Travel and shake continue throughout.
+            drop = !nozzleDestroyed || Flooded;
             dropTimer = 30;
         }
         else travelTimer = 120;

@@ -155,13 +155,33 @@ public sealed class PressDisposerTests
         c.Advance(Left, flooded: true);
         Assert.Equal(50, c.Timer);
         Assert.False(c.ConveyorActive);
+        int initialX = c.DispenserX;
+        bool moved = false, dropped = false;
         for (int i = 0; i < 300; i++)
         {
             var step = c.Advance(Right);
-            Assert.False(step.Impact || step.Launch || step.Drop);
+            Assert.False(step.Impact || step.Launch);
+            moved |= initialX != c.DispenserX;
+            dropped |= step.Drop;
         }
+        Assert.True(moved);
+        Assert.True(dropped);
         c.Defeat();
         Assert.Equal(default, c.Advance(Right));
+    }
+
+    [Fact]
+    public void OccupiedDispenserKeepsTheFirstLoadUntilThePressFalls()
+    {
+        var c = Start();
+        bool impact = false;
+        for (int t = 0; t < 520; t++)
+        {
+            var step = c.Advance(Left, blocked: true, cargoX: 40 + t / 2);
+            Assert.False(step.Drop);
+            if (step.Impact) { impact = true; break; }
+        }
+        Assert.True(impact);
     }
 
     private sealed class SourceFactAttribute : FactAttribute
