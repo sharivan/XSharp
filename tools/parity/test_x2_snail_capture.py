@@ -139,6 +139,20 @@ class SnailCaptureTests(unittest.TestCase):
             visit(p, 16+i, 0x280)
             self.assertEqual((action, x), (p.word(PLAYER+2), p.word(PLAYER+5)))
 
+    def test_body_overlap_posts_recoil_from_whole_pixels(self):
+        for dx in (-1, 0, 1):
+            base = start(self.image, x=5584+dx, boss_x=5584)
+            for fraction in (0, 47, 255):
+                p = fork(base)
+                p.put(PLAYER+4, fraction)
+                visit(p, 0)
+                self.assertEqual((0x8E, 12, 0), (p.byte(0x0A7B), p.byte(PLAYER+39) & 127, p.word(PLAYER+26)))
+                visit(p, 1)
+                impulse = -138 if dx <= 0 else 138
+                self.assertEqual((impulse & 65535, 512), (p.word(PLAYER+26), p.word(PLAYER+28)))
+                visit(p, 2)
+                self.assertEqual((5584+dx)*256 + fraction + impulse, p.word(PLAYER+5)*256+p.byte(PLAYER+4))
+
     def test_real_volley_and_next_player_request(self):
         p = start(self.image)
         for t in range(42):

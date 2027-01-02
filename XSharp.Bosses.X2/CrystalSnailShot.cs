@@ -12,7 +12,7 @@ using Phase = XSharp.Bosses.X2.CrystalSnailProjectile.Phase;
 namespace XSharp.Bosses.X2;
 
 /// <summary>Actor $0B (trap), $0C (BG1 scroll) and the two small $10 effects.</summary>
-public sealed class CrystalSnailShot : Sprite, INativeProjectileContact, ICameraShakeSource
+public sealed class CrystalSnailShot : Sprite, INativeProjectileContact, ICameraShakeSource, ICaptureActionPolicy
 {
     private enum Role { Crystal, Warp, Eject, Trail, Shard }
     private Role role;
@@ -44,6 +44,9 @@ public sealed class CrystalSnailShot : Sprite, INativeProjectileContact, ICamera
     {
         Projectile?.Displace(delta.X.Floor(), delta.Y.Floor());
     }
+
+    bool ICaptureActionPolicy.AllowsPlayerActions => false;
+    Entity ICaptureActionPolicy.RecoilSource => Owner;
 
     public OriginalGame ProjectileGame => OriginalGame.X2;
     public byte NativeProjectileId => role == Role.Crystal ? (byte)11 : (byte)12;

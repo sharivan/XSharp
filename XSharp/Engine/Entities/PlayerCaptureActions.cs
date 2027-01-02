@@ -5,6 +5,8 @@ public interface ICaptureActionPolicy
 {
     bool AllowsPlayerActions { get; }
     bool Suspended => false;
+    /// <summary>Optional attacker whose pending recoil ends this hold on the next player visit.</summary>
+    Entity RecoilSource => null;
 }
 
 // $83:A94F accepts the collision before the room releases X's controls.

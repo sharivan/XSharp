@@ -19,8 +19,14 @@ using Contact = XSharp.Bosses.X2.CrystalSnailContact;
 
 namespace XSharp.Bosses.X2;
 
-public sealed class CrystalSnail : X2Maverick, ICrystalTimeSource, ICameraShakeSource
+public sealed class CrystalSnail : X2Maverick, ICrystalTimeSource, ICameraShakeSource, INativeRecoilContact
 {
+    // $08:D969 posts the reaction after the player pass. At equal
+    // integer X the hit comes from the right, regardless of subpixels.
+    OriginalGame INativeRecoilContact.RecoilGame => OriginalGame.X2;
+    bool INativeRecoilContact.DefersPlayerRecoil => true;
+    bool INativeRecoilContact.UsesPreTerrainContact(Player player) => true;
+
     public override byte RematchCheckpoint => 7;
     private const string Overlay = "Overlay-5F";
     private EntityReference<CrystalSnailShell>? shell;
@@ -123,11 +129,12 @@ public sealed class CrystalSnail : X2Maverick, ICrystalTimeSource, ICameraShakeS
              Engine.HasNativeStageExitWeapon(SoundGame, 6));
         bool fired = previous is Phase.Idle or Phase.Hide && Engine.Entities.OfType<Weapon>().Any(w =>
             w.Shooter == player && !w.MarkedToRemove && (w.Spawning || w.Alive && w.SpawnFrame == Engine.FrameCounter));
+        byte clock = unchecked((byte)ILogicClockSource.GetTick(this));
         var input = new Body.Input((ushort)player.Origin.X.Floor(), (ushort)player.Origin.Y.Floor(),
-            (byte)Engine.FrameCounter, grounded, wall, ceiling, WeaponSpawned: fired,
+            clock, grounded, wall, ceiling, WeaponSpawned: fired,
             ForceRush: player.CaptureOwner is CrystalSnailShot, Detached: DetachedShell?.Status ?? virtualShell?.Status,
             PlayerDown: !player.Alive || player.Dying || player.Health <= 0, AlreadyCleared: cleared,
-            Rematch: FortressRoom, RoomBusy: FortressRoom && Engine.X2ObjectGraphicsBusy,
+            Rematch: FortressRoom, RoomBusy: Engine.X2ObjectGraphicsBusy,
             CameraX: (ushort)camera.X.Floor(), CameraY: (ushort)camera.Y.Floor());
         var actions = Control.Advance(input, Draw, ResolveContacts);
         bool Has(Request signal) => (actions.Requests & signal) != 0;
@@ -142,6 +149,7 @@ public sealed class CrystalSnail : X2Maverick, ICrystalTimeSource, ICameraShakeS
         }
         if (Has(Request.BeginRoom))
         {
+            if (!FortressRoom) Engine.NotifyX2ObjectGraphicsRequest(8);
             player.InputLocked = player.Invincible = true;
             player.StopMoving();
             if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, 0x27);
@@ -205,7 +213,7 @@ public sealed class CrystalSnail : X2Maverick, ICrystalTimeSource, ICameraShakeS
             ? CrystalSnailAnimation.Rotation(Control.PublishedAngle) : 0;
         CurrentAnimation.Rotation = Control.Right ? -rotation : rotation;
         Animating = false;
-        PaletteName = Control.State != Phase.Defeat && Control.HurtTicks > 0 && (Engine.FrameCounter & 2) != 0
+        PaletteName = Control.State != Phase.Defeat && Control.HurtTicks > 0 && (ILogicClockSource.GetTick(this) & 2) != 0
             ? "flashingPalette" : CrystalSnailAtlas.Sheet;
     }
 

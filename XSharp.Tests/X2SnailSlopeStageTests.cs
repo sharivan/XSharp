@@ -83,13 +83,14 @@ public sealed class X2SnailSlopeStageTests
         {
             // The release creates the flame. The next player pass uses its motion.
             stage.Tick(Keys.RIGHT);
+            Assert.Equal((184768, 170052), (player.Origin.X.RawValue >> 8, player.Origin.Y.RawValue >> 8));
             flame = Assert.Single(game.Entities.OfType<X2SpeedBurnerWeapon>(), w => w.Charged && w.Alive);
             Assert.True(flame.GroundedStart && flame.Burning && flame.Visible);
             CheckFlame(0);
         }
 
         int speed = burner ? 1141 : 885;
-        int edge = burner ? 5 : 7;
+        int edge = burner ? 6 : 7;
         for (int i = 0; i <= edge + 2; i++)
         {
             int previous = player.Origin.X.RawValue;

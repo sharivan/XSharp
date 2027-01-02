@@ -2154,6 +2154,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         if (Walking && LandedOnSlope && LandedSlope.HCathetusSign == Velocity.X.Signal)
         {
+            // X2 publishes the ice material in +$2E. Its descent is
+            // driven by $0A7F, without the dry slope's walking bonus.
+            if (Physics is MegaManX2PhysicsProfile && FootMaterial(resolveSlopeBase: true).IsSlipperySlope())
+                return Physics.WalkingSpeed;
+
             RightTriangle slope = LandedSlope;
             FixedSingle ratio = slope.HCathetus / slope.VCathetus;
 
@@ -2349,6 +2354,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (!Engine.Paused && pendingX3ProjectileRecoil is Direction recoilDirection)
         {
             pendingX3ProjectileRecoil = null;
+            // The actor can post $8E against its own trap. The held
+            // image and zero velocity last through the contact pass.
+            if (CaptureOwner is ICaptureActionPolicy { RecoilSource: not null }) ReleaseCaptureCore(false);
             DoHurtAnimationCore(recoilDirection, true, null);
             // The first $0E update prepares the impulse but does not move.
             if (TakingDamage)
@@ -5361,7 +5369,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             attacker is INativeRecoilContact { DefersPlayerRecoil: true } source &&
             (Physics is MegaManX3PhysicsProfile && source.RecoilGame == Content.OriginalGame.X3 ||
              Physics is MegaManX2PhysicsProfile && source.RecoilGame == Content.OriginalGame.X2) &&
-            attacker.KnockPlayerOnHurt && MountedVehicle == null && !IsCaptured && ForcedState == PlayerState.NONE)
+            attacker.KnockPlayerOnHurt && MountedVehicle == null && ForcedState == PlayerState.NONE &&
+            (!IsCaptured || CaptureOwner is ICaptureActionPolicy policy && policy.RecoilSource == attacker))
         {
             if (source.UsesPreTerrainContact(this))
                 direction = attacker.Origin.X.Floor() < RequestedPhysicsOrigin.X.Floor() ? Direction.LEFT : Direction.RIGHT;
