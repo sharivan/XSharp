@@ -324,6 +324,8 @@ public class SpriteCollider
         DownCollider = ((box.Origin.X, box.Bottom), (box.Mins.X, -1), (box.Maxs.X + floorRightExtension, 0));
         downCollisionChecker.UseThreePointFloorProbes = floorRightExtension > 0 &&
             !checkCollisionWithSolidSprites && Owner?.UseThreePointWorldFloorProbes == true;
+        if (downCollisionChecker.UseThreePointFloorProbes)
+            downCollisionChecker.LethalSpikeFloorInset = Owner.LethalSpikeFloorInset;
 
         downCollisionChecker.Setup(DownCollider, CollisionFlags.NONE, IgnoreSprites, checkCollisionWithWorld, checkCollisionWithSolidSprites, UseCollisionPlacements);
         upCollisionChecker.Setup(UpCollider, CollisionFlags.TOP_LADDER | CollisionFlags.SLOPE, IgnoreSprites, checkCollisionWithWorld, checkCollisionWithSolidSprites, UseCollisionPlacements);

@@ -73,6 +73,10 @@ public sealed partial class RabbitRideArmor : IPlayerUpdateObserver
     protected override bool UseInclusiveWorldFloorProbes => true;
     protected override bool UseThreePointWorldFloorProbes => true;
 
+    // $08:D509..D5B4. The hull can stand two pixels inside the spike
+    // tile. This does not shorten the hull against ordinary terrain.
+    protected override int LethalSpikeFloorInset => 2;
+
     // $08:CD75 resolves sides before $08:CE12 tests the new center.
     // A geometric sweep on a slope would change both subpixel bytes.
     protected override bool ResolveFloorAfterHorizontalSweep => Control.MoveThisFrame && Control.MovementY == 0;
@@ -88,6 +92,7 @@ public sealed partial class RabbitRideArmor : IPlayerUpdateObserver
 
         int reach = collider.Underwater ? 6 : 4;
         bool ramp = TrySampleSlope(collider, dx, out var material, out var correction, reach);
+        if (material == CollisionData.LETHAL_SPIKE) correction += LethalSpikeFloorInset;
         if (!ramp && (!material.IsSolidBlock() || correction.Abs > reach))
             return false;
 

@@ -180,6 +180,7 @@ internal sealed class RefleczerBeam : OriginalAnimatedEnemy
         get; set;
     }
     private bool active;
+    [NamedSnapshotOnly] private bool outsideDrawWindow, retiring;
     private byte contacts;
     [NamedSnapshotOnly] internal SnesObjectSlot Slot;
     [NamedSnapshotOnly] private byte trailTimer;
@@ -197,7 +198,7 @@ internal sealed class RefleczerBeam : OriginalAnimatedEnemy
     } // Shares the emitter's precached resources.
     protected override void InitializeOriginalControl()
     {
-        active = false;
+        active = outsideDrawWindow = retiring = false;
         contacts = localTrails = 0;
         trailTimer = 2;
         Health = 1;
@@ -210,6 +211,19 @@ internal sealed class RefleczerBeam : OriginalAnimatedEnemy
     }
     protected override void ThinkOriginalControl()
     {
+        // In the X2 stage dispatcher the enemy posts the beam after
+        // the projectile pass. $2F:F7A4 only sets script 5 on the next
+        // visit, and $F7CB starts ticking it one visit later.
+        if (Engine.UpdatePlayerPhysicsBeforeActors && ControllerAge <= 2)
+        {
+            Visible = ControllerAge == 2;
+            return;
+        }
+        if (retiring)
+        {
+            Kill();
+            return;
+        }
         if (!active)
         {
             AdvanceOriginalAnimation();
@@ -218,7 +232,16 @@ internal sealed class RefleczerBeam : OriginalAnimatedEnemy
                 active = true;
                 ContactDamage = 1;
                 SetOriginalAnimation(4);
+                CheckDrawWindow();
             }
+            return;
+        }
+        // $2F:F7E9 consumes the preceding $00:D859 result before
+        // integration, damage or a new trail request.
+        if (outsideDrawWindow)
+        {
+            retiring = true;
+            ContactDamage = 0;
             return;
         }
         short x = NativeVelocityX, y = NativeVelocityY;
@@ -227,6 +250,7 @@ internal sealed class RefleczerBeam : OriginalAnimatedEnemy
         var position = Origin + (FixedSingle.FromSubpixels(x), FixedSingle.FromSubpixels(-y));
         MoveOriginal(x, y);
         EmitTrail(position.RoundToFloor());
+        CheckDrawWindow();
         bool vertical = y > 0 && BlockedUp || y < 0 && Landed;
         bool horizontal = x < 0 && BlockedLeft || x > 0 && BlockedRight;
         if (!vertical && !horizontal)
@@ -242,6 +266,14 @@ internal sealed class RefleczerBeam : OriginalAnimatedEnemy
             NativeVelocityX = (short) -x;
         // X2 USA $2F:F83F..F845: the fourth contact removes the beam before this cue.
         PlayNativeSound(0x2E, "Refleczer beam reflection");
+    }
+
+    private void CheckDrawWindow()
+    {
+        if (!Engine.UpdatePlayerPhysicsBeforeActors || Engine.Camera is not { } camera) return;
+        Visible = X2ActorCulling.IsInsideDrawWindow(Origin.X.Floor(), Origin.Y.Floor(),
+            camera.Left.Floor(), camera.Top.Floor());
+        outsideDrawWindow = !Visible;
     }
 
     private void EmitTrail(Vector position)

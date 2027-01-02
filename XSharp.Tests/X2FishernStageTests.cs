@@ -29,7 +29,9 @@ public sealed class X2FishernStageTests
             // Cross the two ledges, drop down the shaft and keep the
             // swimmer in range while bouncing against the left wall.
             Keys keys = player.Origin.Y < 480 && i < 500 ? Keys.RIGHT : Keys.LEFT;
-            if (i is >= 148 and < 164 or >= 229 and < 245 || i >= 455 && i % 58 < 10)
+            // The first Batton hit now reaches X at 127. Wait for
+            // control before the ledge at X=313 and the step at X=409.
+            if (i is >= 185 and < 201 or >= 267 and < 283 || i >= 455 && i % 58 < 10)
                 keys |= Keys.JUMP;
             stage.Tick(keys);
             Assert.False(player.Dying);

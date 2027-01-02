@@ -9,6 +9,31 @@ public sealed partial class PlayerWeaponController : IX2DustEmitter
     void IX2DustEmitter.EmitRisingDust(Vector origin) => EmitRisingDust(origin, pillar: false);
     void IX2DustEmitter.EmitPillarDust(Vector surface) => EmitRisingDust(surface, pillar: true);
 
+    void IX2DustEmitter.EmitRabbitLanding(Vector origin)
+    {
+        if (!EnableNativeDust) return;
+        // $03:8C03 reserves preset $13 first, then tries two small $09
+        // effects. Only a successful allocation reaches $08:CB42.
+        var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool;
+        if (!pool.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES) return;
+        var landing = Engine.Entities.Create<RabbitLandingSlot>().Target;
+        if (!pool.TryAllocate(landing.Index, out var slot))
+            throw new InvalidOperationException("Rabbit landing slot lost during emission.");
+        landing.Origin = slot.ApplyFractions(origin.RoundToFloor());
+        landing.Spawn();
+        for (int side = 1; side >= -1; side -= 2)
+        {
+            if (!pool.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES) return;
+            var dust = Engine.Entities.Create<NativeLandingDust>().Target;
+            if (!pool.TryAllocate(dust.Index, out slot))
+                throw new InvalidOperationException("Rabbit dust slot lost during emission.");
+            int offset = 8 + (Engine.RNG.NextValue() & 7);
+            dust.Origin = origin.RoundToFloor() + (side * offset, 28);
+            dust.AssignSlot(slot);
+            dust.Spawn();
+        }
+    }
+
     private void EmitRisingDust(Vector origin, bool pillar)
     {
         if (!EnableNativeDust || Engine.Entities.Count >= Consts.MAX_ENTITIES)

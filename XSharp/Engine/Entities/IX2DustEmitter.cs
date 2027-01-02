@@ -7,6 +7,9 @@ public interface IX2DustEmitter
 {
     void EmitRisingDust(Vector origin);
     void EmitPillarDust(Vector surface);
+    void EmitRabbitLanding(Vector origin);
+
+    static void RequestRabbitLanding(Entity owner) => Find(owner)?.EmitRabbitLanding(owner.Origin);
 
     static void RequestRisingDust(Entity owner) => Find(owner)?.EmitRisingDust(owner.Origin);
 

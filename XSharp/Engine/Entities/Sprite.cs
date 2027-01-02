@@ -594,6 +594,9 @@ public abstract partial class Sprite : Entity, IRenderable
     /// <summary>On an inclusive world floor, sample the center and two feet. Only the center accepts slopes.</summary>
     protected internal virtual bool UseThreePointWorldFloorProbes => false;
 
+    /// <summary>Pixels below the spike tips that support this actor's three-point feet.</summary>
+    protected internal virtual int LethalSpikeFloorInset => 0;
+
     /// <summary>The existing serialized landing latch, shared with movement's contact notifications.</summary>
     protected bool WasLanded { get; set; } = false;
 

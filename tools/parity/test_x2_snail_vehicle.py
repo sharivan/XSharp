@@ -1,5 +1,7 @@
 """X2 USA, Crystal Snail. B238 downhill motion and B241 vehicle-only bridge."""
 from copy import deepcopy
+import hashlib
+import struct
 import os
 from pathlib import Path
 import sys
@@ -9,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from annotated_routines import load_game
 import native_layouts as layouts
 from test_x2_bank01_pickups import foreground
-from test_x2_bank03_rabbit import ARMOR, PILOT
+from test_x2_bank03_rabbit import ARMOR, PILOT, boarding_samples, hit, step
 from test_x2_bank08_ice import prepare, signed
 from test_x2_bank08_jump_clearance import update
 
@@ -53,6 +55,82 @@ class CrystalSnail(unittest.TestCase):
     def setUpClass(cls):
         cls.image = load_game("X2")
 
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_RABBIT_SHAFT"), "Requires paired --shaft observations")
+    def test_from_ready_through_both_battons_to_the_spike_floor(self):
+        root = Path(os.environ["XSHARP_TEST_X2_RABBIT_SHAFT"])
+        data = (root / "normal/probe.csv").read_bytes()
+        self.assertEqual(data, (root / "paused/probe.csv").read_bytes())
+        rows = data.splitlines()
+        self.assertEqual(rows[0], b"901,935")
+        log = {v[0]: v for line in rows[1:] if (v := tuple(map(int, line.split(b","))))}
+        self.assertEqual(log[1420][22:24], (221, 62622))
+        path = hashlib.sha256()
+        mounted = hashlib.sha256()
+        for n in range(1421, 2431):
+            row = log[n]
+            self.assertEqual(row[22], (log[n-1][22] + 1) & 255)
+            self.assertEqual(row[3], 16 if n < 1664 else 15)
+            self.assertEqual(row[6] == 44, n >= 1913)
+            self.assertEqual(bool(row[24]), 2198 <= n < 2227)
+            if n <= 2268:
+                self.assertEqual(row[25], 13 if n >= 2227 else 0)
+            if n >= 2314:
+                self.assertEqual(row[25], 0)
+            x, y = row[17]*256 + row[31], row[18]*256 + row[32]
+            path.update(struct.pack("<iiHHBii", row[8]*256 + row[26], row[9]*256 + row[27],
+                                    row[28], -row[29] & 65535, row[3], x, y))
+            path.update(struct.pack("<HHH", row[23], row[1], row[2]))
+            if n >= 1913:
+                self.assertEqual(row[94], 32 if n < 2204 else 158 if n == 2204 else 30, n)
+            if 2245 <= n <= 2249:
+                # $2F:F7E9 reads the previous draw window. The hidden
+                # pass selects retirement without integrating a third time.
+                self.assertEqual(row[95:97], (1, 2) if n <= 2247 else (1, 4) if n == 2248 else (0, 0))
+                self.assertEqual(row[99:102] + row[104:106], (
+                    (1516, 1124, 29, 0, 0),
+                    (1513, 1126, 29, 226, 30),
+                    (1511, 1128, 29, 196, 60),
+                )[min(2, n - 2245)])
+            if 1913 <= n <= 2268:
+                mounted.update(struct.pack("<iiHHB", x, y, row[8], row[9], row[3]))
+        self.assertEqual(path.hexdigest(), "70f4390c9adb70e1b092903a5b8af476b559b534d98ffb6d5188ef023c73a158")
+        self.assertEqual(mounted.hexdigest(), "66e0270bb503c638b676012581b6058bcab8aeaa8e8ab0b06a889c4a0d251372")
+
+        # Replay the second bat alone with the observed player and camera.
+        # The first contact occurs before the next steering step.
+        p = foreground(self.image, 6)
+        v = 0x0D18
+        for address, value in ((v, 1), (v+5, 524), (v+8, 597), (v+10, 0x50), (0x09D8, 0x201),
+                               (0x09F8, 0xA153), (0x09FF, 16), (0x1E66, 300), (0x1E6C, 740)):
+            p.put(address, value, 2)
+        for n in range(1600, 1667):
+            row = log[n]
+            for address, value in ((0x09DD, row[8]), (0x09E0, row[9]), (0x1E5D, row[1]), (0x1E60, row[2])):
+                p.put(address, value, 2)
+            for address in (0xE9, 0xEA, 0xA4, 0x09D3, 0x1F1E):
+                p.put(address, 0)
+            p.run(0x00D1C1, limit=20000)
+            self.assertEqual(tuple(p.byte(v+i) for i in range(4)) + (p.word(v+5), p.word(v+8)), row[49:55], n)
+            self.assertEqual(p.byte(0x09FF) & 127, row[3], n)
+
+    def test_burner_release_after_walking_down_the_ice_ramp(self):
+        base = foreground(self.image, 6)
+        base.run(0xCE41, limit=1400)
+        base.put(0x7F5E, 0)
+        base.put(0x6620, 0)
+        p, _ = slope(base, 1, True, True)
+        x, y = 184768, 170052
+        for address, value in ((0x09DD, x >> 8), (0x09E0, y >> 8), (0x09FA, x >> 8), (0x09FC, y >> 8)):
+            p.put(address, value, 2)
+        p.put(0x09DC, x & 255)
+        p.put(0x09DF, y & 255)
+        p.run(0xCF10, stop=(0xCF21,), limit=3000)
+        for t in range(9):
+            row = update(p, t, 0x8001)
+            self.assertEqual(row[0] - x, 2157 if t <= 6 else 1008 if t == 7 else 2141)
+            self.assertEqual((row[2], row[4], row[6]), (1141, 0x5C if t <= 6 else 8, 4 if t < 6 else 0))
+            x = row[0]
+
     def test_prior_ice_drift_with_dash_and_ground_burner(self):
         base = foreground(self.image, 6)
         base.run(0xCE41, limit=1400)
@@ -84,6 +162,58 @@ class CrystalSnail(unittest.TestCase):
                             previous = r[0]
         fixture = Path(__file__).resolve().parents[2] / "docs/parity/cloud-reviews/b238-snail-motion.csv"
         self.assertEqual(fixture.read_text(encoding="utf8").splitlines(), rows)
+
+    def test_mounted_descent_through_bridge_and_onto_spikes(self):
+        # Power-on route, stage 6, checkpoint 0. Isolate the singleton
+        # from boarding at 1913. Supply camera bounds and one right-side
+        # contact at 2204, leaving the motion and the bridge to the CPU.
+        p = next(p for tick, p in boarding_samples(self.image, dx=-1) if tick == 32)
+        row = layouts.pointer_rows(self.image, layouts.GAMES["X2"])[6]
+        p.put(0x09C5, row[3], 3)
+        p.put(0x09C8, row[8], 3)
+        p.put(0x1FEC, row[3] >> 16)
+        p.put(0x09FF, 15)
+        p.put(0x09D8, 0x0201, 2)
+        p.run(0x089428, limit=7000)
+        digest = hashlib.sha256()
+        for age in range(356):
+            if age:
+                x, y = p.word(ARMOR + 5), p.word(ARMOR + 8)
+                for address, value in ((0x1E5D, x-128), (0x1E60, y-128), (0x1E66, x-128), (0x1E6C, y+128)):
+                    p.put(address, value, 2)
+                if age == 340:
+                    # The companion takes the first slot without drawing a
+                    # random number. Each admitted smoke puff then draws once.
+                    for free in range(4):
+                        variant = deepcopy(p)
+                        for i in range(40):
+                            variant.put(0x1818 + 32*i, int(i >= free))
+                        step(variant, 202 + age, 0x100)
+                        self.assertEqual(variant.trace.count(0x08CB42), max(0, free-1))
+                        if free:
+                            self.assertEqual(variant.word(0x1822), 0x1310)
+                        for i, side in enumerate((1, -1)[:max(0, free-1)]):
+                            slot = 0x1838 + 32*i
+                            self.assertEqual((variant.word(slot+10), variant.word(slot+8)), (9, y+28))
+                            self.assertIn(side * (variant.word(slot+5)-x), range(8, 16))
+                step(p, 202 + age, 0x100)
+            if age == 285:
+                for offset, value in ((0, 1), (5, 1472), (8, 1208), (10, 0x4F)):
+                    p.put(PILOT + offset, value, 2)
+            if age == 291:
+                hit(p, 32, 2, 1)
+            if p.byte(PILOT):
+                p.d = PILOT
+                p.run(0x059145, limit=18000)
+            self.assertEqual(bool(p.byte(PILOT)), 285 <= age < 314, age)
+            if age == 314:
+                self.assertEqual(sum(p.byte(a+10) == 0x37 for a in range(0x1818, 0x1D18, 32)), 13)
+            if age >= 338:
+                self.assertEqual((p.word(ARMOR + 8), p.byte(ARMOR + 43) & 4), (1302, 4))
+            digest.update(struct.pack("<iiHHB", p.word(ARMOR + 5)*256 + p.byte(ARMOR + 4),
+                                      p.word(ARMOR + 8)*256 + p.byte(ARMOR + 7),
+                                      p.word(0x9DD), p.word(0x9E0), p.byte(0x9FF)))
+        self.assertEqual(digest.hexdigest(), "66e0270bb503c638b676012581b6058bcab8aeaa8e8ab0b06a889c4a0d251372")
 
     def test_vehicle_descriptor_and_inclusive_bounds(self):
         for x, y, shape in ((1392, 1165, 0xB2B0), (1552, 1165, 0xB2B0), (1472, 1164, 0xB2B0), (1472, 1208, 0)):

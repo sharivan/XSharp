@@ -2409,8 +2409,18 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         // Admit new shots before the $10D8 dispatcher. The late X3 pool still runs after items.
         var playerObservers = aliveEntities.Where(CanUpdateGameplayEntity).OfType<IPlayerUpdateObserver>().ToArray();
         if (CanUpdateGameplayEntity(Player))
+        {
+            // X2 $00:CE73 saves the pilot position before $00:CE92 moves
+            // the vehicle. Camera limits need that delta even if the
+            // vehicle entered the entity list before the bounds controller.
+            bool trackVehicle = CurrentGame == XSharp.Engine.Content.OriginalGame.X2 &&
+                Player.MountedVehicle is IPlayerUpdateObserver;
+            if (trackVehicle)
+                foreach (var observer in playerObservers)
+                    if (observer is NativeCameraBoundsController) observer.BeforePlayerUpdate(Player);
             foreach (var observer in playerObservers)
-                observer.BeforePlayerUpdate(Player);
+                if (!trackVehicle || observer is not NativeCameraBoundsController) observer.BeforePlayerUpdate(Player);
+        }
         if (CanUpdateGameplayEntity(Player)) Player.DoFrame();
         bool earlyMotion = UpdatePlayerPhysicsBeforeActors && CanUpdateGameplayEntity(Player);
         if (earlyMotion)

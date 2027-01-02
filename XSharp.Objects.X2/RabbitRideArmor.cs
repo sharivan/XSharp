@@ -47,6 +47,7 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
     public RabbitRideArmorState Phase => Control.State;
     public int PhaseAge => Control.Age;
     public Player Rider => rider;
+    public bool PublishesEventScroll => true;
     public bool CameraShakeActive => landingShake.Active;
     public Vector CameraShakeOffset => new(0, landingShake.Offset);
     public OriginalGame WeaponGame => OriginalGame.X2;
@@ -259,13 +260,22 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
 
     private void AdvanceControl(bool beforePlayer)
     {
+        // The camera marker posts $0CC8 after the singleton pass.
+        // The next $00:CE92 initializes the body before idle can run.
+        if (OffsetFromApproach && SpawnOnCameraColumn && Engine.UpdatePlayerPhysicsBeforeActors && FrameCounter < 2)
+            return;
+
         Control.Step(held, pressed, Landed, BlockedUp, BlockedLeft || BlockedRight, (int) SimulationFrame);
         pressed = Keys.NONE;
         Direction = Control.Facing == -1 ? Direction.LEFT : Direction.RIGHT;
         Velocity = (FixedSingle.FromSubpixels(Control.VelocityX), FixedSingle.FromSubpixels(Control.VelocityY));
 
         if (Control.LandingThisFrame)
+        {
             landingShake.Begin(10, 2, 1);
+            if (Control.Mounted)
+                IX2DustEmitter.RequestRabbitLanding(this);
+        }
         landingShake.Advance();
 
         if (Control.EjectThisFrame && !Control.OccupiedAtBreakup && Rider != null)

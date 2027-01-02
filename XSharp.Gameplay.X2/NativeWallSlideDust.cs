@@ -42,7 +42,7 @@ public class NativeWallSlideDust : SpriteEffect
     // The $10 presets can select different lists on the same sheet.
     protected override byte? OriginalObjectQueue => slot.Address == 0 ? base.OriginalObjectQueue : this switch
     {
-        NativeImpactSpark => 0xFF,
+        NativeImpactSpark or NativeLandingDust => 0xFF,
         NativeDashDust => 0,
         NativeDashSpark or NativeWallKickDust => 2,
         _ when rising => 0,

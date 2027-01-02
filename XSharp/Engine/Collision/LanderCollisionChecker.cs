@@ -14,6 +14,7 @@ public class LanderCollisionChecker : PixelCollisionChecker
 
     // Derived from the owner's world mask whenever SpriteCollider refreshes it.
     [NotSerializable] internal bool UseThreePointFloorProbes;
+    [NotSerializable] internal int LethalSpikeFloorInset;
 
     public LanderCollisionChecker()
     {
@@ -87,6 +88,10 @@ public class LanderCollisionChecker : PixelCollisionChecker
             var pixel = new Box(x, feet.Top, STEP_SIZE, STEP_SIZE);
             leftChecker.Setup(pixel, ignore, true, false, ComputePlacements);
             var flags = leftChecker.GetCollisionFlags();
+            // The one-pixel mask includes its lower edge, the first
+            // pixel of the tile on a flat-floor contact.
+            if (flags.IsLethalSpike() && (feet.Bottom.Floor() & (MAP_SIZE - 1)) < LethalSpikeFloorInset)
+                return CollisionFlags.NONE;
             if (!flags.CanBlockTheMove(Direction.DOWN))
                 return CollisionFlags.NONE;
 

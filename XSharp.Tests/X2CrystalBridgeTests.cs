@@ -8,12 +8,53 @@ using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Objects.X2;
+using XSharp.Gameplay.X2;
 using Xunit;
 
 namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Theory]
+    [InlineData(0, 56255)]
+    [InlineData(1, 56255)]
+    [InlineData(2, 37714)]
+    [InlineData(3, 47371)]
+    public void RabbitLandingReservesTheCompanionBeforeRollingForEachPuff(int free, int seed)
+    {
+        PrepareEventSpawning();
+        PrepareMovieInventory(OriginalGame.X2);
+        engine.UseOriginalObjectSlots = true;
+        PrepareFacingSprite<NativeLandingDust>("X Effects", "WallSlideEffect", 6);
+        SpawnTestController<X2ActorDispatcher>();
+        var emitter = SpawnTestController<PlayerWeaponController>();
+        emitter.EnableNativeDust = true;
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        for (int i = 0; i < 40 - free; i++)
+            Assert.True(pool.TryAllocate(1000 + i, out _));
+
+        engine.RNG.UpdateSeed(56255);
+        ((IX2DustEmitter)emitter).EmitRabbitLanding((1520, 1302));
+        Assert.Equal(seed, engine.RNG.Value);
+        Assert.Equal(free > 0 ? 1 : 0, engine.Entities.OfType<RabbitLandingSlot>().Count());
+        var puffs = engine.Entities.OfType<NativeLandingDust>().OrderBy(p => p.NativeSlotAddress).ToArray();
+        Assert.Equal(System.Math.Max(0, free - 1), puffs.Length);
+        Assert.False(pool.HasFree);
+        foreach (var puff in puffs)
+        {
+            FinishSpawn(puff);
+            Assert.Equal(new Vector(puff == puffs[0] ? 1530 : 1509, 1330), puff.Origin);
+            Assert.Equal(new X2WallDustOriginalState(5, 0, 3, 0xC69B), puff.OriginalState);
+            for (int age = 1; age <= 24; age++)
+            {
+                puff.PreThink();
+                puff.DoFrame();
+                puff.PostThink();
+                Assert.Equal(age == 24, puff.MarkedToRemove);
+            }
+        }
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(3)]
@@ -66,6 +107,83 @@ public partial class CommonEnemyIntegrationTests
 [Collection("Engine singleton")]
 public sealed class X2CrystalBridgeStageTests
 {
+    [Fact]
+    public void RabbitFromReadySurvivesRefleczerBreaksTheBridgeAndLandsOnSpikes()
+    {
+        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true);
+        stage.LoadX2(6, 0);
+        var game = stage.Game;
+        game.StageSize = (256, 224);
+        game.DrawScale = 1;
+        for (int t = 0; t < 700 && game.Player is not
+            { Alive: true, State: PlayerState.STAND, InputLocked: false, Landed: true }; t++)
+            stage.Tick();
+        foreach (var receiver in game.Entities.OfType<IX2LogicClockReceiver>())
+            receiver.AlignLogicClock(221);
+        game.RNG.UpdateSeed(62622);
+        var player = game.Player;
+        using var path = new MemoryStream();
+        using var motion = new BinaryWriter(path);
+        using var trace = new MemoryStream();
+        using var sample = new BinaryWriter(trace);
+        RabbitRideArmor armor = null!;
+        for (int n = 1421; n <= 2430; n++)
+        {
+            stage.Tick(Keys.RIGHT | (n is >= 1612 and < 1632 ? Keys.JUMP : Keys.NONE));
+            if (n == 1664) Assert.Equal(15, player.Health.Floor());
+            if (n == 1880) armor = Assert.Single(game.Entities.OfType<RabbitRideArmor>(), a => a.Alive);
+            motion.Write(player.Origin.X.RawValue >> 8);
+            motion.Write(player.Origin.Y.RawValue >> 8);
+            motion.Write((short)(player.Velocity.X.RawValue >> 8));
+            motion.Write((short)(player.Velocity.Y.RawValue >> 8));
+            motion.Write((byte)player.Health.Floor());
+            motion.Write(n < 1880 ? 0 : armor.Origin.X.RawValue >> 8);
+            motion.Write(n < 1880 ? 0 : armor.Origin.Y.RawValue >> 8);
+            motion.Write(game.RNG.Value);
+            motion.Write((ushort)game.Camera.EventScroll.X.Floor());
+            motion.Write((ushort)game.Camera.EventScroll.Y.Floor());
+            if (n < 1913)
+            {
+                Assert.Null(player.MountedVehicle);
+                continue;
+            }
+            Assert.Same(armor, player.MountedVehicle);
+            Assert.Equal(n < 2204 ? 32 : 30, armor.Control.Health);
+            if (n is 2247 or 2248)
+            {
+                var beam = Assert.Single(game.Entities.OfType<RefleczerBeam>(), p => p.Alive);
+                Assert.Equal(new Vector(1511 + XSharp.Math.Fixed.FixedSingle.FromSubpixels(196),
+                    1128 + XSharp.Math.Fixed.FixedSingle.FromSubpixels(60)), beam.Origin);
+                if (n == 2248) Assert.Equal(0, beam.ContactDamage.Floor());
+            }
+            if (n == 2249)
+                Assert.DoesNotContain(game.Entities.OfType<RefleczerBeam>(), p => p.Alive && !p.MarkedToRemove);
+            if (n > 2268) continue; // End of the isolated bank 03 comparison.
+            int age = n - 1913;
+            sample.Write(armor.Origin.X.RawValue >> 8);
+            sample.Write(armor.Origin.Y.RawValue >> 8);
+            sample.Write((ushort)player.Origin.X.Floor());
+            sample.Write((ushort)player.Origin.Y.Floor());
+            sample.Write((byte)player.Health.Floor());
+            if (age == 313) Assert.Contains(game.Entities.OfType<CrystalBridge>(), b => b.Alive);
+            if (age == 314)
+            {
+                Assert.DoesNotContain(game.Entities.OfType<CrystalBridge>(), b => b.Alive);
+                Assert.Equal(13, game.Entities.OfType<X2EnemyDebris>()
+                    .Count(p => p.Alive && p.FragmentSubtype is >= 0x85 and <= 0x88));
+            }
+            if (age >= 338)
+            {
+                Assert.True(armor.Landed && armor.WorldCollider.LandedOnLethalSpike);
+                Assert.Equal(1302, armor.Origin.Y.Floor());
+            }
+        }
+        Assert.Equal("70f4390c9adb70e1b092903a5b8af476b559b534d98ffb6d5188ef023c73a158",
+            Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(path.ToArray())));
+        Assert.Equal("66e0270bb503c638b676012581b6058bcab8aeaa8e8ab0b06a889c4a0d251372",
+            Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(trace.ToArray())));
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
