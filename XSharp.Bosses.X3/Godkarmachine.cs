@@ -265,22 +265,27 @@ public sealed class Godkarmachine : Boss, IBackgroundScrollSource, IX3PlayerWait
             fist = GodkarmachinePart.Attach(this, FusionPart.Fist);
             if (fist is null) player.ReleaseCaptureIntoFall(this);
         }
-        baseContact = X3BossPlatform.Resolve(previousBase, Origin + (20, 44), 44, 26);
-        if (!player.IsCaptured)
-        {
-            var victim = player.MountedVehicle ?? player;
-            if (baseContact.BlockingSides != Direction.NONE ||
-                X3BusterControl.Intersects(Hitbox, victim.Hitbox) ||
-                X3BusterControl.Intersects(Origin + new Box(-24, 18, 88, 52), victim.Hitbox))
-                Hurt(victim, 8);
-        }
-        if (!CheckFirstX3Weapon())
+        // $05:8F9F tests weapons first. Only actual damage skips the
+        // torso's contact pass. A reflected or ignored shot does not.
+        var previousHealth = Health;
+        bool touched = CheckFirstX3Weapon();
+        if (!Control.Fighting || Health <= 0) return;
+        var victim = player.MountedVehicle ?? player;
+        bool torso = Health == previousHealth && X3BusterControl.Intersects(Hitbox, victim.Hitbox);
+
+        // $32:F3FB is a separate follower. It remains solid and dangerous
+        // during the owner's hit response, until the defeat suspends it.
+        if (!touched)
         {
             guard = true;
             HitResponse = HitResponse.REFLECT;
             try { CheckFirstX3Weapon(); }
             finally { guard = false; HitResponse = HitResponse.ACCEPT; }
         }
+        bool lower = X3BusterControl.Intersects(Origin + new Box(-24, 18, 88, 52), victim.Hitbox);
+        baseContact = X3BossPlatform.Resolve(previousBase, Origin + (20, 44), 44, 26);
+        if (!player.IsCaptured && (torso || lower || baseContact.BlockingSides != Direction.NONE))
+            Hurt(victim, 8);
 
         static bool Active(Entity e) => e is { Spawning: true } or { Alive: true, MarkedToRemove: false };
     }

@@ -142,22 +142,27 @@ public sealed class GodkarmachineControl
                 break;
             case FusionPhase.Idle:
                 if (--Timer != 0) break;
-                if (player.X.Floor() >= 160) Enter(FusionPhase.Orbs, 30, 1);
+                // $05:8FFC selects only the action. Its first dispatch
+                // consumes the next RNG draw or starts the orb animation.
+                if ((player.X.Floor() & 255) >= 160) Phase = FusionPhase.Orbs;
                 else if ((random() & 1) != 0) Phase = FusionPhase.Hook;
-                else
+                else Phase = FusionPhase.Aim;
+                break;
+            case FusionPhase.Aim:
+                if (volleys == 0)
                 {
                     volleys = 1 + (random() & 3);
                     Enter(FusionPhase.Aim, 20, 2);
+                    break;
                 }
-                break;
-            case FusionPhase.Aim:
-                if (--Timer != 0) break;
-                stationary = player.Y.Floor() >= Y.Floor();
+                // $05:9050 returns even when the counter just reached zero.
+                if (Timer > 0) { Timer--; break; }
+                stationary = (player.Y.Floor() & 255) >= (Y.Floor() & 255);
                 if (stationary) Charge();
                 else { Phase = FusionPhase.Rise; Timer = 80; fallSpeed = 0; }
                 break;
             case FusionPhase.Rise:
-                if (System.Math.Abs(player.Y.Floor() - Y.Floor()) < 32) Charge();
+                if (player.Y.Floor() - Y.Floor() is >= -32 and < 32) Charge();
                 else
                 {
                     Y--;
@@ -186,7 +191,7 @@ public sealed class GodkarmachineControl
             case FusionPhase.Recover:
                 if (--Timer != 0) break;
                 if (--volleys == 0) Enter(FusionPhase.Close, 30, 3);
-                else { Phase = FusionPhase.Aim; Timer = 1; }
+                else Phase = FusionPhase.Aim;
                 break;
             case FusionPhase.Close:
                 if (--Timer == 0) Idle();
@@ -208,7 +213,8 @@ public sealed class GodkarmachineControl
                 if (returned) Idle();
                 break;
             case FusionPhase.Orbs:
-                if (--Timer == 0) { step = new(Launch: true); Phase = FusionPhase.Tracking; }
+                if (Timer == 0) Enter(FusionPhase.Orbs, 30, 1);
+                else if (--Timer == 0) { step = new(Launch: true); Phase = FusionPhase.Tracking; }
                 break;
             case FusionPhase.Tracking:
                 if (!tracking) Idle();

@@ -4,6 +4,8 @@ using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.HUD;
 using XSharp.Engine.Entities.Objects;
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -31,6 +33,75 @@ public sealed class X3FusionStageTests
         var contact = boss.GetPlayerSolidContact(p);
         Assert.Equal(above ? Direction.DOWN : Direction.RIGHT, contact.BlockingSides);
         Assert.True(p.Health < hp);
+    }
+
+    [Theory]
+    [InlineData(40, -89, Keys.NONE, Direction.DOWN)]
+    [InlineData(-108, 39, Keys.RIGHT | Keys.DASH, Direction.RIGHT)]
+    [InlineData(68, 39, Keys.LEFT | Keys.DASH, Direction.LEFT)]
+    public void LowerBodyStillBlocksWhileProtectedAndHurtsAsSoonAsProtectionEnds(
+        int x, int y, Keys input, Direction side)
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        var boss = EnterBattle(stage);
+        var game = stage.Game;
+        var player = game.Player;
+        game.PlayerGodMode = true;
+        player.Origin = boss.Origin + (x, y);
+        player.Velocity = Vector.NULL_VECTOR;
+        var hp = player.Health;
+        for (int t = 0; t < 64; t++)
+        {
+            stage.Tick(input);
+            var box = player.CollisionBox;
+            if (side == Direction.DOWN)
+                Assert.True(box.Bottom.Floor() <= boss.Origin.Y.Floor() + 18);
+            else if (side == Direction.RIGHT)
+                Assert.True(box.Right.Floor() <= boss.Origin.X.Floor() - 24);
+            else
+                Assert.True(box.Left.Floor() >= boss.Origin.X.Floor() + 64);
+            if (t >= 30)
+            {
+                Assert.Equal(side, boss.GetPlayerSolidContact(player).BlockingSides);
+                Assert.True(player.Landed);
+            }
+        }
+        Assert.Equal(hp, player.Health);
+        game.PlayerGodMode = false;
+        player.Invincible = false;
+        stage.Tick(input);
+        Assert.Equal(side, boss.GetPlayerSolidContact(player).BlockingSides);
+        Assert.Equal(hp - 8, player.Health);
+    }
+
+    [Theory]
+    [InlineData(-12, 32, false, 31, 16)]
+    [InlineData(-12, 32, true, 32, 8)]
+    [InlineData(44, 32, false, 31, 8)]
+    [InlineData(44, 32, true, 32, 8)]
+    [InlineData(-12, 1, false, 0, 16)]
+    [InlineData(44, 1, false, 0, 16)]
+    public void PelletAndBodyContactOnTheSameVisit(int offset, int hp, bool guarded, int bossHp, int playerHp)
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        var boss = EnterBattle(stage);
+        var game = stage.Game;
+        var player = game.Player;
+        game.PlayerGodMode = false;
+        player.Invincible = false;
+        boss.Health = hp;
+        if (guarded) boss.Invincible = true;
+        player.Origin = boss.Origin + (0, offset);
+        player.Velocity = Vector.NULL_VECTOR;
+        NativeX3Buster shot = game.Entities.Create<NativeX3Buster>(new
+        {
+            PlayerOwner = player, WeaponId = (byte)0,
+            OverrideProfile = BusterProfile.X3, Origin = boss.Origin
+        });
+        shot.Spawn();
+        stage.Tick();
+        Assert.Equal(bossHp, boss.Health.Floor());
+        Assert.Equal(playerHp, player.Health.Floor());
     }
 
     [Fact]

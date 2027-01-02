@@ -19,6 +19,112 @@ class GodkarmachineAttacks(unittest.TestCase):
     def setUpClass(cls):
         cls.image = asm.load_game("X3")
 
+    def test_attack_selection_setup_and_height_comparison_are_separate_visits(self):
+        body = 0x0D18
+        for x in (159, 160):
+            p = Probe(self.image, db=6, d=body)
+            p.put(0x09DD, x)
+            p.put(0x09E0, 106)
+            p.put(body + 8, 138)
+            p.put(body + 0x39, 1)
+            calls = []
+
+            def draw(q):
+                calls.append((tick, "rng"))
+                q.a = 0
+
+            actions = {0: 0x058FFC, 2: 0x059020, 6: 0x0591C8}
+            for tick in range(23 if x == 159 else 32):
+                p.run(actions[p.byte(body + 2)], stop=(0x059364,), hooks={
+                    0x04BE35: draw,
+                    0x04B967: lambda q: calls.append((tick, q.a & 255)),
+                    0x0592A9: lambda q: None,
+                    0x05927F: lambda q: calls.append((tick, "pair"))})
+                if tick == 0:
+                    self.assertEqual(0, p.byte(body + 3))
+                elif tick == 1:
+                    self.assertEqual(20 if x == 159 else 30, p.byte(body + 0x39))
+                elif tick == 21 and x == 159:
+                    self.assertEqual(4, p.byte(body + 3))
+            if x == 159:
+                self.assertEqual([(0, "rng"), (1, "rng"), (1, 2)], calls)
+                self.assertEqual((6, 80), (p.byte(body + 3), p.byte(body + 0x39)))
+            else:
+                self.assertEqual([(1, 1), (31, "pair")], calls)
+
+    def test_cannon_rise_includes_minus_32_but_excludes_plus_32(self):
+        body = 0x0D18
+        for dy in (-33, -32, -31, 0, 31, 32, 33, 224):
+            p = Probe(self.image, db=6, d=body)
+            p.put(body + 3, 6)
+            p.put(body + 8, 1792 + 138, 2)
+            p.put(body + 0x39, 80)
+            p.put(0x09E0, 1792 + 138 + dy, 2)
+            calls = []
+            p.run(0x059090, hooks={0x04B967: lambda q: calls.append(q.a & 255),
+                                   0x01802B: lambda q: calls.append(q.a & 255)})
+            charge = -32 <= dy < 32
+            self.assertEqual([4, 0x46] if charge else [], calls, dy)
+            self.assertEqual((8, 138, 80) if charge else (6, 137, 79),
+                             (p.byte(body + 3), p.byte(body + 8), p.byte(body + 0x39)), dy)
+
+    def test_first_stationary_wave_reads_the_animation_marker_on_visit_38(self):
+        body = 0x0D18
+        p = Probe(self.image, db=6, d=body)
+        p.put(body, 1)
+        p.put(body + 10, 0x5D)
+        p.put(0x1E60, 1792, 2)
+        p.put(0x1E5D, 5632, 2)
+        p.run(0x058E8E)
+        self.assertEqual(0x69, p.byte(body + 0x16))
+        p.put(0x09DD, 5632 + 60, 2)
+        p.put(0x09E0, 1792 + 138, 2)
+        p.a = 0
+        p.run(0x04B967)
+        p.run(0x058F6F, stop=(0x058F80,))
+        waves = []
+        for tick in range(1, 70):
+            # The dispatcher reads the old flags before the animation clock.
+            p.run(0x058F96, stop=(0x058F9B,), hooks={
+                0x04BE35: lambda q: setattr(q, "a", 0),
+                0x0592A9: lambda q: None,
+                0x0592BB: lambda q: waves.append(tick),
+                0x01802B: lambda q: None})
+            p.run(0x04B94A)
+            if tick in (36, 37):
+                self.assertEqual(tick == 37, bool(p.byte(body + 15) & 64))
+        self.assertEqual([38], waves)
+
+    def test_a_damaging_pellet_skips_the_torso_but_not_the_living_follower(self):
+        from test_x3_background_defeat import BODY, advance, prepare_body
+
+        child = BODY + 64
+        for dy in (-12, 44):
+            for hp, guarded in ((32, False), (32, True), (1, False)):
+                with self.subTest(dy=dy, hp=hp, guarded=guarded):
+                    p = prepare_body(self.image, 0x5D, hp=hp)
+                    if guarded:
+                        p.put(BODY + 0x37, 5)
+                        p.put(BODY + 0x28, 1)
+                    p.put(0x09DD, p.word(BODY + 5), 2)
+                    p.put(0x09E0, p.word(BODY + 8) + dy, 2)
+                    p.d = BODY
+                    p.run(0x0592FC)
+                    self.assertEqual(0x43, p.byte(child + 10))
+                    p.d = child
+                    p.run(0x32F2FA)
+                    p.put(child + 14, 1)  # Visible on the preceding submission.
+                    advance(p, 0)
+                    self.assertEqual(hp if guarded else hp - 1, p.byte(BODY + 39) & 127)
+                    self.assertEqual(8 if guarded or dy == 44 and hp > 1 else 16,
+                                     p.byte(0x09FF) & 127)
+                    self.assertEqual(hp > 1, 0x32F3FB in p.trace)
+                    self.assertEqual(guarded + (hp > 1), p.trace.count(0x04CB31))
+                    if hp > 1:
+                        follower = p.trace[p.trace.index(0x32F3FB):]
+                        self.assertLess(follower.index(0x04CB74), follower.index(0x04CB31))
+                        self.assertLess(follower.index(0x04CB31), follower.index(0x04BFAE))
+
     def test_entry_waits_for_the_object_program_then_dispatches_each_survivor_before_dialogue(self):
         # Stop before the player request, loader, draw and message itself.
         # Keep both parent and later officer slots on the original dispatcher.

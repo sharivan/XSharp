@@ -120,12 +120,34 @@ public sealed class GodkarmachineTests
     }
 
     [Fact]
+    public void SecondVolleyRechecksHeightWithoutAnotherDrawOrAimDelay()
+    {
+        var c = Start();
+        int draws = 0;
+        FusionStep Tick(int y) => c.Advance(new(256 + 60, y),
+            () => (byte)(draws++ == 0 ? 0 : 1), Read);
+        for (int i = 0; i < 31; i++) Assert.False(Tick(175).Charge);
+        Assert.True(Tick(175).Charge);
+        for (int i = 0; i < 100 && c.Phase != FusionPhase.Recover; i++) Tick(175);
+        Assert.Equal(FusionPhase.Recover, c.Phase);
+        for (int i = 0; i < 48; i++) Assert.False(Tick(175).Charge);
+        Assert.Equal(FusionPhase.Aim, c.Phase);
+        Tick(256 + 106);
+        Assert.Equal(FusionPhase.Rise, c.Phase);
+        Assert.True(Tick(106).Charge);
+        Assert.Equal(2, draws);
+    }
+
+    [Fact]
     public void ProximityOverridesRandomAndWaitsForBothOrbs()
     {
         var c = Start();
         FusionStep Tick(bool tracking = false) => c.Advance(new(160, 170), () => throw new InvalidOperationException(), Read, tracking: tracking);
         for (int i = 0; i < 10; i++) Tick();
+        Assert.Equal(0, c.Pose);
+        Assert.False(Tick().Launch);
         Assert.Equal(1, c.Pose);
+        Assert.Equal(30, c.Timer);
         for (int i = 1; i <= 30; i++) Assert.Equal(i == 30, Tick().Launch);
         for (int i = 0; i < 100; i++) Tick(true);
         Assert.Equal(FusionPhase.Tracking, c.Phase);
@@ -156,6 +178,37 @@ public sealed class GodkarmachineTests
     }
 
     [Theory]
+    [InlineData(-33, false)]
+    [InlineData(-32, true)]
+    [InlineData(-31, true)]
+    [InlineData(31, true)]
+    [InlineData(32, false)]
+    public void CannonChoosesCountAfterIdleAndComparesHeightAfterAiming(int dy, bool charge)
+    {
+        var c = Start();
+        int draws = 0;
+        FusionStep Tick(int y) => c.Advance(new(159, y), () => { draws++; return 0; }, Read);
+        for (int i = 0; i < 10; i++) Tick(175);
+        Assert.Equal(1, draws);
+        Assert.Equal(0, c.Pose);
+        Tick(175);
+        Assert.Equal(2, draws);
+        Assert.Equal(20, c.Timer);
+        for (int i = 19; i >= 0; i--)
+        {
+            Assert.False(Tick(175).Charge);
+            Assert.Equal(i, c.Timer);
+        }
+        Tick(106);
+        Assert.Equal(FusionPhase.Rise, c.Phase);
+        Assert.Equal(80, c.Timer);
+        Assert.Equal(charge, Tick(138 + dy).Charge);
+        Assert.Equal(charge ? FusionPhase.Fire : FusionPhase.Rise, c.Phase);
+        Assert.Equal(charge ? 138 : 137, c.Y.Floor());
+        Assert.Equal(2, draws);
+    }
+
+    [Theory]
     [InlineData(138, 1, 0)]
     [InlineData(100, 1, 1)]
     [InlineData(12, 0, 1)]
@@ -170,7 +223,8 @@ public sealed class GodkarmachineTests
             {
                 fired++;
                 Assert.Equal(5, c.Pose);
-                if (y == 138) Assert.Equal(36, i);
+                // $05:8F96 reads the marker set by $04:B94A on visit 37.
+                if (y == 138) Assert.Equal(38, i);
             }
             if (step.Impact) landed++;
             if (i > 10 && c.Phase == FusionPhase.Idle) break;
