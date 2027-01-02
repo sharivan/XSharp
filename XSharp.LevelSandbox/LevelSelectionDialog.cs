@@ -120,7 +120,18 @@ internal partial class LevelSelectionDialog : Form
             statusLabel.Text = "No installed stages for this game. Open a level package to continue.";
             return;
         }
-        for (int point = 0; point < level.CheckpointCount; point++)
+        int count;
+        try
+        {
+            count = level.CheckpointCount;
+        }
+        catch (Exception exception)
+        {
+            checkpointBox.Enabled = loadButton.Enabled = false;
+            ShowFailure($"Read checkpoints for {level.Game} stage {level.Stage:D2}", exception);
+            return;
+        }
+        for (int point = 0; point < count; point++)
             if (level.HasCheckpoint(point))
                 checkpointBox.Items.Add((ushort) point);
         checkpointBox.SelectedIndex = 0;

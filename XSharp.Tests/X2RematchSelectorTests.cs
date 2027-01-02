@@ -45,6 +45,32 @@ public sealed class X2RematchSelectorTests
         }
     }
 
+    [RematchSourceFact]
+    public void RematchMetadataIsReadOnlyWhenSelectedAndOnlySuccessIsCached()
+    {
+        string root = Directory.CreateTempSubdirectory().FullName;
+        try
+        {
+            File.WriteAllText(Path.Combine(root, "catalog.json"), """
+                {"schema":1,"levels":[{"game":"X2","stage":12,"asset":"12.xlevel","checkpoints":1}]}
+                """);
+            string path = Path.Combine(root, "12.xlevel");
+            File.WriteAllText(path, "broken package");
+            var listed = Assert.Single(new SandboxLevelCatalog(root).Levels);
+            Assert.Throws<InvalidDataException>(() => listed.CheckpointCount);
+
+            File.Copy(NativeStageFiles.Resolve(Path.Combine(Levels, "X2", "12.xlevel")), path, true);
+            Assert.Equal(2, listed.CheckpointCount);
+            File.Delete(path);
+            Assert.True(listed.HasCheckpoint(1));
+            Assert.False(listed.HasCheckpoint(2));
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
     [Theory]
     [InlineData("native", true)]
     [InlineData("custom", false)]

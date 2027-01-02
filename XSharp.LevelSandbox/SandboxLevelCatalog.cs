@@ -5,11 +5,14 @@ using XSharp.Engine.Levels;
 
 namespace XSharp.LevelSandbox;
 
-internal sealed record SandboxLevel(OriginalGame Game, ushort Stage, string Path, int CheckpointCount, string Label, StageVariant Variant = StageVariant.Automatic)
+internal sealed record SandboxLevel(OriginalGame Game, ushort Stage, string Path, int ListedCheckpointCount, string Label, StageVariant Variant = StageVariant.Automatic)
 {
     // $00:BFB8 returns to stage 05 for the last fortress visit. Only
     // its menu position follows 12. File and native stage IDs stay at 05.
     public int MenuNumber => Variant == StageVariant.X2Final ? 13 : Stage;
+
+    internal Lazy<bool>? RematchHub { get; init; }
+    public int CheckpointCount => RematchHub?.Value == true ? 2 : ListedCheckpointCount;
 
     // The two doors in Doppler I are one screen apart vertically. Keep the
     // original checkpoint IDs even when the list skips the lower corridor.
@@ -55,20 +58,24 @@ internal sealed class SandboxLevelCatalog
                 throw new InvalidDataException("Invalid checkpoint count in the level catalog.");
             path = NativeStageFiles.Resolve(path);
             if (!File.Exists(path) || Find(path) != null) continue;
-            // A legacy catalog lists just the entrance. A fresh export
-            // includes internal destinations that cannot start a life.
-            if (game == OriginalGame.X2 && stage == 12 && LevelPackage.Read(path).HasX2RematchHub)
-                checkpoints = 2;
             bool hasAlternate = entry.TryGetProperty("alternate", out var alternate);
             var level = new SandboxLevel(game, stage, path, System.Math.Max(1, checkpoints), DisplayName(entry, stage),
                 hasAlternate ? StageVariant.Original : StageVariant.Automatic);
+            // Old exports list one entrance, new ones include eight internal
+            // destinations. Inspect the package only when the user selects it.
+            if (game == OriginalGame.X2 && stage == 12)
+                level = level with
+                {
+                    RematchHub = new(() => LevelPackage.Read(path).HasX2RematchHub,
+                        System.Threading.LazyThreadSafetyMode.PublicationOnly)
+                };
             if (!hasAlternate && game == OriginalGame.X2 && stage == 5 &&
                 entry.TryGetProperty("id", out var id) && id.GetString() == "X2/05" && finale == null)
             {
                 level = level with { Variant = StageVariant.Original };
                 // The other three checkpoints belong to the corridor
                 // beyond Chop Register. The final route opens the floor.
-                finale = level with { Variant = StageVariant.X2Final, Label = "13: Final Stage (Sigma)", CheckpointCount = 1 };
+                finale = level with { Variant = StageVariant.X2Final, Label = "13: Final Stage (Sigma)", ListedCheckpointCount = 1 };
             }
             levels.Add(level);
             if (hasAlternate)
