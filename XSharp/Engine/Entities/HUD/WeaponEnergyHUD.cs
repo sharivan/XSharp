@@ -29,7 +29,7 @@ public sealed class WeaponEnergyHUD : HealthHUD
             animation == MiddleAnimation ? MeterPiece.Filled :
             animation == MiddleEmptyAnimation ? MeterPiece.Empty :
             animation == BottomAnimation ? MeterPiece.Bottom : null;
-        if (part is { } piece && Engine.RenderX2WeaponMeter(animation, target, weapon, piece))
+        if (part is { } piece && Engine.RenderWeaponMeter(animation, target, weapon, piece))
             return;
         base.RenderAnimation(target, animation);
     }

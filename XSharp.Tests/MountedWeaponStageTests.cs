@@ -78,12 +78,8 @@ public sealed class MountedWeaponStageTests
             {
                 Assert.NotEmpty(draws);
                 Assert.Equal(28, meter.Value.Floor());
-                if (rabbit)
-                {
-                    int[] meterColors = [0x404D, 0x4157, tracer ? 0x08F7 : 0x08FC];
-                    Assert.Contains(draws, draw => draw.Arguments[1] is Palette row &&
-                        row.Name == "X2 Weapon Meter" + weapons[w] && Word(row, 11) == meterColors[w]);
-                }
+                int[] meterColors = rabbit ? [0x404D, 0x4157, tracer ? 0x08F7 : 0x08FC] : [0x52F1, 0x03D6, 0x6F91];
+                Assert.Contains(draws, draw => draw.Arguments[1] is Palette row && Word(row, 11) == meterColors[w]);
             }
         }
 
@@ -93,11 +89,65 @@ public sealed class MountedWeaponStageTests
         Assert.Null(player.MountedVehicle);
         Assert.Equal(weapons[2], game.SelectedSpecialWeapon?.Id);
         Assert.Equal(colors[2], Word(player.Palette, 9));
+    }
 
-        static int Word(Palette palette, int index)
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AllX1AndX3MetersUseTheSelectedObjRowForBothHalvesOfAPartialBar(bool x3)
+    {
+        using var stage = new PackagedStage(true, keepFrames: true);
+        if (x3)
+            stage.LoadX3(1, 0);
+        else
+            stage.LoadX1(8, 1);
+        var game = stage.Game;
+        for (int t = 0; t < 330; ++t) stage.Tick();
+        if (x3)
+            game.EquipArmor(ArmorParts.Arms, new(OriginalGame.X3, true));
+
+        string[] weapons = x3
+            ? ["acid_burst", "parasitic_bomb", "triad_thunder", "spinning_blade", "ray_splasher",
+               "gravity_well", "frost_shield", "tornado_fang", "hyper_charge"]
+            : ["homing_torpedo", "chameleon_sting", "rolling_shield", "fire_wave",
+               "storm_tornado", "electric_spark", "boomerang_cutter", "shotgun_ice"];
+        // CPU and native tile probes in test_mounted_weapon_selection.py.
+        int[] fills = x3
+            ? [0x620C, 0x4388, 0x2108, 0x129C, 0x0318, 0x608C, 0x039C, 0x011C, 0x031F]
+            : [0x52F1, 0x03D6, 0x621F, 0x39FF, 0x7699, 0x2FFC, 0x66D4, 0x6F91];
+        var hud = Assert.Single(game.AliveEntities.OfType<WeaponEnergyHUD>());
+        var calls = Mock.Get(game).Invocations;
+        for (int i = 0; i < weapons.Length; ++i)
         {
-            var color = palette.GetColor(index);
-            return (color.R >> 3) | ((color.G >> 3) << 5) | ((color.B >> 3) << 10);
+            string id = weapons[i];
+            if (id != "hyper_charge") Assert.True(game.TryUnlockWeapon(id), id);
+            Assert.True(game.TrySelectWeapon(id), id);
+            Assert.True(game.TrySetWeaponEnergy(id, game.SelectedSpecialWeapon.EnergyCapacity / 2));
+            hud.RefreshWeaponEnergy();
+            Assert.Equal(14, hud.Value.Floor());
+            calls.Clear();
+            hud.Render(game);
+            var draws = calls.Where(c => c.Method.Name == nameof(BaseEngine.RenderSprite)).ToArray();
+            var icon = game.WeaponHudIcon(game.SelectedSpecialWeapon);
+            Assert.Contains(draws, c => ReferenceEquals(c.Arguments[0], icon.Texture));
+            var bars = draws.Where(c => !ReferenceEquals(c.Arguments[0], icon.Texture)).ToArray();
+            Assert.NotEmpty(bars);
+            var palette = Assert.IsAssignableFrom<Palette>(bars[0].Arguments[1]);
+            Assert.All(bars, c => Assert.Same(palette, c.Arguments[1]));
+            int[] expected = x3 && id != "hyper_charge"
+                ? [0x739C, fills[i], id == "triad_thunder" ? 0x5294 : 0x6318,
+                   id == "triad_thunder" ? 0x318C : 0x4210, id == "tornado_fang" ? 0x1080 : 0x1084]
+                : [0x7FFF, fills[i], 0x6318, 0x4631, 0x0C63];
+            Assert.Equal(expected, new[] { 1, 11, 13, 14, 15 }.Select(slot => Word(palette, slot)));
+            var pieces = game.GetSpriteSheetByName("X2 Weapon Meter");
+            for (int j = 0; j < 4; ++j)
+                Assert.Contains(bars, c => ReferenceEquals(c.Arguments[0], pieces.GetFrame(j).Texture));
         }
+    }
+
+    private static int Word(Palette palette, int index)
+    {
+        var color = palette.GetColor(index);
+        return (color.R >> 3) | ((color.G >> 3) << 5) | ((color.B >> 3) << 10);
     }
 }

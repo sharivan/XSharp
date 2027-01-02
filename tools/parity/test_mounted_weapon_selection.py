@@ -27,6 +27,86 @@ def meter(p, routine):
 
 
 class MountedWeapons(unittest.TestCase):
+    def check_meter_art(self, game, image):
+        import native_resource_streams as resources
+        import native_stage_jobs as jobs
+
+        jobs_by_id = jobs.catalogue(game, image)
+        job = jobs_by_id["lists"][jobs_by_id["slots"][0]]
+        self.assertEqual((job["resource"], job["transfers"][0]["destinationWord"]), ("0A", "6800"))
+        worker = resources.probe(game, image, 10, base=0)[0]
+        # OBJ names $80 and $82 share the outer columns and the gap.
+        # Sample both sides of the central white highlight on all eight bars.
+        for y in range(16):
+            for x in (5, 6, 7, 8, 9, 10):
+                for tile in (0, 2):
+                    pos = 0x7F0000 + 32 * (tile + x//8 + (y//8)*16) + 2 * (y % 8)
+                    value = sum((worker.byte(pos + d) >> (7 - x % 8) & 1) << k
+                                for k, d in enumerate((0, 1, 16, 17)))
+                    self.assertEqual(value, 15 if tile or y % 2 else 1 if x in (7, 8) else 11)
+
+    def check_cap(self, p, destination):
+        # The two rows are scheduled by the weapon handler. The left
+        # corner uses the lighter gray, unlike Strike Chain in X2.
+        rows = {p.word(a): p.word(a+4) | (p.byte(a+6) << 16) for a in range(0x501, 0x561, 8)}
+        for x, y, expected in ((4, 0, 13), (2, 13, 13), (13, 13, 14)):
+            pos = rows[destination + (y//8)*256] + 32 * (x//8) + 2 * (y % 8)
+            value = sum((p.byte(pos + d) >> (7 - x % 8) & 1) << k for k, d in enumerate((0, 1, 16, 17)))
+            self.assertEqual(value, expected)
+
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X1"), "Requires X1 USA")
+    def test_x1_all_meter_colors_while_riding(self):
+        image = load_game("X1")
+        self.check_meter_art("X1", image)
+        _, _, forks, _ = x1.boarding_trace(image, save=(162,))
+        p = forks[162]
+        fills = (0x52F1, 0x03D6, 0x621F, 0x39FF, 0x7699, 0x2FFC, 0x66D4, 0x6F91)
+        p.put(0x1F12, 4)
+        for selector in range(2, 18, 2):
+            p.put(0x1F86 + selector, 0x5C)
+        for tick, held in enumerate((16, 0) * len(fills)):
+            x1._begin(p, 162 + tick, held)
+            x1._player(p, 162 + tick)
+            p.run(0x8199C9, limit=9000)
+            if held:
+                self.assertEqual(p.byte(x1.P + 0x33), tick + 2)
+                self.assertEqual(p.word(x1.P + 2), 0x12C)
+                q = meter(p, 0x80D90B)
+                self.assertEqual((q.word(0x71E), q.word(0x722)), (0x3620, 0x3680))
+                self.assertEqual([q.word(0x460 + 2*j) for j in (1, 11, 13, 14, 15)],
+                                 [0x7FFF, fills[tick//2], 0x6318, 0x4631, 0x0C63])
+                self.check_cap(p, 0x6200)
+            x1._world(p, 162 + tick)
+
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X3"), "Requires X3 USA")
+    def test_x3_meter_color_and_hyper_charge_bank(self):
+        from native_probe import Probe
+        from native_defeat_ink import ROWS
+
+        image = load_game("X3")
+        self.check_meter_art("X3", image)
+        for selector, fill in enumerate((0x620C, 0x4388, 0x2108, 0x129C, 0x0318, 0x608C, 0x039C, 0x011C, 0x031F), 1):
+            p = Probe(image, d=0x9D8, db=6)
+            p.put(0xA0B, 2 * selector - 2)
+            p.put(0xA12, 16)
+            p.put(0x1FBA + 2 * selector, 0x5C)
+            p.run(0x04804B, stop=(0x048056,), limit=8000)
+            self.assertEqual(p.byte(0xA0B), 2 * selector)
+            q = meter(p, 0x03919F)
+            values = dict(q.writes)
+            attr = 0x34 if selector == 9 else 0x36
+            self.assertEqual([values[0x06601C + i] for i in (2, 3, 6, 7)], [0xAC, attr, 0x80, attr])
+            self.check_cap(p, 0x6AC0)
+            if selector == 9:
+                # Hyper Charge uses the common OBJ2 bank, even during the white flash.
+                for base in ROWS["X3"]:
+                    self.assertEqual([q.word(base + 2*j) for j in (1, 11, 13, 14, 15)],
+                                     [0x7FFF, fill, 0x6318, 0x4631, 0x0C63])
+            else:
+                self.assertEqual([q.word(0x460 + 2*j) for j in (1, 11, 13, 14, 15)],
+                                 [0x739C, fill, 0x5294 if selector == 3 else 0x6318,
+                                  0x318C if selector == 3 else 0x4210, 0x1080 if selector == 8 else 0x1084])
+
     @unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X1"), "Requires X1 USA")
     def test_x1_ride_armor(self):
         _, _, forks, _ = x1.boarding_trace(load_game("X1"), save=(162,))

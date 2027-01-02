@@ -1,6 +1,7 @@
 using System.Reflection;
 using Moq;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.HUD;
 using Xunit;
@@ -10,15 +11,23 @@ namespace XSharp.Tests;
 [Collection("Engine singleton")]
 public sealed class X2WeaponHudResetTests
 {
-    [Fact]
-    public void ASelectedWeaponUsesTheReplacementTextureOnTheFirstDrawAfterReset()
+    [Theory]
+    [InlineData(OriginalGame.X1, "homing_torpedo")]
+    [InlineData(OriginalGame.X2, "spin_wheel")]
+    [InlineData(OriginalGame.X3, "triad_thunder")]
+    public void ASelectedWeaponUsesTheReplacementTextureOnTheFirstDrawAfterReset(OriginalGame source, string id)
     {
         using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true);
-        stage.LoadX2(4, 1);
+        switch (source)
+        {
+            case OriginalGame.X1: stage.LoadX1(8, 1); break;
+            case OriginalGame.X2: stage.LoadX2(4, 1); break;
+            case OriginalGame.X3: stage.LoadX3(1, 0); break;
+        }
         var game = stage.Game;
         for (int i = 0; i < 330; i++) stage.Tick();
-        game.TryUnlockWeapon("spin_wheel");
-        Assert.True(game.TrySelectWeapon("spin_wheel"));
+        game.TryUnlockWeapon(id);
+        Assert.True(game.TrySelectWeapon(id));
         stage.Tick();
         var weapon = game.SelectedSpecialWeapon;
         var before = game.WeaponHudIcon(weapon);
@@ -51,7 +60,10 @@ public sealed class X2WeaponHudResetTests
             Assert.DoesNotContain(calls, c => c.Method.Name == nameof(BaseEngine.RenderSprite) && ReferenceEquals(c.Arguments[0], before.Texture));
             var meter = game.GetSpriteSheetByName("X2 Weapon Meter").GetFrame((int)BaseEngine.X2MeterPiece.Filled);
             Assert.NotSame(oldMeter.Texture, meter.Texture);
-            Assert.Contains(calls, c => c.Method.Name == nameof(BaseEngine.RenderSprite) && ReferenceEquals(c.Arguments[0], meter.Texture));
+            var palette = game.GetPaletteByName($"{source} Weapon Meter" + id);
+            Assert.NotNull(palette);
+            Assert.Contains(calls, c => c.Method.Name == nameof(BaseEngine.RenderSprite) &&
+                ReferenceEquals(c.Arguments[0], meter.Texture) && ReferenceEquals(c.Arguments[1], palette));
             Assert.DoesNotContain(calls, c => c.Method.Name == nameof(BaseEngine.RenderSprite) && ReferenceEquals(c.Arguments[0], oldMeter.Texture));
             oldMeter = meter;
             before = after;

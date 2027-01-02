@@ -63,7 +63,7 @@ public class HealthHUD : HUD
         sequence = spriteSheet.AddFrameSquence("X");
         sequence.AddFrame(50, 11, 12, 11, 1, true, OriginPosition.LEFT_TOP);
 
-        Engine.PrecacheX2WeaponMeter(spriteSheet.CurrentTexture);
+        Engine.PrecacheWeaponMeter(spriteSheet.CurrentTexture);
         spriteSheet.ReleaseCurrentTexture();
     }
     #endregion
