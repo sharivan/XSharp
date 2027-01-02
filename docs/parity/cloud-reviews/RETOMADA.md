@@ -23,11 +23,15 @@ A [primeira viagem em Ostrich](prioridades-2027-01-02.md#b242-e-b243--primeira-v
 isola a entrada de inimigos, o contato do Crash Roader e a resposta
 do evento 55. O [percurso corrigido de B243](prioridades-2027-01-02.md#b243--da-primeira-batida-ao-fim-da-rampa)
 cobre a rampa e o pouso após a quebra. Ver também a [duração do motor em B242](prioridades-2027-01-02.md#b242--duração-dos-pulsos-do-motor).
-Retomar pelo [efeito central do pouso em B241](prioridades-2027-01-02.md#b241--efeito-no-pouso-sobre-os-espinhos).
-A reserva de vaga já existe. Faltam a parte visual e a composição com o piloto.
-Ver a [ordem de entrada e o ciclo de cor de B241](prioridades-2027-01-02.md#b241--vaga-e-iluminação-da-fase)
-para ajustar a vaga de $10/13.
-Retomar as verificações pendentes na ordem de envio, antes das demos.
+O [poço em B240 e B241](prioridades-2027-01-02.md#b240-e-b241--da-colisão-até-o-último-fragmento)
+agora cobre o controlador $27, o impacto, o pouso e a ordem dos fragmentos.
+Ver a [saída em B206](prioridades-2027-01-02.md#b206--saída-de-dash-durante-a-tempestade)
+e a [referência de atordoamento em X1](prioridades-2027-01-02.md#item-25--atordoamento-de-x-nos-dois-sentidos).
+Faltam a câmera na aproximação das bordas e a conferência dos shaders no dispositivo.
+A [captura de Mandrill em B321 a B323](prioridades-2027-01-02.md#b321-a-b323--sala-de-mandrill-no-snes9x)
+confere a entrada da fase 6 em tela inteira. Retomar pela separação das
+oclusões em B322 e pela referência contínua da derrota em B323.
+Seguir a ordem de envio nos demais casos, antes das demos.
 A meta segue ativa com publicação de hora em hora no início da hora UTC.
 
 Consulte também o [relatório de correções e pendências de 01/01](balanco-2027-01-01.md)

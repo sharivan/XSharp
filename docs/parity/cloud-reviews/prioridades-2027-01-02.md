@@ -404,7 +404,7 @@ análises de demos por último.
     X1StaggerStageTests compara a saída da camada do jogador com os pixels
     da pose selecionada nas primeiras 35 atualizações dos quatro perfis.
     A referência de pose vem da CPU e os pixels vêm da folha do projeto.
-    Falta confrontar o alinhamento com captura do original e testar a GPU.
+    A [comparação de alinhamento](#item-25--atordoamento-de-x-nos-dois-sentidos) foi concluída em memória. Falta testar a GPU.
 
 Na rodada seguinte, passaram 27.821 testes em Release. Seis requerem
 capturas externas. Sete falhas apontaram uma reserva indevida do banco
@@ -945,3 +945,160 @@ de interrupções do CX4 e estados locais do Snes9x. A repetição de Frost
 Shield permaneceu idêntica ao controle local. A seleção de CPU passou
 nos 117 casos. O inventário de 484 IDs permanece em vigor, com a
 validação em dispositivo e as comparações finais das demos em aberto.
+
+## B240 e B241 · da colisão até o último fragmento
+
+A [coleta de X2](../../../tools/parity/linux_x2_snail_east.py) com `--shaft`
+registra as quatro memórias em 2204–2314. As execuções normal e pausada
+coincidiram nos 111 quadros. As posições da câmera vêm dos registros
+publicados pelo jogo, incluindo o tremor. A [sonda](../../../tools/parity/test_x2_snail_vehicle.py)
+projeta os objetos na ordem da OAM, em 256 × 224, e considera o atraso de
+um quadro. Para repetir, use `XSHARP_TEST_X2_RABBIT_SHAFT` com os diretórios
+locais `normal` e `paused`. Os arquivos de captura ficam fora do Git.
+
+* **Iluminação.** O controlador $27 ocupa $1838 entre os dois programas
+  de paleta. O motor acompanha dois ciclos de 498 visitas durante READY e
+  a descida, em ambos os modos de alocação. A entrada de outro marcador
+  preserva a fase do ciclo. A soma de vermelho e azul se aplica às duas
+  prioridades de BG1. A via de CPU e a seleção dos parâmetros do shader
+  foram exercitadas em 1024 × 896.
+* **Impacto.** Após o contato com Refleczer em 2204, o efeito $2C/13 segue a
+  posição inteira da máquina e mantém a direção inicial. Ele usa OBJ 0
+  e ocupa $1878 de 2205 a 2225, inclusive quando o casco pisca. A liberação
+  em 2226 deixa a primeira vaga para a ponte. Em outro percurso, o impulso
+  $2C/12 acompanha o salto e dez pulsos do voo, com duas visitas visíveis
+  por emissão. Com o emissor nativo desabilitado, o impulso usa a imagem
+  combinada da folha anterior.
+* **Pouso.** A reserva central $10/13 em $18B8 agora desenha as poses
+  36–40 da folha $1E com OBJ 5. As nuvens ficam em $1A58 e $1A78. O teste
+  verifica separadamente os pixels das cinco poses de pouso e das cinco
+  poses de impacto. A rejeição por falta de vagas preserva a semente.
+* **Ponte.** As 924 observações de 13 fragmentos incluem a vaga, imagem,
+  contador, posição em subpixels e visibilidade. O tremor tira uma peça da
+  janela em 2260. A ordem de criação invertia a prioridade entre as peças em
+  12 quadros. Na fila zero o menor endereço ganha as sobreposições.
+
+
+A comparação na ordem de desenho do motor passou para impacto em 22
+quadros (1.028 pixels opacos somados), pouso em 22 (1.110) e fragmentos
+em 87 (41.983). As 924 visitas coincidiram. O impulso usa a pose 41.
+Passaram os 117 controles de CPU e projeção de X2. Ainda cabe medir no
+dispositivo o resultado dos shaders e o conjunto veículo e piloto com
+todas as camadas. A compilação para Windows confere as interfaces.
+
+## B206 · saída de dash durante a tempestade
+
+O [controle de CPU](../../../tools/parity/test_x2_sponge_pipe.py)
+compara as bordas X = 3.216, 4.000 e 4.384. São 21 percursos de 48
+visitas na fase 02 com a rotina do vento, segurando direita e dash por
+8 a 14 visitas. A [fase no motor](../../../XSharp.Tests/X2SpongeStormStageTests.cs)
+carrega o pacote, liga a tempestade pelo controlador e aguarda o vento
+ativo. Coloca X 19 pixels antes da borda, com os limites da câmera
+desligados para permitir o início local. A verificação de posição e
+velocidade em subpixels passou nos 12 cenários, inclusive três sem limite
+de vagas. Não houve queda presa na parede.
+
+* Com 9 e 10 visitas faltava meio pixel na primeira queda. Quando o
+  vento antecipa o movimento, o motor agora aplica a gravidade pendente.
+* Com 12 visitas X desce a seis pixels da borda até a rampa. Com 13,
+  o motor mantinha Y = 417,5. A atualização de pouso volta a consultar
+  o piso durante o deslocamento e chega a 416,5 como no original.
+* Os oito testes do cano passaram. Para repetir a comparação histórica
+  use `XSHARP_TEST_X2_PIPE_BUILD` e a revisão `ce0f310a6`. No Cloud o
+  Roslyn do .NET 9 recompilou em separado o núcleo, as dependências
+  de jogo e o conjunto de testes usado pela sonda. O controle verificou
+  os pares DLL/PDB e os hashes das oito fontes. A versão de trabalho
+  passou também nos 2.944 registros do cano. O percurso completo desde
+  o início com a câmera livre para seguir X ainda precisa de conferência.
+
+## Item 25 · atordoamento de X nos dois sentidos
+
+A [sonda de X1](../../../tools/parity/linux_x1_boss_entry.py) usa BizHawk
+2.11 com Snes9x e Pillow. Passe `--root` com uma pasta privada nova,
+`--rom` com a imagem local e `--emulator` com o executável. Repita
+em outra pasta com `--left`. Para reler, use `--verify` com a mesma
+pasta e direção. A partir do início do jogo, a sonda escreve apenas a
+fase 04 no quadro 708 e o ponto 2 no quadro 1.319. Em cada direção
+as duas execuções, normal e com pausa, coincidiram em 2.525 leituras
+de estado e 65 imagens de 2459 a 2523.
+
+O [teste de fase](../../../XSharp.Tests/X1StaggerStageTests.cs) usa
+o pouso real de Mammoth e posiciona X no início da ação $36. As 62
+posições de X em subpixels coincidiram antes da mudança. O teste anterior
+comparava a pose à própria folha e não detectava o erro de alinhamento.
+A imagem do emulador mostra a visita anterior. Descontando a câmera
+e o tremor, foi preciso subir as poses $33 e $34 em dois e um pixels e
+deslocar $4B e $4C um pixel na direção de X. Na paleta normal de X1 o
+cinza de índice 14 usa $4210. O cadastro preserva a cor de origem para
+indexar a folha comum.
+
+A comparação independente usa as 13 cores de X numa janela de 45 × 43
+que o separa da esteira e do cenário. As 61 poses exibidas por orientação
+e a posição na liberação coincidiram em X1 e X1 estrito. Passaram os
+dez casos de fase e 22 controles de CPU. Ainda cabem o teste na GPU e
+o controle de queda em declive. A captura usa o piso da sala de Mammoth.
+
+## B321 a B323 · sala de Mandrill no Snes9x
+
+Use a [sonda dos chefes de X1](../../../tools/parity/linux_x1_boss_entry.py)
+com `--mandrill`. No quadro 708 selecionamos a fase 6. O ponto 2
+precisa ser escolhido no quadro 1310, depois do reset e antes da leitura
+das cores. A primeira tentativa em 1319 ainda levava X à porta, mas
+conservava a paleta do início da fase. Essa coleta foi descartada como
+referência da sala. A sonda exige objeto 6, paleta 3 e os valores $3AB3
+e $1482 em $0352 e $03E8 no quadro 1420. Na execução normal e na pausada
+coincidiram as 2.596 leituras de estado e as 355 imagens.
+
+* **B321.** Nos primeiros 179 passos o jogo usa $AF em $2131. O bit 5
+  inclui a cor de fundo na subtração. O motor deixava até 700 pixels
+  acesos nas frestas do teto. Na passagem para $9F o fundo volta ao
+  normal e o corpo entra na subtração. Em X1, as entradas 1 e 13 de
+  OBJ 1 são ambas $739C. A diferença de três pixels no rosto de X
+  ajudou a localizar a segunda entrada.
+* **Espera de X.** Ao assumir o controle da porta, Mandrill pede uma
+  nova espera. Os 80 passos de olhos abertos começam na próxima visita.
+  Reiniciar toda espera interferia com a restauração de um estado com
+  70 passos restantes. O reinício agora é explícito nessa passagem de
+  controle. A restauração e a espera anterior continuam cobertas.
+* **Medição.** [X1MandrillStageTests](../../../XSharp.Tests/X1MandrillStageTests.cs)
+  compara a sequência RGB completa em memória com 1906–2117. Os 212
+  quadros, com 256 × 224 pixels e cinco bits por canal, coincidiram
+  inclusive nas piscadas de olhos. O teste da revanche mantém as 16
+  amostras na fase 11. Esta referência de tela inteira vale para a fase 6.
+* **B322.** A primeira descarga ocupa $1428 e $1468. A comparação
+  entre a folha do projeto com OBJ 6 e a imagem do emulador, de 2473
+  a 2592, encontrou 37.833 e 55.909 correspondências de pixel por arco.
+  A máscara inteira coincidiu em 21 e 67 quadros respectivamente.
+  Os demais têm sobreposições, inclusive da barra de HP e do mapa.
+  Num controle adicional em memória, a camada superior do mapa da
+  fase separou as sobreposições. Fora dos dois retângulos dos medidores
+  (X de 8 a 23 e 232 a 247, Y de 12 a 96), as 1.266 diferenças ainda
+  sem explicação no segundo arco coincidiram com o primeiro arco em
+  16 quadros. Falta automatizar essa comparação na fase com os dois
+  arcos, a camada superior e as máscaras reais dos medidores.
+* **B323.** A regressão de derrota passou nos quatro perfis e nas duas
+  rotas da revanche. Esta captura termina após a primeira descarga.
+  A derrota ainda precisa de uma referência contínua com explosões.
+
+Passaram 26 controles de CPU de Mandrill e 64 casos dirigidos do motor
+com o ajuste da espera. A verificação em memória não cobre a GPU.
+
+## Regressão anterior à publicação das 08h UTC
+
+* A rodada geral de Release após a correção de atordoamento aprovou
+  27.904 casos. São 4.729 no grupo X2, 5.367 em X1 e X3 e 17.808 nos
+  demais. Os mesmos seis controles opcionais ficaram sem insumos.
+  A saída de Frost Shield permaneceu idêntica byte a byte.
+* A rodada seguinte com a entrada de Mandrill encontrou uma regressão
+  na restauração do contador da espera. Após restringir o reinício ao
+  pedido da porta, passaram todos os 4.951 casos do grupo de física
+  e os 64 dirigidos, incluindo a restauração com 70 passos, as duas
+  orientações do atordoamento e a comparação de tela inteira.
+  Os oito controles de B206 foram repetidos com o núcleo recompilado.
+* Os projetos XSharpDX9 e XSharp.Render.Tests compilaram em Release
+  sem erros ou avisos. O roteiro de [B227, B379 e B397](windows-evidence-2026-12-31.md)
+  permanece externo. A compilação cruzada não executa o driver.
+* Passaram os três controles de retomada dos 484 IDs, os índices das
+  rotinas, o catálogo e as 11 verificações de sincronização e contato.
+  As referências visuais, a imagem de cada jogo e as gravações ficam
+  fora dos repositórios. As análises das demos permanecem na etapa final.
