@@ -52,7 +52,10 @@ public sealed class VileMkII : Boss, IStagePaletteFlash
         Engine.PrecacheEntityAssets<VileArmorPart>();
         Engine.PrecacheEntityAssets<VileMkIIShot>();
         Engine.PrecacheEntityAssets<VileFlameTrail>();
+        Engine.PrecacheEntityAssets<VilePulseOrb>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X3);
+        // The stage presets $17 and $2C leave the $60 effects resident.
+        Engine.PrecacheNativeSoundContext(OriginalGame.X3, "Overlay-60");
         Engine.PrecacheNativeMusic(OriginalGame.X3, 0x22);
         if (Engine.CurrentStage == 9)
         {
@@ -199,7 +202,7 @@ public sealed class VileMkII : Boss, IStagePaletteFlash
         if (fill != Control.Fill) InitializeHealth(Control.Fill);
         if (step.Sound != 0)
             Engine.PlayNativeSound(SoundGame, step.Sound, "Vile Mk-II", GetType().FullName,
-                channelIndex: step.Sound == 0x15 ? 0 : null);
+                step.Sound == 0x70 ? "Overlay-60" : "Common", channelIndex: step.Sound == 0x15 ? 0 : null);
         if (!Control.Fighting) return;
         if (step.Start)
         {

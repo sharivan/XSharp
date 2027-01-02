@@ -1,5 +1,6 @@
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
@@ -61,7 +62,8 @@ public sealed class VileMkIIShot : Enemy, INativeProjectileContact, IPlayerSolid
     {
         base.OnSpawn();
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = KillOnOffscreen = false;
-        HitResponse = HitResponse.ACCEPT;
+        // $04:CB31 is the player contact pass, not a weapon scan.
+        HitResponse = HitResponse.IGNORE;
         int sign = Direction == Direction.RIGHT ? 1 : -1;
         switch (attack)
         {
@@ -80,7 +82,11 @@ public sealed class VileMkIIShot : Enemy, INativeProjectileContact, IPlayerSolid
             case VileAttack.Pulse:
                 ContactDamage = 10 - 2 * index;
                 Velocity = (4 * sign, 0);
+                // $05:B717 submits only the two orbiting effects for small pulses.
+                Visible = index < 2;
                 Select(6 + index);
+                VilePulseOrb.Attach(this, index, false);
+                VilePulseOrb.Attach(this, index, true);
                 break;
             case VileAttack.Fireball:
                 ContactDamage = 4;
@@ -152,11 +158,24 @@ public sealed class VileMkIIShot : Enemy, INativeProjectileContact, IPlayerSolid
     };
     protected override Box GetCollisionBox() => GetHitbox();
 
+    private bool InAttackRange()
+    {
+        // $39:AF5C submits the flame but never branches on +$0E.
+        // $39:B20C only checks it for the free snare fragments.
+        if (attack == VileAttack.Fireball || attack == VileAttack.Snare && phase != 2)
+            return true;
+        var camera = Engine.WorldCameraLeftTop;
+        if (attack == VileAttack.Pulse && index >= 2)
+            return unchecked((ushort)(Origin.X.Floor() - camera.X.Floor() + 64)) < 384 &&
+                unchecked((ushort)(Origin.Y.Floor() - camera.Y.Floor() + 64)) < 352;
+        return X3ProjectileWindow.Contains(Origin, camera);
+    }
+
     protected override void OnThink()
     {
         base.OnThink();
         if (owner?.Target is not { Alive: true, MarkedToRemove: false } boss || !boss.Control.Fighting ||
-            !X3ProjectileWindow.Contains(Origin, Engine.WorldCameraLeftTop))
+            !InAttackRange())
         {
             Kill();
             return;
@@ -165,7 +184,7 @@ public sealed class VileMkIIShot : Enemy, INativeProjectileContact, IPlayerSolid
         if (attack == VileAttack.Punch)
         {
             var target = player.MountedVehicle ?? player;
-            if (!CheckFirstX3Weapon() && X3BusterControl.Intersects(Hitbox, target.Hitbox))
+            if (X3BusterControl.Intersects(Hitbox, target.Hitbox))
                 Hurt(target, ContactDamage);
             if (--timer == 0) Kill();
             return;
@@ -234,6 +253,14 @@ public sealed class VileMkIIShot : Enemy, INativeProjectileContact, IPlayerSolid
                     Select(3);
                 }
                 PlaceWithoutCollision(Origin + Velocity);
+                // $39:B07B ends the wall climb on ceiling contact.
+                if (phase == 3 && (Origin.Y <= boss.Room.Y ||
+                    Engine.World.ForegroundLayout.GetMapFrom(Origin + (0, -41) + Consts.WORLD_OFFSET)
+                        ?.CollisionData.IsSolid() == true))
+                {
+                    Kill();
+                    return;
+                }
                 if (phase == 2 && System.Math.Abs((Origin.X - trailOrigin.X).Floor()) >= 32)
                 {
                     VileFlameTrail.Leave(trailOrigin, Direction);
@@ -284,9 +311,83 @@ public sealed class VileMkIIShot : Enemy, INativeProjectileContact, IPlayerSolid
         animation.Advance(0x3F0000, VileMkII.Read);
         ShowPose();
         if (attack == VileAttack.Snare && phase != 2 || attack == VileAttack.Bomb && phase != 1) return;
-        if (CheckFirstX3Weapon() || ContactDamage == 0) return;
+        if (ContactDamage == 0) return;
         var victim = player.MountedVehicle ?? player;
         if (X3BusterControl.Intersects(Hitbox, victim.Hitbox)) Hurt(victim, ContactDamage);
+    }
+}
+
+/// <summary>$05:B76D links two small effects to each pulse. $01:FD2F
+/// integrates their previous velocities before testing both endpoints.</summary>
+public sealed class VilePulseOrb : Sprite
+{
+    private EntityReference<VileMkIIShot> pulse;
+    public override bool UpdateAfterCamera => true;
+    public override bool InitializeInCurrentUpdate => true;
+    protected override byte? OriginalObjectQueue => (byte)(vy < 0 ? 2 : 8);
+    private int vx, vy, dx, dy, limit;
+    private NativeSpriteAnimation animation = new();
+
+    [Precache]
+    internal static void Precache() { }
+
+    internal static void Attach(VileMkIIShot parent, int variant, bool odd)
+    {
+        var pool = Engine.UseOriginalObjectSlots
+            ? SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40) : null;
+        if (pool is { Pool.HasFree: false } || !Engine.Entities.TryCreate<VilePulseOrb>(out var reference)) return;
+        var orb = reference.Target;
+        orb.pulse = Engine.Entities.GetReferenceTo(parent);
+        orb.Origin = parent.Origin + (odd ? -8 : 8, 0);
+        orb.limit = (6 - variant) * 256;
+        orb.vy = odd ? orb.limit : -orb.limit;
+        orb.dx = odd ? 32 : -32;
+        orb.dy = -orb.limit / 8;
+        orb.Spawn();
+        orb.Direction = parent.Direction;
+        if (pool != null)
+        {
+            if (!pool.TryReserveUntilDeath(orb, out var slot)) { orb.Kill(); return; }
+            orb.Origin = slot.ApplyFractions(orb.Origin);
+        }
+    }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        DefaultDirection = Direction.LEFT;
+        SpriteSheetName = VileMkII.Armor + ".Shot";
+        SetAnimationNames("Original");
+        InitialAnimationName = "Original";
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = KillOnOffscreen = false;
+        animation.Set(0x3FC1F2, 8, VileMkII.Read);
+        ShowPose();
+    }
+
+    private void ShowPose()
+    {
+        SetCurrentAnimationByName("Original", 43 + animation.Frame);
+        Animating = false;
+    }
+
+    protected override void DoPhysics() { }
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (pulse?.Target is not { Alive: true, MarkedToRemove: false }) { Kill(); return; }
+        int drift = Direction == Direction.RIGHT ? 4 : -4;
+        PlaceWithoutCollision(Origin + new Vector(drift + FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(vy)));
+        if (vx == (dx > 0 ? 256 : -256)) dx = -dx;
+        else vx += dx;
+        if (vy == (dy > 0 ? limit : -limit)) dy = -dy;
+        else vy += dy;
+        animation.Advance(0x3F0000, VileMkII.Read);
+        ShowPose();
     }
 }
 
@@ -319,7 +420,7 @@ public sealed class VileFlameTrail : Sprite
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
+        KillOnOffscreen = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
         animation.Set(0x3FBF9A, 4, VileMkII.Read);
         SetCurrentAnimationByName("Original", 16 + animation.Frame);
         Animating = false;

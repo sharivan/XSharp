@@ -24,6 +24,88 @@ public sealed class X3GoliathStageTests
         return boss;
     }
 
+    private static void Fire(VileMkII boss, VileAttack attack, int variant, int x, int y)
+    {
+        typeof(VileMkIIShot).GetMethod("Fire", System.Reflection.BindingFlags.Static |
+            System.Reflection.BindingFlags.NonPublic)!.Invoke(null, [boss, attack, variant, boss.Room + (x, y)]);
+    }
+
+    [Fact]
+    public void PilotBurstUsesTheResidentEffectBankOnEveryShot()
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        var boss = Enter(stage);
+        var game = stage.Game;
+        var contexts = new List<string>();
+        game.NativeSoundRequested += cue =>
+        {
+            if (cue.Command == 0x70 && cue.Source == typeof(VileMkII).FullName) contexts.Add(cue.Context);
+        };
+        game.Player.Hurt(boss, 32);
+        for (int i = 0; i < 1500 && contexts.Count < 6; i++)
+        {
+            game.RNG.UpdateSeed(0);
+            stage.Tick();
+        }
+        Assert.Equal(6, contexts.Count);
+        Assert.All(contexts, name => Assert.Equal("Overlay-60", name));
+    }
+
+    [Fact]
+    public void FireColumnCrossesTheHiddenPartOfTheRoomAndClimbsToTheCeiling()
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        var boss = Enter(stage);
+        var game = stage.Game;
+        game.Player.Origin = boss.Room + (80, 175);
+        Fire(boss, VileAttack.Fireball, 0, 400, 110);
+        var flame = (VileMkIIShot)null;
+        bool outside = false, returned = false, rising = false;
+        for (int i = 0; i < 240; i++)
+        {
+            stage.Tick();
+            flame ??= game.Entities.OfType<VileMkIIShot>().FirstOrDefault(s => s.Alive && s.ContactDamage == 4);
+            if (flame == null) continue;
+            if (!flame.Alive || flame.MarkedToRemove) break;
+            Assert.True(flame.IgnoreShots);
+            bool inView = X3ProjectileWindow.Contains(flame.Origin, game.WorldCameraLeftTop);
+            outside |= !inView;
+            returned |= outside && inView;
+            rising |= returned && flame.Velocity.Y < 0;
+        }
+        Assert.True(outside && returned && rising, $"Hidden {outside}, returned {returned}, rising {rising}, last {flame?.Origin}");
+        Assert.True(!flame.Alive || flame.MarkedToRemove);
+    }
+
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(1, false)]
+    [InlineData(2, true)]
+    [InlineData(3, false)]
+    public void PulseOrbitsReturnAfterThirtyFourSteps(int variant, bool right)
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        var boss = Enter(stage);
+        var game = stage.Game;
+        boss.Direction = right ? Direction.RIGHT : Direction.LEFT;
+        int x = (game.WorldCameraLeftTop.X - boss.Room.X).Floor() + (right ? 52 : 204);
+        Fire(boss, VileAttack.Pulse, variant, x, 116);
+        for (int i = 0; i < 3; i++) stage.Tick();
+        var parent = Assert.Single(game.Entities.OfType<VileMkIIShot>(), s => s.Alive);
+        Assert.Equal(variant < 2, parent.Visible);
+        var pair = game.Entities.OfType<VilePulseOrb>().Where(o => o.Alive).ToDictionary(o => o, o => o.Origin);
+        Assert.Equal(2, pair.Count);
+        for (int i = 0; i < 34; i++) stage.Tick();
+        foreach (var (orb, start) in pair)
+        {
+            Assert.True(orb.Alive);
+            Assert.Equal(start + (right ? 136 : -136, 0), orb.Origin);
+        }
+        parent.Kill();
+        for (int i = 0; i < 3; i++) stage.Tick();
+        Assert.DoesNotContain(game.Entities.OfType<VilePulseOrb>(), o => o.Alive);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
