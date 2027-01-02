@@ -15,6 +15,9 @@ Press Disposer, Volt Kurageil, Goliath, Doctor Doppler, o Splash Jump e as duas 
 A [continuação](prioridades-2027-01-02.md#continuação-dos-relatos-de-0201) acompanha chuva, paleta, pilares, pulso, ataques e áudio de Vile e o fade de Doppler.
 A mesma lista registra o boss rush, Kaiser, diálogos, colisões, HUD,
 ácido, textos da engine, carrinho, fábrica, D-Rex e os relatos mais recentes.
+As notas sobre [pausa e armas de X1](prioridades-2027-01-02.md#pausa-e-armas--relatos-após-o-teste-do-perfil-x2-crab)
+e [sons de disparo em X3](prioridades-2027-01-02.md#x3--sons-de-disparo-das-oito-armas-especiais)
+registram os testes de entrada, comandos e reprodução.
 O [item 32](prioridades-2027-01-02.md#item-32--penetração-das-armas-em-x2) acompanha as três gravações de contato de armas em X2.
 O [item 33](prioridades-2027-01-02.md#item-33--sala-final-de-x1) descreve a sala final de X1 e os limites atuais de B353.
 O [item 34](prioridades-2027-01-02.md#item-34--buster-duplo-de-x2) registra as medições do buster duplo nos oito Mavericks de X2.

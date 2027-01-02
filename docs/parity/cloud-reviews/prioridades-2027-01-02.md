@@ -2525,5 +2525,57 @@ jogo original.
   testes de CPU e mais 6 de contatos. Dois testes opcionais com builds
   fixos ficaram de fora. DX9 e os testes de renderização compilaram.
   Falta observar a saída de vídeo e de som no Windows.
-* X3. Em investigação os sons de disparo das oito armas especiais,
-  incluindo Parasitic Bomb, Tornado Fang e Spinning Blade carregado.
+
+## X3 · sons de disparo das oito armas especiais
+
+A rotina [$04:B829](../native-code/x3/x3-service-04a32f.md) escolhe o
+som do jogador em $06:B3C4 depois de aceitar o tiro. Uma entrada negativa
+deixa o pedido para os projéteis. O motor só emitia os sons dos projéteis.
+Antes da correção divergiam 11 de 16 casos na fase de teste.
+
+| Arma | Normal | Carregada |
+| --- | --- | --- |
+| Acid Burst | $42 | $01 |
+| Parasitic Bomb | $01 | $03 uma vez para o grupo de miras |
+| Triad Thunder | $3C | $48 |
+| Spinning Blade | $3F por lâmina | $4F do jogador e depois $3F do disco |
+| Ray Splasher | $43 | $01 |
+| Gravity Well | $01 | $47 |
+| Frost Shield | $40 pela animação, na visita 15 do ensaio | $54 |
+| Tornado Fang | $01 | $03 ao ativar e $44 ao criar a broca |
+
+A tabela cobre o lançamento. Na soltura comum o motor já interrompe
+a carga. A bomba e a broca carregadas entram por rotas de botão mantido.
+O comando $03 encerra a carga, sem ocupar um canal de efeito. Foram
+testadas a segunda tentativa de bomba com a primeira ativa e a soltura
+da lâmina após 160 quadros de botão pressionado. O Buster comum,
+semicarregado e carregado usa $01, $04 e $05. Os dois pedidos de tiro
+do braço melhorado também usam $05.
+
+* [CPU](../../../tools/parity/test_x3_weapon_sounds.py). ROM americana,
+  fase 01 com posição inicial controlada, registros dos projéteis,
+  endereços que chamam $01:802B e bytes escritos na fila. Os pedidos de
+  tiro carregado convencionais foram fornecidos na entrada do jogador.
+* [Driver original](../../../AudioExtractor.Tests/X3WeaponVoiceTests.cs).
+  BSNES Mercury Accuracy v094, banco comum e saída PCM só em memória.
+  O par $4F e $3F começa antes do disco isolado e termina depois do
+  efeito de lançamento isolado. $03 sozinho resulta em silêncio e corta
+  $02 quando aplicado durante a carga. O ensaio também verifica os sons
+  do Buster e do sabre. Nove testes do conjunto de áudio passaram.
+* [XSharp](../../../XSharp.Tests/X3WeaponPlaybackTests.cs). Os 17 testes
+  conferem os pedidos e os reinícios nos canais com manifesto de teste
+  e saída muda. Falta ouvir a mixagem com a trilha no Windows. Os ensaios
+  não comparam o PCM da cena inteira nem a arbitragem de vozes da fase.
+
+### Saída das lâminas normais
+
+O som de retorno também faltava. Na rotina [$01:A13F](../native-code/x3/x3-shared-01a08f.md)
+a lâmina consulta a visibilidade anterior depois de se mover. Ao tirar a
+câmera da trajetória depois de cinco movimentos, o original ainda atualiza a
+posição nas duas visitas seguintes. Na terceira, $01:A17C envia $39 por
+lâmina. O XSharp removia ambas na primeira visita, antes de qualquer pedido.
+O teste de [saída e contato](../../../XSharp.Tests/X3BladeReceiverOrderTests.cs)
+agora confirma os dois movimentos, a ausência de som antecipado e os dois
+pedidos na remoção. O disco carregado tem outra rotina. Os 75 testes de
+CPU das armas, com e sem alvos, passaram. O ensaio com o driver confirmou
+que $39 também produz áudio ao ser enviado depois de $3F.
