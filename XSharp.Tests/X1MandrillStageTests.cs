@@ -29,6 +29,46 @@ public sealed class X1MandrillStageTests
         return boss;
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void PunchDislodgesXAndWaitsUntilAfterTheRebound(bool strict)
+    {
+        using var stage = new PackagedStage(strict) { ProfileOverride = strict ? PlayerProfile.X1Strict : PlayerProfile.X1 };
+        var boss = Enter(stage);
+        var player = stage.Game.Player;
+        for (int i = 0; i < 600 && boss.Control.State <= Phase.Ready; i++) stage.Tick();
+        Assert.True(boss.Control.State > Phase.Ready);
+        player.Invincible = true;
+        for (int i = 0; i < 60 && !player.BlockedLeft; i++) stage.Tick(Keys.LEFT);
+        Assert.True(player.BlockedLeft);
+        for (int i = 0; i < 18; i++) stage.Tick(Keys.LEFT | Keys.JUMP);
+        for (int i = 0; i < 30 && !player.WallSliding; i++) stage.Tick(Keys.LEFT);
+        Assert.True(player.WallSliding, $"Expected wall contact, got {player.State} at {player.Origin}");
+        var hp = player.Health;
+        typeof(SparkMandrillControl).GetProperty("State")!.SetValue(boss.Control, Phase.Impact);
+        typeof(SparkMandrillControl).GetProperty("Timer")!.SetValue(boss.Control, 15);
+        stage.Tick(Keys.LEFT);
+        Assert.True(player.IsEncounterHeldBy(boss));
+        Assert.False(player.IsCaptured);
+        var start = player.Origin;
+        stage.Tick(Keys.LEFT);
+        Assert.False(player.WallSliding);
+        Assert.Equal(start, player.Origin);
+        bool fell = false, bounced = false;
+        for (int i = 0; i < 110 && player.IsEncounterHeldBy(boss); i++)
+        {
+            var y = player.Origin.Y;
+            player.Invincible = true;
+            stage.Tick(Keys.LEFT | Keys.JUMP);
+            if (player.Origin.Y > start.Y) fell = true;
+            if (fell && player.Origin.Y < y) bounced = true;
+        }
+        Assert.True(fell && bounced);
+        Assert.False(player.InputLocked);
+        Assert.Equal(hp, player.Health);
+    }
+
     [Fact]
     public void EntranceSubtractsFromSceneryAndThenBodyWithoutWashingOutPlayer()
     {

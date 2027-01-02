@@ -37,7 +37,7 @@ public sealed class Mandrill : Boss, IMandrillFrame, ICameraShakeSource
     private NativeSpriteAnimation animation = new();
     private X1HorizontalShakeControl horizontal = new(), vertical = new();
     public Vector CameraShakeOffset => new(horizontal.Offset, vertical.Offset);
-    private int stagger, lastProbeX;
+    private int lastProbeX;
     private byte pendingDamage, pendingColumn;
     private bool illuminated;
 
@@ -75,7 +75,7 @@ public sealed class Mandrill : Boss, IMandrillFrame, ICameraShakeSource
         animation = new();
         horizontal = new();
         vertical = new();
-        stagger = lastProbeX = pendingDamage = pendingColumn = 0;
+        lastProbeX = pendingDamage = pendingColumn = 0;
         illuminated = false;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
         Visible = Animating = HealthHUD.Visible = false;
@@ -141,8 +141,6 @@ public sealed class Mandrill : Boss, IMandrillFrame, ICameraShakeSource
         bool cleared = before == Phase.Admission && !Fortress && Engine.GameManager?.Context is CampaignContext campaign &&
             (campaign.DefeatedMavericks.TryGetValue(SoundGame, out var stages) && stages.Contains(6) ||
              Engine.HasNativeStageExitWeapon(SoundGame, 6));
-        if (stagger > 0 && (--stagger == 0 || player.GodMode || player.NoClip || player.CaptureOwner != this))
-            ReleasePlayer();
 
         var input = new SparkMandrillInput(px)
         {
@@ -156,8 +154,7 @@ public sealed class Mandrill : Boss, IMandrillFrame, ICameraShakeSource
             Ahead56 = dash ? (byte)MaterialAt(x + sign * 56, y) : (byte)0,
             FreeProjectileSlots = before == Phase.DischargeWindup ? MandrillShot.Available(false) : (byte)0,
             FreeEffectSlots = before == Phase.Thaw ? MandrillShot.Available(true) : (byte)0,
-            PlayerCanStagger = before == Phase.Impact && player.CanBeCapturedBy(this) &&
-                !player.TakingDamage && (player.BlockedLeft || player.BlockedRight)
+            PlayerCanStagger = before == Phase.Impact && player.X1ImpactSide && !player.X1StaggerBlocked
         };
         if (dash) lastProbeX = sign * (input.Ahead34 >= 0x34 ? 34 : input.Ahead50 >= 0x34 ? 50 : 56);
         int hp = Control.Health;
@@ -196,11 +193,8 @@ public sealed class Mandrill : Boss, IMandrillFrame, ICameraShakeSource
         if (step.HorizontalShake > 0) horizontal.Advance();
         if (step.VerticalShake > 0) vertical.Advance();
         if (step.VerticalShake == 30) PlayCue(0x4D);
-        if (step.StaggerDuration != 0 && player.TryCapture(this))
-        {
-            stagger = step.StaggerDuration;
-            player.ShowCapturedHurtPose(this);
-        }
+        if (step.StaggerDuration != 0)
+            player.RequestX1Stagger(this, step.StaggerDuration);
 
         SyncPosition();
         Visible = before != Phase.FadeIn;
@@ -301,8 +295,7 @@ public sealed class Mandrill : Boss, IMandrillFrame, ICameraShakeSource
 
     private void ReleasePlayer()
     {
-        stagger = 0;
-        Engine.Player?.ReleaseCaptureIntoFall(this);
+        Engine.Player?.EndEncounterHold(this);
     }
 
     protected override void OnDeath()

@@ -163,6 +163,10 @@ public sealed class DRexRoom : DRex, IBackgroundScrollSource, ICameraShakeSource
         var previous = Platform.Position;
         blocked = side = Direction.NONE;
         carriesUp = false;
+        // $88:C1AC tests the current terrain on each recovery visit,
+        // including the last decrement that resets the platform step.
+        bool wallRecovery = Platform.Phase == DRexPhase.Active &&
+            Platform.Action == LowerAction.Traverse && Platform.Step == 4;
         bool align = Platform.Phase == DRexPhase.Active && Platform.Action == LowerAction.Align && Platform.Step == 0;
         Platform.Advance(Head?.Control, Aligned, () => Engine.RNG.NextValue(), Surface);
         // $88:C041 runs once on the transition out of the alignment wait.
@@ -200,6 +204,8 @@ public sealed class DRexRoom : DRex, IBackgroundScrollSource, ICameraShakeSource
             horizontal.Begin(30, 3, 1);
             PlayCue(0x48);
         }
+        if (wallRecovery && Engine.Player is { Alive: true, X1CurrentWallOnly: true } player)
+            player.RequestX1Stagger(this, 30);
         bool active = Platform.Phase == DRexPhase.Active && !Platform.Filling;
         HitResponse = active ? HitResponse.REFLECT : HitResponse.IGNORE;
         if (active) CheckOriginalWeapons(stopAfterContact: true);
@@ -342,6 +348,7 @@ public sealed class DRexRoom : DRex, IBackgroundScrollSource, ICameraShakeSource
     private void ReleaseLower()
     {
         if (!admitted) return;
+        Engine.Player?.EndEncounterHold(this);
         admitted = false;
         Regular.Pool.Release(Index, Origin);
         Slot = 0;

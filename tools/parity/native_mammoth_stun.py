@@ -125,7 +125,7 @@ public sealed class MammothStunResearch
             Assert.True(boss.Alive);
             think.Invoke(boss, null);
             rows.Add([t, Read("Step"), Read("StunClock"), Read("X256"), Read("Y256"),
-                (int)typeof(Mammoth).GetField("stun", Local)!.GetValue(boss)!,
+                player.X1StaggerRemaining,
                 player.IsEncounterHeldBy(boss) ? 1 : 0]);
         }
         File.WriteAllText(Path.Combine(Environment.GetEnvironmentVariable("XSHARP_RESEARCH_RESULTS")!,

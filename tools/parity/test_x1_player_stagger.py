@@ -184,6 +184,26 @@ class PlayerStagger(unittest.TestCase):
                     self.assertEqual((p.byte(P + 0x85), p.word(P + 2), 0x84A008 in p.trace),
                                      (timer, 0x36 if timer else 0, bool(timer)))
 
+    def test_side_gates_do_not_select_the_boss_facing_or_a_single_wall(self):
+        for facing in (0, 0x40):
+            for side in (1, 2):
+                for ground in (0, 4):
+                    for source in (0x88A146, 0x88C1AC):
+                        p = player_probe(self.image)
+                        p.put(B + 0x0A, facing)
+                        p.put(B + 0x33, 1)
+                        p.put(B + 3, 4)
+                        p.put(P + 0x5E, side | ground)
+                        p.put(P + 0x2B, side | ground)
+                        select(p, B)
+                        p.run(source)
+                        amount = 32 if source == 0x88A146 else 0 if ground else 30
+                        self.assertEqual(p.byte(P + 0x85), amount)
+                        if source == 0x88C1AC:
+                            # The final recovery visit resets the platform
+                            # before the side test. It still offers the stun.
+                            self.assertEqual((p.byte(B + 3), p.byte(B + 0x33)), (0, 0))
+
     def test_wall_requests_over_a_supplied_drop_integrate_on_both_contact_visits(self):
         for source, side, timer, x in ((0x88C1AC, 64, 30, 7870 * 256 + 180),
                                        (0x88A146, 0, 32, 7921 * 256 + 76)):

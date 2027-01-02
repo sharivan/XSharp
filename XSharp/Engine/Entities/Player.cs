@@ -942,6 +942,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (encounterHoldOwner?.Target == owner)
         {
             encounterHoldOwner = null;
+            x1StaggerCount = 0;
             encounterControllerSpeed = null;
             iceWait = iceWait == IceWait.Grounded ? IceWait.Released : IceWait.None;
             x1EncounterFiringEntry = null;
@@ -1701,7 +1702,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (!spawning || Physics is not MegaManX2PhysicsProfile || !LatchTeleportContact)
             baseHSpeed = Physics.WalkingSpeed;
 
-        if (CrossingBossDoor || teleporting || Dying || X3WalkAcrossGap && scriptedDrop == ScriptedDrop.Falling)
+        if (Staggered || CrossingBossDoor || teleporting || Dying || X3WalkAcrossGap && scriptedDrop == ScriptedDrop.Falling)
             return;
 
         if (!spawning)
@@ -1811,6 +1812,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         WaterDescent = null;
         sprayTicks = breathTicks = 0;
         encounterHoldOwner = sceneInputOwner = null;
+        x1StaggerCount = 0;
+        x1ImpactContactsReady = false;
         iceWait = IceWait.None;
         updraftSource = null;
         triadCast = null;
@@ -2186,6 +2189,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnThink()
     {
+        RecordX1ImpactContacts();
         // $08:C12D reads +$70 from the previous terrain pass. The beam
         // can re-enable the collider before it moves on this very visit.
         x2WetAtEntry = Engine.CurrentGame == Content.OriginalGame.X2 && CheckCollisionWithWorld && WorldCollider.Underwater;
@@ -2282,6 +2286,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 AdvanceX1DoorScrollPose();
             base.OnThink();
             UpdateBusterChargeEffects();
+            return;
+        }
+        if (Staggered)
+        {
+            x1StaggerVisit = true;
+            base.OnThink();
             return;
         }
         if (EncounterHeld || HoldDoorLanding || CrossingBossDoor && doorLanding)
@@ -3139,9 +3149,18 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                         // into the sweep. Use the same contact that allowed ground movement.
                         bool groundContact = UsesDeferredWorldFloorContact || HasSolidContact(Direction.DOWN)
                             ? Landed : worldCollider.Landed || spriteCollider.Landed;
-                        if (jumpBeforeSupportLoss || groundContact || (worldCollider.TouchingWaterSurface || spriteCollider.TouchingWaterSurface) && !CanWallJump)
+                        bool splashJump = !jumpBeforeSupportLoss && !groundContact &&
+                            Physics is MegaManX2PhysicsProfile or MegaManX3PhysicsProfile &&
+                            (worldCollider.TouchingWaterSurface || spriteCollider.TouchingWaterSurface) && !CanWallJump;
+                        if (jumpBeforeSupportLoss || groundContact || splashJump)
                         {
-                            if (Physics.PrepareGroundJumpImpulse)
+                            if (splashJump)
+                            {
+                                // X2 retains the airborne speed even after the dash button
+                                // is released. X3 starts a fresh jump at walking speed.
+                                if (Physics is MegaManX3PhysicsProfile) baseHSpeed = Physics.WalkingSpeed;
+                            }
+                            else if (Physics.PrepareGroundJumpImpulse)
                             {
                                 // $08:BA14 selects dash air speed only after an
                                 // accepted dash. Holding a rejected wall-facing
@@ -4863,7 +4882,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         if (EncounterHeld)
         {
-            AdvanceIceWait();
+            if (Staggered) AdvanceX1Stagger();
+            else AdvanceIceWait();
             return;
         }
         if (X3WalkAcrossGap && scriptedDrop != ScriptedDrop.None)
@@ -5033,9 +5053,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private void ResolveWallSlideFloorSnap() => ResolveExtendedFloorSnap(Physics.WallSlideFloorSnapDistance);
 
-    private void ResolveExtendedFloorSnap(int distance)
+    private void ResolveExtendedFloorSnap(int distance, bool recoil = false)
     {
-        if (distance <= 0 || !UsesOriginalFloorTiming ||
+        if (distance <= 0 || (!UsesOriginalFloorTiming && !recoil) ||
             !CheckCollisionWithWorld || Static || NoClip || TakingDamage || Dying)
             return;
         // $08:BA57 clears $2F on slide entry. During the player collision phase,
@@ -5053,7 +5073,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             return;
         }
         collider.Translate((0, distance));
-        if ((collider.LandedOnBlock && Physics.DeferFlatFloorContact ||
+        if ((collider.LandedOnBlock && (Physics.DeferFlatFloorContact || recoil) ||
             collider.LandedOnTopLadder && Physics.DeferTopLadderContact) && collider.AdjustOnTheFloor(MAP_SIZE))
         {
             Origin += collider.Box.Origin - original.Origin;
@@ -5121,6 +5141,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {
+        if (Staggered) return Velocity;
         // X3 $04:9D95, $04:93B8 and $04:A15C reach $02:D6F8 with +$1E = $40.
         if (x3VictoryFallStep || iceWait == IceWait.Falling && EncounterHeld ||
             scriptedDrop == ScriptedDrop.Falling && X3WalkAcrossGap)

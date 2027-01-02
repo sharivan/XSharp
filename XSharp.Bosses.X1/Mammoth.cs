@@ -47,7 +47,7 @@ public sealed class Mammoth : Boss, IMammothFrame, ICameraShakeSource
     private X1HorizontalShakeControl shake = new();
     public Vector CameraShakeOffset => new(0, shake.Offset);
     private EntityReference<MammothTrunk> trunk;
-    private int roomLeft, floorY, stun;
+    private int roomLeft, floorY;
     private byte? pending;
     private int customDamage;
     private bool drawn;
@@ -90,7 +90,7 @@ public sealed class Mammoth : Boss, IMammothFrame, ICameraShakeSource
         shake = new();
         trunk = null;
         pending = null;
-        customDamage = stun = 0;
+        customDamage = 0;
         drawn = false;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
         Visible = Animating = HealthHUD.Visible = false;
@@ -129,8 +129,6 @@ public sealed class Mammoth : Boss, IMammothFrame, ICameraShakeSource
 
         var player = Engine.Player;
         if (player is not { Alive: true } || Fortress && Engine.Boss != this) return;
-        if (stun > 0 && (--stun == 0 || player.NoClip || player.GodMode || player.TakingDamage))
-            ReleaseStun();
 
         var phase = Control.Phase;
         int step = Control.Step, hp = Control.Health;
@@ -144,8 +142,8 @@ public sealed class Mammoth : Boss, IMammothFrame, ICameraShakeSource
         bool mayShoot = phase == Phase.Combat && step == 2 && Control.Attack is MammothAttack.Fire or MammothAttack.Oil;
         var input = new MammothInput((ushort)player.Origin.X.Floor(), (ushort)(player.Origin.Y - Engine.Camera.LeftTop.Y).Floor(),
             TrunkSlotBusy: trunk is null, PreviouslyCleared: cleared, ShotSlotBusy: mayShoot && !MammothShot.Available,
-            PlayerGrounded: player.Landed, PlayerDead: player.Dying,
-            StunBlocked: player.NoClip || player.GodMode || player.InputLocked || player.TakingDamage,
+            PlayerGrounded: player.X1ImpactFloor, PlayerDead: player.Dying,
+            StunBlocked: player.X1StaggerBlocked,
             ActiveOil: oil.Count, FirstSlotOilX: oil.First, LeftEdge: (ushort)bounds.Left.Floor(),
             RightEdge: (ushort)bounds.Right.Floor(), Frame: this);
         var result = Control.Advance(input, RandomByte);
@@ -231,10 +229,7 @@ public sealed class Mammoth : Boss, IMammothFrame, ICameraShakeSource
             PlayCue(0x4D);
         }
         if (result.Stun != 0)
-        {
-            player.BeginEncounterHold(this);
-            stun = result.Stun;
-        }
+            player.RequestX1Stagger(this, result.Stun);
         if (phase == Phase.Combat && Control.Attack == MammothAttack.Reverse && step == 2 && Control.Step == 4)
             PlayCue(0xA1);
         if (result.StageScript is byte script)
@@ -273,7 +268,6 @@ public sealed class Mammoth : Boss, IMammothFrame, ICameraShakeSource
     private void ReleaseStun()
     {
         Engine.Player?.EndEncounterHold(this);
-        stun = 0;
     }
 
     private void SyncMotion()

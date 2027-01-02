@@ -96,7 +96,7 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Empty(engine.Entities.OfType<X3WaterSplash>());
     }
 
-    private Probe WaterPlayer()
+    private Probe WaterPlayer(CollisionData surface = CollisionData.SOLID, string profile = "x1-strict")
     {
         T Field<T>(string name) => (T)typeof(BaseEngine).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(engine)!;
         var sheets = Field<List<SpriteSheet>>("spriteSheets");
@@ -109,7 +109,7 @@ public sealed partial class LadderGapPhysicsTests
         Field<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
         var random = typeof(BaseEngine).GetProperty("RNG")!;
         random.SetValue(engine, new RNG());
-        var player = SurfacePlayer(CollisionData.SOLID, "x1-strict");
+        var player = SurfacePlayer(surface, profile);
         player.Origin = (136, 104);
         return player;
     }

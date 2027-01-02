@@ -24,6 +24,32 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Theory]
+    [InlineData("x1", true, false, true)]
+    [InlineData("x1-strict", true, false, true)]
+    [InlineData("x2", true, true, true)]
+    [InlineData("x2", false, true, false)]
+    [InlineData("x3", true, true, false)]
+    [InlineData("x3", false, true, false)]
+    public void SplashJumpUsesTheSelectedPhysicsAndIncomingAirSpeed(string profile, bool dash, bool jumps, bool fast)
+    {
+        var player = WaterPlayer(CollisionData.WATER_SURFACE, profile);
+        player.Origin = (136, 127);
+        player.ClearFloorContact();
+        player.Fall();
+        var speed = dash ? player.Physics.DashSpeed : player.Physics.WalkingSpeed;
+        player.SetAirSpeed(speed);
+        player.Velocity = (speed, 1);
+        Assert.True(player.WorldCollider.TouchingWaterSurface);
+        for (int i = 0; i < 4; i++)
+        {
+            player.Tick(Keys.RIGHT | Keys.JUMP);
+            Assert.Equal(jumps, player.Velocity.Y < 0);
+            Assert.Equal(fast ? player.Physics.DashSpeed : player.Physics.WalkingSpeed, player.AirSpeed);
+            if (i > 0) Assert.Equal(player.AirSpeed, player.Velocity.X);
+        }
+    }
+
+    [Theory]
     [InlineData("x1-strict", CollisionData.LEFT_CONVEYOR, -128)]
     [InlineData("x2", CollisionData.RIGHT_CONVEYOR, 128)]
     [InlineData("x3", CollisionData.LEFT_CONVEYOR, -128)]
