@@ -143,12 +143,17 @@ public sealed class X2RideChaserStageTests
         using var bytes = new MemoryStream();
         using var output = new BinaryWriter(bytes);
         // --chaser-reverse changes direction on the first grounded request.
-        // 443 visits remain on this route, with 33 complete displays.
+        // 443 visits remain on this route, with 105 complete displays.
         for (int tick = 1572; tick < 2015; tick++)
         {
             stage.Tick(Keys.LEFT);
             var player = game.Player;
-            if (tick <= 1604) display.AppendData(raster.Present());
+            if (tick <= 1676) display.AppendData(raster.Present());
+            if (tick is >= 1616 and <= 1676)
+            {
+                Assert.Equal(1676 - tick, player.RemainingInvincibilityFrames);
+                Assert.Equal(tick % 2 == 1, player.InvisibleOnNextFrame);
+            }
             if (tick <= 1577)
             {
                 Assert.Equal(tick == 1577 ? PlayerState.WALK : PlayerState.PRE_WALK, player.State);
@@ -170,7 +175,7 @@ public sealed class X2RideChaserStageTests
         }
         Assert.Equal("6AC2942AE1D30EA0BD89C8221792C6EC708AFC42A4BCA45EAB5F7E043D0C6D50",
             Convert.ToHexString(SHA256.HashData(bytes.ToArray())));
-        Assert.Equal("88F40E8269CCC936EE3E445FA7CEC356EB96014D72CD399472813575CEBD5777",
+        Assert.Equal("7187AAB269B5CCE4C4FF53250075ECEE61AEC7330D62130708AB14FDA3463029",
             Convert.ToHexString(display.GetHashAndReset()));
     }
 

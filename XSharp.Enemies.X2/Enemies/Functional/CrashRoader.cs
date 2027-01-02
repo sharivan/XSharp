@@ -38,11 +38,19 @@ public sealed class CrashRoader : ContentEnemy, INativeRecoilContact, IX2ObjectL
         new(-11, 12, 8)
     ];
 
+    private static readonly X2ObjectPiece[] Pieces03 =
+    [
+        new(-4, -12, 8), new(-13, -12, 8), new(7, 0, 8), new(-1, 9, 8), new(-4, 1, 8), new(-8, 4, 8),
+        new(0, 4, 16), new(-4, -7, 8), new(4, -7, 8), new(12, -7, 8), new(-12, 4, 16), new(-3, 12, 8),
+        new(-1, 8, 8), new(-20, -3, 8), new(-20, 5, 8), new(16, -13, 8), new(4, -12, 8), new(0, -11, 16),
+        new(-12, -12, 16), new(8, -13, 8), new(-11, 12, 8)
+    ];
     System.ReadOnlySpan<X2ObjectPiece> IX2ObjectLayout.ObjectPieces => CurrentAnimation.CurrentFrame switch
     {
         0 => Pieces00,
         1 => Pieces01,
         2 => Pieces02,
+        3 => Pieces03,
         _ => default
     };
 

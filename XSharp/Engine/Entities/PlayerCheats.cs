@@ -33,6 +33,7 @@ public partial class Player
     [XSharp.Serialization.NotSerializable] private bool startedRecoilProtection;
 
     [XSharp.Serialization.NamedSnapshotOnly] private bool x1RecoilBlink;
+    // X2 shares this timer rule. Keep the existing snapshot field name.
     [XSharp.Serialization.NamedSnapshotOnly] private bool x3RecoilBlink;
 
     // $81:826C writes the current +$0E before $81:97F9 samples it. The
@@ -45,12 +46,13 @@ public partial class Player
         if (frameCounter == 0)
         {
             x1RecoilBlink = startedRecoilProtection && UsesX1ActionHolds && Engine.UpdatePlayerPhysicsBeforeActors;
-            x3RecoilBlink = startedRecoilProtection && UsesX3RecoilClock;
+            x3RecoilBlink = startedRecoilProtection && UsesX23RecoilClock;
         }
         if (x3RecoilBlink)
         {
-            // $04:81EC tests the incoming timer before $81F4 decrements
-            // it. $8696 installs the even starting value after that test.
+            // X2 $08:95E7 and X3 $04:81EC sample the incoming timer.
+            // Recovery installs 60 after that test, leaving X visible.
+            // Later visits have already decremented it by OnBlink.
             InvisibleOnNextFrame = (RemainingInvincibilityFrames & 1) != 0;
             return;
         }

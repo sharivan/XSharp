@@ -9,6 +9,53 @@ public partial class Player : IX2ObjectLayout
         new(0, -24, 8), new(-13, -8, 8), new(11, -8, 8), new(-5, -16, 16), new(-8, 0, 8), new(-16, 8, 8),
         new(-8, 8, 8), new(0, 0, 16)
     ];
+    private static readonly X2ObjectPiece[] Pieces03 =
+    [
+        new(10, 0, 8), new(-6, -8, 8), new(4, -24, 8), new(-6, 0, 16), new(2, -16, 16)
+    ];
+    private static readonly X2ObjectPiece[] Pieces04 =
+    [
+        new(7, 0, 8), new(-1, -24, 8), new(7, -24, 8), new(-9, 0, 16), new(-1, -16, 16)
+    ];
+    private static readonly X2ObjectPiece[] Pieces05 =
+    [
+        new(4, -24, 8), new(-6, -8, 8), new(-6, -16, 8), new(-12, 0, 16), new(4, 0, 16),
+        new(2, -16, 16)
+    ];
+    private static readonly X2ObjectPiece[] Pieces06 =
+    [
+        new(18, -8, 8), new(2, -24, 8), new(-6, -16, 8), new(4, 8, 8), new(12, 8, 8),
+        new(2, 0, 8), new(10, 0, 8), new(-14, -8, 16), new(2, -16, 16)
+    ];
+    private static readonly X2ObjectPiece[] Pieces07 =
+    [
+        new(-6, -8, 8), new(-11, 8, 8), new(13, 8, 8), new(2, -24, 8), new(-11, 0, 8),
+        new(-3, 0, 16), new(2, -16, 16)
+    ];
+    private static readonly X2ObjectPiece[] Pieces08 =
+    [
+        new(10, 0, 8), new(-14, 5, 8), new(4, -24, 8), new(-6, 0, 16), new(-1, -16, 16)
+    ];
+    private static readonly X2ObjectPiece[] Pieces09 =
+    [
+        new(2, -24, 8), new(10, -24, 8), new(-8, -8, 8), new(-8, 0, 8), new(-6, 8, 8),
+        new(-14, 8, 8), new(0, 0, 8), new(8, 0, 8), new(0, -16, 16)
+    ];
+    private static readonly X2ObjectPiece[] Pieces0A =
+    [
+        new(-11, 0, 16), new(5, 0, 16), new(4, -24, 8), new(-12, -8, 8), new(-4, -8, 8),
+        new(4, -8, 8), new(12, -8, 8), new(-6, -16, 8), new(2, -16, 8), new(10, -16, 8)
+    ];
+    private static readonly X2ObjectPiece[] Pieces0B =
+    [
+        new(17, -8, 8), new(2, -24, 8), new(-7, -16, 8), new(2, 0, 16), new(-14, 0, 8),
+        new(-6, 0, 8), new(-15, -8, 8), new(-7, -8, 8), new(1, -16, 16)
+    ];
+    private static readonly X2ObjectPiece[] Pieces0C =
+    [
+        new(-14, 8, 8), new(-7, 8, 8), new(2, -24, 8), new(-6, -16, 8), new(-14, -8, 8),
+        new(-6, -8, 8), new(-14, 0, 8), new(-6, 0, 8), new(2, 0, 16), new(2, -16, 16)
+    ];
     private static readonly X2ObjectPiece[] Pieces19 =
     [
         new(-2, 0, 16), new(-2, 16, 8), new(-2, -8, 8), new(6, -8, 8), new(-10, -16, 8), new(-7, -24, 8),
@@ -73,6 +120,16 @@ public partial class Player : IX2ObjectLayout
     System.ReadOnlySpan<X2ObjectPiece> IX2ObjectLayout.ObjectPieces => X2TransferImage switch
     {
         0 => Pieces00,
+        3 => Pieces03,
+        4 => Pieces04,
+        5 => Pieces05,
+        6 => Pieces06,
+        7 => Pieces07,
+        8 => Pieces08,
+        9 => Pieces09,
+        10 => Pieces0A,
+        11 => Pieces0B,
+        12 => Pieces0C,
         25 => Pieces19,
         39 => Pieces27,
         40 => Pieces28,

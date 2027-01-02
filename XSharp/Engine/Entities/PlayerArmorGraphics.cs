@@ -318,6 +318,9 @@ public partial class Player
             // cell. Keep its pivot for this draw without prolonging damage
             // or the independent spark effect.
             var recoilCell = NativeRecoilPresentation;
+            if (Standing && UsesX2RecoilArt &&
+                MovementRequestPresentation is { Sequence: "TakingDamage", Image: 0x33 })
+                recoilCell = RecoilCell(RecoilTerminalAge);
             if (WallSliding && UsesX2RecoilArt &&
                 MovementRequestPresentation is { Sequence: "TakingDamage" } outgoing &&
                 x1RecoilEntry?.Image == outgoing.Image)
