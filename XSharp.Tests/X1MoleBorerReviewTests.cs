@@ -230,6 +230,27 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(CollisionData.SOLID, layout.GetMapFrom(point).CollisionData);
     }
 
+    [Fact]
+    public void ActivatedMoleBorerContinuesBehindTheCamera()
+    {
+        Prepare(typeof(MoleBorer));
+        Floor();
+        var player = Target();
+        player.Origin = (10, 172);
+        var actor = (MoleBorer)Spawn(typeof(MoleBorer));
+        actor.Origin = (100, 172);
+        actor.KillOnOffscreen = true;
+        StepMoleBorer(actor);
+        Assert.Equal(MoleBorerPhase.Walking, actor.Phase);
+        engine.Camera.NoConstraints = true;
+        engine.Camera.LeftTop = (612, 0);
+        player.Origin = (740, 172);
+        Assert.False(actor.IsInLiveArea(VectorKind.ORIGIN));
+        for (int i = 0; i < 32; i++) StepMoleBorer(actor);
+        Assert.True(actor.Alive && !actor.MarkedToRemove);
+        Assert.Equal(new Vector(140, 172), actor.Origin);
+    }
+
     private void StepMoleBorer(MoleBorer actor)
     {
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, engine.FrameCounter + 1);

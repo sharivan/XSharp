@@ -33,6 +33,9 @@ public sealed class MoleBorer : OriginalAnimatedEnemy, IEntitySnapshotListener
     private const byte Acceleration = 0x40;
     public bool UseOriginalTerrainPatches { get; set; } = true;
     public override bool OwnsWeaponCollisionPass => SpawnOnCameraColumn && Engine.UpdatePlayerPhysicsBeforeActors;
+    // $83:C032/$83:C072 submit the body without retiring it for distance.
+    // Once triggered, digging and the terminal breakup continue off camera.
+    protected override bool AutomaticallyRetireOffscreen => Phase == MoleBorerPhase.Waiting;
     public override bool UsesInclusiveWeaponContact => true;
     private bool firstCut;
     private short upward;

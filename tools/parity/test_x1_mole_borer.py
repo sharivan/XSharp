@@ -86,6 +86,18 @@ class MoleBorerVisits(unittest.TestCase):
                     self.assertNotIn(0x83C0D7, p.trace)
                 self.assertEqual((p.byte(0x0BA3), p.byte(BODY + 19)), (0, 5))
 
+    def test_activated_borers_keep_digging_behind_the_camera(self):
+        for setup, expected in ((self.first, (576, 2476)), (self.second, (2744, 876))):
+            p = deepcopy(setup)
+            visit(p, 1)
+            x = p.word(BODY + 5)
+            p.put(0x0BAD, x + 640, 2)
+            p.put(0x1E4D, x + 512, 2)
+            for tick in range(2, 130):
+                visit(p, tick)
+                self.assertEqual(p.byte(BODY), 1)
+            self.assertEqual((p.word(BODY + 5), p.word(BODY + 8)), expected)
+
     def test_original_placements_pause_pose_during_fall(self):
         self.assertEqual([(r.index, r.x, r.y) for r in self.events], [(5, 416, 2476), (48, 2592, 872)])
         for i, setup in enumerate((self.first, self.second)):
