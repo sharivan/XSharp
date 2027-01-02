@@ -43,7 +43,7 @@ internal static class RideChaserVisuals
     private static readonly Cell[] Trail =
     [
         new(394, 93, 8, 7, 30, -4), new(406, 92, 8, 8, 32, -1), new(418, 93, 7, 6, 34, -1),
-        new(438, 89, 14, 16, 40, 6), new(458, 82, 23, 29, 48, 12)
+        new(438, 89, 14, 16, 41, 6), new(458, 82, 23, 29, 49, 12)
     ];
 
     internal static int Image(int pose, bool occupied) => pose + (occupied ? Empty.Length : 0);

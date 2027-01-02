@@ -134,8 +134,9 @@ internal sealed class CrashRoaderMotion
         {
             // The center floor probe gets four extra pixels and can follow slopes.
             int foot = y + 15;
-            if (Floor(x, foot + 4, true, out int floorY) || Floor(x - 14, foot, false, out floorY) ||
-                Floor(x + 14, foot, false, out floorY))
+            int sample = foot + 4;
+            if (Floor(x, sample, true, out int floorY) || Floor(x - 14, sample, false, out floorY) ||
+                Floor(x + 14, sample, false, out floorY))
             {
                 y = floorY - 16;
                 contacts |= 4;
@@ -150,8 +151,19 @@ internal sealed class CrashRoaderMotion
         {
             var material = terrain((px, py));
             surface = py & ~15;
-            if (((int) material & 63) is 19 or >= 51)
+            // $08:D432 follows the ramp one tile above its base.
+            int code = (int) material & 63;
+            if (center && code is 0x39 or 0x3A &&
+                SnesSlopeSurface.TryGetHeight(terrain((px, py - 16)), px & 15, out int upper))
+            {
+                surface += upper - 16;
                 return true;
+            }
+            if (code is 19 or >= 51)
+            {
+                if (code is 0x3E or 0x3F) surface += 2;
+                return true;
+            }
             if (!center || !SnesSlopeSurface.TryGetHeight(material, px & 15, out int height))
                 return false;
             surface += height;

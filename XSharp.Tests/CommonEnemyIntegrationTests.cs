@@ -89,7 +89,10 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             Prepare(typeof(XSharp.Enemies.X2.Rightod));
         }
         if (actorType == typeof(XSharp.Enemies.X2.CrashRoader))
+        {
             PrepareSlidameDestruction();
+            PrepareCannonDriverAmbient();
+        }
         if (actorType == typeof(XSharp.Enemies.X1.SlideCannon))
             Prepare(typeof(XSharp.Enemies.X1.SlideCannonBase));
         if (actorType == typeof(XSharp.Enemies.X1.Gulpfer)) PrepareGulpferBubble();

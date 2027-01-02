@@ -37,6 +37,8 @@ public partial class CommonEnemyIntegrationTests
         ((IX2DustEmitter)emitter).EmitVehicleHit((1377, 5512), true);
         Assert.Equal(expectedSeed, engine.RNG.Value);
         Assert.Equal(free, engine.Entities.OfType<NativeDashDust>().Count());
+        if (free == 1)
+            Assert.Equal(new Vector(1379, 5507), engine.Entities.OfType<NativeDashDust>().Single().Origin);
         Assert.False(pool.HasFree);
     }
 }
@@ -100,19 +102,26 @@ public sealed class X2RideChaserStageTests
             Convert.ToHexString(SHA256.HashData(bytes.ToArray())));
     }
 
+    public enum Approach { Direct, Shoot, Boost }
+
     [Theory]
-    [InlineData(false, 947,
+    [InlineData(Approach.Direct, 947,
         "C45EC2772CF9785B7B7D448E0D4227534F58EC735CDBE843C34AFA22F13E4AEE",
         "AC010448CD9B5CA4D46E6795E32EDAEDE87F34FD7D349C05B0EC9C57399FC302",
         "2762EAF23CED5DD1FC002041A9B7A690B1E17919D73F20A0AD744423027DDE5B",
         "194A894E5D331DFD40B87A65FAD5E6BF3F72FFB095C340274ACACC14DCBE7758")]
-    [InlineData(true, 948,
+    [InlineData(Approach.Shoot, 948,
         "AB15E3091E17234263FD3BC63F1DD0C56B951D11D8394CA6DDA6984825EF492B",
         "F8F1C547CFF0A7D6692D17CCC7F5EE39E64E052A9ADA3FFEF3D2B91DFB0F2812",
         "B2E7943F40511ED9931DFE34D9897A465E9E7AEB039F7FAD1B779163C91CB197",
         "026B340A0873DAB90AD1099131BB84249D059FD042C9D5B2E02315FF52641B3D")]
+    [InlineData(Approach.Boost, 917,
+        "F53AC1B47F2B8859CCCC2A96F63CAE570E16DC9955C0C3BA2D1E7BD7A8FA72CA",
+        "BE5C8362C4FDD5A4925764683860769B6C18A7EC0855A3FD09DCE2BC737808C3",
+        "CFC0B8A2B23D0045081952C0C32E282E1CA6382FC7C810F8FA55C1BC18BE56C1",
+        "C59F114049A1B4C82C57D873073B4FFB569A88C0E67DE7F7C66D5BF0EBC52819")]
     public void DriveFromReadyThroughBothRoadersAndOntoTheSegmentedSurface(
-        bool shoot, int visits, string route, string slope, string debris, string scene)
+        Approach approach, int visits, string route, string slope, string debris, string scene)
     {
         using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true);
         Mock.Get(stage.Game).Protected().SetupGet<bool>("SupportsSnesColorComposition").Returns(true);
@@ -158,9 +167,14 @@ public sealed class X2RideChaserStageTests
 
         for (int tick = 0; tick < visits; tick++)
         {
-            stage.Tick(shoot && tick == 551 ? Keys.RIGHT | Keys.SHOT : Keys.RIGHT);
-            // Paired cold starts have different repeated video fields after the shot.
-            if (!shoot && tick is 573 or 574 or 575)
+            var extra = approach switch
+            {
+                Approach.Shoot when tick == 551 => Keys.SHOT,
+                Approach.Boost when tick is >= 531 and <= 592 => Keys.DASH,
+                _ => Keys.NONE
+            };
+            stage.Tick(Keys.RIGHT | extra);
+            if (approach == Approach.Direct && tick is 573 or 574 or 575)
             {
                 var slots = SnesObjectPoolController.GetOrCreate(game, 0x1818, 32, 40).Pool;
                 Assert.True(slots.TryGetOwner(0x1818, out int index));
@@ -169,14 +183,19 @@ public sealed class X2RideChaserStageTests
                 else Assert.IsType<XSharp.Engine.Entities.Logical.PaletteAnimation>(owner);
                 Assert.Equal(tick == 573 ? 2297 : tick == 574 ? 2432 : 4, owner.PixelOrigin.X.Floor());
             }
-            if (shoot
-                ? tick is >= 546 and <= 555 or 579 or >= 587 and <= 601 or 606
-                : tick is >= 546 and <= 583 or >= 591 and <= 603 or 608)
+            // The number of repeated video fields depends on the approach.
+            bool sample = approach switch
+            {
+                Approach.Boost => tick is >= 483 and <= 571 or >= 575 and <= 586 or 591,
+                Approach.Shoot => tick is >= 546 and <= 555 or 579 or >= 587 and <= 601 or 606,
+                _ => tick is >= 546 and <= 583 or >= 591 and <= 603 or 608
+            };
+            if (sample)
             {
                 screen.AppendData(raster.Present());
                 var actors = game.AliveEntities.OfType<Sprite>();
                 AppendPlane(ramp, actors.Where(s => s is OstrichSlopePart or OstrichSegmentedSlope));
-                if (tick >= 594)
+                if (tick >= (approach == Approach.Boost ? 576 : 594))
                     AppendPlane(wreck, actors.OfType<X2EnemyDebris>().Where(s => s.FragmentSubtype is >= 0xA0 and <= 0xA4));
             }
             var player = game.Player;
@@ -190,22 +209,27 @@ public sealed class X2RideChaserStageTests
             output.Write(body == null ? 0 : body.Origin.X.RawValue >> 8);
             output.Write(body == null ? 0 : body.Origin.Y.RawValue >> 8);
             output.Write((ushort)game.RNG.Value);
-            if (tick == 594)
+            if (approach == Approach.Boost && tick == 576)
             {
                 Assert.Null(player.MountedVehicle);
-                Assert.Equal(new Vector(2377, shoot ? 5039 : 5032), player.PixelOrigin);
+                Assert.Equal(new Vector(2416, 4960), player.PixelOrigin);
+            }
+            if (approach != Approach.Boost && tick == 594)
+            {
+                Assert.Null(player.MountedVehicle);
+                Assert.Equal(new Vector(2377, approach == Approach.Shoot ? 5039 : 5032), player.PixelOrigin);
                 var parts = game.AliveEntities.OfType<OstrichSlopePart>().ToArray();
                 Assert.Equal(13, parts.Length);
                 Assert.Contains(parts, part => part.Visible && part.CurrentAnimation != null);
             }
-            if (!shoot && tick is 594 or 595 or 598 or 599)
+            if (approach == Approach.Direct && tick is 594 or 595 or 598 or 599)
             {
                 var visible = game.AliveEntities.OfType<OstrichSlopePart>().Where(p => p.Visible).ToArray();
                 Assert.NotEmpty(visible);
                 Assert.All(visible, p => Assert.Equal(tick == 594 ? 0 : tick < 599 ? 6 : 24,
                     p.CurrentAnimation.CurrentFrame));
             }
-            if (!shoot && tick is 747 or 748)
+            if (approach == Approach.Direct && tick is 747 or 748)
                 Assert.Equal(tick == 747 ? 5257 : 5263, player.PixelOrigin.Y.Floor());
         }
         Assert.Equal(route, Convert.ToHexString(SHA256.HashData(bytes.ToArray())));

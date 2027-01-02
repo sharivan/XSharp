@@ -19,10 +19,12 @@ public sealed partial class PlayerWeaponController : IX2DashDustEmitter
         if (!EnableNativeDust || Engine.Entities.Count >= Consts.MAX_ENTITIES) return false;
         var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool;
         if (!pool.HasFree) return false;
-        var particle = Engine.Entities.Create<NativeDashDust>(new { Origin = position, FacingRight = right }).Target;
+        var particle = Engine.Entities.Create<NativeDashDust>(new { FacingRight = right }).Target;
         if (!pool.TryAllocate(particle.Index, out var slot))
             throw new InvalidOperationException("Small object allocation changed during dash smoke emission.");
         // $02:A7C1 consumes both random offsets only after a successful reservation.
+        // A configured Origin would overwrite these offsets in PostSpawn.
+        particle.Origin = position;
         if (scatter)
             particle.Origin += ((Engine.RNG.NextValue() & 31) - 16, (Engine.RNG.NextValue() & 31) - 16);
         particle.AssignSlot(slot);

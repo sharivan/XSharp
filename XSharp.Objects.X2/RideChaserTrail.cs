@@ -17,6 +17,8 @@ public sealed class RideChaserTrail : Sprite, IMovieActorState
     private Direction facing;
     private bool boost;
     private int age;
+    protected override byte? OriginalObjectQueue => 0;
+    protected override int? ObjectSubmissionIndex => slot.Address == 0 ? null : slot.Address;
     public override byte? OriginalObjectPalette => 7;
     public override bool InitializeInCurrentUpdate => true;
     public override bool UpdateAfterCamera => true;
@@ -40,6 +42,10 @@ public sealed class RideChaserTrail : Sprite, IMovieActorState
         var effect = reference.Target;
         if (!pool.TryReserveUntilDeath(effect, out effect.slot))
             throw new InvalidOperationException("The checked Ride Chaser trail slot became unavailable.");
+        // $02:A832 stores the vehicle link in +$0C. Release keeps this
+        // word, which $01:F068 reads again if debris reuses the record.
+        if (effect.slot.Address != 0)
+            pool.Pool.WriteRetainedWord(effect.Index, 0x0C, 0x0CC8);
         effect.owner = Engine.Entities.GetReferenceTo(source);
         effect.boost = alternate;
         effect.facing = source.Direction;

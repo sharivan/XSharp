@@ -19,6 +19,12 @@ public partial class CommonEnemyIntegrationTests
     {
         PrepareEnemyExplosion();
         PrepareFacingSprite<X2EnemyExplosion>("X2 Enemy Explosion", "Original", 9);
+        PrepareCannonDriverAmbient();
+        engine.RNG.UpdateSeed(0);
+    }
+
+    private void PrepareCannonDriverAmbient()
+    {
         var smoke = typeof(CannonDriverAmbient);
         Get<Dictionary<string, PrecacheAction>>("precacheActions")[smoke.AssemblyQualifiedName!] =
             new PrecacheAction(smoke) { Called = true };
@@ -29,7 +35,6 @@ public partial class CommonEnemyIntegrationTests
         Get<Dictionary<string, int>>("spriteSheetsByName")[key] = sheets.Count;
         sheets.Add(sheet);
         Get<Dictionary<string, int>>("precachedPalettesByName")[key] = 0;
-        engine.RNG.UpdateSeed(0);
     }
 
     private Tubamail DescendingTubamail(int sign, bool limited = true)

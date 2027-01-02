@@ -70,12 +70,13 @@ class ChaserPlanes(unittest.TestCase):
         from PIL import Image
         ramp, pieces, screen = hashlib.sha256(), hashlib.sha256(), hashlib.sha256()
         shot = env == "XSHARP_TEST_X2_CHASER_SHOT"
-        for n in (*range(1968, 1979 if shot else 2010), 2010, *range(2018, 2041), 2050):
+        boost = env == "XSHARP_TEST_X2_CHASER_BOOST"
+        for n in (*range(1905 if boost else 1968, 1979 if shot else 2010), 2010, *range(2018, 2041), 2050):
             oam = paired(f"{n}-slope-oam.bin")
             square = paired(f"{n}-slope.bin")
             wreck = paired(f"{n}-wreck.bin")
             self.assertEqual((len(square), len(wreck)), (544, 3360))
-            if not shot and 1998 <= n <= 2000:
+            if not (shot or boost) and 1998 <= n <= 2000:
                 # At 1999 the newly admitted sand reuses the trail slot.
                 self.assertEqual((wreck[0], wreck[10], struct.unpack_from("<H", wreck, 5)[0]),
                                  ((1, 16, 2297), (1, 50, 2432), (1, 50, 4))[n-1998])
@@ -88,7 +89,7 @@ class ChaserPlanes(unittest.TestCase):
                 screen.update(frame.convert("RGB").tobytes())
             ramp.update(actor_plane(oam, square, False))
             # Before the crash this tile range also contains the intact bike.
-            if t >= 594:
+            if t >= (576 if boost else 594):
                 pieces.update(actor_plane(oam, wreck, True))
         self.assertEqual(ramp.hexdigest().upper(), slope)
         self.assertEqual(pieces.hexdigest().upper(), debris)
@@ -107,6 +108,14 @@ class ChaserPlanes(unittest.TestCase):
             "F8F1C547CFF0A7D6692D17CCC7F5EE39E64E052A9ADA3FFEF3D2B91DFB0F2812",
             "B2E7943F40511ED9931DFE34D9897A465E9E7AEB039F7FAD1B779163C91CB197",
             "026B340A0873DAB90AD1099131BB84249D059FD042C9D5B2E02315FF52641B3D")
+
+    def test_boost_into_slope(self):
+        self.check_planes("XSHARP_TEST_X2_CHASER_BOOST", (917,
+            "F53AC1B47F2B8859CCCC2A96F63CAE570E16DC9955C0C3BA2D1E7BD7A8FA72CA"),
+            "BE5C8362C4FDD5A4925764683860769B6C18A7EC0855A3FD09DCE2BC737808C3",
+            "CFC0B8A2B23D0045081952C0C32E282E1CA6382FC7C810F8FA55C1BC18BE56C1",
+            "C59F114049A1B4C82C57D873073B4FFB569A88C0E67DE7F7C66D5BF0EBC52819")
+
 
 def route_digest(log):
     route = hashlib.sha256()
@@ -182,25 +191,6 @@ class ChaserContact(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.stage = n.Stage(load_game("X2"), None)  # No crest division before the turn.
-
-    def test_road_hdma_owns_its_small_slot_until_ascent(self):
-        p = Probe(self.stage.image, db=0)
-        slot = 0x1858
-        for addr, value in ((slot, 1), (slot+10, 0x28), (slot+5, 1888), (slot+8, 5200),
-                            (0x1FAD, 7), (0x1E5D, 1612), (0x1E60, 5114)):
-            p.put(addr, value, 2)
-        actor_call(p, slot, 0xD008)
-        self.assertEqual((p.byte(slot+1), p.byte(slot+16)), (2, 0))
-        for visit, (x, y, enabled) in enumerate(((1583, 5200, 0), (1584, 5200, 1), (5807, 5200, 1),
-                                                  (5808, 5200, 0), (2000, 1152, 1)), 1):
-            p.put(0x9DD, x, 2)
-            p.put(0x9E0, y, 2)
-            actor_call(p, slot, 0xD008)
-            self.assertEqual((p.byte(slot), p.byte(0x8DF), p.byte(slot+16)), (1, enabled, visit))
-            self.assertEqual(p.word(0x8E2), 0xD200 if visit & 1 else 0xD000)
-        p.put(0x9E0, 1151, 2)
-        actor_call(p, slot, 0xD008)
-        self.assertEqual((p.byte(slot), p.byte(0x8DF)), (0, 0))
 
     @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_CHASER_RUN"), "Requires paired --chaser observations")
     def test_checkpoint_one_through_both_crash_roaders_and_segmented_surface(self):
@@ -281,6 +271,24 @@ class ChaserContact(unittest.TestCase):
             digest.update(struct.pack("<27HB", *parts, height, side))
         self.assertEqual(digest.hexdigest().upper(),
                          "A3A4CB2CFB1592C3D037028155B975C1DCFB1637AE97F033B31A29EC86E30E74")
+
+    def test_crash_roader_exhaust_and_wall_offsets(self):
+        slot = 0x1838
+        for choice, offset in enumerate(((18, -12), (-18, -12), (-14, 6), (14, 6))):
+            p = Probe(self.stage.image, db=6, d=0xD18)
+            for addr, value in ((0x1818, 1), (0xD1D, 1900), (0xD20, 5104),
+                                (0x1FAD, 7), (0x1E5D, 1770), (0x1E60, 5010)):
+                p.put(addr, value, 2)
+            p.a = choice
+            p.run(0x2ADEE5, stop={0x2ADF27}, limit=500)
+            self.assertEqual((p.word(slot+10), p.byte(slot+17)), (0x2B10, 0x34))
+            for t in range(9):
+                actor_call(p, slot, 0xD008)
+                self.assertEqual((p.word(slot+5)-1900, p.word(slot+8)-5104), offset)
+                self.assertEqual(0xD859 in p.trace, 0 < t < 8)
+                self.assertEqual(p.byte(slot), int(t < 8))
+                if t < 8:
+                    self.assertEqual((p.byte(slot+18), p.byte(slot+23) & 127), (0, 27+t//2))
 
     def test_road_hdma_owns_its_small_slot_until_ascent(self):
         p = Probe(self.stage.image, db=0)
@@ -433,6 +441,7 @@ class ChaserContact(unittest.TestCase):
             if tick != 21:
                 origin = p.word(V+5), p.word(V+8)
             smoke, = [slot for slot in vacant if p.byte(slot) and p.word(slot+10) == 0x31]
+            self.assertEqual(p.byte(smoke+17) & 0x40, 0 if tick == 21 else 0x40)
             self.assertEqual((p.word(smoke+5), p.word(smoke+8)),
                              (origin[0]+rolls[0]-16, origin[1]+rolls[1]-16))
 

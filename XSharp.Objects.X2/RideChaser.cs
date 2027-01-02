@@ -174,7 +174,9 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
         if (flash)
         {
             Cue(0x0D);
-            if (Health > 0) IX2DustEmitter.RequestVehicleHit(this, Facing > 0);
+            // $02:A07D restores the unflipped attributes before the first
+            // puff. Facing is merged at $02:A0C8 for subsequent emissions.
+            if (Health > 0) IX2DustEmitter.RequestVehicleHit(this, false);
             if (Health == 0)
             {
                 damageTimer = 0;

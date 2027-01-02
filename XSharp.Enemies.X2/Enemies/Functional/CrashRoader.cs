@@ -23,6 +23,8 @@ public sealed class CrashRoader : ContentEnemy
     public override bool CanBeCrystallized => true; // $2A:DD47 selects row 1, $06:F411 = 01.
     public override int ControllerAge => Control?.Motion.Age ?? 0;
     public override byte? OriginalObjectPalette => DriveBank;
+    protected override byte? OriginalObjectQueue => 4;
+    protected override int? ObjectSubmissionIndex => X2ActorDispatcher.CameraEnemyAddress(this);
 
     // The same $9F resource occurs in three OBJ banks. Set 08 in
     // Ostrich uses the original $013C row, the others request $016E.
@@ -52,6 +54,7 @@ public sealed class CrashRoader : ContentEnemy
         PrecacheDrivePalette();
         Engine.PrecacheEntityAssets<CrashRoaderControl>();
         Engine.PrecacheEntityAssets<CrashRoaderFragment>();
+        Engine.PrecacheEntityAssets<CannonDriverAmbient>();
     }
 
     [NotSerializable] private CrashRoaderControl? control;
@@ -101,6 +104,7 @@ public sealed class CrashRoader : ContentEnemy
             Kill();
             return;
         }
+        bool driving = motion.Age != 0 && motion.Phase == CrashRoaderPhase.Drive;
         motion.Advance(point => Engine.World.ForegroundLayout.GetMapFrom(point + Consts.WORLD_OFFSET)?.CollisionData ?? CollisionData.NONE);
         if (motion.Phase == CrashRoaderPhase.Destroyed)
         {
@@ -108,6 +112,8 @@ public sealed class CrashRoader : ContentEnemy
             return;
         }
         Sync(motion);
+        if (driving && (motion.Phase == CrashRoaderPhase.Jump || (ILogicClockSource.GetTick(this) & 3) == 0))
+            CrashRoaderSmoke.Request(PixelOrigin, Direction, motion.Phase == CrashRoaderPhase.Jump);
         // $2A:DD9E tests the new position, after the vehicle visit.
         if (motion.Age > 1 && Engine.Player?.MountedVehicle is RideChaser chaser)
             chaser.CheckBodyContact(this);
