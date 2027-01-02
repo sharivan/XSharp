@@ -92,7 +92,8 @@ internal static class NativeObjectArt
     internal static Group ReadProjectile(Stream stream, int imageCount) =>
         ReadTransfers(stream, imageCount, 128);
 
-    internal static Group ReadTransfers(Stream stream, int imageCount, int tileCount, int alternatePaletteAt = int.MaxValue)
+    internal static Group ReadTransfers(Stream stream, int imageCount, int tileCount, int alternatePaletteAt = int.MaxValue,
+        ReadOnlySpan<byte> tileOffsets = default)
     {
         using var reader = new BinaryReader(stream, System.Text.Encoding.UTF8, true);
         var colors = ReadColors(reader);
@@ -115,7 +116,7 @@ internal static class NativeObjectArt
                 Array.Fill(resident, true, start / 32, size / 32);
             }
             var palette = image >= alternatePaletteAt ? alternate : colors;
-            frames[image] = ReadFrame(reader, tiles, palette, 192, 192, resident);
+            frames[image] = ReadFrame(reader, tiles, palette, 192, 192, resident, tileOffsets.IsEmpty ? 0 : tileOffsets[image]);
         }
         if (stream.ReadByte() != -1)
             throw new InvalidDataException("Unexpected data after object frames.");
@@ -124,7 +125,8 @@ internal static class NativeObjectArt
         return new("Original", frames, alternate == null ? null : [.. colors, .. alternate]);
     }
 
-    internal static Frame ReadFrame(BinaryReader reader, byte[] tiles, int[] colors, int maxWidth = 96, int maxHeight = 64, bool[] resident = null)
+    internal static Frame ReadFrame(BinaryReader reader, byte[] tiles, int[] colors, int maxWidth = 96, int maxHeight = 64, bool[] resident = null,
+        int tileOffset = 0)
     {
         int count = reader.ReadByte();
         if (count is 0 or > 128)
@@ -135,7 +137,7 @@ internal static class NativeObjectArt
         {
             int flags = reader.ReadByte(), x = reader.ReadSByte(), y = reader.ReadSByte();
             int size = (flags & 32) == 0 ? 8 : 16;
-            parts[i] = (flags, x, y, reader.ReadByte(), size);
+            parts[i] = (flags, x, y, reader.ReadByte() + tileOffset, size);
             left = System.Math.Min(left, x);
             top = System.Math.Min(top, y);
             right = System.Math.Max(right, x + size);

@@ -23,6 +23,8 @@ public sealed class X1HomingTorpedoWeapon : X1SpecialWeapon
 
     protected override void Begin()
     {
+        // $83:8F58/$83:9A10 clear +$11 bit 6. The selector already encodes the heading.
+        MirrorAnimationFromDirection = false;
         control.Begin(Engine.HomingTorpedoProgram, Origin, Direction == Direction.RIGHT, Charged, unchecked((sbyte)Subtype));
         impact = false;
         Acquire();

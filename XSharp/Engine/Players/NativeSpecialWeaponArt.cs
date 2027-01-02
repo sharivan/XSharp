@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using XSharp.Engine.Content;
@@ -30,6 +31,7 @@ internal sealed class NativeSpecialWeaponArt
         };
         stream.ReadExactly(Parameters);
         int groups = reader.ReadByte(), count = 0;
+        Span<byte> tileOffsets = stackalloc byte[256];
         if (groups is < 1 or > 2)
             throw new InvalidDataException("Invalid weapon assembly count.");
         for (int group = 0; group < groups; group++)
@@ -39,6 +41,15 @@ internal sealed class NativeSpecialWeaponArt
             var scripts = new X3BusterAnimationScript[selectors];
             if (images == 0 || count + images > 256 || selectors == 0 || !sheets.TryAdd(sheet, scripts))
                 throw new InvalidDataException("Invalid weapon animation directory.");
+            // Fire Wave uses resident tiles. $83:9457 and $83:9DED set +$18 for the OBJ writer.
+            // Dynamic transfers relocate both tile names and uploads together.
+            byte tileOffset = (game, sheet) switch
+            {
+                (OriginalGame.X1, 0x46) => 2,
+                (OriginalGame.X1, 0x8C) => 8,
+                _ => 0
+            };
+            tileOffsets.Slice(count, images).Fill(tileOffset);
             for (int i = 0; i < selectors; i++)
             {
                 ushort address = reader.ReadUInt16();
@@ -56,7 +67,7 @@ internal sealed class NativeSpecialWeaponArt
             }
             count += images;
         }
-        Poses = NativeObjectArt.ReadTransfers(stream, count, 128);
+        Poses = NativeObjectArt.ReadTransfers(stream, count, 128, tileOffsets: tileOffsets[..count]);
     }
 
     internal X3BusterAnimationScript Animation(byte sheet, int selector) => sheets[sheet][selector];
