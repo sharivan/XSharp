@@ -71,6 +71,23 @@ class RideChaser(unittest.TestCase):
         if MANAGED:
             cls.load_commands()
 
+    def test_motor_pulses_over_uneven_ground(self):
+        # The two vehicles leave the floor at different times. Event 15
+        # misses tick 59 and event 68 misses tick 112.
+        expected = {
+            (15, 0): (32, 48, 64, 80, 96, 112), (68, 0): (32, 48, 64, 80, 96),
+            (15, 5): (27, 43, 75, 91, 107), (68, 5): (27, 43, 59, 75, 91, 107),
+            (15, 12): (36, 52, 68, 84, 100), (68, 12): (36, 52, 68, 84, 100),
+            (15, 250): (22, 38, 54, 70, 86, 102), (68, 250): (22, 38, 54, 70, 86, 102),
+        }
+        for (index, phase), pulses in expected.items():
+            with self.subTest(index=index, phase=phase):
+                sounds = []
+                visits = list(self.stage.motion(mode=4, bits=0, end=115, index=index, phase=phase, sounds=sounds))
+                self.assertEqual(visits[-1].vehicle[0] >> 8, 1279 if index == 15 else 4001)
+                self.assertEqual(sounds, [(2, 0x8549, 0x75), (2, 0x8549, 3)] +
+                                 [(t, 0x851E, 0x77 if 35 <= t < 74 else 0x76) for t in pulses])
+
     def test_gear_is_assembled_before_the_pilot_and_hull(self):
         self.assertEqual(self.stage.hull, (96, 47))
         for (mode, bits), rows in self.routes.items():

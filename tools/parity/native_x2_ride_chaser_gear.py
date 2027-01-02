@@ -103,6 +103,8 @@ def keys(mode, t):
         return 0x200, 0
     if mode == 2 and t == 22:
         return 0x800, 0x8000
+    if mode == 4 and 35 <= t < 74:
+        return 0x80, 0
     return 0, 0
 
 
@@ -156,7 +158,7 @@ class Stage:
             raise AssertionError("Crest result was not committed")
         return call
 
-    def motion(self, mode=0, bits=15, end=153, index=15):
+    def motion(self, mode=0, bits=15, end=153, index=15, *, phase=0, sounds=None):
         p = self.start(index, bits)
         device = Crest(self.image, self.firmware)
         for t in range(end+1):
@@ -170,8 +172,10 @@ class Stage:
             drain(p)
             p.d = 0
             terrain = []
-            if mode == 0 and bits == 15 and t in range(58, 63):
+            if sounds is not None or (mode == 0 and bits == 15 and t in range(58, 63)):
                 def observe(pc):
+                    if sounds is not None and pc in (0x851E, 0x8549):
+                        sounds.append((t, pc, p.a & 255))
                     if pc in (0x8D15D, 0x8D451):
                         terrain.append((pc, p.word(0), p.word(2), p.a & 255))
                     if pc == 0x8D52A:
@@ -179,7 +183,7 @@ class Stage:
                 p.trace = Watch(observe)
             count = len(device.calls)
             with device.attach(p):
-                dispatch(p, t, *keys(mode, t))
+                dispatch(p, (t + phase) & 255, *keys(mode, t))
             trace = p.trace[:]
             p.trace = []
             if t >= 2:

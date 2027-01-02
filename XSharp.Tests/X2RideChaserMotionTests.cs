@@ -326,6 +326,37 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Theory]
+    [InlineData(15, 0, 32, 48, 64, 80, 96, 112)]
+    [InlineData(68, 0, 32, 48, 64, 80, 96)]
+    [InlineData(15, 5, 27, 43, 75, 91, 107)]
+    [InlineData(68, 5, 27, 43, 59, 75, 91, 107)]
+    [InlineData(15, 12, 36, 52, 68, 84, 100)]
+    [InlineData(68, 12, 36, 52, 68, 84, 100)]
+    [InlineData(15, 250, 22, 38, 54, 70, 86, 102)]
+    [InlineData(68, 250, 22, 38, 54, 70, 86, 102)]
+    public void X2RideChaserMotorFollowsGroundAcrossDashReleaseAndClockWrap(int placement, int phase, params int[] pulses)
+    {
+        // test_x2_ride_chaser_gear.py runs the vehicle, player and CX4 with this same pad.
+        var (player, vehicle) = ChaserArena(placement);
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        for (int t = 0; t < 116; ++t)
+        {
+            engine.Camera.SetOrigin(vehicle.Origin, false);
+            VisitChaser(vehicle, player, t + phase, t is >= 35 and < 74 ? Keys.DASH : Keys.NONE);
+        }
+        Assert.Equal(new byte[] { 0x75, 3 }, cues.Take(2).Select(c => c.Command));
+        Assert.Equal(pulses.Select(t => (long)t), cues.Skip(2).Select(c => c.Frame - phase));
+        Assert.All(cues.Skip(2), c =>
+        {
+            Assert.Equal(c.Frame - phase is >= 35 and < 74 ? 0x77 : 0x76, c.Command);
+            Assert.Equal("Song-17", c.Context);
+            Assert.False(c.Loop);
+        });
+        Assert.Equal(placement == 15 ? 1279 : 4001, vehicle.Origin.X.Floor());
+    }
+
+    [Theory]
     [InlineData(Keys.NONE, 0x76)]
     [InlineData(Keys.DASH, 0x77)]
     public void X2RideChaserMotorUsesTheStageBankOnEachGroundPulse(Keys held, byte command)
