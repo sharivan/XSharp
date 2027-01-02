@@ -59,6 +59,26 @@ class FactoryChute(unittest.TestCase):
                          [(193, 232, 235), (185, 223, 227), (160, 195, 198),
                           (152, 185, 190), (150, 185, 188), (143, 176, 181)])
 
+    def test_cannon_and_cargo_graphics_transfers(self):
+        self.assertEqual(chute.asm.read(self.scene.image, 0x86B5E9, 12),
+                         bytes.fromhex("45 00 10 E0 00 40 47 C0 13 E0 00 40"))
+
+    def test_both_variants_break_on_the_frozen_floor(self):
+        for variant, landing in enumerate((438, 436)):
+            with self.subTest(variant=variant):
+                p = self.scene.prepare(55, variant)
+                p.put(0x1F96, 0x40)
+                for t in range(1, landing + 1):
+                    if t == 240:
+                        p.put(chute.P + 5, 4425, 2)
+                    chute.cycle(p, t)
+                self.assertEqual(p.byte(chute.CHILD + 1), 10)
+                chute._queue_reset(p, landing + 1)
+                chute.select(p, 0)
+                p.run(0x80D267, stop=(0x80D2AD, *chute.STOPS), limit=40000)
+                self.assertEqual(p.pc, 0x84A46D)
+                self.assertIn(0x879ECF, p.trace)
+
     def test_drop_then_camera_retirement(self):
         self.assertEqual([(r["phases"][-3][0], r["phases"][-2][0], r["phases"][-1][0])
                           for r in self.runs], [(423, 438, 484), (421, 436, 484),

@@ -3,6 +3,8 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Levels;
+using XSharp.Engine.Collision;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X1;
@@ -138,6 +140,14 @@ public sealed class FactoryChuteBody : Enemy, IPlayerSolidContactSource
             cell => (byte)(Engine.World.ForegroundLayout.GetMapFrom(new Vector(cell.X, cell.Y) + Consts.WORLD_OFFSET)?.CollisionData ?? 0),
             Pressed);
         Origin = Motion.Origin;
+        // $87:9E96 checks $1F96 bit 6 on the first hazard visit.
+        // The frozen stage package replaces lava with ordinary solid cells.
+        if (Motion.Landed && Motion.Material == (byte)CollisionData.SOLID &&
+            Engine.CurrentStageVariant == StageVariant.PenguinDefeated)
+        {
+            Break();
+            return;
+        }
         if (Motion.Landed || Motion.Converted)
             Engine.RNG.NextValue();
         if (Motion.Converted)

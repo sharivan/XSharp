@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Levels;
 using XSharp.Enemies.X1;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -10,10 +11,10 @@ namespace XSharp.Tests;
 [Collection("Engine singleton")]
 public sealed class X1FactoryChuteTests
 {
-    private static void Position(PackagedStage stage, int left, int playerX, int top = 256)
+    private static void Position(PackagedStage stage, int left, int playerX, int top = 256, StageVariant variant = StageVariant.Automatic)
     {
         var game = stage.Game;
-        stage.LoadX1(4, 1);
+        stage.LoadX1(4, 1, variant: variant);
         for (int i = 0; i < 500 && game.Player is not { Alive: true, PlayerSpawning: false, InputLocked: false }; i++)
             stage.Tick();
         game.Camera.FocusOn = null!;
@@ -26,6 +27,30 @@ public sealed class X1FactoryChuteTests
         game.Player.Velocity = Vector.NULL_VECTOR;
         game.Entities.OfType<CameraEventSpawner>().Single().RestartScan();
         game.CompleteGameplaySpawns();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void FrozenFloorDestroysBothLoadsAfterTheyLeaveTheBelt(bool cargo)
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        var game = stage.Game;
+        Position(stage, 4384, 4400, variant: StageVariant.PenguinDefeated);
+        stage.Tick();
+        game.RNG.UpdateSeed((ushort)(cargo ? 0x102 : 0x100));
+        stage.Tick();
+        stage.Tick();
+        var body = Assert.Single(game.Entities.OfType<FactoryChuteBody>(), b => b.Alive && !b.MarkedToRemove);
+        Assert.Equal(cargo, body.Cargo);
+        for (int t = 2; t <= 465 && body.Alive && !body.MarkedToRemove; t++)
+        {
+            if (t == 240) game.Player.Origin = (4425, 400);
+            stage.Tick();
+        }
+        Assert.True(!body.Alive || body.MarkedToRemove,
+            $"Body {body.Origin} phase {body.Motion.Phase} terrain {body.Motion.Material:X2} in {game.CurrentStageVariant}");
+        Assert.InRange(body.Origin.Y.Floor(), 450, 480);
     }
 
     [Theory]
@@ -70,6 +95,32 @@ public sealed class X1FactoryChuteTests
         Assert.Equal(3, owner.Parameter);
         Assert.True(owner.Alive && !owner.MarkedToRemove);
         Assert.Equal(1, owner.Remaining);
+    }
+
+    [Theory]
+    [InlineData(-1, false)]
+    [InlineData(1, false)]
+    [InlineData(-1, true)]
+    [InlineData(1, true)]
+    public void PlayerCanKickOffTheCompressorPlateAndColumn(int side, bool column)
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        var game = stage.Game;
+        Position(stage, 4384, 4400);
+        stage.Tick();
+        var press = Assert.Single(game.Entities.OfType<Compressor>(), a => a.Alive);
+        press.PressureActorPresent = true;
+        for (int i = 0; i < 110 && press.Motion.Mode != 8; i++) stage.Tick();
+        Assert.Equal(8, press.Motion.Mode);
+        var player = game.Player;
+        player.NoClip = false;
+        player.Origin = press.Origin.RoundToFloor() + (side * (column ? 19 : 36), column ? 0 : 45);
+        player.Velocity = (0, 1);
+        var toward = side < 0 ? Keys.RIGHT : Keys.LEFT;
+        for (int i = 0; i < 3; i++) stage.Tick(toward);
+        Assert.Equal(side < 0 ? Direction.RIGHT : Direction.LEFT, player.GetWallJumpDir());
+        for (int i = 0; i < 6; i++) stage.Tick(toward | Keys.JUMP);
+        Assert.True(player.Velocity.Y < 0 && player.Velocity.X * side > 0);
     }
 
     [Theory]
