@@ -10,6 +10,7 @@ espelho da pesquisa. Esta página e as notas vinculadas substituem a necessidade
 do ZIP de transferência e do histórico da conversa anterior.
 
 **Retomada de 02/01/2027.** Ler o [suplemento em ordem de envio](prioridades-2027-01-02.md).
+As [quatro gravações de Centipede](prioridades-2027-01-02.md#quatro-gravações-de-centipede) formam um grupo adicional de X2.
 O suplemento descreve o atordoamento em X1, o elevador e a fuga de Vile,
 Press Disposer, Volt Kurageil, Goliath, Doctor Doppler, o Splash Jump e as duas chamas no poço de Serges.
 A [continuação](prioridades-2027-01-02.md#continuação-dos-relatos-de-0201) acompanha chuva, paleta, pilares, pulso, ataques e áudio de Vile e o fade de Doppler.

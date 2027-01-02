@@ -2604,3 +2604,43 @@ neste trecho. Para repetir, gere um par novo com o roteiro acima.
   para 19. Restam 21 pixels perto do veículo em 3173, quando a OAM
   chega ao último espaço, e 18 telas a partir de 3359 na postura de
   poucos HP. A apresentação no Windows continua em aberto.
+
+### B243 — limite de objetos e entrada na postura de cansaço
+
+* A rotina $08:97F7 volta ao repouso com a imagem $03 na visita 1804.
+  Só a visita seguinte escolhe a postura de poucos HP em $08:96C6.
+  Antecipá-la em uma visita explicava as 18 telas divergentes.
+* Em 3173, três itens fora da área visível consomem nove posições de
+  OAM. Sobram 18 das 21 peças do veículo nas posições 110 a 127.
+  O corte eliminou os últimos 21 pixels divergentes da roda.
+* O teste de retorno na fase agora compara todas as 443 telas de 3068 a
+  3510 e o estado correspondente. Passaram 79 testes de CPU e as seleções
+  de 166 e 334 testes gerenciados. Ainda falta validar a apresentação no Windows.
+
+### Quatro gravações de Centipede
+
+A pedido do usuário, este grupo adicional de X2 tem prioridade própria.
+O conjunto anterior de 39 demos permanece separado. As sete novas gravações
+passaram pela leitura do arquivo. As três de Chop Register, Ride Killer e do
+trecho anterior a Ride Killer ficaram fora da comparação solicitada.
+
+| Gravação | Entradas | Telas distintas | Repetições consecutivas | Câmera inicial e final |
+| --- | ---: | ---: | ---: | --- |
+| begin | 887 | 765 | 109 | (0,280) → (1364,72) |
+| blocks | 1002 | 890 | 99 | (1364,72) → (3154,60) |
+| final session | 1055 | 985 | 58 | (5670,1296) → (7424,1296) |
+| Fight (with Tail Spin Glitch) | 2700 | 2318 | 333 | (7424,1296) → (7424,1296) |
+
+* No BizHawk, as duas execuções de cada filme coincidiram nas 5648 telas
+  incluindo o quadro inicial de cada filme, no estado observado do jogador,
+  nos 8 KiB iniciais de WRAM e nos resumos de WRAM, VRAM, CGRAM, OAM e
+  APURAM. As imagens iniciais coincidiram com os BMP das gravações.
+  Houve avisos do Waterbox sobre o hash do núcleo e BadMatch do X11.
+  Esta verificação mede a reprodutibilidade da referência no Cloud.
+* A última tela e os cinco domínios de begin coincidem com o início de
+  blocks. O mesmo vale para final session e a luta. Preservar as repetições
+  na análise, pois há mudança em memória em todas elas.
+* Na luta, o lançamento ocorre em 472. A máscara $1F53 chega a $0F em
+  509. Em 598, $1F54 chega a $02 e a cauda continua presa até a derrota.
+  Na comparação isolada com o controlador do motor, a primeira diferença
+  em 509 é de um pixel horizontal. A paridade no motor ainda está aberta.
