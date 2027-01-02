@@ -14,6 +14,7 @@ public abstract partial class BaseEngine
     // All three games use the same indexed pieces. Keep the existing sheet
     // name so a device reset can resolve resources created by the X2 HUD.
     private const string MeterSheet = "X2 Weapon Meter";
+    private const string X1BossMeter = "X1 Boss Meter";
     internal enum X2MeterPiece { Top, Filled, Empty, Bottom, ChainBottom }
 
     // The weapon HUD writers ($80:D90B, $00:D5D1 and $03:919F) use
@@ -46,7 +47,7 @@ public abstract partial class BaseEngine
             GravityWellWeaponId => (0x739C, 0x608C, 0x1084),
             FrostShieldWeaponId => (0x739C, 0x039C, 0x1084),
             TornadoFangWeaponId => (0x739C, 0x011C, 0x1080),
-            HyperChargeWeaponId => (0x7FFF, 0x031F, 0x0C63),
+            HyperChargeWeaponId or X1BossMeter => (0x7FFF, 0x031F, 0x0C63),
             _ => throw new ArgumentOutOfRangeException(nameof(id))
         };
         static Color Decode(int word) => new((word & 31) << 3, (word >> 5 & 31) << 3, (word >> 10 & 31) << 3, 255);
@@ -85,7 +86,11 @@ public abstract partial class BaseEngine
             return true;
         }
         bool available = Prepare(OriginalGame.X2, X2MenuWeaponIds);
-        available |= Prepare(OriginalGame.X1, X1MenuWeaponIds);
+        if (Prepare(OriginalGame.X1, X1MenuWeaponIds))
+        {
+            available = true;
+            PrecachePalette(X1BossMeter, WeaponMeterColors(OriginalGame.X1, X1BossMeter), raiseExceptionIfNameAlreadyExists: false);
+        }
         available |= Prepare(OriginalGame.X3, X3MenuWeaponIds);
         if (!available)
             return;
@@ -140,6 +145,15 @@ public abstract partial class BaseEngine
                 throw;
             }
         }
+    }
+
+    // Unlike the player's cap, the X1 boss cap distinguishes grays 13 and 14.
+    internal bool RenderX1BossCap(Animation animation, IRenderTarget target)
+    {
+        if (GetSpriteSheetByName(MeterSheet) is not { } sheet || GetPaletteByName(X1BossMeter) is not { } palette)
+            return false;
+        animation.Render(target, sheet.GetFrame((int)X2MeterPiece.Bottom), presentationPalette: palette);
+        return true;
     }
 
     internal bool RenderWeaponMeter(Animation animation, IRenderTarget target,

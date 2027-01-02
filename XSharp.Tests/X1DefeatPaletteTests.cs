@@ -27,29 +27,29 @@ public partial class CommonEnemyIntegrationTests
         for (int i = 0; i <= 2232; i++)
             source.ReadExactly(ram);
         Assert.Equal(0, Word(255));
+        var saved = Enumerable.Range(0, 256).Select(Word).ToArray();
+        static Color Rgb(int word, int alpha) =>
+            new((word & 31) << 3, (word >> 5 & 31) << 3, (word >> 10 & 31) << 3, alpha);
+        Color Render(int index, FadingControl fade, int alpha) =>
+            FadingControl.Apply(FadingControl.Apply(Rgb(saved[index], alpha), fade), engine.FadingControl);
         for (int tick = 0; tick <= 443; tick++)
         {
             source.ReadExactly(ram);
             advance(true, tick);
             bool flash = Word(0) == 0xFFFF;
             Assert.Equal(flash ? 1f : 0f, engine.FadingControl.FadingLevel.X);
-            if (!flash)
+            for (int i = 0; i < 128; ++i)
             {
-                // This upper OBJ word starts with green zero. Its green field
-                // follows the entire brightening and restoration counters.
-                float level = (Word(255) >> 5 & 31) / 31f;
-                Assert.Equal(level, engine.World.ForegroundLayout.FadingControl.FadingLevel.X);
-                Assert.Equal(level, engine.World.BackgroundLayout.FadingControl.FadingLevel.X);
+                int alpha = i % 16 == 0 ? 0 : 255;
+                var expected = Rgb(Word(i), alpha);
+                Assert.Equal(expected, Render(i, engine.World.ForegroundLayout.FadingControl, alpha));
+                Assert.Equal(expected, Render(i, engine.World.BackgroundLayout.FadingControl, alpha));
             }
-
-            if (tick is < 192 or >= 353)
-                continue;
-            for (int i = 0; i < 16; i++)
+            if (tick >= 353) continue;
+            for (int i = 192; i < 208; i++)
             {
-                int word = Word(192 + i);
-                int alpha = i == 0 ? 0 : 127 + i;
-                var expected = new Color((word & 31) << 3, (word >> 5 & 31) << 3, (word >> 10 & 31) << 3, alpha);
-                Assert.Equal(expected, FadingControl.Apply(new Color(73, 104, 201, alpha), boss.FadingControl));
+                int alpha = i == 192 ? 0 : i - 65;
+                Assert.Equal(Rgb(Word(i), alpha), Render(i, boss.FadingControl, alpha));
             }
         }
     }

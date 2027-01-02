@@ -19,6 +19,12 @@ public sealed class MandrillShot : Enemy
     internal SparkMandrillSparkControl Spark { get; private set; } = new();
     internal bool Ice { get; private set; }
     private int fragment;
+    // $28 sets +$11 to $2D but leaves the queue at +$12 intact.
+    // Within one queue the lower projectile slot wins opaque overlaps.
+    [XSharp.Serialization.NamedSnapshotOnly] private byte sparkQueue;
+    [XSharp.Serialization.NamedSnapshotOnly] private ushort sparkSlot;
+    protected override byte? OriginalObjectQueue => Ice ? base.OriginalObjectQueue : sparkQueue;
+    protected override int? ObjectSubmissionIndex => !Ice && sparkSlot != 0 ? sparkSlot : base.ObjectSubmissionIndex;
     public override int ControllerPriority => Ice ? 1 : -1;
     public override bool InitializeInCurrentUpdate => Ice;
     public override bool OwnsWeaponCollisionPass => true;
@@ -42,6 +48,11 @@ public sealed class MandrillShot : Enemy
         actor.Ice = ice;
         if (!pool.TryReserveUntilDeath(actor, out var slot))
             throw new InvalidOperationException("Mandrill shot lost its slot.");
+        if (!ice)
+        {
+            actor.sparkSlot = slot.Address;
+            actor.sparkQueue = pool.Pool.UsesNativeSlots ? pool.Pool.ReadRetainedByte(actor.Index, 0x12) : (byte)0;
+        }
         actor.Origin = slot.ApplyFractions(position);
         return actor;
     }

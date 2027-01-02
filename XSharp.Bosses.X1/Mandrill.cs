@@ -23,6 +23,7 @@ namespace XSharp.Bosses.X1;
 public sealed class Mandrill : Boss, IMandrillFrame, ICameraShakeSource
 {
     public bool Fortress { get; set; }
+    protected override byte? OriginalObjectQueue => 4;
     public override OriginalGame SoundGame => OriginalGame.X1;
     public override bool ControlsDoorIntroduction => true;
     public override bool FadeBackdropWithBackground => Control.State is Phase.FadeIn or Phase.Reveal;

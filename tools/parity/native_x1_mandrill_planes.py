@@ -148,10 +148,15 @@ def _start(p, seed):
     return q
 
 
-def _sparks(base, graphics, reference):
+def _sparks(base, graphics, reference, retained=None):
     """Run the boss through allocation, then isolate the two projectiles with their owner alive."""
     p = _start(base, 0)
     owners = LEFT, RIGHT
+    if retained is not None:
+        for slot, queue in zip(owners, retained, strict=True):
+            require(not p.byte(slot), "Expected free projectile slot")
+            p.put(slot + 0x12, queue)
+    queues = retained or (0, 0)
     for t in range(430, 441):
         _scan(p, t)
         require(all(p.byte(slot) == int(t == 440) for slot in owners), "Unexpected allocation timing")
@@ -166,7 +171,12 @@ def _sparks(base, graphics, reference):
         p.put(0xE7, 0)
         p.put(0xBD4, 0)
         p.run(0x80D24D, stop=(0x80D25A,), limit=30000)
-        require(p.pc == 0x80D25A and p.byte(0xE8) == (2 if t < 561 else 0), "Projectile scan")
+        require(p.pc == 0x80D25A and p.byte(B + 0x12) == 4, "Projectile scan")
+        for index in range(4):
+            expected = queues.count(index * 2) if t < 561 else 0
+            require(p.byte(0xE8 + index) == expected, "Spark queue count")
+        if t < 561:
+            require(tuple(p.byte(slot + 0x12) for slot in owners) == queues, "Spark queue changed")
         require(_palette(p) == asm.read(p.image, 0x85C840, 128) and p.byte(0xCA) == 0, "Palette drift")
         if t == 561:
             require(not any(p.byte(slot) for slot in owners), "Unexpired projectile")

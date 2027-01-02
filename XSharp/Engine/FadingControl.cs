@@ -15,6 +15,7 @@ public enum FadingFlags
     BLUE = 8,
     RGB_MINIMUM = 16,
     RGB_SUBTRACT = 32,
+    RGB_ADD_SUBTRACT = 64,
 
     ALL = ALPHA | RED | GREEN | BLUE,
     COLORS = RED | GREEN | BLUE
@@ -40,6 +41,13 @@ public class FadingControl : ISerializable
                 System.Math.Max(0, color.B - amount), color.A);
         }
         var target = fading.FadingColor;
+        if ((fading.Flags & FadingFlags.RGB_ADD_SUBTRACT) != 0)
+        {
+            static int Channel(int source, float add, int subtract) =>
+                System.Math.Max(0, System.Math.Min(248, source + (int)(add * 255f + 0.5f)) - subtract);
+            return new Color(Channel(color.R, levels.X, target.R), Channel(color.G, levels.Y, target.G),
+                Channel(color.B, levels.Z, target.B), color.A);
+        }
         return new Color(Blend(color.R, target.R, levels.X), Blend(color.G, target.G, levels.Y),
             Blend(color.B, target.B, levels.Z), Blend(color.A, target.A, levels.W));
     }
@@ -90,12 +98,27 @@ public class FadingControl : ISerializable
         Flags = amount == 0 ? FadingFlags.COLORS : FadingFlags.COLORS | FadingFlags.RGB_SUBTRACT;
     }
 
+    // Saturate the addition in five-bit space before subtracting. The cap
+    // matters even when the two operations would otherwise cancel out.
+    internal void SetRgbAddSubtract(byte red, byte green, byte blue, byte subtract)
+    {
+        if ((red | green | blue) == 0)
+        {
+            SetRgbSubtraction(subtract);
+            return;
+        }
+        FadingLevel = new Vector4(red / 255f, green / 255f, blue / 255f, 0);
+        FadingColor = new Color(subtract, subtract, subtract, (byte)255);
+        Flags = FadingFlags.COLORS | FadingFlags.RGB_ADD_SUBTRACT;
+    }
+
     // Reserve negative alpha in the shader constant and texture cache keys only.
     // The serialized level stays in [0,1] and Start/Reset restore normal blending.
-    public Vector4 RenderLevel => (Flags & (FadingFlags.RGB_MINIMUM | FadingFlags.RGB_SUBTRACT)) switch
+    public Vector4 RenderLevel => (Flags & (FadingFlags.RGB_MINIMUM | FadingFlags.RGB_SUBTRACT | FadingFlags.RGB_ADD_SUBTRACT)) switch
     {
         FadingFlags.RGB_MINIMUM => new Vector4(FadingLevel.X, FadingLevel.Y, FadingLevel.Z, -1),
         FadingFlags.RGB_SUBTRACT => new Vector4(FadingLevel.X, FadingLevel.Y, FadingLevel.Z, -2),
+        FadingFlags.RGB_ADD_SUBTRACT => new Vector4(FadingLevel.X, FadingLevel.Y, FadingLevel.Z, -3),
         _ => FadingLevel
     };
 

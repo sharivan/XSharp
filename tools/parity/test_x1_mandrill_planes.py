@@ -51,6 +51,14 @@ class MandrillPlanes(unittest.TestCase):
                 self.assertEqual({(v[2], v[5]) for v in visits}, {(2, 25), (2, 26), (4, 25), (4, 26)})
                 self.assertEqual(visits[1][3:5], (178 if slot == left else 186, 186))
 
+    def test_reused_spark_slots_keep_their_queues_in_both_rooms(self):
+        for stage in (6, 11):
+            with self.subTest(stage=stage):
+                base, graphics, _ = study._room(self.image, stage)
+                study._entrance(base, graphics, {})
+                reused = study._sparks(base, graphics, {}, retained=(6, 2))
+                self.assertEqual(reused, self.cases[stage]["sparks"])
+
     def test_spark_row_changes_every_sampled_pixel(self):
         for case in self.cases.values():
             self.assertEqual(case["sparks"]["colors"], {

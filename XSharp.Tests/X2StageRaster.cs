@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Runtime.InteropServices;
 using Moq;
 using Moq.Protected;
@@ -96,6 +97,21 @@ internal sealed class X2StageRaster(BaseEngine game)
         mock.Setup(g => g.RenderSprite(It.IsAny<ITexture>(), It.IsAny<Palette>(), It.IsAny<FadingControl>(),
                 It.IsAny<Box>(), It.IsAny<Matrix>(), It.IsAny<int>(), It.IsAny<int>()))
             .Callback<ITexture, Palette, FadingControl, Box, Matrix, int, int>(Sprite);
+    }
+
+    // Present the completed tick without advancing either player update order.
+    public byte[] Present()
+    {
+        var mode = typeof(BaseEngine).GetField("presentationOnly", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        object? previous = mode.GetValue(game);
+        mode.SetValue(game, true);
+        try
+        {
+            Start();
+            game.Render(game);
+        }
+        finally { mode.SetValue(game, previous); }
+        return Scanout();
     }
 
     public void Start()

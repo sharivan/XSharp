@@ -136,6 +136,43 @@ public sealed class X1MandrillStageTests
         CheckDefeat(stage, boss, strict, pixels);
     }
 
+    [Fact]
+    public void SingleLemonDuringTheLeapMatchesTheDefeatThroughRetirement()
+    {
+        using var stage = new PackagedStage(true, keepFrames: true) { ProfileOverride = PlayerProfile.X1Strict };
+        var game = stage.Game;
+        var raster = X2StageRaster.Attach(game);
+        var boss = Enter(stage);
+        using var pixels = new MandrillPixels(game, raster);
+        for (int tick = 2; tick < 428; tick++) stage.Tick();
+        // Select the same first action as the Snes9x route. Set one HP
+        // before the first playable visit, then use the regular Buster.
+        Assert.Equal(Phase.Ready, boss.Control.State);
+        game.RNG.UpdateSeed(3);
+        stage.Tick();
+        Assert.Equal(Phase.LeapStart, boss.Control.State);
+        typeof(SparkMandrillControl).GetProperty("Health")!.SetValue(boss.Control, 1);
+        boss.Health = 1;
+        stage.Tick(Keys.SHOT);
+        for (int t = 1; t < 23; t++) stage.Tick();
+        Assert.Equal(Phase.LeapFlight, boss.Control.State);
+        Assert.Equal(1, boss.Control.Health);
+        stage.Tick();
+        Assert.Equal(0, boss.Control.Health);
+        Assert.Equal((7623, 910), (boss.Origin.X.Floor(), boss.Origin.Y.Floor()));
+        var impact = boss.Origin;
+        CheckDefeat(stage, boss, true, pixels);
+        for (int u = 376; u <= 504; u++)
+        {
+            stage.Tick();
+            Assert.False(boss.Visible);
+            Assert.Equal(impact, boss.Origin);
+            Assert.Equal(u < 504 ? Phase.Defeat : Phase.Removed, boss.Control.State);
+        }
+        stage.Tick();
+        Assert.False(boss.Alive);
+    }
+
     [Theory]
     [InlineData(false, Phase.ClimbRise)]
     [InlineData(true, Phase.Impact)]
@@ -210,23 +247,27 @@ public sealed class X1MandrillStageTests
     {
         Assert.Equal(Phase.Defeat, boss.Control.State);
         Assert.Equal(strict, boss.UseX1DefeatSequence);
+        var impact = boss.Origin;
+        using var mask = strict && !boss.Fortress ? IncrementalHash.CreateHash(HashAlgorithmName.SHA256) : null;
         for (int u = 0; u <= 375; u++)
         {
             if (u > 0) stage.Tick();
             int expected = u switch { < 2 => 3, < 4 => 4, < 16 when u % 4 >= 2 => 6, _ => 5 };
             Assert.True(boss.Pose == expected, $"u{u} pose {boss.Pose}, expected {expected}");
+            Assert.Equal(impact, boss.Origin);
             Assert.Equal(u < 374, boss.Visible);
             if (boss.Visible) Assert.Equal(expected, boss.CurrentAnimation.CurrentFrame);
             // Effect tick zero follows the 60-visit hold. The strict profile
             // raises the black silhouette one five-bit step per tick from 283.
             int tick = u - 61;
-            float fade = strict ? System.Math.Clamp((tick - 130) / 2, 0, 31) / 31f
-                : System.Math.Clamp(tick - 165, 0, 59) / 59f;
-            int gray = strict ? System.Math.Max(0, tick - 282) * 8 : 0;
-            pixels.Check(boss, expected, u < 374, fade: fade, gray: gray);
+            float fade = strict ? 0 : System.Math.Clamp(tick - 165, 0, 59) / 59f;
+            pixels.Check(boss, expected, u < 374, fade: fade, defeat: strict ? tick : -1, mask: mask);
             if (u is 0 or 2 or 4 or 6 or 16 or 59 or 61 or 120 or 175 or 250 or 301 or 355 or 373)
                 pixels.CheckContribution(boss, u);
         }
+        if (mask != null)
+            Assert.Equal("E9F89955BFDE76D9C2E9A9892C89A88B9E44B86D2D837350CC598E58EADC8FAC",
+                Convert.ToHexString(mask.GetHashAndReset()));
     }
 
     [Fact]
@@ -259,6 +300,69 @@ public sealed class X1MandrillStageTests
                 Assert.Same(stage.Game.GetPaletteByName(shot.PaletteName), shot.Palette);
             }
         }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DischargeMatchesSnes9xUnderTheCeilingAndMeters(bool originalSlots)
+    {
+        using var stage = new PackagedStage(originalSlots, keepFrames: true);
+        var game = stage.Game;
+        var raster = X2StageRaster.Attach(game);
+        var boss = Enter(stage);
+        using var pixels = new MandrillPixels(game, raster);
+        for (int tick = 2; tick <= 438; tick++) stage.Tick();
+
+        // Reproduce the release conditions of linux_x1_boss_entry, visit 2471.
+        // The preceding move and the player route are outside this comparison.
+        Assert.Equal(Phase.DischargeWindup, boss.Control.State);
+        typeof(SparkMandrillControl).GetProperty("X")!.SetValue(boss.Control, 7473 << 8);
+        game.Player.Health = 10;
+        game.Player.Invincible = true;
+        stage.Tick();
+        Assert.Equal(Phase.DischargeRelease, boss.Control.State);
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        for (int t = 0; t < 120; t++)
+        {
+            // Choose the climb after recovery. Its ceiling impact shakes the room again.
+            if (t == 47) game.RNG.UpdateSeed(16);
+            game.Player.Invincible = true;
+            stage.Tick();
+            var shots = game.Entities.OfType<MandrillShot>().Where(s => s.Alive && s.Visible).ToArray();
+            Assert.Equal(2, shots.Length);
+            Assert.True(shots[0].Priority > shots[1].Priority);
+            pixels.AppendDischarge(hash, shots);
+        }
+        Assert.Equal("80866F13811E5AF145DF91818752A7886B8317E60D3C49D69044F97610965744",
+            Convert.ToHexString(hash.GetHashAndReset()));
+    }
+
+    [Fact]
+    public void ReusedDischargeSlotsKeepTheirOwnQueues()
+    {
+        using var stage = new PackagedStage(true);
+        var boss = Enter(stage);
+        var game = stage.Game;
+        for (int tick = 2; tick <= 438; tick++) stage.Tick();
+        Assert.Equal(Phase.DischargeWindup, boss.Control.State);
+        var pool = SnesObjectPoolController.GetOrCreate(game, 0x1428, 64, 8).Pool;
+        Assert.True(pool.TryAllocate(6000, out var left));
+        Assert.True(pool.TryAllocate(6001, out var right));
+        Assert.Equal(0x1428, left.Address);
+        Assert.Equal(0x1468, right.Address);
+        pool.WriteRetainedByte(6000, 0x12, 6);
+        pool.WriteRetainedByte(6001, 0x12, 2);
+        pool.Release(6000, (0, 0));
+        pool.Release(6001, (0, 0));
+        stage.Tick();
+        stage.Tick();
+        var shots = game.Entities.OfType<MandrillShot>().Where(s => s.Alive).ToArray();
+        Assert.Equal(2, shots.Length);
+        Assert.Equal((byte)6, shots[0].ReleasedQueue);
+        Assert.Equal((byte)2, shots[1].ReleasedQueue);
+        Assert.Equal((byte)4, boss.ReleasedQueue);
+        Assert.True(shots[0].Priority < shots[1].Priority);
     }
 
     // Decode the source separately from the renderer's cropped L8 texture.
@@ -297,29 +401,15 @@ public sealed class X1MandrillStageTests
             }
         }
 
-        // Present the same completed tick in both player update orders.
-        private byte[] Present()
-        {
-            var mode = typeof(BaseEngine).GetField("presentationOnly", BindingFlags.Instance | BindingFlags.NonPublic)!;
-            mode.SetValue(game, true);
-            try
-            {
-                raster.Start();
-                game.Render(game);
-            }
-            finally { mode.SetValue(game, false); }
-            return raster.Scanout().ToArray();
-        }
-
         // Compare the pixels actually contributed by this actor. A shot or
         // explosion in front can obscure some of the separately checked mask.
         public void CheckContribution(Sprite actor, int tick)
         {
             Assert.True(actor.Visible);
-            var full = Present();
+            var full = raster.Present().ToArray();
             byte[] without;
             actor.Visible = false;
-            try { without = Present(); }
+            try { without = raster.Present().ToArray(); }
             finally { actor.Visible = true; }
             // The Impact rematch can end while the camera is still shaking.
             // Isolated sprites use the logical camera, the scene uses the shaken one.
@@ -337,9 +427,33 @@ public sealed class X1MandrillStageTests
             Assert.True(changed > 0, $"{actor.GetType().Name} at {tick} contributed no pixels at {actor.Origin}");
         }
 
+        public void AppendDischarge(IncrementalHash hash, MandrillShot[] shots)
+        {
+            var rgb = raster.Present().ToArray();
+            foreach (var shot in shots)
+            {
+                int pose = shot.CurrentAnimation.CurrentFrame;
+                var cut = MandrillArt.Frames[pose];
+                var origin = game.WorldVectorToScreen(shot.PixelOrigin, false);
+                int ox = (int)origin.X - game.WorldShakeOffset.X.Floor();
+                int oy = (int)origin.Y - game.WorldShakeOffset.Y.Floor();
+                hash.AppendData(new byte[] { (byte)ox, (byte)oy, (byte)pose });
+                // Both arc masks are symmetric. Sample scanout in screen order,
+                // even where a previous slot, foreground or gauge hides the arc.
+                for (int y = 0; y < cut.Height; y++)
+                for (int x = 0; x < cut.Width; x++)
+                {
+                    if (indices[(cut.Y + y) * stride + cut.X + x] == 0) continue;
+                    int sx = ox + x - cut.HotspotX;
+                    int sy = oy + y - cut.HotspotY;
+                    hash.AppendData(rgb, 3 * (sy * 256 + sx), 3);
+                }
+            }
+        }
+
         public void RenderEntrance(int tick, IncrementalHash? frames)
         {
-            scene = Present();
+            scene = raster.Present().ToArray();
             frames?.AppendData(scene);
             int lit = 0;
             for (int y = 36; y < 134; ++y)
@@ -365,15 +479,28 @@ public sealed class X1MandrillStageTests
             Assert.True(opaque > 100, $"Player at {tick}: {opaque}");
         }
 
-        public void Check(Sprite actor, int pose, bool visible, int dark = 0, float fade = 0, int gray = 0)
+        public void Check(Sprite actor, int pose, bool visible, int dark = 0, float fade = 0,
+            int defeat = -1, IncrementalHash? mask = null)
         {
             // A non-black matte distinguishes a black silhouette from a missing submission.
             raster.StartActorPlane(unchecked((int)0xFF010101));
             actor.Render(null!);
             Array.Fill(expected, (byte)1);
-            byte Channel(int c) => (byte)(gray + System.Math.Round(System.Math.Max(0, c - 8 * dark) * (1 - fade)));
+            byte Channel(int c, bool red = false)
+            {
+                if (defeat >= 283) return (byte)((defeat - 282) * 8);
+                if (defeat >= 0)
+                {
+                    int amount = System.Math.Clamp((defeat - 130) / 2, 0, 31) * 8;
+                    return (byte)System.Math.Max(0, System.Math.Min(248, c + (red ? 56 : 0)) - amount);
+                }
+                return (byte)System.Math.Round(System.Math.Max(0, c - 8 * dark) * (1 - fade));
+            }
+            var rendered = raster.Scanout();
+            Span<byte> rgb = stackalloc byte[3];
             if (visible)
             {
+                mask?.AppendData(new byte[] { (byte)pose });
                 var colors = actor is MandrillShot ? spark : body;
                 var cut = MandrillArt.Frames[pose];
                 var origin = game.WorldVectorToScreen(actor.PixelOrigin, false);
@@ -388,13 +515,21 @@ public sealed class X1MandrillStageTests
                     if (index == 0) continue;
                     var color = colors[index];
                     int dest = (sy * 256 + sx) * 3;
-                    expected[dest] = Channel(color.R);
+                    if (mask != null)
+                    {
+                        // Normalize facing and position, include the three global flash pairs.
+                        var pixel = FadingControl.Apply(new Color(rendered[dest], rendered[dest + 1], rendered[dest + 2], (byte)255),
+                            game.FadingControl);
+                        (rgb[0], rgb[1], rgb[2]) = (pixel.R, pixel.G, pixel.B);
+                        mask.AppendData(rgb);
+                    }
+                    expected[dest] = Channel(color.R, red: true);
                     expected[dest + 1] = Channel(color.G);
                     expected[dest + 2] = Channel(color.B);
                 }
             }
-            Assert.True(raster.Scanout().AsSpan().SequenceEqual(expected),
-                $"{actor.GetType().Name} pose {pose} gray {gray} fade {fade} dark {dark} at {actor.Origin} facing {actor.Direction}, visible {visible}");
+            Assert.True(rendered.AsSpan().SequenceEqual(expected),
+                $"{actor.GetType().Name} pose {pose} defeat {defeat} fade {fade} dark {dark} at {actor.Origin} facing {actor.Direction}, visible {visible}");
             if (scene != null)
             {
                 raster.StartActorPlane(unchecked((int)0xFF010101));
