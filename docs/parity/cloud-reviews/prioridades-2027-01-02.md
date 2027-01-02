@@ -346,9 +346,9 @@ análises de demos por último.
     termina. A retomada na mesma fase preserva a marca, sair libera outra
     apresentação. Cápsulas, finais e rotas com flags próprias ficam fora.
     X3SigmaHistoryTests e X3FusionStageTests cobrem o histórico e a fusão.
-    Repetir a viagem opcional ao esconderijo de Vile na campanha.
+    Ver a [volta pelo esconderijo](#item-11--volta-do-esconderijo-do-vile).
 12. **Godkarmachine.** A base bloqueia e causa 8 de dano por contato.
-    X3FusionStageTests verifica o apoio e a lateral. Conferir em movimento.
+    Ver a [verificação em movimento](#item-12--base-mira-e-disparos-de-godkarmachine).
 13. **Barra do Press Disposer.** A inicialização tardia do HUD apagava
     sua visibilidade. Os testes da sala agora cobrem a barra com 32 HP.
 14. **Ácido acumulado.** O jato tem folha própria. A faixa opaca no chão
@@ -2185,3 +2185,103 @@ as camadas extras de armadura ainda podem alterar o total. A prova
 usa a câmera de 256 × 224 no motor sem janela e comandos contínuos
 para a direita. Permanecem em aberto variações de comando, outras
 combinações de atores e a apresentação em GPU.
+
+## B243 · inversão de direção depois do choque
+
+O [roteiro de X2](../../../tools/parity/linux_x2_snail_east.py) aceita
+`--chaser-reverse`. O comando muda no quadro 3064. A primeira visita
+no chão após a mudança é a de índice 1572. Guarde as duas execuções em
+`normal` e `paused` sob `XSHARP_TEST_X2_CHASER_REVERSE` para repetir
+a [comparação](../../../tools/parity/test_x2_chaser_contact.py).
+A sequência de entradas parte do início do jogo. As duas execuções
+no BSNES produziram as mesmas 67 telas e os mesmos dados de memória.
+
+A câmera, a posição com fração, os HP e o gerador de números
+aleatórios já coincidiam nas 443 visitas depois da inversão. O novo
+[teste de fase](../../../XSharp.Tests/X2RideChaserStageTests.cs)
+falhou na comparação RGB. Das 33 telas amostradas após a inversão,
+divergiam as de índice 1592, 1593, 1595, 1596, 1600 e 1601.
+O dano reduz os HP de oito para seis, troca a imagem do corpo
+e cria uma faísca com peças próprias. A ordem e as posições em OAM
+confirmam a contribuição da faísca antes do corpo. O motor agora
+conta essas peças e as imagens de recuo $34 e $35 no limite da linha.
+As 33 telas passaram juntas, assim como os 136 testes de CPU e
+composição de X2. A comparação visual termina no quadro 3100.
+As visitas seguintes cobrem estado e movimento.
+
+## Item 11 · volta do esconderijo do Vile
+
+Se o primeiro diálogo acontecia no mapa 09, o histórico ficava
+associado a esse mapa. Ao voltar para 02, 05 ou 06, a troca de
+identificador apagava as mensagens. Uma mensagem anterior na fase
+de origem já evitava a falha. Reproduzimos os dois percursos nas
+três fases com o gerenciador de campanha.
+
+Na [volta pelo transportador](../../../XSharp/Engine/VileStageTransfer.cs),
+só depois da validação do destino, o motor transfere o histórico
+do esconderijo para a fase de origem. Uma troca normal de fase
+continua liberando as mensagens. O [teste de sala](../../../XSharp.Tests/X3VileArenaTests.cs)
+passa pelo transporte real com o registro de conclusão de $1A
+acionado pelo teste. Cobre a restauração da sessão, a recarga
+no esconderijo, a volta e uma nova recarga na fase de origem.
+Os dois casos com $1A como primeira mensagem falharam antes do ajuste.
+O terceiro conserva também $31. A reprodução integral do caminho
+até o teleporte e a impressão do texto são verificações distintas.
+
+## Item 12 · base, mira e disparos de Godkarmachine
+
+O [teste de movimento](../../../XSharp.Tests/X3FusionStageTests.cs)
+acompanha 64 passos de X em queda sobre a base e em dash contra
+as duas laterais. A base já sustentava e bloqueava X nos três casos.
+Ao retirar a proteção no passo seguinte, X perdeu oito HP mesmo sem
+sair da superfície. Essa proteção é configurada pelo teste para
+isolar a colisão. Não mede a duração da invulnerabilidade natural.
+
+O [controle de CPU](../../../tools/parity/test_x3_godkarmachine_attacks.py)
+executa a seleção em $05:8FFC, o canhão em $05:9020 e o par de
+esferas em $05:91C8. Na visita zero o chefe só escolhe o ataque.
+O canhão sorteia a quantidade de disparos na visita um. A contagem
+de 20 termina na visita 21 e a leitura da altura começa na 22.
+As esferas iniciam a animação na visita um e saem na 31. A prova
+intercepta os pedidos de animação, sorteio e alocação. O teste de
+altura em $05:9090 executa também a comparação de $02:DAB8.
+
+O [controle de combate](../../../XSharp.Bosses.X3/Controllers/GodkarmachineControl.cs)
+antecipava o segundo sorteio e a mira. Também excluía a borda
+superior. Com o corpo em Y 138 e X em Y 106, o canhão dispara
+sem subir. A diferença de +32 ainda exige subir. A próxima salva
+repete a leitura de altura sem repetir o sorteio ou o atraso.
+Os [testes de controle](../../../XSharp.Tests/GodkarmachineTests.cs)
+distinguem os dois limites, a segunda salva e o uso do byte baixo
+no início da mira.
+
+O teste estacionário do XSharp esperava a onda na atualização 36.
+Para conferir o instante sem usar o valor do motor, o teste executa
+a inicialização em $05:8E8E, a entrada na luta em $05:8F6F, a seleção
+em $05:8F96 e o avanço da animação em $04:B94A. O bit $40 aparece no
+fim da atualização 37. A primeira solicitação em $05:92BB ocorre na
+38, contando a primeira atualização de combate como um.
+
+### Acerto da arma e contato no mesmo passo
+
+A verificação usa a rotina do chefe $5D e a do objeto $43 criado por
+$05:92FC. Os HP iniciais de X são 16. Na prova de CPU, o tiro começa
+sobre o tronco, na mesma visita que o contato. O teste de fase dispara
+o buster normal com a origem já sobre o chefe e avança um passo.
+
+| Resultado do disparo | HP do chefe | HP de X no tronco | HP de X na base |
+|---|---:|---:|---:|
+| Acerto comum | 32 → 31 | 16 | 8 |
+| Chefe protegido | 32 → 32 | 8 | 8 |
+| Acerto final | 1 → 0 | 16 | 16 |
+
+Antes da correção X perdia oito HP nas seis combinações. O tronco
+só chama $04:CB31 quando o tiro não tira HP do chefe. A base ainda
+executa seu próprio contato e a colisão sólida em $32:F3FB, exceto
+quando a derrota suspende esse objeto. Faltam combinações com outros
+disparos, com captura de X e com a fila de esferas quase cheia.
+
+A rodada conjunta do retorno no Ride Chaser, das falas de Vile e de
+Godkarmachine passou em 28.025 testes gerenciados. Seis ficaram sem
+execução. O vídeo automatizado de controle permaneceu idêntico e as
+compilações de DX9 e Render.Tests terminaram sem erros.

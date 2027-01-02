@@ -60,8 +60,11 @@ o [recuo](prioridades-2027-01-02.md#b243--recuo-a-pé-entre-a-queda-e-o-embarque
 e o [redemoinho](prioridades-2027-01-02.md#b243--redemoinho-e-choque-com-a-máquina-de-areia),
 a comparação cobria 249 telas distintas. A [parede após a segunda queda](prioridades-2027-01-02.md#b243--parede-depois-da-segunda-queda)
 elevou a cobertura para 296. O [limite de colunas em B243](prioridades-2027-01-02.md#b243--colunas-na-rampa-e-depois-do-choque)
-completa as 314 telas consecutivas de 1293 a 1606. Retomar por
-comandos alternativos, outras combinações de atores e áudio.
+completa as 314 telas consecutivas de 1293 a 1606. A [inversão após o choque](prioridades-2027-01-02.md#b243--inversão-de-direção-depois-do-choque)
+acrescenta 33 telas na rota alternativa. Retomar por outras combinações
+de atores e áudio. Em X3, ver [retorno do Vile](prioridades-2027-01-02.md#item-11--volta-do-esconderijo-do-vile)
+e [base e mira de Godkarmachine](prioridades-2027-01-02.md#item-12--base-mira-e-disparos-de-godkarmachine).
+A publicação das 15h UTC de 02/01 foi conferida em `efb695933` e `2941ff8`.
 Ver [Speed Burner](prioridades-2027-01-02.md#itens-26-e-27--impacto-e-altura-do-speed-burner)
 e [Ostrich](prioridades-2027-01-02.md#itens-28-a-31--ostrich) para os itens 26 a 31.
 Os 20 contatos das três demos de penetração foram comparados em lógica.
