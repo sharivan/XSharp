@@ -9,7 +9,7 @@ using XSharp.Serialization;
 
 namespace XSharp.Enemies.X2;
 
-/// <summary>X2 USA $02:CB3A..CC83. Timed gas release, Morgun flame ignition and burn/recovery scripts.</summary>
+/// <summary>X2 USA $02:CB3A..CC83. Timed gas ($30) and continuous fire ($6A).</summary>
 public sealed class GasPipe : OriginalAnimatedEnemy, IX2LegacyPlacement
 {
     void ISerializableListener.OnDeserialized(Serializer serializer) =>
@@ -33,6 +33,11 @@ public sealed class GasPipe : OriginalAnimatedEnemy, IX2LegacyPlacement
     public bool StartsRight { get; set; }
     [field: NamedSnapshotOnly]
     public bool FlippedVertically { get; set; }
+    public bool ContinuousFire
+    {
+        get => GetConfigurationValue(nameof(ContinuousFire), false);
+        internal set => SetConfigurationValue(nameof(ContinuousFire), value);
+    }
     private byte mode, timer;
     [NamedSnapshotOnly] private bool releasing;
     [NamedSnapshotOnly] private bool presented;
@@ -67,17 +72,18 @@ public sealed class GasPipe : OriginalAnimatedEnemy, IX2LegacyPlacement
 
     protected override void InitializeOriginalControl()
     {
-        mode = 0;
-        timer = 30;
+        // $02:CC28 loads fire directly, bypassing gas, Morgun and cooldown.
+        mode = ContinuousFire ? (byte) 6 : (byte) 0;
+        timer = ContinuousFire ? (byte) 0 : (byte) 30;
         releasing = presented = false;
         Invincible = true;
         HitResponse = HitResponse.IGNORE;
-        ContactDamage = 0;
-        Visible = false;
+        ContactDamage = ContinuousFire ? 4 : 0;
+        Visible = ContinuousFire;
         Direction = StartsRight ? Direction.RIGHT : Direction.LEFT;
         UpsideDown = FlippedVertically;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
-        SetOriginalAnimation(0);
+        SetOriginalAnimation(ContinuousFire ? 1 : 0);
     }
     public void Ignite()
     {
@@ -133,7 +139,9 @@ public sealed class GasPipe : OriginalAnimatedEnemy, IX2LegacyPlacement
                     return;
                 }
                 // $08:D7E3 tests the prior presentation, including on hidden updates.
-                if ((dispatcher == null || presented) && Engine.Entities.OfType<Morgun>().Any(m => m.HasFlameContact(Hitbox)))
+                if (dispatcher == null
+                    ? Engine.Entities.OfType<Morgun>().Any(m => m.ControllerAge >= 2 && m.HasFlameContact(Hitbox))
+                    : presented && dispatcher.GasReachesFlame(this))
                     Ignite();
                 // $02:CBA7 advances on phase zero even outside the draw window.
                 long counter = dispatcher == null ? Engine.FrameCounter : dispatcher.CurrentLogicCounter;
@@ -152,7 +160,7 @@ public sealed class GasPipe : OriginalAnimatedEnemy, IX2LegacyPlacement
                 AdvanceOriginalAnimation();
                 if (OriginalAnimation.ConsumeEventFlags() != 0)
                     PlayNativeSound(0x38, "Gas Pipe flame pulse"); // $02CBE9 -> $02CC7D clears $0F after use.
-                if (--timer == 0)
+                if (!ContinuousFire && --timer == 0)
                 {
                     SetOriginalAnimation(2);
                     mode = 8;

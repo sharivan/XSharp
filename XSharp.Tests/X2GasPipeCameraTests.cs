@@ -31,6 +31,33 @@ public partial class CommonEnemyIntegrationTests
         return (pipe, dispatcher);
     }
 
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public void X2GasPipeStopsAtTheFirstEligibleEnemySlot(bool skipBlocker, bool blocked)
+    {
+        var (pipe, dispatcher) = SpawnCameraGasPipe();
+        TickCameraPipe(pipe, 35);
+        Assert.True(pipe.Presented);
+        Prepare(typeof(Rightod));
+        Prepare(typeof(Morgun));
+        var tail = (Morgun) Spawn(typeof(Morgun));
+        var blocker = Spawn(typeof(Rightod));
+        blocker.Origin = pipe.Origin;
+        blocker.Invincible = skipBlocker;
+        StepMorgun(tail);
+        StepMorgun(tail);
+        tail.Direction = Direction.LEFT;
+        tail.Origin = (70, 99); // Marker 9 centers the tail on the gas at (96, 100).
+        Assert.True(tail.HasFlameContact(pipe.Hitbox));
+        Assert.True(X2RightodLightning.Reaches(pipe.Hitbox, blocker));
+        Assert.True(dispatcher.AllocateLinkedEnemy(blocker, out var first));
+        Assert.True(dispatcher.AllocateLinkedEnemy(tail, out var last));
+        Assert.True(first.Address < last.Address);
+        TickCameraPipe(pipe);
+        Assert.Equal(blocked ? "Emitting" : "Igniting", pipe.ActionName);
+    }
+
     private void TickCameraPipe(GasPipe pipe, int visits = 1)
     {
         var counter = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!;

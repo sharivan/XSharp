@@ -57,6 +57,80 @@ public partial class CommonEnemyIntegrationTests
         }
     }
 
+    [Fact]
+    public void MorgunQueuesBothIgnitionsOneVisitBeforeFireContact()
+    {
+        var actor = SetupMorgunPath(2672, 264, false, 0x0D37);
+        Prepare(typeof(GasPipe));
+        GasPipe Vent(int x, int y, bool right)
+        {
+            GasPipe pipe = engine.Entities.Create<GasPipe>(new { Origin = new Vector(x, y), StartsRight = right });
+            pipe.Spawn();
+            pipe.CreateResources();
+            pipe.NotifySpawn();
+            pipe.PostSpawn();
+            return pipe;
+        }
+        var upper = Vent(2662, 295, true);
+        var lower = Vent(2666, 343, false);
+        StepMorgun(actor); // Setup visit. The pipe timer starts on visit 1.
+        for (int t = 1; t <= 44; t++)
+        {
+            StepMorgun(actor);
+            StepMorgun(upper);
+            StepMorgun(lower);
+            if (t >= 30)
+            {
+                Assert.Equal(t < 37 ? "Emitting" : t == 37 ? "Igniting" : "Burning", upper.ActionName);
+                Assert.Equal(t < 43 ? "Emitting" : t == 43 ? "Igniting" : "Burning", lower.ActionName);
+                Assert.Equal(t >= 38 ? 2 : 0, (int) upper.ContactDamage);
+                Assert.Equal(t >= 44 ? 2 : 0, (int) lower.ContactDamage);
+            }
+        }
+    }
+
+    [Fact]
+    public void MorgunIgnitesTheTwoGasVentsOnTheOutgoingTailVisits()
+    {
+        var actor = SetupMorgunPath(2672, 264, false, 0x0D37);
+        var upper = new Box(2658 - 19, 295 - 12, 38, 24);
+        var lower = new Box(2670 - 19, 343 - 12, 38, 24);
+        for (int t = 0; t <= 43; t++)
+        {
+            StepMorgun(actor);
+            if (t is 36 or 37) Assert.Equal(t == 37, actor.HasFlameContact(upper));
+            if (t is 42 or 43) Assert.Equal(t == 43, actor.HasFlameContact(lower));
+        }
+        foreach (int fraction in new[] { 0, 200, 255 })
+        {
+            actor.Origin = (2654, FixedSingle.FromSubpixels(308 * 256 + fraction));
+            Assert.True(actor.HasFlameContact(lower));
+            actor.Origin -= (0, 1);
+            Assert.False(actor.HasFlameContact(lower));
+        }
+    }
+
+    [Fact]
+    public void MorgunJumpMarkerThirteenPublishesAHorizontalSegment()
+    {
+        var actor = SetupMorgunPath(2642, 720, true, 0x0D37);
+        for (int t = 0; t <= 126; t++) StepMorgun(actor);
+        Assert.Equal(new Vector(2748, 784), actor.Origin.RoundToFloor());
+        Assert.Equal(Direction.RIGHT, actor.Direction);
+        // $06:C891 offsets the mirrored center by -11, with radii 15 and 0.
+        foreach (var facing in new[] { Direction.RIGHT, Direction.LEFT })
+        {
+            actor.Direction = facing;
+            int x = 2748 - 11 * facing.GetHorizontalSignal();
+            foreach (int dx in new[] { -35, -34, 0, 34, 35 })
+            foreach (int dy in new[] { -13, -12, 0, 12, 13 })
+            {
+                var gas = new Box(x + dx - 19, 784 + dy - 12, 38, 24);
+                Assert.Equal(dx is >= -34 and <= 34 && dy is >= -12 and <= 12, actor.HasFlameContact(gas));
+            }
+        }
+    }
+
     private Morgun PrepareMorgunVolley(int free, int xSub = 0, int ySub = 0)
     {
         var actor = SetupMorgunPath(2672, 264, false, 1);

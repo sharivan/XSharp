@@ -9,7 +9,14 @@ public sealed partial class X2ActorDispatcher
     // $08:D7D5 returns on the first intersecting descriptor. $02:CA78
     // tests the selector only after that return. An earlier actor of any
     // other kind therefore prevents a later match for this visit.
-    internal Rightod FirstLightningReceiver(Box area)
+    internal Rightod FirstLightningReceiver(Box area) => FirstEnemyContact(area, null) as Rightod;
+
+    // The pipe calls the same scanner, after Morgun has published its
+    // outgoing tail in place of the body for this visit ($02:BC85).
+    internal bool GasReachesFlame(GasPipe pipe) =>
+        FirstEnemyContact(pipe.Hitbox.RoundOriginToFloor(), pipe) is Morgun { ControllerAge: >= 2 };
+
+    private Sprite FirstEnemyContact(Box area, GasPipe pipe)
     {
         if (enemySlots is not { UsesNativeSlots: true })
             return null;
@@ -17,15 +24,18 @@ public sealed partial class X2ActorDispatcher
         Sprite receiver = null;
         foreach (var actor in Engine.Entities.OfType<Sprite>())
         {
-            if (!actor.Alive || actor.MarkedToRemove || actor.Invincible ||
+            if (actor == pipe || !actor.Alive || actor.MarkedToRemove || actor.Invincible ||
                 !enemySlots.TryGetOwnedSlot(actor.Index, out var slot) || slot.Address >= first)
                 continue;
-            if (!X2RightodLightning.Reaches(area, actor))
+            bool overlaps = pipe != null && actor is Morgun { ControllerAge: >= 2 } morgun
+                ? morgun.HasFlameContact(area)
+                : X2RightodLightning.Reaches(area, actor);
+            if (!overlaps)
                 continue;
             first = slot.Address;
             receiver = actor;
         }
-        return receiver as Rightod;
+        return receiver;
     }
 }
 

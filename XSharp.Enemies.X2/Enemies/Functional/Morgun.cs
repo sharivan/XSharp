@@ -364,12 +364,15 @@ public sealed class Morgun : OriginalAnimatedEnemy, IX2LegacyPlacement
         int selector = data.Read(0x06C7F7 + (OriginalAnimation.Flags & 15), true) >> 4;
         int pointer = 0x06C84B + selector * 5;
         int width = data.Read(pointer + 2, true), height = data.Read(pointer + 3, true);
-        if (width == 0 || height == 0)
-            return false;
         int x = (sbyte) data.Read(pointer, true), y = (sbyte) data.Read(pointer + 1, true);
         if (Direction == Direction.RIGHT)
             x = -x;
-        return (Origin + new Box(x - width, y - height, width * 2, height * 2)).IsOverlaping(target);
+        // $08:D865 compares integer centers against the sum of radii.
+        // Equality counts, even for the horizontal segment at $06:C891.
+        int cx = Origin.X.Floor() + x;
+        int cy = Origin.Y.Floor() + y;
+        return cx + width >= target.Left.Floor() && cx - width <= target.Right.Floor() &&
+            cy + height >= target.Top.Floor() && cy - height <= target.Bottom.Floor();
     }
 }
 

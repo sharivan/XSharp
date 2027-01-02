@@ -172,9 +172,9 @@ public sealed partial class X2ActorDispatcher : IMovieActorSource
                 break;
             case ContentEnemy enemy when ownedSlots != null && enemy.Definition.ActorType == actor.GetType() &&
                     string.Equals(enemy.Definition.Art.Game, "X2", StringComparison.OrdinalIgnoreCase):
-                // X2EnemyRoster.Register binds these exact actor types by EventId.
+                // $6A borrows the timed pipe's graphics but has a distinct handler.
                 pool = "enemy";
-                dispatch = enemy.Definition.Art.EventId;
+                dispatch = enemy is GasPipe { ContinuousFire: true } ? 0x6A : enemy.Definition.Art.EventId;
                 break;
             case INativeProjectileContact { ProjectileGame: OriginalGame.X2 } projectile when ownedSlots != null:
                 pool = "projectile";

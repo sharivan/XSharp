@@ -82,6 +82,16 @@ public static class X2EnemyRoster
             // The optional vehicle resolves its fragment provider from the pilot's type.
             registry.Register(OriginalGame.X2, (ushort) definition.Art.EventId, create,
                 definition.ActorType == typeof(RideroidG) ? definition.ActorType : null);
+            if (definition.ActorType == typeof(GasPipe))
+            {
+                // The fortress vents use the same graphics and direction bits as $30.
+                registry.Register(OriginalGame.X2, 0x6A, (engine, subtype, origin) =>
+                {
+                    var pipe = (GasPipe) create(engine, subtype, origin);
+                    pipe.ContinuousFire = true;
+                    return pipe;
+                }, typeof(GasPipe));
+            }
             if (definition.ActorType == typeof(RideroidG))
                 registry.RegisterEntityFactory("enemy_rideroid_g", (engine, origin) => create(engine, 0, origin));
         }
