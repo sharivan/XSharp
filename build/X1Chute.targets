@@ -1,0 +1,25 @@
+<Project>
+  <Import Project="X1ActorResources.targets" Condition="'$(X1ActorResourcesImported)' != 'true'" />
+  <PropertyGroup>
+    <X1ChuteSource>$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/ShittyDash.mmx</X1ChuteSource>
+  </PropertyGroup>
+  <!-- The two chute outputs share resource $45 and palette $E0 in stage 04 set 02. -->
+  <Target Name="ExtractX1Chute"
+          Inputs="$(X1ChuteSource);$(MSBuildThisFileFullPath);$(MSBuildThisFileDirectory)X1ActorResources.targets"
+          Outputs="$(IntermediateOutputPath)X1Chute.42.bin;$(IntermediateOutputPath)X1Chute.45.bin">
+    <ReadX1ActorSprites Source="$(X1ChuteSource)" Group="66" Graphics="69" Palette="224" Count="19"
+                        Digest="7E61437FFDD2D7A0BF17767D8A96C06F31B03521E8F9F184D28420A5DCFCF321"
+                        Destination="$(IntermediateOutputPath)X1Chute.42.bin" />
+    <ReadX1ActorSprites Source="$(X1ChuteSource)" Group="69" Graphics="69" Palette="224" Count="7"
+                        Digest="B1A70E87ABB2BCD2A3D5AC6472B3EC96724350A8E130CD9B4C4D77F01F1B18AB"
+                        Destination="$(IntermediateOutputPath)X1Chute.45.bin" />
+  </Target>
+  <Target Name="IncludeX1Chute" BeforeTargets="PrepareForBuild" DependsOnTargets="ExtractX1Chute">
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)X1Chute.42.bin" LogicalName="X1Chute.42.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)X1Chute.42.bin" />
+      <EmbeddedResource Include="$(IntermediateOutputPath)X1Chute.45.bin" LogicalName="X1Chute.45.bin" />
+      <FileWrites Include="$(IntermediateOutputPath)X1Chute.45.bin" />
+    </ItemGroup>
+  </Target>
+</Project>

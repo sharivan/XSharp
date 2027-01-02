@@ -50,6 +50,12 @@ public sealed class X1EnemiesModule : IGameContentModule
             carrier.Place(respawnable: false);
             return carrier;
         });
+        registry.RegisterEntityFactory("logic_factory_chute", (engine, origin) =>
+        {
+            var owner = engine.Entities.Create<FactoryChute>(new { Origin = origin, SpawnOnCameraColumn = true }).Target;
+            owner.Place(respawnable: false);
+            return owner;
+        });
         registry.RegisterEntityFactory("logic_slide_cannon_spawner", (engine, origin) =>
         {
             SlideCannonSpawner owner = engine.Entities.Create<SlideCannonSpawner>(new { Origin = origin });

@@ -16,6 +16,24 @@ class FactoryChute(unittest.TestCase):
         cls.result = chute.describe(cls.scene)
         cls.runs, cls.support, cls.ride, cls.kicks = cls.result
 
+    def test_entrance_rows_until_second_spawn(self):
+        for index, variant, expected in (
+            (1, 0, "0B99B57C12620983AEC012F6D02D93479E990D7263C8F84C23698BA3C259DCA0"),
+            (1, 1, "C1A2B3588E304FF469631A23CFF985C311752BE90298EBEDD5116DCE4E086D81"),
+            (2, 0, "56366041D8686CCD92EC8DD71D7F06C58037552F77584B4D0918DB1A72B47FD8"),
+            (2, 1, "AE6C0087868AAA5E79BB20F27F46AC6EE6B4E2719E28AC72C916308E7196B0DF"),
+            (4, 0, "38F81E2D8C2E6B9F66B3BF9345E3A2A8CC6C5E7316003B0779B8FF6E0E7CBEC3"),
+            (4, 1, "6A425F2160C71ED8E7F31F0D60F0B584A98067730C47C4F856F863E16D5A6A08"),
+            (5, 0, "25EBB135519E2217D1D05F29C4E7514D86C45A55F82D9EF21358BD71DBA54294"),
+            (5, 1, "DB61F2139F210903B340EDCACC20AED574A43295455768F5B47713038FDF0983"),
+            (6, 0, "3FB47703DCB62B390FF38AF66B108FA63A41046EA7C94FF4049E1EF0FD8D213C"),
+            (6, 1, "B0F83E9D34F2510308B9D721BFAEA80C8A247F4BDEEA8906B9AEE9C3314B0168"),
+            (8, 0, "E9FD65105D8962EEAE2A27DCA78CE1A5E26BEE48AB27FE93DB9D9C7C23B3715A"),
+            (8, 1, "E1523ADB34B50339D8BC5ED4F5366A26ED438D971ECB3C478756E74C184FF006"),
+        ):
+            with self.subTest(index=index, variant=variant):
+                self.assertEqual(chute.entrance(self.scene, index, variant), expected)
+
     def test_original_source_coordinates_and_spawn_order(self):
         rows = self.scene.rows
         self.assertEqual([(rows[i].address, rows[i].x, rows[i].y) for i in (55, 57, 60)],

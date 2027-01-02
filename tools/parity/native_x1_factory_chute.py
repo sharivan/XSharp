@@ -123,6 +123,38 @@ def rearm(scene, p, index):
     check(p.word(EVENT) == 1 and p.word(EVENT + 2) == 0, "Event did not rearm cleanly")
 
 
+def trace_child(trajectory, p, slot):
+    # Preserve fractions, speed, pose, palette, material and collision descriptor.
+    trajectory.update(bytes(p.byte(slot + i) & (127 if i == 23 else 255)
+                            for i in (1, 4, 5, 6, 7, 8, 9, 26, 27, 28, 29, 17, 22, 23, 46, 32, 33)))
+
+
+def entrance(scene, index, variant):
+    """The earlier $03 markers run without a press and retry after 143 visits."""
+    row = scene.rows[index]
+    p = fork(scene.raw)
+    check(_right(p, scene.rows, row.column * 32 - 256, 512, row.x - 128) == [(index, EVENT)], "Entrance claim")
+    _camera(p, row.x - 128, 512, row.x - 104)
+    p.put(P + 8, 680, 2)
+    p.put(P + 0x20, 0xA552, 2)
+    p.put(P + 0x27, 16)
+    p.put(0xBA6, (0x102, 0x100)[variant], 2)
+    p.put(0x1F19, 1)
+    cycle(p, -1)
+    cycle(p, 0)
+    # Without a press the first regular slot holds the child itself.
+    slot = PRESS
+    check(p.word(slot + 10) == 42 + 256 * variant and position(p, slot) == (row.x, 523), "Entrance spawn")
+    trajectory = hashlib.sha256()
+    for t in range(1, 144):
+        check(p.word(EVENT + 2) == 144 - t, "Entrance clock")
+        cycle(p, t)
+        check(p.byte(slot) and p.trace.count(0x879B70) == 1, "Early release")
+        trace_child(trajectory, p, slot)
+    check(p.word(EVENT + 2) == 143 and 0x83FF25 in p.trace, "Entrance retry")
+    return trajectory.hexdigest().upper()
+
+
 def course(scene, index, variant, keep=()):
     p = scene.prepare(index, variant)
     start = scene.rows[index]
@@ -143,10 +175,7 @@ def course(scene, index, variant, keep=()):
         check(p.word(EVENT + 2) == max(1, 240 - t) and p.byte(EVENT) == 1, f"Timer {t}")
         check(0x83FF08 not in p.trace and p.trace.count(0x879B70) == 1, "Unexpected additional child")
         if p.byte(CHILD):
-            # Match the runtime trace in native byte order. Keep fractions,
-            # velocity, the assembled pose and the active collision descriptor.
-            trajectory.update(bytes(p.byte(CHILD + i) & (127 if i == 23 else 255)
-                                    for i in (1, 4, 5, 6, 7, 8, 9, 26, 27, 28, 29, 17, 22, 23, 46, 32, 33)))
+            trace_child(trajectory, p, CHILD)
         if previous[0] != p.byte(CHILD + 1):
             phases.append((t, p.byte(CHILD + 1), *position(p, CHILD), p.byte(CHILD + 46)))
         if previous[1] != p.byte(PRESS + 1):

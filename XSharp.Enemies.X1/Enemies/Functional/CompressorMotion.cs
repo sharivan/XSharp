@@ -7,7 +7,7 @@ namespace XSharp.Enemies.X1;
 internal readonly record struct CompressorTerrainQuery(Vector Previous, Vector Moved, short Upward);
 
 /// <summary>X1 $83:E20F..E403. Native clocks and movement; collision/contact and
-/// the unimplemented object2A pressure trigger are explicit host services.</summary>
+/// the object2A pressure trigger are explicit host services.</summary>
 [XSharp.Serialization.Serializable]
 internal sealed class CompressorMotion
 {
@@ -41,7 +41,7 @@ internal sealed class CompressorMotion
     }
 
     internal void Advance(ushort playerX, ushort playerY, bool pressureActor,
-        Func<CompressorTerrainQuery, X1TerrainResult> resolve, Action contacts)
+        Func<CompressorTerrainQuery, X1TerrainResult> resolve, Action contacts, Func<Vector, bool>? restsOnChute = null)
     {
         RequestsImpact = false;
         switch (Mode)
@@ -81,6 +81,8 @@ internal sealed class CompressorMotion
                     Origin = result.Origin;
                     if (result.Below != 0)
                     {
+                        if (restsOnChute?.Invoke(Origin) == true)
+                            Origin -= (0, 6);
                         RequestsImpact = true;
                         Mode = 8;
                         MoveClock = 44;

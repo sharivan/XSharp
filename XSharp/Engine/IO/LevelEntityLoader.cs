@@ -311,6 +311,18 @@ internal static class LevelEntityLoader
                     result.Add(engine => engine.Content.TryCreateEntity(factory, engine, marker, out _));
                     continue;
                 }
+                if (package.Game == Content.OriginalGame.X1 && package.Stage == 4 && type == 2 &&
+                    record.GetProperty("id").GetInt32() == 0x1C)
+                {
+                    var marker = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    byte parameter = record.GetProperty("subtype").GetByte();
+                    result.Add(engine =>
+                    {
+                        if (engine.Content.TryCreateEntity("logic_factory_chute", engine, marker, out var owner))
+                            owner.ApplyLevelProperty("Parameter", parameter);
+                    });
+                    continue;
+                }
                 if (package.Game == Content.OriginalGame.X1 && package.Stage == 5 && type == 0 &&
                     (record.GetProperty("id").GetInt32(), record.GetProperty("subtype").GetByte()) is
                         (0x10, 0) or (0x16, 0x16))

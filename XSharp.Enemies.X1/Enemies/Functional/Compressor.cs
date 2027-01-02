@@ -52,7 +52,10 @@ public sealed class Compressor : OriginalAnimatedEnemy
         // The last tremor enters mode 6 but still uses mode 4's contact path.
         bool descending = Motion.Mode == 6;
         Motion.Advance(unchecked((ushort) (player?.Origin.X.Floor() ?? 0)), unchecked((ushort) (player?.Origin.Y.Floor() ?? 0)),
-            PressureActorPresent, Resolve, () => PushPlayer(descending));
+            PressureActorPresent || Motion.Mode == 2 && Engine.Entities.OfType<FactoryChuteBody>().Any(b =>
+                b.Alive && !b.MarkedToRemove && System.Math.Abs(b.Origin.X.Floor() - Origin.X.Floor()) < 40),
+            Resolve, () => PushPlayer(descending), plate => Engine.Entities.OfType<FactoryChuteBody>().Any(b =>
+                b.Alive && !b.MarkedToRemove && b.UnderPlate(plate, b.Origin)));
         Origin = Motion.Origin;
         Velocity = (0, FixedSingle.FromSubpixels(-Motion.Upward));
         foreach (var shot in Engine.Entities.OfType<Weapon>())
