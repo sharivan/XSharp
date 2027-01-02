@@ -92,6 +92,11 @@ public sealed class X3CapsuleDialogueHUD : HUD, IX3CapsuleDialogueSignals
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        if (sceneProgram != null && Engine.GameManager?.HasSeenX3Dialogue(Engine, InitialMessageId) == true)
+        {
+            Kill();
+            return;
+        }
         if (Engine.Entities.OfType<X3CapsuleDialogueHUD>().Any(other => other != this && other.Alive && !other.MarkedToRemove))
         {
             Engine.LogWarning("A native X3 capsule dialogue HUD is already active.", GetType().Name);
@@ -154,7 +159,11 @@ public sealed class X3CapsuleDialogueHUD : HUD, IX3CapsuleDialogueSignals
                     canvas.ScrollOffset, text?.Snapshot.LastRenderedScroll ?? 0, mouth, visible);
                 sceneProgram = null;
             }
-            if (step.FinishPrinting) printing = false;
+            if (step.FinishPrinting)
+            {
+                printing = false;
+                Engine.GameManager?.CompleteX3Dialogue(Engine, InitialMessageId);
+            }
             if (step.ClearMask) mask = null;
             if (step.ReuseOpenWindow is { } retained) reuse = retained;
             if (step.Remove && !reuse) { Kill(); return; }

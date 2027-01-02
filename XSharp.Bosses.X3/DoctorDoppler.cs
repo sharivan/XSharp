@@ -196,7 +196,8 @@ public sealed class DoctorDoppler : Boss, IStagePaletteFlash
                 OnStartBattle();
                 break;
             case DopplerSceneRequest.BeginDefeat:
-                StopDefeatMusic();
+                // $13:DA78..DA7C requests F6,01 as the white flash starts.
+                BeginDefeatMusicFade(1);
                 Direction = player.Origin.X.Floor() < Origin.X.Floor() ? Direction.LEFT : Direction.RIGHT;
                 player.Direction = Direction == Direction.RIGHT ? Direction.LEFT : Direction.RIGHT;
                 StartFade(StagePaletteDirection.ToWhite);
@@ -322,7 +323,6 @@ public sealed class DoctorDoppler : Boss, IStagePaletteFlash
     protected override bool OnBreak()
     {
         if (Scene.Phase != DopplerScene.Combat) return false;
-        BeginDefeatMusicFade();
         Scene.Defeat(Origin, Control.InFlight, Control.Timer, Read);
         HitResponse = HitResponse.IGNORE;
         Velocity = Vector.NULL_VECTOR;

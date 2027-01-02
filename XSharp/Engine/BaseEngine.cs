@@ -3606,6 +3606,15 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public abstract void DrawText(string text, IFont font, RectangleF drawRect, FontDrawFlags drawFlags, Matrix transform, Color color, out RectangleF fontDimension, FadingControl fadingControl = null);
 
+    // Host diagnostics use output pixels. Keep authored text and in-game HUDs
+    // on the stage projection, even when they share a font with diagnostics.
+    protected virtual RectangleF DrawOutputText(string text, IFont font, RectangleF rect, FontDrawFlags flags,
+        Color color, float offsetY = 0, FadingControl fading = null)
+    {
+        DrawText(text, font, rect, flags, 0, offsetY, color, out var dimensions, fading);
+        return dimensions;
+    }
+
     public void ShowInfoMessage(string message, int time = 3000, int fadingTime = 1000, EngineLogSeverity severity = EngineLogSeverity.Information)
     {
         WriteLog(severity, message, "Engine");
@@ -4145,7 +4154,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             var cursorPos = PointToClient(GetCursorPosition());
             Vector v = ScreenPointToVector(cursorPos.X, cursorPos.Y);
-            DrawText($"Mouse Pos: X: {(float) v.X} Y: {(float) v.Y}", highlightMapTextFont, new RectangleF(0, 0, 400, 50), FontDrawFlags.Left | FontDrawFlags.Top, TOUCHING_MAP_COLOR);
+            DrawOutputText($"Mouse Pos: X: {(float) v.X} Y: {(float) v.Y}", highlightMapTextFont, new RectangleF(0, 0, 400, 50), FontDrawFlags.Left | FontDrawFlags.Top, TOUCHING_MAP_COLOR);
 
             Scene scene = World.ForegroundLayout.GetSceneFrom(v);
             if (scene != null)
@@ -4153,7 +4162,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 Cell sceneCell = GetSceneCellFromPos(v);
                 Box sceneBox = GetSceneBoundingBox(sceneCell);
                 DrawRectangle(WorldBoxToScreen(sceneBox), 4, TOUCHING_MAP_COLOR);
-                DrawText($"Scene: ID: {scene.ID} Row: {sceneCell.Row} Col: {sceneCell.Col}", highlightMapTextFont, new RectangleF(0, 50, 400, 50), FontDrawFlags.Left | FontDrawFlags.Top, TOUCHING_MAP_COLOR);
+                DrawOutputText($"Scene: ID: {scene.ID} Row: {sceneCell.Row} Col: {sceneCell.Col}", highlightMapTextFont, new RectangleF(0, 50, 400, 50), FontDrawFlags.Left | FontDrawFlags.Top, TOUCHING_MAP_COLOR);
 
                 Block block = World.ForegroundLayout.GetBlockFrom(v);
                 if (block != null)
@@ -4161,7 +4170,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     Cell blockCell = GetBlockCellFromPos(v);
                     Box blockBox = GetBlockBoundingBox(blockCell);
                     DrawRectangle(WorldBoxToScreen(blockBox), 4, TOUCHING_MAP_COLOR);
-                    DrawText($"Block: ID: {block.ID} Row: {blockCell.Row} Col: {blockCell.Col}", highlightMapTextFont, new RectangleF(0, 100, 400, 50), FontDrawFlags.Left | FontDrawFlags.Top, TOUCHING_MAP_COLOR);
+                    DrawOutputText($"Block: ID: {block.ID} Row: {blockCell.Row} Col: {blockCell.Col}", highlightMapTextFont, new RectangleF(0, 100, 400, 50), FontDrawFlags.Left | FontDrawFlags.Top, TOUCHING_MAP_COLOR);
 
                     Map map = World.ForegroundLayout.GetMapFrom(v);
                     if (map != null)
@@ -4169,7 +4178,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                         Cell mapCell = GetMapCellFromPos(v);
                         Box mapBox = GetMapBoundingBox(mapCell);
                         DrawRectangle(WorldBoxToScreen(mapBox), 4, TOUCHING_MAP_COLOR);
-                        DrawText($"Map: ID: {map.ID} Row: {mapCell.Row} Col: {mapCell.Col}", highlightMapTextFont, new RectangleF(0, 150, 400, 50), FontDrawFlags.Left | FontDrawFlags.Top, TOUCHING_MAP_COLOR);
+                        DrawOutputText($"Map: ID: {map.ID} Row: {mapCell.Row} Col: {mapCell.Col}", highlightMapTextFont, new RectangleF(0, 150, 400, 50), FontDrawFlags.Left | FontDrawFlags.Top, TOUCHING_MAP_COLOR);
 
                         Tile tile = World.ForegroundLayout.GetTileFrom(v);
                         if (tile != null)
@@ -4177,7 +4186,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                             Cell tileCell = GetTileCellFromPos(v);
                             Box tileBox = GetTileBoundingBox(tileCell);
                             DrawRectangle(WorldBoxToScreen(tileBox), 4, TOUCHING_MAP_COLOR);
-                            DrawText($"Tile: ID: {tile.ID} Row: {tileCell.Row} Col: {tileCell.Col}", highlightMapTextFont, new RectangleF(0, 200, 400, 50), FontDrawFlags.Left | FontDrawFlags.Top, TOUCHING_MAP_COLOR);
+                            DrawOutputText($"Tile: ID: {tile.ID} Row: {tileCell.Row} Col: {tileCell.Col}", highlightMapTextFont, new RectangleF(0, 200, 400, 50), FontDrawFlags.Left | FontDrawFlags.Top, TOUCHING_MAP_COLOR);
                         }
                     }
                 }
@@ -4204,13 +4213,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (showInfoText && Player != null)
         {
             string text = $"Checkpoint: {(CurrentCheckpoint != null ? currentCheckpoint.TargetIndex.ToString() : "none")}";
-            DrawText(text, infoFont, drawRect, FontDrawFlags.Bottom | FontDrawFlags.Left, Color.White, out RectangleF fontDimension);
+            var fontDimension = DrawOutputText(text, infoFont, drawRect, FontDrawFlags.Bottom | FontDrawFlags.Left, Color.White);
 
             text = $"Camera: CX: {(float) Camera.Left * 256}({(float) (Camera.Left - lastCameraLeftTop.X) * 256}) CY: {(float) Camera.Top * 256}({(float) (Camera.Top - lastCameraLeftTop.Y) * 256})";
-            DrawText(text, infoFont, drawRect, FontDrawFlags.Bottom | FontDrawFlags.Left, 0, fontDimension.Top - fontDimension.Bottom, Color.White, out fontDimension);
+            fontDimension = DrawOutputText(text, infoFont, drawRect, FontDrawFlags.Bottom | FontDrawFlags.Left, Color.White, -fontDimension.Height);
 
             text = $"Player: X: {(float) Player.Origin.X * 256}({(float) (Player.Origin.X - lastPlayerOrigin.X) * 256}) Y: {(float) Player.Origin.Y * 256}({(float) (Player.Origin.Y - lastPlayerOrigin.Y) * 256}) VX: {(float) Player.Velocity.X * 256}({(float) (Player.Velocity.X - lastPlayerVelocity.X) * 256}) VY: {(float) Player.Velocity.Y * -256}({(float) (Player.Velocity.Y - lastPlayerVelocity.Y) * -256}) Gravity: {(float) Player.GetGravity() * 256}";
-            DrawText(text, infoFont, drawRect, FontDrawFlags.Bottom | FontDrawFlags.Left, 0, 2 * (fontDimension.Top - fontDimension.Bottom), Color.White, out _);
+            DrawOutputText(text, infoFont, drawRect, FontDrawFlags.Bottom | FontDrawFlags.Left, Color.White, -2 * fontDimension.Height);
         }
 
         RenderPauseEquipmentMenu();
@@ -4238,7 +4247,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     infoMessageFadingControl.FadingLevel = Vector4.Zero;
                 }
 
-                DrawText(infoMessage, infoFont, drawRect, FontDrawFlags.Top | FontDrawFlags.Left, Color.White, infoMessageFadingControl);
+                DrawOutputText(infoMessage, infoFont, drawRect, FontDrawFlags.Top | FontDrawFlags.Left, Color.White, fading: infoMessageFadingControl);
             }
         }
 
@@ -5404,6 +5413,17 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     internal void BeginBossVictory(Player killer)
     {
+        // The Doctor's reply replaces the stage-clear sequence in Doppler III.
+        // Preserve the manager's completion callback but skip the generic
+        // 390-update delay and DepartAfterVictory's celebration.
+        if (CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && CurrentStage == 12 &&
+            Boss is { PlayStageClearMusic: false })
+        {
+            killer.StopMoving();
+            killer.StartTeleporting(false);
+            return;
+        }
+
         if (killer.Physics.WalkToCenterAfterBossDefeat)
         {
             killer.BeginX1Victory();

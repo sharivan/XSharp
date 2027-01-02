@@ -103,6 +103,10 @@ public class SessionContext : IJsonOnDeserializing, IJsonOnDeserialized
     public bool X3SigmaIntroduced { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool X3KaiserIntroduced { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public ulong X3StageDialogues { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public string X3DialogueLevel { get; set; }
 
     /// <summary>X1 secret-capsule initialization attempts, including rejected visits, saturated
     /// independently of ownership. Retained across death/checkpoint reloads.</summary>
@@ -379,6 +383,9 @@ public abstract class GameManager
 
     public virtual void OnLevelLoaded(BaseEngine engine, LevelDefinition level)
     {
+        if (Context.X3DialogueLevel != null && Context.X3DialogueLevel != level.Id &&
+            Context.VileOrigin == null && engine.Demo.ImportedStart == null)
+            ResetSigmaOpenings(engine);
         engine.HealthCapacity = Context.PlayerMaxHealthOverride > 0 ? Context.PlayerMaxHealthOverride :
             Consts.X_INITIAL_HEALT_CAPACITY + Context.HeartTanks.Count * 2;
     }
@@ -406,10 +413,30 @@ public abstract class GameManager
         else Context.X3SigmaIntroduced = true;
     }
 
+    // Only scripted encounter messages. Capsules, branching text, imported
+    // movies and Sigma's independent completion markers have other lifetimes.
+    private ulong DialogueBit(BaseEngine engine, byte id) =>
+        RememberSigmaOpenings && engine.Demo.ImportedStart == null &&
+        id is >= 0x1A and <= 0x1E or 0x31 or 0x34 or 0x3B or 0x3C or >= 0x4A and <= 0x4C
+            ? 1UL << (id - 0x10) : 0;
+
+    internal bool HasSeenX3Dialogue(BaseEngine engine, byte id) =>
+        (Context.X3StageDialogues & DialogueBit(engine, id)) != 0;
+
+    internal void CompleteX3Dialogue(BaseEngine engine, byte id)
+    {
+        ulong bit = DialogueBit(engine, id);
+        if (bit == 0) return;
+        Context.X3StageDialogues |= bit;
+        Context.X3DialogueLevel ??= engine.CurrentLevelDefinition?.Id;
+    }
+
     protected void ResetSigmaOpenings(BaseEngine engine)
     {
-        if (engine.Demo.ImportedStart == null)
-            Context.X3SigmaIntroduced = Context.X3KaiserIntroduced = false;
+        if (engine.Demo.ImportedStart != null) return;
+        Context.X3StageDialogues = 0;
+        Context.X3DialogueLevel = null;
+        Context.X3SigmaIntroduced = Context.X3KaiserIntroduced = false;
     }
 
     /// <summary>Authored games own stage exit eligibility. Test/demo sessions have no stage-selection destination.</summary>

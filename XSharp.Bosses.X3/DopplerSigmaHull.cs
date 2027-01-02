@@ -46,8 +46,11 @@ public sealed partial class DopplerSigma : IBackgroundScrollSource
         return -1;
     }
 
-    internal bool HullVisible => ControlsBackground && (Opening.Action >= 10 || Opening.Combat) &&
-        (!Closing || PartsVisible);
+    // $05:999D restores the target row only. BG2 and the linked OBJ are
+    // still black through message $33 and its post-dialogue countdown.
+    // The page keeps scrolling while hidden, ready for the common fade.
+    internal bool HullVisible => ControlsBackground && !KaiserLinksHeld &&
+        (Opening.Action >= 10 || Opening.Combat) && (!Closing || PartsVisible);
 }
 
 /// <summary>$05:9A6E changes BG2's tilemap. The 32-column page wraps

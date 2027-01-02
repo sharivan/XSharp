@@ -105,11 +105,13 @@ public sealed class DoctorDopplerStageTests
         Assert.Equal(DopplerScene.Complete, doctor.Scene.Phase);
         Assert.False(doctor.Exploding || doctor.Flash.Active);
         Assert.True(engine.Player.StageExitActive);
-        for (int i = 0; i < 90; i++)
+        for (int i = 0; i < 150 && !engine.Player.Teleporting; i++)
         {
             stage.Tick();
+            Assert.False(engine.Player.VictoryPosing);
             Assert.True(doctor.Alive && doctor.Visible && !doctor.MarkedToRemove);
         }
+        Assert.True(engine.Player.Teleporting);
         Assert.DoesNotContain((OriginalGame.X3, (byte)0x24), music);
     }
 }

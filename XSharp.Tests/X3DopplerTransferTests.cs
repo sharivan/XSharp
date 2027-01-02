@@ -19,6 +19,38 @@ namespace XSharp.Tests;
 public sealed class X3DopplerTransferTests
 {
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void BusterActivatesTheCentralDispenser(bool slots)
+    {
+        using var stage = new PackagedStage(slots, nativeCameraBounds: true);
+        stage.LoadX3(12, 1, levelTest: true);
+        var game = stage.Game;
+        ReachFloor(stage);
+        var player = game.Player;
+        player.Origin = (906, 1167);
+        player.Velocity = Vector.NULL_VECTOR;
+        game.Camera.SetOrigin((880, 1152), false);
+        for (int i = 0; i < 12; i++) stage.Tick();
+        var dispenser = Assert.Single(game.Entities.OfType<WeaponDispenser>(), d => d.Alive && d.Visible);
+        Assert.Equal((880, 1151), (dispenser.Origin.X.Floor(), dispenser.Origin.Y.Floor()));
+        Assert.DoesNotContain(game.Entities.OfType<XSharp.Engine.Entities.Items.Item>(), item => item.Alive);
+        stage.Tick(Keys.LEFT);
+        stage.Tick(Keys.SHOT);
+        for (int i = 0; i < 12; i++)
+        {
+            stage.Tick();
+            if (game.Entities.OfType<XSharp.Engine.Entities.Items.Item>().FirstOrDefault(item => item.Alive) is { } reward)
+            {
+                Assert.InRange(reward.Origin.X.Floor(), 872, 888);
+                Assert.InRange(reward.Origin.Y.Floor(), 1100, 1120);
+                return;
+            }
+        }
+        Assert.Fail($"No reward, player {player.Origin} {player.State} {player.Direction}, dispenser HP {dispenser.Health}, camera {game.Camera.LeftTop}");
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void StandardHubExitRequiresEveryRematchEvenWithAllStageClears(bool originalSlots)

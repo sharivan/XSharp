@@ -442,6 +442,23 @@ public abstract partial class SdlEngine : BaseEngine
         DrawLine(rect.BottomRight, rect.BottomLeft, width, color, fading);
         DrawLine(rect.BottomLeft, rect.TopLeft, width, color, fading);
     }
+    protected override RectangleF DrawOutputText(string text, IFont font, RectangleF rect, FontDrawFlags flags,
+        Color color, float offsetY = 0, FadingControl fading = null)
+    {
+        // SetRenderTarget restores the window with the stage projection.
+        // The font has already been rasterized in output pixels.
+        SDL_RenderGetScale(Device.Renderer, out float sx, out float sy);
+        SdlRenderDevice.Check(SDL_RenderSetScale(Device.Renderer, 1, 1));
+        try
+        {
+            return base.DrawOutputText(text, font, rect, flags, color, offsetY, fading);
+        }
+        finally
+        {
+            SdlRenderDevice.Check(SDL_RenderSetScale(Device.Renderer, sx, sy));
+        }
+    }
+
     public override void DrawText(string text, IFont font, RectangleF rect, FontDrawFlags flags, Matrix transform, Color color, out RectangleF dimensions, FadingControl fading = null)
     {
         ((SdlFont) font).Draw(text, rect, flags, color, transform, fading, out dimensions);

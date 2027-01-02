@@ -11,6 +11,24 @@ namespace XSharp.Tests;
 public sealed partial class LadderGapPhysicsTests
 {
     [Fact]
+    public void StageDialogueSurvivesRetriesButDoesNotConsumeCapsulesOrAnotherRun()
+    {
+        var room = new LevelDefinition("fusion", () => Stream.Null);
+        var manager = new LevelTestGameManager(room);
+        manager.OnLevelLoaded(engine, room);
+        manager.CompleteX3Dialogue(engine, 0x4C);
+        manager.CompleteX3Dialogue(engine, 0x0B);
+        manager.RestoreState(manager.CaptureState());
+        manager.OnLevelLoaded(engine, room);
+        Assert.True(manager.HasSeenX3Dialogue(engine, 0x4C));
+        Assert.False(manager.HasSeenX3Dialogue(engine, 0x0B));
+        Assert.False(manager.HasSeenX3Dialogue(engine, 0x4A));
+        manager.CompleteStage(room.Id);
+        manager.OnLevelLoaded(engine, room);
+        Assert.False(manager.HasSeenX3Dialogue(engine, 0x4C));
+    }
+
+    [Fact]
     public void SandboxHistorySurvivesReloadAndExpiresWithACompletedRunOrAStageChange()
     {
         var room = new LevelDefinition("final", () => Stream.Null);

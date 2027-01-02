@@ -45,6 +45,9 @@ public sealed partial class DopplerSigmaLayerTests
             {
                 dialogue = true;
                 Assert.False(body.Visible);
+                var pages = stage.Game.Entities.OfType<DopplerSigmaHull>().Where(p => p.Alive).ToArray();
+                Assert.Equal(2, pages.Length);
+                Assert.All(pages, page => Assert.False(page.Visible));
                 Assert.All(stage.Game.Entities.OfType<DopplerSigmaPart>().Where(p => p.Alive),
                     link => Assert.False(link.Visible));
             }
@@ -52,6 +55,7 @@ public sealed partial class DopplerSigmaLayerTests
 
         Assert.True(assembled && dialogue && body.Kaiser && body.Fighting);
         Assert.True(body.Visible);
+        Assert.Equal(2, stage.Game.Entities.OfType<DopplerSigmaHull>().Count(p => p.Alive && p.Visible));
         Assert.Equal(Direction.LEFT, body.Direction);
         Assert.Equal(new Vector(1960, 2656), body.Hitbox.Origin);
     }
