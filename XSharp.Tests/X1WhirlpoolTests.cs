@@ -17,6 +17,49 @@ using Xunit;
 
 namespace XSharp.Tests;
 
+[Collection("Engine singleton")]
+public sealed class X1WhirlpoolStageTests
+{
+    [Theory]
+    [InlineData(1, 536, 171)]
+    [InlineData(10, 485, 141)]
+    public void X1WhirlpoolAppliesTheJumpAndLiftTogether(int duration, int releaseY, int fraction)
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        stage.LoadX1(1, 1, levelTest: true);
+        var game = stage.Game;
+        for (int i = 0; i < 400; i++) stage.Tick();
+        var player = game.Player;
+        player.Origin = (4398, 548);
+        game.Camera.SetOrigin(game.Camera.Origin + new Vector(4270, 452) - game.Camera.LeftTop, false);
+        game.Entities.OfType<CameraEventSpawner>().Single().OnCameraUpdated();
+
+        // Enter from the left so the camera admits the native event.
+        // From first contact on, let the stage advance without corrections.
+        for (int i = 0; i < 400; i++)
+        {
+            // The reference enters at 548 + 223/256, before water gravity.
+            player.Origin = (System.Math.Min(4592, 4398 + 3 * i), FixedSingle.FromSubpixels(548 * 256 + 223));
+            player.Velocity = (0, 0);
+            stage.Tick();
+            if (game.Entities.OfType<X1WhirlpoolController>().Any(w => w.Alive && w.Phase == 4 && w.Remaining == 254))
+                break;
+        }
+        for (int i = 0; i < 11; i++) stage.Tick();
+        Assert.True(player.Falling);
+        Assert.Equal(FixedSingle.FromSubpixels(538 * 256 + 107), player.Origin.Y);
+        for (int i = 0; i < duration; i++)
+        {
+            stage.Tick(Keys.JUMP);
+            Assert.Equal(FixedSingle.FromSubpixels(-1363 + i * 33), player.Velocity.Y);
+        }
+        stage.Tick(Keys.NONE);
+        Assert.True(player.Falling);
+        Assert.Equal(0, player.Velocity.Y);
+        Assert.Equal(FixedSingle.FromSubpixels(releaseY * 256 + fraction), player.Origin.Y);
+    }
+}
+
 public partial class CommonEnemyIntegrationTests
 {
     private X1WhirlpoolController EnterColumnArea(bool slots = false)

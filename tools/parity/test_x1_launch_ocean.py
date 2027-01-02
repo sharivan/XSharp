@@ -122,3 +122,37 @@ class LaunchNativePlanes(unittest.TestCase):
                 self.assertEqual(foreground[0x1C04], count)
                 self.assertEqual(sum(c for k, c in background.items() if k & 1023 == 0), empty)
                 self.assertEqual(sum(background.values()), total)
+
+    def test_first_column_jump_and_release(self):
+        from test_x1_bank81_successors import P, player_probe, position, velocity
+
+        # Snes9x, controlled checkpoint 1 approach. Start on the last
+        # falling visit before the jump. Supply the water material and
+        # gravity normally written by the surrounding collision pass.
+        for duration, final_y in ((1, 536 * 256 + 171), (10, 485 * 256 + 141)):
+            p = player_probe(self.image, 8, 2)
+            p.put(0x1F7A, 1)
+            p.put(P + 5, 4592, 2)
+            p.put(P + 7, 538 * 256 + 107, 3)
+            p.put(P + 0x22, 4592, 2)
+            p.put(0x7F0000, 13)
+            for age in range(duration + 2):
+                p.put(P + 0x1E, 33)
+                p.put(P + 0x37, 128 if age < duration else 0)
+                p.put(P + 0x3B, 128 if age == 0 else 0)
+                p.put(P + 0x3C, 1 if age == 0 else 0)
+                p.d = P
+                entry = 0x818481 if p.byte(P + 2) == 6 else 0x81851D
+                p.run(entry, stop=(0x818526,), limit=4000)
+                if p.pc == 0x818526:
+                    # Omit only the cartridge-bus counter update.
+                    self.assertEqual(age, duration)
+                    p.run(0x818542, limit=4000)
+                up = 1363 - 33 * age if age < duration else -64 if age == duration else -33
+                self.assertEqual(velocity(p)[1], up & 65535)
+                self.assertEqual(p.word(P + 2), 6 if age == 0 else 0x206 if age < duration else 0x208)
+                p.d = 0x1928
+                p.run(0x81F567)
+                self.assertEqual(velocity(p)[1], max(0, up))
+                if age >= duration:
+                    self.assertEqual(position(p)[1], final_y - (age - duration) * 223)

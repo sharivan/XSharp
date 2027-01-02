@@ -24,6 +24,44 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Theory]
+    [InlineData(false, 10)]
+    [InlineData(false, 1)]
+    [InlineData(true, 1)]
+    public void WhirlpoolOnlyStartsOnANewPressAndKeepsUnderwaterJumpSpeed(bool alreadyHeld, int duration)
+    {
+        var player = WaterPlayer(CollisionData.WATER, "x1-strict");
+        for (int y = 32; y < 128; y += 16)
+            engine.World.ForegroundLayout.AddMap((128, y), CollisionData.WATER);
+        player.Origin = (136, 120);
+        player.ClearFloorContact();
+        player.Fall();
+        player.Tick(alreadyHeld ? Keys.JUMP : Keys.NONE);
+        player.Velocity = (0, 0);
+        // Snes9x, first column. The controller adds its own one-pixel
+        // lift after each player visit, independently of these velocities.
+        foreach (int speed in new[] { 1363, 1330, 1297, 1264, 1231, 1198, 1165, 1132, 1099, 1066 }.Take(duration))
+        {
+            player.GrantWhirlpoolJump();
+            var before = player.Origin;
+            player.Tick(Keys.JUMP);
+            if (alreadyHeld)
+            {
+                Assert.True(player.Falling);
+                Assert.True(player.Velocity.Y >= 0);
+                return;
+            }
+            Assert.Equal(FixedSingle.FromSubpixels(-speed), player.Velocity.Y);
+            Assert.Equal(before.Y - FixedSingle.FromSubpixels(speed == 1363 ? 0 : speed), player.Origin.Y);
+            player.Origin -= (0, 1);
+        }
+        player.GrantWhirlpoolJump();
+        var release = player.Origin;
+        player.Tick(Keys.NONE);
+        Assert.True(player.Falling);
+        Assert.Equal(release.Y + FixedSingle.FromSubpixels(64), player.Origin.Y);
+    }
+
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public void WhirlpoolContactPermitsOneAirborneJumpOnTheNextPlayerVisit(bool immediate)

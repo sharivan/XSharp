@@ -2327,3 +2327,42 @@ compilações de DX9 e Render.Tests terminaram sem erros.
   de 3732. A janela termina em 4145 e o clareamento das 256 cores
   prossegue. A preparação não carrega toda a arte da batalha anterior.
   A comparação não certifica os pixels dos efeitos do vírus.
+
+## Launch Octopus, recifes, explosões e colunas de água
+
+- **B289, rampa entre os corais.** Duas passagens controladas no Snes9x
+  em (2525,449) mostraram BG2 em (1262,753). Os desenhos dos dois planos
+  conferiram com a VRAM. A cor 85 da paleta era $7AD6. No motor, ao passar
+  de 2382 para 2385, o último dos cinco geradores de Sea Attacker trocava
+  a paleta para 1. O tipo 1, efeito $17, usa o grupo de efeitos pequenos
+  e cria uma bolha. O tipo 2, evento $17, muda a paleta em X=3712.
+  X1OctopusRippleTests percorre os cinco geradores e X1OceanBackgroundTests
+  verifica a troca no ponto correto.
+- **Anglerge.** As duas salas pedem explosões a cada oito atualizações,
+  de 104 a 216 no ensaio de test_x1_anglerge_drops. São 15 pedidos,
+  sujeitos à disponibilidade de efeitos. As três leituras aleatórias
+  por pedido precedem a geração dos itens. O teste de Utuboros verifica
+  separadamente a cabeça e os segmentos.
+- **Redemoinho.** No Snes9x com a fase e o checkpoint 1 preparados, a
+  derrota do segundo Anglerge antecipada e X posicionado na coluna 4592,
+  a primeira visita de contato ocorreu em 2575. Depois disso o controle
+  de posição foi liberado. A queda em água soma 33/256 antes de a coluna
+  levantar X um pixel e zerar a queda. A pressão em 2587 mudou a ação de
+  8 para 6 com velocidade de subida 1363/256. De 2588 a 2596 a velocidade
+  caiu de 1330 para 1066 em passos de 33. Y passou de 538+107/256 antes
+  do toque a 486+77/256 após dez quadros. Em 2597 o botão solto devolveu
+  X à queda. Duas execuções produziram os mesmos registros e imagens
+  da janela. O teste do jogador separa a velocidade do salto do pixel
+  de deslocamento da coluna. O teste de CPU em test_x1_bank81_successors
+  verifica o contato e a tentativa fora da coluna.
+- **Soltura do pulo.** Um segundo ensaio com o botão por um único quadro
+  terminou em Y=536+171/256 na soltura. Com dez quadros terminou em
+  485+141/256. Mesmo sem novo contato, $81:84F2 entra na queda por
+  $81:9658 e $81:8542. A primeira atualização usa 64/256 e a próxima
+  usa 33/256. A correção fica no perfil x1-strict. test_x1_launch_ocean
+  separa as escritas do jogador e da coluna nas duas durações.
+- **Conferência no pacote da fase.** No ensaio de dez quadros, os 24 pares
+  de posição e velocidade verticais de X conferiram em 1/256 de pixel
+  entre o motor e o Snes9x, desde onze quadros antes do salto
+  até a terceira visita com o botão solto. X1WhirlpoolStageTests guarda
+  os dois casos de duração. O recorte não mede a paridade da fase inteira.

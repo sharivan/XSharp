@@ -5374,9 +5374,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             blockedUp = false;
         bool grounded = landed && !(immediateWalkingJump && jumping && jumpingFrames == 1);
         Vector motion;
-        if (Falling && x2FallInitializedThisStep && (x2LineWaterGravity ?? Underwater))
+        bool x1AscentExit = releasedAscentThisStep && Physics is StrictMegaManXPhysicsProfile;
+        if (Falling && (x1AscentExit || x2FallInitializedThisStep) && (x2LineWaterGravity ?? Underwater))
         {
-            // $08:98B5 calls $08:BE74 for action $08. Its $06:AE75 record
+            // X1 $81:84F2 calls $81:9658 and enters $81:851D. The fall
+            // initializer at $81:8542 reloads +$1E = $40 for this visit.
+            // X2 $08:98B5 calls $08:BE74 for action $08. Its $06:AE75 record
             // loads zero speed and +$1E = $40 before water writes the next
             // gravity value, so only the entry step uses ordinary gravity.
             motion = IntegrateGravityStep(grounded, blockedUp, Physics.Gravity, NormalizeDownwardRemainder);
