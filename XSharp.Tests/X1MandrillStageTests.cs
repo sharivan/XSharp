@@ -6,6 +6,7 @@ using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Games;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Enemies.DigLabour;
 using XSharp.Engine.Players;
@@ -179,7 +180,9 @@ public sealed class X1MandrillStageTests
 
         if (lethal)
         {
+            for (int t = 213; t <= 428; t++) stage.Tick();
             CheckRematchDefeat(stage, boss, raster);
+            CheckRematchExit(stage, boss, raster);
             return;
         }
 
@@ -210,32 +213,53 @@ public sealed class X1MandrillStageTests
     // linux_x1_boss_entry.py --rematch-armor. Native $1F99 uses bit 1
     // for the arms and bit 2 for the chest, unlike the equipment enum.
     [Theory]
-    [InlineData(ArmorParts.Helmet, 433, 532,
+    [InlineData(ArmorParts.Helmet, 433, 532, 1607,
         "B3BDDFE9B9880C079DA48111B709C08F39CAA2025543C67382016A887DCA863B",
         "25F4298653B9AA4D00C700945EDC75B9A71EDB391133F403170DB52C8F3E601E")]
-    [InlineData(ArmorParts.Arms, 434, 533,
+    [InlineData(ArmorParts.Arms, 434, 533, 1607,
         "40546642B0986D7F3FCC82E87A7999FE39EE5785B2413D5D43365F2CA1A2190E",
         "E957BA1FE273068E173597304BC06EC2A3397A4D5287FD01FB2BE9EB9A7A5448")]
-    [InlineData(ArmorParts.Legs, 434, 533,
+    [InlineData(ArmorParts.Helmet | ArmorParts.Arms, 434, 533, 1607,
         "40546642B0986D7F3FCC82E87A7999FE39EE5785B2413D5D43365F2CA1A2190E",
-        "C5D0EC52270E038C798675CD8F6F437A0E2C850D557EAB61115F71B490F55B87")]
-    [InlineData(ArmorParts.Body, 437, 612,
+        "94CBF54CBF6753DA7870071E3F3122B3521079F5044369061BA88E5C05BECB90")]
+    [InlineData(ArmorParts.Body, 437, 612, 1604,
         "069A82173327CB34218FFCC44867BF27381D1D0A741A839C6DB03EFA9D612B8A",
         "F35173C83702EAFCF1A9A88974326C40269F81BEF249BD54E644F5185B68FF80")]
-    [InlineData(ArmorParts.Helmet | ArmorParts.Arms | ArmorParts.Body | ArmorParts.Legs, 436, 612,
-        "79ED183D21BFF1271D1B63861B8CC36A0176B6112811C090EB7270C399228CDD",
-        "1A4A085FD7CBA083CFFDD8002BEE0D90A53E9EA9C1CEF16E3089E67187665EC6")]
-    [InlineData(ArmorParts.Body | ArmorParts.Helmet, 437, 612,
+    [InlineData(ArmorParts.Body | ArmorParts.Helmet, 437, 612, 1604,
         "069A82173327CB34218FFCC44867BF27381D1D0A741A839C6DB03EFA9D612B8A",
         "04C02C929B87F5A881D4CBE88C40CDCB7A3111C86ECB77E5BEA640EFA33209A1")]
-    [InlineData(ArmorParts.Body | ArmorParts.Arms, 437, 612,
+    [InlineData(ArmorParts.Body | ArmorParts.Arms, 437, 612, 1604,
         "68A4D5642A73CCAAB6887772AD887D84002E9B7B4BB28016F7EC46ABA44DB0F0",
-        "AAAAFE355908C64F44FD2E897FCEB608E6EB41D48F543306D0CC3312A2D98D81")]
-    [InlineData(ArmorParts.Body | ArmorParts.Legs, 436, 611,
+        "AAAAFE355908C64F44FD2E897FCEB608E6EB41D48F543306D0CC3312A2D98D81", 1129)]
+    [InlineData(ArmorParts.Helmet | ArmorParts.Arms | ArmorParts.Body, 437, 612, 1604,
+        "069A82173327CB34218FFCC44867BF27381D1D0A741A839C6DB03EFA9D612B8A",
+        "F9B02CC47269218B888C28258DE5286DEBE8408FA53A1718B727686FDE392D15")]
+    [InlineData(ArmorParts.Legs, 434, 533, 1607,
+        "40546642B0986D7F3FCC82E87A7999FE39EE5785B2413D5D43365F2CA1A2190E",
+        "C5D0EC52270E038C798675CD8F6F437A0E2C850D557EAB61115F71B490F55B87")]
+    [InlineData(ArmorParts.Helmet | ArmorParts.Legs, 434, 533, 1607,
+        "40546642B0986D7F3FCC82E87A7999FE39EE5785B2413D5D43365F2CA1A2190E",
+        "325645C7A55ECD4375272B14F1ED58C6A647C018C807AD2C8827E7D6C6E0D053")]
+    [InlineData(ArmorParts.Arms | ArmorParts.Legs, 434, 533, 1607,
+        "B3BDDFE9B9880C079DA48111B709C08F39CAA2025543C67382016A887DCA863B",
+        "C1A1BB15957E74EC56B7DAA6B0F4FB5810BCB9A881ED5E49682BFA4E6DFCEAAC", 1129)]
+    [InlineData(ArmorParts.Helmet | ArmorParts.Arms | ArmorParts.Legs, 434, 533, 1607,
+        "B3BDDFE9B9880C079DA48111B709C08F39CAA2025543C67382016A887DCA863B",
+        "64CD6A45B129954A30822F5BA0F865E9BDB20424A1FB12585B823C56F6D872B0", 1129)]
+    [InlineData(ArmorParts.Body | ArmorParts.Legs, 436, 611, 1604,
         "2A113D68BBFF96F5604FF068A9B5FC9AC4C629FD999A144279BDD0EB54E8CF61",
-        "4089118B3C3223161734CF4F57249264FD34747EFD7A948AD9F0421E13B8C906")]
+        "4089118B3C3223161734CF4F57249264FD34747EFD7A948AD9F0421E13B8C906", 1129)]
+    [InlineData(ArmorParts.Helmet | ArmorParts.Body | ArmorParts.Legs, 436, 611, 1604,
+        "2A113D68BBFF96F5604FF068A9B5FC9AC4C629FD999A144279BDD0EB54E8CF61",
+        "13E855245B05FC11812429450C3D3BA572D3589A0A53F21F9CC634CA04851051", 1129)]
+    [InlineData(ArmorParts.Arms | ArmorParts.Body | ArmorParts.Legs, 434, 610, 1606,
+        "BBEB0E964A4E434F3EAFD07177FB3073F9842ED32C750E91D4D065117D8BC6A2",
+        "AD3EEA7134D985CB669EDADBED96D8FF18271F343AA77C595C614D536B994C3F", 1129, 1132, 1134, 1139, 1143)]
+    [InlineData(ArmorParts.Helmet | ArmorParts.Arms | ArmorParts.Body | ArmorParts.Legs, 436, 612, 1604,
+        "79ED183D21BFF1271D1B63861B8CC36A0176B6112811C090EB7270C399228CDD",
+        "1A4A085FD7CBA083CFFDD8002BEE0D90A53E9EA9C1CEF16E3089E67187665EC6", 1129, 1133, 1138)]
     public void EquippedRematchUsesTheOriginalContactAndRecoil(ArmorParts parts, int first, int last,
-        string expected, string screen)
+        int fadeIn, string expected, string screen, params int[] heldFrames)
     {
         using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true)
             { ProfileOverride = PlayerProfile.X1Strict };
@@ -245,14 +269,11 @@ public sealed class X1MandrillStageTests
         game.EquipArmor(ArmorLoadout.FromParts(parts, OriginalGame.X1));
         var boss = Assert.Single(game.Entities.OfType<Mandrill>());
         using var pixels = new MandrillPixels(game, raster);
-        bool chest = parts.HasFlag(ArmorParts.Body);
-        bool extraRefresh = chest && (parts & (ArmorParts.Legs | ArmorParts.Arms)) != 0;
-        bool full = parts == (ArmorParts.Helmet | ArmorParts.Body | ArmorParts.Arms | ArmorParts.Legs);
-        for (int n = 686; n <= (chest ? 1604 : 1607); n++)
+        for (int n = 686; n <= fadeIn; n++)
         {
             // The video clock advances during equipment transfers.
             // Only send the next pad input on an actual player visit.
-            if (extraRefresh && n == 1129 || full && n is 1133 or 1138) continue;
+            if (Array.IndexOf(heldFrames, n) >= 0) continue;
             stage.Tick(FortressInput(n));
             if (n == 953) game.RNG.UpdateSeed(63635);
         }
@@ -292,30 +313,82 @@ public sealed class X1MandrillStageTests
         _ => Keys.NONE
     };
 
+    [Fact]
+    public void IdleColumnsMatchAllFifteenEquippedOamRecords()
+    {
+        // n2053, in ascending order of the original $1F99 equipment byte.
+        using var rows = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        Span<byte> line = stackalloc byte[40];
+        for (int mask = 1; mask < 16; mask++)
+        {
+            var parts = ArmorParts.None;
+            if ((mask & 1) != 0) parts |= ArmorParts.Helmet;
+            if ((mask & 2) != 0) parts |= ArmorParts.Arms;
+            if ((mask & 4) != 0) parts |= ArmorParts.Body;
+            if ((mask & 8) != 0) parts |= ArmorParts.Legs;
+            var equipment = ArmorLoadout.FromParts(parts, OriginalGame.X1);
+            Assert.Equal(0, X1DefeatScanlines.IdleColumns(-25, equipment));
+            Assert.Equal(0, X1DefeatScanlines.IdleColumns(16, equipment));
+            for (int y = 0; y < line.Length; y++)
+                line[y] = (byte)X1DefeatScanlines.IdleColumns(y - 24, equipment);
+            rows.AppendData(line);
+        }
+        Assert.Equal("EBEFC5316DD710D33434E7D29124B8C3B535D3CCF6E0CB649AD98E10AA76B157",
+            Convert.ToHexString(rows.GetHashAndReset()));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void EquippedPilotOccupiesColumnsDuringTheRematchExplosions(bool chest)
+    {
+        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true)
+            { ProfileOverride = PlayerProfile.X1Strict };
+        var game = stage.Game;
+        var raster = X2StageRaster.Attach(game);
+        stage.LoadX1(11, 2, levelTest: true);
+        var parts = ArmorParts.Helmet | ArmorParts.Arms | ArmorParts.Legs;
+        if (chest) parts |= ArmorParts.Body;
+        game.EquipArmor(ArmorLoadout.FromParts(parts, OriginalGame.X1));
+        var boss = Assert.Single(game.Entities.OfType<Mandrill>());
+        using var pixels = new MandrillPixels(game, raster);
+        // $1F99 = 11 or 15. The extra refreshes precede FadeIn.
+        for (int n = 686; n <= (chest ? 1604 : 1607); n++)
+        {
+            if (n == 1129 || chest && n is 1133 or 1138) continue;
+            stage.Tick(FortressInput(n));
+            if (n == 953) game.RNG.UpdateSeed(63635);
+        }
+        Assert.Equal(Phase.FadeIn, boss.Control.State);
+        for (int t = 2; t <= (chest ? 428 : 429); t++) stage.Tick();
+        CheckRematchDefeat(stage, boss, raster);
+    }
+
     private static void CheckRematchDefeat(PackagedStage stage, Mandrill boss, X2StageRaster raster)
     {
         var game = stage.Game;
-        for (int t = 213; t <= 428; t++) stage.Tick();
+        var parts = game.PlayerArmorEquipment.Parts;
+        bool leap = (parts & ArmorParts.Body) != 0;
         using var seeds = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         using var screen = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         Span<byte> seed = stackalloc byte[2];
 
         // --rematch-defeat fires on the first playable visit. Set only HP
         // immediately before contact and keep the checkpoint random stream.
-        for (int t = 429; t <= 956; t++)
+        for (int t = 0; t < 528; t++)
         {
-            if (t == 452)
+            if (t == 23)
             {
                 Assert.Equal(32, boss.Control.Health);
                 typeof(SparkMandrillControl).GetProperty("Health")!.SetValue(boss.Control, 1);
                 boss.Health = 1;
             }
-            stage.Tick(t == 429 ? Keys.SHOT : Keys.NONE);
-            Assert.Equal(unchecked((byte)(70 + t - 429)), game.Player.X1LogicCounter);
-            if (t is 452 or 453)
+            stage.Tick(t == 0 ? Keys.SHOT : Keys.NONE);
+            Assert.Equal(unchecked((byte)((leap ? 64 : 70) + t)), game.Player.X1LogicCounter);
+            if (t is 23 or 24)
             {
                 Assert.Equal(Phase.Defeat, boss.Control.State);
-                Assert.Equal(t == 452 ? 2 : 0, game.AliveEntities.OfType<MandrillShot>()
+                Assert.Equal(t == 23 && !leap ? 2 : 0, game.AliveEntities.OfType<MandrillShot>()
                     .Count(s => s.Visible && !s.MarkedToRemove));
             }
             BinaryPrimitives.WriteUInt16LittleEndian(seed, game.RNG.Value);
@@ -325,11 +398,14 @@ public sealed class X1MandrillStageTests
             screen.AppendData(rgb);
         }
         Assert.Equal(Phase.Removed, boss.Control.State);
-        Assert.Equal("4A566CEC0A1C18456215AE1F99AF0B91D9D54BA012B73DBE4A7144F2AE8D5EE4",
+        Assert.Equal(leap
+            ? "6CF7B7F89F1ABCA1FF960E9A5AD7D63A307F3AB40D73DD2D650E11C5E25EDD82"
+            : "4A566CEC0A1C18456215AE1F99AF0B91D9D54BA012B73DBE4A7144F2AE8D5EE4",
             Convert.ToHexString(seeds.GetHashAndReset()));
-        Assert.Equal("2D2412C529F74725438CEEC956C3449A9482F32FC783D3818C377E99E75E725C",
+        Assert.Equal(leap ? "5FDD09D3D2D0759E1DC837BE0F7EFCCADAAA28038869CFAD79082A406E5D08CF"
+            : parts != ArmorParts.None ? "6BAABABC017517AD147A987DA77F09B70AA54A2A2DC60E81BF23D1B0646A719D"
+            : "2D2412C529F74725438CEEC956C3449A9482F32FC783D3818C377E99E75E725C",
             Convert.ToHexString(screen.GetHashAndReset()));
-        CheckRematchExit(stage, boss, raster);
     }
 
     private static void CheckRematchExit(PackagedStage stage, Mandrill boss, X2StageRaster raster)

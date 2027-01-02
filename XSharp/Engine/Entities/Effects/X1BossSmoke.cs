@@ -1,5 +1,7 @@
 using System;
+using XSharp.Engine.Content;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -107,6 +109,32 @@ public sealed class X1BossSmoke : X1ExpandingSmoke, IX1GravityPoolEffect
 // Within each effect queue a lower slot loses columns first.
 internal static class X1DefeatScanlines
 {
+    // Offsets are relative to X's origin. The helmet replaces existing
+    // pieces, while the other upgrades add 8x8 objects to the idle pose.
+    internal static int IdleColumns(int y, ArmorLoadout equipment)
+    {
+        int columns = y switch
+        {
+            >= -24 and < -16 => 1,
+            >= -16 and < -8 => 2,
+            >= -8 and < 0 or >= 8 and < 16 => 4,
+            >= 0 and < 8 => 3,
+            _ => 0
+        };
+        if (columns == 0) return 0;
+        if (equipment.Arms?.Game == OriginalGame.X1 && y is >= -4 and < 4)
+            columns += 2;
+        if (equipment.Body?.Game == OriginalGame.X1)
+        {
+            if (y is >= -10 and < -2) columns++;
+            if (y is >= -9 and < -1) columns++;
+            if (y is >= -2 and < 6) columns++;
+        }
+        if (equipment.Legs?.Game == OriginalGame.X1 && y >= 0)
+            columns += y < 8 ? 2 : 4;
+        return columns;
+    }
+
     internal static bool DrawClipped(BaseEngine engine, IRenderTarget target, Animation animation, int slot,
         SpriteSheet.Frame burstFrame = null, Palette? palette = null)
     {
@@ -127,21 +155,14 @@ internal static class X1DefeatScanlines
                 if (burstFrame == null || burst.SubmittedSlot > slot)
                     burst.SubtractTileColumns(top, available);
             }
-            else if (sprite is Player { X1StandPresentation.Image: <= 2 } player &&
-                engine.PlayerArmorEquipment.Parts == Games.ArmorParts.None)
+            else if (sprite is Player { X1StandPresentation.Image: <= 2 } player)
             {
-                // The eight idle pieces precede the boss but follow
-                // the smoke. Even a distant player consumes OBJ columns.
+                // The idle pieces precede the boss but follow the effects.
+                // Even a distant player consumes OBJ columns.
                 int offset = top - player.PixelOrigin.Y.Floor();
+                var equipment = engine.PlayerArmorEquipment;
                 for (int y = 0; y < available.Length; y++)
-                    available[y] -= (offset + y) switch
-                    {
-                        >= -24 and < -16 => 1,
-                        >= -16 and < -8 => 2,
-                        >= -8 and < 0 or >= 8 and < 16 => 4,
-                        >= 0 and < 8 => 3,
-                        _ => 0
-                    };
+                    available[y] -= IdleColumns(offset + y, equipment);
             }
             else if (burstFrame == null && sprite is X1BossSmoke puff && puff.NativeSlot > slot)
             {

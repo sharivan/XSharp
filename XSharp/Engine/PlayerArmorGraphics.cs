@@ -386,10 +386,11 @@ public abstract partial class BaseEngine
                         if (game == OriginalGame.X2 && x2Colors != null && image >= 0)
                             RestoreX2ArmorContours(layer, image, part);
                         if (game == OriginalGame.X1 && part == ArmorParts.Body && x1Stand is { Count: > 84 } &&
-                            (frame == x1Stand[0] || frame == x1Stand[80] || frame == x1Stand[84]))
+                            (frame.SourceBox == x1Stand[0].SourceBox || frame.SourceBox == x1Stand[80].SourceBox ||
+                             frame.SourceBox == x1Stand[84].SourceBox))
                         {
-                            // The idle arm tile covers the inner edge of the chest.
-                            // With both upgrades, let the underlying arm show here.
+                            // Repeated blink cycles reuse the same cells in distinct
+                            // frames. The arm covers the chest seam in every cycle.
                             var joined = AddArmorAtlasLayer(armor, game, box, frame.Hitbox, x2Colors);
                             RestoreX1Contour(joined, (-3, -4, 0), (-2, -4, 0), (-3, -3, 0), (-2, -2, 0));
                             layers.Add((ArmorParts.Arms | ArmorParts.Body, game), joined);
