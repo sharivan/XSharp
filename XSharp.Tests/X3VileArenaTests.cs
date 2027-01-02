@@ -36,6 +36,9 @@ public sealed class X3VileArenaTests
         for (int i = 0; i < 480 && game.Player is not { Alive: true, InputLocked: false }; i++) stage.Tick();
         var player = game.Player;
         Assert.True(player.Alive);
+        Assert.True(game.LevelAssetsPrecached);
+        Assert.True(game.CanSpawnOptionalEntity(typeof(VileShaftRock)));
+        Assert.True(game.CanSpawnOptionalEntity(typeof(VileRockFragment)));
         var lifts = game.Entities.OfType<VileLift>().ToArray();
         Assert.Equal(2, lifts.Length);
         foreach (var lift in lifts)

@@ -40,7 +40,7 @@ internal sealed class VileShaftRock : Enemy, INativeProjectileContact
     protected override byte? OriginalObjectQueue => 4;
 
     [Precache]
-    internal new static void Precache() { }
+    internal new static void Precache() => Engine.PrecacheEntityAssets<VileRockFragment>();
 
     internal static void RequestGenerator(VileLift parent, Vector home)
     {

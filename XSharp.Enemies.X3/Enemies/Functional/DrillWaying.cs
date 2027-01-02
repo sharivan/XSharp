@@ -8,6 +8,7 @@ using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
+using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -36,6 +37,7 @@ public sealed class DrillWaying : ContentEnemy
     private EntityReference<DrillWayingPart> hub, bit, shaft;
     private int age, remaining, step, spinFrame, shaftTicks, returnTicks;
     private FixedSingle homeY;
+    [XSharp.Serialization.NamedSnapshotOnly] internal int? CeilingEdge;
 
     [Precache]
     internal static void Precache()
@@ -49,6 +51,7 @@ public sealed class DrillWaying : ContentEnemy
     {
         base.OnSpawn();
         hub = bit = shaft = null;
+        CeilingEdge = null;
         age = remaining = step = spinFrame = shaftTicks = returnTicks = 0;
         ready = showParts = shaftLocked = shaftStopped = false;
         phase = Phase.Attach;
@@ -245,6 +248,10 @@ public sealed class DrillWaying : ContentEnemy
             var probe = tip.Origin + (0, -7) + Consts.WORLD_OFFSET;
             var tile = Engine.World.ForegroundLayout.GetMapFrom(probe);
             if (((byte) (tile?.CollisionData ?? CollisionData.NONE) & 0x7F) == 0) return;
+            // The seven remaining 2px steps embed the drill in the
+            // ceiling. Keep that motion and mask only the buried pixels.
+            if (tile.CollisionData.IsSolidBlock())
+                CeilingEdge = (Functions.GetMapBoundingBoxFromPos(probe).Bottom - Consts.WORLD_OFFSET.Y).Floor();
             DrillWayingEffect.Emit(tip, ceiling: true);
             step = 2;
             remaining = 7;
@@ -328,6 +335,18 @@ public sealed class DrillWayingPart : ContentEnemy, INativeProjectileContact, IP
     }
 
     internal void FinishCollapse() => finishCollapse = true;
+
+    internal int BuriedRows(int top, int height) => Owner?.Target?.CeilingEdge is int edge
+        ? System.Math.Clamp(edge - top, 0, height) : 0;
+
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        var frame = animation.CurrentFrameBoundingBox;
+        int skip = Engine.Editing ? 0 : BuriedRows((animation.DrawOrigin.Y + frame.Top).Floor(), frame.Height.Floor());
+        if (skip == 0) base.RenderAnimation(target, animation);
+        else if (skip < frame.Height)
+            animation.RenderRegion(target, new Box(0, skip, frame.Width, frame.Height - skip));
+    }
 
     protected override void UpdateController()
     {

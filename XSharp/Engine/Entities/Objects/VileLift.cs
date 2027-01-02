@@ -29,6 +29,7 @@ public sealed class VileLift : Sprite, IPlayerSolidContactSource
     {
         Engine.PrecacheVileLift();
         Engine.PrecacheCrawfishDebris();
+        Engine.PrecacheEntityAssets<VileShaftRock>();
     }
 
     protected override void OnCreate()

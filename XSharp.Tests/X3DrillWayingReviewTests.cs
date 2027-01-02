@@ -231,6 +231,10 @@ public partial class CommonEnemyIntegrationTests
         StepDrillWaying(body, 7);
         Assert.Equal(61, bit.Origin.Y.Floor());
         Assert.Equal(77, hub.Origin.Y.Floor());
+        Assert.Equal(80, body.CeilingEdge);
+        Assert.Equal(16, bit.BuriedRows(53, 16));
+        Assert.Equal(11, hub.BuriedRows(69, 16));
+        Assert.Equal(0, shaft.BuriedRows(80, 16));
         Assert.Equal(16, shaft.CurrentAnimation.CurrentFrame);
         StepDrillWaying(body, 47);
         Assert.False(bit.MarkedToRemove);
