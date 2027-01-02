@@ -132,6 +132,35 @@ class MountedWeapons(unittest.TestCase):
                 self.assertEqual(p.word(0x476), {2: 0x52F1, 4: 0x03D6, 16: 0x6F91}[selected])
             x1._world(p, t)
 
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X1"), "Requires X1 USA")
+    def test_x1_all_ride_armor_selectors_including_depleted_shield(self):
+        _, _, forks, _ = x1.boarding_trace(load_game("X1"), save=(162,))
+        pilot = (0x40C4, 0x2168, 0x1541, 0x209A, 0x0074, 0x3CCE, 0x014F, 0x2908, 0x79C7)
+        fills = (0x6E9F, 0x52F1, 0x03D6, 0x621F, 0x39FF, 0x7699, 0x2FFC, 0x66D4, 0x6F91)
+        for shoulder, step in ((16, 1), (32, -1)):
+            p = deepcopy(forks[162])
+            p.put(0x1F12, 4)
+            for i in range(1, 9):
+                p.put(0x1F86 + 2*i, 0x40 if i == 3 else 0x4E)
+            for tick, held in enumerate((shoulder, 0) * 9):
+                x1._begin(p, 162 + tick, held)
+                x1._player(p, 162 + tick)
+                p.run(0x8199C9, limit=9000)
+                i = (step * (tick // 2 + 1)) % 9
+                self.assertEqual((p.word(x1.V + 2), p.word(x1.P + 2)), (0x102, 0x12C))
+                self.assertEqual(p.byte(x1.P + 0x33), 2*i)
+                self.assertEqual((p.word(0x432), p.word(0x476)), (pilot[i], fills[i]))
+                q = meter(p, 0x80D90B)
+                if i:
+                    base = [0x5018, 0x3620]
+                    middle = ([0x4018, 0x3682, 0x3018, 0x3682, 0x2018, 0x3682] if i == 3 else
+                              [0x4018, 0x3680, 0x3418, 0x3680, 0x2418, 0x3682])
+                    expected = base + middle + [0x1818, 0x3682, 0x0818, 0x3684]
+                else:
+                    expected = [0xE000, 0] * 6
+                self.assertEqual([q.word(a) for a in range(0x71C, 0x734, 2)], expected)
+                x1._world(p, 162 + tick)
+
     @unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X2"), "Requires X2 USA")
     def test_x2_rabbit(self):
         for helmet in (False, True):
