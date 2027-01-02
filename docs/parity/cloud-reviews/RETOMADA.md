@@ -16,6 +16,12 @@ Os itens 22 a 25 cobrem o contra-ataque de Armadillo, a derrota de Mandrill,
 os sensores de Sigma III e as poses de atordoamento nos quatro perfis.
 Ver [Mandrill e veículos](prioridades-2027-01-02.md#mandrill-e-veículos-em-0201) para a nova validação de B321–B323 e B238–B243.
 Ver também as [barras de armas, a rampa e o motor](prioridades-2027-01-02.md#barras-de-armas-rampa-e-motor-em-0201) e a composição da entrada de Mandrill.
+A [entrada do chefe](prioridades-2027-01-02.md#b73-e-b76--da-porta-até-o-segundo-impacto)
+e o [percurso da Rabbit](prioridades-2027-01-02.md#b238-b240-e-b241--da-largada-ao-fundo-do-poço)
+registram os avanços em B73, B76, B238, B240 e B241.
+A [primeira viagem em Ostrich](prioridades-2027-01-02.md#b242-e-b243--primeira-viagem-em-ostrich)
+isola a entrada de inimigos, o contato do Crash Roader e a resposta
+do evento 55. Retomar B243 nesses três pontos.
 Retomar as verificações pendentes na ordem de envio, antes das demos.
 A meta segue ativa com publicação de hora em hora no início da hora UTC.
 

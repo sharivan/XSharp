@@ -694,3 +694,155 @@ As três partes terminaram sem falhas. Com as últimas mudanças, passaram
 249 testes dirigidos em Release. A seleção inclui as duas paredes,
 a fase de Gator e as regressões de dash, de caminhada e de agarrões.
 Repetir o conjunto completo depois da publicação.
+
+## B73 e B76 · da porta até o segundo impacto
+
+Depois da publicação das 05h UTC (`0b833d870` e `cc7e7a0`), passaram
+27.861 testes em Release. Seis dependiam de material externo. Os 5.202
+arquivos da pesquisa coincidiam nos dois repositórios.
+
+* **B73.** O desvio de um pixel veio do primeiro golpe. O XSharp usava
+  a fração de X para decidir o lado do recuo. A [sonda de contato](../../../tools/parity/test_x2_snail_capture.py)
+  variou a distância inteira entre −1 e +1 e a fração entre 0, 47
+  e 255. No empate a CPU aplica o golpe da direita. A saúde muda em
+  2592, o impulso começa em 2593. Mantendo a esquerda de 3016 a 3058
+  inclusive, X para em 5554 + 85/256. Foi retirado o ajuste do botão.
+* **B76.** O golpe do próprio chefe sobre o cristal conserva a captura,
+  a orientação e a velocidade nula em 3563. Em 3564 o motor solta X
+  e aplica o recuo. Foi removido o ajuste local da pose. A comparação
+  conjunta de X e Y e das duas velocidades de X em unidades de 1/256,
+  das coordenadas inteiras do chefe, da vida de X e do gerador aleatório
+  confere nas 1.032 visitas de 2535 a 3566, incluindo as duas colisões.
+  Continuam a conferir as 292 contagens de pixels.
+
+A [fase](../../../XSharp.Tests/X2SnailWestWallStageTests.cs) agora importa
+o relógio e a semente uma única vez em 1420, antes de caminhar para a
+porta. Na fase 6 o chefe pede o conjunto 8 e aguarda o fim da transferência
+de gráficos. O teste informa ao motor quando a fila está ocupada e omite
+as visitas sem avanço do relógio. Esses intervalos não são constantes
+de tempo na lógica do chefe. Duas leituras [desde a partida](../../../tools/parity/linux_x2_snail_east.py)
+conferem em modo contínuo e com pausa por quadro. De 1421 a 2534 o
+[teste da CPU](../../../tools/parity/test_x2_snail_east_wall.py) compara
+a posição de X, câmera horizontal, relógio e semente, incluindo também
+as velocidades de X, posição e vida do chefe a partir de 1745. Antes
+disso, entre 1664 e 1744, a CPU conserva 116/256 na velocidade horizontal
+sem mover X e o motor grava zero. O teste não compara a velocidade na porta.
+A liberação do controle ocorre em 2536. Passaram 53 testes de CPU e
+vídeo e cinco testes da sala. Verificar ainda a fila no host real.
+
+## B238, B240 e B241 · da largada ao fundo do poço
+
+As comparações do lote das 05h foram publicadas em `0b833d870` e
+`cc7e7a0`. A regressão de Release imediatamente anterior a este lote
+passou em 27.861 casos, com seis omitidos.
+
+### B238 · descida com gelo
+
+O passo normal recebia mais 80/256 de pixel da regra de rampa seca em
+1821. A [rotina de caminhada](../../../XSharp/Engine/Entities/Player.cs)
+mantém 376/256 no gelo de X2. O deslizamento contribui separadamente.
+A [sonda](../../../tools/parity/test_x2_snail_vehicle.py) confirmou
+a soltura do Speed Burner em (184768, 170052) em unidades de 1/256 de
+pixel. O primeiro passo sem apoio é o de índice 6, um depois do teste
+anterior. Os sete avanços de 2157 são seguidos de 1008 e 2141.
+A [fase](../../../XSharp.Tests/X2SnailSlopeStageTests.cs) compara agora
+dez imagens da aura, além da descida por dash, nos dois alocadores.
+Continua pendente a captura do dispositivo.
+
+### B68, B240 e B241 · percurso contínuo
+
+Com os limites de câmera da fase 6 e o ponto de retorno 0, as duas
+execuções de [linux_x2_snail_east.py](../../../tools/parity/linux_x2_snail_east.py)
+com `--shaft` começam ao ligar o console, sem filme. A única escolha de
+fase e ponto ocorre em 901 e 935. Compare os dois arquivos privados
+`normal/probe.csv` e `paused/probe.csv` com `test_x2_snail_vehicle.py`,
+apontando `XSHARP_TEST_X2_RABBIT_SHAFT` para o diretório pai.
+
+O [teste da fase](../../../XSharp.Tests/X2CrystalBridgeTests.cs) importa
+relógio 221 e semente 62622 uma vez ao fim de READY em 1420. Segura
+direita e aperta salto de 1612 a 1631. Compara em 1.010 quadros de 1421
+a 2430 a posição e a velocidade de X, a posição da Rabbit em unidades de
+1/256 de pixel, vida de X, semente e as duas coordenadas da câmera
+publicadas para os eventos. A sonda isolada a partir de 1913 verifica
+356 visitas do veículo e da ponte, com os limites e o contato fornecidos.
+
+| Quadro | Verificação |
+|---|---|
+| 1664 | O segundo Batton atinge X em (494, 605). X fica com 15 HP. |
+| 1880–1893 | O marcador solicita a Rabbit. A inicialização precede a queda e o contato com o chão. |
+| 1913 | X embarca. A câmera recebe a posição do piloto antes do movimento da máquina. |
+| 2198–2227 | A ponte entra no alcance, o corpo do Refleczer tira dois HP da máquina em 2204 e a ponte dá lugar a 13 fragmentos em 2227. |
+| 2245–2249 | O feixe inicia voo, avança duas vezes e perde a janela de desenho. A rotina de retirada precede a liberação da vaga. |
+| 2251–2253 | A Rabbit pousa em Y 1302. Após o pouso, o efeito central ocupa uma vaga, depois saem as nuvens em (1530, 1330) e (1509, 1330). |
+| 2335–2430 | O feixe removido já não provoca o segundo impacto. O casco mantém 30 HP. |
+
+O teste do pouso limita a folga de dois pixels à leitura dos espinhos
+pela máquina. O tremor alimenta o deslocamento vertical da câmera.
+A CPU e o motor verificam de zero a três vagas para efeitos. Cada
+nuvem aceita consome uma chamada aleatória. O efeito central reserva
+a vaga pelo tempo do script, mas falta a sequência visual independente
+da folha $1E, imagens 36 a 40. A verificação do piloto nos três drivers
+continua pendente.
+
+A rotina de [Batton](../../../XSharp.Enemies.X2/Enemies/Functional/X2BattonBone.cs)
+para o evento $50 usa o contato antes de recalcular o voo. O teste de
+[Fishern](../../../XSharp.Tests/X2FishernStageTests.cs) esperava que X
+saltasse em 148, durante o recuo agora iniciado em 127. Os saltos de
+aproximação em 185 e 267 restabelecem o percurso nos dois alocadores.
+Mantidas as condições para o retorno do peixe e a escalada da parede.
+
+## B242 e B243 · primeira viagem em Ostrich
+
+A nova opção `--chaser` da [captura](../../../tools/parity/linux_x2_snail_east.py)
+seleciona a fase 7 em 901 e o ponto 1 em 945. As duas execuções de 2.430
+quadros, uma contínua e outra com pausa entre quadros, geraram registros
+iguais. Usar `XSHARP_TEST_X2_CHASER_RUN` para esses dois diretórios e
+`XSHARP_TEST_CX4` para o firmware na [regressão](../../../tools/parity/test_x2_chaser_contact.py).
+As execuções medem a lógica e a geometria. Falta ouvir o motor de B242
+junto com a música no dispositivo.
+
+| Quadro | Registro de B243 |
+|---|---|
+| 1420 | X em (576, 5471), relógio 200 e semente 14352. |
+| 1569 | Embarque em (824, 5523) com 10 HP no casco. |
+| 1726 | O primeiro Crash Roader reduz a vida do casco para 8. |
+| 1911 | O segundo contato deixa o casco com 6 HP. X conserva 16 HP. |
+| 2018 | A superfície do evento 55 corrige o casco de Y 5058 para 5049 e grava resposta 1. |
+| 2019–2020 | O veículo entra no estado terminal em (2373, 5051) e X sai em (2377, 5032). |
+
+Há cinco quadros sem avanço do relógio antes do impacto com a estrutura.
+Descontando essas repetições, o XSharp manteve os dois eixos do veículo
+em unidades de 1/256 de pixel de 1487 até 2017. O primeiro dano ocorreu
+em 1727. A semente divergiu nesse instante. O segundo dano ocorreu em
+1911. O veículo passou pelo evento 55 sem contato e só quebrou em X 2531.
+
+**Pendências no motor.** A [leitura da câmera](../native-code/x2/x2-proximity.md)
+começa em Y + 16. O preenchimento inicial do motor começa em Y − 32 e
+ativa o evento 4 em (596, 5342) acima do ponto inicial. Ele deixa frações
+de posição para a vaga reutilizada pelo primeiro Crash Roader. Ao excluir
+os três marcadores acima do ponto inicial na sonda local, a primeira batida passou para 1726. A segunda
+foi para 1912 mesmo com os dois inimigos nas posições esperadas. A [rotina do inimigo](../native-code/x2/x2-actor-crash-roader.md) chama $08:D752 depois do movimento. O casco no motor consulta a caixa do inimigo antes desse avanço.
+
+O [evento 55](../native-code/x2/x2-actor-48.md) precisa de controlador.
+Em 1969, 2018 e 2024, a execução isolada da CPU com o CX4 reproduz os
+13 pares de coordenadas dos segmentos. O teste verifica ainda as duas
+bordas verticais e a mudança de resposta de 1 para 4 no ângulo $01C0.
+
+A sonda da [fumaça de dano](../native-code/x2/x2-pool-f653-31.md) isolou
+o primeiro par de chamadas aleatórias em 1727 e o segundo em 1728.
+O emissor inicial usa a posição anterior ao deslocamento. As emissões
+seguintes usam a posição após o deslocamento. Com todas as vagas ocupadas
+a CPU salta as duas chamadas. O motor ainda precisa dessa emissão.
+
+## Regressão anterior à publicação das 06h UTC
+
+Passaram 27.866 testes de Release, distribuídos entre X2 (4.698), X1 e X3
+(5.365) e demais casos (17.803). Seis testes opcionais foram omitidos.
+A captura de Frost Shield permaneceu idêntica à referência local da
+regressão anterior. Esta repetição não resolve a paridade das 39 demos.
+
+A seleção final de 111 testes da CPU passou. A verificação das leituras
+de fragmentos detectou seis arquivos de origem alterados. Reexecutadas
+as sete rotas, o conteúdo das 229 leituras e dos 624 controles continuou
+igual. Apenas as seis assinaturas de origem mudaram no [registro](../native-x2-fragment-reads/x2.json).
+O inventário de 484 IDs e os índices das três CPUs continuam na auditoria.
