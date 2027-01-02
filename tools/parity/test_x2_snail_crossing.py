@@ -8,7 +8,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from annotated_routines import load_game
 from native_probe import M, X
-from test_x2_snail_capture import BODY, PLAYER, FIRST, TRAPS, Watch, after, drain, fork, point, start, visit
+from test_x2_snail_capture import BODY, PLAYER, FIRST, TRAPS, Watch, after, drain, fork, pack, point, start, visit
 
 SIX = tuple(range(FIRST, FIRST+6*64, 64))
 
@@ -141,6 +141,9 @@ class SnailCrossingTests(unittest.TestCase):
                 self.assertEqual((p.word(FIRST+2), p.byte(FIRST+17) & 64, location(p, FIRST), p.byte(FIRST+57)),
                                  (0x104, 64, (5613, 635, 0, 240), 214))
                 self.assertEqual(p.word(FIRST), 0x201 if step < 53 else 0x401)
+            if step >= 52:
+                self.assertEqual(pack(p)[1].get(FIRST),
+                                 (5613, 635, 42, 72, 64, 48, 19) if step <= 53 else None)
         self.assertEqual(p.word(FIRST), 0)
 
     def test_ceiling_keeps_flight_then_floor_starts_script_two(self):
@@ -162,6 +165,9 @@ class SnailCrossingTests(unittest.TestCase):
             if 136 <= step <= 161:
                 self.assertEqual((p.word(FIRST+2), location(p, FIRST), p.byte(FIRST+57)), (0x102, (5406, 701, 0, 80), 106))
                 self.assertEqual(p.word(FIRST), 0x201 if step < 161 else 0x401)
+            if step >= 160:
+                self.assertEqual(pack(p)[1].get(FIRST),
+                                 (5406, 701, 42, 72, 0, 48, 16) if step <= 161 else None)
         self.assertEqual(p.word(FIRST), 0)
         self.assertEqual(ceiling, [*range(36, 52), 53, 54, 56, 58])
 
@@ -175,6 +181,16 @@ class SnailCrossingTests(unittest.TestCase):
             self.assertNotIn(0x08D865, p.trace)
             self.assertNotIn(0x02DA49, p.trace)
             self.assertEqual((p.word(FIRST+2), p.byte(FIRST+57), p.byte(0x1F55)), (action, 240, 0))
+
+    def test_expiring_flight_still_packs_the_last_moved_shot(self):
+        p = isolated(self.initial, FIRST, TRAPS)
+        p.put(FIRST+57, 2)
+        for status, center in ((0x201, (5516, 680)), (0x401, (5511, 679))):
+            scan(p)
+            self.assertEqual(status, p.word(FIRST))
+            self.assertEqual((*center, 42, 72, 0, 48, 0), pack(p)[1][FIRST])
+        scan(p)
+        self.assertNotIn(FIRST, pack(p)[0])
 
     def test_first_overlap_claims_the_latch_and_the_others_still_fly(self):
         for winner in range(3):

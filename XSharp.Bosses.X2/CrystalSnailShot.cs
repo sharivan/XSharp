@@ -240,7 +240,8 @@ public sealed class CrystalSnailShot : Sprite, INativeProjectileContact, ICamera
         PlaceWithoutCollision(CrystalSnail.FromQ8(shot.X, shot.Y));
         Velocity = CrystalSnail.FromQ8(shot.Horizontal, -shot.Upward);
         Direction = shot.Right ? Direction.RIGHT : Direction.LEFT;
-        Visible = shot.State != Phase.Retire;
+        // $0401 still submits the last cell. The next slot visit clears it.
+        Visible = true;
         SetCurrentAnimationByName("Shot", CrystalSnailAnimation.Shot(shot.Script, shot.Age));
         Animating = false;
         if (shot.Sound) boss.PlayCue(0x1D);

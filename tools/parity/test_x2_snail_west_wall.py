@@ -36,6 +36,17 @@ def rgb(value):
     return tuple((c << 3) | (c >> 2) for c in ((value >> offset) & 31 for offset in (0, 5, 10)))
 
 
+def locate(test, image, actor, camera, entries):
+    # Other objects change X's slot even while both poses stay still.
+    rows = tuple(p.entry for p in project("X2", image, [actor], camera, 0))
+    test.assertTrue(rows)
+    matches = [i for i, entry in enumerate(entries) if entry == replace(rows[0], slot=i)
+               and tuple(replace(row, slot=i+j) for j, row in enumerate(rows)) == entries[i:i+len(rows)]]
+    test.assertEqual(1, len(matches))
+    start, = matches
+    return entries[start:start+len(rows)]
+
+
 @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_SNAIL_WEST"),
                      "Set XSHARP_TEST_X2_SNAIL_WEST to the paired BSNES wall capture")
 class SnailWestWall(unittest.TestCase):
@@ -113,16 +124,6 @@ class SnailWestWall(unittest.TestCase):
             fields = line.split("\t")
             self.assertEqual((frame, 1, 0x1318), (int(fields[0]), int(fields[26]), int(fields[27].split(",")[0])))
 
-    def locate(self, image, actor, camera, entries):
-        # Other objects change X's slot even while both poses stay still.
-        rows = tuple(p.entry for p in project("X2", image, [actor], camera, 0))
-        self.assertTrue(rows)
-        matches = [i for i, entry in enumerate(entries) if entry == replace(rows[0], slot=i)
-                   and tuple(replace(row, slot=i+j) for j, row in enumerate(rows)) == entries[i:i+len(rows)]]
-        self.assertEqual(1, len(matches))
-        start, = matches
-        return entries[start:start+len(rows)]
-
     @unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X2"), "Requires X2 USA")
     def test_same_priority_trap_covers_the_player_in_oam_order(self):
         from PIL import Image
@@ -147,8 +148,8 @@ class SnailWestWall(unittest.TestCase):
                     self.assertEqual((5398, 687), (trap.x, trap.y))
                     self.assertEqual((trap.x, trap.y), (player.x, player.y))
                     entries = tuple(unpack(self.paired(f"{frame}-OAM.bin")))
-                    ice = self.locate(image, trap, camera, entries)
-                    body = self.locate(image, player, camera, entries)
+                    ice = locate(self, image, trap, camera, entries)
+                    body = locate(self, image, player, camera, entries)
                     self.assertLess(ice[-1].slot, body[0].slot)
                     self.assertEqual({2}, {e.priority for e in ice + body})
                     vram = self.paired(f"{frame}-VRAM.bin")

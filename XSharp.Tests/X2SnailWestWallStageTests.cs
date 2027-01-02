@@ -11,6 +11,121 @@ namespace XSharp.Tests;
 [Collection("Engine singleton")]
 public sealed class X2SnailWestWallStageTests
 {
+    [Fact]
+    public void EasternTrapMatchesTheColdRouteAfterAligningTheCombatClock()
+    {
+        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true);
+        stage.LoadX2(6, 3);
+        var game = stage.Game;
+        game.StageSize = (256, 224);
+        game.DrawScale = 1;
+        using var trace = new MemoryStream();
+        using var output = new BinaryWriter(trace);
+        CrystalSnailShot trap = null!;
+        for (int n = 1157; n <= 3566; n++)
+        {
+            Keys held = n is >= 1520 and <= 1592 or >= 2400 and < 3016 or >= 3120 ? Keys.RIGHT : Keys.NONE;
+            if (n is >= 3016 and < 3058) held |= Keys.LEFT;
+            if (n is >= 2541 and < 2605 or >= 3016 and < 3059 or >= 3120 and < 3200) held |= Keys.DASH;
+            if (n is >= 2559 and < 2605) held |= Keys.JUMP;
+            // Two video frames repeat without advancing the gameplay clock.
+            if (n is not (3020 or 3127)) stage.Tick(held);
+            // One synchronization after the HUD refill. No actor writes.
+            if (n == 2535) game.RNG.UpdateSeed(29898);
+            if (n is >= 3059 and <= 3102)
+                // Releasing Left one visit early puts X at 5555 instead of the native 5554.
+                Assert.Equal(5555, game.Player.PixelOrigin.X.Floor());
+            if (n < 3268) continue;
+            if (n >= 3564)
+            {
+                Assert.False(game.Player.IsCaptured);
+                Assert.Equal(n <= 3565, trap.Alive && !trap.MarkedToRemove && trap.Visible);
+                if (n == 3565)
+                    Assert.Equal(Phase.Retire, trap.Projectile!.State);
+                if (n > 3564) continue;
+            }
+            var boss = game.Entities.OfType<CrystalSnail>().Single(s => s.Alive);
+            output.Write((ushort)boss.Origin.X.Floor());
+            output.Write((ushort)boss.Origin.Y.Floor());
+            output.Write(game.RNG.Value);
+            var player = game.Player;
+            Assert.Equal(n < 3563 ? 8 : 4, player.Health.Floor());
+            Assert.Equal(n is >= 3271 and <= 3563, player.IsCaptured);
+            if (!player.IsCaptured) continue;
+            Assert.Equal((5609, 687), (player.PixelOrigin.X.Floor(), player.PixelOrigin.Y.Floor()));
+            var shot = Assert.IsType<CrystalSnailShot>(player.CaptureOwner);
+            if (n == 3271)
+            {
+                trap = shot;
+                Assert.Equal((5605, 680), (shot.Origin.X.Floor(), shot.Origin.Y.Floor()));
+                continue;
+            }
+            Assert.Equal(n is >= 3285 and <= 3311 && n % 2 == 1 ? 515 : 512,
+                game.ObserveForegroundScroll().Y.Floor());
+            int exposed = (n - 3271) switch
+            {
+                1 => 273, 2 => 462, 3 => 457, 4 => 510, 5 => 454,
+                6 or 7 => 2, 8 => 305, 9 => 300, <= 27 => 327,
+                290 => 324, 291 => 312, 292 => 287,
+                _ => 339
+            };
+            Assert.Equal(exposed, CheckHeldFrame(game, n - 3271, east: true));
+        }
+        Assert.Equal("1575FF03FC4E713E8F910AB263995A0482100970359607CD36E8E2A6492E555D",
+            Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(trace.ToArray())));
+    }
+
+    [Fact]
+    public void CrystalByTheEastWallAfterTheDive()
+    {
+        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true);
+        stage.LoadX2(6, 3);
+        var game = stage.Game;
+        game.StageSize = (256, 224);
+        game.DrawScale = 1;
+        const int capture = 1754;
+        for (int t = 0; t <= capture + 265; t++)
+        {
+            Keys held = t is >= 377 and <= 449 or >= 1257 ? Keys.RIGHT : Keys.NONE;
+            if (t is >= 1398 and < 1462) held |= Keys.DASH;
+            if (t is >= 1416 and < 1462) held |= Keys.JUMP;
+            stage.Tick(held);
+            if (t < capture)
+            {
+                Assert.False(game.Player.IsCaptured);
+                continue;
+            }
+            int age = t - capture;
+            if (age == 265)
+            {
+                Assert.False(game.Player.IsCaptured);
+                Assert.True(game.Player.TakingDamage);
+                continue;
+            }
+            var shot = Assert.IsType<CrystalSnailShot>(game.Player.CaptureOwner);
+            Assert.Equal((5609, 687), (game.Player.PixelOrigin.X.Floor(), game.Player.PixelOrigin.Y.Floor()));
+            if (t == capture)
+            {
+                Assert.Equal(Phase.Capture, shot.Projectile!.State);
+                Assert.Equal((5598, 676), (shot.Origin.X.Floor(), shot.Origin.Y.Floor()));
+            }
+            else
+            {
+                Assert.Equal(age is >= 14 and <= 40 && age % 2 == 0 ? 515 : 512,
+                    game.ObserveForegroundScroll().Y.Floor());
+                // The other shots and the next dive reach X at different
+                // times than on the cold-boot route. Measure both layers.
+                int scene = CheckHeldFrame(game, age, east: true);
+                Assert.Equal(age switch
+                {
+                    1 => 368, 2 => 474, 3 => 468, 4 => 513, 5 => 507,
+                    6 or 7 => 2, 8 => 350, 262 => 335, 263 => 310, 264 => 271,
+                    _ => 339
+                }, scene);
+            }
+        }
+    }
+
     [Theory]
     [InlineData(325, 1434, 1)]
     [InlineData(363, 1499, 0)]
@@ -128,20 +243,17 @@ public sealed class X2SnailWestWallStageTests
         Assert.Equal(Back(3), Pixel(-13, 0));
     }
 
-    internal static void CheckHeldFrame(BaseEngine game, int age)
+    internal static int CheckHeldFrame(BaseEngine game, int age, bool east = false)
     {
-        // The opening flashes leave most of the player visible. When
-        // pose 10 closes, only two dark pixels of the held cell remain.
-        if (age == 1) CheckTrap(game, 7, 51, 208, 368);
-        if (age is 2 or 3) CheckTrap(game, 8, 51, 85, 474);
-        if (age is 4 or 5) CheckTrap(game, 9, 51, 30, 525);
-        if (age is 6 or 7) CheckTrap(game, 10, 51, 1076, 2);
-        if (age == 8) CheckTrap(game, 11, 51, 502, 350);
-        if (age >= 9) CheckTrap(game, 11, 52, 502, 339);
-    }
-
-    private static void CheckTrap(BaseEngine game, int pose, int image, int crystalPixels, int exposed)
-    {
+        var (pose, image, crystalPixels, exposed) = age switch
+        {
+            1 => (7, 51, 208, 368),
+            2 or 3 => (8, 51, 85, 474),
+            4 or 5 => (9, 51, 30, 525),
+            6 or 7 => (10, 51, 1076, 2),
+            8 => (11, 51, 502, 350),
+            _ => (11, 52, 502, 339)
+        };
         var player = game.Player;
         var crystal = Assert.IsType<CrystalSnailShot>(player.CaptureOwner);
         Assert.True(player.Visible && crystal.Visible);
@@ -158,25 +270,32 @@ public sealed class X2SnailWestWallStageTests
         var shell = Assert.Single(draws, call => ReferenceEquals(crystal.Palette, call.Arguments[1]) &&
             ReferenceEquals(texture, call.Arguments[0]));
         Assert.True(Array.IndexOf(draws, body) < Array.IndexOf(draws, shell));
-        var x = X2IndexedActorPlane.Compose(game, body);
-        var ice = X2IndexedActorPlane.Compose(game, shell);
-        var plane = X2IndexedActorPlane.Compose(game, draws);
+        var camera = game.ObserveForegroundScroll();
+        var x = X2IndexedActorPlane.Compose(camera, [body], null);
+        var ice = X2IndexedActorPlane.Compose(camera, [shell], null);
+        var scene = X2IndexedActorPlane.Compose(camera, draws, null);
+        var plane = east ? X2IndexedActorPlane.Compose(camera, [body, shell], null) : scene;
         Assert.Equal(image == 51 ? 548 : 530, x.Count(p => p != 0));
-        int visible = 0, covered = 0;
+        int visible = 0, covered = 0, inScene = 0;
         for (int i = 0; i < plane.Length; i++)
         {
-            if (x[i] != 0 && ice[i] == 0 && plane[i] == x[i]) visible++;
+            if (x[i] != 0 && ice[i] == 0)
+            {
+                if (plane[i] == x[i]) visible++;
+                if (scene[i] == x[i]) inScene++;
+            }
             if (ice[i] != 0 && plane[i] == ice[i]) covered++;
         }
         Assert.Equal((exposed, crystalPixels), (visible, covered));
         if (pose == 10)
         {
-            int cx = (player.PixelOrigin.X - game.Camera.Left).Floor();
-            int cy = (player.PixelOrigin.Y - game.Camera.Top).Floor();
+            int cx = (player.PixelOrigin.X - camera.X).Floor();
+            int cy = (player.PixelOrigin.Y - camera.Y).Floor();
             int dark = player.Palette.GetColor(15).ToBgra();
             int Column(int offset) => cx + (player.Direction == Direction.RIGHT ? -1 - offset : offset);
-            Assert.Equal(dark, plane[(cy + 12) * 256 + Column(9)]);
-            Assert.Equal(dark, plane[(cy + 13) * 256 + Column(10)]);
+            Assert.Equal(dark, scene[(cy + 12) * 256 + Column(9)]);
+            Assert.Equal(dark, scene[(cy + 13) * 256 + Column(10)]);
         }
+        return inScene;
     }
 }

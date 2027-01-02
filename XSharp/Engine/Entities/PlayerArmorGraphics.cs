@@ -271,7 +271,11 @@ public partial class Player
             // Keep the actor, contact box and the other recoil actions in place.
             Vector? origin = captiveAction == CaptiveAction.Held
                 ? animation.DrawOrigin - (0, heldPose.Image == 0x33 ? 2 : 1) : null;
-            if (RenderX1Cell(animation, target, heldPose.Sequence, heldPose.Index, presentationOrigin: origin))
+            // $08:D969 posts recoil after X has submitted the held cell.
+            // Its facing survives this draw even if the impact turns X.
+            Direction? heldFacing = captiveAction == CaptiveAction.Held && TakingDamage && Physics is MegaManX2PhysicsProfile
+                ? captureDirection : null;
+            if (RenderX1Cell(animation, target, heldPose.Sequence, heldPose.Index, heldFacing, origin))
                 return;
         }
         if (Engine.RenderPlayerPoseEffect(this, animation, target)) return;
