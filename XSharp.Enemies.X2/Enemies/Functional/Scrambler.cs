@@ -75,6 +75,9 @@ public sealed partial class Scrambler : ContentEnemy
         else if (motion != null) Sync();
     }
 
+    internal bool ProbedTerrain => !OnConveyor && motion is { ProbedTerrain: true };
+    public override bool OwnsPlayerCollisionPass => !OnConveyor;
+
     protected override void UpdateController()
     {
         if (OnConveyor)
@@ -87,6 +90,9 @@ public sealed partial class Scrambler : ContentEnemy
         motion.Advance(Engine.Player?.PixelOrigin ?? Origin, insideDrawWindow, allocated, Engine.RNG.NextValue,
             p => Engine.World.ForegroundLayout.GetMapFrom(p + Consts.WORLD_OFFSET)?.CollisionData ?? CollisionData.NONE);
         Sync();
+        // The regular actor pass tests the updated rotor against X's current position.
+        if (Engine.Player is { Alive: true, MarkedToRemove: false, CheckTouchingEntities: true, NoClip: false } player)
+            OnContactDamage(player);
         if (X2ActorCulling.IsOutsideCamera(PixelOrigin.X.Floor(), PixelOrigin.Y.Floor(),
             Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor()))
             Kill();

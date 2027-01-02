@@ -14,7 +14,7 @@ internal enum ScannerPhase
 
 /// <summary>$03:C1D8 and the $03:C70B introduction. Escaping increases
 /// the next search radius. Only a completed player scan changes $1F59.</summary>
-internal sealed partial class TargetingScanner : X2RoomEnemy
+internal sealed partial class TargetingScanner : X2RoomEnemy, IX2ScannerCapture
 {
     internal const string SheetName = "X2.TargetingScanner";
     protected override string Sheet => SheetName;

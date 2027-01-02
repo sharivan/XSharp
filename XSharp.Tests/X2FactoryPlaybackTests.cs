@@ -25,7 +25,7 @@ public sealed partial class NativeEffectLevelTests
 
         // The unrestricted roster starts its third batch earlier. Here the
         // lemon hits an airborne Scrambler and its explosion also runs.
-        int firstTriple = originalSlots ? 7 : 5;
+        int firstTriple = originalSlots ? 7 : 4;
         int explosions = originalSlots ? 0 : 2;
         var impacts = requests.Where(r => r.Command == 0x23).ToArray();
         Assert.Equal(explosions, impacts.Length);
@@ -36,8 +36,8 @@ public sealed partial class NativeEffectLevelTests
         Assert.Equal(shot.Frame + 20, charge.Frame);
         if (!originalSlots)
         {
-            Assert.Equal(shot.Frame + 9, impacts[0].Frame);
-            Assert.Equal(shot.Frame + 10, impacts[1].Frame);
+            Assert.Equal(shot.Frame + 7, impacts[0].Frame);
+            Assert.Equal(shot.Frame + 8, impacts[1].Frame);
         }
 
         int retriggers = 0;
@@ -98,7 +98,10 @@ public sealed partial class NativeEffectLevelTests
         // Wait at entry so it crosses the lemon instead of hitting X before
         // the stationary mix can be sampled. Keep a full 19 belt pulses.
         int start = originalSlots ? 1954 : 1962;
-        for (int tick = 0; tick < start + 152; tick++)
+        // The post-motion rotor contact reaches X two visits earlier.
+        // Both stationary windows still include 19 pulses and six triples.
+        int duration = originalSlots ? 150 : 152;
+        for (int tick = 0; tick < start + duration; tick++)
         {
             // The seven Bar Waying bursts now consume their native random draws.
             // Keep the audio fixture deterministic without changing any requests:
@@ -126,7 +129,7 @@ public sealed partial class NativeEffectLevelTests
             if ((worldX < 5340 && tick % 14 < 5) || tick >= start + 20)
                 keys |= Keys.SHOT;
 
-            if (!originalSlots && tick < 28) keys = Keys.NONE;
+            if (!originalSlots && tick < 31) keys = Keys.NONE;
             if (tick == start)
                 game.NativeSoundRequested += requests.Add;
             stage.Tick(keys);

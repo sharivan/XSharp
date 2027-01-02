@@ -129,8 +129,16 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
         actor.DeathEvent -= ReleaseCameraEnemy;
         if (actor is RideroidG pilot)
             pilot.CameraAdmission = default;
+        // $02:B550 sets +$2F on the first terrain probe. Spotlights
+        // preserve it before the same record can become a falling block.
+        if (actor is Scrambler { ProbedTerrain: true } && enemySlots.UsesNativeSlots &&
+            enemySlots.TryGetOwnedSlot(actor.Index, out _))
+            enemySlots.WriteRetainedByte(actor.Index, 0x2F, 1);
         enemySlots.Release(actor.Index, actor.Origin);
     }
+
+    internal int BlockProbeExtension(Sprite actor) =>
+        enemySlots.UsesNativeSlots && enemySlots.ReadRetainedByte(actor.Index, 0x2F) != 0 ? 0 : 4;
 
     internal bool AllocateEnemySlot(IX2PlacedEnemy actor)
     {
@@ -147,6 +155,12 @@ public sealed partial class X2ActorDispatcher : Entity, ICameraUpdateObserver, I
             enemySlots.TryGetOwnedSlot(actor.Index, out _) && body.NativeControl?.Motion is { } motion)
             enemySlots.WriteRetainedByte(actor.Index, 0x34, motion.ProximityBand);
         enemySlots.Release(actor.Index, actor.Origin);
+    }
+
+    internal void ClearBlockProbe(Sprite actor)
+    {
+        if (enemySlots.UsesNativeSlots)
+            enemySlots.WriteRetainedByte(actor.Index, 0x2F, 0);
     }
 
     internal byte ReadCannonDriverRetainedHealth(Sprite actor)

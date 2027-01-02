@@ -74,6 +74,9 @@ public partial class Player
 
     protected override void AdvanceInvincibility()
     {
+        // The scanner's action $18 holds +$6B until the saved action resumes.
+        if (CaptureOwner is IX2ScannerCapture)
+            return;
         // Strict X1 $0C13 is sampled before decrement. TAScar 636 is
         // protected through actor contact, and recovery at 668 stores 60.
         // X3 $04:8696 also installs the full 60 on the exit dispatch.

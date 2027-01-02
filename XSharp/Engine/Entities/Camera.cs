@@ -7,6 +7,9 @@ using MMXWorld = XSharp.Engine.World.World;
 
 namespace XSharp.Engine.Entities;
 
+/// <summary>The X2 scanner suspends camera tracking and the player's hit timer.</summary>
+public interface IX2ScannerCapture { }
+
 public class Camera : Entity
 {
     private EntityReference focusOn = null;
@@ -571,7 +574,12 @@ public class Camera : Entity
             PreviousScroll += previousX1Impact + previousX1ScrollPulse + new Vector(0, previousVerticalPulse);
             previousX1Impact = Engine.HeadImpactShakeOffset;
         }
-        if (FocusOn != null)
+        if (FocusOn is Player { CaptureOwner: IX2ScannerCapture })
+        {
+            StopMoving();
+            Velocity = Vector.NULL_VECTOR;
+        }
+        else if (FocusOn != null)
             MoveToFocus();
         previousVerticalPulse = 0;
         previousX1ScrollPulse = Vector.NULL_VECTOR;

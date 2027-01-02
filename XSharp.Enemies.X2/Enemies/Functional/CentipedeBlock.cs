@@ -61,13 +61,14 @@ internal sealed class CentipedeBlock : X2RoomEnemy
     protected override byte? OriginalObjectQueue => 6;
     public override byte? OriginalObjectPalette => 5;
     public override byte? OriginalObjectPriority => 2;
+    public override bool InitializeInCurrentUpdate => true;
     public override bool OwnsWeaponCollisionPass => true;
     public override bool OwnsPlayerCollisionPass => true;
 
     private enum Phase { Falling, Landing, Destroyed, Final }
     private Phase phase;
     private EntityReference<CentipedeBlockSource> source = null!;
-    private int step, age;
+    private int step, age, extension;
 
     [Precache]
     internal static void Precache()
@@ -86,6 +87,7 @@ internal sealed class CentipedeBlock : X2RoomEnemy
         child.ReserveLinked();
         child.source = Engine.Entities.GetReferenceTo(owner);
         child.step = speed;
+        child.extension = Dispatcher.BlockProbeExtension(child);
         child.Spawn();
         return true;
     }
@@ -102,9 +104,22 @@ internal sealed class CentipedeBlock : X2RoomEnemy
 
     protected override Box GetHitbox() => new(-16, -16, 32, 32);
 
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        // The item pass allocates before $03:CD6F. The first two movement
+        // steps belong to this update, even though the actor list was frozen.
+        AdvanceBlock();
+    }
+
     protected override void OnThink()
     {
         base.OnThink();
+        AdvanceBlock();
+    }
+
+    private void AdvanceBlock()
+    {
         if (Engine.FreezingSprites || Engine.Player?.CaptureOwner is TargetingScanner) return;
         int x = PixelOrigin.X.Floor();
         var owner = source.Target;
@@ -141,11 +156,12 @@ internal sealed class CentipedeBlock : X2RoomEnemy
         FirstX2Weapon()?.Hit(this);
         if (phase == Phase.Destroyed) return;
         if (Engine.Player is { Alive: true, NoClip: false } player &&
-            Hitbox.RoundOriginToFloor().IsOverlaping(player.Hitbox.RoundOriginToFloor()))
+            TouchesBeforeTerrain(player))
         {
-            var health = player.Health;
             Hurt(player, ContactDamage);
-            if (player.Health != health && player.Health > 0)
+            // $03:CE32 repeats the overlap test when invulnerability
+            // suppresses damage. The block still breaks against a live X.
+            if (player.Health > 0)
             {
                 Shatter();
                 return;
@@ -159,15 +175,27 @@ internal sealed class CentipedeBlock : X2RoomEnemy
         }
     }
 
+    private bool TouchesBeforeTerrain(Player player)
+    {
+        // $03:CE22..CE46 precedes the wall correction. On the way up,
+        // X can touch an incoming block before the previous row pushes him back.
+        var target = player.Hitbox;
+        if (Engine.UpdatePlayerPhysicsBeforeActors)
+            target += player.RequestedPhysicsOrigin - player.Origin;
+        return Hitbox.RoundOriginToFloor().IsOverlaping(target.RoundOriginToFloor(), BoxSide.BORDERS, BoxSide.BORDERS);
+    }
+
     private bool Move(int minimumY)
     {
         Origin += (0, step);
         int y = PixelOrigin.Y.Floor();
         if (y < minimumY) return false;
-        Vector probe = (PixelOrigin.X, y + 16);
+        Vector probe = (PixelOrigin.X, y + 16 + extension);
         if (Engine.World.ForegroundLayout.GetMapFrom(probe + Consts.WORLD_OFFSET)?.CollisionData != CollisionData.SOLID)
             return false;
-        Origin = (Origin.X, ((y + 16) & ~15) - 17);
+        // Floor resolution clears +$2F even if a player hit destroys the block.
+        if (extension == 0) Dispatcher.ClearBlockProbe(this);
+        Origin = (Origin.X, (probe.Y.Floor() & ~15) - 17);
         return true;
     }
 

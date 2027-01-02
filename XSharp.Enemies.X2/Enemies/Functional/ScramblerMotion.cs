@@ -216,8 +216,11 @@ internal sealed class ScramblerMotion
     }
 
     // $06:C175/C17F/C189 share the same terrain probes, separate from the damage zones.
+    internal bool ProbedTerrain { get; private set; }
+
     private void Resolve(Func<Vector, CollisionData> terrain)
     {
+        ProbedTerrain = true;
         int x = Origin.X.Floor(), y = Origin.Y.Floor();
         bool Solid(int px, int py) => terrain((px, py)).IsSolidBlock();
         contact = Direction.NONE;

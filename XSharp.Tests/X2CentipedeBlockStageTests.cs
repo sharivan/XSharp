@@ -10,6 +10,64 @@ namespace XSharp.Tests;
 [Collection("Engine singleton")]
 public sealed class X2CentipedeBlockStageTests
 {
+    [Fact]
+    public void CheckpointOneAlarmsFallingBlocksAndScans()
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        var game = stage.Game;
+        stage.LoadX2(5, 1, levelTest: true, variant: StageVariant.Original);
+        for (int i = 0; i < 500 && game.Player is not { Alive: true, PlayerSpawning: false, InputLocked: false }; i++)
+            stage.Tick();
+        var player = game.Player;
+        var dispatcher = game.Entities.OfType<X2ActorDispatcher>().Single();
+        game.RNG.UpdateSeed(0x634B);
+        dispatcher.AlignLogicClock(0);
+        using var buffer = new MemoryStream();
+        using var writer = new BinaryWriter(buffer);
+        // Raw pad sequence from test_x2_scanner_route. No actor placements
+        // or player corrections are injected after the checkpoint.
+        for (int t = 0; t < 702; t++)
+        {
+            var input = t switch
+            {
+                >= 156 and < 169 => Keys.LEFT,
+                >= 400 and < 1720 when t % 20 != 0 => Keys.RIGHT | Keys.JUMP | Keys.DASH,
+                >= 36 and < 92 or >= 239 and < 263 or >= 320 and < 2025 => Keys.RIGHT,
+                _ => Keys.NONE
+            };
+            stage.Tick(input);
+            var p = player.Origin.RoundToFloor();
+            if (t < 36) continue;
+            var blocks = game.Entities.OfType<CentipedeBlock>()
+                .Where(b => b.Alive && !b.MarkedToRemove)
+                .Select(b => (X: b.PixelOrigin.X.Floor(), Y: b.PixelOrigin.Y.Floor())).Order().ToArray();
+            writer.Write((ushort)p.X.Floor());
+            writer.Write((ushort)p.Y.Floor());
+            writer.Write((ushort)game.Camera.Left.Floor());
+            writer.Write((ushort)game.Camera.Top.Floor());
+            writer.Write(game.RNG.Value);
+            writer.Write((byte)player.Health.Floor());
+            writer.Write(dispatcher.CompletedScans);
+            writer.Write((byte)BleckerSpotlight.AlarmCount(game));
+            writer.Write(dispatcher.CurrentLogicCounter);
+            writer.Write((byte)blocks.Length);
+            foreach (var block in blocks)
+            {
+                writer.Write((ushort)block.X);
+                writer.Write((ushort)block.Y);
+            }
+            if (t == 133) Assert.Equal(15, player.Health.Floor());
+            if (t == 403) Assert.Equal((4240, 1484), Assert.Single(blocks));
+            if (t == 435) Assert.Equal(14, player.Health.Floor());
+            if (t == 447) Assert.Contains((4272, 1727), blocks);
+            if (t == 448) Assert.Contains((4208, 1724), blocks);
+            if (t == 486) Assert.DoesNotContain(blocks, b => b.X == 4272);
+            if (t == 602) Assert.Equal(1, dispatcher.CompletedScans);
+            if (t == 618) Assert.Equal(14, player.Health.Floor());
+        }
+        Assert.Equal("AC101234F1D683EB63010A8008B33E8364A7C623C34FC72AD96523E953C9E031", Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(buffer.ToArray())));
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

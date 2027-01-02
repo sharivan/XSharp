@@ -4,7 +4,9 @@ The long execution starts from the same checkpoint and controls as
 test_x2_scanner_route. Only the explicit controls change the native state during play.
 """
 from collections import Counter
+import hashlib
 import os
+import struct
 from pathlib import Path
 import sys
 import unittest
@@ -125,9 +127,18 @@ class ScannerBlocks(unittest.TestCase):
         frames, first, running = {}, [], {}
         batch = []
         start = held = None
+        trajectory = hashlib.sha256()
 
         def observe(t, p):
             nonlocal start, held
+            # Same projection as X2CentipedeBlockStageTests. Skip the two
+            # implementations' different READY descent windows.
+            if 36 <= t <= 701:
+                blocks = sorted((p.word(a+5), p.word(a+8)) for a in block_slots(p))
+                trajectory.update(struct.pack("<5H5B", *world(p), p.word(0x09D6), p.byte(0x09FF),
+                                              p.byte(0x1F59), p.byte(0x1F57), p.byte(0x09CC), len(blocks)))
+                for x, y in blocks:
+                    trajectory.update(struct.pack("<HH", x, y))
             if t == 0:
                 self.assertEqual((p.byte(OWNER), p.word(OWNER + 10), p.byte(OWNER + 1)), (1, 21, 2))
                 self.assertIn(0x03E944, p.trace)
@@ -209,6 +220,7 @@ class ScannerBlocks(unittest.TestCase):
                  0x03CF10, 0x03CDEC, 0x03E980, 0x03C330, 0x03C52B, 0x03C3CB}
         CHECKS = {0x03E985, 0x03E988, 0x03E9A8, 0x03EA34, 0x03CF26, 0x03CF40}
         _, jobs = route(load_game("X2"), 1655, observe)
+        self.assertEqual(trajectory.hexdigest().upper(), "AC101234F1D683EB63010A8008B33E8364A7C623C34FC72AD96523E953C9E031")
         self.assertEqual(jobs, [(363, 12, 374)])
         # Three later recovery stores clear an already zero alarm. They still execute.
         self.assertEqual(writes, [(186, 1), (227, 2), (259, 3), (260, 4),
