@@ -541,7 +541,9 @@ public sealed class MorphMothControl
                     Horizontal = Upward = AngularSpeed = 0;
                     Adult = true;
                     Shape = Script = 0;
-                    Count = Timer = Recovery = 0;
+                    // $03:B2B7 replaces the shell actor. Its burn sequence
+                    // must not mask hit flashes on the new adult.
+                    Count = Timer = Recovery = burn = 0;
                     State = Phase.RequestMoth;
                     emit?.Invoke(new(Event.ReplaceWithMoth, 0x4B, Health));
                 }

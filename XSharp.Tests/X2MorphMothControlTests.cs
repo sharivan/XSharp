@@ -43,10 +43,10 @@ public sealed class X2MorphMothControlTests
         return body;
     }
 
-    private static MorphMothControl Lift(bool rematch = false)
+    private static MorphMothControl Lift(bool rematch = false, bool weakness = false)
     {
         var body = Fight(rematch);
-        Tick(body, new() { Damage = 21 });
+        Tick(body, new() { Damage = 21, Weakness = weakness });
         Assert.Equal(11, body.Health);
         Tick(body);
         Assert.Equal(Phase.StartChange, body.State);
@@ -64,9 +64,9 @@ public sealed class X2MorphMothControlTests
         return body;
     }
 
-    private static MorphMothControl Flight(bool rematch = false)
+    private static MorphMothControl Flight(bool rematch = false, bool weakness = false)
     {
-        var body = Lift(rematch);
+        var body = Lift(rematch, weakness);
         Repeat(body, 128 + 29 + 120);
         Assert.Equal(Phase.RequestMoth, body.State);
         Assert.Contains(new Signal(Event.Load, rematch ? 1 : 15), Tick(body));
@@ -95,6 +95,22 @@ public sealed class X2MorphMothControlTests
         Assert.Equal(Phase.Sweep, body.State);
         Assert.Equal(5, body.Script);
         return body;
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AdultHitFlashIsNotSuppressedByTheCocoonsLastBurn(bool rematch)
+    {
+        var body = Flight(rematch, weakness: true);
+        Tick(body, new() { Damage = 1, Weakness = true });
+        Assert.Equal(60, body.Recovery);
+        Assert.Equal(5, body.WeaponDamageRow);
+        Assert.False(body.Burning);
+        Repeat(body, 59);
+        Assert.Equal(5, body.WeaponDamageRow);
+        Tick(body);
+        Assert.Equal(0x16, body.WeaponDamageRow);
     }
 
     [Theory]

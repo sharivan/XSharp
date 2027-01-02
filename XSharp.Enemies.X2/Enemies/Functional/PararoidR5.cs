@@ -97,7 +97,7 @@ public sealed class PararoidR5 : ContentEnemy
     }
     protected override void OnContactDamage(Player player)
     {
-        if (!Attached)
+        if (Control?.Motion.ContactSuppressed != true)
             base.OnContactDamage(player);
     }
     protected override Box GetHitbox()

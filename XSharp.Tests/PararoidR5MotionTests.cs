@@ -61,9 +61,9 @@ public sealed class PararoidR5MotionTests
             Assert.InRange(steps, 0, 1);
             if (steps != 0)
                 c.Advance(target, () => unchecked((ushort) draws.Dequeue()["value"]), Terrain);
-            int[] expected = [r["x"], r["y"], r["vx"], r["vy"], r["mode"], r["state"], r["step"], r["anim"], r["timer"], r["pose"] & 127, r["flags"], r["facing"] & 64, r["f38"], r["f39"], r["f3a"]];
+            int[] expected = [r["x"], r["y"], r["vx"], r["vy"], r["mode"], r["state"], r["step"], r["anim"], r["timer"], r["pose"] & 127, r["flags"], r["facing"] & 64, r["f38"], r["f39"], r["f3a"], r["f33"]];
             int[] actual = [c.Origin.X.RawValue>>8,c.Origin.Y.RawValue>>8,unchecked((ushort)(c.Velocity.X.RawValue>>8)),unchecked((ushort)-(c.Velocity.Y.RawValue>>8)),
-                c.Mode,c.Step,c.Substep,c.Animation.ScriptAddress,c.Animation.Remaining,c.Animation.Frame,c.Animation.Flags,c.Facing==Direction.RIGHT?64:0,c.Escape,c.InputClock,c.CollisionPhase];
+                c.Mode,c.Step,c.Substep,c.Animation.ScriptAddress,c.Animation.Remaining,c.Animation.Frame,c.Animation.Flags,c.Facing==Direction.RIGHT?64:0,c.Escape,c.InputClock,c.CollisionPhase,c.ContactSuppressed ? 1 : 0];
             Assert.True(expected.SequenceEqual(actual), $"Frame {frame} expected [{string.Join(',', expected)}] actual [{string.Join(',', actual)}]");
             Assert.Empty(draws);
             previousTick = r["tick"];

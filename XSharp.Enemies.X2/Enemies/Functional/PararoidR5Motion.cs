@@ -54,6 +54,8 @@ internal sealed class PararoidR5Motion
         get; private set;
     }
     internal bool Attached => Mode == 14;
+    // $01:B487 checks +$33 independently of the attachment mode.
+    internal bool ContactSuppressed { get; private set; }
     internal bool ExpandedCollider
     {
         get; private set;
@@ -189,7 +191,8 @@ internal sealed class PararoidR5Motion
 
     private void TryAttach(PararoidR5Target target, Func<ushort> random)
     {
-        if (!target.Eligible || !target.Overlap)
+        ContactSuppressed = target.Eligible && target.Overlap; // $01:B8DA / B8DF
+        if (!ContactSuppressed)
             return;
         InputChoice = (byte) (random() & 6);
         Escape = 0;
@@ -305,6 +308,7 @@ internal sealed class PararoidR5Motion
         }
         else if (Step == 6 && (Animation.Flags & 128) != 0)
         {
+            ContactSuppressed = false; // $01:B84E, first detached landing animation finished.
             ExpandedCollider = false;
             Step = 2;
             Substep = 0;
