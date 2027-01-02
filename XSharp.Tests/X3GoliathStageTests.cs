@@ -81,6 +81,8 @@ public sealed class X3GoliathStageTests
         var game = stage.Game;
         var c = boss.Control;
         var walls = new HashSet<VileMkIIShot>(ReferenceEqualityComparer.Instance);
+        var solid = new Dictionary<VileMkIIShot, XSharp.Math.Fixed.Geometry.Vector>(ReferenceEqualityComparer.Instance);
+        int stationary = 0;
         bool left = false, crossed = false;
         int removed = 0;
         for (int t = 0; t < 950 && !crossed; t++)
@@ -97,7 +99,18 @@ public sealed class X3GoliathStageTests
             foreach (var s in game.Entities.OfType<VileMkIIShot>().Where(s => s.Alive && !s.MarkedToRemove))
             {
                 if (s.Velocity.Y < 0) Assert.True(s.Velocity.X > 0, $"Bomb launched {s.Velocity} facing {boss.Direction}");
-                if (s.Velocity == XSharp.Math.Fixed.Geometry.Vector.NULL_VECTOR && s.Origin.Y == boss.Room.Y + 160) walls.Add(s);
+                if (s.Velocity == XSharp.Math.Fixed.Geometry.Vector.NULL_VECTOR && s.Origin.Y == boss.Room.Y + 160)
+                {
+                    walls.Add(s);
+                    if (solid.TryGetValue(s, out var anchored))
+                    {
+                        Assert.Equal(anchored, s.Origin);
+                        Assert.Equal(43 + 21, s.CurrentAnimation.CurrentFrame);
+                        stationary++;
+                    }
+                    else if (s.CurrentAnimation.CurrentFrame == 43 + 21)
+                        solid.Add(s, s.Origin);
+                }
             }
             foreach (var s in walls.Where(s => !s.Alive || s.MarkedToRemove).ToArray())
             {
@@ -110,6 +123,7 @@ public sealed class X3GoliathStageTests
             }
             crossed = left && c.Phase == VilePhase.Impact && c.X.Floor() == 468;
         }
+        Assert.True(stationary > 15);
         Assert.True(crossed, $"Left {left}, X {c.X}, phase {c.Phase}, timer {c.Timer}");
         Assert.True(removed >= 2);
     }

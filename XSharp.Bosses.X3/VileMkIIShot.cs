@@ -189,7 +189,7 @@ public sealed class VileMkIIShot : Enemy, INativeProjectileContact, IPlayerSolid
                     }
                 }
                 else if (phase == 1 && end) phase = 2;
-                else if (phase == 2)
+                if (phase == 2)
                 {
                     // $05:B65E..B68E tests the live owner distance each
                     // visit. A ram breaks each pillar as it reaches it.
@@ -199,7 +199,10 @@ public sealed class VileMkIIShot : Enemy, INativeProjectileContact, IPlayerSolid
                         Kill();
                         return;
                     }
+                    // The solid branch never calls $04:B94A. Retain pose
+                    // $15 rather than following selector 1's backward jump.
                     wall = X3BossPlatform.Resolve(Origin, Origin, 6, 40);
+                    return;
                 }
                 break;
             case VileAttack.Pulse:

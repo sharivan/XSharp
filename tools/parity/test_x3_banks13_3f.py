@@ -306,6 +306,22 @@ class X3Banks13To3FTests(unittest.TestCase):
                 self.assertEqual(0x13C656 in p.trace, free < 2)
                 self.assertEqual(0x13C64E in p.trace, free == 0)
 
+    def test_press_dispenser_admits_new_cargo_after_the_pour(self):
+        # At $13:CD51 the broken nozzle suppresses delivery only until
+        # the flood actor raises $7F:CD97. Exercise the real allocator.
+        for broken in (0, 1):
+            for flooded in (0, 1):
+                with self.subTest(broken=broken, flooded=flooded):
+                    p = Probe(self.image, db=6, d=0x0D58)
+                    p.put(0x7FCD96, broken)
+                    p.put(0x7FCD97, flooded)
+                    p.run(0x13CD51)
+                    admitted = not broken or flooded == 1
+                    self.assertEqual(0x02D8DE in p.trace, admitted)
+                    self.assertEqual(p.word(0x7FCD92), 0x1318 if admitted else 0)
+                    self.assertEqual(p.byte(0x1322), 0x1B if admitted else 0)
+                    self.assertEqual(p.word(0x1356), 0x0D58 if admitted else 0)
+
     def test_press_flood_uses_two_real_markers_and_96_pour_updates_before_signalling(self):
         p = press_core(self.image)
         p.put(0x7FCD96, 1)
