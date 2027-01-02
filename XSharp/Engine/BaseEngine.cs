@@ -3870,6 +3870,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             ? FadingControl.Apply(backdrop, FadingControl)
             : background && World.BackgroundLayout.Visible && BackgroundColor == Color.Black && customLevel?.NativeBackdrop is { } native
                 ? native : BackgroundColor;
+        if (Boss is { Alive: true, MarkedToRemove: false, FadeBackdropWithBackground: true })
+            backdropColor = FadingControl.Apply(backdropColor, World.BackgroundLayout.FadingControl);
         Clear(PreparePowerPlantLighting(backdropColor));
         PrepareBackgroundWindow();
 

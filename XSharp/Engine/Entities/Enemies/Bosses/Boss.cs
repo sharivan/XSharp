@@ -143,6 +143,7 @@ public abstract partial class Boss : Enemy, IStageMusicEffect
 
     /// <summary>The body starts its own introduction and music on admission by the door.</summary>
     public virtual bool ControlsDoorIntroduction => false;
+    public virtual bool FadeBackdropWithBackground => false;
     public virtual bool PlayStageClearMusic => true;
     public virtual bool PausesX3PaletteCycles => false;
 

@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Security.Cryptography;
 using XSharp.Bosses.X1;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
@@ -82,11 +83,12 @@ public sealed class X1MandrillStageTests
     private static void CheckEntrance(PackagedStage stage, Mandrill boss, MandrillPixels pixels)
     {
         var game = stage.Game;
+        using var frames = boss.Fortress ? null : IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         for (int t = 1; t <= 212; t++)
         {
             if (t > 1) stage.Tick();
-            if (t is 2 or 30 or 31 or 60 or 61 or 68 or 100 or 108 or 140 or 148 or 179 or 180 or 181 or 195 or 210 or 211)
-                pixels.RenderEntrance(t);
+            if (frames != null || t is 2 or 30 or 31 or 60 or 61 or 68 or 100 or 108 or 140 or 148 or 179 or 180 or 181 or 195 or 210 or 211)
+                pixels.RenderEntrance(t, frames);
             int level = System.Math.Clamp(System.Math.Min(t, 211 - t), 0, 31);
             Assert.Equal(level, boss.Control.Brightness);
             Assert.Equal(t >= 61, boss.Visible);
@@ -104,6 +106,10 @@ public sealed class X1MandrillStageTests
                 Assert.Equal(input, FadingControl.Apply(input, game.FadingControl));
             }
         }
+        // linux_x1_boss_entry.py, 1906..2117, RGB with the lower three bits cleared.
+        if (frames != null)
+            Assert.Equal("7A327E19C8458B9464F43BF8A20DA3D79AB64E174BACD34DD1805579DE7E8200",
+                Convert.ToHexString(frames.GetHashAndReset()));
     }
 
     [Theory]
@@ -331,9 +337,10 @@ public sealed class X1MandrillStageTests
             Assert.True(changed > 0, $"{actor.GetType().Name} at {tick} contributed no pixels at {actor.Origin}");
         }
 
-        public void RenderEntrance(int tick)
+        public void RenderEntrance(int tick, IncrementalHash? frames)
         {
             scene = Present();
+            frames?.AppendData(scene);
             int lit = 0;
             for (int y = 36; y < 134; ++y)
             for (int x = 40; x < 136; ++x)

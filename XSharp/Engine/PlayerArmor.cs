@@ -99,6 +99,10 @@ public abstract partial class BaseEngine
                 return X3CapsulePalettes.PlayerKey(0x1B8);
             if (PlayerArmorParts.HasFlag(ArmorParts.Body) && PlayerArmor.BodyPaletteName is { } body)
                 return body;
+            if (PlayerProfile is { SourceGame: OriginalGame.X1, UsesLegacyVisualProjection: true } &&
+                PlayerProfile.NormalPaletteName == Players.PlayerProfile.X1.NormalPaletteName &&
+                precachedPalettesByName?.ContainsKey(XSharp.Engine.Entities.Player.X1BusterPalette) == true)
+                return XSharp.Engine.Entities.Player.X1BusterPalette;
             if (PlayerProfile is { SourceGame: OriginalGame.X2, UsesLegacyVisualProjection: true } &&
                 PlayerProfile.NormalPaletteName == Players.PlayerProfile.X2.NormalPaletteName &&
                 precachedPalettesByName?.ContainsKey(X2BusterPalette) == true)

@@ -1,4 +1,6 @@
+using System.Security.Cryptography;
 using XSharp.Bosses.X1;
+using XSharp.Math.Fixed;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Players;
@@ -10,6 +12,57 @@ namespace XSharp.Tests;
 [Collection("Engine singleton")]
 public sealed class X1StaggerStageTests
 {
+    // tools/parity/linux_x1_boss_entry.py starts at power-on in both directions.
+    // Join at the sender's visit so the approach and boss AI cannot mask a
+    // one-pixel error in a pivot. Render the actor alone, without camera shake.
+    [Theory]
+    [InlineData(true, 7988, 24, "344527468A10119D3A241BFA519A30C29DF80D42D8DC49050E78EEAD5BB9577F")]
+    [InlineData(false, 7976, 192, "C4C20A46EBA658A42B413B068E7E32D062C8D08AC1CF4B9815735777A2F951D0")]
+    public void FirstStompMatchesSnes9xThroughRelease(bool right, int start, int fraction, string expected)
+    {
+        using var stage = new PackagedStage(true, keepFrames: true)
+        {
+            ProfileOverride = right ? PlayerProfile.X1Strict : PlayerProfile.X1
+        };
+        var game = stage.Game;
+        var raster = X2StageRaster.Attach(game);
+        stage.LoadX1(4, 2, levelTest: true);
+        var boss = Assert.IsType<Mammoth>(game.Boss);
+        var p = game.Player;
+        for (int i = 0; i < 1500 && p.X1StaggerRemaining == 0; i++)
+        {
+            p.Invincible = true;
+            stage.Tick(i >= 330 && !boss.Alive ? Keys.RIGHT : Keys.NONE);
+        }
+        Assert.Equal(30, p.X1StaggerRemaining);
+        p.Invincible = false;
+        p.Direction = right ? Direction.RIGHT : Direction.LEFT;
+        p.Origin = (start + FixedSingle.FromSubpixels(fraction), p.Origin.Y);
+        p.UpdatePartition(true);
+        game.StageSize = (256, 224);
+        game.DrawScale = 1;
+        using var pass = new SnesPassCapture(game, 256, 224, logicalTarget: true);
+        raster.Connect(pass);
+        using var data = new MemoryStream();
+        using var writer = new BinaryWriter(data);
+        for (int t = 1; t <= 62; t++)
+        {
+            stage.Tick();
+            Assert.False(p.IsDamageImmune || p.Blinking || p.TakingDamage);
+            writer.Write(p.Origin.X.RawValue >> 8);
+            writer.Write(p.Origin.Y.RawValue >> 8);
+            if (t == 62) break;
+            raster.StartActorPlane();
+            p.Render(null!);
+            var rgb = raster.Scanout();
+            var origin = p.Origin.RoundToFloor() - game.Camera.EventScroll.RoundToFloor();
+            for (int y = (int)origin.Y - 24; y <= (int)origin.Y + 18; y++)
+                writer.Write(rgb, 3 * (256 * y + (int)origin.X - 22), 45 * 3);
+        }
+        Assert.False(p.InputLocked);
+        Assert.Equal(expected, Convert.ToHexString(SHA256.HashData(data.ToArray())));
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

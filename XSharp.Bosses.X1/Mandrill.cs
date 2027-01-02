@@ -25,6 +25,7 @@ public sealed class Mandrill : Boss, IMandrillFrame, ICameraShakeSource
     public bool Fortress { get; set; }
     public override OriginalGame SoundGame => OriginalGame.X1;
     public override bool ControlsDoorIntroduction => true;
+    public override bool FadeBackdropWithBackground => Control.State is Phase.FadeIn or Phase.Reveal;
     public override bool OwnsWeaponCollisionPass => true;
     protected override bool IsX1Maverick => true;
     protected override bool UsesX1DefeatBody => true;
@@ -107,7 +108,8 @@ public sealed class Mandrill : Boss, IMandrillFrame, ICameraShakeSource
     private void SetEntranceLighting(int brightness)
     {
         // $88:9BEE switches $2131 from $AF to $9F at the reveal marker.
-        // The pulses are exempt until then. The backdrop is already black.
+        // The pulses are exempt until then. Bit 5 selects the backdrop
+        // before the switch, including the gaps in the power plant ceiling.
         byte amount = (byte)(brightness << 3);
         Engine.World.ForegroundLayout.FadingControl.SetRgbSubtraction(amount);
         Engine.World.BackgroundLayout.FadingControl.SetRgbSubtraction(amount);
@@ -168,8 +170,12 @@ public sealed class Mandrill : Boss, IMandrillFrame, ICameraShakeSource
         }
         if (step.LockPlayer)
         {
-            player.InputLocked = player.Invincible = true;
-            player.StopMoving();
+            // $84:9FEB hands off the door wait. Start the idle script
+            // on the next player visit, after the outgoing cell.
+            player.BeginX1DoorWait(this);
+            bool held = player.IsEncounterHeldBy(this);
+            player.InputLocked = player.Invincible = !held;
+            if (!held) player.StopMoving();
             if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, 0x2E);
         }
         if (Control.Brightness != 0 || illuminated)
@@ -185,6 +191,7 @@ public sealed class Mandrill : Boss, IMandrillFrame, ICameraShakeSource
         }
         if (step.UnlockPlayer)
         {
+            ReleasePlayer();
             if (Consts.ENABLE_OST) Engine.PlayNativeMusic(SoundGame, 0x1E);
             OnStartBattle();
         }

@@ -53,6 +53,7 @@ public enum PlayerState
 public partial class Player : Sprite, IFSMEntity<PlayerState>
 {
     #region StaticFields
+    internal const string X1BusterPalette = "X1 Buster Player";
     public static readonly Color[] PALETTE =
     [
         Color.Transparent, // 0
@@ -116,6 +117,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         Engine.PrecacheSound("X Sub Tank-Heart Powerup", @"X1\14 - MMX - X Sub Tank-Heart Powerup.wav");
 
         var palette = Engine.PrecachePalette("x1NormalPalette", PALETTE);
+        // Keep the shared atlas indices. X1 OBJ 1 repeats $739C in
+        // slots 1 and 13 and uses $4210 in slot 14.
+        var x1 = (Color[])PALETTE.Clone();
+        x1[13] = x1[1];
+        x1[14] = new Color(128, 128, 128, 255);
+        Engine.PrecachePalette(X1BusterPalette, x1);
         var spriteSheet = Engine.CreateSpriteSheet("X", true, true);
 
         spriteSheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource("Sprites.X.X[small].png");
@@ -417,12 +424,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         sequence = spriteSheet.AddFrameSquence("Stagger");
         sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
         sequence.Hitbox = HITBOX;
-        sequence.AddFrame(6, 1, 478, 157, 26, 36);
-        sequence.AddFrame(10, -1, 509, 159, 29, 34);
+        sequence.AddFrame(6, 3, 478, 157, 26, 36);
+        sequence.AddFrame(10, 0, 509, 159, 29, 34);
         // X1 images $4B and $4C share the fallen body, two pixels apart.
         sequence.OriginOffset = Vector.NULL_VECTOR;
-        sequence.AddFrame(20, 8, 416, 277, 35, 24);
-        sequence.AddFrame(20, 10, 416, 277, 35, 24);
+        sequence.AddFrame(19, 8, 416, 277, 35, 24);
+        sequence.AddFrame(19, 10, 416, 277, 35, 24);
     }
     #endregion
 
@@ -907,7 +914,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     public void BeginEncounterHold(Entity owner, Vector? controllerVelocity) =>
         BeginEncounterHold(owner, controllerVelocity, false);
 
-    private void BeginEncounterHold(Entity owner, Vector? controllerVelocity, bool waitForFloor)
+    public void BeginX1DoorWait(Entity owner) => BeginEncounterHold(owner, null, false, restartIdle: true);
+
+    private void BeginEncounterHold(Entity owner, Vector? controllerVelocity, bool waitForFloor, bool restartIdle = false)
     {
         if (owner == null || !owner.Alive || owner.MarkedToRemove || EncounterHeld ||
             !Alive || Dying || NoClip || IsCaptured || MountedVehicle != null || CrossingBossDoor)
@@ -915,6 +924,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
         // $84:9FEB requests $1E after the player pass. EndFiringPose
         // clears the selector before the wait controller runs.
+        // A boss replacing the door's $1E wait requests a fresh idle
+        // script after the player pass, even if both poses are standing.
+        if (restartIdle && UsesX1ActionHolds && x1StandHeld && x1StandScript == StandScript.Idle)
+            x1StandHeld = false;
         x1EncounterFiringEntry = X1PreWalkFiringPresentation;
         encounterHoldOwner = Engine.Entities.GetReferenceTo(owner);
         encounterControllerSpeed = controllerVelocity;
