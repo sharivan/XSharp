@@ -47,7 +47,8 @@ class SpongePipe(unittest.TestCase):
         build = Path(os.environ["XSHARP_TEST_CURRENT_BUILD"]).resolve(strict=True)
         with pipe.packaged():
             pass
-        records = [*current_documents(build, (*pipe.SOURCES, "XSharp/Engine/Entities/Entity.cs")), str(pipe.PACKAGE)]
+        sources = (*pipe.SOURCES, "XSharp/Engine/Entities/Entity.cs", "XSharp/Engine/Entities/PlayerX2FieldTerrain.cs")
+        records = [*current_documents(build, sources), str(pipe.PACKAGE)]
         expected = []
         for cases, storm, early in ((pipe.INPUTS, 0, 1), (pipe.EDGES, 2, 1), (pipe.EDGES, 2, 0)):
             for case in cases:
@@ -58,6 +59,59 @@ class SpongePipe(unittest.TestCase):
         self.assertEqual(len(expected), len(lines))
         for line, row in zip(lines, expected, strict=True):
             self.assertEqual(list(map(int, line.split())), row)
+
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X2"), "Private X2 USA image required")
+    def test_dash_release_in_the_storm_at_the_three_sloped_exits(self):
+        import hashlib
+        import struct
+        from test_x2_bank08_jump_clearance import D, update
+        image = pipe.asm.load_game("X2")
+        base = pipe.foreground(image, 2)
+        row = pipe.layouts.pointer_rows(image, pipe.layouts.GAMES["X2"])[2]
+        base.put(0x09C5, row[3], 3)
+        base.put(0x09C8, row[8], 3)
+        base.put(0x1FEC, row[3] >> 16)
+        base.run(0xCE41, limit=1600)
+        base.put(0x7F5E, 0)
+        digests = (
+            "2c27f273e8fc2831f5f514c29910c8c5569066a7485ca428ee56ee5391f707f2",
+            "ab9d78d1fd25a8a257d917c2595104536e7fb6cf6d4dc1c7976617e4fbccdcc8",
+            "ab9d78d1fd25a8a257d917c2595104536e7fb6cf6d4dc1c7976617e4fbccdcc8",
+            "fbb0e52e6b3d660b5f742eaee1e8b11cdfd0c4e16673d7707aaa6bb6bbc73d42",
+            "f3ee8a83dd1208eb470f24c00d8ff043c76344ae88fa34d90f1be357d4b93e12",
+            "743d6f3d88ad6bac4a3183035c2f67c858042ab88f16b7994ff666fc0077b7b9",
+            "2dd85bc3ec5b775a96a9faf88fa22ad0c19e1674b1dfa19b4fdbbb46512bfa28",
+        )
+        for edge in (3216, 4000, 4384):
+            for held, digest in enumerate(digests, 8):
+                with self.subTest(edge=edge, held=held):
+                    p = deepcopy(base)
+                    x = edge - 19
+                    for offset, value in ((0, 1), (1, 2), (14, 129), (17, 64), (30, 64),
+                                          (39, 16), (43, 4), (46, 59), (105, 64)):
+                        p.put(D + offset, value)
+                    for offset, value in ((5, x), (8, 367), (32, 0xA153), (49, 0x9609), (92, 376), (95, 0xFA80)):
+                        p.put(D + offset, value, 2)
+                    for a, value in ((0x1E5D, x-128), (0x1E60, 255), (0x09D6, 0x634B), (0x1E70, x+128),
+                                     (0x1E7E, 510), (0x134F, 0x1878)):
+                        p.put(a, value, 2)
+                    for a, value in ((0x1FD1, 16), (0x1318, 1), (0x1322, 0x19), (0x1878, 1),
+                                     (0x1882, 0x19), (0x1879, 2), (0x1E59, 4)):
+                        p.put(a, value)
+                    trace = hashlib.sha256()
+                    for t in range(-1, 48):
+                        # Hold weather selection fixed. Run the player, the real
+                        # projectile helper, and the subsequent terrain dispatch.
+                        p.put(0x187A, 8)
+                        p.put(0x187B, 4)
+                        p.put(0x1F53, 3)
+                        data = update(p, t+1, 0x8001 if 0 <= t < held else 0)
+                        if t < 0:
+                            continue
+                        px, py, vx, vy = data[:4]
+                        self.assertEqual(0x08FD90 in p.trace, bool(vx or vy))
+                        trace.update(struct.pack("<iihh", px - edge*256, py, vx, -vy))
+                    self.assertEqual(trace.hexdigest(), digest)
 
     def test_reject_corrupt_witnesses(self):
         for keys in (("native", "bands", 1, 0), ("native", "witnesses", 7, 2, 2, 2),

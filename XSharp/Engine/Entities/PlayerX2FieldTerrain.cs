@@ -104,11 +104,25 @@ public partial class Player
     // Otherwise a vertical fall can treat the side of the wall as a floor.
     public void ApplyX2StormWind()
     {
+        // $08:FD4C sees velocity after gravity. On the first active
+        // fall visit the engine has cleared VX but hasn't added VY yet.
+        if (Velocity == Vector.NULL_VECTOR && !(x2FallInitializedThisStep &&
+            !skipGroundSupportLossMotion && !Landed && Gravity > 0))
+            return;
+
         var previous = Origin;
         Origin -= new Vector(FixedSingle.FromSubpixels(128), 0);
         if (Physics is MegaManX2PhysicsProfile && CheckCollisionWithWorld && !NoClip && !Static &&
             !CrossingBossDoor && !teleporting && Velocity.X <= 0)
+        {
             ResolveX2FieldWall(previous);
+            // LAND keeps the old fall velocity but requests no movement.
+            // The half-pixel step can still move the center up one slope row.
+            if (Landing && Origin.X.Floor() != previous.X.Floor() && WasLanded &&
+                !HasSolidContact(Direction.DOWN) && !(CheckCollisionWithSolidSprites && SpriteCollider.Landed) &&
+                TrySampleSlope(WorldCollider, 0, out _, out var correction) && correction != 0)
+                Origin += (0, correction);
+        }
     }
 
     private void ResolveX2FieldWall(Vector previous)

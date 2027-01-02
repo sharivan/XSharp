@@ -52,7 +52,7 @@ public sealed class X2WeatherHelper : Entity
         }
         if (!weather.MovesAir || Engine.Player is not { Alive: true } player ||
             (player.Health.Floor() & 0x7F) == 0 || player.WallJumping || player.WallSliding ||
-            player.IsGroundArmFiring || player.Velocity == Vector.NULL_VECTOR)
+            player.IsGroundArmFiring)
             return;
         player.ApplyX2StormWind();
     }
