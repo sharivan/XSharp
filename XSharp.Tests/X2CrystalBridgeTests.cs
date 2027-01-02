@@ -71,7 +71,7 @@ public sealed class X2CrystalBridgeStageTests
     [InlineData(false)]
     public void RabbitBreaksTheBridgeInThePackagedShaft(bool originalSlots)
     {
-        using var stage = new PackagedStage(originalSlots);
+        using var stage = new PackagedStage(originalSlots, keepFrames: true);
         var armor = EnterRabbit(stage);
         var game = stage.Game;
         var player = game.Player;
@@ -86,6 +86,49 @@ public sealed class X2CrystalBridgeStageTests
         for (int x = 1408; x <= 1520; x += 16)
             Assert.Same(game.ResolveLevelMap("ForegroundTilemap", 0),
                 game.World.ForegroundLayout.GetMapFrom(new Vector(x, 1200) + Consts.WORLD_OFFSET));
+
+        using var reader = new BinaryReader(GetType().Assembly.GetManifestResourceStream("Objects/X2/CrystalBlock.bin")!);
+        var colors = NativeObjectArt.ReadColors(reader);
+        var frames = NativeObjectArt.ReadGroup(reader, "Original", 5, reader.ReadBytes(47 * 32), colors, 96).Frames;
+        game.StageSize = (256, 224);
+        game.DrawScale = 1;
+        var mock = Mock.Get(game);
+        var pieces = game.Entities.OfType<X2EnemyDebris>()
+            .Where(p => p.Alive && p.FragmentSubtype is >= 0x85 and <= 0x88).ToArray();
+        Assert.Equal(13, pieces.Length);
+        var rendered = new HashSet<X2EnemyDebris>();
+        for (int t = 0; t < 4; t++)
+        {
+            if (t > 0) stage.Tick();
+            foreach (var piece in pieces)
+            {
+                Assert.True(piece.Alive);
+                int slot = (piece.NativeSlotAddress - 0x1818) >> 5;
+                bool visible = (piece.OriginalState.Counter & 1) != (slot & 1);
+                Assert.Equal(visible, piece.Visible);
+                mock.Invocations.Clear();
+                piece.Render(null!);
+                var calls = mock.Invocations.Where(i => i.Method.Name == nameof(BaseEngine.RenderSprite));
+                if (!visible)
+                {
+                    Assert.Empty(calls);
+                    continue;
+                }
+
+                var call = Assert.Single(calls);
+                var screen = X2IndexedActorPlane.Compose(game.Camera.LeftTop.RoundToFloor(), [call], null);
+                var cut = frames[piece.FragmentSubtype - 0x84];
+                var origin = game.WorldVectorToScreen(piece.PixelOrigin, false);
+                int left = (int)origin.X - cut.X, top = (int)origin.Y - cut.Y;
+                var expected = new int[256 * 224];
+                for (int y = 0; y < cut.Height; y++)
+                    Array.Copy(cut.Pixels, cut.Width * y, expected, (top + y) * 256 + left, cut.Width);
+                Assert.True(screen.AsSpan().SequenceEqual(expected),
+                    $"Fragment {piece.FragmentSubtype:X2} slot {slot} at {left},{top}");
+                rendered.Add(piece);
+            }
+        }
+        Assert.Equal(13, rendered.Count);
     }
 
     [Fact]
@@ -147,7 +190,87 @@ public sealed class X2CrystalBridgeStageTests
         }
     }
 
-    private static RabbitRideArmor EnterRabbit(PackagedStage stage)
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RabbitCockpitFollowsThePunchAndStopsDrawingThePilotOnExit(bool airborne)
+    {
+        using var stage = new PackagedStage(true, keepFrames: true);
+        var armor = EnterRabbit(stage);
+        var game = stage.Game;
+        game.StageSize = (256, 224);
+        game.DrawScale = 1;
+        var mock = Mock.Get(game);
+        for (int t = 0; t < 80 && armor.Phase != RabbitRideArmorState.Standing; t++)
+            stage.Tick();
+        Assert.Equal(RabbitRideArmorState.Standing, armor.Phase);
+        if (airborne)
+            for (int t = 0; t < 7; t++) stage.Tick(Keys.JUMP);
+
+        int[] sequence = airborne ? [12, 16, 17, 18, 17, 16, 12] : [0, 9, 10, 11, 10, 9, 0];
+        int next = 0;
+        // Native pilot / hull masks in test_x2_rabbit_cockpit.py.
+        const int frameBytes = 48 * 32;
+        int stripBytes = frameBytes * sequence.Length;
+        var left = new byte[16 * stripBytes];
+        var right = new byte[left.Length];
+        for (int t = 0; t < 40 && next < sequence.Length; t++)
+        {
+            Assert.Same(armor, game.Player.MountedVehicle);
+            int image = armor.Control.Image;
+            if (image == sequence[next])
+            {
+                foreach (var facing in new[] { Direction.LEFT, Direction.RIGHT })
+                {
+                    armor.Direction = facing;
+                    var strip = facing == Direction.RIGHT ? right : left;
+                    for (int gear = 0; gear < 16; gear++)
+                    {
+                        // CPU bit 1 is arms, bit 2 is chest. ArmorParts reverses them.
+                        int mask = (gear & 9) | ((gear & 2) << 1) | ((gear & 4) >> 1);
+                        game.EquipArmor(ArmorLoadout.FromParts((ArmorParts)mask, OriginalGame.X2));
+                        mock.Invocations.Clear();
+                        armor.Render(null!);
+                        var calls = mock.Invocations.Where(i => i.Method.Name == nameof(BaseEngine.RenderSprite)).ToArray();
+                        var hull = X2IndexedActorPlane.Compose(game, calls[0]);
+                        var pilot = X2IndexedActorPlane.Compose(game, calls[1..]);
+                        var result = X2IndexedActorPlane.Compose(game, calls);
+                        var origin = game.WorldVectorToScreen(armor.PixelOrigin, false);
+                        int offset = gear * stripBytes + next * frameBytes;
+                        for (int i = 0; i < pilot.Length; i++)
+                        {
+                            if (pilot[i] == 0) continue;
+                            Assert.Equal(pilot[i], result[i]);
+                            int x = i % 256 - (int)origin.X;
+                            int u = (facing == Direction.RIGHT ? x : -1 - x) + 24;
+                            int v = i / 256 - (int)origin.Y + 48;
+                            Assert.InRange(u, 0, 47);
+                            Assert.InRange(v, 0, 31);
+                            strip[offset + v * 48 + u] = (byte)(hull[i] == 0 ? 1 : 2);
+                        }
+                    }
+                }
+                next++;
+            }
+            stage.Tick((airborne ? Keys.JUMP : Keys.NONE) | (t == 0 ? Keys.SHOT : Keys.NONE));
+        }
+        Assert.Equal(sequence.Length, next);
+        string expected = airborne
+            ? "24B44F6F4D00243740A5254C1F641EE98F8BECE72F040BADB0D87378565F7B08"
+            : "6F3A8748F4F3714E6EF08A88AADFCAFFE73E28E5CDC152E4D26A24A04BC4D44A";
+        Assert.Equal(expected, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(right)));
+        Assert.Equal(right, left);
+
+        stage.Tick(Keys.UP);
+        stage.Tick(Keys.UP | Keys.JUMP);
+        for (int t = 0; t < 5 && game.Player.MountedVehicle != null; t++) stage.Tick();
+        Assert.Null(game.Player.MountedVehicle);
+        mock.Invocations.Clear();
+        armor.Render(null!);
+        Assert.Single(mock.Invocations.Where(i => i.Method.Name == nameof(BaseEngine.RenderSprite)));
+    }
+
+    internal static RabbitRideArmor EnterRabbit(PackagedStage stage)
     {
         stage.LoadX2(6, 0);
         var game = stage.Game;

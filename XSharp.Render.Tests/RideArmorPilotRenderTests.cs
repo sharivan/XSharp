@@ -224,7 +224,8 @@ public sealed partial class RideArmorPilotRenderTests
 
     private static int[] Composite(Bitmap atlas, int[] chassis, int[] background, int anchorX, int anchorY,
         PilotCrop crop, Direction facing, ArmorLoadout equipment, int expectedVisible,
-        IReadOnlyDictionary<int, int>? palette = null, bool pilotInFront = false, bool countExposedOnly = false)
+        IReadOnlyDictionary<int, int>? palette = null, bool pilotInFront = false, bool countExposedOnly = false,
+        int rabbitPunch = -1)
     {
         static int Column(ArmorPartEquipment? part) => part?.Game switch
         {
@@ -232,6 +233,17 @@ public sealed partial class RideArmorPilotRenderTests
             OriginalGame.X3 => 946,
             _ => 0
         };
+
+        Color Read(ArmorParts part, int x, int y, int column, int top)
+        {
+            if (rabbitPunch >= 0)
+            {
+                (x, y) = BaseEngine.RabbitPunchSource(rabbitPunch, part, x, y - 1);
+                y++;
+                if ((uint)x >= crop.Width || (uint)y >= 19) return Color.Transparent;
+            }
+            return atlas.GetPixel(crop.Left + x + column, top + y);
+        }
 
         int[] expected = (int[])chassis.Clone();
         int visible = 0;
@@ -244,7 +256,8 @@ public sealed partial class RideArmorPilotRenderTests
             int pixel = py * 256 + px;
             bool exposed = chassis[pixel] == background[pixel];
             if (!pilotInFront && !exposed) continue;
-            var color = atlas.GetPixel(crop.Left + x + Column(equipment.Helmet), (equipment.Helmet == null ? 305 : 674) + y);
+            var color = Read(equipment.Helmet == null ? ArmorParts.None : ArmorParts.Helmet,
+                x, y, Column(equipment.Helmet), equipment.Helmet == null ? 305 : 674);
             // X3 $6C/$6D images 25 and 46 sit one column closer to the
             // back of the helmet. Mirror the finished composition. The first
             // three arm columns belong to the stationary part of the cell.
@@ -254,7 +267,7 @@ public sealed partial class RideArmorPilotRenderTests
                 int ax = shift ? x + 1 : x;
                 if (ax < crop.Width && (!shift || ax >= 3))
                 {
-                    var arm = atlas.GetPixel(crop.Left + ax + Column(arms), 1043 + y);
+                    var arm = Read(ArmorParts.Arms, ax, y, Column(arms), 1043);
                     if (arm.A != 0) color = arm;
                 }
             }
@@ -263,7 +276,7 @@ public sealed partial class RideArmorPilotRenderTests
                 int bx = crop.ShiftShoulders && body.Game == OriginalGame.X3 ? x + 1 : x;
                 if (bx < crop.Width)
                 {
-                    var chest = atlas.GetPixel(crop.Left + bx + Column(body), 1781 + y);
+                    var chest = Read(ArmorParts.Body, bx, y, Column(body), 1781);
                     if (chest.A != 0) color = chest;
                 }
             }

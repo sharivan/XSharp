@@ -81,9 +81,10 @@ def upload(p, vram, valid):
         dest = p.word(a+1)
         size = p.word(a+3)
         requests.append((p.byte(a), source, dest, size))
-    require(not requests or requests == [(128, 0x2CB0A0, 0x6000, 512),
-                                         (128, 0x2CB2A0, 0x6100, 512),
-                                         (128, 0x2CB4A0, 0x6200, 256)], "Unexpected pilot transfers")
+    if requests:
+        page = 0x2CB5A0 if p.byte(X+23) & 127 in (9, 10, 11, 16, 17, 18) else 0x2CB0A0
+        require(requests == [(128, page, 0x6000, 512), (128, page+512, 0x6100, 512),
+                             (128, page+1024, 0x6200, 256)], "Unexpected pilot transfers")
     for _, source, dest, size in requests:
         vram[2*dest:2*dest+size] = asm.read(p.image, source, size)
         valid[2*dest:2*dest+size] = bytes([1])*size
@@ -153,7 +154,7 @@ def measure(p, ready, equipment, vram, valid):
                   tuple(owners[k] for k in (BODY, LEGS, ARMS, X)), min(pairs))
 
 
-def visits(image, resources, ready, equipment, right):
+def visits(image, resources, ready, equipment, right, *, samples=SAMPLES, controls=None, observe=measure):
     task, initial, loaded = resources
     vram, valid = initial.copy(), loaded.copy()
     p = placed(image, dx=0 if right else -1)
@@ -165,12 +166,13 @@ def visits(image, resources, ready, equipment, right):
     p.run(0x089573, stop={0x08957F})
     p.run(0x08C335)
     turn = 0x40 if right else 0
-    for t in range(SAMPLES[-1]+1):
+    for t in range(samples[-1]+1):
         for a in range(0xE8, 0xEE):
             p.put(a, 0)
         if t == 32:
             p.put(X, 0x0201, 2)
-        step(p, t, (0x100 if right else 0x200) if t >= 65 else 0)
+        held, pressed = controls(t) if controls else ((0x100 if right else 0x200) if t >= 65 else 0, 0)
+        step(p, t, held, pressed)
         if t < 32:
             require(not p.byte(ARMOR+16) & 64, "Early mount")
             continue
@@ -193,8 +195,8 @@ def visits(image, resources, ready, equipment, right):
                          p.byte(slot+23) & 127) == (p.word(ARMOR+5), p.word(ARMOR+8),
                          (0x2B if slot == ARMOR else 0x22) | turn, group, p.byte(ARMOR+23) & 127),
                         "Slot, pose or orientation mismatch")
-        if t in SAMPLES:
-            yield t, measure(p, ready, equipment, vram, valid)
+        if t in samples:
+            yield t, observe(p, ready, equipment, vram, valid)
 
 
 def study(image):

@@ -104,3 +104,14 @@ class CrystalSnail(unittest.TestCase):
                 slot = 0x1818 + 32*i
                 self.assertEqual((p.word(slot+5), p.word(slot+8), p.byte(slot+10)), (1504 - 8*i, 1208, 0x37))
                 self.assertIn(p.byte(slot+11), range(0x85, 0x89))
+                self.assertEqual(p.byte(slot+17), 0x30)
+
+    def test_bridge_fragments_keep_the_unflipped_crystal_group(self):
+        p = bridge(self.image, 1472, 1165)
+        for i in range(4):
+            slot = 0x1818 + i*32
+            p.d = slot
+            p.p |= 0x30
+            p.put(slot+11, 0x85+i)
+            p.run(0x01F068, stop={0x01F0DF})
+            self.assertEqual((p.byte(slot+22), p.byte(slot+17) & 0x40), (0x8B, 0))

@@ -56,6 +56,7 @@ public abstract partial class BaseEngine
     private void DisposeRideArmorPilotGraphics()
     {
         rideArmorPilotFrames.Clear();
+        rabbitPunchFrames.Clear();
         x2PilotPalette?.Target.Dispose();
         x2PilotPalette = null;
     }
@@ -118,14 +119,25 @@ public abstract partial class BaseEngine
                 finally { armor.CurrentPalette = shared; }
             }
         }
+        if (armor.CurrentTexture != null) BuildRabbitPunchFrames(armor);
     }
 
     internal bool TryGetRideArmorPilotLayers(PilotCell cell, ArmorLoadout equipment, out ArmorRenderLayers result,
-        bool shiftShoulders = false)
+        bool shiftShoulders = false, int rabbitImage = -1)
     {
         result = default;
         if (!rideArmorPilotFrames.TryGetValue((cell, ArmorParts.None, default, false), out var blue))
             return false;
+        if (rabbitPunchFrames.TryGetValue((rabbitImage, ArmorParts.None), out var punch) &&
+            equipment.Helmet is null or { Game: OriginalGame.X2 } &&
+            equipment.Arms is null or { Game: OriginalGame.X2 } &&
+            equipment.Body is null or { Game: OriginalGame.X2 })
+        {
+            SpriteSheet.Frame Part(ArmorParts slot) =>
+                equipment.Get(slot) == null ? null : rabbitPunchFrames[(rabbitImage, slot)];
+            result = new(Part(ArmorParts.Helmet) ?? punch, Part(ArmorParts.Arms), null, Part(ArmorParts.Body));
+            return true;
+        }
         SpriteSheet.Frame Layer(ArmorParts slot)
         {
             if (equipment.Get(slot) is not { } part) return null;

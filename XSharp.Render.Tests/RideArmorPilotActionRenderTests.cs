@@ -78,9 +78,9 @@ public sealed partial class RideArmorPilotRenderTests
             Assert.Equal(RabbitRideArmorAttack.AirPunch, rabbit.Control.Attack);
             Sample(16, 16, new(383, 17, -6, -38), 195);
             Step(GameKeys.JUMP, 2);
-            Sample(17, 17, new(405, 20, -5, -38), 202, (x2Arms, 200), (x3Arms, 202));
+            Sample(17, 17, new(405, 20, -5, -38), 199, (x2Arms, 200), (x3Arms, 202));
             Step(GameKeys.JUMP, 3);
-            Sample(18, 18, new(405, 20, -4, -38), 195);
+            Sample(18, 18, new(405, 20, -4, -38), 192);
             Step(GameKeys.JUMP, 13);
             Step(GameKeys.UP);
             Step(GameKeys.UP | GameKeys.JUMP);
@@ -296,7 +296,9 @@ public sealed partial class RideArmorPilotRenderTests
                     var expected = Composite(atlas, chassis, background, (int)anchor.X, (int)anchor.Y,
                         crop, facing, gear, count, gear == gold ? goldColors : null,
                         // Keep the independent counts outside the hull, and compare all pilot pixels.
-                        pilotInFront: armor is RabbitRideArmor, countExposedOnly: true);
+                        pilotInFront: armor is RabbitRideArmor, countExposedOnly: true,
+                        rabbitPunch: armor is RabbitRideArmor && pilotImage is >= 16 and <= 18 &&
+                            gear == equipment ? pilotImage : -1);
                     Check(expected, read(pair), $"{armor.CurrentAnimationName} {facing} body {bodyImage} pilot {pilotImage} {gear}");
                 }
             }

@@ -140,6 +140,10 @@ public sealed class X2EnemyDebris : Sprite
             motion.InitializeWeather(nativeSlot.ApplyFractions(Origin), FragmentSubtype, Engine.RNG.NextValue);
         if (FragmentSubtype is >= 0xEF and <= 0xF1)
             motion.InitializeIce(nativeSlot.ApplyFractions(Origin), FragmentSubtype, Engine.RNG.NextValue);
+        // $05:917F seeds +$11 with $30. $01:F068 keeps the native
+        // unflipped $8B assembly regardless of horizontal launch speed.
+        if (FragmentSubtype is >= 0x85 and <= 0x88)
+            Direction = Direction.LEFT;
         if (fromQuartz || FragmentSubtype is >= 0x85 and <= 0x88)
             motion.InitializeCrystal(nativeSlot.ApplyFractions(Origin), FragmentSubtype, Engine.RNG.NextValue);
         SyncMotion();

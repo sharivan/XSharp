@@ -1,5 +1,6 @@
 """Controlled X2 USA sprite priority measurements for the Rabbit in B68."""
 from dataclasses import replace
+from hashlib import sha256
 import os
 from pathlib import Path
 import sys
@@ -7,6 +8,31 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import native_x2_rabbit_cockpit as cockpit
+
+
+def cockpit_mask(p, ready, equipment, vram, valid):
+    parts, (ox, oy) = cockpit.packed(p, ready, equipment)
+    pixels = cockpit.opaque_points(parts, vram, valid)
+    mask = bytearray(48*32)
+    for (x, y), hits in pixels.items():
+        if hits[0][0].owner == cockpit.ARMOR:
+            continue
+        u = (x-ox if p.byte(cockpit.ARMOR+17) & 64 else ox-1-x) + 24
+        v = y-oy+48
+        cockpit.require(0 <= u < 48 and 0 <= v < 32, "Pilot outside cockpit")
+        mask[v*48+u] = 2 if any(a.owner == cockpit.ARMOR for a, c in hits) else 1
+    return p.byte(cockpit.X+23) & 127, mask
+
+
+def punches(image, resources, ready, equipment, right, airborne):
+    def controls(t):
+        jump = 0x8000 if airborne and t >= 65 else 0
+        shot = 0x4000 if t == (72 if airborne else 65) else 0
+        return jump, jump if airborne and t == 65 else shot
+
+    samples = (71, 73, 75, 78, 84, 87, 90) if airborne else (65, 66, 68, 71, 77, 80, 83)
+    return list(cockpit.visits(image, resources, ready, equipment, right, samples=samples,
+                               controls=controls, observe=cockpit_mask))
 
 
 @unittest.skipUnless(os.environ.get("XSHARP_TEST_ROM_X2"), "Set XSHARP_TEST_ROM_X2 to the X2 USA image")
@@ -49,6 +75,23 @@ class RabbitCockpit(unittest.TestCase):
         self.assertEqual(full.example, (-28, -5, 21, 56, 0x9F, 0xD1))
         self.assertEqual(full.owners, (46, 0, 52, 158))
         self.assertEqual(self.rows[0, True, 62].example, (-28, -5, 16, 51, 0x9F, 0xD1))
+
+    def test_punch_pilot_and_hull_masks(self):
+        # Shared with RabbitCockpitFollowsThePunchAndStopsDrawingThePilotOnExit.
+        expected = ("6F3A8748F4F3714E6EF08A88AADFCAFFE73E28E5CDC152E4D26A24A04BC4D44A",
+                    "24B44F6F4D00243740A5254C1F641EE98F8BECE72F040BADB0D87378565F7B08")
+        resources = cockpit.chassis(self.image)
+        ready = cockpit.game.cx.Ready(self.image)
+        for airborne, digest in enumerate(expected):
+            poses = [12, 16, 17, 18, 17, 16, 12] if airborne else [0, 9, 10, 11, 10, 9, 0]
+            for right in (False, True):
+                strip = sha256()
+                for equipment in range(16):
+                    rows = punches(self.image, resources, ready, equipment, right, airborne)
+                    self.assertEqual([pose for _, (pose, _) in rows], poses)
+                    for _, (_, mask) in rows:
+                        strip.update(mask)
+                self.assertEqual(strip.hexdigest().upper(), digest)
 
     def test_misordered_slots_or_missing_facing_fail_validation(self):
         key = (15, True, 62)
