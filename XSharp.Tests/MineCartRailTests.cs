@@ -56,12 +56,14 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(cart.Hitbox.Top, player.Hitbox.Bottom);
     }
 
-    [Fact]
-    public void MineCartFirstTripAcrossTheGapAndBackIntoTheShaft()
+    [Theory]
+    [InlineData(282, 366, "x1-cart-rail.csv", 411)]
+    [InlineData(5847, 1104, "x1-cart-final.csv", 547)]
+    public void MineCartFollowsTheNativeRailWithRider(int x, int y, string reference, int visits)
     {
-        var cart = PlaceMineCart(282, 366);
+        var cart = PlaceMineCart(x, y);
         var player = engine.Player;
-        var path = Path.Combine(NativeLevelAnimationTests.Root, "docs", "parity", "x1-cart-rail.csv");
+        var path = Path.Combine(NativeLevelAnimationTests.Root, "docs", "parity", reference);
         int t = 0;
         foreach (var line in File.ReadLines(path).Skip(1))
         {
@@ -83,11 +85,11 @@ public partial class CommonEnemyIntegrationTests
                 0 => "Idle", 2 when row[8] == 0 => "StartRoll", 2 => "Roll", 4 => "Rise", 6 => "Fall",
                 _ => throw new InvalidDataException(line)
             }), (t, mode));
-            Assert.Equal(row[9], (byte)typeof(MineCart).GetField("contact", fields)!.GetValue(cart)!);
+            Assert.Equal((t, row[9]), (t, (int)(byte)typeof(MineCart).GetField("contact", fields)!.GetValue(cart)!));
             if (t >= 4)
                 Assert.Equal((t, row[10], row[11] + 13), (t, player.Origin.X.Floor(), player.Hitbox.Bottom.Floor()));
         }
-        Assert.Equal(411, t);
+        Assert.Equal(visits, t);
     }
 
     private MineCart BoardCart(int x, int y, Action? placeRail = null)

@@ -113,7 +113,12 @@ public sealed class MineCart : OriginalObjectSprite, INativeWeaponAttack
                 {
                     int rebound = -vy >> 2;
                     if (rebound < 0xC0)
+                    {
+                        // $88:99E9 clears +$2F before the same visit's terrain
+                        // pass. A slope needs the grounded four-pixel probe.
+                        airborne = 0;
                         mode = Motion.StartRoll;
+                    }
                     else
                     {
                         vy = (short) rebound;

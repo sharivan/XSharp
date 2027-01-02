@@ -53,10 +53,10 @@ def turn(p, t):
     p.run(0x8897BA, hooks={0x8088A2: lambda _: None}, limit=6500)
 
 
-def first_trip(image):
-    p = cart(image, 1)
+def trip(image, index, visits):
+    p = cart(image, index)
     yield "visit,x256,y256,vx256,up256,pose,facing,step,substep,contact,riderX,riderY"
-    for t in range(1, 412):
+    for t in range(1, visits + 1):
         if t == 1:
             turn(p, 0)
         if t == 4:
@@ -80,4 +80,8 @@ class MineCartRail(unittest.TestCase):
                 self.assertEqual((p.byte(B + 2), p.byte(B + 43)), (0, 4 if t else 0))
 
     def test_first_trip(self):
-        self.assertEqual(list(first_trip(asm.load_game("X1"))), REFERENCE.read_text().splitlines())
+        self.assertEqual(list(trip(asm.load_game("X1"), 1, 411)), REFERENCE.read_text().splitlines())
+
+    def test_last_trip(self):
+        reference = REFERENCE.with_name("x1-cart-final.csv")
+        self.assertEqual(list(trip(asm.load_game("X1"), 125, 547)), reference.read_text().splitlines())
