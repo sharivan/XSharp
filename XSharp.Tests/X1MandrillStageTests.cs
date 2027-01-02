@@ -85,6 +85,8 @@ public sealed class X1MandrillStageTests
         for (int t = 1; t <= 212; t++)
         {
             if (t > 1) stage.Tick();
+            if (t is 2 or 30 or 31 or 60 or 61 or 68 or 100 or 108 or 140 or 148 or 179 or 180 or 181 or 195 or 210 or 211)
+                pixels.RenderEntrance(t);
             int level = System.Math.Clamp(System.Math.Min(t, 211 - t), 0, 31);
             Assert.Equal(level, boss.Control.Brightness);
             Assert.Equal(t >= 61, boss.Visible);
@@ -216,6 +218,8 @@ public sealed class X1MandrillStageTests
                 : System.Math.Clamp(tick - 165, 0, 59) / 59f;
             int gray = strict ? System.Math.Max(0, tick - 282) * 8 : 0;
             pixels.Check(boss, expected, u < 374, fade: fade, gray: gray);
+            if (u is 0 or 2 or 4 or 6 or 16 or 59 or 61 or 120 or 175 or 250 or 301 or 355 or 373)
+                pixels.CheckContribution(boss, u);
         }
     }
 
@@ -243,6 +247,8 @@ public sealed class X1MandrillStageTests
             {
                 Assert.True(shot.Visible && shot.Alive && !shot.MarkedToRemove);
                 pixels.Check(shot, shot.CurrentAnimation.CurrentFrame, true);
+                if (i is 10 or 13 or 26 or 45 or 50 or 60 or 75 or 91 or 104 or 115)
+                    pixels.CheckContribution(shot, i);
                 Assert.Equal("X1.SparkMandrill.Spark", shot.PaletteName);
                 Assert.Same(stage.Game.GetPaletteByName(shot.PaletteName), shot.Palette);
             }
@@ -257,6 +263,7 @@ public sealed class X1MandrillStageTests
         private readonly X2StageRaster raster;
         private readonly SnesPassCapture pass;
         private readonly byte[] expected = new byte[256 * 224 * 3];
+        private byte[]? scene;
         private readonly byte[] indices;
         private readonly int stride;
         private readonly Color[] body = MandrillAtlas.Palette(0);
@@ -282,6 +289,73 @@ public sealed class X1MandrillStageTests
                     c.G == image.Pixels[at + 1] && c.B == image.Pixels[at + 2]);
                 indices[i] = checked((byte)index);
             }
+        }
+
+        // Present the same completed tick in both player update orders.
+        private byte[] Present()
+        {
+            var mode = typeof(BaseEngine).GetField("presentationOnly", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            mode.SetValue(game, true);
+            try
+            {
+                raster.Start();
+                game.Render(game);
+            }
+            finally { mode.SetValue(game, false); }
+            return raster.Scanout().ToArray();
+        }
+
+        // Compare the pixels actually contributed by this actor. A shot or
+        // explosion in front can obscure some of the separately checked mask.
+        public void CheckContribution(Sprite actor, int tick)
+        {
+            Assert.True(actor.Visible);
+            var full = Present();
+            byte[] without;
+            actor.Visible = false;
+            try { without = Present(); }
+            finally { actor.Visible = true; }
+            // The Impact rematch can end while the camera is still shaking.
+            // Isolated sprites use the logical camera, the scene uses the shaken one.
+            var offset = game.WorldShakeOffset;
+            int changed = 0;
+            for (int i = 0; i < expected.Length; i += 3)
+            {
+                var sample = full.AsSpan(i, 3);
+                if (sample.SequenceEqual(without.AsSpan(i, 3))) continue;
+                int x = i / 3 % 256 + offset.X.Floor(), y = i / 768 + offset.Y.Floor();
+                if ((uint)x >= 256 || (uint)y >= 224 || !sample.SequenceEqual(expected.AsSpan((y * 256 + x) * 3, 3)))
+                    Assert.Fail($"{actor.GetType().Name} tick {tick} at {x},{y}, shake {offset}");
+                changed++;
+            }
+            Assert.True(changed > 0, $"{actor.GetType().Name} at {tick} contributed no pixels at {actor.Origin}");
+        }
+
+        public void RenderEntrance(int tick)
+        {
+            scene = Present();
+            int lit = 0;
+            for (int y = 36; y < 134; ++y)
+            for (int x = 40; x < 136; ++x)
+            {
+                int i = (y * 256 + x) * 3;
+                if ((scene[i] | scene[i + 1] | scene[i + 2]) != 0) lit++;
+            }
+            if (tick is >= 31 and <= 180) Assert.Equal(0, lit);
+            if (tick is 2 or 211) Assert.True(lit > 500, $"Insufficient scenery at {tick}: {lit}");
+
+            raster.StartActorPlane(unchecked((int)0xFF010101));
+            game.Player.Render(null!);
+            var player = raster.Scanout();
+            int opaque = 0;
+            for (int i = 0; i < player.Length; i += 3)
+            {
+                if (player[i] == 1) continue;
+                opaque++;
+                Assert.True(player.AsSpan(i, 3).SequenceEqual(scene.AsSpan(i, 3)),
+                    $"Player at {i / 3 % 256},{i / 768}, tick {tick}");
+            }
+            Assert.True(opaque > 100, $"Player at {tick}: {opaque}");
         }
 
         public void Check(Sprite actor, int pose, bool visible, int dark = 0, float fade = 0, int gray = 0)
@@ -312,9 +386,27 @@ public sealed class X1MandrillStageTests
                     expected[dest + 2] = Channel(color.B);
                 }
             }
-            var actual = raster.Scanout();
-            Assert.True(actual.AsSpan().SequenceEqual(expected),
+            Assert.True(raster.Scanout().AsSpan().SequenceEqual(expected),
                 $"{actor.GetType().Name} pose {pose} gray {gray} fade {fade} dark {dark} at {actor.Origin} facing {actor.Direction}, visible {visible}");
+            if (scene != null)
+            {
+                raster.StartActorPlane(unchecked((int)0xFF010101));
+                game.World.RenderForeground(1);
+                // The upper foreground covers the hands hanging from the ceiling.
+                var foreground = raster.Scanout();
+                int covered = 0;
+                for (int i = 0; i < expected.Length; i += 3)
+                {
+                    if (expected[i] == 1) continue;
+                    bool upper = foreground[i] != 1;
+                    if (upper) covered++;
+                    var sample = upper ? foreground : expected;
+                    if (!sample.AsSpan(i, 3).SequenceEqual(scene.AsSpan(i, 3)))
+                        Assert.Fail($"Mandrill pose {pose} at {i / 3 % 256},{i / 768}, dark {dark}, foreground {upper}");
+                }
+                if (pose == 13) Assert.InRange(covered, 1, 500);
+                scene = null;
+            }
         }
 
         public void Dispose() => pass.Dispose();
