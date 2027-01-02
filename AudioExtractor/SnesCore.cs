@@ -69,7 +69,14 @@ public sealed class SnesCore : IDisposable
         callbacks.Add(callback);
         Get<CallbackSetter>(name)(Marshal.GetFunctionPointerForDelegate(callback));
     }
-    public SnesCore(string corePath, byte[] image)
+    // A driver-only probe restores snapshots with the same core that saved
+    // them. Export and snapshot-block readers still require Snes9x.
+    public static SnesCore ForEffectProbe(string corePath, AudioRom source, byte[] banks) =>
+        new(corePath, source.HarnessImage(null, banks), effectProbe: true);
+
+    public SnesCore(string corePath, byte[] image) : this(corePath, image, effectProbe: false) { }
+
+    private SnesCore(string corePath, byte[] image, bool effectProbe)
     {
         romSize = image.Length;
         library = NativeLibrary.Load(Path.GetFullPath(corePath));
@@ -88,8 +95,11 @@ public sealed class SnesCore : IDisposable
             Get<SystemInfoCall>("retro_get_system_info")(out var info);
             Name = Marshal.PtrToStringUTF8(info.Name) ?? "";
             Version = Marshal.PtrToStringUTF8(info.Version) ?? "";
-            if (!Name.Contains("Snes9x", StringComparison.OrdinalIgnoreCase) || info.FullPath)
-                throw new InvalidDataException("Use an in-memory Snes9x libretro core.");
+            bool mercury = effectProbe && Name.Equals("bsnes-mercury", StringComparison.OrdinalIgnoreCase);
+            if (info.FullPath || !mercury && !Name.Contains("Snes9x", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException(effectProbe
+                    ? "Use an in-memory Snes9x or bsnes-mercury libretro core for the effect probe."
+                    : "Use an in-memory Snes9x libretro core.");
             Set("retro_set_environment", new EnvironmentCall((command, data) =>
             {
                 switch (command)
