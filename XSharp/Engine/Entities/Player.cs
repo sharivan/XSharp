@@ -2791,7 +2791,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 // opposite input into post-dash before the first displacement.
                 // X1 $81:9777 probes the incoming side before the turn.
                 // $81:9D24 also stops that dash before any displacement.
-                bool idleDashReversal = (Physics is MegaManX2PhysicsProfile || x1IdleDash && dashPreemptsWalkingJump) &&
+                // X2 checks the incoming side before turning. A blocked
+                // button edge cannot start a dash on the newly open side.
+                bool blockedX2IdleDash = Physics is MegaManX2PhysicsProfile && Standing && Landed &&
+                    PressedDash && !PressedUnblockedDash;
+                bool idleDashReversal = (Physics is MegaManX2PhysicsProfile && !blockedX2IdleDash || x1IdleDash && dashPreemptsWalkingJump) &&
                     Physics.UseOriginalDashStopTiming &&
                     Standing && PressedDash && !PressedJump &&
                     (lastDirection == Direction.LEFT ? Keys.HasRight() : Keys.HasLeft()) && Landed;
@@ -2810,7 +2814,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                         Direction = Direction.RIGHT;
                     // $08:D60C tests the preceding sprite orientation, whereas
                     // B96A has already selected the requested/gun direction.
-                    if (Direction != lastDirection && oldFacingBlocked && !PressedJump && !PressedDash)
+                    if (Direction != lastDirection && oldFacingBlocked && !PressedJump && (!PressedDash || blockedX2IdleDash))
                     {
                         if (Physics.UseOriginalWalkingStartTiming)
                             idleTurnBlockedByPreviousFacing = true;
@@ -3378,7 +3382,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                         {
                             if (!jumping)
                             {
-                                if (!reserveWallDash && !x2FallContact && !recoveringX3Dash && PressedDash && !commandDashStarted && !Dashing &&
+                                if (!blockedX2IdleDash && !reserveWallDash && !x2FallContact && !recoveringX3Dash && PressedDash && !commandDashStarted && !Dashing &&
                                     (!x1IdleDash || dashPreemptsWalkingJump))
                                 {
                                     dashReleased = false;

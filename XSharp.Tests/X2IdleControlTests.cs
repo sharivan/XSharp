@@ -25,6 +25,32 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(0x178, player.MagneticResistance);
     }
 
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public void X2IdleTurnAwayFromWallConsumesBlockedDashBeforeWalking(bool left, bool dash)
+    {
+        using var sheet = X2LadderSheet();
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2, Keys.NONE);
+        for (int y = 272; y < 320; y += 16)
+            engine.World.ForegroundLayout.AddMap((left ? 48 : 80, y), CollisionData.SOLID);
+        player.Origin = (left ? 70 : 73, 303);
+        player.Direction = left ? Direction.LEFT : Direction.RIGHT;
+        player.Tick(left ? Keys.LEFT : Keys.RIGHT);
+        Assert.True(left ? player.BlockedLeft : player.BlockedRight);
+        var start = player.Origin.X;
+        var away = (left ? Keys.RIGHT : Keys.LEFT) | (dash ? Keys.DASH : Keys.NONE);
+        foreach (int distance in new[] { 0, 0, 256, 512, 768, 1024, 1024, 1400 })
+        {
+            player.Tick(away, true);
+            Assert.Equal(left ? Direction.RIGHT : Direction.LEFT, player.Direction);
+            Assert.False(player.Dashing || player.PostDashing);
+            Assert.Equal((left ? distance : -distance) * 256, (player.Origin.X - start).RawValue);
+        }
+    }
+
     [Fact]
     public void X2IdleRestoresTheWalkingMagnitudeAfterTheLastCapsulePose()
     {

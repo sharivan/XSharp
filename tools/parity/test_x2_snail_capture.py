@@ -114,6 +114,31 @@ class SnailCaptureTests(unittest.TestCase):
         task = _RoomLoader(p, lambda t: body_turn(p, t))
         self.assertEqual((len(task.polls), p.byte(0x7F8230), p.byte(0x7F8330)), (15, 72, 42))
 
+    def test_turning_away_from_the_wall_consumes_a_blocked_dash_edge(self):
+        for right, x in ((False, 5398), (True, 5609)):
+            p = start(self.image, x=x, right=right)
+            p.put(BODY, 0, 2)
+            for t in range(16):
+                visit(p, t, 0x100 if right else 0x200)
+            for dash in (0, 0x80):
+                q = fork(p)
+                for i, distance in enumerate((0, 0, 256, 512, 768, 1024, 1024, 1400)):
+                    visit(q, 16+i, (0x200 if right else 0x100) | dash)
+                    expected = x*256 + (240-distance if right else 16+distance)
+                    self.assertEqual(expected, q.word(PLAYER+5)*256 + q.byte(PLAYER+4))
+                    self.assertEqual(0 if right else 64, q.byte(PLAYER+17) & 64)
+                    self.assertEqual((0x200, 2, 0x202, 0x202, 0x202, 0x202, 4, 0x204)[i],
+                                     q.word(PLAYER+2))
+
+    def test_same_opposite_dash_in_open_space_requests_the_stop_before_walking(self):
+        p = start(self.image, x=5510)
+        p.put(BODY, 0, 2)
+        for t in range(16):
+            visit(p, t)
+        for i, (action, x) in enumerate(((0x20, 5510), (4, 5510), (0x204, 5508))):
+            visit(p, 16+i, 0x280)
+            self.assertEqual((action, x), (p.word(PLAYER+2), p.word(PLAYER+5)))
+
     def test_real_volley_and_next_player_request(self):
         p = start(self.image)
         for t in range(42):
@@ -185,6 +210,16 @@ class SnailCaptureTests(unittest.TestCase):
         self.assertNotIn(FIRST, pack(p)[0])
         visit(p, 94)
         self.assertEqual((p.word(PLAYER+2), p.byte(PLAYER+39)), (0x20A, 16))
+
+    def test_hurt_facing_only_changes_on_the_next_player_submission(self):
+        for dx in (-21, 21):
+            p = fork(self.hold)
+            p.put(BODY+5, 5398+dx, 2)
+            visit(p, 42)
+            self.assertEqual(0x8E, p.byte(0x0A7B))
+            self.assertEqual((64, 0, 52), pack(p)[1][PLAYER][-3:])
+            visit(p, 43)
+            self.assertEqual((0 if dx < 0 else 64, 0, 51), pack(p)[1][PLAYER][-3:])
 
     def test_hurt_uses_the_new_action_on_the_following_projectile_scan(self):
         # Only the boss X is relocated to bracket the two contact receivers.
