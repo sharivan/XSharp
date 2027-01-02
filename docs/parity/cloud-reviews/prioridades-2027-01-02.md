@@ -2499,3 +2499,31 @@ a visibilidade no cenário composto. Faltam a morte por tiro em jogo
 contínuo, a sala inferior do Utuboros e a verificação no backend gráfico
 do Windows. A medição não estabelece equivalência da cena inteira com o
 jogo original.
+
+## Pausa e armas · relatos após o teste do perfil X2 Crab
+
+* Som do cursor em X1, X2 e X3. A pausa congela o contador de jogo.
+  Assim, o filtro de comandos repetidos tratava duas mudanças de foco
+  como se fossem do mesmo quadro. Cada atualização da pausa renova o
+  filtro e preserva o canal ativo. Em `PauseCursorPlaybackTests`, a segunda
+  mudança falhava nos três jogos. Agora cinco mudanças iniciam cinco
+  reproduções, mesmo alternando a direção a cada quadro. Segurar a tecla
+  sem mudar o foco não reinicia o som. Os 1.542 testes do conjunto de
+  menus e áudio passaram com canais sem saída física.
+* Homing Torpedo em X1. As rotinas $83:8F58 e $83:9A10 limpam o bit
+  de espelhamento do objeto. A imagem já leva a direção em conta.
+  O teste de fase falhava só à direita. A composição agora confere
+  pixel a pixel nos dois sentidos, tanto no disparo único quanto nos
+  cinco mísseis carregados.
+* Fire Wave em X1. O leitor ignorava o deslocamento de tiles de +$18
+  e exibia partes do ícone. O original usa 2 na folha $46 e 8 na $8C.
+  O teste `test_x1_weapon_images.py` executa a montagem OBJ na ROM USA
+  e compara a assinatura de dimensões, pivôs e cores das 6 imagens
+  normais e 20 carregadas com a referência de `NativeSpecialWeaponArtTests`.
+  Sem os dois deslocamentos o resultado coincide com a assinatura antiga.
+  Passaram 251 testes gerenciados do conjunto de armas e desenho, 30
+  testes de CPU e mais 6 de contatos. Dois testes opcionais com builds
+  fixos ficaram de fora. DX9 e os testes de renderização compilaram.
+  Falta observar a saída de vídeo e de som no Windows.
+* X3. Em investigação os sons de disparo das oito armas especiais,
+  incluindo Parasitic Bomb, Tornado Fang e Spinning Blade carregado.
