@@ -77,7 +77,8 @@ public sealed partial class DopplerSigmaLayerTests
             if (reveal.Count < 5) reveal.Add(body.BackgroundCameraPosition.X.Floor());
             bool held = body.Opening.Step < 6;
             Assert.Equal((byte?)(held ? 12 : 6), body.ReleasedQueue);
-            Assert.Equal(!held, body.Visible);
+            Assert.True(body.Visible);
+            if (held) Assert.InRange(body.CurrentAnimation.CurrentFrame, 25, 28);
             if (held) heldVisits++;
             if (!released)
             {

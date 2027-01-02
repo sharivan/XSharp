@@ -30,6 +30,8 @@ public sealed class X1CapsuleDialogueHUD : HUD, IX1CapsuleDialogueSignals
     private static readonly Dictionary<byte, string> FortressPrograms = new()
     {
         [0x11] = "43BB107AD55DC15A5BB449ED7CF7295B08FE379D2BE35EA4F153895DB80F6C2C",
+        [0x12] = "C2743F23C97F569DBC2FE10FBECEB7B7029F770F43A9B717EEEF8E35852CA473",
+        [0x13] = "692492D36398D9C659EA617D94D507DA814921219AF0A872E1D9E46261F8B538",
         [0x14] = "6D2CC028274B3F4E814302219BD049E1433D5C389D48D563FFC1492EEBB07DCA",
         [0x15] = "47AFEF9096577A8E99E3B06CC1F571AEF2428848E2A800FB901FC6AB46F8D55E",
         [0x17] = "FE65DDCD6886E6249E9960056163FEE0C22F5294E37981AF5E7980CC5EF1897F",
@@ -55,12 +57,14 @@ public sealed class X1CapsuleDialogueHUD : HUD, IX1CapsuleDialogueSignals
         }
     }
 
+    private static int FortressStage(byte id) => id is 0x12 or 0x13 ? 12 : 9;
+
     public static bool TryOpenFortressMessage(byte id, out EntityReference<X1CapsuleDialogueHUD> hud)
     {
         hud = null;
-        if (!FortressPrograms.ContainsKey(id) || Engine.CurrentGame != OriginalGame.X1 || Engine.CurrentStage != 9 ||
+        if (!FortressPrograms.ContainsKey(id) || Engine.CurrentGame != OriginalGame.X1 || Engine.CurrentStage != FortressStage(id) ||
             !X1CapsuleDialoguePresentation.Get(Engine).Programs.ContainsKey(id) ||
-            !X1CapsuleEffectSlots.TryOpenWindow(9, id, out hud))
+            !X1CapsuleEffectSlots.TryOpenWindow(FortressStage(id), id, out hud))
             return false;
         // The actor held its previous pose throughout the countdown.
         // There is no hologram transfer blocking the first window visit.
@@ -80,7 +84,7 @@ public sealed class X1CapsuleDialogueHUD : HUD, IX1CapsuleDialogueSignals
     internal long? HologramTransferFrame { get; set; }
     // Both $5C actors read the previous text signals before the window
     // advances them, regardless of the host's entity allocation order.
-    public override int ControllerPriority => Stage == 9 || HologramTransferFrame.HasValue ? 1 : base.ControllerPriority;
+    public override int ControllerPriority => Stage is 9 or 12 || HologramTransferFrame.HasValue ? 1 : base.ControllerPriority;
     [NotSerializable] private uint[] pixels;
     [NotSerializable] private int[] row;
     public int Stage { get; set; } = 2;
@@ -96,7 +100,7 @@ public sealed class X1CapsuleDialogueHUD : HUD, IX1CapsuleDialogueSignals
 
     public bool OpenMessage(byte id)
     {
-        if (!CanOpenMessage || (Stage == 9) != FortressPrograms.ContainsKey(id) ||
+        if (!CanOpenMessage || (FortressPrograms.ContainsKey(id) ? Stage != FortressStage(id) : Stage is 9 or 12) ||
             !X1CapsuleDialoguePresentation.Get(Engine).Programs.ContainsKey(id))
         {
             Engine.LogWarning($"Cannot open X1 capsule message{id:X2}: a window is active or the message is unavailable.", GetType().Name);
@@ -128,7 +132,7 @@ public sealed class X1CapsuleDialogueHUD : HUD, IX1CapsuleDialogueSignals
         Animating = false; Invincible = true;
         CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
         initializedFrame = Engine.FrameCounter;
-        if (Stage == 9 && !InitialMessageId.HasValue ||
+        if (Stage is 9 or 12 && !InitialMessageId.HasValue ||
             !OpenMessage(InitialMessageId ?? X1CapsuleHologramData.Message(Stage))) { Kill(); return; }
         Advance();
     }

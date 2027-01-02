@@ -122,11 +122,16 @@ public sealed class BossMusicTests : IDisposable
             return;
         }
         Assert.False(boss.ControlsDoorIntroduction);
-        Assert.Equal(boss is ChillPenguin ? 59 : 64, engine.DelayedActionFrames);
+        Assert.Equal(boss is JediSigma ? 60 : boss is ChillPenguin ? 59 : 64, engine.DelayedActionFrames);
         Assert.NotNull(engine.DelayedAction);
         Assert.Same(boss, engine.DelayedAction.Target);
+        if (boss is JediSigma)
+        {
+            Assert.Empty(played);
+            return;
+        }
         Assert.Single(played);
-        bool sigmaMusic = boss is JediSigma || boss.UsesSigmaBossMusic;
+        bool sigmaMusic = boss.UsesSigmaBossMusic;
         Assert.Equal(sigmaMusic ? @"OST\X1\05 - Sigma Intro 1.mp3" : @"OST\X1\19 - Boss Intro.mp3", played[0].Path);
     }
 
@@ -188,14 +193,14 @@ public sealed class BossMusicTests : IDisposable
     }
 
     [Fact]
-    public void JediSigmaRetainsItsSharedIntroductionAndSpecializedBattleTrack()
+    public void JediSigmaDefersTheHatchCueUntilThePairAppears()
     {
         var boss = new JediSigma();
         FortressBoss.PrecacheIntroduction();
         Set("boss", new DirectBossReference(boss));
         engine.PrecacheSound("Jedi Sigma Battle", @"OST\X1\28 - Sigma Battle.mp3");
         engine.StartSigmaBossBattle();
-        Assert.Equal((@"OST\X1\05 - Sigma Intro 1.mp3", 16.418, 8.226), played.Single());
+        Assert.Empty(played);
         typeof(Boss).GetMethod("OnPlayBossBattleOST", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(boss, null);
         Assert.Equal((@"OST\X1\28 - Sigma Battle.mp3", 35.020, 17.339), played.Last());
         engine.StopBossBattleOST();

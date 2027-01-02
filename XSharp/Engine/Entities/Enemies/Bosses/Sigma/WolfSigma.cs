@@ -1,5 +1,6 @@
 using System;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -33,7 +34,10 @@ public class WolfSigma : SigmaRoomBoss
         {
             room.AddFrame(128,104,2 + i * 258,1,256,208,1);
             head.AddFrame(32,40,2 + i * 258,212,64,76,1);
-            hand.AddFrame(16,13,2 + i * 258,290,32,28,1);
+            // The last column below the head is fire. The lit claw
+            // occupies the first cell of the three action poses above it.
+            if (i == 4) hand.AddFrame(16,13,1172,211,32,27,1);
+            else hand.AddFrame(16,13,2 + i * 258,290,32,27,1);
         }
         var orb = sheet.AddFrameSquence("Orb");
         orb.AddFrame(8,8,1127,271,16,16,2,true);
@@ -85,7 +89,11 @@ public class WolfSigma : SigmaRoomBoss
     protected override Box GetHitbox() => new(-10, -32, 20, 18);
     public override bool UsesInclusiveWeaponContact => true;
     public override bool OwnsPlayerCollisionPass => true;
-    protected override void OnPlayBossBattleOST() => Engine.PlayWolfSigmaBatleOST();
+    protected override void OnPlayBossBattleOST()
+    {
+        if (Consts.ENABLE_OST && !Engine.PlayNativeMusic(OriginalGame.X1, 0x2B))
+            Engine.PlayWolfSigmaBatleOST();
+    }
 
     protected override void OnHealthFilled() => delay = 30;
 
@@ -98,6 +106,9 @@ public class WolfSigma : SigmaRoomBoss
             // $65 conversion, relative to formation at d377. Keep the
             // last thirty locked visits separate from the 32 HP writes.
             age++;
+            // $88:CAF3 follows the shared defeat sequence, not the lethal hit.
+            if (age == 128 && Consts.ENABLE_OST && !Engine.PlayNativeMusic(OriginalGame.X1, 0x2F))
+                Engine.PlayWolfSigmaIntroIntroOST();
             int step = age switch { < 37 => 0, < 97 => 1, < 128 => 2, < 285 => 3, _ => 4 };
             SetCurrentAnimationByName("Head", step);
             backdrop.Target.SetCurrentAnimationByName("Room", step);

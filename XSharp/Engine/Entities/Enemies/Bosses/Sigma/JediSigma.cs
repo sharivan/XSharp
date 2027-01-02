@@ -1,4 +1,6 @@
 ﻿using System;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities.HUD;
 using GuardDog = XSharp.Engine.Entities.Enemies.Bosses.Velguarder.Velguarder;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Triggers;
@@ -24,7 +26,8 @@ public enum JediSigmaState
     WALL_JUMPING,
     DYING,
     WAITING,
-    RETURNING
+    RETURNING,
+    DIALOGUE
 }
 
 public class JediSigma : SigmaRoomBoss, IFSMEntity<JediSigmaState>
@@ -116,7 +119,15 @@ public class JediSigma : SigmaRoomBoss, IFSMEntity<JediSigmaState>
     [Precache]
     new internal static void Precache()
     {
-        FortressBoss.PrecacheIntroduction();
+        Engine.PrecacheEntityAssets<X1BossSmoke>();
+        Engine.PrecacheNativeMusic(OriginalGame.X1, 0x2E, 0x1E, 0x23, 0x2A, 0x2F, 0x2B);
+        // The fortress actor package owns the X1 text directory.
+        if (Engine.Content.GetDefaultActorType(OriginalGame.X1, 0x33) is { } fortress &&
+            Engine.AssetExistsForPrecache("Capsules/X1/ArmorCapsuleDialogueX1.json"))
+        {
+            Engine.PrecacheEntityAssets<X1CapsuleDialogueHUD>();
+            X1CapsuleDialogueHUD.PrepareFortressMessages(fortress.Assembly);
+        }
         Engine.PrecacheSound("Sigma Stage", @"OST\X1\27 - Sigma Intro 2.mp3");
         Engine.PrecacheSound("Jedi Sigma Battle", @"OST\X1\28 - Sigma Battle.mp3");
         Engine.PrecacheSound("Wolf Sigma Intro", @"OST\X1\29 - Stigma Defeated.mp3");
@@ -154,7 +165,7 @@ public class JediSigma : SigmaRoomBoss, IFSMEntity<JediSigmaState>
         sequence = spriteSheet.AddFrameSquence("Defending");
         sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
         sequence.Hitbox = HITBOX;
-        sequence.AddFrame(16, 2, 105, 16, 41, 32, 7);
+        sequence.AddFrame(16, 2, 865, 20, 48, 55, 1, true);
 
         sequence = spriteSheet.AddFrameSquence("Attacking");
         sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
@@ -200,7 +211,7 @@ public class JediSigma : SigmaRoomBoss, IFSMEntity<JediSigmaState>
         sequence = spriteSheet.AddFrameSquence("Dying");
         sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
         sequence.Hitbox = HITBOX;
-        sequence.AddFrame(0, 0, 811, 97, 47, 61, 1, true); // TODO : Get hitbox offset
+        sequence.AddFrame(16, 8, 811, 97, 47, 61, 1, true);
 
         sequence = spriteSheet.AddFrameSquence("Cape");
         sequence.OriginOffset = -CAPE_HITBOX.Origin - CAPE_HITBOX.Mins;
@@ -247,6 +258,8 @@ public class JediSigma : SigmaRoomBoss, IFSMEntity<JediSigmaState>
     private EntityReference<GuardDog> dog;
     private int remaining;
     private bool returning;
+    private EntityReference<X1CapsuleDialogueHUD> panel;
+    private int releaseDelay;
     private bool firstAttack;
 
     public Trigger Trigger => trigger;
@@ -300,9 +313,10 @@ public class JediSigma : SigmaRoomBoss, IFSMEntity<JediSigmaState>
         RegisterState(JediSigmaState.SHOOTING_BEAM_SABER, OnSlashing, "Slashing");
         RegisterState(JediSigmaState.POST_SHOOTING, OnPostShooting, "PostShooting");
         RegisterState(JediSigmaState.WALL_JUMPING, OnWallJumping, "WallJumping");
-        RegisterState(JediSigmaState.DYING, OnConversion, "Dying");
+        RegisterState(JediSigmaState.DYING, "Dying");
         RegisterState(JediSigmaState.WAITING, OnWaiting, "PreIntroducing");
-        RegisterState(JediSigmaState.RETURNING, OnWaiting, "PreIntroducing");
+        RegisterState(JediSigmaState.RETURNING, OnReturning, "PreIntroducing");
+        RegisterState(JediSigmaState.DIALOGUE, OnDialogue, "PreIntroducing");
     }
 
     protected override void OnCreated()
@@ -376,8 +390,8 @@ public class JediSigma : SigmaRoomBoss, IFSMEntity<JediSigmaState>
 
     internal void OnPlayerWalkingEnd()
     {
-        Engine.Player.FaceToPosition(Origin);
-        Engine.StartSigmaBossBattle();
+        Engine.Player.Direction = Direction.RIGHT;
+        if (!returning) Engine.StartSigmaBossBattle();
     }
 
     public override FixedSingle GetGravity() => 0;
@@ -396,7 +410,7 @@ public class JediSigma : SigmaRoomBoss, IFSMEntity<JediSigmaState>
 
     private void OnPreIntroducing(EntityState state, long frameCounter)
     {
-        if (frameCounter < 16) return;
+        if (!returning && frameCounter < 16) return;
         if (Origin.Y < 174)
         {
             Origin += (0, 16);
@@ -404,14 +418,11 @@ public class JediSigma : SigmaRoomBoss, IFSMEntity<JediSigmaState>
         }
         else if (--introducingCounter > 0)
             Origin -= (0, introducingCounter * 16);
-        else if (dog?.Target != null)
-        {
-            State = JediSigmaState.WAITING;
-            return;
-        }
         else
         {
-            State = JediSigmaState.INTRODUCING;
+            // $88:C515 / C611. Both entrances hold the last descent pose.
+            State = JediSigmaState.DIALOGUE;
+            X1CapsuleDialogueHUD.TryOpenFortressMessage((byte)(returning ? 0x13 : 0x12), out panel);
             return;
         }
 
@@ -422,13 +433,23 @@ public class JediSigma : SigmaRoomBoss, IFSMEntity<JediSigmaState>
         }
     }
 
+    private void OnDialogue(EntityState state, long frameCounter)
+    {
+        if (panel?.Target is { Alive: true, MarkedToRemove: false }) return;
+        panel = null;
+        State = returning ? JediSigmaState.INTRODUCING : JediSigmaState.WAITING;
+    }
+
+    private void OnReturning(EntityState state, long frameCounter)
+    {
+        // $88:C59F. The return walk runs concurrently with both waits.
+        if (frameCounter == 119 && ENABLE_OST && !Engine.PlayNativeMusic(OriginalGame.X1, 0x23))
+            Engine.PlaySigmaBossIntroOST();
+        if (frameCounter >= 139) State = JediSigmaState.PRE_INTRODUCING;
+    }
+
     private void OnWaiting(EntityState state, long frameCounter)
     {
-        if (returning)
-        {
-            if (frameCounter >= 140) State = JediSigmaState.PRE_INTRODUCING;
-            return;
-        }
         if (frameCounter < 14) Origin -= (0, 16);
         if (frameCounter == 14)
         {
@@ -442,6 +463,7 @@ public class JediSigma : SigmaRoomBoss, IFSMEntity<JediSigmaState>
         dog = null;
         returning = true;
         Engine.SelectSigmaPhase(this);
+        Door.BeginApproach();
         // The parent is already waiting, so use a separate countdown.
         State = JediSigmaState.RETURNING;
     }
@@ -454,6 +476,11 @@ public class JediSigma : SigmaRoomBoss, IFSMEntity<JediSigmaState>
 
     private void OnIntroducing(EntityState state, long frameCounter)
     {
+        if (releaseDelay > 0 && --releaseDelay == 0)
+        {
+            OnStartBattle();
+            return;
+        }
         if (frameCounter != FRAMES_TO_START_FILL_HP) return;
         Cape.Kill();
         cape = null;
@@ -607,25 +634,25 @@ public class JediSigma : SigmaRoomBoss, IFSMEntity<JediSigmaState>
         }
     }
 
-    private void OnConversion(EntityState state, long frameCounter)
+    // $88:CA36 runs the same $84:A66D sequence as the stage bosses.
+    // At step $14 the room worker can install the next body under the fade.
+    protected internal override bool UseX1DefeatSequence => true;
+
+    protected override void OnX1DefeatBody(bool holding, bool submit)
     {
-        if (frameCounter < 120)
-        {
-            if (frameCounter % 16 == 0)
-                Engine.CreateExplosionEffect(Origin + (Engine.RNG.NextValue(32) - 16, Engine.RNG.NextValue(44) - 22));
-            return;
-        }
-        if (frameCounter == 181) Visible = false;
-        if (frameCounter != 377) return;
+        if (holding || ExplodingFrameCounter != 316) return;
         var wolf = Engine.CreateBoss<WolfSigma>((128, 62)).Target;
         Engine.SelectSigmaPhase(wolf);
         wolf.Spawn();
-        Kill();
     }
+
+    // The shared explosion releases the room to the next form, not stage clear.
+    protected override void NotifyDefeated() { }
 
     protected override void OnPlayBossBattleOST()
     {
-        Engine.PlayJediSigmaBatleOST();
+        if (ENABLE_OST && !Engine.PlayNativeMusic(OriginalGame.X1, 0x2A))
+            Engine.PlayJediSigmaBatleOST();
     }
 
     protected override Box GetHitbox()
@@ -643,6 +670,10 @@ public class JediSigma : SigmaRoomBoss, IFSMEntity<JediSigmaState>
         return COLLISION_BOX_LEGS_HEIGHT;
     }
 
+    // The event's (128,176) is the hatch trigger, not an entrance pose.
+    protected override bool RestorePropertyOnSpawn(string name) =>
+        name != nameof(Origin) && base.RestorePropertyOnSpawn(name);
+
     protected override void OnSpawn()
     {
         base.OnSpawn();
@@ -655,6 +686,10 @@ public class JediSigma : SigmaRoomBoss, IFSMEntity<JediSigmaState>
         LockPlayerOnDefeat = false;
         InvincibilityFrames = 60;
         returning = false;
+        panel = null;
+        releaseDelay = 0;
+        if (ENABLE_OST && !Engine.PlayNativeMusic(OriginalGame.X1, 0x2E))
+            Engine.PlayBossIntroOST();
         dog = Engine.Entities.Create<GuardDog>();
         dog.Target.Handler = this;
         dog.Target.Origin = (192, -1);
@@ -676,6 +711,8 @@ public class JediSigma : SigmaRoomBoss, IFSMEntity<JediSigmaState>
         base.OnDeath();
     }
 
+    protected override void OnHealthFilled() => releaseDelay = 30;
+
     protected override void OnStartBattle()
     {
         base.OnStartBattle();
@@ -684,12 +721,10 @@ public class JediSigma : SigmaRoomBoss, IFSMEntity<JediSigmaState>
         State = JediSigmaState.IDLE;
     }
 
-    protected override bool ControlsDefeatEffects => true;
-
     protected override void OnDying()
     {
         HoldForTransition();
-        Engine.PlayWolfSigmaIntroIntroOST();
+        Engine.Player.Blinking = false;
         State = JediSigmaState.DYING;
     }
 }

@@ -29,6 +29,7 @@ public sealed partial class DopplerSigmaLayerTests
         Assert.True(body.Exploding);
         bool assembled = false;
         bool dialogue = false;
+        int age = 0;
         for (int i = 0; i < 2200 && !body.Fighting; i++)
         {
             stage.Tick(Keys.SHOT);
@@ -44,7 +45,13 @@ public sealed partial class DopplerSigmaLayerTests
             if (body.Opening.Action == 10 && body.Opening.Step < 6)
             {
                 dialogue = true;
-                Assert.False(body.Visible);
+                Assert.True(body.Visible);
+                int eyes = age++ switch
+                {
+                    < 8 => 25, < 16 => 26, < 24 => 27, < 32 => 28,
+                    < 35 => 27, < 38 => 28, _ => 27
+                };
+                Assert.Equal(eyes, body.CurrentAnimation.CurrentFrame);
                 var pages = stage.Game.Entities.OfType<DopplerSigmaHull>().Where(p => p.Alive).ToArray();
                 Assert.Equal(2, pages.Length);
                 Assert.All(pages, page => Assert.False(page.Visible));

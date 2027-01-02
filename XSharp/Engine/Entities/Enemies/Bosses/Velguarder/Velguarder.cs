@@ -87,7 +87,11 @@ public class Velguarder : SigmaRoomBoss
         SetCurrentAnimationByName("Body", 6);
     }
 
-    protected override void OnPlayBossBattleOST() => Engine.PlaySigmaBossBatleOST();
+    protected override void OnPlayBossBattleOST()
+    {
+        if (Consts.ENABLE_OST && !Engine.PlayNativeMusic(Content.OriginalGame.X1, 0x1E))
+            Engine.PlayBossBatleOST();
+    }
 
     protected override void OnStartBattle()
     {

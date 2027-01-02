@@ -14,7 +14,7 @@ namespace XSharp.Bosses.X3;
 
 /// <summary>Type one $30/04. The placement waits for $03:C142, then releases
 /// its small slot. The approach and $64 have separate allocation outcomes.</summary>
-public sealed class DopplerCorridor : Entity, IPlayerUpdateObserver, IPlayerControlSource, IMovieActorState, IX3CorridorWindow
+public sealed class DopplerCorridor : Entity, IPlayerUpdateObserver, IPlayerControlSource, IMovieActorState, IX3CorridorWindow, IStageMusicEffect, ICameraShakeSource
 {
     private EntityReference<Player> pilot;
     private EntityReference<DopplerCorridorSigma> body;
@@ -24,6 +24,10 @@ public sealed class DopplerCorridor : Entity, IPlayerUpdateObserver, IPlayerCont
     private ushort slot;
     private bool savedProtection, returning, finalBeamStep;
     private int launch;
+    private X3DoorMusicFade corridorFade;
+    float IStageMusicEffect.StageMusicGain => corridorFade?.Gain(Engine) ?? 1;
+    void IStageMusicEffect.AdvanceAudioFrame() => corridorFade?.Advance(Engine);
+
     private X3CorridorBeamState? beam;
     private EntityReference<X3CameraBoundsController> camera;
     private Box? previousBounds;
@@ -31,6 +35,10 @@ public sealed class DopplerCorridor : Entity, IPlayerUpdateObserver, IPlayerCont
         Control.Window is { Step: > 0 } w ? (w.Left, w.Right, w.Top, w.Bottom) : null;
     public DopplerCorridorControl Control { get; private set; } = new();
     public bool Started => pilot is not null;
+    public byte WhiteSteps => Control.Window is { Step: 6 } w ? (byte)System.Math.Min(31, 240 - w.Timer) : (byte)0;
+    private bool pulse;
+    public bool CameraShakeActive => !Finished && Control.Action == 24;
+    public Vector CameraShakeOffset => new(0, CameraShakeActive && pulse ? 3 : 0);
     public bool Finished { get; private set; }
     public bool Launched => launch != 0;
     public int BodyAddress => body?.Target?.Address ?? 0;
@@ -74,6 +82,7 @@ public sealed class DopplerCorridor : Entity, IPlayerUpdateObserver, IPlayerCont
         approach = new();
         returning = Finished = finalBeamStep = false;
         launch = 0;
+        corridorFade = null;
         if (Effects is not { } effects) return;
         if (!effects.Pool.TryAllocate(Index, out var record))
         {
@@ -161,9 +170,19 @@ public sealed class DopplerCorridor : Entity, IPlayerUpdateObserver, IPlayerCont
         switch (request)
         {
             case Request.Command:
+                corridorFade = null;
                 if (Consts.ENABLE_OST) Engine.PlayNativeMusic(OriginalGame.X3, Control.Doppler ? (byte)0x22 : (byte)0x31);
                 break;
             case Request.Burst:
+                if (Control.PartnerAction == 4)
+                {
+                    // $03:B59B runs stage $0D map program 1 once, before
+                    // the first burst. Both rescuers enter through this gap.
+                    ReadOnlySpan<int> maps = [0x11, 0x1D, 0x42, 0x10];
+                    for (int i = 0; i < maps.Length; i++)
+                        Engine.World.ForegroundLayout.SetMapLocal(new Vector(2640 + i * 16, 1544) + Consts.WORLD_OFFSET,
+                            Engine.ResolveLevelMap("ForegroundTilemap", maps[i]));
+                }
                 for (int i = 0; i < 16; i++) Burst(player.X3LogicCounter, Control.Partner, 0, -16, 31, 63, 0);
                 break;
             case Request.Dialogue:
@@ -228,6 +247,14 @@ public sealed class DopplerCorridor : Entity, IPlayerUpdateObserver, IPlayerCont
         }
         int previous = Control.Action;
         Control.AdvanceBody(approach.Stationary, Printing, Engine.X3ZeroUnavailable, player.X3LogicCounter, Art.Read);
+        // $3F:EE99 starts the three-pixel shake. $3F:EED2 refreshes
+        // its duration on every subsequent visit, even after departure.
+        pulse = previous == 24 && !pulse;
+        // $3F:ED42 sends F6/01 before posting $50, even when the
+        // dialogue pool cannot accept the window.
+        // $3F:EE77 repeats F6/01 on the rescue theme after the final dialogue.
+        if (previous == 0 && Control.Action == 2 || previous is 16 or 20 && Control.Action == 22)
+            corridorFade = new(Engine);
         if (Control.Message is byte id) Speak(id, tilesQueued: previous == 0);
         if (previous == 12 && Control.Paired) PinCamera();
         if (previous == 4 && Control.Action == 6) reflection = DopplerCorridorPart.Create(Role.Reflection);

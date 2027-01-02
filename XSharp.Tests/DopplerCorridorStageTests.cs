@@ -6,6 +6,7 @@ using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.HUD;
 using XSharp.Engine.Games;
 using XSharp.Engine.Levels;
+using XSharp.Engine.Sound;
 using XSharp.Graphics.Snes;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -89,6 +90,38 @@ public sealed class DopplerCorridorStageTests
         Assert.False(scene.Started);
         Assert.False(player.InputLocked);
         return scene;
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public void StageMusicFadesWhenXStopsBeforeTheFirstMessage(bool originalSlots, bool replaceTrack)
+    {
+        using var stage = new PackagedStage(originalSlots, nativeCameraBounds: true);
+        stage.MountX3Music(0x1B, 0x31);
+        var scene = EnterRoom(stage);
+        var game = stage.Game;
+        var channel = game.GetSoundChannelByIndex(3);
+        Assert.True(game.PlayNativeMusic(OriginalGame.X3, 0x1B));
+        for (int i = 0; i < 700 && scene.Control.Action == 0; i++)
+        {
+            Assert.True(channel.Playing);
+            stage.Tick(Keys.RIGHT);
+        }
+        Assert.Equal(2, scene.Control.Action);
+        var effect = Assert.IsAssignableFrom<IStageMusicEffect>(scene);
+        var fade = new NativeMusicFadeControl();
+        fade.Submit(0xF6, 1, delay: 2);
+        for (int i = 0; i < 260; i++)
+        {
+            if (i == 40 && replaceTrack) Assert.True(game.PlayNativeMusic(OriginalGame.X3, 0x31));
+            stage.Tick(Keys.SHOT);
+            fade.Advance();
+            bool replaced = replaceTrack && i >= 40;
+            Assert.Equal(replaced || fade.EffectiveLevel > 0, channel.Playing);
+            if (channel.Playing) Assert.Equal(replaced ? 1f : fade.Gain, effect.StageMusicGain);
+        }
+        Assert.Equal(replaceTrack, channel.Playing);
     }
 
     [Fact]
@@ -287,6 +320,9 @@ public sealed class DopplerCorridorStageTests
         int elapsed = -1, window = -1, orbit = 0, poses = 0;
         var sword = new List<int>();
         bool launch = false;
+        bool opened = false;
+        var whites = new HashSet<int>();
+        int pulse = 0;
         foreach (var keys in DopplerSigmaStageTests.CorridorRoute().Concat(Enumerable.Repeat(Keys.RIGHT, 4000)))
         {
             elapsed++;
@@ -295,6 +331,19 @@ public sealed class DopplerCorridorStageTests
             if (orbit == 50 || c.PartnerVisible && poses == 104 || c.RequestsBlade) stage.TickAndRender(input);
             else stage.Tick(input);
             if (!scene.Started) continue;
+            if (c.PartnerAction is 2 or 4)
+            {
+                int[] maps = [0x11, 0x1D, 0x42, 0x10];
+                for (int i = 0; i < maps.Length; i++)
+                {
+                    var pos = new Vector(2640 + 16 * i, 1544) + Consts.WORLD_OFFSET;
+                    var actual = game.World.ForegroundLayout.GetMapFrom(pos);
+                    var expected = game.ResolveLevelMap("ForegroundTilemap", maps[i]);
+                    if (c.PartnerAction == 4) Assert.Same(expected, actual);
+                    else if (i == 1) Assert.NotSame(expected, actual);
+                }
+                opened |= c.PartnerAction == 4;
+            }
             Assert.True(player.InputLocked && player.Invincible && !player.Dying);
             Assert.Equal(originalSlots, scene.BodyAddress != 0);
             if (scene.CurrentMessage is byte id && (messages.Count == 0 || messages[^1] != id))
@@ -334,6 +383,13 @@ public sealed class DopplerCorridorStageTests
                 launch = true;
                 Assert.False(player.CheckCollisionWithWorld || player.CheckCollisionWithSolidSprites);
             }
+            if (c.Action == 24 && !scene.Finished)
+            {
+                Assert.True(scene.CameraShakeActive);
+                Assert.Equal(pulse, scene.CameraShakeOffset.Y.Floor());
+                pulse = 3 - pulse;
+                whites.Add(scene.WhiteSteps);
+            }
             if (c.Window.Step > 0 && window < 0)
             {
                 window = elapsed;
@@ -341,6 +397,8 @@ public sealed class DopplerCorridorStageTests
             }
             if (scene.Finished) break;
         }
+        Assert.Equal(Enumerable.Range(0, 32), whites.Order());
+        Assert.True(opened);
         Assert.True(scene.Finished && launch && player.Teleporting && !player.Visible);
         Assert.True(player.PixelOrigin.Y.Floor() < 1472);
         Assert.Equal(alternate ? 353 : 355, elapsed - window);

@@ -321,7 +321,10 @@ public sealed partial class DopplerSigma : CapSigma, IPlayerControlSource, IMovi
                 }
                 break;
         }
-        Present(Opening.Submitted && !KaiserLinksHeld, Opening.Image);
+        // $05:9A83 starts script $10 on the reveal visit. Its four
+        // eye-only poses remain lit while the hull and children are held.
+        bool eyes = KaiserLinksHeld && Opening.Action == 10 && Opening.Image is >= 25 and <= 28;
+        Present(eyes || (Opening.Submitted && !KaiserLinksHeld), Opening.Image);
     }
 
     private void Present(bool requested, int image)

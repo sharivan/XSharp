@@ -170,8 +170,10 @@ public class JediSigmaDoor : Sprite, IFSMEntity<JediSigmaDoorState>, IPlayerCont
         if (!crossing) return;
         crossing = false;
         Sigma.OnDoorClosed();
-        approach = 1;
+        BeginApproach();
     }
+
+    internal void BeginApproach() => approach = 1;
 
     public override FixedSingle GetGravity()
     {

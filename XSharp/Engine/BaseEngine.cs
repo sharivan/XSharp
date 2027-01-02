@@ -3985,6 +3985,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         sand?.RenderSceneOverlay(this, foregroundForOverlays);
         if (drawWater) RenderWaterColors(foregroundForOverlays);
         Stage.RenderAdditionalGameplayLayers(this);
+        ApplyX3CorridorWhite();
         SetRenderTarget(0, backBuffer);
         int? openingBrightness = opening?.Brightness ?? second?.Brightness ?? third?.Brightness
             ?? Demo.PresentedX3PauseReturnBrightness;
@@ -7091,6 +7092,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         StopIfCached("Sigma Boss Battle");
         StopIfCached("Jedi Sigma Battle");
         StopIfCached("Wolf Sigma Battle");
+        StopIfCached("Native/X1/Music/1E");
+        StopIfCached("Native/X1/Music/2A");
+        StopIfCached("Native/X1/Music/2B");
 
         void StopIfCached(string name)
         {
@@ -7668,9 +7672,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             BossBattle = true;
             BossIntroducing = true;
-            PlaySigmaBossIntroOST();
-
-            DoDelayedAction(64, Boss.Spawn);
+            // $88:C481 requests the introduction only when the pair arrives.
+            DoDelayedAction(60, Boss.Spawn);
         }
     }
 

@@ -1,4 +1,6 @@
 using XSharp.Engine.Content;
+using XSharp.Graphics;
+using XSharp.Graphics.Snes;
 
 namespace XSharp.Engine;
 
@@ -10,11 +12,35 @@ public interface IX3StageFlash
 /// <summary>$03:B984 supplies inclusive columns and an exclusive bottom scanline.</summary>
 public interface IX3CorridorWindow
 {
+    byte WhiteSteps { get; }
     (int Left, int Right, int Top, int Bottom)? ColorWindow { get; }
 }
 
 public abstract partial class BaseEngine
 {
+    // Once the rectangle fills the screen the palette ramp includes all
+    // 256 entries, including low OBJ and the HUD. Apply it after composition.
+    private void ApplyX3CorridorWhite()
+    {
+        if (Editing || CurrentGame != OriginalGame.X3 || CurrentStage != 13) return;
+        foreach (var entity in Entities)
+        {
+            if (!entity.Alive || entity.MarkedToRemove ||
+                entity is not IX3CorridorWindow { WhiteSteps: > 0 } corridor) continue;
+            byte level = corridor.WhiteSteps;
+            if (level == 31)
+                Clear(Color.White);
+            else if (snesPass != null)
+            {
+                BeginSnesPass();
+                DrawSnesComposedTexture(stageTexture);
+                snesColor.Configure(0x13, 0, 0, 0, 0, 0, 0, 0, 0x37, level, level, level, snesWindowOne, snesWindowTwo);
+                FinishSnesPass(SnesColorLayer.Bg1);
+            }
+            return;
+        }
+    }
+
     // $07:EF10..EFAF. TM remains $13 (BG1, BG2 and OBJ). CGADSUB
     // $37 also selects BG3, which is not on this room's main screen.
     // Fixed addition includes the backdrop and palettes

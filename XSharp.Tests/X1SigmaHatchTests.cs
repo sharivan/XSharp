@@ -1,4 +1,6 @@
 using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities.HUD;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies.Bosses;
 using XSharp.Engine.Entities.Enemies.Bosses.Velguarder;
@@ -13,6 +15,19 @@ namespace XSharp.Tests;
 [Collection("Engine singleton")]
 public sealed class X1SigmaHatchTests
 {
+    [Fact]
+    public void DefenseAndFullyLitClawsUseWholePoses()
+    {
+        using var level = new PackagedStage(true, keepFrames: true);
+        level.LoadX1(12, 0);
+        var shield = level.Game.GetSpriteSheetByName("JediSigma").GetFrameSequence("Defending")[0];
+        var claw = level.Game.GetSpriteSheetByName("WolfSigma").GetFrameSequence("Hand")[4];
+        Assert.Equal(new Vector(865, 20), shield.SourceBox.LeftTop);
+        Assert.Equal(new Vector(48, 55), shield.SourceBox.RightBottom - shield.SourceBox.LeftTop);
+        Assert.Equal(new Vector(1172, 211), claw.SourceBox.LeftTop);
+        Assert.Equal(new Vector(32, 27), claw.SourceBox.RightBottom - claw.SourceBox.LeftTop);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -22,12 +37,16 @@ public sealed class X1SigmaHatchTests
         level.LoadX1(12, 0);
         var game = level.Game;
         var x = game.Player;
+        List<byte> music = [];
+        List<byte> prompts = [];
+        game.NativeMusicRequested += (source, id) => { if (source == OriginalGame.X1) music.Add(id); };
         for (int i = 0; i < 500; i++)
         {
             level.Tick();
             x = game.Player;
             if (x is { Alive: true, Landed: true, Standing: true }) break;
         }
+        music.Clear(); // Ignore the stage theme before entering the room.
         var sigma = Assert.IsType<JediSigma>(game.Boss);
         for (int i = 0; i < 5; i++) level.Tick(Keys.JUMP);
         game.CameraConstraintsBox = new Box(0, 0, 256, 1760);
@@ -40,7 +59,19 @@ public sealed class X1SigmaHatchTests
         {
             for (int i = 0; i < 1200; i++)
             {
-                level.Tick();
+                var panel = game.Entities.OfType<X1CapsuleDialogueHUD>().FirstOrDefault(h => h.Alive);
+                if (panel != null)
+                {
+                    Assert.True(x.InputLocked);
+                    Assert.InRange(x.Origin.X.Floor(), 47, 49);
+                    Assert.Equal(Direction.RIGHT, x.Direction);
+                    Assert.Equal(208, sigma.Origin.X.Floor());
+                    Assert.Equal(174, sigma.Origin.Y.Floor());
+                    Assert.True(sigma.Visible);
+                    if (prompts.LastOrDefault() != panel.InitialMessageId)
+                        prompts.Add(panel.InitialMessageId.Value);
+                }
+                level.Tick(panel != null && i > 200 ? Keys.START : Keys.NONE);
                 Assert.True(game.BossBattle);
                 if (!x.InputLocked && game.Boss is { Alive: true } active && active.Health > 0)
                 {
@@ -55,12 +86,18 @@ public sealed class X1SigmaHatchTests
         }
 
         var dog = Fight<Velguarder>();
+        Assert.Equal(new byte[] { 0x12 }, prompts);
+        Assert.Equal(new byte[] { 0x2E, 0x1E }, music);
         Assert.False(sigma.HealthHUD.Visible);
         var before = dog.Origin;
         for (int i = 0; i < 5; i++) level.Tick();
         Assert.True(dog.Origin.X < before.X && dog.Origin.Y < before.Y);
+        x.Origin = (212, x.Origin.Y);
         dog.Health = 0;
         Assert.Same(sigma, Fight<JediSigma>());
+        Assert.Equal(new byte[] { 0x12, 0x13 }, prompts);
+        Assert.Equal(new byte[] { 0x2E, 0x1E, 0x23, 0x2A }, music);
+        Assert.InRange(x.Origin.X.Floor(), 47, 49);
         Assert.False(dog.Alive);
         x.Invincible = true;
         bool slashed = false, resumed = false;
@@ -72,7 +109,16 @@ public sealed class X1SigmaHatchTests
         }
         Assert.True(slashed && resumed);
         sigma.Health = 0;
+        for (int tick = 1; tick <= 460; tick++)
+        {
+            level.Tick();
+            Assert.True(x.InputLocked);
+            Assert.DoesNotContain((byte)0x2F, music);
+            if (tick == 80) Assert.True(sigma.Exploding);
+            if (tick == 380) Assert.False(sigma.Visible);
+        }
         var wolf = Fight<WolfSigma>();
+        Assert.Equal(new byte[] { 0x2E, 0x1E, 0x23, 0x2A, 0x2F, 0x2B }, music);
         Assert.False(sigma.Alive);
         Assert.Equal(new Vector(128, 62), wolf.Origin);
         Assert.Equal(60, wolf.InvincibilityFrames);
