@@ -207,7 +207,13 @@ class CrystalSnail(unittest.TestCase):
                 self.assertEqual(screen.hexdigest(), expected)
 
             if mask == 2:
-                displays(1964, 2010, "b59821a832170fb14fd0075bf7a5f5b78ae7c5961751ec515c36722012afbdaf")
+                for n in range(1942, 1964):
+                    ram = paired(f"{n}-WRAM.bin")
+                    self.assertEqual(ram[0x1878], int(n < 1963))
+                    if n < 1963:
+                        self.assertEqual((ram[0x1882], ram[0x1889], ram[0x188E], ram[0x188F] & 127),
+                                         (0x10, 0x2B, 0x1E, 36 + min(4, (n - 1942) // 4)))
+                displays(1900, 2010, "11b6173931b939b0585915759131ce98c098679d9c5c216e81cc8e1735c41cb3")
             displays(2204, 2314, digest)
 
     @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_RABBIT_SHAFT"), "Requires paired --shaft observations")

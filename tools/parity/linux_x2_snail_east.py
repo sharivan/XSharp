@@ -151,7 +151,7 @@ local function main()
    end
    f:close()
   end
-  local landing=shaft and ((n>=2204 and n<=2314) or (@ARMOR@==2 and n>=1960 and n<=2010))
+  local landing=shaft and ((n>=2204 and n<=2314) or (@ARMOR@==2 and n>=1900 and n<=2010))
   if landing or (transfer and ((n>=2976 and n<=2980) or (n>=3034 and n<=3100))) or (not chaser and n>=3268 and n<=3569) then
    client.screenshot(out..n..".png")
    local domains=landing and {"WRAM","VRAM","OAM","CGRAM"} or {"WRAM","VRAM","OAM","CGRAM","APURAM"}

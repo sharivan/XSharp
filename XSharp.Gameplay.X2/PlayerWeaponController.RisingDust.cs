@@ -27,7 +27,13 @@ public sealed partial class PlayerWeaponController : IX2DustEmitter
         effect.Spawn();
     }
 
-    void IX2DustEmitter.EmitRabbitLanding(Vector origin, bool right)
+    void IX2DustEmitter.EmitRabbitBoarding(Vector origin, bool right) =>
+        EmitRabbitImpact(origin, right, clouds: false);
+
+    void IX2DustEmitter.EmitRabbitLanding(Vector origin, bool right) =>
+        EmitRabbitImpact(origin, right, clouds: true);
+
+    private void EmitRabbitImpact(Vector origin, bool right, bool clouds)
     {
         if (!EnableNativeDust) return;
         // $03:8C03 reserves preset $13 first, then tries two small $09
@@ -41,6 +47,9 @@ public sealed partial class PlayerWeaponController : IX2DustEmitter
         landing.Slot = slot.Address;
         landing.FacingRight = right;
         landing.Spawn();
+        // Boarding stops after $03:8BFF. Only landing requests the
+        // two extra clouds and consumes their random offsets.
+        if (!clouds) return;
         for (int side = 1; side >= -1; side -= 2)
         {
             if (!pool.HasFree || Engine.Entities.Count >= Consts.MAX_ENTITIES) return;

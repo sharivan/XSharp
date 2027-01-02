@@ -58,6 +58,9 @@ public sealed partial class RabbitRideArmorControl
     private PoseFrame CurrentFrame => Clips[pose].Frames[poseIndex];
     private bool PoseComplete => poseIndex == Clips[pose].Frames.Length - 1;
     public int Image => CurrentFrame.Image;
+    // $03:84EF requests the stationary effect on the final board marker,
+    // before the next visit queues standing.
+    internal bool BoardingEffectThisFrame => State == RabbitRideArmorState.Mounting && PoseComplete;
     public byte RiderPose { get; private set; }
 
     private void SelectPose(Pose next)

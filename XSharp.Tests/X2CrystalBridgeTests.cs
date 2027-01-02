@@ -224,11 +224,20 @@ public sealed class X2CrystalBridgeStageTests
         {
             TickShaft(stage, n);
             // $0D58 and $0D98 each spend their first visit on $2F:F653.
-            if (parts == ArmorParts.Arms && n is >= 1963 and <= 2009)
+            if (parts == ArmorParts.Arms && n is >= 1899 and <= 2009)
             {
+                if (n is >= 1942 and <= 1962)
+                {
+                    var effect = Assert.Single(game.AliveEntities.OfType<RabbitLandingSlot>());
+                    Assert.Equal(0x1878, effect.Slot);
+                    Assert.Equal(Direction.LEFT, effect.Direction);
+                    Assert.Equal(new Vector(1120, 868), effect.PixelOrigin);
+                    Assert.Equal(n > 1942, effect.Visible);
+                    Assert.Empty(game.AliveEntities.OfType<NativeLandingDust>());
+                }
                 screen.AppendData(raster.Present());
                 if (n == 2009)
-                    Assert.Equal("b59821a832170fb14fd0075bf7a5f5b78ae7c5961751ec515c36722012afbdaf",
+                    Assert.Equal("11b6173931b939b0585915759131ce98c098679d9c5c216e81cc8e1735c41cb3",
                         Convert.ToHexStringLower(screen.GetHashAndReset()));
             }
             if (parts == ArmorParts.None && n is 2158 or 2159 or 2184 or 2185)

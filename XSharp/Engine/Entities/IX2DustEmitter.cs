@@ -22,10 +22,13 @@ public interface IX2DustEmitter
         return true;
     }
 
+    void EmitRabbitBoarding(Vector origin, bool right) { }
     void EmitRabbitLanding(Vector origin, bool right = false);
     void EmitVehicleHit(Vector origin, bool right);
 
     static void RequestVehicleHit(Entity owner, bool right) => Find(owner)?.EmitVehicleHit(owner.Origin, right);
+
+    static void RequestRabbitBoarding(Sprite owner) => Find(owner)?.EmitRabbitBoarding(owner.Origin, owner.Direction == Direction.RIGHT);
 
     static void RequestRabbitLanding(Sprite owner) => Find(owner)?.EmitRabbitLanding(owner.Origin, owner.Direction == Direction.RIGHT);
 

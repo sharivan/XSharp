@@ -284,6 +284,8 @@ public sealed partial class RabbitRideArmor : Sprite, ILiftVehicle, ICameraShake
             IX2DustEmitter.RequestRabbitEffect(this, thrust: false);
         useCombinedThrust = Control.ThrustThisFrame && !IX2DustEmitter.RequestRabbitEffect(this, thrust: true);
 
+        if (Control.BoardingEffectThisFrame)
+            IX2DustEmitter.RequestRabbitBoarding(this);
         if (Control.LandingThisFrame)
         {
             landingShake.Begin(10, 2, 1);
