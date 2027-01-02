@@ -2396,3 +2396,46 @@ Na publicação das 16h30 UTC, o total de telas idênticas do XSharp passou
 de 43 para 92 das 111. Restaram diferenças no relógio das paletas do
 cenário e nos sprites dos Refleczers. A comparação usa o RGB completo
 da visita anterior à apresentação. As capturas ficam fora do Git.
+
+### B18, B240 e B241 · apresentação completa no poço
+
+Em duas passagens por configuração, o BizHawk 2.11 com BSNESv115+
+registrou os mesmos quadros com e sem pausa. O teste
+`RabbitShaftKeepsThePilotHighlightsAcrossImpactAndLanding` compara a
+imagem inteira em RGB de 256 por 224. O relógio em `$09CC` separa a
+atualização simulada da repetição de tela sem nova visita de lógica.
+
+| Opção de `linux_x2_snail_east.py --shaft` | Telas | Tela repetida | Imagens de lógica conferidas |
+|---|---|---|---|
+| Sem opção extra | 2204–2314 | nenhuma | 111 |
+| `--shaft-armor arms` | 1964–2010 e 2204–2314 | 2248 | 47 e 110 |
+| `--shaft-armor full` | 2204–2314 | 2236 | 110 |
+
+Para repetir, aponte `XSHARP_TEST_X2_RABBIT_SHAFT`,
+`XSHARP_TEST_X2_RABBIT_ARMS` e `XSHARP_TEST_X2_RABBIT_FULL` para
+as respectivas pastas que contêm `normal` e `paused`. Em cada rota
+equipada, a sonda altera apenas a seleção de fase, o checkpoint e
+`$1FD0` na escolha do ponto. As duas repetições mantêm também OAM,
+VRAM e CGRAM. O motor foi comparado por atualização lógica. A cadência
+física da repetição no monitor fica fora da prova.
+
+- **B18.** `$2F:F653` inicializa o Refleczer e retorna. Os oito tipos
+  pediram os dois primeiros feixes nas visitas 50 e 158. A preparação
+  começava uma visita antes no motor. A espera adicional indevida no
+  feixe escondia a diferença. Agora `$2F:F7A4` mostra a carga na primeira
+  visita do projétil. Continuam conferidos o voo, a retirada e os rastros.
+- **B240.** O braço de X2 usa o azul de `$98` na borda inferior das
+  três poses de caminhada. Faltava um pixel em 55 das 111 apresentações
+  com as quatro peças. A execução só com os braços isolou a origem.
+  As três configurações conferiram nas 378 atualizações da tabela.
+- **B241.** O registro `actors.csv` mostra a alocação de READY em 1068,
+  a primeira visita de iluminação em 1069 e os contadores de paleta 47
+  e 79 em 1070. O ensaio começava uma atualização tarde e o motor já
+  avançava a luz durante a alocação de READY. O teste parte agora de
+  961 e conserva os dois ciclos de 498 visitas e a prova da ponte.
+
+Passaram 119 testes de referência, 108 de integração antes do ajuste do
+braço e 80 após esse ajuste. As compilações Release de XSharpDX9 e
+XSharp.Render.Tests passaram sem avisos. Falta a execução gráfica no
+Windows. Na caminhada com os braços ainda havia dez pixels de efeito
+sem correspondência nas telas 1960 a 1963, anteriores à janela da tabela.
