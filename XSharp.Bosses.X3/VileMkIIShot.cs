@@ -11,13 +11,16 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Bosses.X3;
 
 /// <summary>Armor projectiles $2E and pilot projectiles $2B.</summary>
-public sealed class VileMkIIShot : Enemy, INativeProjectileContact
+public sealed class VileMkIIShot : Enemy, INativeProjectileContact, IPlayerSolidContactSource
 {
     private EntityReference<VileMkII> owner;
     private NativeSpriteAnimation animation = new();
     private VileAttack attack;
     private int index, timer, phase, angle, presses;
     private Keys last;
+    private PlayerSolidContact wall;
+    public PlayerSolidContact GetPlayerSolidContact(Player player) =>
+        Alive && !MarkedToRemove && player == Engine.Player ? wall : default;
     private Vector trailOrigin;
     private bool Armored => attack is VileAttack.Bomb or VileAttack.Pulse;
     public override OriginalGame SoundGame => OriginalGame.X3;
@@ -39,8 +42,10 @@ public sealed class VileMkIIShot : Enemy, INativeProjectileContact
         shot.attack = attack;
         shot.index = index;
         shot.SpriteSheetName = (shot.Armored ? VileMkII.Armor : VileMkII.Pilot) + ".Shot";
-        shot.Direction = boss.Direction;
         shot.Spawn();
+        // Entity.Spawn resets Direction. Keep the launch facing through
+        // deferred activation even if the pilot turns before OnSpawn.
+        shot.Direction = boss.Direction;
     }
 
     protected override void OnCreate()
@@ -93,7 +98,9 @@ public sealed class VileMkIIShot : Enemy, INativeProjectileContact
                 ContactDamage = 0;
                 if (index < 0)
                 {
-                    PlaceWithoutCollision(Origin + (14 * sign, 2));
+                    // $39:B28D adds a fixed offset before aiming. Mirroring
+                    // it can put the seed outside the camera on the left.
+                    PlaceWithoutCollision(Origin + (14, 2));
                     Velocity = X3BossProjectiles.DirectionVector(Aim()) / 2;
                     Select(5);
                 }
@@ -123,7 +130,7 @@ public sealed class VileMkIIShot : Enemy, INativeProjectileContact
 
     protected override void OnDeath()
     {
-        if (attack == VileAttack.Snare && phase == 3 && owner?.Target is { } boss && boss.Control.Phase != VilePhase.Grab)
+        if (attack == VileAttack.Snare && phase == 3 && owner?.Target is { } boss && !boss.Control.Holding)
             Engine.Player?.ReleaseCaptureIntoFall(boss);
         base.OnDeath();
     }
@@ -172,7 +179,7 @@ public sealed class VileMkIIShot : Enemy, INativeProjectileContact
                 {
                     Velocity += new Vector(0, FixedSingle.FromSubpixels(64));
                     PlaceWithoutCollision(Origin + Velocity);
-                    if (Origin.X <= boss.Room.X + 22 || Origin.X >= boss.Room.X + 234) { Kill(); return; }
+                    if (Origin.X <= boss.Room.X + 22 || Origin.X >= boss.Room.X + boss.Control.RoomWidth - 22) { Kill(); return; }
                     if (Origin.Y >= boss.Room.Y + 160)
                     {
                         PlaceWithoutCollision(new Vector(Origin.X, boss.Room.Y + 160));
@@ -181,8 +188,19 @@ public sealed class VileMkIIShot : Enemy, INativeProjectileContact
                         Select(1);
                     }
                 }
-                else if (phase == 1 && end) { phase = 2; timer = 10; }
-                else if (phase == 2 && --timer <= 0) { Kill(); return; }
+                else if (phase == 1 && end) phase = 2;
+                else if (phase == 2)
+                {
+                    // $05:B65E..B68E tests the live owner distance each
+                    // visit. A ram breaks each pillar as it reaches it.
+                    if (System.Math.Abs(boss.Origin.X.Floor() - Origin.X.Floor()) < 40)
+                    {
+                        Engine.EmitX3SmallExplosion(PixelOrigin, GetType().FullName);
+                        Kill();
+                        return;
+                    }
+                    wall = X3BossPlatform.Resolve(Origin, Origin, 6, 40);
+                }
                 break;
             case VileAttack.Pulse:
             case VileAttack.Bullet:
@@ -206,7 +224,7 @@ public sealed class VileMkIIShot : Enemy, INativeProjectileContact
                     phase = 2;
                     Select(2);
                 }
-                else if (phase == 2 && (point.X <= 28 || point.X >= 228))
+                else if (phase == 2 && (point.X <= 28 || point.X >= boss.Control.RoomWidth - 28))
                 {
                     Velocity = (0, -4);
                     phase = 3;
@@ -233,7 +251,9 @@ public sealed class VileMkIIShot : Enemy, INativeProjectileContact
                 else if (phase == 2)
                 {
                     PlaceWithoutCollision(Origin + Velocity);
-                    if (boss.Control.Phase is VilePhase.Fire or VilePhase.Fall or VilePhase.Landing &&
+                    // $39:B227 checks the target, not the pilot's animation.
+                    // A distant pellet may arrive after his landing.
+                    if (boss.Control.Phase is not (VilePhase.Grab or VilePhase.Release) &&
                         X3BusterControl.Intersects(Hitbox, player.Hitbox) && player.TryCapture(boss))
                     {
                         phase = 3;
@@ -245,7 +265,7 @@ public sealed class VileMkIIShot : Enemy, INativeProjectileContact
                 }
                 else
                 {
-                    if (player.CaptureOwner != boss || boss.Control.Phase == VilePhase.Grab) { Kill(); return; }
+                    if (player.CaptureOwner != boss || boss.Control.Holding) { Kill(); return; }
                     PlaceWithoutCollision(player.Origin);
                     if ((player.PhysicalKeys & ~last) != 0) presses++;
                     last = player.PhysicalKeys;
@@ -260,7 +280,7 @@ public sealed class VileMkIIShot : Enemy, INativeProjectileContact
         }
         animation.Advance(0x3F0000, VileMkII.Read);
         ShowPose();
-        if (attack == VileAttack.Snare && phase != 2 || attack == VileAttack.Bomb && phase == 0) return;
+        if (attack == VileAttack.Snare && phase != 2 || attack == VileAttack.Bomb && phase != 1) return;
         if (CheckFirstX3Weapon() || ContactDamage == 0) return;
         var victim = player.MountedVehicle ?? player;
         if (X3BusterControl.Intersects(Hitbox, victim.Hitbox)) Hurt(victim, ContactDamage);

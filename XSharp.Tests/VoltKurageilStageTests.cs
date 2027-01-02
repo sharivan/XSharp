@@ -1,6 +1,7 @@
 using XSharp.Bosses.X3;
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Graphics;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Objects;
 using Xunit;
@@ -48,6 +49,16 @@ public sealed class VoltKurageilStageTests
             if (dropped && player.ScriptedWalking && player.Walking && player.Landed)
                 resumed = true;
             if (!boss.Alive) continue;
+            if (boss.Control.Phase is KurageilPhase.Entrance or KurageilPhase.Approach or KurageilPhase.Transition)
+            {
+                Assert.Equal(StagePaletteDirection.ToBlack, boss.Flash.Direction);
+                Assert.True(boss.Flash.Background);
+                Assert.False(boss.Flash.IncludesObject(4));
+                if (player.ScriptedWalking) Assert.Equal(31, boss.Flash.Steps);
+                if (boss.Control.Phase == KurageilPhase.Entrance)
+                    Assert.Equal(System.Math.Min(31, 32 - boss.Control.Timer), boss.Flash.Steps);
+            }
+            else Assert.False(boss.Flash.Active);
             if (!boss.Control.Fighting)
                 Assert.Equal((OriginalGame.X3, (byte)0x27), Assert.Single(music));
             if (!entered)

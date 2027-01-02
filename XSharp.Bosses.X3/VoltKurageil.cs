@@ -13,13 +13,22 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Bosses.X3;
 
 /// <summary>Doppler II, stream 11. The core occupies BG2 and the ports use OBJ.</summary>
-public sealed class VoltKurageil : Boss, IBackgroundScrollSource
+public sealed class VoltKurageil : Boss, IBackgroundScrollSource, IStagePaletteFlash
 {
     internal const string Sheet = "X3.VoltKurageil", Parts = Sheet + ".Parts";
     private static byte[] scripts;
     private bool returned;
     public VoltKurageilControl Control { get; private set; } = new();
     public Vector Room { get; private set; }
+    // $3C:B637 saves the 128 background colors. $3C:BE8F drives
+    // $02:E016 until black, then restores the palette after the walk.
+    public StagePaletteFlashStep Flash => !Alive ? default : Control.Phase switch
+    {
+        KurageilPhase.Entrance => new(System.Math.Min(31, 32 - Control.Timer), StagePaletteDirection.ToBlack),
+        KurageilPhase.Approach => new(31, StagePaletteDirection.ToBlack),
+        KurageilPhase.Transition => new(System.Math.Max(0, Control.Timer - 1), StagePaletteDirection.ToBlack),
+        _ => default
+    };
     public override bool ControlsDoorIntroduction => true;
     public override bool OwnsWeaponCollisionPass => true;
     public bool ControlsBackground => Alive && !MarkedToRemove;

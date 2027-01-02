@@ -178,7 +178,6 @@ public sealed class VileMkII : Boss, IStagePaletteFlash
             }
             if (previous == VilePhase.Dialogue) { dialogue?.Target?.Kill(); dialogue = null; }
             if (Control.Phase is VilePhase.Fill or VilePhase.PilotFill) HealthHUD.Visible = true;
-            if (previous == VilePhase.Pursue && Control.Phase == VilePhase.Idle) player.ReleaseCaptureIntoFall(this);
         }
         PlaceWithoutCollision(Room + (Control.X, Control.Y));
         // $07:96D2 decrements the wreck's own timer before the smoke

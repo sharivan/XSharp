@@ -34,6 +34,9 @@ public sealed partial class VileMkIIControl
     public bool Pilot { get; private set; }
     public bool Right { get; private set; }
     public int Facing => Right ? 1 : -1;
+    // Stage 11 spans $1300..$14FF. The camera follows X across the
+    // midpoint, which has no collision. Stage 9 is a single screen.
+    internal int RoomWidth => Fortress ? 256 : 512;
     public FixedSingle X { get; private set; } = 192;
     public FixedSingle Y { get; private set; } = -88;
     public Vector Velocity => new(vx, vy);
@@ -133,7 +136,12 @@ public sealed partial class VileMkIIControl
                 Face();
                 if (Pilot)
                 {
-                    if (next == 0) Jump();
+                    if (snared && !Fortress && next == 0)
+                    {
+                        vx = Facing * 4;
+                        Select(VilePhase.Pursue, 9, read);
+                    }
+                    else if (next == 0) Jump();
                     else
                     {
                         airAttack = next == 6 ? VileAttack.Snare : VileAttack.Bullet;
@@ -179,9 +187,9 @@ public sealed partial class VileMkIIControl
                 if (end) ramContact = true;
                 if (vx > -4 && vx < 4) vx += FixedSingle.FromSubpixels(Facing * 32);
                 X += vx;
-                if (ramContact && (Right ? X >= 212 : X <= 44))
+                if (ramContact && (Right ? X >= RoomWidth - 44 : X <= 44))
                 {
-                    X = Right ? 212 : 44;
+                    X = Right ? RoomWidth - 44 : 44;
                     vx = 0;
                     Phase = VilePhase.Impact;
                     Timer = 50;
@@ -287,12 +295,14 @@ public sealed partial class VileMkIIControl
                 break;
             case VilePhase.Pursue:
                 X += vx;
-                if (X <= 34 || X >= 222) { X = Right ? 222 : 34; Rest(30, 0); }
-                else if (canGrab && System.Math.Abs((X - player.X).Floor()) < 32 && System.Math.Abs((Y - player.Y).Floor()) < 24)
+                // $05:A7EE and $05:A7F6 use signed half-open ranges.
+                if (canGrab && player.X.Floor() - X.Floor() is >= -32 and < 32 &&
+                    player.Y.Floor() - Y.Floor() is >= -24 and < 24)
                 {
                     vx = 0;
                     Select(VilePhase.Grab, 10, read);
                 }
+                else if (X <= 34 || X >= RoomWidth - 34) { X = Right ? RoomWidth - 34 : 34; Rest(30, 0); }
                 break;
             case VilePhase.Grab:
                 if (Timer == 0 && end) { Timer = 60; step = new(Strike: true); }
@@ -327,7 +337,7 @@ public sealed partial class VileMkIIControl
         void MovePilot()
         {
             X += vx;
-            if (X < 34 || X > 222) { X = X < 34 ? 34 : 222; vx = 0; }
+            if (X < 34 || X > RoomWidth - 34) { X = X < 34 ? 34 : RoomWidth - 34; vx = 0; }
             vy += FixedSingle.FromSubpixels(64);
             Y += vy;
         }
