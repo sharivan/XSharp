@@ -102,8 +102,8 @@ public sealed partial class LadderGapPhysicsTests
                 Assert.Equal(buster.Colors[i], (color.R >> 3) | (color.G >> 3) << 5 | (color.B >> 3) << 10);
             }
 
-            // The cockpit art already reserves a separate brown index.
-            // The pilot's two whites must remain distinct on the Buster.
+            // The atlas keeps both whites during indexing. Rabbit OBJ1
+            // displays both at $9D, with a separate swatch for $91.
             using var cockpit = new PlayerColorSheet { CurrentPalette = normal };
             engine.BuildNativePlayerArmorGraphics(cockpit);
             CheckPilot(ArmorLoadout.Empty, 1);
@@ -120,7 +120,7 @@ public sealed partial class LadderGapPhysicsTests
                 foreach (var draw in draws)
                 {
                     var palette = Assert.IsAssignableFrom<Palette>(draw.Arguments[1]);
-                    Assert.Equal(Player.PALETTE[1], palette.GetColor(1));
+                    Assert.Equal(Player.PALETTE[13], palette.GetColor(1));
                     Assert.Equal(Player.PALETTE[13], palette.GetColor(13));
                     if (parts > 1)
                         Assert.Equal(new Color(112, 32, 8, 255), palette.GetColor(16));
