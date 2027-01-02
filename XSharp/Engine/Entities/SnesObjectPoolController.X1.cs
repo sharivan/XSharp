@@ -45,7 +45,8 @@ public sealed partial class SnesObjectPoolController
             return origin;
 
         if (actor is Sprite { Alive: true, ReleasedQueue: byte queue } &&
-            StartAddress is 0x0E68 or 0x1928)
+            (StartAddress is 0x0E68 or 0x1928 ||
+             StartAddress == 0x1428 && actor is Enemies.DigLabour.DigLabourPickaxe { StageLaunch: true }))
             Pool.WriteRetainedByte(actor.Index, 0x12, queue);
         switch (StartAddress, SlotSize, Capacity)
         {

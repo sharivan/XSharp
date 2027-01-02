@@ -104,9 +104,9 @@ public sealed class X2RoadRiderReviewTests
         Assert.Equal(terminal, body.Velocity.Y);
         body.Advance(150, Flat);
         Assert.Equal(RoadRiderPhase.Driving, body.Phase);
-        Assert.Equal(Vector.NULL_VECTOR, body.Velocity);
+        Assert.Equal(new Vector(FixedSingle.FromSubpixels(-32), 0), body.Velocity);
         body.Advance(150, Flat);
-        Assert.Equal(FixedSingle.FromSubpixels(32), body.Velocity.X);
+        Assert.Equal(Vector.NULL_VECTOR, body.Velocity);
     }
 
     [Fact]

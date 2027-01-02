@@ -104,6 +104,21 @@ public class DigLabour : Enemy, IFSMEntity<DigLabourState>
     }
     #endregion
 
+    // $86:BBD7 contains the first octant in Q13. Truncate each
+    // component independently, including the vertical fallback.
+    private static readonly short[] LaunchDirections = CreateLaunchDirections();
+
+    private static short[] CreateLaunchDirections()
+    {
+        var table = new short[130];
+        for (int i = 0; i <= 64; i++)
+        {
+            table[2 * i] = (short)(8192 * System.Math.Cos((64 + i) * System.Math.PI / 256));
+            table[2 * i + 1] = (short)(8192 * System.Math.Cos((64 - i) * System.Math.PI / 256));
+        }
+        return table;
+    }
+
     private int idleFrames;
 
     public DigLabourState State
@@ -138,11 +153,30 @@ public class DigLabour : Enemy, IFSMEntity<DigLabourState>
     private void OnIdle(EntityState state, long frameCounter)
     {
         if (frameCounter >= idleFrames)
+        {
             State = DigLabourState.ATTACKING;
+            if (OwnsPlayerCollisionPass)
+                SetCurrentAnimationByName("Idle");
+        }
     }
 
     private void OnAttacking(EntityState state, long frameCounter)
     {
+        if (OwnsPlayerCollisionPass)
+        {
+            // $83:CEA1..CEDA. The windup and follow-through share one
+            // animation. The sheet contains four of the 48 opening ticks.
+            if (frameCounter == 43)
+                SetCurrentAnimationByName("Attacking", 0);
+            if (frameCounter == 63)
+                ThrowPickaxe();
+            if (frameCounter == 81)
+            {
+                idleFrames = 39;
+                State = DigLabourState.IDLE;
+            }
+            return;
+        }
         if (frameCounter == FRAME_TO_THROW_PICKAXE)
         {
             ThrowPickaxe();
@@ -156,6 +190,15 @@ public class DigLabour : Enemy, IFSMEntity<DigLabourState>
 
     private void OnLaughing(EntityState state, long frameCounter)
     {
+        if (OwnsPlayerCollisionPass)
+        {
+            if (frameCounter >= 79)
+            {
+                State = DigLabourState.ATTACKING;
+                SetCurrentAnimationByName("Idle");
+            }
+            return;
+        }
         if (frameCounter >= LAUGHING_FRAMES)
         {
             idleFrames = IDLE_AFTER_LAUGHING_FRAMES;
@@ -170,27 +213,51 @@ public class DigLabour : Enemy, IFSMEntity<DigLabourState>
             return null;
 
         var throwOrigin = Origin + (PICKAXE_SPAWN_OFFSET_X * Direction.GetHorizontalSignal(), PICKAXE_SPAWN_OFFSET_Y);
-        MovementUtil.GetObliqueLaunchVelocity(throwOrigin, player.Origin, PICKAXE_INITIAL_SPEED, Gravity, out Vector velocity);
+        var bank = OwnsPlayerCollisionPass && Engine.UseOriginalObjectSlots
+            ? SnesObjectPoolController.GetOrCreate(Engine, 0x1428, 64, 8) : null;
+        if (bank is { Pool.HasFree: false } || Engine.Entities.Count >= Consts.MAX_ENTITIES)
+            return null;
+
+        Vector velocity;
+        if (OwnsPlayerCollisionPass)
+            velocity = MovementUtil.GetObliqueLaunchVelocity(throwOrigin, player.Origin,
+                PICKAXE_INITIAL_SPEED, 0.25, LaunchDirections);
+        else
+            MovementUtil.GetObliqueLaunchVelocity(throwOrigin, player.Origin, PICKAXE_INITIAL_SPEED, Gravity, out velocity);
 
         DigLabourPickaxe pickaxe = Engine.Entities.Create<DigLabourPickaxe>(new
         {
-            Origin = throwOrigin,
             Velocity = velocity,
             Direction
         });
 
+        // Applying Origin as an initializer would overwrite the retained
+        // fractions when the pending spawn is committed.
+        pickaxe.Origin = throwOrigin;
+        pickaxe.StageLaunch = OwnsPlayerCollisionPass;
+        if (bank != null)
+        {
+            if (!bank.TryReserveUntilDeath(pickaxe, out var slot))
+                throw new System.InvalidOperationException("Pickaxe projectile allocation changed.");
+            pickaxe.CameraEventSlotAddress = slot.Address;
+            pickaxe.Origin = slot.ApplyFractions(throwOrigin.RoundToFloor());
+        }
         pickaxe.pitcher = this;
         pickaxe.Spawn();
         return pickaxe;
     }
+
+    public override bool OwnsPlayerCollisionPass => SpawnOnCameraColumn && Engine.CurrentGame == Content.OriginalGame.X1;
 
     protected override void DoPhysics()
     {
         // X1 $83:CE6D keeps the placed miner at its event coordinates.
         // Only the pickaxe integrates gravity ($83:A705). A floor snap
         // would also leave a spurious fraction in the next enemy's slot.
-        if (!SpawnOnCameraColumn || Engine.CurrentGame != Content.OriginalGame.X1)
+        if (!OwnsPlayerCollisionPass)
             base.DoPhysics();
+        else if (FrameCounter > 1)
+            CheckStagePlayerContact(Hitbox);
     }
 
     protected override Box GetHitbox()
@@ -217,7 +284,7 @@ public class DigLabour : Enemy, IFSMEntity<DigLabourState>
         BigAmmoDropOdd = 175; // 1.75%
         LifeUpDropOdd = 25; // 0.25%
 
-        idleFrames = IDLE_AFTER_ATTACKING_FRAMES;
+        idleFrames = OwnsPlayerCollisionPass ? 1 : IDLE_AFTER_ATTACKING_FRAMES;
         State = DigLabourState.IDLE;
     }
 

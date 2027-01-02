@@ -33,6 +33,7 @@ local function main()
    end
   end,pc,"visit"..pc,"System Bus")
  end
+ local transfer=@TRANSFER@
  local shaft,chaser,shot,boost=@SHAFT@,@CHASER@,@SHOT@,@BOOST@
  once(0x009761,0x1FAD,chaser and 7 or 6)
  once(0x009779,0x1FB4,chaser and 1 or (shaft and 0 or 3))
@@ -43,7 +44,7 @@ local function main()
  end
  local paused=@PAUSED@
  if not paused then client.unpause() end
- for n=1,((shaft or chaser) and 2430 or 3569) do
+ for n=1,(transfer and 3510 or (shaft or chaser) and 2430 or 3569) do
   local right=(n>=1051 and n<=1150) or (n>=1421 and n<=1595) or (n>=2400 and n<3016) or (n>=3120 and n<6000)
   local left=n>=3016 and n<3059
   local jump=n>=2559 and n<2605
@@ -51,7 +52,15 @@ local function main()
    right=(n>=1051 and n<=1150) or n>=1421
    jump=shaft and n>=1612 and n<1632
   end
-  joypad.set({Start=n>=281 and n<=1029 and (n-281)%44==0,Right=right,Left=left,Y=(n>=1051 and n<=1150) or (shot and n==1972),B=jump,A=(boost and n>=1952 and n<2051) or (n>=2541 and n<2605) or (n>=3016 and n<3059) or (n>=3120 and n<3200),Down=false,Up=false},1)
+  -- Release A after the first wreck and press A+B together on the lip.
+  -- X2 requires a fresh dash edge here, even when A was held on the bike.
+  local dash=(boost and n>=1952 and n<2051) or (n>=2541 and n<2605) or (n>=3016 and n<3059) or (n>=3120 and n<3200)
+  if transfer then
+   left=false
+   jump=n>=2058 and n<2122
+   dash=(n>=1952 and n<2051) or (n>=2058 and n<2100)
+  end
+  joypad.set({Start=n>=281 and n<=1029 and (n-281)%44==0,Right=right,Left=left,Y=(n>=1051 and n<=1150) or (shot and n==1972),B=jump,A=dash,Down=false,Up=false},1)
   if paused then client.unpause() end
   emu.frameadvance()
   if paused then client.pause() end
@@ -73,6 +82,7 @@ local function main()
    for a=0xd18,0x1098,64 do
     log:write(",",actor(a),",",b(a+4),",",b(a+7),",",w(a+26),",",w(a+28),",",w(a+51),",",b(a+60))
    end
+   if transfer then log:write(",",b(0x9dc),",",b(0x9df)) end
    if not boost and (n==1969 or (not shot and (n==2018 or n==2024))) then
     for i=0,12 do
      local part=w(0x1d400+2*i)
@@ -97,7 +107,7 @@ local function main()
              ",",b(0x9cc),",",b(0xd2),",",b(0xd18+39),",",b(0xd18+53),",",w(0xd18+59),",",w(0xd18+62),",",b(0x40),
              ",",b(0x1f25),",",b(0xa7b),",",b(0x9d3),",",b(0x1f24),",",b(0x1f39),"\n")
   end
-  if chaser and ((n>=(boost and 1905 or 1968) and n<=(shot and 1978 or 2010)) or n==2010 or (n>=2018 and n<=2040) or n==2050) then
+  if chaser and not transfer and ((n>=(boost and 1905 or 1968) and n<=(shot and 1978 or 2010)) or n==2010 or (n>=2018 and n<=2040) or n==2050) then
    -- Four 8-pixel rows of OBJ characters and the active palette.
    local f=assert(io.open(out..n.."-slope.bin","wb"))
    local function block(address,size,domain)
@@ -119,7 +129,7 @@ local function main()
    f:close()
   end
   local landing=shaft and n>=2204 and n<=2314
-  if landing or (n>=3268 and n<=3569) then
+  if landing or (not chaser and n>=3268 and n<=3569) then
    if not landing then client.screenshot(out..n..".png") end
    local domains=landing and {"WRAM","VRAM","OAM","CGRAM"} or {"WRAM","VRAM","OAM","CGRAM","APURAM"}
    for _,k in ipairs(domains) do
@@ -154,6 +164,7 @@ def main():
         parser.add_argument("--" + option, required=True, type=Path)
     vehicle = parser.add_mutually_exclusive_group()
     vehicle.add_argument("--chaser", action="store_true", help="Drive right from Ostrich checkpoint one")
+    vehicle.add_argument("--chaser-transfer", action="store_true", help="Jump after the first wreck and board the second bike")
     vehicle.add_argument("--chaser-boost", action="store_true", help="Hold dash on the approach to the slope")
     vehicle.add_argument("--chaser-shot", action="store_true", help="Same ride with one shot at the slope")
     vehicle.add_argument("--shaft", action="store_true", help="Ride the Rabbit through the bridge, logging memory only")
@@ -165,9 +176,10 @@ def main():
     for mode in ("normal", "paused"):
         folder = root / mode
         script = SCRIPT.replace("@ROOT@", folder.as_posix()).replace("@PAUSED@", str(mode == "paused").lower())
+        script = script.replace("@TRANSFER@", str(args.chaser_transfer).lower())
         script = script.replace("@SHAFT@", str(args.shaft).lower())
-        script = script.replace("@CHASER@", str(args.chaser or args.chaser_shot or args.chaser_boost).lower())
-        script = script.replace("@BOOST@", str(args.chaser_boost).lower())
+        script = script.replace("@CHASER@", str(args.chaser or args.chaser_shot or args.chaser_boost or args.chaser_transfer).lower())
+        script = script.replace("@BOOST@", str(args.chaser_boost or args.chaser_transfer).lower())
         script = script.replace("@SHOT@", str(args.chaser_shot).lower())
         capture(folder, args.emulator.resolve(), None, args.rom.resolve(), args.cx4.resolve(),
                 "X2", "normal", 450, script_text=script, x11_shm=False)

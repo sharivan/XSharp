@@ -331,6 +331,21 @@ class X2Banks0103(unittest.TestCase):
             p.run(entry)
             self.assertEqual((p.byte(0xCCA), p.byte(0xCF7), p.trace.count(0x02A5E3)), (phase, lock, 1))
 
+    def test_road_rider_landing_subtracts_horizontal_acceleration_before_the_first_drive(self):
+        for speed in (0, 768, -768):
+            p = self.probe(0xD18)
+            p.put(0xD1A, 4)
+            p.put(0xD1B, 1)
+            p.put(0xD31, 4)
+            for offset, value in ((5, 2814), (8, 5043), (26, speed), (28, -448), (30, 64)):
+                p.put(0xD18 + offset, value & 65535, 2)
+            p.run(0x02A9E5, stop={0x02AA12})
+            self.assertIn(0x00D919, p.trace)
+            self.assertEqual((0, 0, 0x2000), (p.word(0xD1A), p.word(0xD34), p.word(0xD36)))
+            self.assertEqual((speed - 32) & 65535, p.word(0xD32))
+            self.assertEqual(2814 * 256 + speed - 32, p.word(0xD1D) * 256 + p.byte(0xD1C))
+            self.assertEqual(5043, p.word(0xD20))
+
     def test_aa45_speed_correction_includes_the_tie_on_the_right_side(self):
         for facing in (0, 64):
             for player_x in (99, 100, 101):

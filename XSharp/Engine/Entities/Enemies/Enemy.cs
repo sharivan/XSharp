@@ -234,6 +234,19 @@ public abstract partial class Enemy : Sprite
     /// <summary>The controller checks the player or mounted vehicle at its own update phase.</summary>
     public virtual bool OwnsPlayerCollisionPass => false;
 
+    // X1 $84:9B03 and X2 $08:D865 use integer centers on the actor's
+    // own visit. The contact rectangle can differ from every weapon box.
+    protected void CheckStagePlayerContact(Box body)
+    {
+        if (!CheckTouchingEntities || ContactDamage <= 0 || !Alive || MarkedToRemove ||
+            Engine.Player is not { Alive: true, NoClip: false, MarkedToRemove: false,
+                CheckTouchingEntities: true, MountedVehicle: null } player)
+            return;
+        const BoxSide closed = BoxSide.BORDERS | BoxSide.INNER;
+        if (body.RoundOriginToFloor().IsOverlaping(player.Hitbox.RoundOriginToFloor(), closed, closed))
+            OnContactDamage(player);
+    }
+
     protected virtual void OnContactDamage(Player player)
     {
         Hurt(player, ContactDamage);

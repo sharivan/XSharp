@@ -102,6 +102,58 @@ public sealed class X2RideChaserStageTests
             Convert.ToHexString(SHA256.HashData(bytes.ToArray())));
     }
 
+    [Fact]
+    public void TransferToSecondChaserDuringRecoilAndBreakTheSandMachine()
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        stage.LoadX2(7, 1);
+        var game = stage.Game;
+        for (int tick = 0; tick < 700 && game.Player is not
+            { Alive: true, State: PlayerState.STAND, InputLocked: false, Landed: true }; tick++)
+            stage.Tick(Keys.NONE);
+        foreach (var receiver in game.Entities.OfType<IX2LogicClockReceiver>())
+            receiver.AlignLogicClock(200);
+        game.Player.CapturePhysics(game.PlayerPhysics with { AllowHeldDashGroundJumps = false });
+        game.RNG.UpdateSeed(14352);
+
+        using var bytes = new MemoryStream();
+        using var output = new BinaryWriter(bytes);
+        for (int tick = 0; tick < 2017; tick++)
+        {
+            Keys input = Keys.RIGHT;
+            if (tick is >= 531 and <= 592 or >= 596 and <= 616) input |= Keys.DASH;
+            if (tick is >= 596 and <= 634) input |= Keys.JUMP;
+            stage.Tick(input);
+
+            var player = game.Player;
+            var body = game.Entities.OfType<RideChaser>().SingleOrDefault(v => v.Alive);
+            if (tick is 697 or 960 or 1138 or 1353)
+                Assert.Equal(tick switch { 697 => 14, 960 => 12, 1138 => 10, _ => 8 }, player.Health.Floor());
+            if (tick == 1380) Assert.True(player.TakingDamage);
+            if (tick is 1381 or 1382)
+            {
+                Assert.NotNull(body);
+                Assert.Same(body, player.MountedVehicle);
+                Assert.Equal(new Vector(3544, tick == 1381 ? 4944 : 4947), player.PixelOrigin);
+            }
+            if (tick == 1544) Assert.Null(player.MountedVehicle);
+            if (tick == 1591) Assert.Equal(6, player.Health.Floor());
+            if (tick == 1735) Assert.Equal(12, player.Health.Floor());
+            if (tick == 1911) Assert.Equal(5007, player.PixelOrigin.Y.Floor());
+            output.Write((ushort)game.Camera.EventScroll.X.Floor());
+            output.Write((ushort)game.Camera.EventScroll.Y.Floor());
+            output.Write(player.Origin.X.RawValue >> 8);
+            output.Write(player.Origin.Y.RawValue >> 8);
+            output.Write((byte)(body?.Health.Floor() ?? 0));
+            output.Write(body == null ? 0 : body.Origin.X.RawValue >> 8);
+            output.Write(body == null ? 0 : body.Origin.Y.RawValue >> 8);
+            output.Write((byte)player.Health.Floor());
+            output.Write((ushort)game.RNG.Value);
+        }
+        Assert.Equal("77F9DDB6F2697711E80C6625ED51045E66761F256D70DA5AC4453A7D492FD44C",
+            Convert.ToHexString(SHA256.HashData(bytes.ToArray())));
+    }
+
     public enum Approach { Direct, Shoot, Boost }
 
     [Theory]

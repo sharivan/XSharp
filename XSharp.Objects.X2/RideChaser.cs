@@ -40,6 +40,7 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
     public Vector IntegerDisplacement { get; private set; }
     public bool PublishesEventScroll => true;
     public bool CameraShakeActive => shake.Active;
+    public void CancelCrashShake() => shake.Begin(0, 3, 1);
     public Vector CameraShakeOffset => new(shake.Offset, 0);
     public override byte? OriginalObjectPalette => PaletteName == RideChaserVisuals.Flash ? (byte)0 : (byte)7;
     protected override byte? OriginalObjectQueue => 4;
@@ -55,6 +56,8 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
     };
     protected override bool AutomaticallyRetireOffscreen => false;
     protected override Box GetHitbox() => new(-13, -11, 26, 22);
+    // $02:A3D6 restores control without setting the player's hit timer.
+    int IPlayerVehicle.DismountInvincibilityFrames => 0;
     Box? IPlayerVehicle.RiderHitbox => GetHitbox();
     protected override void DoPhysics() { }
 
@@ -81,6 +84,17 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
         InitialAnimationName = "Original";
     }
 
+    internal void ReserveVehicle(SnesObjectPoolController pool)
+    {
+        if (!pool.TryReserveUntilDeath(this, out var slot))
+            throw new InvalidOperationException("The checked vehicle slot became unavailable.");
+        // $03:F5E8 writes the integer coordinates. $02:A02B leaves both
+        // speeds intact, so $08:CD85 may still select the ceiling probe.
+        Origin = slot.ApplyFractions(Origin);
+        horizontal = (short)pool.Pool.ReadRetainedWord(Index, 26);
+        upward = (short)pool.Pool.ReadRetainedWord(Index, 28);
+    }
+
     protected override void OnSpawn()
     {
         base.OnSpawn();
@@ -91,7 +105,7 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
         if (PaletteName == RideChaserVisuals.Flash) PaletteName = RideChaserVisuals.Sheet;
         damageTimer = warningTick = warningPeriod = 0;
         phase = Phase.Setup;
-        age = horizontal = upward = shotTimer = pitch = 0;
+        age = shotTimer = pitch = 0;
         pitchAge = 16;
         floor = side = ceiling = extraSide = airborne = uphill = tilt = Boosted = false;
         held = pressed = Keys.NONE;
@@ -201,7 +215,11 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
                 else TryBoard(Engine.Player);
                 break;
             case Phase.Start:
-                if (age++ == 0) break;
+                if (age++ == 0)
+                {
+                    horizontal = upward = 0; // $02:A145, first visit after boarding
+                    break;
+                }
                 if (horizontal is < -512 or >= 512) Enter(Phase.Drive);
                 Drive();
                 break;
@@ -422,7 +440,7 @@ public sealed partial class RideChaser : Sprite, IPlayerVehicle, IPlayerUpdateOb
     private void TryBoard(Player player)
     {
         if (player is not { Alive: true, MarkedToRemove: false } || player.Health <= 0 ||
-            player.TakingDamage || player.CrossingBossDoor || player.ScriptedWalking ||
+            player.CrossingBossDoor || player.ScriptedWalking ||
             !Overlap(Hitbox.RoundOriginToFloor(), player.Hitbox.RoundOriginToFloor()) ||
             !player.MountVehicle(this)) return;
         rider = Engine.Entities.GetReferenceTo(player);

@@ -22,7 +22,6 @@ public partial class CommonEnemyIntegrationTests
         PrepareEnemyExplosion();
         var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
         for (int i = 3; i < 40 - available; i++) Assert.True(pool.TryAllocate(3000 + i, out _));
-        machine.SmallHealthDropOdd = machine.SmallAmmoDropOdd = 0;
         machine.Origin += (.75, .25);
         var origin = machine.PixelOrigin;
         var direction = machine.Direction;
@@ -39,6 +38,7 @@ public partial class CommonEnemyIntegrationTests
             Assert.Equal(origin, parts[i].Origin);
             Assert.True(parts[i].Spawning);
         }
+        expected.NextValue(); // $02:A93A item roll, even when no debris slot is free.
         Assert.Equal(expected.Value, engine.RNG.Value);
         int[] horizontal = [-512, -256, 128, 384, -640, -384, 256, 512];
         int[] upward = [768, 1024, 1408, 640, 896, 1152, 1280, 512];

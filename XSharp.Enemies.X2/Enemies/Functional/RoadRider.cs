@@ -3,6 +3,7 @@ using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -12,7 +13,7 @@ namespace XSharp.Enemies.X2;
 
 /// <summary>X2 USA event 47, $02:A873..AA72. The rider attacks by contact.
 /// The rear-entry placement changes position and initial speed before the first terrain sample.</summary>
-public sealed class RoadRider : ContentEnemy
+public sealed class RoadRider : ContentEnemy, INativeRecoilContact
 {
     public static EnemyDefinition Data { get; } = new(typeof(RoadRider),
         new(EnemyMotion.Charge, EnemyAttack.None, Health: 8, Damage: 2, Speed: 4), nativeAnimation: true)
@@ -23,6 +24,9 @@ public sealed class RoadRider : ContentEnemy
     public bool EnterFromBehind { get; set; }
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
+    OriginalGame INativeRecoilContact.RecoilGame => OriginalGame.X2;
+    bool INativeRecoilContact.DefersPlayerRecoil => true;
+    public override bool OwnsPlayerCollisionPass => Engine.CurrentGame == OriginalGame.X2 && Engine.Player?.MountedVehicle == null;
     public override bool ReflectCrystalHunter => true;
     public override byte? OriginalObjectPalette => 7;
     public override int ControllerAge => motion.Age;
@@ -87,6 +91,8 @@ public sealed class RoadRider : ContentEnemy
         }
         motion.Advance(PlayerX, Terrain, chaser?.Boosted == true);
         Sync();
+        if (OwnsPlayerCollisionPass)
+            CheckStagePlayerContact(Hitbox);
         if (motion.Crashed)
             Break();
     }
@@ -105,6 +111,14 @@ public sealed class RoadRider : ContentEnemy
     {
         X2ActorDispatcher.BreakChaser(PixelOrigin, Direction);
         base.OnBroke();
+    }
+
+    protected override void DropItems()
+    {
+        // $02:A93A selects row 3 of $08:DFF5 after both debris batches.
+        byte roll = (byte)Engine.RNG.NextValue();
+        if (roll >= 220)
+            Item.DropX2Ammo(Engine, PixelOrigin, large: roll >= 244);
     }
 
     protected override Box GetHitbox() => new(-13, -11, 26, 22);

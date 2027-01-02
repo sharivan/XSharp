@@ -12,7 +12,13 @@ public static class X2MovingSolid
     public static void SnapRampY(Player player, int target)
     {
         var previous = player.LastOrigin;
-        player.Origin += (0, target - player.Origin.Y.Floor());
+        // $29:9962 writes both words. The later $08:D261 floor probe
+        // restores the current Y at the flat lip, keeping the saved Y.
+        int rise = player.Origin.Y.Floor() - target;
+        bool onLip = rise is > 0 and <= 4 && player.CheckCollisionWithWorld &&
+            player.WorldCollider.LandedOnBlock && !player.WorldCollider.LandedOnSlope;
+        if (!onLip)
+            player.Origin -= (0, rise);
         player.LastOrigin = previous + (0, target - previous.Y.Floor());
     }
 

@@ -13,7 +13,7 @@ public partial class Player
     // X2 can also touch down on the last update of a slide kick.
     // A walking step still needs immediate support.
     private bool DeferSlopeContact => Physics.UseOriginalSlopeContact &&
-        (Physics is StrictMegaManXPhysicsProfile || Physics is MegaManX2PhysicsProfile && Falling ||
+        (Physics is StrictMegaManXPhysicsProfile || Physics is MegaManX2PhysicsProfile && (Falling || TakingDamage && UsesX23RecoilClock) ||
          X2SlideKickFloorProbe);
 
     private bool X2SlideKickFloorProbe => Physics is MegaManX2PhysicsProfile &&
@@ -39,6 +39,11 @@ public partial class Player
         // Let the vertical sweep integrate the fall once, without walking downhill.
         if (DeferSlopeContact &&
             collider == worldCollider && collider.LandedOnSlope && Falling && Velocity.Y > 0 && !WasLanded)
+            return true;
+        // X2 $08:9A4D still integrates recoil on a slope. Do not add
+        // a diagonal walking displacement before the vertical probe.
+        if (collider == worldCollider && collider.LandedOnSlope && TakingDamage &&
+            Physics is MegaManX2PhysicsProfile && UsesX23RecoilClock)
             return true;
         bool burner = Physics is MegaManX2PhysicsProfile && sceneControlPrepared && sceneControlPose == PlayerState.DASH;
         if (!Physics.UseOriginalSlopeContact || collider != worldCollider || (Velocity.Y != 0 && !burner) ||
@@ -85,6 +90,28 @@ public partial class Player
             }
         }
         return collider.LandedOnSlope;
+    }
+
+    // If the center hasn't penetrated the incline, the outer probes
+    // still see $39/$3A as flat support ($08:D461..D4E8). The one-based
+    // probe clears the overlap but leaves +$2F clear for the next visit.
+    [XSharp.Serialization.NamedSnapshotOnly] private long x2RecoilFloorReachFrame = -1;
+
+    private bool ResolveX2RecoilEdge(SpriteCollider collider)
+    {
+        var box = collider.Box;
+        int y = box.Bottom.Floor();
+        int column = box.Origin.X.Floor() >> 4;
+        bool BaseAt(int x) => (x >> 4) != column &&
+            Engine.World.ForegroundLayout.GetMapAtCell(y >> 4, x >> 4)?.CollisionData is
+                CollisionData.UP_SLOPE_BASE or CollisionData.DOWN_SLOPE_BASE or
+                CollisionData.SLIPPERY_UP_SLOPE_BASE or CollisionData.SLIPPERY_SLOPE_BASE;
+        if (!BaseAt(box.Left.Floor()) && !BaseAt(box.Right.Floor())) return false;
+        collider.Translate((0, -(y & (MAP_SIZE - 1)) - 1));
+        // The edge restores the center probe's reach before +$5E
+        // acknowledges support. The next step still integrates the old VY.
+        x2RecoilFloorReachFrame = FrameCounter + 1;
+        return true;
     }
 
     // X3 $04:C17B still probes the center first on a stationary update.

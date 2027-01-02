@@ -315,8 +315,8 @@ public class Animation : IIndexedNamedFactoryItem, IRenderable
     /// <summary>Draws a precached presentation layer with the same pose, pivot,
     /// mirroring, fading and scale as this animation. Its clock and hitbox are unchanged.</summary>
     internal void Render(IRenderTarget target, SpriteSheet.Frame presentationFrame, Vector? presentationOrigin = null,
-        Direction? presentationDirection = null, Palette? presentationPalette = null) =>
-        RenderCore(target, presentationFrame, presentationOrigin, presentationDirection, presentationPalette, null);
+        Direction? presentationDirection = null, Palette? presentationPalette = null, MMXBox? region = null) =>
+        RenderCore(target, presentationFrame, presentationOrigin, presentationDirection, presentationPalette, region);
 
     private void RenderCore(IRenderTarget target, SpriteSheet.Frame presentationFrame, Vector? presentationOrigin,
         Direction? presentationDirection, Palette? presentationPalette, MMXBox? region)

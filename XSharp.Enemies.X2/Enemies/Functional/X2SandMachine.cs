@@ -7,6 +7,7 @@ using XSharp.Engine.Graphics;
 using XSharp.Engine.Levels;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Objects.X2;
 
 namespace XSharp.Enemies.X2;
 
@@ -24,6 +25,7 @@ internal sealed class X2SandMachine : X2RoomEnemy, ICameraShakeSource
     protected override Box GetHitbox() => new(-48, -48, 96, 96);
     public override bool OwnsWeaponCollisionPass => true;
     public override bool ReflectCrystalHunter => true;
+    public bool PublishesEventScroll => true;
     public bool CameraShakeActive => shake.Active;
     public Vector CameraShakeOffset => new(shake.Offset, 0);
 
@@ -77,6 +79,8 @@ internal sealed class X2SandMachine : X2RoomEnemy, ICameraShakeSource
         // another two calls, with both bursts still issued after the last.
         if (delay == 0)
         {
+            // $08:F710 replaces the hull's shorter horizontal pulse in $1E89.
+            RideChaser.ActiveBody(Engine)?.CancelCrashShake();
             shake.Begin(120, 3, 1);
             delay = 120;
         }

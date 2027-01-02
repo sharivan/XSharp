@@ -1,6 +1,5 @@
 using System;
 using XSharp.Engine.Graphics;
-using XSharp.Gameplay.X1;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -94,33 +93,57 @@ public sealed class X1BossSmoke : X1ExpandingSmoke, IX1GravityPoolEffect
         }
     }
 
-    // The SNES fetches at most 34 eight-pixel OBJ columns, starting
-    // at the end of the list. Smoke precedes the bursts and body in
-    // OAM, so the first puffs lose their rightmost columns first.
     protected override void RenderAnimation(IRenderTarget target, Animation animation)
     {
-        if (Engine.UseOriginalObjectSlots && Engine.Boss is IX1DefeatRows rows &&
-            Engine.Boss is { Visible: true, Exploding: true, UseX1DefeatSequence: true } &&
-            DrawLimitedRows(target, animation, rows))
-            return;
-        base.RenderAnimation(target, animation);
+        if (!X1DefeatScanlines.DrawClipped(Engine, target, animation, NativeSlot))
+            base.RenderAnimation(target, animation);
     }
 
-    private bool DrawLimitedRows(IRenderTarget target, Animation animation, IX1DefeatRows body)
+    protected override void DoPhysics() { }
+}
+
+// The SNES fetches up to 34 eight-pixel OBJ columns from the end
+// of the list. Smoke precedes the bursts, player and boss in OAM.
+// Within each effect queue a lower slot loses columns first.
+internal static class X1DefeatScanlines
+{
+    internal static bool DrawClipped(BaseEngine engine, IRenderTarget target, Animation animation, int slot,
+        SpriteSheet.Frame burstFrame = null, Palette? palette = null)
     {
-        var cell = X1TombotDustArtData.Frames[animation.CurrentFrame];
-        int top = PixelOrigin.Y.Floor() - cell.OriginY;
-        Span<int> available = stackalloc int[cell.Height];
+        if (!engine.UseOriginalObjectSlots || engine.Boss is not IX1DefeatRows body ||
+            engine.Boss is not { Visible: true, Exploding: true, UseX1DefeatSequence: true })
+            return false;
+        var box = burstFrame?.BoundingBox ?? animation.CurrentFrameBoundingBox;
+        int top = animation.DrawOrigin.Y.Floor() + box.Top.Floor();
+        int cellWidth = box.Width.Floor();
+        Span<int> available = stackalloc int[box.Height.Floor()];
         for (int y = 0; y < available.Length; y++)
             available[y] = 34 - body.TileCount(top + y);
-        foreach (var actor in Engine.AliveEntities)
+        foreach (var actor in engine.AliveEntities)
         {
-            if (actor is not Sprite { Visible: true } sprite) continue;
+            if (actor is not Sprite { Visible: true, MarkedToRemove: false } sprite) continue;
             if (sprite is X1SmallExplosionEffect burst)
             {
-                burst.SubtractTileColumns(top, available);
+                if (burstFrame == null || burst.SubmittedSlot > slot)
+                    burst.SubtractTileColumns(top, available);
             }
-            else if (sprite is X1BossSmoke puff && puff.NativeSlot > NativeSlot)
+            else if (sprite is Player { X1StandPresentation.Image: <= 2 } player &&
+                engine.PlayerArmorEquipment.Parts == Games.ArmorParts.None)
+            {
+                // The eight idle pieces precede the boss but follow
+                // the smoke. Even a distant player consumes OBJ columns.
+                int offset = top - player.PixelOrigin.Y.Floor();
+                for (int y = 0; y < available.Length; y++)
+                    available[y] -= (offset + y) switch
+                    {
+                        >= -24 and < -16 => 1,
+                        >= -16 and < -8 => 2,
+                        >= -8 and < 0 or >= 8 and < 16 => 4,
+                        >= 0 and < 8 => 3,
+                        _ => 0
+                    };
+            }
+            else if (burstFrame == null && sprite is X1BossSmoke puff && puff.NativeSlot > slot)
             {
                 int offset = top - puff.PixelOrigin.Y.Floor();
                 if (offset >= 8 || offset + available.Length <= -8) continue;
@@ -136,8 +159,8 @@ public sealed class X1BossSmoke : X1ExpandingSmoke, IX1GravityPoolEffect
         bool clipped = false;
         for (int y = 0; y < available.Length; y++)
         {
-            available[y] = System.Math.Clamp(available[y] * 8, 0, cell.Width);
-            clipped |= available[y] < cell.Width;
+            available[y] = System.Math.Clamp(available[y] * 8, 0, cellWidth);
+            clipped |= available[y] < cellWidth;
         }
         if (!clipped) return false;
         for (int y = 0; y < available.Length;)
@@ -145,10 +168,9 @@ public sealed class X1BossSmoke : X1ExpandingSmoke, IX1GravityPoolEffect
             int first = y, width = available[y++];
             while (y < available.Length && available[y] == width) y++;
             if (width > 0)
-                animation.RenderRegion(target, new Box(animation.Mirrored ? cell.Width - width : 0, first, width, y - first));
+                animation.Render(target, burstFrame, presentationPalette: palette,
+                    region: new Box(animation.Mirrored ? cellWidth - width : 0, first, width, y - first));
         }
         return true;
     }
-
-    protected override void DoPhysics() { }
 }

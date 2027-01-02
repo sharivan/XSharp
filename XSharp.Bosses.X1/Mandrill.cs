@@ -113,6 +113,10 @@ public sealed class Mandrill : Boss, IMandrillFrame, ICameraShakeSource, IX1Defe
     {
         // $88:A353 advances before testing the visibility cutoff, even under $1F15.
         if (Control.State != Phase.Defeat) return;
+        // $1428 and $1468 have already submitted their arcs on the
+        // lethal visit. The first restricted pass clears both slots.
+        if (holding && Engine.FreezingSpritesFrameCounter == 1 && UseX1DefeatSequence)
+            MandrillShot.Clear(this);
         Control.Advance(new(0) { Frame = this });
         if (!submit) return;
         SetCurrentAnimationByName("Body", Pose);
@@ -244,7 +248,8 @@ public sealed class Mandrill : Boss, IMandrillFrame, ICameraShakeSource, IX1Defe
         if (Control.State == Phase.Defeat)
         {
             ReleasePlayer();
-            MandrillShot.Clear(this);
+            if (!UseX1DefeatSequence)
+                MandrillShot.Clear(this);
             Die();
             return;
         }

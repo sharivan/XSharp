@@ -132,6 +132,28 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             XSharp.Engine.Players.X3CapsulePalettes.Precache(Engine);
         Engine.PrecachePlayerArmorGraphics(spriteSheet, palette);
         Engine.PrecachePlayerTechniquesForEntity();
+        // Keep the shared frame numbers. In X1 the discharge crossing
+        // the body is a separate object, even over the bright silhouette.
+        var bright = spriteSheet.AddFrameSquence("X1BrightRecoil");
+        bright.AddFrame(17, 25, 578, 149, 32, 28);
+        bright.AddFrame(17, -3, 727, 177, 32, 20);
+        var pulse = new Color[PALETTE.Length];
+        pulse[2] = x1[2];
+        pulse[13] = x1[13];
+        Engine.PrecachePalette(X1HurtPulse.SparkPalette, pulse);
+        // In the middle band the discharge shares white ink with the
+        // gloves, while the eye uses the other white. Isolate this band.
+        var sparks = spriteSheet.AddFrameSquence("X1RecoilBands");
+        sparks.AddFrame(16, 15, 692, 159, 29, 34);
+        sparks.AddFrame(-1, 15, 709, 159, 8, 34);
+        // The fourth spark extends two columns beyond the body crop.
+        sparks.AddFrame(18, 15, 768, 159, 31, 34);
+        var yellow = new Color[PALETTE.Length];
+        yellow[2] = x1[2];
+        Engine.PrecachePalette(X1HurtPulse.OutlinePalette, yellow);
+        var core = (Color[])yellow.Clone();
+        core[1] = x1[1];
+        Engine.PrecachePalette(X1HurtPulse.CorePalette, core);
         spriteSheet.ReleaseCurrentTexture();
     }
 
@@ -1219,10 +1241,13 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             // The first falling update after releasing Jump still starts
             // at the ascent position (Penguin opening, uphill at the apex).
             bool enteringFall = GoingUp || releasedAscentThisStep;
-            if ((Falling || GoingUp) && (!enteringFall || surfaceY >= Origin.Y.Floor()) &&
+            bool enteringRecoilFloor = TakingDamage && Physics is MegaManX2PhysicsProfile &&
+                !WasLanded && FrameCounter != x2RecoilFloorReachFrame;
+            if ((enteringRecoilFloor || (Falling || GoingUp) && (!enteringFall || surfaceY >= Origin.Y.Floor())) &&
                 surfaceY >= requestedOrigin.Y.Floor())
             {
                 collider.Translate((0, requestedOrigin.Y - collider.Box.Origin.Y));
+                if (enteringRecoilFloor && ResolveX2RecoilEdge(collider)) return;
                 WasLanded = false;
                 return;
             }

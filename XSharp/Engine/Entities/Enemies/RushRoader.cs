@@ -14,7 +14,7 @@ public enum RushRoaderState
     OUT_OF_CONTROL
 }
 
-public class RushRoader : Enemy, IFSMEntity<RushRoaderState>
+public partial class RushRoader : Enemy, IFSMEntity<RushRoaderState>
 {
     #region StaticFields
     public static readonly Color[] PALETTE =
@@ -133,11 +133,18 @@ public class RushRoader : Enemy, IFSMEntity<RushRoaderState>
 
     private void OnStartChasing(EntityState state, EntityState lastState)
     {
+        cruising = false;
         Velocity = Velocity.YVector;
     }
 
     private void OnChasing(EntityState state, long frameCounter)
     {
+        if (UsesStageMotion)
+        {
+            Chase(frameCounter);
+            return;
+        }
+
         var player = Engine.Player;
         if (player != null && GetHorizontalDirection(player) != Direction)
         {
@@ -159,12 +166,24 @@ public class RushRoader : Enemy, IFSMEntity<RushRoaderState>
 
     private void OnStartTurning(EntityState state, EntityState lastState)
     {
-        Direction = Direction.Oposite();
+        if (UsesStageMotion)
+        {
+            brakingSpeed = Velocity.X;
+            Velocity = Velocity.YVector;
+        }
+        else
+            Direction = Direction.Oposite();
         endTurningFrameCounter = 0;
     }
 
     private void OnTurning(EntityState state, long frameCounter)
     {
+        if (UsesStageMotion)
+        {
+            Brake(frameCounter);
+            return;
+        }
+
         var vx = Velocity.X;
         var lastVX = vx;
         vx += CHASING_DECELERATION * Direction.GetHorizontalSignal();
@@ -184,6 +203,17 @@ public class RushRoader : Enemy, IFSMEntity<RushRoaderState>
     private void OnPostTurning(EntityState state, long frameCounter)
     {
         Velocity = Velocity.YVector;
+
+        if (UsesStageMotion)
+        {
+            // $88:9176 turns on the visit after the two six-tick cells.
+            if (frameCounter >= 12)
+            {
+                Direction = Direction.Oposite();
+                State = RushRoaderState.CHASING;
+            }
+            return;
+        }
 
         if (frameCounter >= POST_TURNING_FRAMES)
             State = RushRoaderState.CHASING;
@@ -220,7 +250,7 @@ public class RushRoader : Enemy, IFSMEntity<RushRoaderState>
 
     protected override Box GetHitbox()
     {
-        return HITBOX;
+        return HitboxPartCount > 1 ? ReceiverBounds : HITBOX;
     }
 
     protected override Box GetCollisionBox()

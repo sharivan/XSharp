@@ -9,7 +9,7 @@ public static partial class MovementUtil
     /// Preserves integer coordinates, 16-bit arithmetic and the original height clamp/search.
     /// Output uses engine coordinates (positive Y down). The content module supplies its table.
     /// Unlike the analytic overload, this returns the native fallback directly and does not
-    /// certify target reachability. Existing callers, including Dig Labour, retain analytic aiming.
+    /// certify target reachability. The overload with an out parameter retains analytic aiming.
     /// </summary>
     public static Vector GetObliqueLaunchVelocity(Vector launchOrigin, Vector targetOrigin,
         FixedSingle launchSpeed, FixedSingle gravity, System.ReadOnlySpan<short> directionCoefficients)

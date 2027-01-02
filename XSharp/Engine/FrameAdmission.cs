@@ -31,6 +31,9 @@ public abstract partial class BaseEngine
 
     private bool IsRecoveryPassHeld(Entity entity)
     {
+        // X2 $01:D5EE already holds scrolling on pickup. $01:D65F
+        // releases the camera one visit before X resumes movement.
+        if (entity is XSharp.Engine.Entities.Camera && AcquiringX2Health) return true;
         if (entity == null || !x3RecoveryStarted && !x3RecoveryReleased) return false;
         if (IsPlayerWeapon(entity))
             return x3LateWeaponPass ? x3RecoveryStarted : x3RecoveryReleased;

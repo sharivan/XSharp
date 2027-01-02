@@ -80,6 +80,44 @@ class X2Bank02Vehicle(unittest.TestCase):
                 self.assertEqual(0x02A13E in p.trace, tick == 2)
             self.assertEqual((p.word(0x09F8), p.byte(v + 16)), (0xB2F8, 64))
 
+    def test_reuse_while_recoiling_preserves_fractions_and_probes_up_until_start(self):
+        (_, _), (event, p) = placed(self.image)
+        v = VEHICLE
+        # Record left by the boosted wreck. $03:F5E8 replaces only whole pixels.
+        p.put(v + 7, 22)
+        p.put(v + 26, 1536, 2)
+        p.put(v + 28, 426, 2)
+        p.put(0x09DA, 14)
+        p.put(0x09DD, event.x - 20, 2)
+        p.put(0x09E0, event.y - 1, 2)
+        for tick in range(5):
+            if tick == 3:
+                p.put(0x09DD, event.x - 19, 2)
+            dispatch(p, tick)
+            y = event.y + (3 if tick == 4 else 0)
+            self.assertEqual(position(p), (event.x * 256, y * 256 + 22))
+            self.assertEqual(p.word(v + 28), 0 if tick == 4 else 426)
+            self.assertEqual(p.byte(v + 2), 2 if tick >= 3 else 0)
+            if tick >= 3:
+                self.assertEqual((p.word(0x09DD), p.word(0x09E0)), (event.x, y))
+
+    def test_recoil_on_the_incline_beyond_the_sand_machine(self):
+        # $2F suppresses extra reach until the side finds the base.
+        # The next visit resolves the center with the regular extension.
+        for x, y, falling, expected, contact in (
+            (4409, 5008, 1, 5008, 0), (4412, 5007, 1, 5007, 0),
+            (4412, 5008, 1, 5007, 4), (4413, 5008, 0, 5008, 4),
+        ):
+            p = foreground(self.image, 7)
+            p.d = 0x09D8
+            for offset, value in ((5, x), (8, y), (0x22, x), (0x24, y-1), (0x1C, 0xFF00), (0x20, 0xA153)):
+                p.put(p.d + offset, value, 2)
+            p.put(p.d + 0x2F, falling)
+            p.run(0x08CD5E, limit=6000)
+            self.assertEqual((p.word(0x09E0), p.byte(0x0A03), p.byte(0x0A07)),
+                             (expected, contact, int(not contact)))
+            self.assertEqual(0x08D4CD in p.trace, y != expected)
+
     def test_delayed_previous_floor_and_air_terminal_speed_on_stage_seven(self):
         v = VEHICLE
         _, p = next(placed(self.image))

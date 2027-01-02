@@ -314,6 +314,21 @@ public partial class Player
                 Engine.RenderHorizontalDash(animation, target, horizontal.Game, horizontal.Image, row[0]);
                 return;
             }
+            if (X1RecoilPresentation is { Sequence: "TakingDamage" } hit && SeparateX1Recoil)
+            {
+                if (hit.Image == 0x35)
+                {
+                    var parts = animation.SpriteSheet.GetFrameSequence("X1BrightRecoil");
+                    animation.Render(target, parts[0]);
+                    animation.Render(target, parts[1]);
+                    return;
+                }
+                // The clean cuts for $33 and $34 have different baselines.
+                bool first = hit.Image == 0x33;
+                if (RenderX1Cell(animation, target, hit.Sequence, first ? 0 : 4, X1RecoilFacing,
+                        animation.DrawOrigin - (0, first ? 2 : 1)))
+                    return;
+            }
             if (NativeRecoilPresentation is { } recoil &&
                 RenderX1Cell(animation, target, recoil.Sequence, recoil.Index, X1RecoilFacing))
                 return;
@@ -330,7 +345,9 @@ public partial class Player
                 RenderX1Cell(animation, target, held.Sequence, held.Index, presentationOrigin: anchor))
                 return;
             if ((MovementRequestPresentation ?? WallSlidePresentation) is { } request &&
-                RenderX1Cell(animation, target, request.Sequence, request.Index, WallAtlasDirection(request)))
+                RenderX1Cell(animation, target, request.Sequence, request.Index, WallAtlasDirection(request),
+                    request is { Image: 0x33, Sequence: "TakingDamage" } && SeparateX1Recoil
+                        ? animation.DrawOrigin - (0, 2) : null))
                 return;
             if (X1LandingPresentation is { } landing && RenderX1Cell(animation, target, landing.Sequence, landing.Index))
                 return;
@@ -352,6 +369,10 @@ public partial class Player
         else
             base.RenderAnimation(target, animation);
     }
+
+    internal bool SeparateX1Recoil => UsesX1RecoilScript && Engine.CurrentGame == OriginalGame.X1 &&
+        Engine.PlayerArmorEquipment.Parts == Games.ArmorParts.None &&
+        SpriteSheet?.GetFrameSequence("X1BrightRecoil") is { Count: 2 };
 
     private bool RenderX1Cell(Animation animation, IRenderTarget target, string sequence, int index,
         Direction? presentationDirection = null, Vector? presentationOrigin = null)

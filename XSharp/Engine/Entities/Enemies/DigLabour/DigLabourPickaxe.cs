@@ -50,9 +50,41 @@ public class DigLabourPickaxe : Enemy
         Invincible = true;
     }
 
+    internal bool StageLaunch { get; set; }
+    protected override byte? OriginalObjectQueue => StageLaunch ? (byte)2 : base.OriginalObjectQueue;
+    protected override bool AutomaticallyRetireOffscreen => !StageLaunch;
+    public override bool OwnsPlayerCollisionPass => StageLaunch;
+
+    protected override void DoPhysics()
+    {
+        if (!StageLaunch)
+        {
+            base.DoPhysics();
+            return;
+        }
+        // $83:A6FF checks the incoming position. The setup visit has
+        // no displacement and each later step adds gravity before Y.
+        if (FrameCounter > 1)
+        {
+            CheckStagePlayerContact(Hitbox);
+            if (MarkedToRemove || !Alive)
+                return;
+            Velocity += (0, 0.25);
+            Origin += Velocity;
+        }
+        int x = Origin.X.Floor() - Engine.Camera.Left.Floor();
+        int y = Origin.Y.Floor() - Engine.Camera.Top.Floor();
+        if (x is < -64 or >= 320 || y is < -64 or >= 288)
+            Kill();
+    }
+
     protected override void OnContactDamage(Player player)
     {
+        var health = player.Health;
         base.OnContactDamage(player);
+        // $83:A703 consumes the projectile only on an accepted hit.
+        if (StageLaunch && player.Health == health)
+            return;
 
         Pitcher?.NotifyPlayerDamagedByPickaxe();
         Kill();

@@ -12,14 +12,17 @@ using XSharp.Serialization;
 namespace XSharp.Enemies.X2;
 
 /// <summary>X2 Crash Roader. The wall kick and landing recovery are independent of player position.</summary>
-public sealed class CrashRoader : ContentEnemy
+public sealed class CrashRoader : ContentEnemy, INativeRecoilContact
 {
     public static EnemyDefinition Data { get; } = new(typeof(CrashRoader),
         new(EnemyMotion.Charge, EnemyAttack.None, EnemyDefense.Normal, Health: 4, Damage: 2,
             Speed: 2.5, Gravity: 0.25, JumpSpeed: 4), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
-    public override bool OwnsPlayerCollisionPass => Engine.Player?.MountedVehicle is RideChaser;
+    OriginalGame INativeRecoilContact.RecoilGame => OriginalGame.X2;
+    bool INativeRecoilContact.DefersPlayerRecoil => true;
+    public override bool OwnsPlayerCollisionPass => Engine.Player?.MountedVehicle is RideChaser ||
+        Engine.CurrentGame == OriginalGame.X2 && Engine.Player?.MountedVehicle == null;
     public override bool CanBeCrystallized => true; // $2A:DD47 selects row 1, $06:F411 = 01.
     public override int ControllerAge => Control?.Motion.Age ?? 0;
     public override byte? OriginalObjectPalette => DriveBank;
@@ -117,6 +120,8 @@ public sealed class CrashRoader : ContentEnemy
         // $2A:DD9E tests the new position, after the vehicle visit.
         if (motion.Age > 1 && Engine.Player?.MountedVehicle is RideChaser chaser)
             chaser.CheckBodyContact(this);
+        else if (motion.Age > 1 && OwnsPlayerCollisionPass)
+            CheckStagePlayerContact(Hitbox);
     }
 
     private void Sync(CrashRoaderMotion motion)
@@ -134,7 +139,8 @@ public sealed class CrashRoader : ContentEnemy
         CrashRoaderFragment.Emit(frame => CrashRoaderFragment.TrySpawn(Origin, Direction, frame));
     }
 
-    protected override Box GetHitbox() => new(-Direction.GetHorizontalSignal() * 2 - 11, -12, 22, 28);
+    // $06:DC13 has center (+2,+2). Entity mirrors the offset once.
+    protected override Box GetHitbox() => new(-9, -12, 22, 28);
     protected override Box GetCollisionBox() => new(-14, -15, 28, 30);
     public override FixedSingle GetGravity() => FixedSingle.FromSubpixels(64);
 

@@ -45,7 +45,16 @@ public sealed class RideChaserRequest : Entity, IX2CameraEffectPlacement, IMovie
         base.OnThink();
         if (Engine.Paused || Engine.FreezingSprites) return;
         if (Engine.Entities.Count < Consts.MAX_ENTITIES && !RabbitRideArmor.SlotOccupied(Engine))
-            Engine.Entities.Create<RideChaser>(new { Origin = PixelOrigin }).Target.Spawn();
+        {
+            var pool = SnesObjectPoolController.X2Vehicle(Engine);
+            if (!Engine.UseOriginalObjectSlots || pool?.Pool.HasFree == true)
+            {
+                var bike = Engine.Entities.Create<RideChaser>().Target;
+                bike.Origin = PixelOrigin;
+                if (pool != null) bike.ReserveVehicle(pool);
+                bike.Spawn();
+            }
+        }
         RetireForProximity();
     }
 }

@@ -78,6 +78,10 @@ internal sealed class RoadRiderMotion
                     Phase = RoadRiderPhase.Driving;
                     airborne = false;
                     upward = 0;
+                    // $02:A9F8 installs $2000 in +$1E before $00:D919.
+                    // The high byte subtracts $20 from VX on this same
+                    // visit, regardless of the rider's facing.
+                    horizontal -= 0x20;
                 }
                 MoveInAir();
                 upward = System.Math.Max(upward, -0x580);

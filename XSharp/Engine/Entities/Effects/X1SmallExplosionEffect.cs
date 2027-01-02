@@ -55,6 +55,7 @@ internal sealed class X1SmallExplosionEffect : ExplosionEffect, IX1SmallPoolEffe
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        releasedSlot = -1;
         if (importedAge is not int age)
         {
             // $81:EE8D takes only the player's live OBJ priority on the
@@ -70,6 +71,8 @@ internal sealed class X1SmallExplosionEffect : ExplosionEffect, IX1SmallPoolEffe
     }
 
     public int NativeSlot { get; set; } = -1;
+    [XSharp.Serialization.NamedSnapshotOnly] private int releasedSlot = -1;
+    internal int SubmittedSlot => NativeSlot >= 0 ? NativeSlot : releasedSlot;
     public override bool InitializeInCurrentUpdate => Engine.UpdatePlayerPhysicsBeforeActors;
     public override bool UpdateAfterCamera => Engine.UseOriginalObjectSlots && Engine.CurrentGame == OriginalGame.X1;
 
@@ -93,6 +96,7 @@ internal sealed class X1SmallExplosionEffect : ExplosionEffect, IX1SmallPoolEffe
             frameToKill > 0 && LifecycleFrame >= frameToKill && InDrawWindow())
         {
             SnesObjectPoolController.GetOrCreate(Engine, 0x1928, 32, 31).ReleaseSlot(this, Origin);
+            releasedSlot = NativeSlot;
             NativeSlot = -1;
             KillOnNextFrame();
             return;
@@ -156,7 +160,8 @@ internal sealed class X1SmallExplosionEffect : ExplosionEffect, IX1SmallPoolEffe
         if (NativeFrame(out _) is { } native &&
             Engine.GetPaletteByName(Engine.Content.X1ExplosionSheetOwner.FullName) is { } palette)
         {
-            animation.Render(target, native, presentationPalette: palette);
+            if (SubmittedSlot < 0 || !X1DefeatScanlines.DrawClipped(Engine, target, animation, SubmittedSlot, native, palette))
+                animation.Render(target, native, presentationPalette: palette);
             return;
         }
         int index = PresentationIndex;

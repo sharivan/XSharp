@@ -165,7 +165,8 @@ public sealed partial class SnesObjectPoolController : Entity
         bool stageMotion = StartAddress == 0x1628 && SlotSize == 48 && Engine.CurrentGame == OriginalGame.X1 &&
             actor is IX1StageObject or Items.Item { UseX1RecoveryMotion: true };
         if (Pool.UsesNativeSlots && actor is Sprite sprite &&
-            (stageMotion || StartAddress == 0x1928 && actor is IX1MovingPoolEffect ||
+            (stageMotion || addressSpace == OriginalGame.X2 && StartAddress == 0x0CC8 ||
+                StartAddress == 0x1928 && actor is IX1MovingPoolEffect ||
                 addressSpace == null && StartAddress == 0x1518 && actor is Items.Item { X2StagePickup: true } ||
                 addressSpace == OriginalGame.X3 && StartAddress == 0x1518 && actor is Items.Item { X3StagePickup: true }))
         {
@@ -294,6 +295,11 @@ public sealed partial class SnesObjectPoolController : Entity
 
     public static SnesObjectPoolController X3StageControllers(BaseEngine engine)
         => GetOrCreate(engine, 0x1D18, 16, 16, OriginalGame.X3);
+
+    public static SnesObjectPoolController X2Vehicle(BaseEngine engine) =>
+        engine.UseOriginalObjectSlots
+            ? GetOrCreate(engine, 0x0CC8, 0x50, 1, OriginalGame.X2, leaveRoomForActor: true)
+            : null;
 
     public static SnesObjectPoolController GetOrCreate(BaseEngine engine, int startAddress, int slotSize, int capacity)
         => GetOrCreate(engine, startAddress, slotSize, capacity, null);

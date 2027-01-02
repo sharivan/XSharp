@@ -1,4 +1,5 @@
 using XSharp.Engine.Content;
+using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Effects;
@@ -21,10 +22,13 @@ internal readonly record struct X1HurtPulseFrame(int Age)
     };
 }
 
-/// <summary>Small effect $0B/00. Its display is part of the player pose,
-/// while the small slot lifetime and coordinates belong to the effect.</summary>
+/// <summary>Small effect $0B/00. The unarmored X1 pose and the spark
+/// use separate draw queues. Equipment still uses the combined cuts.</summary>
 public sealed class X1HurtPulse : Sprite, IX1SmallPoolEffect, IPlayerPoseEffect
 {
+    internal const string SparkPalette = "X1 recoil spark";
+    internal const string OutlinePalette = "X1 recoil outline";
+    internal const string CorePalette = "X1 recoil core";
     private int age;
     private X1HurtPulseFrame Frame => new(age);
     [field: XSharp.Serialization.NamedSnapshotOnly]
@@ -94,9 +98,34 @@ public sealed class X1HurtPulse : Sprite, IX1SmallPoolEffect, IPlayerPoseEffect
         age++;
     }
 
+    public override void Render(IRenderTarget target)
+    {
+        if (!Alive || MarkedToRemove || !Visible || Engine.Player is not { TakingDamage: true, SeparateX1Recoil: true } player)
+            return;
+        // Isolate the spark inks from the five shared blue cuts. The
+        // effect has its own draw order and does not mirror with X.
+        var row = player.SpriteSheet.GetFrameSequence("TakingDamage");
+        var bands = player.SpriteSheet.GetFrameSequence("X1RecoilBands");
+        void Draw(SpriteSheet.Frame frame, int shift = 0, string palette = SparkPalette) =>
+            player.CurrentAnimation.Render(target, frame, PixelOrigin + (0, shift),
+                player.DefaultDirection.Oposite(), Engine.GetPaletteByName(palette));
+
+        switch (Frame.Image)
+        {
+            case 0: Draw(row[5], -1); break;
+            case 1: Draw(row[8], 1); break;
+            case 2:
+                Draw(bands[0], palette: OutlinePalette);
+                Draw(bands[1], palette: CorePalette);
+                break;
+            case 3: Draw(bands[2]); break;
+            case 4: Draw(row[17]); break;
+        }
+    }
+
     public PlayerPoseOverlay? GetPlayerPose(Player player)
     {
-        if (!player.TakingDamage || player.IsCaptured)
+        if (!player.TakingDamage || player.IsCaptured || player.SeparateX1Recoil)
             return null;
         var frames = player.SpriteSheet?.GetFrameSequence("TakingDamage");
         if (frames == null || frames.Count <= Frame.Pose)

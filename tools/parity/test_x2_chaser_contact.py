@@ -95,6 +95,28 @@ class ChaserPlanes(unittest.TestCase):
         self.assertEqual(pieces.hexdigest().upper(), debris)
         self.assertEqual(screen.hexdigest().upper(), scene)
 
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_CHASER_TRANSFER"), "Requires paired --chaser-transfer runs")
+    def test_transfer_during_recoil(self):
+        root = Path(os.environ["XSHARP_TEST_X2_CHASER_TRANSFER"])
+        data = (root / "normal/probe.csv").read_bytes()
+        self.assertEqual(data, (root / "paused/probe.csv").read_bytes())
+        log = {r[0]: r for line in data.splitlines()[1:] if (r := tuple(map(int, line.split(b","))))}
+        route = hashlib.sha256()
+        visits = 0
+        for n in range(1421, 3510):
+            r = log[n]
+            if r[22] == log[n+1][22]:
+                continue
+            # Exclude the uninitialized record admitted by the late small slot.
+            body = r[13] and r[14]
+            route.update(struct.pack("<2H2IB2IBH", r[1], r[2], r[8]*256 + r[257], r[9]*256 + r[258],
+                                     r[24] & 127 if body else 0,
+                                     r[17]*256 + r[26] if body else 0,
+                                     r[18]*256 + r[27] if body else 0, r[3], r[23]))
+            visits += 1
+        self.assertEqual(visits, 2017)
+        self.assertEqual(route.hexdigest().upper(), "77F9DDB6F2697711E80C6625ED51045E66761F256D70DA5AC4453A7D492FD44C")
+
     def test_direct_impact(self):
         self.check_planes("XSHARP_TEST_X2_CHASER_RUN", (947,
             "C45EC2772CF9785B7B7D448E0D4227534F58EC735CDBE843C34AFA22F13E4AEE"),
@@ -381,6 +403,7 @@ class ChaserContact(unittest.TestCase):
         p.put(V+1, 4, 2)
         p.put(0x9D6, 12345, 2)
         dispatch(p, 27)
+        self.assertEqual(p.byte(0x09FE), 0)  # no player damage grace on ejection
         for tick in range(28, 58):
             p.d = 0
             p.trace = []

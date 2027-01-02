@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using XSharp.Bosses.X1;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Enemies.DigLabour;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed.Geometry;
@@ -82,8 +83,10 @@ public sealed class X1MandrillStageTests
         CheckEntrance(stage, boss, pixels, "7A327E19C8458B9464F43BF8A20DA3D79AB64E174BACD34DD1805579DE7E8200");
     }
 
-    [Fact]
-    public void SecondFortressCheckpointReachesTheRematchThroughTheMiners()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SecondFortressCheckpointReachesTheRematchThroughTheMiners(bool lethal)
     {
         using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true)
             { ProfileOverride = PlayerProfile.X1Strict };
@@ -92,6 +95,8 @@ public sealed class X1MandrillStageTests
         stage.LoadX1(11, 2, levelTest: true);
         var boss = Assert.Single(game.Entities.OfType<Mandrill>());
         using var pixels = new MandrillPixels(game, raster);
+        using var axes = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        using var approach = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         using var crossing = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         Span<byte> sample = stackalloc byte[20];
 
@@ -118,6 +123,32 @@ public sealed class X1MandrillStageTests
             // Import only the opening gameplay seed, before X lands.
             if (n == 953) game.RNG.UpdateSeed(63635);
             if (n >= 953) SampleClock();
+            if (n is >= 1116 and <= 1352)
+            {
+                foreach (var axe in game.AliveEntities.OfType<DigLabourPickaxe>()
+                    .Where(a => a.FrameCounter > 0 && !a.MarkedToRemove).OrderBy(a => a.CameraEventSlotAddress))
+                {
+                    Assert.Equal((byte)2, axe.ReleasedQueue);
+                    BinaryPrimitives.WriteInt32LittleEndian(sample, n);
+                    BinaryPrimitives.WriteInt32LittleEndian(sample[4..], axe.CameraEventSlotAddress);
+                    BinaryPrimitives.WriteInt32LittleEndian(sample[8..], axe.Origin.X.RawValue >> 8);
+                    BinaryPrimitives.WriteInt32LittleEndian(sample[12..], axe.Origin.Y.RawValue >> 8);
+                    axes.AppendData(sample[..16]);
+                }
+            }
+            if (n is >= 1122 and <= 1352)
+            {
+                var roader = Assert.Single(game.AliveEntities.OfType<RushRoader>());
+                var pilot = game.Player;
+                BinaryPrimitives.WriteInt32LittleEndian(sample, pilot.Origin.X.RawValue >> 8);
+                BinaryPrimitives.WriteInt32LittleEndian(sample[4..], pilot.Origin.Y.RawValue >> 8);
+                BinaryPrimitives.WriteInt32LittleEndian(sample[8..], pilot.Health.Floor());
+                BinaryPrimitives.WriteInt32LittleEndian(sample[12..], roader.Origin.X.RawValue >> 8);
+                BinaryPrimitives.WriteInt32LittleEndian(sample[16..], roader.Origin.Y.RawValue >> 8);
+                approach.AppendData(sample);
+                if (n is 1175 or 1176 or 1281 or 1282)
+                    Assert.Equal(n < 1176 ? 16 : n < 1282 ? 14 : 11, pilot.Health.Floor());
+            }
             if (n == 1320)
             {
                 var miners = game.AliveEntities.OfType<DigLabour>().OrderBy(m => m.Origin.X.Floor()).ToArray();
@@ -135,6 +166,10 @@ public sealed class X1MandrillStageTests
             BinaryPrimitives.WriteInt32LittleEndian(sample[16..], player.Health.Floor());
             crossing.AppendData(sample);
         }
+        Assert.Equal("0BCF398D06CBA69186AC877B2014FFD53577D059D9699CD9A99CD21C9311B47F",
+            Convert.ToHexString(axes.GetHashAndReset()));
+        Assert.Equal("D89ADDDF2FE268685D3AD503251DB1844322CA3EBA95D9763B7C0AF559AE2C0C",
+            Convert.ToHexString(approach.GetHashAndReset()));
         Assert.Equal("B8C045017A3E7158861A7D54CDA331609FEEB122364EC3E2AFEDE9EC33AB0CFA",
             Convert.ToHexString(crossing.GetHashAndReset()));
         Assert.Equal(new Vector(1488, 584), boss.Origin);
@@ -144,6 +179,12 @@ public sealed class X1MandrillStageTests
         CheckEntrance(stage, boss, pixels, "B6146BE775D0F4511A6CAC8CED3F120CBE2CB82F0BE14A8C8604FE72C02A1DFC", SampleClock);
         Assert.Equal("B242F63EAA76D16BE3CF6F5B0B280E3A6DDD60B4E677D1E60F3A25EF65FE84B4",
             Convert.ToHexString(clock.GetHashAndReset()));
+
+        if (lethal)
+        {
+            CheckRematchDefeat(stage, boss, raster);
+            return;
+        }
 
         using var logic = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         using var display = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
@@ -160,18 +201,54 @@ public sealed class X1MandrillStageTests
             BinaryPrimitives.WriteInt32LittleEndian(row[16..], game.Player.Health.Floor());
             BinaryPrimitives.WriteInt32LittleEndian(row[20..], boss.Health.Floor());
             logic.AppendData(row);
-            var rgb = raster.Present();
-            // The packaged recoil art still differs. Keep the rest of
-            // those screens under test, including the two moving sparks.
-            if (t is >= 478 and <= 508)
-                for (int y = 140; y < 207; y++)
-                    rgb.AsSpan(y * 256 * 3, 48 * 3).Clear();
-            display.AppendData(rgb);
+            // Full frame, including the overlap of the two discharge layers.
+            display.AppendData(raster.Present());
         }
         Assert.Equal("35F66365A3458DC293ECFFEE04EC2AAAFBA9C69EEF576033D8823748891E9490",
             Convert.ToHexString(logic.GetHashAndReset()));
-        Assert.Equal("9F173FB8B4FE2582A44EF0DFE306A6E4302FC60B824CFF7860F27F0DD976C7FF",
+        Assert.Equal("EDB6BC0DA586C78A1A61D36793052192BF35E4A3E8F99C7822666030015EACDB",
             Convert.ToHexString(display.GetHashAndReset()));
+    }
+
+    private static void CheckRematchDefeat(PackagedStage stage, Mandrill boss, X2StageRaster raster)
+    {
+        var game = stage.Game;
+        for (int t = 213; t <= 428; t++) stage.Tick();
+        using var seeds = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        using var screen = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        Span<byte> seed = stackalloc byte[2];
+
+        // --rematch-defeat fires on the first playable visit. Set only HP
+        // immediately before contact and keep the checkpoint random stream.
+        for (int t = 429; t <= 956; t++)
+        {
+            if (t == 452)
+            {
+                Assert.Equal(32, boss.Control.Health);
+                typeof(SparkMandrillControl).GetProperty("Health")!.SetValue(boss.Control, 1);
+                boss.Health = 1;
+            }
+            stage.Tick(t == 429 ? Keys.SHOT : Keys.NONE);
+            Assert.Equal(unchecked((byte)(70 + t - 429)), game.Player.X1LogicCounter);
+            if (t is 452 or 453)
+            {
+                Assert.Equal(Phase.Defeat, boss.Control.State);
+                Assert.Equal(t == 452 ? 2 : 0, game.AliveEntities.OfType<MandrillShot>()
+                    .Count(s => s.Visible && !s.MarkedToRemove));
+            }
+            BinaryPrimitives.WriteUInt16LittleEndian(seed, game.RNG.Value);
+            seeds.AppendData(seed);
+            var rgb = raster.Present();
+            for (int i = 0; i < rgb.Length; i++) rgb[i] &= 248;
+            screen.AppendData(rgb);
+        }
+        Assert.Equal(Phase.Removed, boss.Control.State);
+        Assert.Equal("4A566CEC0A1C18456215AE1F99AF0B91D9D54BA012B73DBE4A7144F2AE8D5EE4",
+            Convert.ToHexString(seeds.GetHashAndReset()));
+        Assert.Equal("2D2412C529F74725438CEEC956C3449A9482F32FC783D3818C377E99E75E725C",
+            Convert.ToHexString(screen.GetHashAndReset()));
+        stage.Tick();
+        Assert.False(boss.Alive);
     }
 
     private static void CheckEntrance(PackagedStage stage, Mandrill boss, MandrillPixels pixels, string? expected = null,
