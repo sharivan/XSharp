@@ -15,10 +15,11 @@ public interface IX2OstrichArena
     bool InterleaveMaps { get; }
 }
 
-/// <summary>Scene $2F. The shaft and the retry have separate placements
+/// <summary>Scenes $28 and $2F. The road, shaft and retry have separate placements
 /// but share one horizontal scroll program.</summary>
 internal sealed class X2OstrichBands : Entity, IX2CameraEffectPlacement, IBackgroundScrollSource, IMovieActorState
 {
+    public bool Road { get; set; }
     internal bool Initialized { get; private set; }
     internal bool Published { get; private set; }
     internal bool SecondBuffer { get; private set; }
@@ -40,7 +41,7 @@ internal sealed class X2OstrichBands : Entity, IX2CameraEffectPlacement, IBackgr
     protected override Box GetHitbox() => Box.EMPTY_BOX;
     object IMovieActorState.DescribeMovieActor() => new
     {
-        pool = "scene", dispatch = 0x2F, phase = Initialized ? 2 : 0,
+        pool = "scene", dispatch = Road ? 0x28 : 0x2F, phase = Initialized ? 2 : 0,
         published = Published, cameraX = CameraX, nextBuffer = SecondBuffer ? 1 : 0,
         ownedSlots = CameraEventSlotAddress == 0 ? null : new[] { CameraEventSlotAddress }
     };
@@ -56,11 +57,11 @@ internal sealed class X2OstrichBands : Entity, IX2CameraEffectPlacement, IBackgr
         {
             int index = ordinal++;
             if (row.ValueKind != JsonValueKind.Object || Field(row, "index") != index ||
-                Field(row, "type") != 1 || Field(row, "id") != 0x2F ||
+                Field(row, "type") != 1 || Field(row, "id") is not (0x28 or 0x2F) ||
                 Field(row, "subtype") != 0 || Field(row, "match") != 0) continue;
             int x = Field(row, "x"), y = Field(row, "y");
             if ((uint)x > 0x1FFF || (uint)y > ushort.MaxValue) continue;
-            engine.Entities.Create<X2OstrichBands>(new { Origin = new Vector(x, y) }).Target.Place();
+            engine.Entities.Create<X2OstrichBands>(new { Origin = new Vector(x, y), Road = Field(row, "id") == 0x28 }).Target.Place();
         }
     }
 
@@ -73,10 +74,12 @@ internal sealed class X2OstrichBands : Entity, IX2CameraEffectPlacement, IBackgr
         return tops[band];
     }
 
-    internal int Left(int band)
+    internal int Left(int band) => ShakenLeft(band, 0);
+
+    internal int ShakenLeft(int band, int shake)
     {
         int shift = band < 7 ? band + 2 : Count - band;
-        return CameraX >> shift;
+        return ((CameraX + shake) & 0xFFFF) >> shift;
     }
 
     protected override bool RestorePropertyOnSpawn(string name) =>
@@ -103,7 +106,7 @@ internal sealed class X2OstrichBands : Entity, IX2CameraEffectPlacement, IBackgr
         {
             // $08:DEB4 counts occupied peers by selector only. A later
             // duplicate cannot dislodge the admitted owner.
-            if (Engine.Entities.OfType<X2OstrichBands>().Any(other => other != this &&
+            if (Engine.Entities.OfType<X2OstrichBands>().Any(other => other != this && other.Road == Road &&
                 (other.Alive || other.Spawning) && !other.MarkedToRemove && !Engine.IsInterfaceEntity(other)))
             {
                 RetireForProximity();
@@ -113,8 +116,18 @@ internal sealed class X2OstrichBands : Entity, IX2CameraEffectPlacement, IBackgr
             return;
         }
         if (Engine.Camera == null) return;
+        // $03:F372 builds the road table even when $08DF disables
+        // transfer. The slot is released only on climbing out of the road.
+        var player = Engine.Player;
+        if (Road && (player == null || !player.Alive)) return;
+        if (Road && player.PixelOrigin.Y < 0x480)
+        {
+            Published = false;
+            RetireForProximity();
+            return;
+        }
         CameraX = Engine.Camera.Left.Floor() & 0xFFFF;
-        Published = true;
+        Published = !Road || player.PixelOrigin.X >= 0x630 && player.PixelOrigin.X < 0x16B0;
         SecondBuffer = !SecondBuffer;
     }
 }

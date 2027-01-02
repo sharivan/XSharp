@@ -20,12 +20,12 @@ public sealed class X2EnemyDebris : Sprite
 
     // The loose pieces of the hanging Reploid move into the list before X.
     private bool ReploidPiece => NativeSlotAddress != 0 && FragmentSubtype is >= 0x94 and <= 0x99;
-    // $05:917F shards share queue zero with the landing effect.
+    // Crystal shards and Road Rider fragments enter queue zero.
     // Earlier small slots win opaque overlaps, including a reused $1878.
-    private bool CrystalPiece => NativeSlotAddress != 0 && FragmentSubtype is >= 0x85 and <= 0x88;
-    protected override byte? OriginalObjectQueue => CrystalPiece ? (byte)0 :
+    private bool FrontPiece => NativeSlotAddress != 0 && FragmentSubtype is >= 0x85 and <= 0x88 or >= 0xA0 and <= 0xA4;
+    protected override byte? OriginalObjectQueue => FrontPiece ? (byte)0 :
         ReploidPiece ? (byte)2 : base.OriginalObjectQueue;
-    protected override int? ObjectSubmissionIndex => ReploidPiece || CrystalPiece
+    protected override int? ObjectSubmissionIndex => ReploidPiece || FrontPiece
         ? NativeSlotAddress : base.ObjectSubmissionIndex;
     public X2DebrisOriginalState OriginalState => new(motion.Counter, motion.Animation.Remaining,
         motion.Animation.Flags, motion.Animation.Frame, motion.Animation.ScriptAddress);

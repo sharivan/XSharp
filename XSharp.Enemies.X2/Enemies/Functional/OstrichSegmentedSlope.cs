@@ -18,7 +18,12 @@ internal sealed class OstrichSegmentedSlope : X2RoomEnemy, IPlayerSolidContactSo
     private int strip, pending, displayed;
     private bool supporting;
 
-    protected override string Sheet => string.Empty;
+    // The fixed pivot is drawn before the thirteen linked parts. Only
+    // the latter participate in the weapon sweep at $05:8988.
+    protected override string Sheet => OstrichSlopePart.Sheet;
+    protected override int? ObjectSubmissionIndex => X2ActorDispatcher.CameraEnemyAddress(this);
+    protected override byte? OriginalObjectQueue => 4;
+    public override byte? OriginalObjectPalette => 4;
     protected override bool AutomaticallyRetireOffscreen => false;
     public override bool OwnsWeaponCollisionPass => true;
     public override bool ReflectCrystalHunter => true;
@@ -49,6 +54,7 @@ internal sealed class OstrichSegmentedSlope : X2RoomEnemy, IPlayerSolidContactSo
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        if (CurrentAnimation != null) PaletteName = Sheet;
         Health = 10;
         HitResponse = HitResponse.REFLECT;
         supporting = false;
@@ -118,16 +124,14 @@ internal sealed class OstrichSegmentedSlope : X2RoomEnemy, IPlayerSolidContactSo
             timer--;
         }
 
-        // $05:8954 submits a strip for each visit. The completed group
-        // becomes resident on the next update, after request $38.
-        if (strip == 0)
-        {
-            displayed = pending;
-            pending = (angle - 416) / 2 << 3;
-        }
+        // $05:8954 requests one strip per visit. The fourth transfer
+        // and the OAM built on this visit appear in the same scanout.
+        if (strip == 0) pending = (angle - 416) / 2 << 3;
         else if (advanced) pending |= 1 << (strip - 1);
+        if (strip == 3) displayed = pending;
         strip = (strip + 1) & 3;
 
+        if (displayed >= 0 && CurrentAnimation != null) ShowPose(displayed);
         var step = Components(angle);
         for (int i = 0; i < count; i++)
             parts[i].Target.UpdateSegment(PixelOrigin + Center(step, i + 1), displayed);

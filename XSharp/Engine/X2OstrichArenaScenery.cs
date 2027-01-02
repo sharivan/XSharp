@@ -63,13 +63,17 @@ public abstract partial class BaseEngine
         if (layer != 0 || !World.BackgroundLayout.Visible || !World.BackgroundLayout.DownLayerVisible ||
             (RenderBackgroundPalette ?? BackgroundPalette) is not { } palette) return true;
 
+        // $03:F3BB reads $1E5D including the road impact pulse. Scale
+        // the shaken camera once per band, without shaking the result again.
+        var origin = bands.Road ? RenderCameraLeftTop : Camera.LeftTop;
+        int shake = (origin.X - Camera.Left).Floor();
         var scale = Matrix.Scaling(AnimationDrawScale);
         for (int i = 0; i < X2OstrichBands.Count; i++)
         {
             var image = sceneryPlanes[(OstrichBandNames[i], true)].Image;
             int y = X2OstrichBands.Top(i);
-            for (int x = -(bands.Left(i) & 511); x < Camera.Width; x += 512)
-                RenderSprite(image, palette, FadingControl, Camera.LeftTop + new Vector(x, y), scale);
+            for (int x = -(bands.ShakenLeft(i, shake) & 511); x < Camera.Width; x += 512)
+                RenderSprite(image, palette, FadingControl, origin + new Vector(x, y), scale);
         }
         return true;
     }

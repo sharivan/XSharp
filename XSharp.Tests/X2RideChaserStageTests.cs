@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using Moq;
+using Moq.Protected;
 using XSharp.Enemies.X2;
 using XSharp.Engine;
 using XSharp.Engine.Content;
@@ -99,10 +100,23 @@ public sealed class X2RideChaserStageTests
             Convert.ToHexString(SHA256.HashData(bytes.ToArray())));
     }
 
-    [Fact]
-    public void DriveFromReadyThroughBothRoadersAndOntoTheSegmentedSurface()
+    [Theory]
+    [InlineData(false, 947,
+        "C45EC2772CF9785B7B7D448E0D4227534F58EC735CDBE843C34AFA22F13E4AEE",
+        "AC010448CD9B5CA4D46E6795E32EDAEDE87F34FD7D349C05B0EC9C57399FC302",
+        "2762EAF23CED5DD1FC002041A9B7A690B1E17919D73F20A0AD744423027DDE5B",
+        "194A894E5D331DFD40B87A65FAD5E6BF3F72FFB095C340274ACACC14DCBE7758")]
+    [InlineData(true, 948,
+        "AB15E3091E17234263FD3BC63F1DD0C56B951D11D8394CA6DDA6984825EF492B",
+        "F8F1C547CFF0A7D6692D17CCC7F5EE39E64E052A9ADA3FFEF3D2B91DFB0F2812",
+        "B2E7943F40511ED9931DFE34D9897A465E9E7AEB039F7FAD1B779163C91CB197",
+        "026B340A0873DAB90AD1099131BB84249D059FD042C9D5B2E02315FF52641B3D")]
+    public void DriveFromReadyThroughBothRoadersAndOntoTheSegmentedSurface(
+        bool shoot, int visits, string route, string slope, string debris, string scene)
     {
         using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true);
+        Mock.Get(stage.Game).Protected().SetupGet<bool>("SupportsSnesColorComposition").Returns(true);
+        var raster = X2StageRaster.Attach(stage.Game);
         stage.LoadX2(7, 1);
         var game = stage.Game;
         game.StageSize = (256, 224);
@@ -116,9 +130,55 @@ public sealed class X2RideChaserStageTests
 
         using var bytes = new MemoryStream();
         using var output = new BinaryWriter(bytes);
-        for (int tick = 0; tick < 947; tick++)
+        using var pass = new SnesPassCapture(game, 256, 224, logicalTarget: true);
+        raster.Connect(pass);
+        using var screen = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        using var ramp = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        using var wreck = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+
+        void AppendPlane(IncrementalHash stream, IEnumerable<Sprite> sprites)
         {
-            stage.Tick(Keys.RIGHT);
+            raster.StartActorPlane(unchecked((int)0xFF010101));
+            foreach (var sprite in sprites.Where(s => s.Visible).OrderBy(s => s.Priority))
+                sprite.Render(null!);
+            var rgb = raster.Scanout();
+            // Isolated draws precede the horizontal shake in the scene pass.
+            var offset = game.ObserveForegroundScroll() - game.Camera.LeftTop;
+            int shift = 3 * offset.X.Floor();
+            Assert.True(shift is 0 or 9);
+            Assert.Equal(0, offset.Y.Floor());
+            if (shift > 0)
+                for (int i = 0; i < rgb.Length; i += 768)
+                {
+                    rgb.AsSpan(i + shift, 768 - shift).CopyTo(rgb.AsSpan(i));
+                    rgb.AsSpan(i + 768 - shift, shift).Fill(1);
+                }
+            stream.AppendData(rgb);
+        }
+
+        for (int tick = 0; tick < visits; tick++)
+        {
+            stage.Tick(shoot && tick == 551 ? Keys.RIGHT | Keys.SHOT : Keys.RIGHT);
+            // Paired cold starts have different repeated video fields after the shot.
+            if (!shoot && tick is 573 or 574 or 575)
+            {
+                var slots = SnesObjectPoolController.GetOrCreate(game, 0x1818, 32, 40).Pool;
+                Assert.True(slots.TryGetOwner(0x1818, out int index));
+                var owner = game.AliveEntities.Single(entity => entity.Index == index);
+                if (tick == 573) Assert.IsType<RideChaserTrail>(owner);
+                else Assert.IsType<XSharp.Engine.Entities.Logical.PaletteAnimation>(owner);
+                Assert.Equal(tick == 573 ? 2297 : tick == 574 ? 2432 : 4, owner.PixelOrigin.X.Floor());
+            }
+            if (shoot
+                ? tick is >= 546 and <= 555 or 579 or >= 587 and <= 601 or 606
+                : tick is >= 546 and <= 583 or >= 591 and <= 603 or 608)
+            {
+                screen.AppendData(raster.Present());
+                var actors = game.AliveEntities.OfType<Sprite>();
+                AppendPlane(ramp, actors.Where(s => s is OstrichSlopePart or OstrichSegmentedSlope));
+                if (tick >= 594)
+                    AppendPlane(wreck, actors.OfType<X2EnemyDebris>().Where(s => s.FragmentSubtype is >= 0xA0 and <= 0xA4));
+            }
             var player = game.Player;
             var body = game.Entities.OfType<RideChaser>().SingleOrDefault(v => v.Alive);
             output.Write((ushort)game.Camera.EventScroll.X.Floor());
@@ -133,23 +193,25 @@ public sealed class X2RideChaserStageTests
             if (tick == 594)
             {
                 Assert.Null(player.MountedVehicle);
-                Assert.Equal(new Vector(2377, 5032), player.PixelOrigin);
+                Assert.Equal(new Vector(2377, shoot ? 5039 : 5032), player.PixelOrigin);
                 var parts = game.AliveEntities.OfType<OstrichSlopePart>().ToArray();
                 Assert.Equal(13, parts.Length);
                 Assert.Contains(parts, part => part.Visible && part.CurrentAnimation != null);
             }
-            if (tick is 594 or 596 or 600)
+            if (!shoot && tick is 594 or 595 or 598 or 599)
             {
                 var visible = game.AliveEntities.OfType<OstrichSlopePart>().Where(p => p.Visible).ToArray();
                 Assert.NotEmpty(visible);
-                Assert.All(visible, p => Assert.Equal(tick == 594 ? 0 : tick == 596 ? 6 : 24,
+                Assert.All(visible, p => Assert.Equal(tick == 594 ? 0 : tick < 599 ? 6 : 24,
                     p.CurrentAnimation.CurrentFrame));
             }
-            if (tick is 747 or 748)
+            if (!shoot && tick is 747 or 748)
                 Assert.Equal(tick == 747 ? 5257 : 5263, player.PixelOrigin.Y.Floor());
         }
-        Assert.Equal("C45EC2772CF9785B7B7D448E0D4227534F58EC735CDBE843C34AFA22F13E4AEE",
-            Convert.ToHexString(SHA256.HashData(bytes.ToArray())));
+        Assert.Equal(route, Convert.ToHexString(SHA256.HashData(bytes.ToArray())));
+        Assert.Equal(slope, Convert.ToHexString(ramp.GetHashAndReset()));
+        Assert.Equal(debris, Convert.ToHexString(wreck.GetHashAndReset()));
+        Assert.Equal(scene, Convert.ToHexString(screen.GetHashAndReset()));
     }
 
     [Theory]

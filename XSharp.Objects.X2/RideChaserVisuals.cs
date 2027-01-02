@@ -42,7 +42,7 @@ internal static class RideChaserVisuals
     // the cell because the controller copies the vehicle origin.
     private static readonly Cell[] Trail =
     [
-        new(394, 93, 8, 7, 29, -4), new(406, 92, 8, 8, 31, -1), new(418, 93, 7, 6, 33, -1),
+        new(394, 93, 8, 7, 30, -4), new(406, 92, 8, 8, 32, -1), new(418, 93, 7, 6, 34, -1),
         new(438, 89, 14, 16, 40, 6), new(458, 82, 23, 29, 48, 12)
     ];
 

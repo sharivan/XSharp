@@ -494,7 +494,7 @@ public sealed partial class LadderGapPhysicsTests
             effect.NotifySpawn();
             effect.PostSpawn();
             effect.PreThink();
-            effect.DoFrame();
+            // Match BaseEngine.InitializeLateSpawns, then finish the late pass.
             effect.PostThink();
             Assert.False(effect.Visible);
         }

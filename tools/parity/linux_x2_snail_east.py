@@ -33,7 +33,7 @@ local function main()
    end
   end,pc,"visit"..pc,"System Bus")
  end
- local shaft,chaser=@SHAFT@,@CHASER@
+ local shaft,chaser,shot=@SHAFT@,@CHASER@,@SHOT@
  once(0x009761,0x1FAD,chaser and 7 or 6)
  once(0x009779,0x1FB4,chaser and 1 or (shaft and 0 or 3))
  local cycle=shaft and assert(io.open(out.."cycle.csv","w"))
@@ -51,7 +51,7 @@ local function main()
    right=(n>=1051 and n<=1150) or n>=1421
    jump=shaft and n>=1612 and n<1632
   end
-  joypad.set({Start=n>=281 and n<=1029 and (n-281)%44==0,Right=right,Left=left,Y=n>=1051 and n<=1150,B=jump,A=(n>=2541 and n<2605) or (n>=3016 and n<3059) or (n>=3120 and n<3200),Down=false,Up=false},1)
+  joypad.set({Start=n>=281 and n<=1029 and (n-281)%44==0,Right=right,Left=left,Y=(n>=1051 and n<=1150) or (shot and n==1972),B=jump,A=(n>=2541 and n<2605) or (n>=3016 and n<3059) or (n>=3120 and n<3200),Down=false,Up=false},1)
   if paused then client.unpause() end
   emu.frameadvance()
   if paused then client.pause() end
@@ -73,7 +73,7 @@ local function main()
    for a=0xd18,0x1098,64 do
     log:write(",",actor(a),",",b(a+4),",",b(a+7),",",w(a+26),",",w(a+28),",",w(a+51),",",b(a+60))
    end
-   if n==1969 or n==2018 or n==2024 then
+   if n==1969 or (not shot and (n==2018 or n==2024)) then
     for i=0,12 do
      local part=w(0x1d400+2*i)
      assert(part>=0x1818 and part<0x1d18 and b(part+10)==0x38)
@@ -97,7 +97,7 @@ local function main()
              ",",b(0x9cc),",",b(0xd2),",",b(0xd18+39),",",b(0xd18+53),",",w(0xd18+59),",",w(0xd18+62),",",b(0x40),
              ",",b(0x1f25),",",b(0xa7b),",",b(0x9d3),",",b(0x1f24),",",b(0x1f39),"\n")
   end
-  if chaser and ((n>=1968 and n<=1978) or n==2010 or (n>=2018 and n<=2040) or n==2050) then
+  if chaser and ((n>=1968 and n<=(shot and 1978 or 2010)) or n==2010 or (n>=2018 and n<=2040) or n==2050) then
    -- Four 8-pixel rows of OBJ characters and the active palette.
    local f=assert(io.open(out..n.."-slope.bin","wb"))
    local function block(address,size,domain)
@@ -107,6 +107,15 @@ local function main()
    end
    for i=0,3 do block(0xe000+512*i,128,"VRAM") end
    block(384,32,"CGRAM")
+   f:close()
+   f=assert(io.open(out..n.."-slope-oam.bin","wb"))
+   for i=0,512,128 do block(i,math.min(128,544-i),"OAM") end
+   f:close()
+   f=assert(io.open(out..n.."-wreck.bin","wb"))
+   for i=0,9 do block(0x1818+i*128,128,"WRAM") end
+   for i=0,15 do block(0xec00+128*i,128,"VRAM") end
+   block(480,32,"CGRAM")
+   client.screenshot(out..n.."-slope.png")
    f:close()
   end
   local landing=shaft and n>=2204 and n<=2314
@@ -145,6 +154,7 @@ def main():
         parser.add_argument("--" + option, required=True, type=Path)
     vehicle = parser.add_mutually_exclusive_group()
     vehicle.add_argument("--chaser", action="store_true", help="Drive right from Ostrich checkpoint one")
+    vehicle.add_argument("--chaser-shot", action="store_true", help="Same ride with one shot at the slope")
     vehicle.add_argument("--shaft", action="store_true", help="Ride the Rabbit through the bridge, logging memory only")
     args = parser.parse_args()
     root = private(args.root)
@@ -155,7 +165,8 @@ def main():
         folder = root / mode
         script = SCRIPT.replace("@ROOT@", folder.as_posix()).replace("@PAUSED@", str(mode == "paused").lower())
         script = script.replace("@SHAFT@", str(args.shaft).lower())
-        script = script.replace("@CHASER@", str(args.chaser).lower())
+        script = script.replace("@CHASER@", str(args.chaser or args.chaser_shot).lower())
+        script = script.replace("@SHOT@", str(args.chaser_shot).lower())
         capture(folder, args.emulator.resolve(), None, args.rom.resolve(), args.cx4.resolve(),
                 "X2", "normal", 450, script_text=script, x11_shm=False)
 

@@ -243,6 +243,12 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
                 if (!events.TryReserveUntilDeath(entity, out var slot)) continue;
                 entity.CameraEventSlotAddress = slot.Address;
             }
+            else if (Engine.UseOriginalObjectSlots && entity is Logical.PaletteAnimation { IsOstrichSand: true })
+            {
+                // $00:DC59 admits $32 after the trail's last dispatch. The
+                // late spawn pass can claim the slot freed on this same tick.
+                entity.CameraEventSlotAddress = 0;
+            }
             else if (Engine.UseOriginalObjectSlots &&
                 (Engine.CurrentGame == Content.OriginalGame.X2 &&
                     entity is Logical.PaletteAnimation or Logical.ItemTracerTarget or Logical.MagneticField or

@@ -195,6 +195,17 @@ public sealed partial class PaletteAnimation : LogicalEntity
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        if (IsOstrichSand && Engine.UseOriginalObjectSlots && CameraEventSlotAddress == 0)
+        {
+            var slots = SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40);
+            if (!slots.Pool.TryGetOwnedSlot(Index, out var slot) && !slots.TryReserveUntilDeath(this, out slot))
+            {
+                RetireForProximity();
+                return;
+            }
+            CameraEventSlotAddress = slot.Address;
+            Origin = slot.ApplyFractions(ProximitySpawnOrigin);
+        }
         if (!string.IsNullOrWhiteSpace(AlternateProgram))
         {
             bool acquired = Engine.HasStageWeapon(AlternateWeapon);

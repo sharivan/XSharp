@@ -162,7 +162,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(Consts.SCREEN_HEIGHT, top);
 
         X2OstrichBands.PlaceNative(engine, root);
-        var markers = engine.Entities.OfType<X2OstrichBands>().OrderBy(e => e.Origin.Y.Floor()).ToArray();
+        var markers = engine.Entities.OfType<X2OstrichBands>().Where(e => !e.Road).OrderBy(e => e.Origin.Y.Floor()).ToArray();
         Assert.Equal(new[] { new Vector(6112, 384), new Vector(6112, 816) }, markers.Select(m => m.Origin));
         engine.Camera.NoConstraints = true;
         engine.Camera.SetOrigin(6048 + 128, (selector == 0 ? 792 : 111) + 128, false);

@@ -63,6 +63,10 @@ public sealed class RideChaserTrail : Sprite, IMovieActorState
     {
         base.OnSpawn();
         Direction = facing;
+        // The late pass initializes newly admitted effects without a
+        // DoFrame. Save the hull position after this tick's movement.
+        previous = owner?.Target?.PixelOrigin ?? PixelOrigin;
+        age = 1;
         Visible = Animating = KillOnOffscreen = false;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
     }
@@ -73,10 +77,10 @@ public sealed class RideChaserTrail : Sprite, IMovieActorState
         if (Engine.FreezingSprites || Engine.Paused) return;
         if (owner?.Target is { } body)
         {
-            if (age != 0) Origin += body.PixelOrigin - previous;
+            Origin += body.PixelOrigin - previous;
             previous = body.PixelOrigin;
         }
-        if (age++ == 0) return;
+        age++;
         // The script's final flagged entry is displayed for one visit.
         // $03:EC15 releases on entry to the following visit.
         ReadOnlySpan<byte> poses = boost ? [3, 3, 4, 4, 3, 3, 4, 4, 4] : [0, 0, 1, 1, 2, 2, 2];
