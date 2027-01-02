@@ -139,6 +139,10 @@ internal sealed class NativeSoundPlayback(BaseEngine engine)
         return result;
     }
 
+    // Menu input advances while the gameplay frame number stays fixed.
+    // Keep the active voice so a new press restarts it instead of stacking.
+    internal void BeginPauseFrame() => lastCommands.Clear();
+
     internal void ResetEffectPlaybackHistory()
     {
         lastCommands.Clear(); channelUse.Clear(); age = 0;

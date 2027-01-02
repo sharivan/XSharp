@@ -103,11 +103,16 @@ internal sealed class PackagedStage : IDisposable
 
     // Exercise the real schema-3 lookup and command dispatch without audio
     // assets. PackagedStage supplies the silent decoder and muted channels.
-    internal void MountX3Music(params byte[] commands)
+    internal void MountX3Music(params byte[] commands) =>
+        MountAudio("Sounds/Native/X3/Music/", "x3-music", null, commands);
+
+    internal void MountCommonEffects(OriginalGame game, params byte[] commands) =>
+        MountAudio($"Sounds/Native/{game}/Sfx/Common/", "effect", "canonical-apu-v1", commands);
+
+    private void MountAudio(string root, string prefix, string? captureProfile, byte[] commands)
     {
-        const string root = "Sounds/Native/X3/Music/";
         var assembly = new Mock<Assembly>();
-        assembly.Setup(a => a.GetName()).Returns(new AssemblyName("PackagedX3MusicTest"));
+        assembly.Setup(a => a.GetName()).Returns(new AssemblyName($"Packaged-{prefix}-Test"));
         var names = new List<string>();
         void Add(string file, byte[] bytes)
         {
@@ -116,7 +121,7 @@ internal sealed class PackagedStage : IDisposable
         }
         var entries = commands.Select(id =>
         {
-            string file = $"x3-music-{id:X2}.flac";
+            string file = $"{prefix}-{id:X2}.flac";
             byte[] stub = [id];
             Add(file, stub);
             return new
@@ -125,7 +130,7 @@ internal sealed class PackagedStage : IDisposable
                 sha256 = Convert.ToHexString(SHA256.HashData(stub)), pcmSha256 = ""
             };
         }).ToArray();
-        Add("manifest.json", JsonSerializer.SerializeToUtf8Bytes(new { schema = 3, entries }));
+        Add("manifest.json", JsonSerializer.SerializeToUtf8Bytes(new { schema = 3, captureProfile, entries }));
         assembly.Setup(a => a.GetManifestResourceNames()).Returns(names.ToArray());
         Game.RegisterAssetAssembly(assembly.Object);
     }

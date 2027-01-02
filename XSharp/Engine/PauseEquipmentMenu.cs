@@ -30,6 +30,7 @@ public abstract partial class BaseEngine
     {
         if (!Paused)
             return;
+        nativeSoundPlayback?.BeginPauseFrame();
         if (AdvanceNativeX1ReserveTransfer())
             return;
         if (PlayerInventory is { ActiveSubTank: { } transfer } campaign)
