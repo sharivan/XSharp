@@ -31,6 +31,24 @@ public sealed class X2WireSpongeDefeatTests
         return boss;
     }
 
+    [Fact]
+    public void ElectrifiedBodyKeepsThePoweredPaletteUntilTheLastBoostedVisit()
+    {
+        using var stage = new PackagedStage(true, nativeCameraBounds: true);
+        var boss = EnterRoom(stage);
+        var body = boss.Control;
+        typeof(WireSpongeControl).GetProperty(nameof(WireSpongeControl.State))!.SetValue(body, Phase.Charge);
+        for (int t = 0; t < 700 && body.BoostTime == 0; t++) stage.Tick();
+        Assert.Equal(600, body.BoostTime);
+        for (int remaining = 600; remaining >= 0; remaining--)
+        {
+            Assert.Equal(remaining, body.BoostTime);
+            Assert.Equal("X2.WireSponge.Powered", boss.PaletteName);
+            stage.Tick();
+        }
+        Assert.Equal("X2.WireSponge", boss.PaletteName);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
