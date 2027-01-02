@@ -5,6 +5,7 @@ As verificações de CPU usam os recursos locais. A reprodução automatizada
 do motor permanece muda. O [índice](indice-2027-01-01.md) mantém as demais
 pendências, inclusive a associação entre B68 e B240.
 Ver [Mandrill e veículos](prioridades-2027-01-02.md#mandrill-e-veículos-em-0201) para a nova validação de B321–B323 e B238–B243.
+Ver também as [barras de armas, a rampa e o motor](prioridades-2027-01-02.md#barras-de-armas-rampa-e-motor-em-0201) e a composição da entrada de Mandrill.
 
 ## B62 e B205 · alarme, chuva, neblina e sol
 

@@ -15,6 +15,7 @@ A mesma lista registra o boss rush, Kaiser, diálogos, colisões, HUD,
 Os itens 22 a 25 cobrem o contra-ataque de Armadillo, a derrota de Mandrill,
 os sensores de Sigma III e as poses de atordoamento nos quatro perfis.
 Ver [Mandrill e veículos](prioridades-2027-01-02.md#mandrill-e-veículos-em-0201) para a nova validação de B321–B323 e B238–B243.
+Ver também as [barras de armas, a rampa e o motor](prioridades-2027-01-02.md#barras-de-armas-rampa-e-motor-em-0201) e a composição da entrada de Mandrill.
 Retomar as verificações pendentes na ordem de envio, antes das demos.
 A meta segue ativa com publicação de hora em hora no início da hora UTC.
 
@@ -68,8 +69,9 @@ Para B66, [o avanço de 02/01](prioridades-2027-01-02.md#b66-e-b233--sala-dos-mo
 cobre até a visita 3064, inclusive a proteção e a carga na primeira captura.
 Na B64 os bancos 4 e 5 foram conferidos com a arte. Na B72 conferir
 [os novos limites e os contatos](../x2-snail-cliff-follow.md).
-Para retomar, verificar as demais rotas de câmera e a composição
-do cristal na outra parede em B73. Manter as análises de demos por último.
+A [parede direita em B73 e B76](prioridades-2027-01-02.md#b73-e-b76--parede-direita-de-crystal-snail)
+tem referência de vídeo e controle na fase. Conferir o relógio da barra,
+o recuo anterior à captura e a revanche. Manter as análises de demos por último.
 O [balanço](balanco-2027-01-01.md) descreve os ajustes nos testes
 de áudio de X2 e na paleta da fábrica de X1.
 

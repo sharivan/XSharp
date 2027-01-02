@@ -557,3 +557,140 @@ contínua com múltiplos inimigos ativos.
 O [roteiro de Windows para B227, B379 e B397](windows-evidence-2026-12-31.md)
 continua aplicável. Este lote complementa o índice de 484 IDs. A comparação
 das 39 gravações fica para a última etapa.
+
+## Barras de armas, rampa e motor em 02/01
+
+O lote das 04h UTC foi publicado em `aca95d0d7` e no espelho em `5087af0`.
+Após a publicação, passaram 27.843 testes de Release, 4.693 do grupo X2,
+5.365 do grupo X1 e X3 e 17.785 dos demais. Seis casos sem dados externos
+ficaram de fora. Os 5.202 arquivos da pesquisa conferiam no espelho.
+
+* **B238.** A [descida da rampa](../../../XSharp.Tests/X2SnailSlopeStageTests.cs)
+  compara o desenho da aura em 256 × 224 com o atlas da arma. Da soltura
+  até a segunda atualização após perder o chão, entram as imagens 1, 1,
+  transparente, transparente, 0, 0 e três intervalos sem fogo. As nove
+  comparações passaram nos dois modos de alocação. O controle por dash
+  sem tiro também passou nos dois modos. Ainda falta captura do dispositivo.
+* **B239.** A [sonda](../../../tools/parity/test_mounted_weapon_selection.py)
+  seguiu as oito seleções com X dentro da Ride Armor em X1. O desenho
+  dos segmentos usa o índice 11 de OBJ3 para as laterais da carga e 1
+  para o centro. O motor mantinha a cor amarela da vida em X1 e X3.
+  Cinco casos falharam antes da mudança, três deles dentro da armadura.
+  Agora o indicador usa a cor da arma nativa selecionada, preservando
+  o desenho genérico para armas de outro jogo. A sonda de X3 também
+  verificou as nove seleções. Triad Thunder muda os dois cinzas, Tornado
+  Fang muda o contorno e Hyper Charge usa OBJ2 com o amarelo comum.
+  Os testes de [desenho](../../../XSharp.Tests/MountedWeaponStageTests.cs)
+  verificam o ícone, a carga pela metade e os quatro elementos da barra.
+  A [reinicialização](../../../XSharp.Tests/X2WeaponHudResetTests.cs)
+  testa duas trocas de recursos em cada jogo. Validar o dispositivo real.
+* **B242.** Nos eventos 15 e 68 de Ostrich, o [controle da CPU e do CX4](../../../tools/parity/test_x2_ride_chaser_gear.py)
+  e o [motor](../../../XSharp.Tests/X2RideChaserMotionTests.cs) avançaram
+  116 visitas por percurso, com dash de 35 a 73. Com o relógio começando
+  em 0, 5, 12 e 250, o primeiro pulso entrou em 32, 27, 36 e 22.
+  No evento 15 faltou o pulso de 59 com início em 5. No evento 68
+  faltou o de 112 com início em 0. Os dois programas concordam sobre
+  essas pausas, a troca entre $76 e $77 e as posições finais 1279 e 4001.
+  A correção anterior do embarque foi mantida. O transitório de até
+  11,24 ms e a escuta com a música continuam pendentes.
+
+Passaram os quatro testes de CPU de seleção, cinco de contato e seis
+de `test_x2_ride_chaser_gear.py --replay`. Esse modo exclui três testes
+de comparação com uma revisão histórica. Os 95 testes dirigidos de
+Release incluem a rampa, as barras e o movimento da Ride Chaser.
+
+* **B321.** A [composição em memória](../../../XSharp.Tests/X1MandrillStageTests.cs)
+  verifica 16 instantes da entrada na fase e em duas rotas da revanche.
+  A projeção combina o cenário, X e o chefe. O trecho central escurece,
+  X mantém os pixels da paleta e a camada de cima cobre parte das mãos
+  na pose 13. A comparação inicial contava os pixels ocultos como erro.
+* **B322.** Nos dois arcos de faíscas, em dez instantes por arco, a
+  diferença entre a cena com e sem a faísca corresponde aos pixels
+  da paleta OBJ 6. A leitura isolada continua cobrindo 120 visitas.
+* **B323.** A mesma comparação mede o corpo na cena de derrota em
+  13 instantes, nos quatro perfis da fase e em duas rotas da revanche.
+  No golpe final durante o impacto, foi preciso projetar a posição
+  com o deslocamento da câmera. Passaram os dez testes de Mandrill.
+  Ainda faltam a captura no dispositivo e a execução dos shaders de
+  Direct3D 9. A leitura em memória não substitui essas duas verificações.
+
+## B73 e B76 · parede direita de Crystal Snail
+
+**B73.** A [parede esquerda](x2-snail-west-wall-capture.md) já tinha
+referência de vídeo. Na direita, a [nova sonda](../../../tools/parity/linux_x2_snail_east.py)
+partiu duas vezes do início de X2 USA com CX4, BizHawk 2.11 e BSNESv115+.
+O controle normal e o que pausa entre avanços usaram 100% da velocidade,
+sem turbo, som, busca ou salto de quadros. Só o seletor de fase e de ponto
+recebeu escrita, nos quadros 902 e 936. Foi uma reprodução controlada
+da fase 06, ponto 3. Cada processo registrou dois avisos BadMatch do X11.
+As 302 imagens e as 1.510 leituras de WRAM, OAM, VRAM, CGRAM e APURAM
+de cada execução coincidiram de 3268 a 3569. Os arquivos ficam privados.
+
+Para repetir fora da árvore Git, passar ao script os caminhos locais em
+`--emulator`, `--rom` e `--cx4`, além de uma pasta nova em `--root`.
+Definir `XSHARP_TEST_X2_SNAIL_EAST` com essa pasta e `XSHARP_TEST_ROM_X2`
+com a imagem local. Em `tools/parity` usar Pillow e executar
+`python3 -B -m unittest test_x2_snail_east_wall test_native_obj_order test_x2_snail_capture test_x2_snail_crossing test_x2_crystal_snail_display`.
+Passaram 37 testes. A sonda inclui no CSV a leitura adicional de $09D6,
+obtida em uma terceira execução até 3280.
+
+* O tiro $1318 em (5605,680) alcança X em (5609,687) na visita 3271.
+  O jogador permanece em $16 de 3272 a 3563. Perde quatro dos oito
+  pontos de vida na última visita. O recuo começa na seguinte.
+* O [teste de vídeo](../../../tools/parity/test_x2_snail_east_wall.py)
+  projeta as peças da visita anterior e compara os pixels de X e da
+  prisão com a tela, incluindo os demais objetos à frente. Nas 292
+  imagens de 3273 a 3564, a câmera sobe na tela por três pixels
+  em 14 delas. Na pose 10 sobram apenas (223,187) e (222,188).
+* No [teste de fase](../../../XSharp.Tests/X2SnailWestWallStageTests.cs)
+  sem sincronização, entrar 14 visitas mais tarde leva à mesma parede.
+  O tiro vem de (5598,676). O golpe seguinte libera X na visita 265.
+  Para comparar a mesma sequência de ataques do vídeo, o segundo ensaio
+  iguala o gerador uma vez ao fim da barra, em 2535, solta esquerda
+  uma visita antes e desconta duas repetições sem avanço de lógica,
+  em 3020 e 3127. As 297 amostras de posição do chefe e do gerador
+  entre 3268 e 3564 dão o mesmo resumo SHA-256 na fase e na CPU.
+  Ainda faltam o relógio da barra, a trajetória do recuo antes da
+  captura e o vídeo independente da revanche.
+* A primeira comparação precisava soltar esquerda três visitas antes.
+  O [teste do controle de X](../../../XSharp.Tests/X2IdleControlTests.cs)
+  mostra a causa. Ao virar com dash, a parede do lado anterior já
+  bloqueou o comando. A CPU executa duas visitas sem movimento,
+  quatro a um pixel por visita, uma em repouso e então desloca 376/256.
+  O motor entrava no fim do dash e pulava o início da caminhada.
+  A correção mantém a saída normal em espaço livre. Com os mesmos
+  botões, a posição da parada na fase passou de 5548 para 5553. Ainda
+  falta explicar um pixel até os 5554 observados no original. O ensaio
+  de composição para em 5555. Em 3015, X tem fração 41/256 no motor
+  e 189/256 no original. Uma nova leitura confirmou que o primeiro
+  impacto ocorre em 2592 com X em 5584 + 47/256 e o chefe em 5584.
+  Em 2593 começa o impulso de –138/256. Conferir a igualdade de
+  posições inteiras antes de alterar a correção da parede.
+
+**B76.** Os outros dois tiros chegam à mesma parede. A rotina de
+[envio das peças](../../../tools/parity/test_x2_snail_crossing.py) ainda
+inclui o último quadro em $0401 tanto no piso quanto na parede e na
+expiração em voo. O teste de [dano](../../../tools/parity/test_x2_snail_capture.py)
+recebe o golpe a 21 pixels de cada lado. O quadro de impacto conserva
+a pose 52 virada para a direita. A pose 51 vira na visita seguinte.
+O primeiro confronto revelou duas diferenças de cobertura na fase.
+Na visita 3298 apareciam 339 pixels em vez de 327. Em 3563, a mudança
+antecipada de direção expunha 332 em vez de 287.
+
+O motor agora desenha a última célula antes de remover o tiro e usa
+a orientação da captura no quadro do impacto. A comparação da fase
+com a entrada ajustada confere nos 292 totais de pixels visíveis de X,
+incluindo 327 e 287 nos dois pontos acima. O teste ainda verifica
+o cristal visível em 3565 e a remoção em 3566. Não se altera a direção
+do impulso. A comparação de cor pixel a pixel das 292 imagens é entre
+a projeção da memória nativa e o vídeo da CPU.
+
+## Regressão anterior à publicação das 05h UTC
+
+Passaram 27.857 testes em Release antes das últimas mudanças no giro
+de X, no último quadro do projétil e na orientação da pose. Seis casos
+ficaram sem as [referências externas](prioridades-2027-01-01.md#capturas-recuperadas-e-dependências-externas).
+As três partes terminaram sem falhas. Com as últimas mudanças, passaram
+249 testes dirigidos em Release. A seleção inclui as duas paredes,
+a fase de Gator e as regressões de dash, de caminhada e de agarrões.
+Repetir o conjunto completo depois da publicação.
