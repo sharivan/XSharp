@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
@@ -24,6 +25,29 @@ public abstract partial class BaseEngine
 {
     [XSharp.Serialization.NotSerializable] private X2ObjectScanlines x2Rows;
     internal X2ObjectScanlines X2ObjectLimits { get; private set; }
+
+    // Recover ownership from the original layout without changing the atlas or palette.
+    public void PrecacheX2ObjectLayout(SpriteSheet.FrameSequence sequence, string path)
+    {
+        if (sequence == null || !AssetExistsForPrecache(path)) return;
+        using var reader = new BinaryReader(OpenAssetForPrecache(path));
+        var tiles = new byte[reader.ReadByte() * 32];
+        if (reader.ReadByte() != sequence.Count)
+            throw new InvalidDataException("Mismatched X2 object sequence.");
+        for (int tile = 0; tile < tiles.Length; tile += 32)
+        for (int y = 0; y < 16; y += 2)
+            tiles[tile + y] = reader.ReadByte();
+        int[] mask = [0, 1];
+        for (int i = 0; i < sequence.Count; i++)
+        {
+            var cell = sequence[i];
+            var layout = NativeObjectArt.ReadFrame(reader, tiles, mask);
+            if (layout.Width != cell.BoundingBox.Width.Floor() || layout.Height != cell.BoundingBox.Height.Floor())
+                throw new InvalidDataException("Mismatched X2 object dimensions.");
+            cell.X2Pieces = layout.Pieces;
+            cell.X2Owners = layout.Owners;
+        }
+    }
 
     private void PrepareX2ObjectLimits(int plane, bool worldOnly)
     {
@@ -55,8 +79,9 @@ public abstract partial class BaseEngine
             }
             if (sprite.CurrentAnimation is not { Visible: true, SubmittedCell: { } cell } animation)
                 continue;
-            ReadOnlySpan<X2ObjectPiece> pieces = sprite is IX2ObjectLayout layout
-                ? layout.ObjectPieces : cell.X2Pieces;
+            ReadOnlySpan<X2ObjectPiece> pieces = cell.X2Pieces;
+            if (pieces.IsEmpty && sprite is IX2ObjectLayout layout)
+                pieces = layout.ObjectPieces;
             if (pieces.IsEmpty) continue;
             var anchor = WorldVectorToScreen(animation.DrawOrigin, false);
             bool mirror = animation.Mirrored || sprite.MirrorAnimationFromDirection && sprite.Direction != sprite.DefaultDirection;
@@ -92,7 +117,14 @@ internal sealed class X2ObjectScanlines
             var part = pieces[i];
             int top = y + (flip ? -part.Y - part.Size : part.Y);
             if (top is < -15 or > 223) continue;
-            if (count == entries.Length) return;
+            // CX4 stops at the last free OAM slot, even partway through
+            // an assembly. Rejected pieces never enter either scanline pass.
+            if (count == entries.Length)
+            {
+                for (int row = 0; row < part.Size; row++)
+                    cuts.Add(new(animation, part.X, part.Y + row, part.Size, i));
+                continue;
+            }
             int left = x + (mirror ? -part.X - part.Size : part.X);
             left = ((left + 256) & 511) - 256;
             entries[count++] = new(animation, left, top, part.Size, part.X, part.Y, mirror, flip, i);

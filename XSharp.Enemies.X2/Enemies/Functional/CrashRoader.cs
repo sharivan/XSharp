@@ -97,6 +97,8 @@ public sealed class CrashRoader : ContentEnemy, INativeRecoilContact, IX2ObjectL
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        Engine.PrecacheX2ObjectLayout(Engine.GetSpriteSheetByName(Data.Key)?.GetFrameSequence("Original"),
+            "Objects/X2/CrashRoaderLayout.bin");
         PrecacheDrivePalette();
         Engine.PrecacheEntityAssets<CrashRoaderControl>();
         Engine.PrecacheEntityAssets<CrashRoaderFragment>();

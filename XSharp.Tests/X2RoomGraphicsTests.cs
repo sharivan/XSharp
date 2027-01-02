@@ -87,6 +87,7 @@ public partial class CommonEnemyIntegrationTests
     [InlineData("OstrichSand")]
     [InlineData("OstrichPilot")]
     [InlineData("CrashRoaderPalette")]
+    [InlineData("CrashRoaderLayout")]
     [InlineData("GatorOil")]
     public void X2OptionalRoomBanksUseTheSameBytesWithoutTheProfile(string name)
     {

@@ -27,6 +27,19 @@ public sealed class X2ObjectScanlineTests
     }
 
     [Fact]
+    public void OffscreenEntriesUseSlotsAndTheLastAssemblyCanBeTruncated()
+    {
+        var rows = new X2ObjectScanlines();
+        // Sixteen HUD entries and 111 offscreen entries leave one slot.
+        rows.Submit(null, Enumerable.Repeat(new X2ObjectPiece(0, 0, 8), 111).ToArray(), 260, 100, false, false);
+        rows.Submit(null, [new(0, -16, 8), new(0, 0, 8), new(8, 0, 8)], 32, 0, true, false);
+        Assert.True(rows.Evaluate());
+        Assert.Equal(8, rows.Cuts.Count);
+        for (int i = 0; i < 8; i++)
+            Assert.Equal(new X2ObjectScanlines.Cut(null, 8, i, 8, 2), rows.Cuts[i]);
+    }
+
+    [Fact]
     public void ThirtyThirdObjectLosesRangeBeforeReverseFetchAndResetClearsIt()
     {
         var rows = new X2ObjectScanlines();

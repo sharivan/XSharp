@@ -340,15 +340,33 @@ class ChaserPlanes(unittest.TestCase):
             actual = unpack(paired(f"{n+1}-OAM.bin"))
             self.assertEqual([p.entry for p in expected], list(actual[first:first+21]))
 
-        # $95E7 samples the incoming timer. Recovery starts after this
-        # read, and expiry at $95F7 restores visibility and clears +$30.
-        for n in range(3110, 3171):
+        # Three offscreen drops still consume nine slots before the
+        # Roader. Only its first 18 pieces fit in the remaining space.
+        ram = paired("3172-WRAM.bin")
+        actual = unpack(paired("3173-OAM.bin"))
+        actors = []
+        for base in (0x1518, 0x1548, 0x1578, 0x0D18):
+            x, y = struct.unpack_from("<HxH", ram, base+5)
+            actors.append(Submission(base, ram[base+18], x, y, ram[base+17], ram[base+22],
+                                     ram[base+23], 0x48 if base == 0x0D18 else 0))
+        for start, count, group in ((16, 9, actors[:3]), (110, 18, actors[3:])):
+            expected = project("X2", rom, group, log[3172][1:3], start)
+            self.assertEqual(count, len(expected))
+            self.assertEqual([p.entry for p in expected], list(actual[start:start+count]))
+
+        def dispatch_player(n):
             p = Probe(rom, db=6)
             p._ram.update(enumerate(paired(f"{n}-WRAM.bin"), 0x7E0000))
             for address in (0x09D3, 0xA4, *range(0xE8, 0xEE)):
                 p.put(address, 0)
             p.put(0x09CC, (p.byte(0x09CC) + 1) & 255)
             p.run(0x00CE73, limit=32000)
+            return p
+
+        # $95E7 samples the incoming timer. Recovery starts after this
+        # read, and expiry at $95F7 restores visibility and clears +$30.
+        for n in range(3110, 3171):
+            p = dispatch_player(n)
             self.assertIn(0x0895DF, p.trace)
             self.assertEqual(n > 3110, 0x0895E7 in p.trace)
             self.assertEqual(n == 3170, 0x0895F7 in p.trace)
@@ -356,6 +374,21 @@ class ChaserPlanes(unittest.TestCase):
             for offset, value in ((0x0E, 1 - n % 2), (0x30, 8 if n < 3170 else 0), (0x6B, 3170 - n)):
                 self.assertEqual(value, p.byte(0x09D8 + offset), (n, offset))
                 self.assertEqual(value, after[0x09D8 + offset], (n, offset))
+
+        # The blocked landing calls WALK and immediately requests idle.
+        # The first low-health cell must not run on the landing visit.
+        for n in range(3297, 3310):
+            p = dispatch_player(n)
+            after = paired(f"{n+1}-WRAM.bin")
+            for offset in (2, 3, 19, 20, 21, 23):
+                self.assertEqual(after[0x09D8 + offset], p.byte(0x09D8 + offset), (n, offset))
+            if n == 3298:
+                self.assertIn(0x0897F7, p.trace)
+                self.assertEqual((0, 3), (p.byte(0x09DB), p.byte(0x09EF)))
+            elif 3299 <= n <= 3307:
+                self.assertEqual((0xA54B, 3308 - n, 30), (p.word(0x09EC), p.byte(0x09EB), p.byte(0x09EF)))
+            elif n == 3308:
+                self.assertEqual((0xA54E, 10, 0), (p.word(0x09EC), p.byte(0x09EB), p.byte(0x09EF)))
 
         route, screen, objects = hashlib.sha256(), hashlib.sha256(), hashlib.sha256()
         for r in visits[1572:]:
@@ -365,8 +398,6 @@ class ChaserPlanes(unittest.TestCase):
             with Image.open(BytesIO(paired(f"{n}.png"))) as image:
                 self.assertEqual((256, 224), image.size)
                 screen.update(image.convert("RGB").tobytes())
-            if n == 3172:
-                self.assertEqual(screen.hexdigest().upper(), "7187AAB269B5CCE4C4FF53250075ECEE61AEC7330D62130708AB14FDA3463029")
         self.assertEqual(route.hexdigest().upper(), "6AC2942AE1D30EA0BD89C8221792C6EC708AFC42A4BCA45EAB5F7E043D0C6D50")
         self.assertEqual(objects.hexdigest().upper(), "13D38A648F247AB1560F1C3D276E14AC7E5D50176FA7A1896F5D7B16CC7D7883")
         self.assertEqual(screen.hexdigest().upper(), "626594613DDE350877F72C84D3721AC45A16A3E8CEF42556E62BAD58D4DD37AC")

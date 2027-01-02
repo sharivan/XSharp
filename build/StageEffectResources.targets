@@ -255,6 +255,27 @@
                     data.Write(rom, pose, 1 + 4 * rom[pose]);
                 }
             }
+            else if (Game == "CrashRoaderLayout")
+            {
+                // The indexed atlas has already flattened the body. Retain just
+                // the opacity of each tile to determine which OBJ owns a pixel.
+                int entry = 0x06FA01 + 5 * 0x9F;
+                var tiles = new byte[word(entry + 3)];
+                if (tiles.Length != 31 * 32)
+                    throw new InvalidDataException("Unexpected Roader tile count.");
+                decompress(offset(pointer(entry)), tiles);
+                data.WriteByte(31);
+                data.WriteByte(9);
+                for (int tile = 0; tile < tiles.Length; tile += 32)
+                for (int y = tile; y < tile + 16; y += 2)
+                    data.WriteByte((byte)(tiles[y] | tiles[y + 1] | tiles[y + 16] | tiles[y + 17]));
+                int table = pointer(0x0D8000 + 3 * 0x9B);
+                for (int i = 0; i < 9; i++)
+                {
+                    int pose = offset(pointer(table + 3 * i));
+                    data.Write(rom, pose, 1 + 4 * rom[pose]);
+                }
+            }
             else if (Game == "CrashRoaderPalette")
             {
                 // Program $016E. The separate $013C row already indexes
@@ -2341,6 +2362,7 @@
                 : Game == "Violen" ? "ECE0E3253773B38E20878F8E2AF33A760F563599F071401C880C6C99F33E06B6"
                 : Game == "ViolenVolley" ? "118BAF7F4092CCCE71ED5BB08AC0BF27972C99138C8488D59340C9AE8F7E11E8"
                 : Game == "GatorOil" ? "370572A9F748B83927E036692D29EBA0D90D4F9B963F846351F14A4896D4AF79"
+                : Game == "CrashRoaderLayout" ? "F1FC9997159B649AA3C5362686D64F5539EFF04001D1566F2BA094DD3407304F"
                 : Game == "CrashRoaderPalette" ? "CB7CEEC449EE26BADAC19857EA3FC636FACE7D7C64D17200DFA2ED3B8A4A423B"
                 : Game == "RabbitEffects" ? "0EE078F7F8A52F1769EF288E233D4FCD77F0B04D3C3261D6B70A1BA54AE1DA03"
                 : Game == "OstrichSlope" ? "9B5638780C2F8AFA57B78D7799CFA9F4B539CB5199AC09AD77636A7B3E69D761"
@@ -2480,7 +2502,7 @@
     <StageEffectGame Update="AgileBody;AgileBlade;SergesBody;X2FinalZero;X2FinalDebris;X2NeoSigma;X2FinalColors;X2ShaftColors;X2VirusHead;X2VirusJaw;X2VirusColors;X2VirusOrb;X2FinalDialogue" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="Violen;ViolenVolley" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="GatorOil" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
-    <StageEffectGame Update="CrashRoaderPalette" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
+    <StageEffectGame Update="CrashRoaderPalette;CrashRoaderLayout" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="RabbitEffects;OstrichSlope;OstrichRamp" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="StagLavaSurface;StagLavaRise" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />
     <StageEffectGame Update="CentipedeSpotlight;CentipedeFloor" Source="$(MSBuildThisFileDirectory)../XSharp/Assets/ROMs/BestGame.mmx" Object="%(Identity)" Package="X2" />

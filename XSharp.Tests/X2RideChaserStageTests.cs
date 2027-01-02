@@ -143,12 +143,18 @@ public sealed class X2RideChaserStageTests
         using var bytes = new MemoryStream();
         using var output = new BinaryWriter(bytes);
         // --chaser-reverse changes direction on the first grounded request.
-        // 443 visits remain on this route, with 105 complete displays.
+        // Compare all 443 displays including the full OAM at tick 1677.
         for (int tick = 1572; tick < 2015; tick++)
         {
             stage.Tick(Keys.LEFT);
             var player = game.Player;
-            if (tick <= 1676) display.AppendData(raster.Present());
+            display.AppendData(raster.Present());
+            if (tick is 1804 or 1805 or 1813 or 1814)
+            {
+                // The blocked landing posts idle with the walk image.
+                // The tired script starts on the following visit.
+                Assert.Equal((byte?)(tick switch { 1804 => 3, 1814 => 0, _ => 0x1E }), player.X2TransferImage);
+            }
             if (tick is >= 1616 and <= 1676)
             {
                 Assert.Equal(1676 - tick, player.RemainingInvincibilityFrames);
@@ -175,7 +181,7 @@ public sealed class X2RideChaserStageTests
         }
         Assert.Equal("6AC2942AE1D30EA0BD89C8221792C6EC708AFC42A4BCA45EAB5F7E043D0C6D50",
             Convert.ToHexString(SHA256.HashData(bytes.ToArray())));
-        Assert.Equal("7187AAB269B5CCE4C4FF53250075ECEE61AEC7330D62130708AB14FDA3463029",
+        Assert.Equal("626594613DDE350877F72C84D3721AC45A16A3E8CEF42556E62BAD58D4DD37AC",
             Convert.ToHexString(display.GetHashAndReset()));
     }
 

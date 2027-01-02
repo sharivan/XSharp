@@ -1512,7 +1512,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             CurrentAnimation = animation;
             CurrentAnimation?.Start(startAnimationIndex);
         }
-        if (X2WalkingIdleRequest && CurrentAnimationName is "Stand" or "Shooting")
+        // $08:97F7 returns with the walk image. $96C6 binds the next
+        // row on the following visit, including the low-health script.
+        if (X2WalkingIdleRequest && CurrentAnimationName is "Stand" or "Shooting" or "Tired")
             HoldX2StandingCell();
         if (enteringTopLadder)
         {

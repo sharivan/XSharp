@@ -4,8 +4,26 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Items;
 
-public abstract partial class Item
+public abstract partial class Item : IX2ObjectLayout
 {
+    // $01:D3ED and $01:D439 submit drops ahead of the enemy pool. Even
+    // outside the viewport, these pieces occupy slots until $00:D859
+    // rejects the origin. The legacy atlas pivots below the native center.
+    private bool X2RecoveryQueue => CameraEventSlotAddress != 0 && X2HealthRecovery;
+    private static readonly X2ObjectPiece[] SmallRecoveryPieces = [new(-4, -8, 8)];
+    private static readonly X2ObjectPiece[] LargeHealthPieces =
+        [new(0, -6, 8), new(-8, -6, 8), new(0, -14, 8), new(-8, -14, 8)];
+    private static readonly X2ObjectPiece[] LargeAmmoPieces =
+        [new(0, -6, 8), new(0, -14, 8), new(-8, -6, 8), new(-8, -14, 8)];
+
+    System.ReadOnlySpan<X2ObjectPiece> IX2ObjectLayout.ObjectPieces => !X2RecoveryQueue ? default : this switch
+    {
+        SmallHealthRecover or SmallAmmoRecover => SmallRecoveryPieces,
+        BigHealthRecover => LargeHealthPieces,
+        BigAmmoRecover => LargeAmmoPieces,
+        _ => default
+    };
+
     // Preserve the snapshot field name. $01:D3ED also handles launched ammo.
     private bool x2LaunchedHealth;
 

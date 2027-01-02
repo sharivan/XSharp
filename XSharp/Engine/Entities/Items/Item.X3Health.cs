@@ -22,8 +22,9 @@ public abstract partial class Item
     // $01:D3FF uses the same queue for both sizes of launched ammo.
     // $01:E857 clears the same queue byte on the Heart Tank's first visit.
     private bool X3RecoveryQueue => x3LaunchedHealth || x3LaunchedAmmo || X3PlacedHealth || X3PlacedHeart;
-    protected override byte? OriginalObjectQueue => X3RecoveryQueue ? (byte)0 : base.OriginalObjectQueue;
+    protected override byte? OriginalObjectQueue => X2RecoveryQueue || X3RecoveryQueue ? (byte)0 : base.OriginalObjectQueue;
     protected override int? ObjectSubmissionIndex =>
+        X2RecoveryQueue ? X2PreEnemySubmissionOrder(CameraEventSlotAddress) :
         X3RecoveryQueue ? X3SubmissionOrder(CameraEventSlotAddress) : base.ObjectSubmissionIndex;
 
     internal bool X3LaunchedHealth => x3LaunchedHealth;
