@@ -107,6 +107,7 @@ def mammoth_stun(image, gate=0, *, jump=False):
                          sent=int(0x84A008 in p.trace), x=x, y=y, vx=vx, vy=vy,
                          action=p.byte(P + 2), sub=p.byte(P + 3), count=p.byte(P + 0x85),
                          bit=p.byte(P + 0x87) >> 7, marker=p.byte(P + 0x0F),
+                         image=p.byte(P + 0x17) & 0x7F,
                          blocked=p.byte(P + 0x8A), prior=p.byte(P + 0x5E), floor=p.byte(P + 0x2B),
                          advance=int(0x828174 in pcs), dec=int(0x8192BE in pcs),
                          dispatch=int(0x81923F in pcs), release=int(0x8192C6 in pcs)))
@@ -121,6 +122,13 @@ class PlayerStagger(unittest.TestCase):
 
     def test_managed_floor_strip_uses_the_stage_04_belt(self):
         check_floor(self.image)
+
+    def test_stagger_images_from_entry_through_the_last_ground_wait(self):
+        rows = mammoth_stun(self.image)
+        expected = [0x33] * 2 + [0x34] * 3 + [0x4B] * 26
+        # $81:929D also advances $4C on the landing visit.
+        expected += ([0x4B, 0x4C, 0x4C, 0x4B] * 8)[:30]
+        self.assertEqual([r["image"] for r in rows if r["bit"]], expected)
 
     def test_first_landing_sets_then_waits_for_two_independent_edges(self):
         rows = mammoth_stun(self.image)

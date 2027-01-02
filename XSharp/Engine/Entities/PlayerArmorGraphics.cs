@@ -238,6 +238,9 @@ public partial class Player
     protected override void RenderAnimation(IRenderTarget target, Animation animation)
     {
         if (Camouflaged && StingCloak.Hidden) return;
+        if (animation == CurrentAnimation && StaggerPoseIndex is int stagger &&
+            RenderX1Cell(animation, target, "Stagger", stagger))
+            return;
         if (animation == CurrentAnimation && Dying && x3DefeatRiseFacing is { } facing && UsesX3ContactArt &&
             RenderX3DefeatPose(animation, target, facing))
             return;

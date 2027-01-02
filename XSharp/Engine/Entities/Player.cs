@@ -413,6 +413,16 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         sequence.AddFrame(8, 3, 330, 29, 30, 34);
         // OBJ $20 covers only the mouth on the unhelmeted idle face.
         sequence.AddFrame(8 - 19, 3 - 12, 330 + 19, 29 + 12, 2, 2);
+
+        sequence = spriteSheet.AddFrameSquence("Stagger");
+        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
+        sequence.Hitbox = HITBOX;
+        sequence.AddFrame(6, 1, 478, 157, 26, 36);
+        sequence.AddFrame(10, -1, 509, 159, 29, 34);
+        // X1 images $4B and $4C share the fallen body, two pixels apart.
+        sequence.OriginOffset = Vector.NULL_VECTOR;
+        sequence.AddFrame(20, 8, 416, 277, 35, 24);
+        sequence.AddFrame(20, 10, 416, 277, 35, 24);
     }
     #endregion
 

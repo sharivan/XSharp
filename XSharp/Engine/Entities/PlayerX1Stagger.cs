@@ -18,6 +18,18 @@ public partial class Player
     internal int X1StaggerRemaining => x1StaggerCount;
     internal int X1StaggerStep => x1StaggerStep;
     private bool Staggered => x1StaggerCount != 0 && EncounterHeld;
+
+    // $81:923F requests $4A on entry, $4B on launch and $4C on landing.
+    // +$17 holds images $33/$34 then $4B/$4C, never the hurt flashes.
+    internal int? StaggerPoseIndex => !Staggered || x1StaggerStep == 0 || TakingDamage || Dying ? null :
+        x1StaggerStep switch
+        {
+            2 or 8 => x1StaggerWindup < 2 ? 0 : 1,
+            4 when Engine.PlayerProfile.SourceGame == OriginalGame.X1 => 2,
+            6 when Engine.PlayerProfile.SourceGame == OriginalGame.X1 => 2 + (x1StaggerWindup >> 1 & 1),
+            _ => 1
+        };
+
     public bool X1StaggerBlocked => !Alive || Dying || NoClip || GodMode || TakingDamage || InputLocked ||
         IsCaptured || MountedVehicle != null || CrossingBossDoor || spawning || teleporting || X1VictoryActive;
 
@@ -85,6 +97,7 @@ public partial class Player
                 break;
             case 2:
             case 4:
+                if (x1StaggerStep == 2 && x1StaggerWindup < 2) x1StaggerWindup++;
                 if (X1ImpactFloor)
                 {
                     if (x1StaggerStep == 2)
@@ -92,7 +105,12 @@ public partial class Player
                         x1StaggerStep = 4;
                         x1StaggerDown = -(unchecked((ushort)x1StaggerDown) >> 1);
                     }
-                    else x1StaggerStep = 6;
+                    else
+                    {
+                        x1StaggerStep = 6;
+                        // The contact visit already advances $4C once.
+                        x1StaggerWindup = 1;
+                    }
                     Engine.PlayNativeSound(OriginalGame.X1, 0x07, "Stagger landing", GetType().FullName);
                 }
                 // Both contact visits integrate. The terrain pass can
@@ -102,6 +120,7 @@ public partial class Player
                 move = true;
                 break;
             case 6:
+                x1StaggerWindup = (byte)((x1StaggerWindup + 1) & 3);
                 if (--x1StaggerCount == 0)
                 {
                     EndEncounterHold(owner);
@@ -118,14 +137,5 @@ public partial class Player
             if (x1StaggerDown >= 0) ResolveExtendedFloorSnap(5, recoil: true);
         }
         ApplyFloorMotion(before);
-        if (Staggered && ResourcesCreated)
-        {
-            Graphics.Animation pose = GetAnimation(PlayerState.TAKING_DAMAGE, false);
-            if (pose != null && CurrentAnimation != pose)
-            {
-                CurrentAnimation = pose;
-                pose.Start(0);
-            }
-        }
     }
 }
