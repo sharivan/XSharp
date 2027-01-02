@@ -56,6 +56,22 @@ class CrystalSnail(unittest.TestCase):
         cls.image = load_game("X2")
 
     @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_RABBIT_SHAFT"), "Requires paired --shaft observations")
+    def test_rabbit_shaft_displays(self):
+        from io import BytesIO
+        from PIL import Image
+        root = Path(os.environ["XSHARP_TEST_X2_RABBIT_SHAFT"])
+        if not (root / "normal/2204.png").is_file():
+            self.skipTest("Older --shaft observations only include memory")
+        screen = hashlib.sha256()
+        for n in range(2204, 2315):
+            data = (root / "normal" / f"{n}.png").read_bytes()
+            self.assertTrue(data == (root / "paused" / f"{n}.png").read_bytes(), n)
+            with Image.open(BytesIO(data)) as image:
+                self.assertEqual(image.size, (256, 224))
+                screen.update(image.convert("RGB").tobytes())
+        self.assertEqual(screen.hexdigest(), "e054670f73307cef2e28109fe26e1d8997c996fb4dbc7dddfe1642b1a751e774")
+
+    @unittest.skipUnless(os.environ.get("XSHARP_TEST_X2_RABBIT_SHAFT"), "Requires paired --shaft observations")
     def test_from_ready_through_both_battons_to_the_spike_floor(self):
         root = Path(os.environ["XSHARP_TEST_X2_RABBIT_SHAFT"])
         data = (root / "normal/probe.csv").read_bytes()

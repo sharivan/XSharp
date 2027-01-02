@@ -25,17 +25,22 @@ public abstract partial class BaseEngine
         internal Palette Target { get; } = target;
         private Palette? source;
         private long revision;
+        private bool rabbit;
 
-        internal Palette? Apply(Palette? current)
+        internal Palette? Apply(Palette? current, bool rabbitHighlights = false)
         {
             if (current == null) return null;
-            if (current == source && current.ContentRevision == revision) return Target;
+            if (current == source && current.ContentRevision == revision && rabbit == rabbitHighlights) return Target;
             Span<Color> colors = stackalloc Color[17];
             colors.Clear();
             current.CopyColors(colors[..System.Math.Min(16, current.Capacity)]);
             // A weapon or flash palette still owns the native color.
             colors[16] = current == normal && colors[1] == PlayerEntity.PALETTE[1]
                 ? new Color(112, 32, 8, 255) : colors[1];
+            // The shared sheet needs two distinct whites during indexing.
+            // Rabbit OBJ1 displays both as $9D, retaining $91 for the brown.
+            if (rabbitHighlights) colors[1] = colors[13];
+            rabbit = rabbitHighlights;
             Target.SetColors(0, colors);
             source = current;
             revision = current.ContentRevision;
@@ -43,14 +48,16 @@ public abstract partial class BaseEngine
         }
     }
 
-    internal Palette? RideArmorPilotColors(PlayerEntity player, OriginalGame? game)
+    internal Palette? RideArmorPilotColors(PlayerEntity player, OriginalGame vehicle, OriginalGame? part)
     {
         var palette = WorldSpritePalette(player);
-        // Unlike the regular X2 layers, the cockpit keeps both shared
-        // whites and reserves a separate brown swatch in the private row.
+        // Start from the shared row so slot 16 can hold X2's armor shade.
         if (palette?.Name == X2BusterPalette)
             palette = GetPaletteByName(PlayerProfile.NormalPaletteName);
-        return game == OriginalGame.X2 ? x2PilotPalette?.Apply(palette) ?? palette : palette;
+        bool rabbit = vehicle == OriginalGame.X2 && PlayerProfile.SourceGame == OriginalGame.X2;
+        return part == OriginalGame.X2 || rabbit && part == null
+            ? x2PilotPalette?.Apply(palette, rabbit) ?? palette
+            : palette;
     }
 
     private void DisposeRideArmorPilotGraphics()

@@ -77,6 +77,12 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(Color.Transparent, normal.GetColor(16));
         Assert.Equal(Color.Transparent, Player.PALETTE[16]);
 
+        Assert.Same(target, projection.Apply(normal, rabbitHighlights: true));
+        Assert.Equal(normal.GetColor(13), target.GetColor(1));
+        Assert.Equal(brown, target.GetColor(16));
+        Assert.Same(target, projection.Apply(normal));
+        Assert.Equal(normal.GetColor(1), target.GetColor(1));
+
         // A flash replaces the same source OBJ color. Returning to normal
         // must restore the extra brown without keeping the flash's highlights.
         effect.SetColors(0, Player.PALETTE);

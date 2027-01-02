@@ -143,7 +143,7 @@ local function main()
   end
   local landing=shaft and n>=2204 and n<=2314
   if landing or (transfer and ((n>=2976 and n<=2980) or (n>=3034 and n<=3100))) or (not chaser and n>=3268 and n<=3569) then
-   if not landing then client.screenshot(out..n..".png") end
+   client.screenshot(out..n..".png")
    local domains=landing and {"WRAM","VRAM","OAM","CGRAM"} or {"WRAM","VRAM","OAM","CGRAM","APURAM"}
    for _,k in ipairs(domains) do
     local size=landing and k=="WRAM" and 8192 or memory.getmemorydomainsize(k)
@@ -181,7 +181,7 @@ def main():
     vehicle.add_argument("--chaser-reverse", action="store_true", help="Turn away from the wall after the second wreck")
     vehicle.add_argument("--chaser-boost", action="store_true", help="Hold dash on the approach to the slope")
     vehicle.add_argument("--chaser-shot", action="store_true", help="Same ride with one shot at the slope")
-    vehicle.add_argument("--shaft", action="store_true", help="Ride the Rabbit through the bridge, logging memory only")
+    vehicle.add_argument("--shaft", action="store_true", help="Ride the Rabbit through the bridge, capturing memory and displays at the landing")
     args = parser.parse_args()
     transfer = args.chaser_transfer or args.chaser_reverse
     root = private(args.root)

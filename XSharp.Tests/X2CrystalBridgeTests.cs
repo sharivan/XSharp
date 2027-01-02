@@ -186,6 +186,50 @@ public sealed class X2CrystalBridgeStageTests
         }
     }
 
+    private static void TickShaft(PackagedStage stage, int n)
+    {
+        var game = stage.Game;
+        stage.Tick(n <= 1420 ? Keys.NONE : Keys.RIGHT | (n is >= 1612 and < 1632 ? Keys.JUMP : Keys.NONE));
+        if (n == 1420)
+        {
+            foreach (var receiver in game.Entities.OfType<IX2LogicClockReceiver>())
+                receiver.AlignLogicClock(221);
+            game.RNG.UpdateSeed(62622);
+        }
+    }
+
+    [Fact]
+    public void RabbitShaftKeepsThePilotHighlightsAcrossImpactAndLanding()
+    {
+        using var stage = new PackagedStage(true, keepFrames: true, nativeCameraBounds: true);
+        var game = stage.Game;
+        Mock.Get(game).Protected().SetupGet<bool>("SupportsSnesColorComposition").Returns(true);
+        var raster = X2StageRaster.Attach(game);
+        stage.LoadX2(6, 0);
+        game.StageSize = (256, 224);
+        game.DrawScale = 1;
+        using var pass = new SnesPassCapture(game, 256, 224, logicalTarget: true);
+        raster.Connect(pass);
+        using var screen = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        // --shaft displays the preceding visit's submissions.
+        for (int n = 962; n <= 2313; n++)
+        {
+            TickShaft(stage, n);
+            int display = n + 1;
+            if (display == 2204 || display is >= 2233 and <= 2245 or >= 2262 and <= 2269 or >= 2295)
+                screen.AppendData(raster.Present());
+            string? expected = display switch
+            {
+                2204 => "e5629ef215eab20e3f6689dd7ef35a319c7e3f181ecf69bbaa3de342417ba67e",
+                2245 => "f9de26891dd58d675de3bf9bdbba7656a1f8a00503fe6f6e8a83bbaad7506dba",
+                2269 => "1b56696958566e07f5f8b7a1c9aa0e801e84bb90c55060ea18ce8a3e59df37e0",
+                2314 => "892bb155447ca1227a06d97bb35cc0509414c364f540faa796502153123d1824",
+                _ => null
+            };
+            if (expected != null) Assert.Equal(expected, Convert.ToHexStringLower(screen.GetHashAndReset()));
+        }
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -216,17 +260,11 @@ public sealed class X2CrystalBridgeStageTests
         for (int tick = 0; tick <= 2430 - 962; tick++)
         {
             int n = 962 + tick;
-            stage.Tick(n <= 1420 ? Keys.NONE : Keys.RIGHT | (n is >= 1612 and < 1632 ? Keys.JUMP : Keys.NONE));
+            TickShaft(stage, n);
             if (tick < 107) continue;
             var light = Assert.Single(game.AliveEntities.OfType<X2CrystalLight>());
             if (limited) Assert.Equal(0x1838, light.CameraEventSlotAddress);
             Assert.Equal((n - 1069) % 498, light.Phase);
-            if (n == 1420)
-            {
-                foreach (var receiver in game.Entities.OfType<IX2LogicClockReceiver>())
-                    receiver.AlignLogicClock(221);
-                game.RNG.UpdateSeed(62622);
-            }
             if (n >= 1420)
             {
                 colors.Add(light.Red);
